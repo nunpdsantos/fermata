@@ -3,6 +3,7 @@ import registry from '../../../scripts/pages/slugs.json';
 import indexHtml from '../../../index.html?raw';
 import { buildSite, STYLESHEET, type Site } from '../render';
 import { checkSite, MAX_PAGE_BYTES, pageKindOf, type SiteFiles } from '../check';
+import { ANALYTICS_SCRIPT, ANALYTICS_SRC } from '../analytics';
 import { appText } from '../content';
 import type { SlugRegistry } from '../slugs';
 import { REPORT_FORMS, TEST_FORM } from '../../services/feedbackForms';
@@ -118,7 +119,8 @@ describe('the whole-output checks catch', () => {
     }));
     expect(p.some((x) => x.startsWith('/en/words/: ') && x.includes(`above ${MAX_PAGE_BYTES} B`))).toBe(true);
     expect(p).toContain(`${LESSON}: loads https://fonts.example.com/x.css (not this site)`);
-    expect(p.some((x) => x.startsWith('/pt/: 2 <script> element(s)'))).toBe(true);
+    // The data block, the visit counter and the planted one.
+    expect(p.some((x) => x.startsWith('/pt/: 3 <script> element(s), 1 JSON-LD block(s), 1 visit counter(s)'))).toBe(true);
     expect(p.some((x) => x.includes('title "The Major Scale · Fermatina" is also'))).toBe(true);
     expect(p).toContain('/es/: id "doors" twice');
   });
@@ -139,6 +141,46 @@ describe('the whole-output checks catch', () => {
     expect(p.some((x) => x.startsWith('index.html: icons ["icon image/svg+xml - /icon.svg"'))).toBe(true);
     expect(p).toHaveLength(4); // nothing else: the files all exist
     expect(home).toContain('<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />'); // known positive
+  });
+
+  describe('the visit counter (2026-12-06): required once, exactly as written, and nothing else of the kind', () => {
+    it('is on every page, in the head, and on the home after the app\'s own script (the real output)', () => {
+      for (const page of site.pages) {
+        expect(page.html.split(ANALYTICS_SCRIPT), page.path).toHaveLength(2);
+        expect(page.html.match(/<head>[\s\S]*<\/head>/)![0], page.path).toContain(ANALYTICS_SCRIPT);
+        expect(page.html.match(/<script\b/g), page.path).toHaveLength(2);
+      }
+      expect(indexHtml.split(ANALYTICS_SCRIPT)).toHaveLength(2);
+      expect(indexHtml.indexOf(ANALYTICS_SCRIPT)).toBeGreaterThan(indexHtml.indexOf('<script type="module" src="/src/main.tsx"></script>'));
+    });
+
+    it('a page without it, with two, with another tag for it, or with it outside the head', () => {
+      const p = problems(files((pages) => {
+        replaceIn(pages, LESSON, `${ANALYTICS_SCRIPT}\n`, '');
+        replaceIn(pages, '/pt/', ANALYTICS_SCRIPT, `${ANALYTICS_SCRIPT}\n${ANALYTICS_SCRIPT}`);
+        replaceIn(pages, '/es/palabras/', ANALYTICS_SCRIPT, `<script async src="${ANALYTICS_SRC}"></script>`);
+        replaceIn(pages, '/en/words/', `${ANALYTICS_SCRIPT}\n`, '');
+        replaceIn(pages, '/en/words/', '</body>', `${ANALYTICS_SCRIPT}\n</body>`);
+      }));
+      expect(p).toContain(`${LESSON}: 1 <script> element(s), 1 JSON-LD block(s), 0 visit counter(s): exactly two scripts, the data block and ${ANALYTICS_SCRIPT}`);
+      expect(p).toContain(`/pt/: 3 <script> element(s), 1 JSON-LD block(s), 2 visit counter(s): exactly two scripts, the data block and ${ANALYTICS_SCRIPT}`);
+      expect(p).toContain(`/es/palabras/: 2 <script> element(s), 1 JSON-LD block(s), 0 visit counter(s): exactly two scripts, the data block and ${ANALYTICS_SCRIPT}`);
+      // Another tag for the same address is a load like any other: not a file of the build.
+      expect(p).toContain(`/es/palabras/: loads ${ANALYTICS_SRC}, which is not in the build`);
+      expect(p).toContain(`/en/words/: the visit counter ${ANALYTICS_SCRIPT} is not in the <head>`);
+      expect(p).toHaveLength(5); // nothing else
+    });
+
+    it('a home without it, with a second tag for it, or with it before the app\'s own script', () => {
+      const home = (edit: (h: string) => string) => problems(files((_pages, rest) => {
+        const next = edit(rest.home);
+        expect(next, 'the planted fault changed nothing on index.html').not.toBe(rest.home);
+        rest.home = next;
+      }));
+      expect(home((h) => h.replace(`    ${ANALYTICS_SCRIPT}\n`, ''))).toEqual([`index.html: 0 visit counter(s), 0 script(s) from ${ANALYTICS_SRC}: exactly one, ${ANALYTICS_SCRIPT}`]);
+      expect(home((h) => h.replace('</body>', `<script src="${ANALYTICS_SRC}"></script>\n</body>`))).toEqual([`index.html: 1 visit counter(s), 2 script(s) from ${ANALYTICS_SRC}: exactly one, ${ANALYTICS_SCRIPT}`]);
+      expect(home((h) => h.replace(`    ${ANALYTICS_SCRIPT}\n`, '').replace('</head>', `${ANALYTICS_SCRIPT}\n</head>`))).toEqual(['index.html: the visit counter is not after the app\'s own script (deferred and module scripts run in document order: the app would wait for it)']);
+    });
   });
 
   it('a meta description cut mid-sentence, or over 160 characters', () => {
