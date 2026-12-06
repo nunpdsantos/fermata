@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -8,6 +8,7 @@ import path from 'node:path'
 import { parseReleaseNotes, versionInfo } from './src/release/releaseNotes.ts'
 import { NOT_FOUND_FILE, servedFile, type PathKind } from './src/site/notFound.ts'
 import { exactPrecache } from './src/site/workerPrecache.ts'
+import { ANALYTICS_SRC } from './src/site/analytics.ts'
 
 // `vite preview` serves the PRODUCTION security headers from vercel.json (the
 // catch-all rule), so the preview-build browser tests run under the real CSP
@@ -55,6 +56,41 @@ function previewNotFound(): Plugin {
         res.setHeader('Content-Length', String(body.length))
         res.end(req.method === 'HEAD' ? undefined : body)
       })
+    },
+  }
+}
+
+/**
+ * Visit counting (2026-12-06, src/site/analytics.ts): index.html and every
+ * search page load /_vercel/insights/script.js, which Vercel serves on the
+ * deployment; it is no file of the build. Left alone, the dev server answers
+ * a browser's request for it with 404 (seen in Chromium, 2026-12-06) and
+ * `vite preview` with the not-found page: a console error on every load of
+ * the app and of every page, which the browser tests that collect console
+ * messages count. Both answer it here with an empty script instead: what the
+ * real one amounts to in a browser test, where it stops on its first
+ * statement (it returns when navigator.webdriver is set; read in the live
+ * script, version 0.1.3, 2026-12-06) and sends nothing; and no visit on this
+ * machine is ever counted. GET and HEAD of that one address only; nothing of
+ * the build changes.
+ */
+function vercelInsightsStandIn(): Plugin {
+  const answer: Connect.NextHandleFunction = (req, res, next) => {
+    if ((req.method !== 'GET' && req.method !== 'HEAD') || (req.url ?? '').split(/[?#]/)[0] !== ANALYTICS_SRC) return next()
+    const body = Buffer.from('/* Vercel Web Analytics is served by Vercel on the deployment; this is the local stand-in (vite.config.ts). */\n')
+    res.statusCode = 200
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('Content-Length', String(body.length))
+    res.end(req.method === 'HEAD' ? undefined : body)
+  }
+  return {
+    name: 'fermatina-vercel-insights-stand-in',
+    configureServer(server) {
+      server.middlewares.use(answer)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(answer)
     },
   }
 }
@@ -171,6 +207,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     versionJson(),
+    // Before previewNotFound: preview would answer the counter's address with the not-found page.
+    vercelInsightsStandIn(),
     previewNotFound(),
     VitePWA({
       // 'prompt' (audit W9-06 / D-21): a new version installs in the background

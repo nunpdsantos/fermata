@@ -9,6 +9,7 @@ import type { CurriculumLevel, CurriculumModule } from '../../core/types/curricu
 import { siteLessons, SITE_LANGS, type SiteLang } from '../content';
 import { buildSite, ORIGIN, sitePath, STYLESHEET, appUrl, lessonTitle, TITLE_WITH_NAME_MAX, type Site, type SitePage } from '../render';
 import { checkSite, textOf, type SiteFiles } from '../check';
+import { ANALYTICS_SCRIPT } from '../analytics';
 import { rawQueryTokens } from '../html';
 import { NEW_STRINGS } from '../strings';
 import type { SlugRegistry } from '../slugs';
@@ -256,9 +257,9 @@ describe('the index, the glossary and the sitemap', () => {
 });
 
 describe('the pages are text, not the app', () => {
-  it('no page carries a script but its data block, a store\'s words or an exercise', () => {
+  it('no page carries a script but its data block and the visit counter (2026-12-06), a store\'s words or an exercise', () => {
     for (const p of site.pages) {
-      expect(p.html.match(/<script\b/g)).toHaveLength(1);
+      expect(p.html.match(/<script\b[^>]*>/g)).toEqual(['<script type="application/ld+json">', ANALYTICS_SCRIPT.replace('</script>', '')]);
       expect(textOf(p.html)).not.toMatch(/music-theory-app|fermata-drill|localStorage/);
     }
   });

@@ -5,6 +5,7 @@ import { auditPage } from './helpers/designAudit';
 import { LOCALE, type Lang } from './helpers/wave1';
 import { MODULE_INDEX } from '../src/data/moduleIndex';
 import { REPORT_FORMS } from '../src/services/feedbackForms';
+import { ANALYTICS_SRC } from '../src/site/analytics';
 import ptTitles from '../src/data/moduleTitles.pt';
 import esTitles from '../src/data/moduleTitles.es';
 
@@ -20,8 +21,10 @@ import esTitles from '../src/data/moduleTitles.es';
  *    (font sizes, tap sizes, contrast, no sideways scroll, nothing cut off)
  *    at 320 (touch), 390 (touch) and 1440 px (mouse), day and night;
  *  - they ask nothing of any other origin;
- *  - the JSON-LD data block raises no CSP report and no console message
- *    under the production CSP;
+ *  - the JSON-LD data block and (2026-12-06) the visit counter's script
+ *    raise no CSP report and no console message under the production CSP
+ *    (preview answers the counter's address with an empty script, as
+ *    vite.config.ts says why; Vercel serves the real one);
  *  - "Open this lesson in Fermatina" (https://fermatina.com/?lesson=…&lang=…)
  *    opens the app on that lesson in the page's language for a first-time
  *    visitor, and leaves a saved language alone — fermatina.com is answered
@@ -101,9 +104,10 @@ for (const lang of LANGS) {
           if (p.has) await expect(page.locator('main'), where).toContainText(p.has);
           expect((await page.locator('main').innerText()).length, where).toBeGreaterThan(p.name === 'landing' ? 400 : 1000);
           expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang === 'en' ? 'en' : LOCALE[lang]);
-          // The page is the page: no app shell (its module script), only the data block.
+          // The page is the page: no app shell (its module script), only the data block and (2026-12-06) the visit counter.
           await expect(page.locator('script[type="module"]'), where).toHaveCount(0);
-          await expect(page.locator('script:not([type="application/ld+json"])'), where).toHaveCount(0);
+          await expect(page.locator('script:not([type="application/ld+json"])'), where).toHaveCount(1);
+          await expect(page.locator(`script[defer][src="${ANALYTICS_SRC}"]`), where).toHaveCount(1);
           // Night by the system setting, as the app's tokens draw it.
           const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
           expect(bg, where).toBe(scheme === 'light' ? 'rgb(245, 239, 226)' : 'rgb(24, 18, 8)');
@@ -186,7 +190,7 @@ for (const lang of ['en', 'pt'] as const) {
   });
 }
 
-test('under the production headers (vite preview serves vercel.json\'s CSP) the JSON-LD block raises no CSP report and no console message', async ({ browser, baseURL }) => {
+test('under the production headers (vite preview serves vercel.json\'s CSP) the JSON-LD block and the visit counter raise no CSP report and no console message', async ({ browser, baseURL }) => {
   const vercel = json<{ headers: { source: string; headers: { key: string; value: string }[] }[] }>('vercel.json');
   const csp = vercel.headers.find((h) => h.source === '/(.*)')!.headers.find((h) => h.key === 'Content-Security-Policy')!.value;
   const context = await browser.newContext();
@@ -204,6 +208,9 @@ test('under the production headers (vite preview serves vercel.json\'s CSP) the 
   await expect.poll(() => page.evaluate(() => (window as unknown as { __csp: string[] }).__csp.length)).toBeGreaterThan(0);
   expect(await page.title()).toBe('probe');
   messages.length = 0;
+  // The visit counter's script (2026-12-06): asked for and answered on every page, so the CSP had it to judge.
+  const counter: number[] = [];
+  page.on('response', (r) => { if (new URL(r.url()).pathname === ANALYTICS_SRC) counter.push(r.status()); });
   for (const lang of LANGS) {
     for (const p of pagesOf(lang)) {
       const res = await page.goto(p.path);
@@ -212,6 +219,7 @@ test('under the production headers (vite preview serves vercel.json\'s CSP) the 
       expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp), `${p.path} ${baseURL}`).toEqual([]);
     }
   }
+  expect(counter).toEqual(LANGS.flatMap((lang) => pagesOf(lang).map(() => 200)));
   expect(messages).toEqual([]);
   await context.close();
 });

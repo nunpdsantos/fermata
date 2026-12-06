@@ -10,6 +10,7 @@ import { htmlLangFor } from '../i18n/language';
 import { REPORT_FORMS } from '../services/feedbackForms';
 import { SITE_LANGS, appText, siteLessons, type SiteLang } from './content';
 import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appDoorUrl, appUrl, sitePath, type PageKind } from './render';
+import { ANALYTICS_SCRIPT, ANALYTICS_SRC } from './analytics';
 import type { SlugRegistry } from './slugs';
 import { esc } from './html';
 import { LANGUAGE_NAMES, newText } from './strings';
@@ -122,6 +123,9 @@ interface Parsed {
   loads: string[];
   jsonLd: string[];
   scripts: number;
+  /** The visit counter's tag (`ANALYTICS_SCRIPT`, exactly as written): in the whole document, and in its <head>. */
+  analytics: number;
+  analyticsInHead: number;
   h1: string | null;
   /** Links to a feedback form: their attributes, text and whether they sit in the <footer>. */
   formLinks: { href: string; target?: string; rel?: string; text: string; inFoot: boolean }[];
@@ -160,10 +164,14 @@ function parse(html: string): Parsed {
     hrefs: [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])),
     loads: [
       ...links.filter((l) => l.rel !== 'canonical' && l.rel !== 'alternate').map((l) => l.href),
-      ...[...html.matchAll(/\ssrc="([^"]*)"/g)].map((m) => decode(m[1])),
+      // The visit counter's script is Vercel's, served on the deployment, not a file of the build: its exact
+      // tag is counted apart (`analytics`); any other mention of its address is a load like any other.
+      ...[...html.replaceAll(ANALYTICS_SCRIPT, '').matchAll(/\ssrc="([^"]*)"/g)].map((m) => decode(m[1])),
     ],
     jsonLd: [...html.matchAll(JSON_LD)].map((m) => m[1]),
     scripts: (html.match(/<script\b/g) ?? []).length,
+    analytics: html.split(ANALYTICS_SCRIPT).length - 1,
+    analyticsInHead: (html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '').split(ANALYTICS_SCRIPT).length - 1,
     h1: h1 ? textOf(h1[1]) : null,
     formLinks,
   };
@@ -456,13 +464,16 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
     if (p.icons.join('\n') !== PAGE_ICONS.join('\n')) where(`icons ${JSON.stringify(p.icons)}: expected ${JSON.stringify(PAGE_ICONS)} (the PNG first: Google's search results do not list SVG)`);
     if (!p.h1) where('has no <h1>');
 
-    // Markup: only the tags the generator writes; every & an entity; no script but the one data block.
+    // Markup: only the tags the generator writes; every & an entity; no script but the one data block and,
+    // since 2026-12-06, the visit counter's tag, exactly as written, in the head (required, so it cannot
+    // vanish from a page unseen: visitors from a search land on these pages).
     const body = html.replace(JSON_LD, '');
     const stray = body.match(STRAY_LT);
     if (stray) where(`unescaped "<" or an unexpected tag at …${body.slice(Math.max(0, (stray.index ?? 0) - 30), (stray.index ?? 0) + 30)}…`);
     const amp = body.match(BAD_AMP);
     if (amp) where(`unescaped "&" at …${body.slice(Math.max(0, (amp.index ?? 0) - 30), (amp.index ?? 0) + 30)}…`);
-    if (p.scripts !== 1 || p.jsonLd.length !== 1) where(`${p.scripts} <script> element(s), ${p.jsonLd.length} JSON-LD block(s): exactly one, the data block`);
+    if (p.scripts !== 2 || p.jsonLd.length !== 1 || p.analytics !== 1) where(`${p.scripts} <script> element(s), ${p.jsonLd.length} JSON-LD block(s), ${p.analytics} visit counter(s): exactly two scripts, the data block and ${ANALYTICS_SCRIPT}`);
+    else if (p.analyticsInHead !== 1) where(`the visit counter ${ANALYTICS_SCRIPT} is not in the <head>`);
     if (/\sstyle="|<style\b|\son[a-z]+="/i.test(body)) where('inline style or event handler');
     const text = textOf(html);
     for (const marker of ['{{', '}}', 'undefined', '[object Object]', 'NaN']) if (text.includes(marker)) where(`text contains "${marker}"`);
@@ -631,6 +642,14 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
   if (!landingAlts || !sameMap(home.alternates, landingAlts)) problems.push(`index.html: alternates (${show(home.alternates)}) are not the landing pages' (${landingAlts ? show(landingAlts) : 'none'})`);
   if (home.canonical.length !== 1 || home.canonical[0] !== `${ORIGIN}/`) problems.push(`index.html: canonical ${JSON.stringify(home.canonical)}`);
   if (home.icons.join('\n') !== PAGE_ICONS.join('\n')) problems.push(`index.html: icons ${JSON.stringify(home.icons)}: expected ${JSON.stringify(PAGE_ICONS)} (the PNG first: Google's search results do not list SVG)`);
+  // The home counts its visits as the pages do (2026-12-06): the visit counter exactly once, and after the
+  // app's own entry script. Deferred and module scripts run in document order, so before it the app would
+  // wait for the counter's script to arrive (index.html writes it last in the body; the build moves the
+  // entry into the head).
+  const counterSrcs = site.home.split(`src="${ANALYTICS_SRC}"`).length - 1;
+  const entryAt = site.home.search(/<script\b[^>]*\btype="module"/);
+  if (home.analytics !== 1 || counterSrcs !== 1) problems.push(`index.html: ${home.analytics} visit counter(s), ${counterSrcs} script(s) from ${ANALYTICS_SRC}: exactly one, ${ANALYTICS_SCRIPT}`);
+  else if (entryAt < 0 || site.home.indexOf(ANALYTICS_SCRIPT) < entryAt) problems.push('index.html: the visit counter is not after the app\'s own script (deferred and module scripts run in document order: the app would wait for it)');
   for (const p of homeFallbackProblems(site.home)) problems.push(`index.html: ${p}`);
   for (const { href } of homeFallbackLinks()) if (!parsed.has(href)) problems.push(`index.html: its way on links to ${href}, which is no generated page`);
 

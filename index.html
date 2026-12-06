@@ -68,6 +68,14 @@
          app ~600 ms); weights 300 to 700 are the one upright file. -->
     <style>#boot-links{box-sizing:border-box;max-width:32rem;margin:0 auto;padding:48px 16px;font-size:16px;line-height:1.5;animation:boot-links .6s cubic-bezier(.42,0,1,1) 2.5s both}#root:not(:empty)+#boot-links{display:none}#boot-links h1{margin:0 0 16px;font-size:28px;font-style:normal;font-weight:400}#boot-links ul{margin:0;padding:0;list-style:none}#boot-links li{display:flex;flex-wrap:wrap;column-gap:24px}#boot-links p{flex-basis:100%;margin:16px 0 0}#boot-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--accent-text,#8f4a1e);text-decoration:underline;text-underline-offset:3px}@keyframes boot-links{from{visibility:hidden;opacity:0}}</style>
     <noscript><style>#boot-links{animation:none}#boot-links p{display:none}</style></noscript>
+    <!-- Visit counting (2026-12-06): Vercel Web Analytics. Its script, which
+         Vercel serves on the deployment (no file of the build), is the last
+         tag in the body, after the app's own: deferred and module scripts run
+         in document order, so the app never waits for it. External and
+         same-origin, so the CSP allows it with no new hash. The dev server
+         and `vite preview` answer its address with an empty script
+         (vite.config.ts). src/site/check.ts requires it once here, after the
+         app's script, and once on every search page. -->
   </head>
   <body class="antialiased">
     <div id="root"></div>
@@ -80,5 +88,6 @@
       </ul>
     </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

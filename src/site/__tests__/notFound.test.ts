@@ -7,6 +7,7 @@ import { checkNotFoundPage, checkSite, HOME_FALLBACK_ANIMATION, HOME_FALLBACK_DE
 import { appText, SITE_LANGS, siteLessons } from '../content';
 import { NEW_STRINGS } from '../strings';
 import { NOT_FOUND_FILE, servedFile, type PathKind } from '../notFound';
+import { ANALYTICS_SCRIPT } from '../analytics';
 import type { SlugRegistry } from '../slugs';
 import { findQuotedQueries } from '../../utils/theoryQuery';
 
@@ -58,6 +59,8 @@ describe('the not-found page (A21 / Q12)', () => {
     const one = (edit: (h: string) => string) => checkNotFoundPage(notFoundFiles((f) => { f.html = edit(f.html); }));
     expect(one((h) => plant(h, '<meta name="robots" content="noindex">\n', ''))).toEqual(['/404.html: robots []: expected exactly one "noindex"']);
     expect(one((h) => plant(h, '</body>', '<script src="/x.js"></script></body>'))).toContain('/404.html: 1 <script> element(s): it has none');
+    // Not even the visit counter the other pages carry (2026-12-06): this page counts nothing.
+    expect(one((h) => plant(h, '</head>', `${ANALYTICS_SCRIPT}\n</head>`))).toEqual(['/404.html: 1 <script> element(s): it has none']);
     expect(one((h) => plant(h, '</head>', '<link rel="canonical" href="https://fermatina.com/404.html">\n</head>'))).toContain('/404.html: claims an address (canonical, alternates or Open Graph): it is the page of none');
     const relative = one((h) => plant(h, 'href="/pt/licoes/"', 'href="pt/licoes/"'));
     expect(relative.some((p) => p.startsWith('/404.html: links ['))).toBe(true);

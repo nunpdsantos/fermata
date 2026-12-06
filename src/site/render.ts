@@ -23,6 +23,7 @@ import {
   type SiteLang, type SiteLesson,
 } from './content';
 import { esc, instructionHtml, jsonLdHtml, proseHtml } from './html';
+import { ANALYTICS_SCRIPT } from './analytics';
 import { queryLabel } from '../utils/queryLabel';
 
 /** Task phrases' words, once per language and phrase (the same ~150 phrases recur across 408 lesson pages). */
@@ -57,8 +58,9 @@ export const sitePath = {
 
 /**
  * The line put in the feedback form's "Details added by Fermatina" box from
- * a page's foot: `page · <the page's path> · <lang>`. A page has no script,
- * so nothing else (no user agent, no window size) — the app's own line is
+ * a page's foot: `page · <the page's path> · <lang>`. A page has no script of
+ * its own (only the visit counter's, `ANALYTICS_SCRIPT`), so nothing else (no
+ * user agent, no window size) — the app's own line is
  * services/reportProblem.ts `reportDetails`.
  */
 export function pageFeedbackDetails(lang: SiteLang, path: string): string {
@@ -266,6 +268,7 @@ function head(h: HeadInput): string {
     `<meta name="twitter:description" content="${esc(h.description)}">`,
     `<meta name="twitter:image" content="${image}">`,
     jsonLdHtml(h.jsonLd),
+    ANALYTICS_SCRIPT,
   ].join('\n');
 }
 
