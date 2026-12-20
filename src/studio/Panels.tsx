@@ -1,0 +1,623 @@
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { Sheet } from '../components/ui/Sheet';
+import { ChordBuilderPanel } from '../components/theory/ChordBuilderPanel';
+import { ScaleComparison } from '../components/theory/ScaleComparison';
+import { CapoOptions } from '../components/instruments/CapoControl';
+import { GUITAR_TUNINGS } from '../core/constants/guitarTunings';
+import { useAppStore } from '../state/store';
+import { setCapoFret } from '../state/capo';
+import { buildChord, CHORD_FORMULAS } from '../core/constants/chords';
+import { preferredRootSpelling } from '../core/utils/degreeSpelling';
+import { getPitchClass as pc } from '../core/constants/notes';
+import { SCALE_GROUPS } from '../components/navigation/keyChoice';
+
+import { MODULE_INDEX } from '../data/moduleIndex';
+import { getModuleTitle, loadModuleIndex } from '../data/moduleIndexI18n';
+import { QUALITY_TO_MODULE } from '../data/qualityToModule';
+import { qualityName } from '../utils/qualityName';
+import type { Chord, ChordQuality, Note } from '../core/types/music';
+import { DEFAULT_BEATS, DEFAULT_BPM, MAX_PROGRESSION_CHORDS } from '../state/progressionSave';
+import { shareExploreLink } from '../services/shareLinkMake';
+import {
+  addChord,
+  readSymbol,
+  symbolFor,
+  CHORD_KINDS,
+} from '../components/explore/progression/progressionModel';
+import { useLearnSessionStore, isFresh } from '../state/learnSessionStore';
+import { useProgressStore } from '../state/progressStore';
+import { getProgressionOffer, openProgressionPanel } from '../state/progressionPanel';
+import { useWords } from './words';
+import { useStudio, setStudio, showTopic, type Subject } from './session';
+import { launchLesson, selectChord, selectScale, cleanChord } from './actions';
+import { fits, chordSymbol, roots, nameOf, position, tone, type Voicing } from './music';
+
+const ProgressionPanel = lazy(() => import('../components/explore/progression/ProgressionPanel'));
+const GuitarPractice = lazy(() => import('../components/practice/GuitarPractice'));
+const qualities = Array.from(
+  new Set<ChordQuality>([...CHORD_KINDS, ...(Object.keys(CHORD_FORMULAS) as ChordQuality[])]),
+);
+const close = () => setStudio({ panel: null });
+type PanelProps = {
+  chord: Chord;
+  actual: Chord;
+  inv: number;
+  voicings: Voicing[];
+  vi: number;
+  play: (grip: Voicing) => void;
+  choose: (c: Chord, i?: number) => void;
+};
+const jump = (topic: Subject) => {
+  showTopic(topic);
+  setStudio({ path: 'explore' });
+};
+function Library({ chord, inv }: { chord: Chord; inv: number }) {
+  const { w, lang } = useWords();
+  const { topic } = useStudio();
+  const app = useAppStore.getState();
+  const last = useLearnSessionStore((s) => s.screen);
+  const done = useProgressStore((s) => s.progress.completedModules);
+  const [, ready] = useState(false);
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    void loadModuleIndex(lang)
+      .then(() => ready(true))
+      .catch(() => undefined);
+  }, [lang]);
+  const related: Record<Subject, (string | null)[]> = {
+    notes: ['l1u34m1', 'l1u1m1', 'l1u1m3'],
+    intervals: ['l1u3m3', 'l2u7m4'],
+    chords: [
+      inv ? (chord.notes.length === 4 ? 'l3u9m2' : 'l2u7m4') : null,
+      QUALITY_TO_MODULE[chord.quality],
+      'l1u35m1',
+    ],
+    keys: ['l2u4m1', 'l1u3m2', 'l2u5m3'],
+    scales: ['l1u3m1', 'l2u5m3', 'l7u22m4'],
+    progressions: ['l1u35m8', 'l3u11m5', 'l7u21m3'],
+  };
+  const list = MODULE_INDEX.map((m) => ({ ...m, title: getModuleTitle(m.id, lang) ?? m.title }));
+  const open = (id: string) => launchLesson(id);
+  const resume = last && isFresh(last.at) && list.find((m) => m.id === last.moduleId);
+  const row = (m: (typeof list)[number]) => (
+    <button key={m.id} className="ft-list" onClick={() => open(m.id)}>
+      <span>{m.title}</span>
+      <b>{done.includes(m.id) ? '✓' : '→'}</b>
+    </button>
+  );
+  return (
+    <>
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        aria-label={w('Search lessons', 'Pesquisar aulas', 'Buscar lecciones')}
+        placeholder={w('Search lessons', 'Pesquisar aulas', 'Buscar lecciones')}
+      />
+      {!query.trim() ? (
+        <>
+          {resume && (
+            <button
+              className="ft-list"
+              onClick={() => {
+                close();
+                app.setView('learn');
+              }}
+            >
+              <span>
+                {w('Continue', 'Continuar', 'Continuar')} · {resume.title}
+              </span>
+              <b>→</b>
+            </button>
+          )}
+          <h3>{w('For this example', 'Para este exemplo', 'Para este ejemplo')}</h3>
+          {Array.from(new Set(related[topic]))
+            .map((id) => list.find((m) => m.id === id))
+            .map((m) => (m ? row(m) : null))}
+          <h3>{w('Your learning', 'Aprendizagem', 'Tu aprendizaje')}</h3>
+          <button
+            className="ft-list"
+            onClick={() => {
+              close();
+              app.setView('learn');
+            }}
+          >
+            {w('Lessons & progress', 'Aulas e progresso', 'Lecciones y progreso')}
+            <b>→</b>
+          </button>
+          <button
+            className="ft-list"
+            onClick={() => {
+              close();
+              app.setView('drill');
+            }}
+          >
+            {w('Review exercises', 'Praticar e rever', 'Práctica y repaso')}
+            <b>→</b>
+          </button>
+          <button className="ft-list" onClick={() => open('l1u34m1')}>
+            {w('Start with sound', 'Começar pelo som', 'Empezar con el sonido')}
+            <b>→</b>
+          </button>
+          <button className="ft-list" onClick={() => open('l1u35m1')}>
+            {w(
+              'From the chords you know',
+              'A partir dos acordes que conheces',
+              'Desde los acordes que conoces',
+            )}
+            <b>→</b>
+          </button>
+          <h3>
+            {w('All lessons', 'Todas as aulas', 'Todas las lecciones')} · {list.length}
+          </h3>
+          {Array.from({ length: 9 }, (_, i) => (
+            <details key={i}>
+              <summary>
+                {w('Level', 'Nível', 'Nivel')} {i + 1}
+              </summary>
+              {list.filter((m) => m.level === 'l' + (i + 1)).map(row)}
+            </details>
+          ))}
+        </>
+      ) : (
+        list
+          .filter(
+            (m) =>
+              m.title.toLowerCase().includes(query.trim().toLowerCase()) ||
+              m.keywords.join(' ').includes(query.toLowerCase()),
+          )
+          .map(row)
+      )}
+    </>
+  );
+}
+
+function Chooser({ chord, choose }: PanelProps) {
+  const { topic, interval, single } = useStudio();
+  const { w, t, lang, distance } = useWords();
+  const key = useAppStore((s) => s.selectedKey),
+    scale = useAppStore((s) => s.selectedScale);
+  const instrument = useAppStore((s) => s.instrument),
+    capo = useAppStore((s) => s.capoFret);
+
+  const [root, setRoot] = useState<Note>(
+    topic === 'chords' ? chord.root : topic === 'notes' ? tone(single) : key,
+  );
+  const [symbol, write] = useState('');
+  const [bad, invalid] = useState(false);
+  const [oct, setOct] = useState(Math.floor(single / 12) - 1);
+  const select = (n: Note) => {
+    setRoot(n);
+    write('');
+    invalid(false);
+    if (topic === 'notes') {
+      setStudio({ single: (oct + 1) * 12 + pc(n), range: null });
+      close();
+    }
+    if (topic === 'keys') selectScale(n, scale);
+  };
+  const min = instrument === 'piano' ? 21 : 40 + capo,
+    max = instrument === 'piano' ? 108 : 86;
+  return (
+    <>
+      {topic === 'chords' && (
+        <>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const c = readSymbol(symbol.trim());
+              if (c) choose(c);
+              else invalid(true);
+            }}
+          >
+            <input
+              value={symbol}
+              onChange={(e) => {
+                write(e.target.value);
+                invalid(false);
+              }}
+              autoCapitalize="off"
+              spellCheck={false}
+              maxLength={50}
+              aria-label={w('Chord symbol', 'Símbolo do acorde', 'Símbolo del acorde')}
+              placeholder="Cmaj7/E, B♭maj9, G7♭9…"
+            />
+            <button type="submit">{t('nav.play')} ▸</button>
+          </form>
+          {bad && (
+            <p role="alert">
+              {w(
+                'Check the chord symbol. Try',
+                'Confirma o símbolo. Experimenta',
+                'Comprueba el símbolo. Prueba',
+              )}{' '}
+              Cmaj7/E.
+            </p>
+          )}
+          <button className="ft-list" onClick={() => setStudio({ panel: 'builder' })}>
+            {w('Identify a chord from notes', 'Identificar pelas notas', 'Identificar por las notas')} <b>→</b>
+          </button>
+        </>
+      )}
+      {topic === 'notes' && (
+        <label>
+          {w('Octave', 'Oitava', 'Octava')}
+          <select value={oct} onChange={(e) => setOct(+e.target.value)}>
+            {Array.from({ length: 9 }, (_, i) => i)
+              .filter((i) => 12 * i + 23 >= min && 12 * i + 12 <= max)
+              .map((i) => (
+                <option key={i}>{i}</option>
+              ))}
+          </select>
+        </label>
+      )}
+      <h3>{w('Start on', 'Começar em', 'Empezar en')}</h3>
+      <div className="ft-grid">
+        {roots.map((_, i) => {
+          const n = pc(root) === i ? root : preferredRootSpelling(i, topic === 'chords' ? 'major' : scale);
+          return (
+            <button
+              key={i}
+              aria-pressed={pc(root) === i}
+              disabled={topic === 'notes' && ((oct + 1) * 12 + i < min || (oct + 1) * 12 + i > max)}
+              onClick={() => select(n)}
+            >
+              {nameOf(n)}
+            </button>
+          );
+        })}
+      </div>
+      {topic === 'intervals' && (
+        <>
+          <h3>{w('Distance', 'Distância', 'Distancia')}</h3>
+          <div className="ft-pairs">
+            {Array.from({ length: 12 }, (_, i) => (
+              <button
+                key={i}
+                aria-pressed={i + 1 === interval}
+                onClick={() => {
+                  selectScale(root, scale);
+                  setStudio({ interval: i + 1 });
+                }}
+              >
+                {distance(i + 1)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {topic === 'chords' && (
+        <>
+          <h3>{w('Chord type', 'Tipo de acorde', 'Tipo de acorde')}</h3>
+          <div className="ft-pairs">
+            {qualities.map((q) => {
+              const c = buildChord(root, q);
+              return (
+                <button key={q} aria-pressed={q === chord.quality} onClick={() => choose(c)}>
+                  <b>{chordSymbol(c)}</b>
+                  <small>{qualityName(q, lang)}</small>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      {topic === 'scales' &&
+        SCALE_GROUPS.map((group) => (
+          <div key={group.id}>
+            <h3>{t('scaleGroup.' + group.id)}</h3>
+            <div className="ft-pairs">
+              {group.options.map((k) => (
+                <button
+                  key={k}
+                  aria-pressed={k === scale}
+                  onClick={() => {
+                    selectScale(preferredRootSpelling(pc(root), k), k);
+                  }}
+                >
+                  {t('scaleName.' + k)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      {topic === 'keys' && (
+        <div className="ft-pairs">
+          {(['major', 'natural_minor'] as const).map((k) => (
+            <button key={k} onClick={() => selectScale(root, k)}>
+              {nameOf(root)} {t('scaleName.' + k)}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+function Song() {
+  const saved = useAppStore((s) => s.progression);
+  const { w } = useWords();
+  const [input, set] = useState(''),
+    [bad, error] = useState(false);
+  return (
+    <>
+      {!getProgressionOffer() && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const list = input
+              .trim()
+              .split(/[\s,|]+/)
+              .map((s) => {
+                const chord = readSymbol(s);
+                return chord && symbolFor(chord);
+              });
+            if (!list.every((s): s is string => !!s) || list.length > MAX_PROGRESSION_CHORDS) {
+              error(true);
+              return;
+            }
+            useAppStore
+              .getState()
+              .setProgression({
+                chords: list,
+                bpm: saved?.bpm ?? DEFAULT_BPM,
+                beats: saved?.beats ?? DEFAULT_BEATS,
+              });
+            setStudio({ index: 0, range: null });
+            close();
+          }}
+        >
+          <input
+            placeholder={saved?.chords.join(' ') || 'Dm7 G7 Cmaj7'}
+            autoCapitalize="off"
+            aria-label={w('Enter chords', 'Inserir acordes', 'Escribir acordes')}
+            value={input}
+            onChange={(e) => {
+              set(e.target.value);
+              error(false);
+            }}
+          />
+          <button>{saved ? w('Replace', 'Substituir', 'Sustituir') : w('Apply', 'Aplicar', 'Aplicar')}</button>
+        </form>
+      )}
+      {bad && (
+        <p role="alert">
+          {w(
+            'Enter up to 16 valid chord symbols.',
+            'Insere até 16 símbolos válidos.',
+            'Introduce hasta 16 símbolos válidos.',
+          )}
+        </p>
+      )}
+      <ProgressionPanel />
+    </>
+  );
+}
+export function Panels(props: PanelProps) {
+  const { chord, actual, inv, voicings, vi, choose, play } = props;
+  const { topic, panel } = useStudio();
+  const { labels, w, t, inversion } = useWords();
+  const instrument = useAppStore((s) => s.instrument),
+    side = useAppStore((s) => s.neckNutSide),
+    top = useAppStore((s) => s.neckTopString);
+  const tuning = useAppStore((s) => s.guitarTuningId),
+    capo = useAppStore((s) => s.capoFret);
+  const key = useAppStore((s) => s.selectedKey),
+    scale = useAppStore((s) => s.selectedScale);
+  const app = useAppStore.getState();
+  if (!panel) return null;
+  const titles = {
+    choose: labels[topic],
+    bass: w('Choose the bass', 'Escolher o baixo', 'Elegir el bajo'),
+    voicing: w('Voicings', 'Disposições', 'Disposiciones'),
+    instrument: w('Instrument', 'Instrumento', 'Instrumento'),
+    course: w('Lessons', 'Aulas', 'Lecciones'),
+    builder: w('Build a chord', 'Construir um acorde', 'Construir un acorde'),
+    compare: w('Compare scales', 'Comparar escalas', 'Comparar escalas'),
+    song: labels.progressions,
+    guitar: t('practice.title'),
+    related: labels[topic],
+    chords: labels.chords,
+  };
+  const audible = fits(actual);
+  const sym = symbolFor(actual);
+  const save = app.progression;
+  return (
+    <Sheet
+      open
+      onClose={close}
+      title={titles[panel]}
+      closeLabel={w('Close', 'Fechar', 'Cerrar')}
+      testId="studio-sheet"
+      companions={panel === 'guitar'}
+    >
+      <div className="ft-sheet">
+        <Suspense fallback={<div role="status">…</div>}>
+          {panel === 'choose' && <Chooser {...props} />}
+          {panel === 'instrument' && (
+            <>
+              <div className="ft-pairs">
+                {(['piano', 'guitar'] as const).map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={instrument === v}
+                    onClick={() => {
+                      app.setInstrument(v);
+                      close();
+                    }}
+                  >
+                    {v === 'piano' ? 'Piano' : w('Guitar', 'Guitarra', 'Guitarra')}
+                  </button>
+                ))}
+              </div>
+              {instrument === 'guitar' && (
+                <>
+                  <h3>{w('Nut position', 'Posição da pestana', 'Posición de la cejuela')}</h3>
+                  <div className="ft-pairs">
+                    {(['left', 'right'] as const).map((v) => (
+                      <button key={v} aria-pressed={side === v} onClick={() => app.setNeckNutSide(v)}>
+                        {v === 'left' ? w('Left', 'Esquerda', 'Izquierda') : w('Right', 'Direita', 'Derecha')}
+                      </button>
+                    ))}
+                  </div>
+                  <h3>{w('Top string', 'Corda em cima', 'Cuerda superior')}</h3>
+                  <div className="ft-pairs">
+                    {(['low', 'high'] as const).map((v) => (
+                      <button key={v} aria-pressed={top === v} onClick={() => app.setNeckTopString(v)}>
+                        {v === 'low'
+                          ? w('6th · Low', '6.ª · Grave', '6.ª · Grave')
+                          : w('1st · High', '1.ª · Aguda', '1.ª · Aguda')}
+                      </button>
+                    ))}
+                  </div>
+                  <label>
+                    {w('Tuning', 'Afinação', 'Afinación')}
+                    <select value={tuning} onChange={(e) => app.setGuitarTuningId(e.target.value)}>
+                      {GUITAR_TUNINGS.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.shortName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Capo
+                    <select value={capo} onChange={(e) => setCapoFret(+e.target.value)}>
+                      <CapoOptions />
+                    </select>
+                  </label>
+                  <button className="ft-list" onClick={() => setStudio({ panel: 'guitar' })}>
+                    {t('practice.title')} <b>→</b>
+                  </button>
+                </>
+              )}
+            </>
+          )}
+          {panel === 'bass' &&
+            cleanChord(chord).map((n, i) => (
+              <button key={i} className="ft-list" aria-pressed={inv === i} onClick={() => choose(chord, i)}>
+                <span>▸ {inversion(i)}</span>
+                <b>{nameOf(n)}</b>
+              </button>
+            ))}
+          {panel === 'voicing' &&
+            voicings.map((v, i) => (
+              <button
+                className="ft-list"
+                key={i}
+                aria-pressed={i === vi}
+                onClick={() => {
+                  setStudio({ variant: i, range: null });
+                  close();
+                  play(v);
+                }}
+              >
+                <span>
+                  ▸ {i + 1} {v.notes.map(position).join(' · ')}
+                </span>
+                {instrument === 'guitar' && (
+                  <small>
+                    {Array.from({ length: 6 }, (_, r) => v.stops.find((x) => x.row === r)?.fret ?? '×').join(
+                      ' ',
+                    )}
+                  </small>
+                )}
+              </button>
+            ))}
+          {panel === 'course' && <Library chord={chord} inv={inv} />}
+          {panel === 'builder' && (
+            <>
+              <ChordBuilderPanel />
+              <button className="ft-list" onClick={close}>
+                {w('Back to the instrument', 'Voltar ao instrumento', 'Volver al instrumento')} →
+              </button>
+            </>
+          )}
+          {panel === 'compare' && <ScaleComparison inSheet />}
+          {panel === 'guitar' && <GuitarPractice />}
+          {panel === 'song' && <Song />}
+          {panel === 'related' && (
+            <>
+              {topic === 'chords' && (
+                <>
+                  <h3>
+                    {w('Keys containing', 'Tonalidades que incluem', 'Tonalidades que incluyen')}{' '}
+                    {chordSymbol(actual)}
+                  </h3>
+                  {audible.length ? (
+                    <div className="ft-pairs">
+                      {audible.map(({ root, scale }) => (
+                        <button
+                          key={nameOf(root) + scale}
+                          onClick={() => {
+                            selectScale(root, scale);
+                            jump('keys');
+                          }}
+                        >
+                          {nameOf(root)} {t('scaleName.' + scale)}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>
+                      {w(
+                        'No major or natural minor scale contains every note.',
+                        'Nenhuma escala maior ou menor natural contém todas as notas.',
+                        'Ninguna escala mayor o menor natural contiene todas las notas.',
+                      )}
+                    </p>
+                  )}
+                  {sym && (
+                    <button
+                      className="ft-list"
+                      disabled={(save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS}
+                      onClick={() => {
+                        const chords = addChord(save?.chords ?? [], actual);
+                        app.setProgression({
+                          chords,
+                          bpm: save?.bpm ?? DEFAULT_BPM,
+                          beats: save?.beats ?? DEFAULT_BEATS,
+                        });
+                        setStudio({ index: chords.length - 1 });
+                        jump('progressions');
+                      }}
+                    >
+                      {w('Add to progression', 'Juntar à progressão', 'Añadir a la progresión')} <b>＋</b>
+                    </button>
+                  )}
+                  <button className="ft-list" onClick={() => setStudio({ panel: 'builder' })}>
+                    {w('Identify a chord', 'Identificar um acorde', 'Identificar un acorde')} →
+                  </button>
+                </>
+              )}
+              {topic === 'scales' && (
+                <button className="ft-list" onClick={() => setStudio({ panel: 'compare' })}>
+                  {titles.compare} →
+                </button>
+              )}
+              <button className="ft-list" onClick={() => setStudio({ panel: 'course' })}>
+                {titles.course} →
+              </button>
+              {['chords', 'scales', 'keys', 'progressions'].includes(topic) && (
+                <button
+                  className="ft-list"
+                  onClick={() => {
+                    if (topic === 'chords') selectChord(chord, inv, useStudio.getState().variant);
+                    else if (topic === 'progressions') openProgressionPanel();
+                    else {
+                      app.setKey(key);
+                      app.setScale(scale);
+                    }
+                    close();
+                    void shareExploreLink();
+                  }}
+                >
+                  {w('Share', 'Partilhar', 'Compartir')} →
+                </button>
+              )}
+            </>
+          )}
+        </Suspense>
+      </div>
+    </Sheet>
+  );
+}

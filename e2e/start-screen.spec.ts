@@ -62,6 +62,8 @@ async function fresh(browser: Browser, v: Viewport, lang: Lang, init?: () => voi
     locale: WORDS[lang].locale, storageState: { cookies: [], origins: [] },
   });
   await context.addInitScript(() => {
+    // The original first-visit tour belongs to Classic. Studio opens directly on a question.
+    try { localStorage.setItem('fermatina.edition', 'classic'); } catch { /* blocked storage */ }
     const w = window as unknown as { __flash: string[]; __startSeen: boolean };
     w.__flash = [];
     w.__startSeen = false;
@@ -247,6 +249,7 @@ test.describe('the tour, a shared link, the language, the keyboard', () => {
 
   test('a Spanish browser gets Spanish on its first visit', async ({ browser }) => {
     const context = await browser.newContext({ locale: 'es-ES', storageState: { cookies: [], origins: [] }, serviceWorkers: 'block' });
+    await context.addInitScript(() => localStorage.setItem('fermatina.edition', 'classic'));
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 2, name: '¿Cuál es tu punto de partida?' })).toBeVisible({ timeout: 15_000 });

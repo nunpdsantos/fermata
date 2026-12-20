@@ -1,0 +1,262 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StaffNotation } from '../components/notation/StaffNotation';
+import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
+import { useAudio } from '../hooks/useAudio';
+import { useAppStore } from '../state/store';
+import { midi, nameOf, position, tone, type Voicing } from './music';
+import { useWords } from './words';
+import { useStudio, setStudio } from './session';
+import { solfegeName } from '../i18n/solfege';
+
+const white = (n: number) => [0, 2, 4, 5, 7, 9, 11].includes(n % 12);
+const whites = Array.from({ length: 88 }, (_, i) => i + 21).filter(white);
+const clip = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
+interface Props {
+  free: import('../core/types/music').PitchedNote | null;
+  grip: Voicing;
+  sounding: number[];
+  opens: number[];
+  target?: number;
+  tap: (n: number, staff: boolean) => void;
+  canReveal: boolean;
+}
+export function Board({ free, grip, opens, sounding, target, tap, canReveal }: Props) {
+  const { w, lang } = useWords();
+  const { notes, stops } = grip;
+  const instrument = useAppStore((s) => s.instrument);
+  const piano = instrument === 'piano',
+    flip = useAppStore((s) => s.neckNutSide === 'right'),
+    low = useAppStore((s) => s.neckTopString === 'low');
+  const capo = useAppStore((s) => s.capoFret),
+    held = useAppStore((s) => s.activeNotes),
+    sol = useAppStore((s) => s.showSolfege);
+  const { range, extra } = useStudio();
+  const [layout, layoutChanged] = useState<StaffLayoutInfo | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(340);
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new ResizeObserver((entries) => setWidth(entries[0].contentRect.width));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const ns = notes.map(midi);
+  const score = useMemo(() => (free ? [free] : notes), [free, notes]);
+  const octave = ns[0] + (ns[0] + 12 <= 108 ? 12 : -12);
+  const windowNotes = ns.length === 1 ? [ns[0], octave] : ns;
+  const [lo, hi] = [Math.min(...windowNotes), Math.max(...windowNotes)];
+  const bottom = whites.filter((k) => k <= lo).length - 1,
+    top = whites.findIndex((k) => k >= hi);
+  const minFret = Math.min(...stops.map((s) => s.fret)),
+    maxFret = Math.max(...stops.map((s) => s.fret));
+  const keyCount = Math.min(
+    52,
+    Math.max(width > 800 ? 15 : width > 540 ? 11 : 8, top - bottom + 1, extra ? 15 : 0),
+  );
+  const count = piano
+    ? keyCount
+    : Math.min(23 - capo, Math.max(extra ? Math.max(8, Math.floor(width / 52)) : 4, maxFret - minFret + 1));
+  const from = piano ? 0 : capo,
+    end = (piano ? whites.length : 23) - count;
+  const first = piano
+    ? bottom - Math.floor((count - top + bottom - 1) / 2)
+    : minFret - Math.floor((count - maxFret + minFret - 1) / 2);
+  const start = clip(range ?? first, from, end);
+  const visible = whites.slice(start, start + count);
+  const frets = Array.from({ length: count }, (_, i) => start + (flip ? count - 1 - i : i));
+  const middle = ns.reduce((a, b) => a + b, 0) / notes.length;
+  const { noteOn, noteOff } = useAudio();
+  const touches = useRef(new Map<number, number>());
+  useEffect(() => {
+    const active = touches.current;
+    function release() {
+      for (const n of active.values()) noteOff(n);
+      active.clear();
+    }
+    window.addEventListener('blur', release);
+    return () => {
+      release();
+      window.removeEventListener('blur', release);
+    };
+  }, [noteOff, instrument]);
+  const release = (id: number) => {
+    const n = touches.current.get(id);
+    touches.current.delete(id);
+    if (n !== undefined && ![...touches.current.values()].includes(n)) noteOff(n);
+  };
+  function hit(id: number, n: number) {
+    if (touches.current.get(id) === n) return;
+    release(id);
+    touches.current.set(id, n);
+    const note = tone(n);
+    tap(n, false);
+    void noteOn(note, note.octave).then((k) => {
+      if (![...touches.current.values()].includes(k)) noteOff(k);
+    });
+  }
+  function key(n: number, row?: number, fret?: number) {
+    const i = row === undefined ? ns.indexOf(n) : stops.findIndex((s) => s.row === row && s.fret === fret);
+    const selected = i >= 0,
+      note = selected ? notes[i] : tone(n);
+    const text = (sol && solfegeName(note, lang)) || nameOf(note);
+    const on = held.has(n) || sounding.includes(n);
+    return (
+      <button
+        type="button"
+        key={n}
+        data-midi={n}
+        data-chosen={selected || undefined}
+        data-on={on || undefined}
+        data-target={(selected && n === target) || undefined}
+        className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
+        aria-label={position(note) + (row !== undefined ? ' · ' + (6 - row) + ' / ' + fret : '')}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          hit(e.pointerId, n);
+        }}
+        onPointerMove={(e) => {
+          if (!touches.current.has(e.pointerId)) return;
+          const b = document
+            .elementFromPoint(e.clientX, e.clientY)
+            ?.closest<HTMLButtonElement>('button[data-midi]');
+          if (b) hit(e.pointerId, Number(b.dataset.midi));
+        }}
+        onPointerUp={(e) => release(e.pointerId)}
+        onLostPointerCapture={(e) => release(e.pointerId)}
+        onPointerCancel={(e) => release(e.pointerId)}
+        onClick={(e) => {
+          if (e.detail === 0) tap(n, true);
+        }}
+      >
+        {(selected && canReveal) || on || target === n ? (
+          <span>{text}</span>
+        ) : piano && n % 12 === 0 ? (
+          <small>{position(note)}</small>
+        ) : null}
+      </button>
+    );
+  }
+  const colors = useMemo(
+    () =>
+      Object.fromEntries(
+        notes.map((n, i) => [
+          i,
+          sounding.includes(midi(n)) || held.has(midi(n)) ? 'var(--ft-fire)' : 'var(--ft-green)',
+        ]),
+      ),
+    [notes, sounding, held],
+  );
+  const playNote = w('Hear', 'Ouvir', 'Escuchar');
+  const sideways = !piano && flip ? -1 : 1;
+  const slide = (by: number) =>
+    setStudio({ range: clip(start + by * Math.max(1, Math.floor(count / 2)), from, end) });
+  return (
+    <div className="ft-board" ref={ref}>
+      <div className="ft-score-scroll">
+        <div className="ft-staff" style={{ minWidth: Math.min(700, 46 + notes.length * 33) }}>
+          <StaffNotation
+            notes={score}
+            height={104}
+            clef={piano && (free ? midi(free) : middle) < 58 ? 'bass' : 'treble'}
+            followInstrument
+            noteColors={colors}
+            onLayout={layoutChanged}
+          />
+          {score.map((note, i) => {
+            const x = layout?.xs[i] ?? (width * (i + 0.5)) / score.length;
+            const step =
+              layout?.xs.length === score.length
+                ? Math.min(64, ...layout.xs.slice(1).map((v, k) => v - layout.xs[k]))
+                : 32;
+            return (
+              <button
+                type="button"
+                key={i}
+                data-score={midi(note)}
+                aria-label={playNote + ' ' + position(note)}
+                style={{ left: x, width: Math.max(23, step) }}
+                onClick={() => tap(midi(note), true)}
+              >
+                <span>{(sol && solfegeName(note, lang)) || nameOf(note)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {piano ? (
+        <div className="ft-piano">
+          {visible.map((n, i) => (
+            <div key={n}>
+              {key(n)}
+              {i < visible.length - 1 && !white(n + 1) && key(n + 1)}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="ft-guitar">
+          <div className="ft-numbers">
+            {frets.map((f) => (
+              <span key={f}>{f === capo ? (capo ? 'C' + capo : w('Open', 'Solta', 'Aire')) : f}</span>
+            ))}
+          </div>
+          <div className="ft-neck">
+            {opens.map((_, i) => {
+              const row = low ? i : 5 - i;
+              return (
+                <div
+                  key={row}
+                  className="ft-string"
+                  style={{ '--thread': 2.85 - 0.36 * row + 'px' } as React.CSSProperties}
+                >
+                  <b>{nameOf(tone(opens[row] + capo))}</b>
+                  {frets.map((f) => (
+                    <div
+                      key={f}
+                      className={f === capo ? (flip ? 'ft-nut-r' : 'ft-nut-l') : ''}
+                      data-inlay={(i === 3 && [3, 5, 7, 9, 12, 15, 17, 19, 21].includes(f)) || undefined}
+                    >
+                      {key(opens[row] + f, row, f)}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      <div className="ft-range">
+        <button
+          aria-label={w('Move left', 'Mover para a esquerda', 'Mover a la izquierda')}
+          disabled={sideways === 1 ? start === from : start === end}
+          onClick={() => slide(-sideways)}
+        >
+          ‹
+        </button>
+        <button
+          aria-label={w('Centre on notes', 'Centrar nas notas', 'Centrar en las notas')}
+          onClick={() => setStudio({ range: null })}
+        >
+          {range !== null ? '↺ ' : ''}
+          {piano
+            ? position(tone(visible[0])) + ' – ' + position(tone(visible.at(-1)!))
+            : w('Frets', 'Trastes', 'Trastes') + ' ' + start + ' – ' + (start + count - 1)}
+        </button>
+        <button
+          aria-label={w('Move right', 'Mover para a direita', 'Mover a la derecha')}
+          disabled={sideways === 1 ? start === end : start === from}
+          onClick={() => slide(sideways)}
+        >
+          ›
+        </button>
+        <button onClick={() => setStudio({ extra: !extra, range: null })}>
+          {extra
+            ? w('↤  Fit', '↤  Ajustar', '↤  Ajustar')
+            : piano
+              ? w('↔  More keys', '↔  Mais teclas', '↔  Más teclas')
+              : w('↔  More frets', '↔  Mais trastes', '↔  Más trastes')}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { studio } from '../../studio/session';
 import { TopBar } from './TopBar.tsx';
 import { InstrumentDock } from './InstrumentDock.tsx';
 import { ToastRegion } from './ToastRegion.tsx';
@@ -51,7 +52,7 @@ export function AppShell({ children }: AppShellProps) {
     return () => ro.disconnect();
   }, []);
 
-  const hasDock = view !== 'drill';
+  const hasDock = view !== 'drill' && (!studio || view !== 'explore');
   useToastAvoid(dockRef, hasDock);
   // The sheet at Full covers the view: the view is then inert, so Tab never
   // lands on a control hidden under the sheet (WCAG 2.4.11; the W11-A focus
@@ -86,7 +87,7 @@ export function AppShell({ children }: AppShellProps) {
       <LanguageOffer />
       {/* After a 'new' / 'player' start-screen door (state/startHint.ts):
           one line in the flow, Explore only — it covers nothing. */}
-      <StartHint />
+      {!studio && <StartHint />}
       <div ref={bodyRef} className="flex-1 min-h-0 flex flex-col">
         <main id="main-content" tabIndex={-1} className="flex-1 overflow-hidden flex flex-col min-h-0 outline-none" inert={sheetCoversView || undefined}>
           {children}

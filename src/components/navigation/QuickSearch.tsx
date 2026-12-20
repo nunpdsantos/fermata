@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, m } from 'framer-motion';
+import {studio,setStudio,showTopic} from '../../studio/session';
 import { useAppStore } from '../../state/store.ts';
 import { useBackLayer } from '../../state/appHistory';
 import { getResults, searchNames, type SearchResultType } from './quickSearchResults.ts';
@@ -225,6 +226,10 @@ export function QuickSearch() {
       }
       const before = useAppStore.getState().view;
       r.action();
+      if(studio && (r.type==='Chord'||r.type==='Scale'||r.type==='Key')){
+        showTopic(r.type==='Chord'?'chords':r.type==='Key'?'keys':'scales');
+        setStudio({path:'explore',variant:0});
+      }
       setQuickSearchOpen(false);
       setQuery('');
       if (before !== 'explore' && useAppStore.getState().view === 'explore') {

@@ -71,7 +71,9 @@ describe('release 17 (2026-11-20): the second audit round', () => {
 describe('release 18 (2026-11-24): the leftovers round', () => {
   it('follows release 17: not critical, one line per language within 160 characters, the app\'s own words for what it names', async () => {
     const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
-    const [note, previous] = releases;
+    const at = releases.findIndex((r) => r.release === 18);
+    expect(at).toBeGreaterThanOrEqual(0);
+    const [note, previous] = releases.slice(at);
     expect([note.release, note.date, note.critical]).toEqual([18, '2026-11-24', false]);
     expect(previous.release).toBe(17);
     for (const lang of ['en', 'pt', 'es'] as const) expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
@@ -134,5 +136,16 @@ describe('versionInfo (dist/version.json)', () => {
 
   it('criticalSince 0 when no release was ever critical', () => {
     expect(versionInfo([entry(2), entry(1)], 'b', 'd').criticalSince).toBe(0);
+  });
+});
+
+describe('release 19 (2026-12-20): Studio and Classic', () => {
+  it('follows release 18 and offers a non-critical update in all three languages', () => {
+    const [note, previous] = parseReleaseNotes(JSON.parse(releaseNotesSource));
+    expect([note.release, note.date, note.critical, previous.release]).toEqual([19, '2026-12-20', false, 18]);
+    for (const lang of ['en', 'pt', 'es'] as const) {
+      expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
+      expect(note.notes[lang]).toMatch(/Classic|clás[s]?ica/);
+    }
   });
 });

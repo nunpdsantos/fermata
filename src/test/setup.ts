@@ -22,6 +22,9 @@
  * `LEGACY_NECK_SAVE`, e2e/helpers/welcome.ts.)
  */
 try {
+  // Existing component contracts describe the Classic layout. Studio has its
+  // own test suite and boots from empty storage in the browser.
+  localStorage.setItem('fermatina.edition', 'classic');
   localStorage.setItem('music-theory-app', JSON.stringify({ state: {}, version: 6 }));
 } catch {
   // a test environment without storage: nothing to seed

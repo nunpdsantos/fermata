@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 19,
+      "date": "2026-12-20",
+      "critical": false,
+      "notes": {
+        "en": "Learn and Explore share a playable staff and instrument. Find the circle of fifths in Keys. Use the menu to return to Classic with your progress.",
+        "pt": "Aprender e Explorar partilham a pauta e o instrumento. O ciclo das quintas fica em Tonalidades. O menu permite voltar à versão clássica sem perder o progresso.",
+        "es": "Aprender y Explorar comparten pentagrama e instrumento. El círculo de quintas está en Tonalidades. Vuelve a Classic desde el menú sin perder tu progreso."
+      }
+    },
+    {
       "release": 18,
       "date": "2026-11-24",
       "critical": false,

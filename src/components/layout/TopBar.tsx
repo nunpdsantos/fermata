@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, type ViewMode } from '../../state/store.ts';
+import { studio, switchEdition, useStudio, showPath, setStudio } from '../../studio/session';
 import { Segment } from '../ui/Segment.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Menu } from '../ui/Menu.tsx';
@@ -158,11 +159,15 @@ export function TopBar() {
   // - from 1024 px the right column has room: no slot (measured, nothing moves).
   // Where no microphone can work there is no switch, no slot and no swap.
   const [micWorks] = useState(microphoneSupported);
+  const listening = useMic(s=>s.state.kind!=='off');
   const micShown = micWorks && offerMic;
   const tiny = useMediaQuery('(max-width: 359px)');
   const phone = useMediaQuery('(max-width: 639px)');
   const tablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
-  const narrow = tiny || (micShown && phone);
+  const narrow = !studio && (tiny || (micShown && phone));
+  const path = useStudio(s=>s.path);
+  const instrument = useAppStore(s=>s.instrument);
+  const text = (en:string, pt:string, es:string) => i18n.language.startsWith('pt') ? pt : i18n.language.startsWith('es') ? es : en;
   const micSlot = micWorks && !offerMic && (tiny || tablet);
   const updateReady = usePwaUpdateStore((s) => s.needRefresh);
   // Put off with "Later": a dot on "⋯" says an update is waiting in there.
@@ -203,7 +208,12 @@ export function TopBar() {
         <span className="app-brand max-[744px]:sr-only [@media(max-height:500px)]:sr-only">{t('nav.musicTheory')}</span>
       </div>
 
-      <Segment
+      {studio ? (
+        <nav className="ft-paths" aria-label={t('nav.appViews')}>
+          <button id={view==='drill'?'tab-drill':'tab-learn'} aria-pressed={view!=='explore'||path!=='explore'} onClick={()=>view==='drill'?setView('learn'):showPath('learn')}>{t('nav.learn')}</button>
+          <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={()=>showPath('explore')}>{t('nav.explore')}</button>
+        </nav>
+      ) : <Segment
         mode="tabs"
         label={t('nav.appViews')}
         value={view}
@@ -216,12 +226,17 @@ export function TopBar() {
           controls: `${v}-panel`,
           data: { 'data-tab': v },
         }))}
-      />
+      />}
 
-      <div className="flex items-center gap-1 justify-end">
-        {micShown && <MicSwitch place="bar" note={!checkOpen && !tunerOpen} />}
+      <div className="flex items-center gap-1 justify-end ft-tools">
+        {studio && view==='explore' && <button className="ft-voice" aria-label={text('Instrument','Instrumento','Instrumento')} onClick={()=>setStudio({panel:'instrument'})}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {instrument==='piano'?<path d="M2 5h20v14H2zM7 5v8M9 13v6M15 13v6M17 5v8M6 5h2v8H6zM16 5h2v8h-2z"/>:<><path d="M11.5 7a3.5 3.5 0 0 0-4 2.5Q7 11 5 11.6c-4.8 1.1-4.5 6-.8 8.6 2.8 2.1 6.5 1.8 7.4-1.9q.3-1.5 2-2.6 3.6-1.7 1-5.6L22 4l-2-2-6.7 6.5z"/><circle cx="10" cy="13" r="1.7"/></>}
+          </svg><span>{instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}</span>
+        </button>}
+        {micShown && (!studio || !phone || checkOpen || listening) && <MicSwitch place="bar" note={!checkOpen && !tunerOpen} />}
         {/* The switch's place, kept where it is not offered: empty, inert, unseen by screen readers. */}
-        {micSlot && <span className="mic-slot" aria-hidden="true" data-testid="mic-slot" />}
+        {!studio && micSlot && <span className="mic-slot" aria-hidden="true" data-testid="mic-slot" />}
         {/* One search button: icon only (a --tap square) on phones. */}
         {!narrow && (
           <Button
@@ -245,7 +260,11 @@ export function TopBar() {
           items={[
             ...(narrow ? [{ id: 'search', label: t('nav.search'), onSelect: openSearch }] : []),
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
-            { id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround },
+            ...(!tourPlaying ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Try Studio','Experimentar Studio','Probar Studio'),onSelect:()=>switchEdition(view)}] : []),
+            ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [
+              { id:'ft-course', label:text('Lessons & progress','Aulas e progresso','Lecciones y progreso'), onSelect:()=>setView('learn') },
+              { id:'ft-practice', label:text('Practise','Praticar','Practicar'), onSelect:()=>setView('drill') },
+            ]),
             ...(offerTuner ? [{ id: 'tuner', label: t('tunerEntry.menuItem'), onSelect: openTuner }] : []),
             ...(offerMetronome ? [{ id: 'metronome', label: t('metronomeToolEntry.menuItem'), onSelect: openMetronome }] : []),
             ...(offerReport ? [{ id: 'report', label: t('report.menuItem'), onSelect: reportProblem }] : []),

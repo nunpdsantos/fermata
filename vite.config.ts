@@ -390,6 +390,8 @@ export default defineConfig({
           return isTranslatedContent(entry) ? 'assets/i18n-[name]-[hash].js' : 'assets/[name]-[hash].js';
         },
         manualChunks(id) {
+          // Keep the stable renderer cacheable across new Studio releases.
+          if (/node_modules\/(react-dom|react|scheduler)\//.test(id)) return 'react-runtime';
           if (id.includes('node_modules/vexflow')) return 'vexflow';
           if (id.includes('node_modules/framer-motion')) return 'framer-motion';
           if (id.includes('node_modules/zustand')) return 'zustand';
