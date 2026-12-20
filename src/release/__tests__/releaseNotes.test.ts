@@ -152,10 +152,20 @@ describe('release 19 (2026-12-20): Studio and Classic', () => {
 });
 
 it('introduces the playable opening and open strings in release 20', () => {
-  const [note, previous] = parseReleaseNotes(JSON.parse(releaseNotesSource));
+  const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
+  const [note, previous] = releases.slice(releases.findIndex((r) => r.release === 20));
   expect([note.release, note.date, note.critical, previous.release]).toEqual([20, '2026-12-20', false, 19]);
   for (const lang of ['en', 'pt', 'es'] as const) {
     expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
     expect(note.notes[lang]).toMatch(/minor|menor/);
   }
+});
+
+it('announces the new bookmark and home screen mark in release 21', () => {
+  const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
+  const [note, previous] = releases.slice(releases.findIndex((r) => r.release === 21));
+  expect([note.release, note.date, note.critical, previous.release]).toEqual([21, '2026-12-20', false, 20]);
+  expect(note.notes.en).toContain('bookmarks');
+  expect(note.notes.pt).toContain('favoritos');
+  expect(note.notes.es).toContain('favoritos');
 });
