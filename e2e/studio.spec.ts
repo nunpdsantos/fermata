@@ -31,7 +31,14 @@ test('first visit teaches, Explore keeps the inversion on piano and guitar and o
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('.ft-question')).toHaveText('Which note changes?');
+  await expect(page.locator('.ft-question')).toHaveText('C major');
+  await page.getByRole('button', { name: 'Play C major' }).tap();
+  await page.getByRole('button', { name: 'Try minor' }).tap();
+  await expect(page.locator('.ft-comparison')).toContainText('E → E♭');
+  await expect(page.locator('[data-score][data-change]')).toHaveAttribute('data-score', '63');
+  await expect(page.locator('[data-midi][data-change]')).toHaveAttribute('data-midi', '63');
+  await page.getByRole('button', { name: 'Try major' }).tap();
+  await expect(page.locator('[data-midi][data-change]')).toHaveAttribute('data-midi', '64');
   await page.locator('#tab-explore').tap();
   await enter(page, 'Cmaj7/E');
   await checkNotes(page, 4);
@@ -74,4 +81,47 @@ test('the Classic link works on a clean visit without locking a visitor into Cla
   await expect(page.locator('#tab-drill')).toBeVisible();
   await page.goto('/');
   await expect(page.locator('.ft-frame')).toBeVisible();
+});
+
+test('open strings are playable outside the nut on either side and follow the capo', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.ft-voice').tap();
+  await page.getByRole('button', { name: 'Guitar', exact: true }).tap();
+  const open = page.locator('.ft-neck button[data-open]');
+  const selected = page.locator('.ft-neck [data-open][data-chosen]');
+  await expect(open).toHaveCount(6);
+  await expect(selected).toHaveText('G');
+  await expect(selected).toHaveAccessibleName(/string 3 · Open/);
+  await expect(selected.locator('span')).toHaveCSS('border-top-width', '2px');
+  await expect(page.locator('.ft-space [data-chosen] span').first()).toHaveCSS('border-top-width', '0px');
+  const positions = async () => {
+    const string = page.locator('.ft-string').first();
+    const openBox = (await string.locator('button[data-open]').boundingBox())!;
+    const fretted = (await string.locator('.ft-space').first().boundingBox())!;
+    expect(openBox.width).toBeGreaterThanOrEqual(44);
+    expect(openBox.width).toBeLessThan(fretted.width);
+    return openBox.x > fretted.x ? 'right' : 'left';
+  };
+  expect(await positions()).toBe('right');
+  await page.getByRole('button', { name: 'Try minor' }).tap();
+  await expect(page.locator('.ft-fret[data-change]')).toHaveText('E♭');
+  await expect(selected).toHaveText('G');
+  await page.locator('.ft-voice').tap();
+  await page.getByRole('button', { name: 'Left', exact: true }).tap();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.ft-sheet')).toBeHidden();
+  expect(await positions()).toBe('left');
+  await open.first().tap();
+  await expect(page.locator('[data-score]')).toHaveAttribute('data-score', '40');
+  await page.locator('.ft-voice').tap();
+  await page.locator('.ft-sheet select').last().selectOption('2');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Centre on notes' }).tap();
+  const left = page.getByRole('button', { name: 'Move left' });
+  for (let i = 0; i < 12 && (await left.isEnabled()); i++) await left.tap();
+  await expect(open).toHaveCount(6);
+  await expect(open.first()).toHaveAttribute('data-midi', '42');
+  await expect(page.locator('.ft-numbers .ft-open')).toHaveText('Capo 2');
+  await page.getByRole('button', { name: 'Move right' }).tap();
+  await expect(open).toHaveCount(0);
 });

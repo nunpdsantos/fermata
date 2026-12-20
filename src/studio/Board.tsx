@@ -17,10 +17,11 @@ interface Props {
   sounding: number[];
   opens: number[];
   target?: number;
+  changedPitch?: number;
   tap: (n: number, staff: boolean) => void;
   canReveal: boolean;
 }
-export function Board({ free, grip, opens, sounding, target, tap, canReveal }: Props) {
+export function Board({ free, grip, opens, sounding, target, changedPitch, tap, canReveal }: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
   const instrument = useAppStore((s) => s.instrument);
@@ -64,6 +65,8 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
   const start = clip(range ?? first, from, end);
   const visible = whites.slice(start, start + count);
   const frets = Array.from({ length: count }, (_, i) => start + (flip ? count - 1 - i : i));
+  const openVisible = !piano && start === capo;
+  const openLabel = w('Open', 'Solta', 'Aire');
   const middle = ns.reduce((a, b) => a + b, 0) / notes.length;
   const { noteOn, noteOff } = useAudio();
   const touches = useRef(new Map<number, number>());
@@ -99,6 +102,11 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
     const selected = i >= 0,
       note = selected ? notes[i] : tone(n);
     const text = (sol && solfegeName(note, lang)) || nameOf(note);
+    const open = fret === capo;
+    const stringLabel = row === undefined ? '' : w('string ', 'corda ', 'cuerda ') + (6 - row);
+    const fretLabel = open
+      ? openLabel + (capo ? ' · Capo ' + capo : '')
+      : w('fret ', 'traste ', 'traste ') + fret;
     const on = held.has(n) || sounding.includes(n);
     return (
       <button
@@ -106,10 +114,12 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
         key={n}
         data-midi={n}
         data-chosen={selected || undefined}
+        data-open={open || undefined}
+        data-change={(selected && n % 12 === changedPitch) || undefined}
         data-on={on || undefined}
         data-target={(selected && n === target) || undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
-        aria-label={position(note) + (row !== undefined ? ' · ' + (6 - row) + ' / ' + fret : '')}
+        aria-label={position(note) + (row === undefined ? '' : ' · ' + stringLabel + ' · ' + fretLabel)}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -131,6 +141,8 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
       >
         {(selected && canReveal) || on || target === n ? (
           <span>{text}</span>
+        ) : open ? (
+          <small>{text}</small>
         ) : piano && n % 12 === 0 ? (
           <small>{position(note)}</small>
         ) : null}
@@ -142,10 +154,16 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
       Object.fromEntries(
         notes.map((n, i) => [
           i,
-          sounding.includes(midi(n)) || held.has(midi(n)) ? 'var(--ft-fire)' : 'var(--ft-green)',
+          (
+            free || changedPitch === undefined
+              ? sounding.includes(midi(n)) || held.has(midi(n))
+              : midi(n) % 12 === changedPitch
+          )
+            ? 'var(--ft-fire)'
+            : 'var(--ft-green)',
         ]),
       ),
-    [notes, sounding, held],
+    [notes, sounding, held, changedPitch, free],
   );
   const playNote = w('Hear', 'Ouvir', 'Escuchar');
   const sideways = !piano && flip ? -1 : 1;
@@ -174,6 +192,7 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
                 type="button"
                 key={i}
                 data-score={midi(note)}
+                data-change={(!free && midi(note) % 12 === changedPitch) || undefined}
                 aria-label={playNote + ' ' + position(note)}
                 style={{ left: x, width: Math.max(23, step) }}
                 onClick={() => tap(midi(note), true)}
@@ -194,10 +213,12 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
           ))}
         </div>
       ) : (
-        <div className="ft-guitar">
+        <div className="ft-guitar" data-nut={openVisible ? (flip ? 'right' : 'left') : undefined}>
           <div className="ft-numbers">
             {frets.map((f) => (
-              <span key={f}>{f === capo ? (capo ? 'C' + capo : w('Open', 'Solta', 'Aire')) : f}</span>
+              <span key={f} className={f === capo ? 'ft-open' : undefined}>
+                {f === capo ? (capo ? 'Capo ' + capo : openLabel) : f}
+              </span>
             ))}
           </div>
           <div className="ft-neck">
@@ -209,12 +230,14 @@ export function Board({ free, grip, opens, sounding, target, tap, canReveal }: P
                   className="ft-string"
                   style={{ '--thread': 2.85 - 0.36 * row + 'px' } as React.CSSProperties}
                 >
-                  <b>{nameOf(tone(opens[row] + capo))}</b>
+                  {!openVisible && <b>{nameOf(tone(opens[row] + capo))}</b>}
                   {frets.map((f) => (
                     <div
                       key={f}
-                      className={f === capo ? (flip ? 'ft-nut-r' : 'ft-nut-l') : ''}
-                      data-inlay={(i === 3 && [3, 5, 7, 9, 12, 15, 17, 19, 21].includes(f)) || undefined}
+                      className={f === capo ? 'ft-open' : 'ft-space'}
+                      data-inlay={
+                        (f !== capo && i === 3 && [3, 5, 7, 9, 12, 15, 17, 19, 21].includes(f)) || undefined
+                      }
                     >
                       {key(opens[row] + f, row, f)}
                     </div>

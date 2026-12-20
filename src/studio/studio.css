@@ -255,6 +255,29 @@
   min-height: 3em;
   margin-top: 16px;
 }
+.ft-copy.ft-comparison {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 2em;
+  margin-top: 6px;
+  white-space: pre-wrap;
+}
+.ft-comparison strong {
+  color: var(--ft-fire);
+  font-weight: 670;
+  white-space: nowrap;
+}
+.ft-actions[data-comparing] button:first-child {
+  color: var(--ft-fire);
+  border-bottom: 3px solid;
+}
+.ft-actions[data-comparing] button:last-child {
+  color: var(--ft-green);
+}
+.ft-actions[data-comparing] button:last-child span {
+  font-size: 1.15em;
+}
 .ft-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -433,11 +456,19 @@
     0 0 0 6px #c65e28;
 }
 .ft-guitar {
+  --open-width: clamp(48px, 14%, 60px);
+  --left: 0px;
+  --right: 0px;
   display: flex;
   flex-direction: column;
 }
+.ft-guitar[data-nut='left'] {
+  --left: var(--open-width);
+}
+.ft-guitar[data-nut='right'] {
+  --right: var(--open-width);
+}
 .ft-numbers {
-  padding-left: 26px;
   padding-bottom: 7px;
   display: flex;
   text-align: center;
@@ -445,20 +476,66 @@
   font-weight: 660;
   color: var(--ft-dim);
 }
-.ft-numbers span {
-  flex: 1;
+.ft-guitar:not([data-nut]) .ft-numbers {
+  padding-left: 26px;
+}
+.ft-numbers span,
+.ft-string > div {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.ft-numbers .ft-open,
+.ft-string > .ft-open {
+  flex: 0 0 var(--open-width);
+}
+.ft-numbers .ft-open {
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: -0.025em;
 }
 .ft-neck {
   position: relative;
   flex: 1;
   display: grid;
   grid-template-rows: repeat(6, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   border-radius: 7px;
+}
+/* The wood and strings stop at the nut. The margin belongs to the open strings. */
+.ft-neck::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--right) 0 var(--left);
+  border-radius: 6px;
   background:
     repeating-linear-gradient(-1deg, #fff6be03 0 1px, transparent 1px 4px),
     linear-gradient(106deg, #3d281f, #774630 41%, #45281d 93%);
-  overflow: hidden;
   box-shadow: 0 3px 6px #32170718;
+}
+.ft-guitar[data-nut='right'] .ft-neck::before {
+  border-radius: 6px 0 0 6px;
+}
+.ft-guitar[data-nut='left'] .ft-neck::before {
+  border-radius: 0 6px 6px 0;
+}
+.ft-guitar[data-nut] .ft-neck::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  top: -1px;
+  bottom: -1px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #bca77d, #ffefd0 34%, #f9ebca 73%, #ceb68d);
+  box-shadow:
+    0 0 0 1px #755d3d80,
+    0 1px 3px #35231335;
+  pointer-events: none;
+}
+.ft-guitar[data-nut='left'] .ft-neck::after {
+  left: var(--left);
+}
+.ft-guitar[data-nut='right'] .ft-neck::after {
+  right: var(--right);
 }
 .ft-string {
   display: flex;
@@ -475,8 +552,13 @@
 }
 .ft-string > div {
   position: relative;
-  flex: 1;
-  border-left: 2px solid #c8ae88;
+}
+.ft-space + .ft-space::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 2px;
+  background: #c8ae88;
   box-shadow:
     inset 1px 0 #fff2db7a,
     -1px 0 #26180ebb;
@@ -491,19 +573,17 @@
   height: 8px;
   border-radius: 50%;
 }
-.ft-neck div.ft-nut-r {
-  border-left: 6px solid #f6e5bd;
-  background: #2d1e187a;
+.ft-string:first-child b {
+  border-radius: 6px 0 0;
 }
-.ft-neck div.ft-nut-l {
-  border-right: 6px solid #f6e5bd;
-  background: #2d1e187a;
+.ft-string:last-child b {
+  border-radius: 0 0 0 6px;
 }
 .ft-string:after {
   content: '';
   position: absolute;
-  left: 26px;
-  right: 0;
+  left: var(--left);
+  right: var(--right);
   top: 50%;
   height: var(--thread);
   pointer-events: none;
@@ -521,6 +601,43 @@
   width: min(36px, 80%, 3.85dvh);
   min-width: 21px;
   font-size: clamp(12px, 1.5vw, 16px);
+}
+.ft-guitar:not([data-nut]) .ft-string::after {
+  left: 26px;
+}
+/* Keep the first fret's marker centred in the wood, clear of the nut. */
+.ft-open + .ft-space .ft-fret {
+  padding-left: 7px;
+}
+.ft-space:has(+ .ft-open) .ft-fret {
+  padding-right: 7px;
+}
+.ft-open small {
+  color: var(--ft-dim);
+  font-size: 14px;
+  font-weight: 560;
+}
+.ft-piano [data-change] span,
+.ft-fret[data-change] span {
+  color: white;
+  background: #ad421c;
+  box-shadow:
+    0 0 0 2px #fffaf1,
+    0 0 0 4px #ad421c52;
+}
+.ft-staff button[data-change] {
+  color: var(--ft-fire);
+  font-weight: 750;
+}
+.ft-fret[data-open] span {
+  border: 2px solid currentColor;
+  background: var(--bg);
+  color: var(--ft-green);
+  box-shadow: none;
+}
+.ft-fret[data-open]:is([data-on], [data-change], [data-target]) span {
+  color: var(--ft-fire);
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
 }
 .ft-range {
   display: flex;

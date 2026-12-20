@@ -136,7 +136,7 @@ export default function Studio() {
     [playing, mark] = useState('');
   const [attempt, answer] = useState({ id: '', i: 0, miss: '' });
   const [practice, practise] = useState(false);
-  const [comparison, compared] = useState<string[]>([]);
+  const [changedChord, setChangedChord] = useState('');
   const [response, reply] = useState({ id: '', value: '' });
   const listen = (value: string) => reply({ id: attemptId, value });
   const [free, played] = useState<PitchedNote | null>(null);
@@ -214,7 +214,7 @@ export default function Studio() {
     const data = interpret(c, i);
     shift(null);
     practise(false);
-    compared([]);
+    setChangedChord('');
     selectChord(c, i);
     play(chordGrips(data.actual)[0]);
   }
@@ -289,7 +289,7 @@ export default function Studio() {
     if (sub === topic) return;
     stop();
     practise(false);
-    compared([]);
+    setChangedChord('');
     listen('');
     shift(null);
     if (sub === 'progressions' && !saved) {
@@ -304,6 +304,7 @@ export default function Studio() {
   const compare = chords && vi === 0 && !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality);
   function tap(value: number, staff: boolean) {
     const n = grip.notes.find((x) => midi(x) === value) ?? tone(value);
+    if (changedChord) setChangedChord('');
     if (staff) hear(n);
     else {
       stop();
@@ -317,14 +318,10 @@ export default function Studio() {
       const correct = value === midi(target);
       answer({ id: attemptId, i: correct ? step + 1 : step, miss: correct ? '' : position(n) });
     } else if (!exploring && !explain && !practice) {
-      if (compare && !['major', 'minor'].every((q) => comparison.includes(nameOf(chord.root) + q))) {
-        listen('both');
-        return;
-      }
+      // On the introductory triad the instrument is free to play, without a right or wrong answer.
+      if (compare) return;
       const matching = chords
-        ? compare
-          ? [chord, compareMinor(chord)].some((c) => pc(c.notes[1]) === pc(n))
-          : value === midi(grip.notes[0])
+        ? value === midi(grip.notes[0])
         : notes
           ? pc(n) === chosen % 12 && value !== chosen
           : intervals
@@ -380,6 +377,21 @@ export default function Studio() {
             ? [info.signatureText, info.relative].filter(Boolean).join(' · ')
             : grip.notes.map(nameOf).join(' · ');
   const canPlayBack = !sequence && !keys;
+  const comparing = compare && !practice && !exploring && !explain;
+  const changed = comparing && changedChord === chordSymbol(chord);
+  const minor = chord.quality === 'minor';
+  const compareText = changed ? (
+    <>
+      <strong>
+        {nameOf(compareMinor(chord).notes[1])} → {nameOf(chord.notes[1])}
+      </strong>
+      {minor
+        ? w('Down one semitone', 'Desce um semitom', 'Baja un semitono')
+        : w('Up one semitone', 'Sobe um semitom', 'Sube un semitono')}
+    </>
+  ) : (
+    chord.notes.map(nameOf).join('  ·  ')
+  );
   const firstNote = grip.notes[0];
   const guide =
     practice && canPlayBack
@@ -387,7 +399,7 @@ export default function Studio() {
         ? w('Play it back', 'Toca de memória', 'Toca de memoria')
         : w('You played it!', 'Conseguiste!', '¡Lo has conseguido!')
       : compare
-        ? w('Which note changes?', 'Que nota muda?', '¿Qué nota cambia?')
+        ? title
         : chords
           ? w('Which note is lowest?', 'Qual é a nota mais grave?', '¿Cuál es la nota más grave?')
           : notes
@@ -397,7 +409,6 @@ export default function Studio() {
               : keys || sequence
                 ? w('Which note feels like home?', 'Qual é a tónica?', '¿Cuál es la tónica?')
                 : w('Find the smallest step', 'Encontra o menor passo', 'Encuentra el paso menor');
-  const third = compare ? nameOf(chord.notes[1]) : '';
   const solved = heard === 'yes';
   const message =
     practice && canPlayBack
@@ -410,54 +421,47 @@ export default function Studio() {
           ' / ' +
           grip.notes.length
         : grip.notes.map(position).join(' · ')
-      : solved
-        ? w('Yes. ', 'Certo. ', 'Correcto. ') +
-          (compare ? third + ' ↔ ' + nameOf(compareMinor(chord).notes[1]) : facts)
-        : heard === 'both'
-          ? w('Play both chords first.', 'Ouve primeiro os dois acordes.', 'Escucha primero los dos acordes.')
+      : compare
+        ? compareText
+        : solved
+          ? w('Yes. ', 'Certo. ', 'Correcto. ') + facts
           : heard === 'no'
             ? w(
                 'Listen again and try another note.',
                 'Ouve de novo e tenta outra nota.',
                 'Escucha de nuevo y prueba otra nota.',
               )
-            : compare
-              ? w(
-                  'Listen to both chords, then tap the note that moves.',
-                  'Ouve os dois acordes e toca na nota que muda.',
-                  'Escucha ambos acordes y toca la nota que cambia.',
+            : chords
+              ? chordSymbol(actual) +
+                ' · ' +
+                w(
+                  'Play the chord. Tap the lowest note you hear.',
+                  'Ouve o acorde. Toca na nota mais grave.',
+                  'Escucha el acorde y toca la nota más grave.',
                 )
-              : chords
-                ? chordSymbol(actual) +
-                  ' · ' +
-                  w(
-                    'Play the chord. Tap the lowest note you hear.',
-                    'Ouve o acorde. Toca na nota mais grave.',
-                    'Escucha el acorde y toca la nota más grave.',
+              : notes
+                ? w(
+                    'Find the same note in another octave.',
+                    'Encontra a mesma nota noutra oitava.',
+                    'Busca la misma nota en otra octava.',
                   )
-                : notes
+                : intervals
                   ? w(
-                      'Find the same note in another octave.',
-                      'Encontra a mesma nota noutra oitava.',
-                      'Busca la misma nota en otra octava.',
+                      'Count the half steps. Tap the higher note.',
+                      'Conta os meios-tons. Toca na nota mais aguda.',
+                      'Cuenta los semitonos y toca la nota más aguda.',
                     )
-                  : intervals
+                  : keys || sequence
                     ? w(
-                        'Count the half steps. Tap the higher note.',
-                        'Conta os meios-tons. Toca na nota mais aguda.',
-                        'Cuenta los semitonos y toca la nota más aguda.',
+                        'Listen, then play the tonic on the instrument.',
+                        'Ouve e toca a tónica no instrumento.',
+                        'Escucha y toca la tónica en el instrumento.',
                       )
-                    : keys || sequence
-                      ? w(
-                          'Listen, then play the tonic on the instrument.',
-                          'Ouve e toca a tónica no instrumento.',
-                          'Escucha y toca la tónica en el instrumento.',
-                        )
-                      : w(
-                          'Play the scale. Tap the higher note of the smallest step.',
-                          'Ouve a escala e toca a nota superior do menor passo.',
-                          'Escucha la escala y toca la nota superior del paso menor.',
-                        );
+                    : w(
+                        'Play the scale. Tap the higher note of the smallest step.',
+                        'Ouve a escala e toca a nota superior do menor passo.',
+                        'Escucha la escala y toca la nota superior del paso menor.',
+                      );
   const explanation = chords
     ? facts +
       ' · ' +
@@ -484,10 +488,14 @@ export default function Studio() {
         : w('Play note', 'Ouvir nota', 'Oír nota');
     if (intervals) return i ? w('Together', 'Juntas', 'Juntas') : w('One by one', 'Uma a uma', 'Una a una');
     if (!chords) return i ? w('Descend', 'Descer', 'Descender') : w('Ascend', 'Subir', 'Ascender');
-    if (!exploring && !explain && compare && !practice) return typeName(chord.root, i ? 'minor' : 'major');
+    if (comparing) {
+      if (!i) return w('Play ', 'Ouvir ', 'Oír ') + title;
+      return minor
+        ? w('Try major', 'Ouvir maior', 'Probar mayor')
+        : w('Try minor', 'Ouvir menor', 'Probar menor');
+    }
     return i ? w('Arpeggio', 'Arpejo', 'Arpegio') : w('Play chord', 'Ouvir acorde', 'Oír acorde');
   };
-  const comparing = compare && !practice && !exploring && !explain;
   const active = sequence
     ? loop.playing
       ? 0
@@ -499,15 +507,14 @@ export default function Studio() {
         : -1;
   function act(i: number) {
     if (comparing) {
-      const choice = i ? 'minor' : 'major';
-      const c = chord.quality === choice ? chord : compareMinor(chord);
-      const v = chordGrips(c, centred);
-      if (chord.quality !== choice) {
-        selectChord(c);
-        listen('');
+      if (i === 0) {
+        play(grip);
+      } else {
+        const next = compareMinor(chord);
+        selectChord(next);
+        setChangedChord(chordSymbol(next));
+        play(chordGrips(next, centred)[0], 'compare');
       }
-      compared((all) => [...new Set([...all, nameOf(c.root) + choice])]);
-      play(v[chord.quality === choice ? vi : 0]);
       return;
     }
     if (active === i) {
@@ -638,7 +645,11 @@ export default function Studio() {
             ) : (
               <>
                 <h1 className="ft-question">{explain ? title : guide}</h1>
-                <p className="ft-copy" aria-live="polite">
+                <p
+                  className={comparing ? 'ft-copy ft-comparison' : 'ft-copy'}
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
                   {explain ? explanation : message}
                 </p>
               </>
@@ -665,19 +676,17 @@ export default function Studio() {
                 </button>
               </div>
             )}
-            <div className="ft-actions">
+            <div className="ft-actions" data-comparing={comparing || undefined}>
               {[0, 1].map((i) => (
                 <button
                   key={i}
                   disabled={chords && !i && grip.broken && !comparing}
-                  aria-pressed={
-                    comparing
-                      ? chord.quality === (i ? 'minor' : 'major')
-                      : active === i || (active < 0 && i === 0)
-                  }
+                  aria-pressed={comparing ? undefined : active === i || (active < 0 && i === 0)}
                   onClick={() => act(i)}
                 >
-                  <span aria-hidden="true">{active === i && !comparing ? '■' : sequence && i ? '♩' : '▶'}</span>{' '}
+                  <span aria-hidden="true">
+                    {comparing && i ? '↔' : active === i && !comparing ? '■' : sequence && i ? '♩' : '▶'}
+                  </span>{' '}
                   {active === i && !comparing ? w('Stop', 'Parar', 'Parar') : action(i)}
                 </button>
               ))}
@@ -737,8 +746,11 @@ export default function Studio() {
             <Board
               grip={grip}
               free={free}
+              changedPitch={changed ? pc(chord.notes[1]) : undefined}
               opens={opens}
-              sounding={loop.playing && loop.index !== null ? grip.notes.map(midi) : flash}
+              sounding={
+                loop.playing && loop.index !== null ? grip.notes.map(midi) : playing === 'compare' ? [] : flash
+              }
               target={target ? midi(target) : undefined}
               tap={tap}
               canReveal={!target}

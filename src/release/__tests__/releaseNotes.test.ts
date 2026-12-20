@@ -141,11 +141,21 @@ describe('versionInfo (dist/version.json)', () => {
 
 describe('release 19 (2026-12-20): Studio and Classic', () => {
   it('follows release 18 and offers a non-critical update in all three languages', () => {
-    const [note, previous] = parseReleaseNotes(JSON.parse(releaseNotesSource));
+    const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
+    const [note, previous] = releases.slice(releases.findIndex((r) => r.release === 19));
     expect([note.release, note.date, note.critical, previous.release]).toEqual([19, '2026-12-20', false, 18]);
     for (const lang of ['en', 'pt', 'es'] as const) {
       expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
       expect(note.notes[lang]).toMatch(/Classic|clás[s]?ica/);
     }
   });
+});
+
+it('introduces the playable opening and open strings in release 20', () => {
+  const [note, previous] = parseReleaseNotes(JSON.parse(releaseNotesSource));
+  expect([note.release, note.date, note.critical, previous.release]).toEqual([20, '2026-12-20', false, 19]);
+  for (const lang of ['en', 'pt', 'es'] as const) {
+    expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
+    expect(note.notes[lang]).toMatch(/minor|menor/);
+  }
 });
