@@ -11,6 +11,7 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { pageMark } from '../../src/fermatinaMark';
 import { readTokens } from '../../src/site/style';
 import { appText } from '../../src/site/content';
 import { esc } from '../../src/site/html';
@@ -23,6 +24,7 @@ const fonts = tokens.fontFaces
   .map((face) => face.replace(/url\('\/fonts\/([^']+)'\)/g, (_, file: string) => `url(data:font/woff2;base64,${readFileSync(path.join(root, 'public/fonts', file)).toString('base64')})`))
   .join('\n');
 const html = readFileSync(path.join(root, 'scripts/pages/og-card.html'), 'utf8')
+  .replace('<!--MARK-->', pageMark(128))
   .replace('/*FONTS*/', fonts)
   .replace('/*TOKENS*/', Object.entries(tokens.day).map(([k, v]) => `  ${k}: ${v};`).join('\n'))
   .replace('<!--LINE-->', esc(appText('en', 'start.tagline')));

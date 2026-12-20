@@ -80,8 +80,8 @@ export function pageKindOf(path: string): { kind: PageKind; lang: SiteLang } | n
  */
 export const PAGE_ICONS: readonly string[] = [
   'icon image/png 192x192 /icon-192.png',
-  'icon image/svg+xml - /icon.svg',
-  'apple-touch-icon - - /icon-192.png',
+  'icon image/svg+xml - /fermatina.svg',
+  'apple-touch-icon - - /apple-touch-icon.png',
 ];
 
 const FEEDBACK_FORMS: readonly string[] = Object.values(REPORT_FORMS).map((f) => f.url);
@@ -351,7 +351,7 @@ export function homeFallbackProblems(home: string): string[] {
 export interface NotFoundFiles {
   /** dist/404.html, or null when the build has none. */
   html: string | null;
-  /** Every file of the build, as '/en/index.html', '/pages.css', '/icon.svg' … */
+  /** Every file of the build, as '/en/index.html', '/pages.css', '/fermatina.svg' … */
   files: ReadonlySet<string>;
   sitemap: string;
 }

@@ -16,6 +16,11 @@ const sha256 = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 const SITE_ICONS = [
   { url: '/favicon.ico', type: ICON_TYPE, file: 'public/favicon.ico' },
   { url: '/icon-192.png', type: /^image\/png$/, file: 'public/icon-192.png' },
+  { url: '/icon-512.png', type: /^image\/png$/, file: 'public/icon-512.png' },
+  { url: '/apple-touch-icon.png', type: /^image\/png$/, file: 'public/apple-touch-icon.png' },
+  { url: '/icon-maskable-512.png', type: /^image\/png$/, file: 'public/icon-maskable-512.png' },
+  { url: '/fermatina.svg', type: /^image\/svg\+xml/, file: 'public/fermatina.svg' },
+  { url: '/icon.svg', type: /^image\/svg\+xml/, file: 'public/icon.svg' },
 ] as const;
 async function isBuild(page: Page): Promise<boolean> {
   const manifest = await page.request.get('/manifest.webmanifest');
@@ -23,7 +28,7 @@ async function isBuild(page: Page): Promise<boolean> {
 }
 
 test.describe('the site\'s icon for search engines (2026-11-15)', () => {
-  test('without a worker (a crawler): /favicon.ico and /icon-192.png are the files; the built home page lists the PNG as rel="icon" first, then the SVG', async ({ page }) => {
+  test('the browser, touch and install icons are served as built, with the PNG listed before the SVG', async ({ page }) => {
     test.skip(!(await isBuild(page)), 'the built files and headers: run with playwright.preview.config.ts');
     for (const icon of SITE_ICONS) {
       const res = await page.request.get(icon.url);
@@ -35,13 +40,13 @@ test.describe('the site\'s icon for search engines (2026-11-15)', () => {
     const icons = [...home.matchAll(/<link\b[^>]*\brel="(?:icon|apple-touch-icon)"[^>]*>/g)].map((m) => m[0]);
     expect(icons, 'the built index.html').toEqual([
       '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />',
-      '<link rel="icon" type="image/svg+xml" href="/icon.svg" />',
-      '<link rel="apple-touch-icon" href="/icon-192.png" />',
+      '<link rel="icon" type="image/svg+xml" href="/fermatina.svg" />',
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
     ]);
     expect(home).not.toMatch(/<link\b[^>]*favicon/);
   });
 
-  test('with the app\'s worker in control: fetched, drawn and typed as an address, both are still the files, never the app\'s shell; favicon.ico is not precached', async ({ page }) => {
+  test('with the app\'s worker in control: fetched, drawn and typed as an address, all are still the files, never the app\'s shell; favicon.ico is not precached', async ({ page }) => {
     test.skip(!(await isBuild(page)), 'no service worker on the dev server (devOptions disabled)');
     await page.goto('/');
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 20_000 });
@@ -71,7 +76,7 @@ test.describe('the site\'s icon for search engines (2026-11-15)', () => {
       expect(res.status(), icon.url).toBe(200);
       expect(res.headers()['content-type'], icon.url).toMatch(icon.type);
       expect(sha256(await res.body()), `${icon.url}, typed, is ${icon.file}`).toBe(sha256(fs.readFileSync(icon.file)));
-      expect(res.fromServiceWorker(), `${icon.url}: from the precache (png) or the server (ico)`).toBe(icon.url === '/icon-192.png');
+      expect(res.fromServiceWorker(), `${icon.url}: from the precache (png/svg) or the server (ico)`).toBe(icon.url !== '/favicon.ico');
     }
     const cached = await page.evaluate(async () => {
       const out: string[] = [];
@@ -106,7 +111,8 @@ test.describe('PWA basics', () => {
     expect(manifest.name).toBe('Fermatina — Music Theory');
     expect(manifest.display).toBe('standalone');
     expect(manifest.icons).toBeDefined();
-    expect(manifest.icons.length).toBeGreaterThan(0);
+    expect(manifest.icons).toContainEqual({ src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' });
+    expect(manifest.icons).toContainEqual({ src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' });
   });
 
   test('service worker registers in production-like mode', async ({ page }) => {

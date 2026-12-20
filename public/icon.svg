@@ -1,23 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Fermata app mark — warm cream with walnut fermata symbol.
-       Musical notation: the arc (corona) sits above, the dot (punctum)
-       marks the held note below. Readable at 32px favicon and 512px app icon. -->
-
-  <!-- Rounded-square background, cream -->
-  <rect width="512" height="512" rx="108" fill="#f5efe2"/>
-
-  <!-- Subtle inner border for definition at small sizes -->
-  <rect x="6" y="6" width="500" height="500" rx="102" fill="none" stroke="#d8c9a8" stroke-width="4"/>
-
-  <!-- Fermata arc (corona) — centred horizontally, upper third vertically.
-       Centre at (256, 300), radius ~140, top semi-circle.
-       Substantial stroke weight for visibility at small sizes. -->
-  <path d="M 116 300 A 140 140 0 0 1 396 300"
-        fill="none"
-        stroke="#2a1f14"
-        stroke-width="30"
-        stroke-linecap="round"/>
-
-  <!-- Fermata dot (punctum) — filled circle below the arc -->
-  <circle cx="256" cy="340" r="28" fill="#2a1f14"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <rect width="24" height="24" rx="5" fill="#faf7ef"/>
+  <g fill="#a65a2a" transform="translate(12 12) scale(0.84) translate(-12 -11.6)">
+    <path d="M2.44 16.34 C2.81 10.55 6.98 6.37 12 6.37 C17.02 6.37 21.19 10.55 21.56 16.34 C21.59 16.82 21.08 16.89 20.97 16.43 C19.93 11.34 16.42 7.86 12 7.86 C7.58 7.86 4.07 11.34 3.03 16.43 C2.92 16.89 2.41 16.82 2.44 16.34Z"/><circle cx="12" cy="14.84" r="1.9"/>
+  </g>
 </svg>

@@ -942,8 +942,11 @@
   .ft-studio .app-topbar .app-brand {
     font-size: 22px;
   }
-  .ft-studio .app-topbar > div.flex {
+  .ft-studio .app-topbar > .ft-tools {
     gap: 1px;
+  }
+  .ft-studio .app-topbar > div.flex:first-child {
+    gap: 7px;
   }
   .ft-voice span,
   .ft-studio .app-topbar kbd {
@@ -951,7 +954,12 @@
   }
 }
 @media (max-width: 640px) {
+  .ft-studio .app-topbar > div.flex:first-child {
+    gap: 6px;
+  }
   .ft-studio .app-topbar .app-brand {
+    /* Undo the negative sr-only margin as well when restoring the name. */
+    margin: 0;
     position: static;
     width: auto;
     height: auto;

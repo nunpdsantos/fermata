@@ -69,8 +69,8 @@ describe('the home page (index.html)', () => {
   it('lists that PNG first, before the SVG; the SVG and the apple-touch icon are still there; nothing else', () => {
     expect(links.map(show)).toEqual([
       'icon image/png 192x192 /icon-192.png',
-      'icon image/svg+xml - /icon.svg',
-      'apple-touch-icon - - /icon-192.png',
+      'icon image/svg+xml - /fermatina.svg',
+      'apple-touch-icon - - /apple-touch-icon.png',
     ]);
     for (const l of links) expect(fs.existsSync(publicFile(l.href)), `public${l.href}`).toBe(true);
   });

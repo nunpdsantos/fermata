@@ -23,6 +23,7 @@
     "i18n:rehash": "npx tsx scripts/i18n/rehash-sources.ts",
     "progress:retire": "npx tsx scripts/progress/retire-exercise-ids.ts",
     "pages:slugs": "tsx scripts/pages/make-slugs.ts",
+    "brand:icons": "tsx scripts/make-icons.ts",
     "pages:og": "tsx scripts/pages/make-og.ts"
   },
   "dependencies": {

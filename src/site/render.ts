@@ -14,6 +14,7 @@
  * served on the old address too: same deployment).
  */
 import type { CurriculumModule } from '../core/types/curriculum';
+import { pageMark } from '../fermatinaMark';
 import { htmlLangFor } from '../i18n/language';
 import { REPORT_FORMS } from '../services/feedbackForms';
 import { BAR_CHOICES, MAX_TEMPO, MIN_TEMPO } from '../state/metronomeSave';
@@ -119,8 +120,6 @@ export interface Site {
 }
 
 // ─── Small pieces ──────────────────────────────────────────────────────────
-
-const MARK = '<svg class="mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 14 A 8 8 0 0 1 20 14"/><circle cx="12" cy="16" r="1.8" fill="currentColor"/></svg>';
 
 const unitAnchor = (unitId: string) => `unit-${unitId}`;
 const levelAnchor = (n: number) => `level-${n}`;
@@ -228,8 +227,8 @@ const LOOK = [
   // The PNG first, as on the home page (2026-11-15): Google's search
   // results list PNG, not SVG. checkSite pins the three on every page.
   '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">',
-  '<link rel="icon" type="image/svg+xml" href="/icon.svg">',
-  '<link rel="apple-touch-icon" href="/icon-192.png">',
+  '<link rel="icon" type="image/svg+xml" href="/fermatina.svg">',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
   '<link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>',
   `<link rel="stylesheet" href="${STYLESHEET}">`,
 ].join('\n');
@@ -291,7 +290,7 @@ ${head(h)}
 <a class="skip" href="#main">${esc(appText(lang, 'nav.skipToContent'))}</a>
 <header class="top">
 <div class="wrap">
-<a class="brand" href="${sitePath.landing(lang)}">${MARK}<span>${esc(appText(lang, 'nav.musicTheory'))}</span></a>
+<a class="brand" href="${sitePath.landing(lang)}">${pageMark(22)}<span>${esc(appText(lang, 'nav.musicTheory'))}</span></a>
 <nav class="top-nav" aria-label="${esc(appText(lang, 'nav.musicTheory'))}">
 ${nav(sitePath.index(lang), appText(lang, 'tracks.lessonsLabel'), opts.current === 'index')}
 ${nav(sitePath.glossary(lang), appText(lang, 'glossary.ui.words'), opts.current === 'glossary')}
@@ -370,7 +369,7 @@ function landingMain(ctx: Ctx): { main: string; title: string; description: stri
   const bars = new Intl.ListFormat(LIST_LOCALE[lang], { type: 'disjunction' }).format(BAR_CHOICES.map(String));
   const count = ctx.lessons.length;
   const tagline = t('start.tagline');
-  const main = `<h1 class="hero">${MARK.replace('width="22" height="22"', 'width="32" height="32"')}<span>${esc(t('nav.musicTheory'))}</span></h1>
+  const main = `<h1 class="hero">${pageMark(32)}<span>${esc(t('nav.musicTheory'))}</span></h1>
 <p class="lead">${esc(tagline)}</p>
 ${button(appUrl(lang), newText(lang, 'openApp'))}
 <p>${esc(newText(lang, 'footer'))} ${esc(newText(lang, 'languages'))}</p>
@@ -674,11 +673,11 @@ ${LOOK}
 <body>
 <header class="top">
 <div class="wrap">
-<a class="brand" href="/">${MARK}<span>${esc(name)}</span></a>
+<a class="brand" href="/">${pageMark(22)}<span>${esc(name)}</span></a>
 </div>
 </header>
 <main id="main" class="wrap">
-<h1 class="hero">${MARK.replace('width="22" height="22"', 'width="32" height="32"')}<span>${esc(name)}</span></h1>
+<h1 class="hero">${pageMark(32)}<span>${esc(name)}</span></h1>
 ${SITE_LANGS.map(section).join('\n')}
 </main>
 </body>

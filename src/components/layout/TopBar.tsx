@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppStore, type ViewMode } from '../../state/store.ts';
 import { studio, switchEdition, useStudio, showPath, setStudio } from '../../studio/session';
 import { Segment } from '../ui/Segment.tsx';
+import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
 import { Menu } from '../ui/Menu.tsx';
 import { toast } from '../../state/toastStore.ts';
@@ -192,10 +193,7 @@ export function TopBar() {
   return (
     <header className="app-topbar" data-testid="app-topbar">
       <div className="flex items-center gap-2 min-w-0">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 app-mark" aria-hidden="true">
-          <path d="M4 14 A 8 8 0 0 1 20 14" />
-          <circle cx="12" cy="16" r="1.8" fill="var(--accent)" />
-        </svg>
+        <FermatinaMark size={22} className="shrink-0 app-mark" />
         {/* The word is drawn from 744 px (2026-11-14): narrower, "Fermatina" ran
             under the tab strip in PT / ES. Below that the mark stands alone, as
             on phones; the name stays for screen readers. Tailwind's max-[N] is

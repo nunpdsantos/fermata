@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { fine } from '../src/fermatinaMark';
 
 test.use({
   storageState: { cookies: [], origins: [] },
@@ -27,6 +28,22 @@ async function checkNotes(page: Page, bass?: number) {
     })
     .toBe(true);
 }
+test('the fermata stays clear of the name and the navigation across phone and tablet widths', async ({ page }) => {
+  await page.goto('/?lang=en');
+  await expect(page.locator('.app-mark path')).toHaveAttribute('d', fine.arc);
+  for (const [width, gap] of [[375, 0], [381, 6], [390, 6], [820, 7], [1024, 8]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const mark = (await page.locator('.app-mark').boundingBox())!;
+    const brand = await page.locator('.app-brand').boundingBox();
+    const nav = (await page.locator('.ft-paths').boundingBox())!;
+    if (!gap) expect(brand).toBeNull();
+    else expect(brand!.x - mark.x - mark.width).toBeCloseTo(gap);
+    const end = brand ?? mark;
+    expect(end.x + end.width).toBeLessThan(nav.x);
+  }
+});
+
 test('first visit teaches, Explore keeps the inversion on piano and guitar and opens the corresponding lesson', async ({
   page,
 }) => {
