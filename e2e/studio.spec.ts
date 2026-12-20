@@ -5,7 +5,7 @@ test.use({
   viewport: { width: 390, height: 844 },
   isMobile: true,
   hasTouch: true,
-  reducedMotion: 'reduce',
+  contextOptions: { reducedMotion: 'reduce' },
 });
 
 async function enter(page: Page, value: string) {
