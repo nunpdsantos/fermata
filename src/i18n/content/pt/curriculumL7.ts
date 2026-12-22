@@ -556,7 +556,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'Voicings quartais',
           explanation:
-            'Os acordes quartais constroem-se empilhando quartas perfeitas em vez de terças. Um voicing quartal sobre D: D-G-C-F. Pode implicar Dm7, Dm11 ou simplesmente uma sonoridade quartal flutuante sem identidade maior/menor clara. A ambiguidade é intencional e perfeita para música modal — os voicings quartais não puxam para a resolução como as tríades. McCoy Tyner construiu toda a sua sonoridade de assinatura sobre empilhamentos quartais, movendo-os frequentemente em paralelo sobre um pedal de baixo. Na mão direita: quartas. Na mão esquerda: a tónica modal como pedal.',
+            'Os acordes quartais constroem-se empilhando quartas perfeitas em vez de terças. Um voicing quartal sobre D: D-G-C-F. Pode implicar Dm7, Dm11 ou simplesmente uma sonoridade quartal flutuante sem identidade maior/menor clara. A ambiguidade é intencional e perfeita para música modal — os voicings quartais não puxam para a resolução como as tríades. McCoy Tyner construiu toda a sua sonoridade de assinatura sobre empilhamentos quartais, movendo-os frequentemente em paralelo sobre um pedal de baixo. Na mão esquerda: quartas, sobre a tónica modal tocada no grave como pedal. Na mão direita: a melodia.',
           tryThisLabel: 'Ouve D–G–C–F — quartas perfeitas empilhadas sobre D, uma de cada vez e depois juntas',
         },
         {

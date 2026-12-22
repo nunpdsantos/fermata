@@ -126,7 +126,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Notas cromáticas y sus objetivos',
           explanation:
-            'Cada dominante secundaria introduce notas cromáticas específicas. V7/ii trae C# (sensible de D). V7/iii trae D# (sensible de E). V7/IV trae Bb (séptima por encima de C, que tira hacia A en F mayor). V7/vi trae G# (sensible de A). Estas notas cromáticas resuelven siempre en la dirección en que fueron alteradas: los sostenidos suben, los bemoles bajan. Aprender a oír estas inflexiones cromáticas es la clave para identificar las dominantes secundarias.',
+            'Cada dominante secundaria introduce notas cromáticas específicas. V7/ii trae C# (sensible de D). V7/iii trae D# (sensible de E). V7/IV trae Bb (séptima por encima de C, que tira hacia A en F mayor). V7/vi trae G# (sensible de A). Estas notas cromáticas suelen resolver en la dirección en que fueron alteradas: los sostenidos suben, los bemoles bajan. La excepción es una cadena de dominantes: cuando A7 pasa a D7, el C# baja a C, la séptima del nuevo acorde. Aprender a oír estas inflexiones cromáticas es la clave para identificar las dominantes secundarias.',
           tryThisLabel: 'Escucha E7 — el V7/vi en C mayor',
         },
       ],
@@ -261,7 +261,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Cadenas de dominantes en la práctica',
           explanation:
-            'La cadena más habitual en el jazz y la música popular es la progresión «cuenta atrás»: III7–VI7–II7–V7–I (en C: E7–A7–D7–G7–C). Cada acorde de séptima de dominante resuelve una quinta descendente hacia el siguiente. Esta es la columna vertebral de los puentes de rhythm changes, turnarounds de jazz e innumerables progresiones pop. La cadena funciona porque cada resolución es un V7–I satisfactorio, y el movimiento global conduce de forma implacable hacia la tónica.',
+            'La cadena más habitual en el jazz y la música popular es la progresión «ragtime»: III7–VI7–II7–V7–I (en C: E7–A7–D7–G7–C). Cada acorde de séptima de dominante resuelve una quinta descendente hacia el siguiente. Esta es la columna vertebral de los puentes de rhythm changes, turnarounds de jazz e innumerables progresiones pop. La cadena funciona porque cada resolución es un V7–I satisfactorio, y el movimiento global conduce de forma implacable hacia la tónica.',
           tryThisLabel: 'Escucha G7 — la dominante final antes de la tónica en cualquier cadena',
         },
       ],
@@ -276,7 +276,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Piensa en la cadena completa: E7 a A7 a D7 a G7 a C. Cinco acordes, cuatro resoluciones de dominante, cada una descendente por quinta. Cada nota cromática resuelve en el acorde objetivo siguiente.',
+            'Piensa en la cadena completa: E7 a A7 a D7 a G7 a C. Cinco acordes, cuatro resoluciones de dominante, cada una descendente por quinta. Sigue la nota alterada de cada acorde: baja un semitono hasta la séptima del siguiente (G# a G, C# a C, F# a F).',
         },
       ],
     },
@@ -531,7 +531,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Seccional vs. continua',
           explanation:
-            'Una forma seccional tiene fronteras claras: cada sección termina con una cadencia fuerte en su propia tonalidad y podría existir por sí sola. Una forma continua fluye entre secciones sin cadencias internas fuertes — la música avanza atravesando las fronteras de sección. El mismo esquema de letras (AB, ABA) puede ser seccional o continuo. La forma seccional se asemeja a habitaciones separadas; la continua se asemeja a un espacio fluido dividido por cortinas.',
+            'Lo que las separa es cómo termina la primera sección. En una forma seccional cierra con una cadencia completa en la tonalidad principal, por lo que podría existir por sí sola. En una forma continua termina de otra manera — en una semicadencia o en otra tonalidad — y la música tiene que seguir. El mismo esquema de letras (AB, ABA) puede ser seccional o continuo. La forma seccional se asemeja a habitaciones separadas; la continua se asemeja a un espacio fluido dividido por cortinas.',
           tryThisLabel: 'Observa F mayor — región tonal contrastante habitual en la forma',
         },
       ],

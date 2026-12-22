@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 22,
+      "date": "2026-12-22",
+      "critical": false,
+      "notes": {
+        "en": "Guitar chords open on the shapes you know, Learn goes back to your lesson, and search reads chords in a row, such as G D Em C.",
+        "pt": "Os acordes de guitarra abrem nas formas que conheces, Aprender volta à tua lição e a pesquisa lê acordes seguidos, como G D Em C.",
+        "es": "Los acordes de guitarra se abren en las formas que conoces, Aprender vuelve a tu lección y la búsqueda lee acordes seguidos, como G D Em C."
+      }
+    },
+    {
       "release": 21,
       "date": "2026-12-20",
       "critical": false,

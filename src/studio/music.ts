@@ -2,11 +2,7 @@ import type { Chord, Note, ScaleType, PitchedNote, PitchClass } from '../core/ty
 import { getPitchClass as pc, getSimplestSpelling } from '../core/constants/notes';
 import { buildScale, SCALE_FORMULAS } from '../core/constants/scales';
 import { buildChord } from '../core/constants/chords';
-import {
-  arrangeShapesForBass,
-  getChordShapesWithFallback,
-  lowestSoundingPitchClass,
-} from '../core/constants/guitarChordShapes';
+import { chordShapesForCapo } from '../core/constants/guitarChordShapes';
 import { getTuningById } from '../core/constants/guitarTunings';
 import { spellIntervalAbove } from '../core/utils/degreeSpelling';
 import { withGlyphs } from '../core/utils/accidentalGlyphs';
@@ -44,6 +40,17 @@ export function interpret(chord: Chord, inv = 0) {
 }
 export function fromSymbol(symbol: string) {
   return interpret(readSymbol(symbol) ?? defaultChord);
+}
+/**
+ * The chord's notes that `grip` sounds, each once and as a musician spells
+ * them: the bass first, then up the chord. Open E sounds E B E G♯ B E, and
+ * is E, G♯, B.
+ */
+export function spelledNotes(chord: Chord, grip: Voicing): Note[] {
+  const at = chord.bassNote ? chord.notes.findIndex((n) => pc(n) === pc(chord.bassNote!)) : 0;
+  const upTheChord =
+    at < 0 ? [chord.bassNote!, ...chord.notes] : [...chord.notes.slice(at), ...chord.notes.slice(0, at)];
+  return upTheChord.filter((n) => grip.notes.some((x) => pc(x) === pc(n)));
 }
 export const chordSymbol = (c: Chord) =>
   withGlyphs(symbolFor(c) ?? c.algorithmicDisplayName ?? noteToString(c.root));
@@ -107,74 +114,45 @@ export function locate(notes: PitchedNote[], opens: number[], capo: number): Voi
   return { notes: list, stops: choices.flatMap((opts) => opts.slice(0, 1)) };
 }
 
-// Compact, one occurrence per pitch class first. A full grip from the catalogue
-// can double chord tones or omit a fifth. Never claim a different bass is an inversion.
+/** At most this many of the library's grips lead the list, so small shapes still have room. */
+const LIBRARY_GRIPS = 5;
+const GRIPS = 8;
+
+// Standard tuning: the shapes guitarists learn come first, in the order the
+// app's own library gives them (the first is the chord as a songbook draws it:
+// open C, not three of its notes). Then compact shapes, each pitch class once.
+// Any other tuning has no library, so it is all compact shapes. A grip always
+// has the asked bass lowest: never claim a different bass is an inversion.
 export function guitarVoicings(chord: Chord, tuningId: string, capo: number): Voicing[] {
   const opens = tuningFor(tuningId);
   const bass = pc(chord.bassNote ?? chord.root);
   const pcs = new Set<number>(chord.notes.map(pc));
-  const out: { cost: number; grip: Voicing }[] = [];
-  function add(stops: Stop[], library = false) {
+  if (chord.bassNote) pcs.add(bass);
+  const spelled = [...chord.notes, ...(chord.bassNote ? [chord.bassNote] : [])];
+  const grip = (stops: Stop[]): Voicing | null => {
     const sorted = [...stops].sort((a, b) => a.n - b.n);
     if (
       !sorted.length ||
       sorted[0].n % 12 !== bass ||
       sorted.some((s) => s.fret < capo || s.fret > 22 || !pcs.has(s.n % 12))
     )
-      return;
-    const frets = sorted.map((s) => s.fret);
-    const missing = pcs.size - new Set(sorted.map((s) => s.n % 12)).size;
-    const width = Math.max(...frets) - Math.min(...frets);
-    const gaps =
-      Math.max(...sorted.map((s) => s.row)) - Math.min(...sorted.map((s) => s.row)) + 1 - sorted.length;
-    const cost =
-      missing * 50 +
-      gaps * 7 +
-      width * 1.7 +
-      Math.max(...frets) +
-      Math.abs(sorted[0].n - (base(chord.root) - 12 + mod(bass - pc(chord.root)))) * 0.65 +
-      (library ? 1 : 0);
-    const notes = sorted.map((s) =>
-      pitch(
-        chord.notes.find((n) => pc(n) === s.n % 12)!,
-        s.n,
-      ),
-    );
-    out.push({ cost, grip: { notes, stops: sorted } });
-  }
-  if (pcs.size <= 6) {
-    for (let first = capo; first <= 19; first++) {
-      const options = opens.map((start, row) =>
-        Array.from({ length: 4 }, (_, j) => ({ row, fret: first + j, n: start + first + j })).filter((s) =>
-          pcs.has(s.n % 12),
+      return null;
+    return {
+      notes: sorted.map((s) =>
+        pitch(
+          spelled.find((n) => pc(n) === s.n % 12)!,
+          s.n,
         ),
-      );
-      function search(row: number, a: Stop[]) {
-        if (a.length === pcs.size) {
-          add(a);
-          return;
-        }
-        if (6 - row < pcs.size - a.length) return;
-        search(row + 1, a);
-        for (const s of options[row]) {
-          if ((!a.length && s.n % 12 !== bass) || a.some((v) => v.n % 12 === s.n % 12 || v.n >= s.n)) continue;
-          if (s.fret > capo && a.filter((v) => v.fret > capo).length >= 4) continue;
-          search(row + 1, [...a, s]);
-        }
-      }
-      search(0, []);
-    }
-  }
+      ),
+      stops: sorted,
+    };
+  };
+  const library: Voicing[] = [];
   if (tuningId === 'standard') {
-    const shapes = arrangeShapesForBass(
-      getChordShapesWithFallback(chord),
-      chord,
-      bass,
-      nameOf(chord.bassNote ?? chord.root),
-    ).shapes;
-    for (const e of shapes) {
-      if (lowestSoundingPitchClass(e) !== bass) continue;
-      add(
+    const { plain, inversion } = interpret(chord);
+    const { shapes, bassMatched } = chordShapesForCapo(plain, inversion, capo);
+    for (const e of bassMatched ? shapes : []) {
+      const made = grip(
         e.shape.strings.flatMap((p, row) =>
           p.fret === null
             ? []
@@ -187,17 +165,72 @@ export function guitarVoicings(chord: Chord, tuningId: string, capo: number): Vo
                 },
               ],
         ),
-        true,
       );
+      if (made && library.push(made) === LIBRARY_GRIPS) break;
     }
   }
+  const compact: { cost: number; made: Voicing }[] = [];
+  if (pcs.size <= 6) {
+    for (let first = capo; first <= 19; first++) {
+      const options = opens.map((start, row) =>
+        Array.from({ length: 4 }, (_, j) => ({ row, fret: first + j, n: start + first + j })).filter((s) =>
+          pcs.has(s.n % 12),
+        ),
+      );
+      function search(row: number, a: Stop[]) {
+        if (a.length === pcs.size) {
+          const made = grip(a);
+          if (!made) return;
+          const frets = a.map((s) => s.fret);
+          const rows = a.map((s) => s.row);
+          const cost =
+            (Math.max(...rows) - Math.min(...rows) + 1 - a.length) * 7 +
+            (Math.max(...frets) - Math.min(...frets)) * 1.7 +
+            Math.max(...frets) +
+            Math.abs(made.stops[0].n - (base(chord.root) - 12 + mod(bass - pc(chord.root)))) * 0.65;
+          compact.push({ cost, made });
+          return;
+        }
+        if (6 - row < pcs.size - a.length) return;
+        search(row + 1, a);
+        for (const s of options[row]) {
+          if ((!a.length && s.n % 12 !== bass) || a.some((v) => v.n % 12 === s.n % 12 || v.n >= s.n))
+            continue;
+          if (s.fret > capo && a.filter((v) => v.fret > capo).length >= 4) continue;
+          search(row + 1, [...a, s]);
+        }
+      }
+      search(0, []);
+    }
+  }
+  compact.sort((a, b) => a.cost - b.cost);
   const unique = new Map<string, Voicing>();
-  for (const { grip } of out.sort((a, b) => a.cost - b.cost)) {
-    const key = grip.notes.map(midi).join();
-    if (!unique.has(key)) unique.set(key, grip);
-    if (unique.size === 8) break;
+  for (const made of [...library, ...compact.map((c) => c.made)]) {
+    const key = made.stops.map((s) => s.row + ':' + s.fret).join();
+    if (!unique.has(key)) unique.set(key, made);
+    if (unique.size === GRIPS) break;
   }
   if (unique.size) return [...unique.values()];
   const notes = keyboardVoicings(chord)[0].notes;
   return [{ ...locate(notes, opens, capo), broken: true }];
+}
+
+/**
+ * The shape of `next` nearest under the hand to `from`: the same strings, the
+ * fewest frets moved. Going from C to Cm it is the shape where one finger
+ * moves, so the one note that changes is what is seen and heard.
+ */
+export function nearestGrip(from: Voicing, next: readonly Voicing[]): number {
+  const cost = (v: Voicing) => {
+    if (!v.stops.length) return 0;
+    let sum = 0;
+    for (let row = 0; row < 6; row++) {
+      const a = from.stops.find((s) => s.row === row);
+      const b = v.stops.find((s) => s.row === row);
+      if (a && b) sum += Math.abs(a.fret - b.fret);
+      else if (a || b) sum += 0.5;
+    }
+    return sum;
+  };
+  return next.reduce((best, v, i) => (cost(v) < cost(next[best]) ? i : best), 0);
 }

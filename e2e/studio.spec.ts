@@ -107,9 +107,10 @@ test('open strings are playable outside the nut on either side and follow the ca
   const open = page.locator('.ft-neck button[data-open]');
   const selected = page.locator('.ft-neck [data-open][data-chosen]');
   await expect(open).toHaveCount(6);
-  await expect(selected).toHaveText('G');
-  await expect(selected).toHaveAccessibleName(/string 3 · Open/);
-  await expect(selected.locator('span')).toHaveCSS('border-top-width', '2px');
+  // The open C, x32010: strings 3 and 1 ring open.
+  await expect(selected).toHaveText(['G', 'E']);
+  await expect(selected.first()).toHaveAccessibleName(/string 3 · Open/);
+  await expect(selected.first().locator('span')).toHaveCSS('border-top-width', '2px');
   await expect(page.locator('.ft-space [data-chosen] span').first()).toHaveCSS('border-top-width', '0px');
   const positions = async () => {
     const string = page.locator('.ft-string').first();

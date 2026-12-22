@@ -53,7 +53,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
   // L1U3: Scales, Intervals, and First Chords
   'l1u3m1': [
     { song: 'Do-Re-Mi', artist: 'Rodgers & Hammerstein (The Sound of Music)', context: 'The melody literally ascends and descends the major scale, teaching each degree by name.' },
-    { song: 'Joy to the World', artist: 'Traditional (Handel arrangement)', context: 'The opening melody is a descending major scale from tonic to tonic.' },
+    { song: 'Joy to the World', artist: 'Traditional (Lowell Mason arrangement)', context: 'The opening melody is a descending major scale from tonic to tonic.' },
   ],
   'l1u3m2': [
     { song: 'Brown Eyed Girl', artist: 'Van Morrison', context: 'Written in G major (one sharp — F#), demonstrating how a simple key signature shapes the sound of a classic song.' },
@@ -65,7 +65,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
     { song: 'Star Wars Main Theme', artist: 'John Williams', context: 'Opens with a perfect fifth, a foundational interval for ear training.' },
   ],
   'l1u3m4': [
-    { song: 'Let It Be', artist: 'The Beatles', context: 'Built on a four-chord progression (C–G–Am–F) where all major chords are root-position triads.' },
+    { song: 'Let It Be', artist: 'The Beatles', context: 'Opens with four chords, C–G–Am–F. Three of them (C, G and F) are major triads.' },
     { song: 'Three Little Birds', artist: 'Bob Marley', context: 'Uses simple major triads (A, D, E) in a repeating pattern — the essence of basic chord harmony.' },
   ],
 
@@ -89,12 +89,12 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
     { song: 'Bourrée from the Lute Suite in E minor, BWV 996', artist: 'J. S. Bach', context: 'This bourrée is in E minor. The suite was written for a lute-type instrument and is widely played on guitar. Use E as your reference tonic when listening.' },
   ],
   'l2u5m2': [
-    { song: 'Hava Nagila', artist: 'Traditional', context: 'Uses the harmonic minor scale — the augmented second between b6 and #7 gives it its distinctive sound.' },
+    { song: 'Hava Nagila', artist: 'Traditional', context: 'Built on the fifth mode of the harmonic minor scale (Phrygian dominant): the same seven notes, starting from the fifth. The augmented second falls between b2 and 3 and gives it its distinctive sound.' },
     { song: 'Smooth Criminal', artist: 'Michael Jackson', context: 'The use of E major (V) over an A minor tonality implies harmonic minor, with the raised 7th degree (G#) creating a strong pull back to the tonic.' },
   ],
   'l2u5m3': [
     { song: 'Stairway to Heaven', artist: 'Led Zeppelin', context: 'Begins in A minor (relative minor of C major), then modulates — a classic relative key relationship.' },
-    { song: 'While My Guitar Gently Weeps', artist: 'The Beatles', context: 'Moves between A minor verses and its relative major context (C major), demonstrating the close relationship between relative keys that share the same key signature.' },
+    { song: 'While My Guitar Gently Weeps', artist: 'The Beatles', context: 'Moves from A minor verses to a bridge in A major, its parallel major: the same tonic with a different key signature.' },
     // Verified classical reference ledger, row 1.
     { song: 'Lágrima', artist: 'Francisco Tárrega', context: 'The opening is in E major and the middle section is in E minor, its parallel minor. Listen for the opening to return in the A–B–A form.' },
     // Verified classical reference ledger, row 4.
@@ -125,7 +125,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
     { song: 'Creep', artist: 'Radiohead', context: 'The I–III–IV–iv progression (G–B–C–Cm) features a chromatic major chord (III) borrowed from outside the key and a borrowed minor subdominant (iv), showing how triad quality creates emotional colour.' },
   ],
   'l2u7m4': [
-    { song: 'Canon in D', artist: 'Johann Pachelbel', context: 'The bass line moves through root position and first inversion triads — a textbook example of figured bass voice leading.' },
+    { song: 'Canon in D', artist: 'Johann Pachelbel', context: 'Every chord over the repeating bass line is in root position: the bass always plays the root. A good reference to compare with the inversions in this lesson.' },
     { song: 'Prelude in C Major (BWV 846)', artist: 'J.S. Bach', context: 'Each measure arpegiates a chord, many in first or second inversion, following figured bass conventions.' },
   ],
   'l2u7m5': [
@@ -137,7 +137,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
 
   // L3U9: Seventh Chords and Diatonic Harmony
   'l3u9m1': [
-    { song: 'Autumn Leaves', artist: 'Joseph Kosma', context: 'The chord changes cycle through major seventh, minor seventh, and dominant seventh — three of the five seventh chord qualities in one standard.' },
+    { song: 'Autumn Leaves', artist: 'Joseph Kosma', context: 'The chord changes cycle through major seventh, minor seventh, dominant seventh and half-diminished — four of the five seventh chord qualities in one standard.' },
     { song: 'Girl from Ipanema', artist: 'Antonio Carlos Jobim', context: 'Opens on a major seventh chord, establishing the warm quality that defines bossa nova harmony.' },
   ],
   'l3u9m2': [
@@ -170,7 +170,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
 
   // L3U11: Cadences, Phrases, and Embellishment
   'l3u11m1': [
-    { song: 'Hallelujah', artist: 'Leonard Cohen', context: 'Each verse ends with a clear authentic cadence (V–I) on the word "Hallelujah." The lyric narrates its own harmony: "the fourth, the fifth" (IV–V), "the minor fall" (vi), "the major lift" (IV) — and that V–vi move is a textbook deceptive-cadence gesture.' },
+    { song: 'Hallelujah', artist: 'Leonard Cohen', context: 'In C major, each verse ends E7–Am on the word "Hallelujah": an authentic cadence in the relative minor (V7–i in A minor). The lyric narrates its own harmony: "the fourth, the fifth" (IV–V), "the minor fall" (vi), "the major lift" (IV) — and that V–vi move is a textbook deceptive-cadence gesture.' },
     { song: 'Yesterday', artist: 'The Beatles', context: 'Contains both half cadences (pausing on V) and authentic cadences within its phrase structure.' },
   ],
   'l3u11m2': [
@@ -179,7 +179,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
   ],
   'l3u11m3': [
     { song: 'Bohemian Rhapsody', artist: 'Queen', context: 'Uses dramatically varied harmonic rhythm — from slow ballad chords to rapid-fire operatic changes.' },
-    { song: 'Let It Be', artist: 'The Beatles', context: 'Maintains steady harmonic rhythm with one chord per bar, making the harmonic pace easy to feel and analyse.' },
+    { song: 'Let It Be', artist: 'The Beatles', context: 'Opens with a steady harmonic rhythm of two chords per bar (C–G, then Am–F), making the harmonic pace easy to feel and analyse.' },
   ],
   'l3u11m4': [
     { song: 'Moonlight Sonata', artist: 'Ludwig van Beethoven', context: 'The arpeggiated accompaniment features passing tones and neighbour tones between chord tones.' },

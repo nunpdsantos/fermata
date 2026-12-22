@@ -30,6 +30,7 @@ async function open(browser: Browser, v: (typeof VIEWS)[number], lang: Lang, com
   await context.addInitScript(([settings, progress, welcomeKey, welcomeSeen]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem(welcomeKey, welcomeSeen);
     localStorage.setItem('music-theory-app', settings);
     if (progress) localStorage.setItem('music-theory-progress', progress);

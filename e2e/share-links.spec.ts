@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 import fs from 'node:fs';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * Shared links (wave 1, stream E), dev server and preview (production
@@ -810,7 +811,7 @@ test('what is not the learner’s act here does not turn an open into an offer: 
   }
   // A first visit (nothing saved) by a link with ?lang=pt, then with ?start=theory: applied, never offered.
   for (const [address, key] of [['/?lang=pt&key=G&scale=major', 'G maior'], ['/?start=theory&key=G&scale=major', 'G Major']] as const) {
-    const context = await browser.newContext({ ...NO_WORKER, reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } });
+    const context = await browser.newContext({ ...NO_WORKER, reducedMotion: 'reduce', storageState: CLASSIC_ONLY });
     const page = await context.newPage();
     const code = await holdLinkCode(page);
     await page.goto(`${baseURL}${address}`);

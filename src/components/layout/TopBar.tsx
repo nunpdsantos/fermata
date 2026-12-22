@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, type ViewMode } from '../../state/store.ts';
-import { studio, switchEdition, useStudio, showPath, setStudio } from '../../studio/session';
+import { studio, switchEdition, useStudio, showPath, openLearn, setStudio } from '../../studio/session';
 import { Segment } from '../ui/Segment.tsx';
 import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
@@ -208,7 +208,7 @@ export function TopBar() {
 
       {studio ? (
         <nav className="ft-paths" aria-label={t('nav.appViews')}>
-          <button id={view==='drill'?'tab-drill':'tab-learn'} aria-pressed={view!=='explore'||path!=='explore'} onClick={()=>view==='drill'?setView('learn'):showPath('learn')}>{t('nav.learn')}</button>
+          <button id={view==='drill'?'tab-drill':'tab-learn'} aria-pressed={view!=='explore'||path!=='explore'} onClick={openLearn}>{t('nav.learn')}</button>
           <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={()=>showPath('explore')}>{t('nav.explore')}</button>
         </nav>
       ) : <Segment

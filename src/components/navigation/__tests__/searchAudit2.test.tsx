@@ -141,7 +141,7 @@ describe('1b — every kind of result opens Explore from Learn and from Drill (o
    * where choosing it lands.
    */
   const KINDS = [...(/export type ResultSource =([^;]+);/.exec(SOURCE)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]).sort();
-  const QUERIES = ['key of G', 'D dorian', 'dorian', 'blues scale', 'Dm7', 'Cmaj', 'c sharp minor', 'Do7', 'Sol7', 'Half-Diminished', 'Dominant 7th', 'major', 'tuner', 'metronome', 'tritone', 'C/E'];
+  const QUERIES = ['key of G', 'D dorian', 'dorian', 'blues scale', 'Dm7', 'Cmaj', 'c sharp minor', 'Do7', 'Sol7', 'Half-Diminished', 'Dominant 7th', 'major', 'tuner', 'metronome', 'tritone', 'G D Em C', 'C/E'];
 
   it('the builder declares its kinds (the test is not vacuous)', () => {
     expect(KINDS.length).toBeGreaterThanOrEqual(8);

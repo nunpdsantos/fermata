@@ -174,7 +174,7 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
 
 function Chooser({ chord, choose }: PanelProps) {
   const { topic, interval, single } = useStudio();
-  const { w, t, lang, distance } = useWords();
+  const { w, t, lang, distance, scaleWords, keyName } = useWords();
   const key = useAppStore((s) => s.selectedKey),
     scale = useAppStore((s) => s.selectedScale);
   const instrument = useAppStore((s) => s.instrument),
@@ -235,7 +235,8 @@ function Chooser({ chord, choose }: PanelProps) {
             </p>
           )}
           <button className="ft-list" onClick={() => setStudio({ panel: 'builder' })}>
-            {w('Identify a chord from notes', 'Identificar pelas notas', 'Identificar por las notas')} <b>→</b>
+            {w('Identify a chord from notes', 'Identificar pelas notas', 'Identificar por las notas')}{' '}
+            <b>→</b>
           </button>
         </>
       )}
@@ -315,7 +316,7 @@ function Chooser({ chord, choose }: PanelProps) {
                     selectScale(preferredRootSpelling(pc(root), k), k);
                   }}
                 >
-                  {t('scaleName.' + k)}
+                  {scaleWords(k)}
                 </button>
               ))}
             </div>
@@ -325,7 +326,7 @@ function Chooser({ chord, choose }: PanelProps) {
         <div className="ft-pairs">
           {(['major', 'natural_minor'] as const).map((k) => (
             <button key={k} onClick={() => selectScale(root, k)}>
-              {nameOf(root)} {t('scaleName.' + k)}
+              {keyName(root, k)}
             </button>
           ))}
         </div>
@@ -355,13 +356,11 @@ function Song() {
               error(true);
               return;
             }
-            useAppStore
-              .getState()
-              .setProgression({
-                chords: list,
-                bpm: saved?.bpm ?? DEFAULT_BPM,
-                beats: saved?.beats ?? DEFAULT_BEATS,
-              });
+            useAppStore.getState().setProgression({
+              chords: list,
+              bpm: saved?.bpm ?? DEFAULT_BPM,
+              beats: saved?.beats ?? DEFAULT_BEATS,
+            });
             setStudio({ index: 0, range: null });
             close();
           }}
@@ -376,7 +375,9 @@ function Song() {
               error(false);
             }}
           />
-          <button>{saved ? w('Replace', 'Substituir', 'Sustituir') : w('Apply', 'Aplicar', 'Aplicar')}</button>
+          <button>
+            {saved ? w('Replace', 'Substituir', 'Sustituir') : w('Apply', 'Aplicar', 'Aplicar')}
+          </button>
         </form>
       )}
       {bad && (
@@ -395,7 +396,7 @@ function Song() {
 export function Panels(props: PanelProps) {
   const { chord, actual, inv, voicings, vi, choose, play } = props;
   const { topic, panel } = useStudio();
-  const { labels, w, t, inversion } = useWords();
+  const { labels, w, t, inversion, keyName } = useWords();
   const instrument = useAppStore((s) => s.instrument),
     side = useAppStore((s) => s.neckNutSide),
     top = useAppStore((s) => s.neckTopString);
@@ -553,7 +554,7 @@ export function Panels(props: PanelProps) {
                             jump('keys');
                           }}
                         >
-                          {nameOf(root)} {t('scaleName.' + scale)}
+                          {keyName(root, scale)}
                         </button>
                       ))}
                     </div>

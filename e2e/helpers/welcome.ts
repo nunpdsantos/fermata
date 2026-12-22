@@ -32,6 +32,26 @@ export const WELCOME_SEEN = 'seen';
 export const SETTINGS_KEY = 'music-theory-app';
 export const LEGACY_NECK_SAVE = JSON.stringify({ state: {}, version: 6 });
 
+/**
+ * Studio is what a new browser opens (December 2026). A spec about Classic's
+ * screens that starts from empty storage says so: `CLASSIC_ONLY` in place of
+ * an empty storageState, `classicEntry` beside a saved state's own entries,
+ * and `CLASSIC_EDITION` again after a `localStorage.clear()`. The key is not
+ * app data to the first-visit gate, so such a visit is still a first one.
+ */
+export const CLASSIC_EDITION = ['fermatina.edition', 'classic'] as const;
+export const classicEntry = { name: CLASSIC_EDITION[0], value: CLASSIC_EDITION[1] };
+const ORIGINS = [
+  `http://localhost:${process.env.PW_PORT ?? 5173}`,
+  `http://localhost:${process.env.PW_PREVIEW_PORT ?? 4173}`,
+  'https://fermata-music.vercel.app',
+  'https://fermatina.com',
+];
+export const CLASSIC_ONLY = {
+  cookies: [],
+  origins: ORIGINS.map((origin) => ({ origin, localStorage: [classicEntry] })),
+};
+
 export function welcomeSeenState(origin: string) {
   return {
     cookies: [],

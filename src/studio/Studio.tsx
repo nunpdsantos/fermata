@@ -17,18 +17,25 @@ import {
 } from '../components/explore/progression/progressionModel';
 import { keyLineSentences } from '../components/explore/progression/progressionText';
 import { startLoop, stopLoop, useLoopState } from '../components/explore/progression/loopController';
-import { useProgressionPanelOpen, closeProgressionPanel, useProgressionOffer } from '../state/progressionPanel';
+import {
+  useProgressionPanelOpen,
+  closeProgressionPanel,
+  useProgressionOffer,
+  setProgressionOffer,
+} from '../state/progressionPanel';
 import { DEFAULT_BPM, DEFAULT_BEATS } from '../state/progressionSave';
 import { getPitchClass as pc } from '../core/constants/notes';
-import type { Chord, Note, PitchedNote } from '../core/types/music';
+import type { Chord, PitchedNote } from '../core/types/music';
 import { preferredRootSpelling, scaleDegreeLabels } from '../core/utils/degreeSpelling';
 import { resumeAudio, playTimedNotes, cancelScheduledAudio, setMasterVolume } from '../core/services/audio';
 import { getSynthConfig } from '../services/synthConfig';
 import { qualityName } from '../utils/qualityName';
-import { useNoteLabel } from '../hooks/useSolfege';
 import { Board } from './Board';
 import { Panels } from './Panels';
+import { WelcomeDoors, WelcomeLine } from './Welcome';
 import { setStudio, useStudio, showPath, showTopic, subjects } from './session';
+import { getKeySignatureForScale } from '../utils/notationHelpers';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
   chordSymbol,
   fromSymbol,
@@ -38,6 +45,8 @@ import {
   locate,
   midi,
   nameOf,
+  nearestGrip,
+  spelledNotes,
   position,
   stepNotes,
   tone,
@@ -53,8 +62,8 @@ const Glossary = lazy(() => import('../glossary/GlossaryHost'));
 const example = { chords: ['C', 'G', 'Am', 'F'], beats: DEFAULT_BEATS, bpm: DEFAULT_BPM };
 
 export default function Studio() {
-  const { topic, path, panel, variant, symbol, single, interval, index } = useStudio();
-  const { w, t, lang, labels, distance, inversion } = useWords();
+  const { topic, path, panel, variant, symbol, single, interval, index, welcome } = useStudio();
+  const { w, t, lang, labels, distance, inversion, noteName, noteLabel, keyName, halfSteps } = useWords();
   const key = useAppStore((s) => s.selectedKey),
     scale = useAppStore((s) => s.selectedScale);
   const selected = useAppStore((s) => s.selectedChord),
@@ -71,6 +80,8 @@ export default function Studio() {
     panelOpen = useProgressionPanelOpen(),
     offer = useProgressionOffer();
   const glossary = useGlossaryUi((s) => s.wanted);
+  // A phone held sideways: the staff gives its empty room to the instrument.
+  const sideways = useMediaQuery('(max-height: 525px) and (min-width: 555px)');
   const notes = topic === 'notes',
     intervals = topic === 'intervals',
     chords = topic === 'chords',
@@ -79,7 +90,6 @@ export default function Studio() {
     sequence = topic === 'progressions';
   const exploring = path === 'explore',
     explain = path === 'explain';
-  const noteLabel = useNoteLabel();
   const info = keyFacts(key, scale, t, noteLabel);
   const keyMode = panelKeyFor(key, scale).key;
   const progression = useMemo(() => readChords(song.chords), [song]);
@@ -137,8 +147,11 @@ export default function Studio() {
   const [attempt, answer] = useState({ id: '', i: 0, miss: '' });
   const [practice, practise] = useState(false);
   const [changedChord, setChangedChord] = useState('');
-  const [response, reply] = useState({ id: '', value: '' });
-  const listen = (value: string) => reply({ id: attemptId, value });
+  // The answer given: which note was played, and whether it answers the question.
+  const [response, reply] = useState({ id: '', value: '', played: 60 });
+  const listen = (value: string, played = 60) => reply({ id: attemptId, value, played });
+  // The shape a major / minor comparison started from, to come back to.
+  const [pair, setPair] = useState<{ voice: string; symbol: string; variant: number } | null>(null);
   const [free, played] = useState<PitchedNote | null>(null);
   const attemptId = topic + '/' + voice + '/' + grip.notes.map(midi).join();
   const heard = response.id === attemptId ? response.value : '';
@@ -157,10 +170,21 @@ export default function Studio() {
   useEffect(() => {
     if (panelOpen) {
       showTopic('progressions');
-      setStudio({ path: 'explore', panel: offer ? 'song' : null });
+      setStudio({ path: 'explore', index: 0, panel: null });
       closeProgressionPanel();
     }
-  }, [panelOpen, offer]);
+  }, [panelOpen]);
+  // The chords asked for arrive a moment after the panel. They take the place
+  // of Studio's own example; a progression the learner made is only ever
+  // replaced by their answer.
+  useEffect(() => {
+    if (!offer) return;
+    const mine = useAppStore.getState().progression;
+    if (mine && mine.chords.join(' ') === useStudio.getState().made) {
+      useAppStore.getState().setProgression({ ...mine, ...offer, chords: [...offer.chords] });
+      setProgressionOffer(null);
+    } else setStudio({ panel: 'song' });
+  }, [offer]);
   useEffect(() => {
     if (chords && selected) {
       const s = symbolFor(actual);
@@ -267,8 +291,8 @@ export default function Studio() {
     if (sequence) {
       const moved = moveBy(key, scale, song.chords, delta);
       if (moved.symbols.length !== song.chords.length) return;
-      selectScale(moved.root, scale);
       useAppStore.getState().setProgression({ ...song, chords: moved.symbols });
+      selectScale(moved.root, scale);
       const list = readChords(moved.symbols);
       if (looping) runSong(list);
       else play(chordGrips(interpret(list[cursor]).actual)[0]);
@@ -295,13 +319,18 @@ export default function Studio() {
     if (sub === 'progressions' && !saved) {
       const diatonic = keyChords(keyMode);
       const chords = [0, 4, 5, 3].map((i) => symbolFor(diatonic[i].chord));
-      if (chords.every((x): x is string => !!x)) useAppStore.getState().setProgression({ ...example, chords });
+      if (chords.every((x): x is string => !!x)) {
+        useAppStore.getState().setProgression({ ...example, chords });
+        setStudio({ made: chords.join(' ') });
+      }
     }
     if (sub === 'keys' && !['major', 'natural_minor'].includes(scale))
       selectScale(keyMode.root, keyMode.mode === 'minor' ? 'natural_minor' : 'major');
     showTopic(sub);
+    setStudio({ welcome: false });
   }
-  const compare = chords && vi === 0 && !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality);
+  const compare = chords && !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality);
+  const home = sequence ? keyMode.root : key;
   function tap(value: number, staff: boolean) {
     const n = grip.notes.find((x) => midi(x) === value) ?? tone(value);
     if (changedChord) setChangedChord('');
@@ -330,8 +359,8 @@ export default function Studio() {
               ? grip.notes.some(
                   (x, i) => i > 0 && midi(x) - midi(grip.notes[i - 1]) === gap && value === midi(x),
                 )
-              : pc(n) === pc(key);
-      listen(matching ? 'yes' : 'no');
+              : pc(n) === pc(home);
+      listen(matching ? 'yes' : 'no', value);
     }
   }
 
@@ -346,20 +375,18 @@ export default function Studio() {
         tap(e.midi, false);
     }),
   );
-  const typeName = (n: Note, q: string) => nameOf(n) + ' ' + qualityName(q, lang).toLocaleLowerCase();
+  const quality = (q: string) => ' ' + qualityName(q, lang).toLocaleLowerCase();
   const title = notes
     ? position(tone(chosen))
     : intervals
-      ? grip.notes.map(nameOf).join(' – ')
+      ? grip.notes.map(noteName).join(' – ')
       : chords
         ? !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality)
-          ? typeName(chord.root, chord.quality)
+          ? noteLabel(chord.root) + quality(chord.quality)
           : chordSymbol(actual)
         : sequence
-          ? nameOf(keyMode.root) +
-            ' ' +
-            t('scaleName.' + (keyMode.mode === 'major' ? 'major' : 'natural_minor'))
-          : nameOf(key) + ' ' + t('scaleName.' + scale);
+          ? keyName(keyMode.root, keyMode.mode === 'major' ? 'major' : 'natural_minor')
+          : keyName(key, scale);
   const gap = Math.min(...grip.notes.slice(1).map((n, i) => midi(n) - midi(grip.notes[i])));
   const fit = sequence ? keyLine(progression, keyMode) : null;
   const songInfo = fit ? keyLineSentences(fit, progression, t, lang) : null;
@@ -368,31 +395,37 @@ export default function Studio() {
       ' Hz' +
       (chosen === 60 ? w(' · Middle C', ' · Dó central', ' · Do central') : '')
     : intervals
-      ? distance(interval) + ' · ' + interval + ' ' + w('half steps', 'meios-tons', 'semitonos')
+      ? distance(interval) + ' · ' + halfSteps(interval)
       : chords
-        ? grip.notes.map(nameOf).join(' · ')
+        ? spelledNotes(actual, grip).map(noteName).join(' · ')
         : sequence
           ? songInfo?.current
           : keys
             ? [info.signatureText, info.relative].filter(Boolean).join(' · ')
-            : grip.notes.map(nameOf).join(' · ');
+            : grip.notes.map(noteName).join(' · ');
   const canPlayBack = !sequence && !keys;
+  const welcoming = welcome && chords && path === 'learn' && !practice;
   const comparing = compare && !practice && !exploring && !explain;
   const changed = comparing && changedChord === chordSymbol(chord);
   const minor = chord.quality === 'minor';
   const compareText = changed ? (
     <>
       <strong>
-        {nameOf(compareMinor(chord).notes[1])} → {nameOf(chord.notes[1])}
+        {noteName(compareMinor(chord).notes[1])} → {noteName(chord.notes[1])}
       </strong>
       {minor
-        ? w('Down one semitone', 'Desce um semitom', 'Baja un semitono')
-        : w('Up one semitone', 'Sobe um semitom', 'Sube un semitono')}
+        ? w('Down one half step', 'Desce meio-tom', 'Baja un semitono')
+        : w('Up one half step', 'Sobe meio-tom', 'Sube un semitono')}
     </>
   ) : (
-    chord.notes.map(nameOf).join('  ·  ')
+    chord.notes.map(noteName).join('  ·  ')
   );
   const firstNote = grip.notes[0];
+  const inTheBass =
+    noteName(firstNote) +
+    w(' is in the bass. ', ' é o baixo. ', ' está en el bajo. ') +
+    (chord.bassNote ? chordSymbol(actual) : inversion(inv)) +
+    '.';
   const guide =
     practice && canPlayBack
       ? target
@@ -403,13 +436,49 @@ export default function Studio() {
         : chords
           ? w('Which note is lowest?', 'Qual é a nota mais grave?', '¿Cuál es la nota más grave?')
           : notes
-            ? w('Find another ', 'Encontra outro ', 'Encuentra otro ') + nameOf(firstNote)
+            ? w('Find another ', 'Encontra outro ', 'Encuentra otro ') + noteName(firstNote)
             : intervals
               ? w('How far apart?', 'Qual é a distância?', '¿A qué distancia están?')
               : keys || sequence
                 ? w('Which note feels like home?', 'Qual é a tónica?', '¿Cuál es la tónica?')
                 : w('Find the smallest step', 'Encontra o menor passo', 'Encuentra el paso menor');
   const solved = heard === 'yes';
+  // What a right answer teaches: about the note just played, not the one shown.
+  function confirmation() {
+    const value = response.played;
+    const at = grip.notes.findIndex((n) => midi(n) === value);
+    if (notes) {
+      const octaves = Math.abs(value - chosen) / 12;
+      return (
+        position(tone(value)) +
+        w(' is the same note, ', ' é a mesma nota, ', ' es la misma nota, ') +
+        octaves +
+        ' ' +
+        (octaves === 1 ? w('octave', 'oitava', 'octava') : w('octaves', 'oitavas', 'octavas')) +
+        (value > chosen ? w(' higher.', ' acima.', ' más arriba.') : w(' lower.', ' abaixo.', ' más abajo.'))
+      );
+    }
+    if (chords) return inTheBass;
+    if (scales && at > 0)
+      return (
+        noteName(grip.notes[at - 1]) +
+        ' → ' +
+        noteName(grip.notes[at]) +
+        w(' is the smallest step: ', ' é o menor passo: ', ' es el paso menor: ') +
+        halfSteps(gap) +
+        '.'
+      );
+    if (keys || sequence)
+      return (
+        noteName(home) +
+        w(
+          ' is the tonic, the note the key comes home to.',
+          ' é a tónica, a nota a que a tonalidade regressa.',
+          ' es la tónica, la nota a la que vuelve la tonalidad.',
+        )
+      );
+    return facts + '.';
+  }
   const message =
     practice && canPlayBack
       ? target
@@ -424,7 +493,7 @@ export default function Studio() {
       : compare
         ? compareText
         : solved
-          ? w('Yes. ', 'Certo. ', 'Correcto. ') + facts
+          ? w('Yes. ', 'Certo. ', 'Correcto. ') + confirmation()
           : heard === 'no'
             ? w(
                 'Listen again and try another note.',
@@ -462,12 +531,18 @@ export default function Studio() {
                         'Ouve a escala e toca a nota superior do menor passo.',
                         'Escucha la escala y toca la nota superior del paso menor.',
                       );
+  const missing = chords
+    ? actual.notes.filter((n) => !grip.notes.some((x) => pc(x) === pc(n))).map(noteName)
+    : [];
   const explanation = chords
     ? facts +
       ' · ' +
-      nameOf(firstNote) +
-      w(' is in the bass. ', ' é o baixo. ', ' está en el bajo. ') +
-      (chord.bassNote ? chordSymbol(actual) : inversion(inv))
+      inTheBass +
+      (missing.length
+        ? w(' This shape leaves out ', ' Esta forma deixa de fora ', ' Esta forma deja fuera ') +
+          missing.join(' · ') +
+          '.'
+        : '')
     : scales
       ? facts +
         ' · ' +
@@ -489,7 +564,7 @@ export default function Studio() {
     if (intervals) return i ? w('Together', 'Juntas', 'Juntas') : w('One by one', 'Uma a uma', 'Una a una');
     if (!chords) return i ? w('Descend', 'Descer', 'Descender') : w('Ascend', 'Subir', 'Ascender');
     if (comparing) {
-      if (!i) return w('Play ', 'Ouvir ', 'Oír ') + title;
+      if (!i) return w('Play ', 'Ouvir ', 'Oír ') + nameOf(chord.root) + quality(chord.quality);
       return minor
         ? w('Try major', 'Ouvir maior', 'Probar mayor')
         : w('Try minor', 'Ouvir menor', 'Probar menor');
@@ -511,9 +586,15 @@ export default function Studio() {
         play(grip);
       } else {
         const next = compareMinor(chord);
-        selectChord(next);
+        const grips = chordGrips(next, centred);
+        // On the neck, the shape where one finger moves; back again, the shape it came from.
+        const back =
+          pair?.voice === voice && pair.symbol === chordSymbol(next) && pair.variant < grips.length;
+        const to = back ? pair.variant : piano ? 0 : nearestGrip(grip, grips);
+        setPair({ voice, symbol: chordSymbol(chord), variant: vi });
+        selectChord(next, 0, to);
         setChangedChord(chordSymbol(next));
-        play(chordGrips(next, centred)[0], 'compare');
+        play(grips[to], 'compare');
       }
       return;
     }
@@ -564,22 +645,26 @@ export default function Studio() {
     </button>
   );
   return (
-    <div className="ft-frame" data-topic={topic} data-path={path}>
+    <div className="ft-frame" data-topic={topic} data-path={path} data-welcome={welcoming || undefined}>
       <div className="ft-scroll" ref={shown}>
         <div className="ft-page">
           <section className="ft-controls">
-            <div className="ft-context">
-              <button
-                className="ft-overline"
-                onClick={() => setStudio({ panel: sequence ? 'song' : 'choose' })}
-              >
-                {labels[topic]}
-                {!exploring && ' ﹀'}
-              </button>
-              {exploring
-                ? secondary(w('Explain this', 'Explicar', 'Explícame'), () => showPath('explain'))
-                : secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))}
-            </div>
+            {welcoming ? (
+              <WelcomeLine />
+            ) : (
+              <div className="ft-context">
+                <button
+                  className="ft-overline"
+                  onClick={() => setStudio({ panel: sequence ? 'song' : 'choose' })}
+                >
+                  {labels[topic]}
+                  {!exploring && ' ﹀'}
+                </button>
+                {exploring
+                  ? secondary(w('Explain this', 'Explicar', 'Explícame'), () => showPath('explain'))
+                  : secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))}
+              </div>
+            )}
             {exploring ? (
               <>
                 <div className="ft-head">
@@ -749,48 +834,59 @@ export default function Studio() {
               changedPitch={changed ? pc(chord.notes[1]) : undefined}
               opens={opens}
               sounding={
-                loop.playing && loop.index !== null ? grip.notes.map(midi) : playing === 'compare' ? [] : flash
+                loop.playing && loop.index !== null
+                  ? grip.notes.map(midi)
+                  : playing === 'compare'
+                    ? []
+                    : flash
               }
               target={target ? midi(target) : undefined}
               tap={tap}
               canReveal={!target}
+              stacked={chords || sequence}
+              tight={welcoming || sideways}
+              signature={keys ? (getKeySignatureForScale(key, scale) ?? undefined) : undefined}
             />
-            <div className="ft-links">
-              {exploring || explain
-                ? secondary(
-                    chords
-                      ? w('Related keys', 'Tonalidades', 'Tonalidades')
-                      : scales
-                        ? w('Compare', 'Comparar', 'Comparar')
-                        : sequence
-                          ? w('Edit chords', 'Editar acordes', 'Editar acordes')
-                          : w('More', 'Mais', 'Más'),
-                    () => setStudio({ panel: scales ? 'compare' : sequence ? 'song' : 'related' }),
-                  )
-                : canPlayBack
+            {welcoming ? (
+              <WelcomeDoors />
+            ) : (
+              <div className="ft-links">
+                {exploring || explain
                   ? secondary(
-                      practice
-                        ? w('Back to question', 'Voltar à pergunta', 'Volver a la pregunta')
-                        : w('Play it back', 'Repete', 'Repítelo'),
-                      () => {
-                        stop();
-                        practise(!practice);
-                        answer({ id: '', i: 0, miss: '' });
-                      },
+                      chords
+                        ? w('Related keys', 'Tonalidades', 'Tonalidades')
+                        : scales
+                          ? w('Compare', 'Comparar', 'Comparar')
+                          : sequence
+                            ? w('Edit chords', 'Editar acordes', 'Editar acordes')
+                            : w('More', 'Mais', 'Más'),
+                      () => setStudio({ panel: scales ? 'compare' : sequence ? 'song' : 'related' }),
                     )
-                  : secondary(w('Practise', 'Praticar', 'Practicar'), () =>
-                      useAppStore.getState().setView('drill'),
-                    )}
-              {explain
-                ? secondary(w('Try it', 'Experimentar', 'Practicar'), () => showPath('learn'))
-                : exploring
-                  ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
                   : canPlayBack
-                    ? secondary(w('Practise', 'Praticar', 'Practicar'), () =>
-                        useAppStore.getState().setView('drill'),
+                    ? secondary(
+                        practice
+                          ? w('Back to question', 'Voltar à pergunta', 'Volver a la pregunta')
+                          : w('Play it back', 'Repete', 'Repítelo'),
+                        () => {
+                          stop();
+                          practise(!practice);
+                          answer({ id: '', i: 0, miss: '' });
+                        },
                       )
-                    : secondary(w('Explore', 'Explorar', 'Explorar'), () => showPath('explore'))}
-            </div>
+                    : secondary(w('Practise', 'Praticar', 'Practicar'), () =>
+                        useAppStore.getState().setView('drill'),
+                      )}
+                {explain
+                  ? secondary(w('Try it', 'Experimentar', 'Practicar'), () => showPath('learn'))
+                  : exploring
+                    ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
+                    : canPlayBack
+                      ? secondary(w('Practise', 'Praticar', 'Practicar'), () =>
+                          useAppStore.getState().setView('drill'),
+                        )
+                      : secondary(w('Explore', 'Explorar', 'Explorar'), () => showPath('explore'))}
+              </div>
+            )}
           </div>
         </div>
       </div>

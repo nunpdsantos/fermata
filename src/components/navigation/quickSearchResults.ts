@@ -32,8 +32,10 @@ import { selectChordAsWritten } from '../../utils/chordSelection.ts';
 import { openTuner } from '../tuner/tunerRequest.ts';
 import { requestMetronome } from '../../state/metronomeRequest.ts';
 import { getDemoRequest } from '../../state/demoRequest.ts';
+import { requestProgression } from '../../state/progressionRequest.ts';
+import { MAX_PROGRESSION_CHORDS } from '../../state/progressionSave.ts';
 
-export type SearchResultType = 'Scale' | 'Chord' | 'Key' | 'Lesson' | 'Tool';
+export type SearchResultType = 'Scale' | 'Chord' | 'Progression' | 'Key' | 'Lesson' | 'Tool';
 
 /**
  * Where a result comes from — every place this file makes a result's action
@@ -43,7 +45,7 @@ export type SearchResultType = 'Scale' | 'Chord' | 'Key' | 'Lesson' | 'Tool';
  */
 export type ResultSource =
   | 'reading-scale' | 'reading-rootless' | 'reading-key' | 'parsed-scale'
-  | 'chord' | 'solfege-chord' | 'fuzzy-scale' | 'fuzzy-chord' | 'lesson' | 'tool';
+  | 'chord' | 'chord-list' | 'solfege-chord' | 'fuzzy-scale' | 'fuzzy-chord' | 'lesson' | 'tool';
 
 export interface SearchResult {
   type: SearchResultType;
@@ -149,6 +151,23 @@ function inExplore(apply: () => void): () => void {
   };
 }
 
+// One whole chord symbol, as people type them: "Em", "f#m7", "Bb", "Dsus4", "C/E".
+// "Dim", "add" or "major" are words, not chords on D and A.
+const TYPED_CHORD = /^[A-Ga-g][#b]?(?:maj|min|dim|aug|m|M)?\d{0,2}(?:(?:sus|add|maj|b|#)\d{1,2}|sus)*(?:\/[A-Ga-g][#b]?)?$/;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The chords of "G D Em C" (also "G, D, Em, C" and "g-d-em-c"), or null when any part is not a chord. */
+export function chordsTyped(query: string): string[] | null {
+  const parts = query
+    .replace(/♯/g, '#')
+    .replace(/♭/g, 'b')
+    .split(/\s*[,|–—→]\s*|\s+-\s+|-(?=[A-Ga-g])|\s+/)
+    .filter(Boolean);
+  if (parts.length < 2 || parts.length > MAX_PROGRESSION_CHORDS || !parts.every((p) => TYPED_CHORD.test(p))) return null;
+  const symbols = parts.map((p) => p.split('/').map(capital).join('/'));
+  return symbols.every((s) => parseChordSymbol(s) !== null) ? symbols : null;
+}
+
 /**
  * The lesson hits for a learner (the seat's decision S-4, wave 2): the
  * lessons that are not track lessons — plus, for a 'new' / 'player' learner,
@@ -219,6 +238,18 @@ export function getResults(
     chordCount++;
     return true;
   };
+
+  // Several chords in a row are a progression, whatever else the words might be.
+  const typed = chordsTyped(q);
+  if (typed) {
+    results.push({
+      type: 'Progression',
+      label: typed.join(' – '),
+      // Explore opens its progression with them; one the learner saved is asked about, never replaced.
+      action: inExplore(() => requestProgression({ chords: typed })),
+      source: 'chord-list',
+    });
+  }
 
   // 0. The shared Try-This resolver (W9-01): the exact forms lessons tell the
   //    learner to type — "C major scale", "C major chord", "C whole tone

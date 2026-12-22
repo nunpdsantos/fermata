@@ -41,9 +41,9 @@ export function ContinueBanner({ module, unit, level, onClick, context }: Contin
           >
             {t('common.continue')}
           </span>
-          <h3 className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text)' }}>
+          <h2 className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text)' }}>
             {module.title}
-          </h3>
+          </h2>
           <p className="text-xs mt-0.5" style={{ color: 'var(--text-dim)' }}>
             {/* unit.title is empty when the banner was built from the static
                 index because the level could not load (offline, W9-19). */}

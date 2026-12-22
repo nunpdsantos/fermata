@@ -436,6 +436,24 @@ const DOMINANT7_SHAPES: ChordShape[] = [
       { fret: 0, finger: 0 }, // 1st - E
     ],
   },
+  // B7 Open (22 December 2026): the B7 every beginner learns first. Without it
+  // B7 opened on the barre at fret 2 in both editions.
+  {
+    name: 'B7 Open',
+    shortName: 'C shape',
+    type: 'open',
+    cagedShape: 'C',
+    rootString: 5,
+    rootFretOffset: 2,
+    strings: [
+      { fret: null, finger: 0 }, // 6th - muted
+      { fret: 2, finger: 2 }, // 5th - B (root)
+      { fret: 1, finger: 1 }, // 4th - D#
+      { fret: 2, finger: 3 }, // 3rd - A (b7)
+      { fret: 0, finger: 0 }, // 2nd - B
+      { fret: 2, finger: 4 }, // 1st - F#
+    ],
+  },
   // E7-shape Barre (moveable)
   {
     name: 'E7-shape Barre',

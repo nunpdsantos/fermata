@@ -87,7 +87,7 @@ describe('Continue follows the learner\'s track (S-1)', () => {
   it.each(cases)('%s with %j: %s', async (profile, done, moduleId, context) => {
     show(profile, done);
     await waitFor(() => expect(banner()).not.toBeNull());
-    expect(banner()!.querySelector('h3')!.textContent).toBe(title(moduleId));
+    expect(banner()!.querySelector('h2')!.textContent).toBe(title(moduleId));
     expect(banner()!.querySelector('p')!.textContent).toBe(context);
     // Static data only: no level was downloaded for it.
     expect(loads.levels).toEqual([]);
@@ -112,7 +112,7 @@ describe('Continue as before (the levels\' next module)', () => {
   it.each(cases)('%s', async (_name, profile, done) => {
     show(profile, done);
     const want = findNextModuleEntry({ ...getDefaultProgress(), completedModules: done })!;
-    await waitFor(() => expect(banner()?.querySelector('h3')?.textContent).toBe(want.title));
+    await waitFor(() => expect(banner()?.querySelector('h2')?.textContent).toBe(want.title));
     expect(banner()!.querySelector('p')!.textContent).toMatch(/^Level \d/);
     expect(loads.levels).toContain(want.level);
   });

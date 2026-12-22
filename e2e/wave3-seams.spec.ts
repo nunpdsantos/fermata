@@ -8,6 +8,7 @@ import { buildChord } from '../src/core/constants/chords';
 import { buildScale } from '../src/core/constants/scales';
 import { getPitchClass } from '../src/core/constants/notes';
 import type { Accidental, ChordQuality, NaturalNote, ScaleType } from '../src/core/types/music';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * The seams between wave 3's three branches (integration, 2026-11-11) — the
@@ -500,10 +501,10 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
     await page.keyboard.press('Escape');
     return list;
   };
-  expect(await items()).toEqual(['Settings', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await page.getByRole('tab', { name: 'Drill' }).click();
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
-  expect(await items()).toEqual(['Settings', 'Show me around', 'Tuner', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', REPORT('en')]);
   await page.getByRole('tab', { name: 'Explore' }).click();
   await page.getByRole('button', { name: /^More/ }).click();
   await page.getByRole('menuitem', { name: 'Show me around' }).click();
@@ -511,7 +512,7 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
   expect(await items()).toEqual(['Settings', 'Show me around']);
   await page.getByTestId('tour-close').click();
   await expect(page.getByTestId('tour')).toHaveCount(0);
-  expect(await items()).toEqual(['Settings', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await context.close();
 });
 
@@ -598,11 +599,12 @@ function ownerStores(): Record<string, string> {
 async function ownerBrowser(browser: Browser, v: View): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.pt, storageState: { cookies: [], origins: [] },
+    serviceWorkers: 'block', locale: LOCALE.pt, storageState: CLASSIC_ONLY,
   });
   await context.addInitScript((stores) => {
     if (sessionStorage.getItem('__owner')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     for (const [k, val] of Object.entries(stores)) localStorage.setItem(k, val);
     sessionStorage.setItem('__owner', '1');
   }, ownerStores());
@@ -647,7 +649,8 @@ const rectsOf = (page: Page, selector: string, exclude = '[data-none]') => page.
     const b = e.getBoundingClientRect();
     return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)];
   }), exclude) as Promise<Rect[]>;
-const allStorage = (page: Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)!])));
+// Everything saved but the edition, which these tests set themselves to be in Classic.
+const allStorage = (page: Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k !== 'fermatina.edition').sort().map((k) => [k, localStorage.getItem(k)!])));
 
 interface OwnerView {
   learn: string[]; level1: string[]; explore: string[]; dockBar: string[]; dockBarButtons: Rect[]; menu: string[]; settings: string[]; drill: string[];
@@ -656,6 +659,8 @@ interface OwnerView {
 const REPORT = (lang: 'en' | 'pt' | 'es') => (JSON.parse(fs.readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')) as { report: { menuItem: string } }).report.menuItem;
 /** Wave 3's additions for him, by what they say (PT); since 2026-11-12 also "Feedback or a problem" (its PT words). */
 const ADDED_MENU = ['Afinador', 'Metrónomo', REPORT('pt')];
+/** Since December 2026 the way to Studio stands right after Settings. */
+const withStudio = ([settings, ...rest]: string[]) => [settings, 'Experimentar Studio', ...rest];
 const TUNE = 'Afinar';
 const MIDI_ROW = '[data-testid="midi-setting"]';
 
@@ -745,11 +750,12 @@ for (const v of [PHONE, LAPTOP]) {
     expect(seen.learn).toEqual(base.learn);
     expect(seen.level1).toEqual(base.level1);
     expect(seen.explore).toEqual(['Explorar', ...base.explore]);
-    expect(seen.drill).toEqual(base.drill);
+    // Drill's one top heading, for screen readers and not drawn (December 2026).
+    expect(seen.drill).toEqual(['Treino', ...base.drill]);
     // Explore's "⋯": the same items, then Afinador, Metrónomo and (2026-11-12) Comunicar problema — on his phone (390 px) with "Pesquisar" first:
     // from 360 to 639 px the switch takes the magnifier's place in Explore's bar (brief U2); Learn's below.
     const phone = v.viewport.width < 640;
-    expect(seen.menu).toEqual([...(phone ? ['Pesquisar'] : []), ...base.menu, ...ADDED_MENU]);
+    expect(seen.menu).toEqual([...(phone ? ['Pesquisar'] : []), ...withStudio(base.menu), ...ADDED_MENU]);
     if (phone) expect(base.menu, 'on wave3/base search was in his phone\'s bar').not.toContain('Pesquisar');
     // Settings: the same words outside the one new row; the row is there.
     expect(seen.settings).toEqual(base.settings);
@@ -876,7 +882,7 @@ for (const v of [PHONE, LAPTOP]) {
     await expect(magnifier).toBeVisible();
     if (phone) expect((await rectsOf(page, '.app-topbar button[aria-label="Pesquisa rápida, Command+K"]')).map((r) => r.slice(0, 4)), 'the magnifier where Explore\'s switch stands').toEqual(micBox.map((r) => r.slice(0, 4)));
     await page.getByRole('button', { name: /^Mais/ }).click();
-    expect(await page.getByRole('menuitem').allTextContents()).toEqual([...base.menu, ...ADDED_MENU]);
+    expect(await page.getByRole('menuitem').allTextContents()).toEqual([...withStudio(base.menu), ...ADDED_MENU]);
     await page.keyboard.press('Escape');
     expect(await allStorage(page)).toEqual(before);
     await context.close();

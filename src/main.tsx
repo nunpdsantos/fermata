@@ -1,7 +1,7 @@
 // First: the welcome's "nothing saved yet?" check reads storage before any
 // store module loads (and writes). Keep this import on top.
 import './state/welcomeBoot.ts'
-import { studio } from './studio/session'
+import { setStudio, studio } from './studio/session'
 import { useWelcomeStore } from './state/welcomeGate'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -22,8 +22,13 @@ applyShareLinkRule();
 if (studio) {
   document.documentElement.classList.add('ft-studio');
   void import('./studio/studio.css');
-  // Leave the real welcome preference untouched for a return to Classic.
-  if (!new URLSearchParams(location.search).has('start')) useWelcomeStore.setState({ open: false, shownThisPage: false });
+  // Studio opens on a chord to play, not on Classic's start screen: a first
+  // visit is welcomed there (src/studio/Welcome.tsx). The saved flag is left as
+  // it is, so a visitor who took neither way in is still owed it next time.
+  if (!new URLSearchParams(location.search).has('start')) {
+    setStudio({ welcome: useWelcomeStore.getState().open });
+    useWelcomeStore.setState({ open: false, shownThisPage: false });
+  }
 } else if (new URLSearchParams(location.search).get('studio') === '0' || new URLSearchParams(location.search).get('classic') === '1') {
   useWelcomeStore.setState({open:false,shownThisPage:false});
 }

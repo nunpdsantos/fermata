@@ -42,6 +42,14 @@ interface Session {
   index: number;
   range: number | null;
   extra: boolean;
+  /** Explore was opened from a lesson: the Learn tab goes back to it. */
+  lesson: boolean;
+  /** The example progression Studio made for the key: not the learner's, so it can give way. */
+  made: string;
+  /** Dó Ré Mi was switched on for this newcomer once; from then on it is theirs to change. */
+  solfege: boolean;
+  /** A first visit: the opening screen says what this is and offers two ways in. Never saved. */
+  welcome: boolean;
 }
 const storageKey = 'fermatina.studio.navigation.v1';
 function initial(): Session {
@@ -56,12 +64,19 @@ function initial(): Session {
     index: 0,
     range: null,
     extra: false,
+    lesson: false,
+    made: '',
+    solfege: false,
+    welcome: false,
   };
   if (!studio) return s;
   try {
     const v = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
     if (subjects.includes(v.topic)) s.topic = v.topic;
     if (['explore', 'explain', 'learn'].includes(v.path)) s.path = v.path;
+    s.lesson = v.lesson === true;
+    s.solfege = v.solfege === true;
+    if (typeof v.made === 'string' && v.made.length <= 100) s.made = v.made;
     if (typeof v.symbol === 'string' && v.symbol.length <= 50) s.symbol = v.symbol;
     for (const [k, min, max] of [
       ['single', 21, 108],
@@ -88,15 +103,20 @@ function initial(): Session {
 export const useStudio = create<Session>(() => initial());
 export const setStudio = useStudio.setState;
 if (studio) {
-  useStudio.subscribe(({ topic, path, variant, single, interval, symbol, index }) => {
+  useStudio.subscribe(({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege }) => {
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ topic, path, variant, single, interval, symbol, index }),
+        JSON.stringify({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege }),
       );
     } catch {
       /* Optional */
     }
+  });
+  // However a lesson is left for the instrument (a tab, "Open in Explore", Back),
+  // Learn remembers it. Leaving practice for Explore owes nothing.
+  useAppStore.subscribe((s, prev) => {
+    if (s.view === 'explore' && prev.view !== 'explore') setStudio({ lesson: prev.view === 'learn' });
   });
 }
 export function showTopic(topic: Subject) {
@@ -111,7 +131,27 @@ export function showTopic(topic: Subject) {
 }
 export function showPath(path: Path) {
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
-  setStudio({ path, panel: null });
+  setStudio({ path, panel: null, ...(path === 'learn' ? {} : { welcome: false }) });
+}
+/**
+ * The Learn tab. From Explore it returns to the lesson Explore was opened
+ * from; inside Learn it goes to Learn's first screen, as an app's tabs do.
+ */
+export function openLearn() {
+  const app = useAppStore.getState();
+  const { path, lesson } = useStudio.getState();
+  if (lesson && app.view === 'explore' && path === 'explore') {
+    app.setView('learn');
+    return;
+  }
+  showPath('learn');
+  setStudio({ lesson: false });
+}
+/** Something chosen in a lesson was opened in Explore: show it there, on its own subject. */
+export function showInExplore(topic: Subject) {
+  if (!studio) return;
+  showTopic(topic);
+  setStudio({ path: 'explore', variant: 0 });
 }
 export function switchEdition(view: ViewMode) {
   const url = new URL(location.href);

@@ -46,6 +46,8 @@ interface UseStaffNotationOptions {
 export interface StaffLayoutInfo {
   /** Centre x of each note (sequential mode), in container px. */
   xs: number[];
+  /** Centre x of the stacked chord (chord mode), in container px. */
+  chordX?: number;
   /** Top and bottom staff-line y, in container px. */
   top: number;
   bottom: number;
@@ -263,6 +265,27 @@ export function useStaffNotation(options: UseStaffNotationOptions) {
         const c = options.chord ? options.noteColors?.[0] : options.noteColors?.[i];
         if (c) paint(sn, c);
       });
+      // A stacked chord whose notes ask for different colours (Studio: the note
+      // that sounds, the note that changed): each notehead, with its accidental,
+      // wears its own. One colour for all is the case above.
+      if (options.chord && new Set(Object.values(options.noteColors ?? {})).size > 1) {
+        const [sn] = staveNotes;
+        const own = (el: SVGElement | undefined, colour: string) => {
+          if (!el) return;
+          [el, ...el.querySelectorAll<SVGElement>('text, path')].forEach((e) => {
+            e.style.fill = colour;
+            e.style.stroke = colour;
+          });
+        };
+        written.forEach((_, i) => {
+          const c = options.noteColors?.[i];
+          if (!c) return;
+          own(sn.noteHeads[i]?.getSVGElement(), c);
+          sn.getModifiersByType(Accidental.CATEGORY)
+            .filter((m) => m.getIndex() === i)
+            .forEach((m) => own(m.getSVGElement(), c));
+        });
+      }
       if (options.noteDim) {
         staveNotes.forEach((sn, i) => {
           if (options.noteDim?.[i]) paint(sn, 'var(--text-dim)');
@@ -272,6 +295,7 @@ export function useStaffNotation(options: UseStaffNotationOptions) {
 
     onLayoutRef.current?.({
       xs: options.chord ? [] : staveNotes.map((sn) => (sn.getNoteHeadBeginX() + sn.getNoteHeadEndX()) / 2),
+      ...(options.chord ? { chordX: (staveNotes[0].getNoteHeadBeginX() + staveNotes[0].getNoteHeadEndX()) / 2 } : {}),
       top: stave.getYForLine(0),
       bottom: stave.getYForLine(4),
       width: w,

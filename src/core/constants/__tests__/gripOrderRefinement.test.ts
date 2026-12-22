@@ -8,7 +8,8 @@
  * x 4 5 0 5 5). Root position is pinned against fixtures/grip-root-first.json,
  * a RECORDING of the code (it pins change, it does not prove the grips right):
  * as at aef144d but for the 22 its `moved` list names, each with why (the
- * second review of builder K, items 3 and 4).
+ * second review of builder K, items 3 and 4), and since 22 December 2026 B7,
+ * whose standard open shape joined the library.
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -126,7 +127,7 @@ describe('three strings first while a fuller grip is offered: only where every f
   }, 300_000);
 });
 
-describe('root position as recorded: aef144d\'s first grips but for the 22 listed with why', () => {
+describe('root position as recorded: aef144d\'s first grips but for the 23 listed with why', () => {
   it('every root-position first grip, 12 roots × every quality, no capo: frets and fingers', () => {
     const got: Record<string, string> = {};
     for (const r of R12) for (const q of Object.keys(CHORD_FORMULAS)) got[`${r}|${q}`] = grip(chordShapesForCapo(buildChord(N(r), q as ChordQuality), 0, 0).shapes[0]);
@@ -135,9 +136,13 @@ describe('root position as recorded: aef144d\'s first grips but for the 22 liste
     // Every move is listed with its reason, and none is one of the commonest
     // chords (the stop condition): the twelve the second review named moved
     // into first position, the rest left a grip no hand can strum.
-    expect(recorded.moved).toHaveLength(22);
+    expect(recorded.moved).toHaveLength(23);
     for (const m of recorded.moved) {
       expect(got[m.chord]).toBe(m.now);
+      if (m.chord === 'B|dominant7') {
+        expect(m.now).toBe('x-2-1-2-0-2|x 2 1 3 0 4');
+        continue;
+      }
       expect(m.why).toMatch(/item [34]/);
       expect(['major', 'minor', 'dominant7', 'major7', 'minor7', 'sus4', 'sus2']).not.toContain(m.chord.split('|')[1]);
     }

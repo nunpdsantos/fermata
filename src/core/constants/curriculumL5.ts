@@ -89,7 +89,7 @@ const l5u15m2: CurriculumModule = {
     {
       title: 'Chromatic Notes and Their Targets',
       explanation:
-        'Each secondary dominant introduces specific chromatic notes. V7/ii brings C# (leading tone to D). V7/iii brings D# (leading tone to E). V7/IV brings Bb (seventh above C, pulling to A in F major). V7/vi brings G# (leading tone to A). These chromatic notes always resolve in the direction they were altered: sharps resolve up, flats resolve down. Learning to hear these chromatic inflections is the key to identifying secondary dominants.',
+        'Each secondary dominant introduces specific chromatic notes. V7/ii brings C# (leading tone to D). V7/iii brings D# (leading tone to E). V7/IV brings Bb (seventh above C, pulling to A in F major). V7/vi brings G# (leading tone to A). These chromatic notes usually resolve in the direction they were altered: sharps resolve up, flats resolve down. The exception is a chain of dominants: when A7 moves to D7, the C# falls to C, the seventh of the new chord. Learning to hear these chromatic inflections is the key to identifying secondary dominants.',
       tryThisQuery: 'E7',
       tryThisLabel: 'Hear E7 — the V7/vi in C major',
     },
@@ -257,7 +257,7 @@ const l5u15m5: CurriculumModule = {
     {
       title: 'Dominant Chains in Practice',
       explanation:
-        'The most common chain in jazz and popular music is the "countdown" progression: III7–VI7–II7–V7–I (in C: E7–A7–D7–G7–C). Each dominant seventh resolves down a fifth to the next. This is the backbone of rhythm changes bridges, jazz turnarounds, and countless pop progressions. The chain works because each resolution is a satisfying V7–I, and the overall motion drives relentlessly towards the tonic.',
+        'The most common chain in jazz and popular music is the "ragtime" progression: III7–VI7–II7–V7–I (in C: E7–A7–D7–G7–C). Each dominant seventh resolves down a fifth to the next. This is the backbone of rhythm changes bridges, jazz turnarounds, and countless pop progressions. The chain works because each resolution is a satisfying V7–I, and the overall motion drives relentlessly towards the tonic.',
       tryThisQuery: 'G7',
       tryThisLabel: 'Hear G7 — the final dominant before tonic in any chain',
     },
@@ -277,7 +277,7 @@ const l5u15m5: CurriculumModule = {
     {
       id: 'l5u15m5t3',
       instruction:
-        "Think through the full chain: E7 to A7 to D7 to G7 to C. Five chords, four dominant resolutions, each descending by fifth. Every chromatic note resolves into the next chord's target.",
+        "Think through the full chain: E7 to A7 to D7 to G7 to C. Five chords, four dominant resolutions, each descending by fifth. Follow the raised note of each chord: it falls a half step to the seventh of the next (G# to G, C# to C, F# to F).",
     },
   ],
   prerequisites: ['l5u15m4'],
@@ -601,7 +601,7 @@ const l5u17m1: CurriculumModule = {
     {
       title: 'Sectional vs. Continuous',
       explanation:
-        'A sectional form has clear boundaries: each section ends with a strong cadence in its own key and could stand alone. A continuous form flows between sections without strong internal cadences — the music pushes forward across section boundaries. The same letter-scheme (AB, ABA) can be either sectional or continuous. Sectional feels more like separate rooms; continuous feels like one flowing space divided by curtains.',
+        'What separates them is how the first section ends. In a sectional form it closes with a full cadence in the home key, so it could stand alone. In a continuous form it ends anywhere else — on a half cadence, or in a new key — so the music has to go on. The same letter-scheme (AB, ABA) can be either sectional or continuous. Sectional feels more like separate rooms; continuous feels like one flowing space divided by curtains.',
       tryThisQuery: 'key of F',
       tryThisLabel: 'See F major — common contrasting key area in form',
     },

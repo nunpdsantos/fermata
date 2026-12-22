@@ -5,6 +5,7 @@ import {
   freshBrowser, seededBrowser, appKeys, savedState, neckDrawn, exploreDetail,
 } from './helpers/wave1';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * The seams between wave 2's four branches (integration, 2026-11-10), each
@@ -42,9 +43,10 @@ async function stepToEnd(page: Page, next = 'Next') {
   }
 }
 
+// Everything saved but the edition, which these tests set themselves to be in Classic.
 const allStorage = (page: Page) => page.evaluate(() => {
   const out: Record<string, string> = {};
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; out[k] = localStorage.getItem(k)!; }
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k !== 'fermatina.edition') out[k] = localStorage.getItem(k)!; }
   return out;
 });
 
@@ -78,7 +80,7 @@ test.describe('1. a lesson opens the Progression panel', () => {
     await tryThisWith(page, firstList()).getByRole('button', { name: 'Open in Explore' }).click();
     const offer = page.getByTestId('progression-offer');
     await expect(offer).toBeVisible({ timeout: 15_000 });
-    await expect(offer).toContainText('A lesson or shared link offers these chords: G, C, D, Em.');
+    await expect(offer).toContainText('These chords are ready to use: G, C, D, Em.');
     expect(await chipNames(page)).toEqual(['A', 'E']);
     expect((await savedState(page)).progression).toEqual(mine);
     await offer.getByRole('button', { name: 'Keep mine' }).click();
@@ -425,11 +427,12 @@ function ownerStores(): Record<string, string> {
 async function ownerBrowser(browser: Browser, v: View) {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.pt, storageState: { cookies: [], origins: [] },
+    serviceWorkers: 'block', locale: LOCALE.pt, storageState: CLASSIC_ONLY,
   });
   await context.addInitScript((stores) => {
     if (sessionStorage.getItem('__owner')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     for (const [k, val] of Object.entries(stores)) localStorage.setItem(k, val);
     sessionStorage.setItem('__owner', '1');
   }, ownerStores());
@@ -546,7 +549,9 @@ for (const v of [PHONE, LAPTOP]) {
     // 2026-11-18, Q14: Explore had no h1; e2e/explore-tools-audit.spec.ts).
     expect(seen.explore.filter((t) => t !== 'Progressão')).toEqual(['Explorar', ...main.explore]);
     // Learn's overview: unchanged above the level grid (same words, every button where it was), the two track cards below it.
-    expect(seen.learn).toEqual(main.learn);
+    // The review queue counts months from today, so the number falls as they pass: the words are compared, not the count.
+    const undated = (words: string[]) => words.map((x) => x.replace(/daqui a \d+ meses/, 'daqui a N meses'));
+    expect(undated(seen.learn)).toEqual(undated(main.learn));
     type Rect = [number, number, string];
     expect((seen.learnButtons as Rect[]).map((b) => b[2])).toEqual((main.learnButtons as Rect[]).map((b) => b[2]));
     if (samePlatform) expect(seen.learnButtons).toEqual(main.learnButtons);
@@ -570,8 +575,8 @@ for (const v of [PHONE, LAPTOP]) {
     expect((await other.boundingBox())!.y).toBeGreaterThanOrEqual(lastLevel);
     // Level 1: as on main (its counts included).
     expect(seen.level1).toEqual(main.level1);
-    // Drill: as on main, no "follows" wording.
-    expect(seen.drill).toEqual(main.drill);
+    // Drill: as on main, no "follows" wording; and, first, its one top heading, for screen readers and not drawn (December 2026).
+    expect(seen.drill).toEqual(['Treino', ...main.drill]);
     expect(seen.drill.join(' ')).not.toMatch(/segue as tuas lições|Seguir as minhas lições|Follow my lessons/);
     // His whole save, every store, byte for byte, after a session through every view.
     expect(after).toEqual(before);

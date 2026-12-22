@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
-import { WELCOME_KEY } from './helpers/welcome';
+import { WELCOME_KEY, CLASSIC_ONLY } from './helpers/welcome';
 import { TRACKS } from '../src/data/tracks';
 
 /**
@@ -26,7 +26,7 @@ import { TRACKS } from '../src/data/tracks';
  * the start screen.
  */
 
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: CLASSIC_ONLY });
 
 type Lang = 'en' | 'pt' | 'es';
 const LOCALE: Record<Lang, string> = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' };
@@ -44,7 +44,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, touch: true };
 async function browserWith(browser: Browser, lang: Lang, v = LAPTOP, stores: Record<string, string> = {}) {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block',
-    locale: LOCALE[lang], storageState: { cookies: [], origins: [] },
+    locale: LOCALE[lang], storageState: CLASSIC_ONLY,
   });
   await context.addInitScript((items) => {
     const w = window as unknown as { __startSeen: boolean };

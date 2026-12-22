@@ -42,8 +42,9 @@
 }
 .ft-voice {
   justify-content: center;
-  min-width: 42px;
+  min-width: 44px;
   min-height: 44px;
+  flex-shrink: 0;
   gap: 7px;
   font-weight: 600;
 }
@@ -56,6 +57,7 @@
 .ft-actions button {
   position: relative;
   height: 100%;
+  min-width: 44px;
   color: var(--ft-dim);
   font-weight: 630;
 }
@@ -174,6 +176,7 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
+  min-height: 44px;
 }
 .ft-head h1 button[data-long] {
   font-size: 0.74em;
@@ -237,7 +240,7 @@
 }
 .ft-variants > div button:not(:nth-child(2)),
 .ft-range button:nth-child(odd) {
-  min-width: 42px;
+  min-width: 44px;
   color: var(--ft-green);
   font: 300 27px/1 var(--ft-sans);
 }
@@ -337,6 +340,46 @@
 .ft-links .ft-link {
   font-size: 14px;
 }
+/* A first visit: one line on what this is, and two ways in where the links go. */
+.ft-welcome {
+  color: var(--ft-dim);
+  font-size: 16px;
+  line-height: 1.4;
+  max-width: 44ch;
+  margin-bottom: 14px;
+}
+.ft-welcome strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.ft-doors {
+  border-top: 1px solid var(--ft-rule);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.ft-doors p {
+  color: var(--ft-dim);
+  font-size: 15px;
+  align-self: center;
+}
+.ft-doors div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ft-doors .ft-ask {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ft-doors button {
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--ft-green);
+  border-radius: 6px;
+  color: var(--ft-green);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+}
 .ft-score-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -393,7 +436,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ft-white {
-  background: linear-gradient(#e8e2d6, #fffef8 16%, #fffefb 96%, #e0d9cb);
+  background: linear-gradient(#e8e2d6, #fffef8 16%, #fffefb 96%, #e0d9cb) #fffef8;
   border-radius: 2px 2px 5px 5px;
   width: 100%;
   box-shadow: inset 0 0 0 0.8px #524939;
@@ -402,7 +445,7 @@
   padding-bottom: 16px;
 }
 .ft-white small {
-  color: #776e64;
+  color: #665d53;
   font-size: 13px;
   pointer-events: none;
 }
@@ -886,9 +929,6 @@
     margin-top: 0;
     padding-top: 0;
   }
-  .ft-links button {
-    min-height: 40px;
-  }
   .ft-topic {
     font-size: 14px;
   }
@@ -922,9 +962,6 @@
   }
   .ft-frame[data-topic='keys'] .ft-page {
     justify-content: start;
-  }
-  .ft-variants > div button:not(:nth-child(2)) {
-    min-width: 37px;
   }
 }
 @media (max-width: 843px) {
@@ -969,8 +1006,8 @@
   }
   .ft-studio .app-topbar > div.flex:last-of-type > button,
   .ft-voice {
-    width: 38px;
-    min-width: 38px;
+    width: 44px;
+    min-width: 44px;
     padding-inline: 0;
   }
   .ft-paths {
@@ -999,6 +1036,41 @@
     font-size: 17px;
   }
 }
+/* The welcome on a phone, inside its browser's bars too (about 660 px tall):
+   the line, the chord, the whole piano and both ways in, with nothing to scroll. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .ft-frame[data-welcome] .ft-welcome {
+    font-size: 15px;
+    margin: 4px 0 6px;
+  }
+  .ft-frame[data-welcome] .ft-doors {
+    margin-top: 0;
+    padding-top: 8px;
+  }
+  .ft-frame[data-welcome] :is(.ft-piano, .ft-guitar) {
+    height: clamp(148px, 100cqh - 505px, 340px);
+  }
+}
+@media (max-width: 640px) and (max-height: 770px) and (orientation: portrait) {
+  .ft-frame[data-welcome] .ft-range {
+    display: none;
+  }
+  .ft-frame[data-welcome] .ft-page {
+    padding-bottom: 6px;
+  }
+  .ft-frame[data-welcome] .ft-doors {
+    margin-top: 8px;
+    border-top: 0;
+    padding-top: 4px;
+  }
+  .ft-frame[data-welcome] .ft-doors button {
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .ft-frame[data-welcome] :is(.ft-piano, .ft-guitar) {
+    height: clamp(148px, 100cqh - 374px, 232px);
+  }
+}
 @media (max-width: 380px) {
   .ft-studio .app-topbar .app-brand {
     display: none;
@@ -1013,19 +1085,10 @@
   .ft-frame .ft-page {
     padding-inline: 14px;
   }
-  .ft-variants > div button:not(:nth-child(2)) {
-    min-width: 34px;
-  }
   .ft-variants,
   .ft-range,
   .ft-range button:last-child {
     font-size: 13px;
-  }
-  .ft-range button:nth-child(odd) {
-    min-width: 32px;
-  }
-  .ft-transpose {
-    min-width: 82px;
   }
   .ft-actions button {
     font-size: 15px;
@@ -1042,7 +1105,7 @@
   .ft-studio:is(:lang(pt), :lang(es)) .ft-topics {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    height: calc(82px + env(safe-area-inset-bottom));
+    height: calc(89px + env(safe-area-inset-bottom));
     font-size: 14px;
   }
 }
@@ -1068,18 +1131,15 @@
   }
   .ft-guitar,
   .ft-piano {
-    height: clamp(199px, 30dvh, 232px);
+    height: clamp(192px, 30dvh, 232px);
   }
   .ft-range {
     margin-top: 0;
   }
-  .ft-frame .ft-context button {
-    min-height: 37px;
-  }
 }
 @media (max-height: 525px) and (min-width: 555px) {
   .ft-studio .app-topbar {
-    height: 44px;
+    height: 45px;
     display: flex;
     justify-content: space-between;
   }
@@ -1094,7 +1154,7 @@
     order: -1;
     justify-content: center;
     gap: 4vw;
-    height: 40px;
+    height: 45px;
     font-size: 14px;
     border-block: 0 1px solid var(--ft-rule);
   }
@@ -1117,18 +1177,13 @@
   .ft-actions button {
     min-height: 44px;
   }
-  .ft-variants > div button:not(:nth-child(2)) {
-    min-width: 30px;
-  }
   .ft-variants > div {
     font-size: 12px;
   }
-  .ft-transpose {
-    min-width: 74px;
-  }
   .ft-piano,
   .ft-guitar {
-    height: 204px;
+    /* The whole instrument on a phone held sideways: the bars, the staff and its names take the rest. */
+    height: clamp(118px, 100dvh - 222px, 204px);
     margin-top: 0;
   }
   .ft-fret span {

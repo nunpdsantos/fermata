@@ -13,6 +13,7 @@ const seed = (page: Page, state: Record<string, unknown>) =>
   page.addInitScript((blob) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({ state: { language: 'en', themeMode: 'fermata', ...state }, version: 6 }));
@@ -35,9 +36,11 @@ test.describe('"⋯" menu and Settings sheet', () => {
     await expect(menu).toBeVisible();
     // Wave 3: the whole menu, exactly, in this order (Search only below
     // 360 px, Update only while one waits); since 2026-11-12 "Feedback or a problem" last.
-    await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+    await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
     await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
     await page.keyboard.press('ArrowDown'); // the next items, then wraps
+    await expect(page.getByRole('menuitem', { name: 'Try Studio' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeFocused();
     await page.keyboard.press('ArrowDown'); // wave 3: the tuner
     await expect(page.getByRole('menuitem', { name: 'Tuner' })).toBeFocused();

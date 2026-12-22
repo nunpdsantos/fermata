@@ -63,9 +63,9 @@ export function UnitCard({ unit, index, completedCount, accentColor, isComplete,
                   </span>
                 )}
               </div>
-              <h3 className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text)' }}>
+              <h2 className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text)' }}>
                 {unit.title}
-              </h3>
+              </h2>
             </div>
             <svg
               width="16"

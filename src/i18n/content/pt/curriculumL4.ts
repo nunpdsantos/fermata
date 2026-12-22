@@ -538,7 +538,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'Primeira e segunda espécie',
           explanation:
-            'A primeira espécie (1:1) coloca uma nota do contraponto contra cada nota do cantus firmus (melodia dada). Cada intervalo deve ser consonante. Começa e termina em uníssono, 5.ª perfeita ou oitava, usa maioritariamente consonâncias imperfeitas, e nunca se aproxima de consonâncias perfeitas em movimento paralelo. A segunda espécie (2:1) acrescenta duas notas contra cada nota do cantus firmus. Tempos fortes devem ser consonantes; na espécie estrita, a única dissonância permitida num tempo fraco é a nota de passagem, abordada e abandonada por grau conjunto (os ornatos dissonantes chegam mais tarde, na terceira espécie — embora alguns textos modernos os admitam mais cedo). Os tempos fracos também podem ser consonantes — é permitido um salto para um intervalo consonante. É aqui que as notas estranhas ao acorde entram pela primeira vez no contraponto.',
+            'A primeira espécie (1:1) coloca uma nota do contraponto contra cada nota do cantus firmus (melodia dada). Cada intervalo deve ser consonante. Começa em uníssono, 5.ª perfeita ou oitava, termina em uníssono ou oitava, usa maioritariamente consonâncias imperfeitas, e nunca se aproxima de consonâncias perfeitas em movimento paralelo. A segunda espécie (2:1) acrescenta duas notas contra cada nota do cantus firmus. Tempos fortes devem ser consonantes; na espécie estrita, a única dissonância permitida num tempo fraco é a nota de passagem, abordada e abandonada por grau conjunto (os ornatos dissonantes chegam mais tarde, na terceira espécie — embora alguns textos modernos os admitam mais cedo). Os tempos fracos também podem ser consonantes — é permitido um salto para um intervalo consonante. É aqui que as notas estranhas ao acorde entram pela primeira vez no contraponto.',
           tryThisLabel: 'Imagina uma segunda voz contra esta linha',
         },
       ],
@@ -549,7 +549,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Toca "C major scale" ascendente e imagina uma segunda voz uma 3.ª acima (E-F-G-A-B-C-D-E). Este movimento em terças paralelas é consonância imperfeita ao longo de toda a linha — estável e quente, a textura de contraponto ideal',
+            'Toca "C major scale" ascendente e imagina uma segunda voz uma 3.ª acima (E-F-G-A-B-C-D-E). Este movimento em terças paralelas é consonância imperfeita ao longo de toda a linha — estável e quente. Os manuais costumam permitir apenas cerca de três terças paralelas seguidas: a partir daí, a segunda voz limita-se a seguir a primeira',
         },
         {
           instruction:

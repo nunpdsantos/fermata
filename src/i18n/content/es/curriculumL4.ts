@@ -538,7 +538,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'Primera y segunda especie',
           explanation:
-            'La primera especie (1:1) coloca una nota del contrapunto contra cada nota del cantus firmus (melodía dada). Cada intervalo debe ser consonante. Comienza y termina en unísono, 5.ª justa u octava, usa mayoritariamente consonancias imperfectas y nunca se aproxima a consonancias perfectas en movimiento paralelo. La segunda especie (2:1) añade dos notas contra cada nota del cantus firmus. Los tiempos fuertes deben ser consonantes; en la especie estricta, la única disonancia permitida en un tiempo débil es la nota de paso, abordada y abandonada por grado conjunto (las bordaduras disonantes llegan más tarde, en la tercera especie — aunque algunos textos modernos las admiten antes). Los tiempos débiles también pueden ser consonantes — se permite un salto a un intervalo consonante. Es aquí donde las notas extrañas al acorde entran por primera vez en el contrapunto.',
+            'La primera especie (1:1) coloca una nota del contrapunto contra cada nota del cantus firmus (melodía dada). Cada intervalo debe ser consonante. Comienza en unísono, 5.ª justa u octava, termina en unísono u octava, usa mayoritariamente consonancias imperfectas y nunca se aproxima a consonancias perfectas en movimiento paralelo. La segunda especie (2:1) añade dos notas contra cada nota del cantus firmus. Los tiempos fuertes deben ser consonantes; en la especie estricta, la única disonancia permitida en un tiempo débil es la nota de paso, abordada y abandonada por grado conjunto (las bordaduras disonantes llegan más tarde, en la tercera especie — aunque algunos textos modernos las admiten antes). Los tiempos débiles también pueden ser consonantes — se permite un salto a un intervalo consonante. Es aquí donde las notas extrañas al acorde entran por primera vez en el contrapunto.',
           tryThisLabel: 'Imagina una segunda voz contra esta línea',
         },
       ],
@@ -549,7 +549,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Toca "C major scale" ascendente e imagina una segunda voz una 3.ª por encima (E-F-G-A-B-C-D-E). Este movimiento en terceras paralelas es consonancia imperfecta a lo largo de toda la línea — estable y cálido, la textura de contrapunto ideal',
+            'Toca "C major scale" ascendente e imagina una segunda voz una 3.ª por encima (E-F-G-A-B-C-D-E). Este movimiento en terceras paralelas es consonancia imperfecta a lo largo de toda la línea — estable y cálido. Los manuales suelen permitir solo unas tres terceras paralelas seguidas: a partir de ahí, la segunda voz se limita a seguir a la primera',
         },
         {
           instruction:

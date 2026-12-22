@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StaffNotation } from '../components/notation/StaffNotation';
 import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
+import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers';
 import { useAudio } from '../hooks/useAudio';
 import { useAppStore } from '../state/store';
 import { midi, nameOf, position, tone, type Voicing } from './music';
@@ -10,6 +11,7 @@ import { solfegeName } from '../i18n/solfege';
 
 const white = (n: number) => [0, 2, 4, 5, 7, 9, 11].includes(n % 12);
 const whites = Array.from({ length: 88 }, (_, i) => i + 21).filter(white);
+const STAFF_HEIGHT = 104;
 const clip = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
 interface Props {
   free: import('../core/types/music').PitchedNote | null;
@@ -20,8 +22,26 @@ interface Props {
   changedPitch?: number;
   tap: (n: number, staff: boolean) => void;
   canReveal: boolean;
+  /** The notes sound together: written as one stacked chord. */
+  stacked?: boolean;
+  /** Give the empty room above the staff to the instrument (the welcome, on a short phone). */
+  tight?: boolean;
+  /** VexFlow's name for the key signature the staff opens with ("G", "Em"). */
+  signature?: string;
 }
-export function Board({ free, grip, opens, sounding, target, changedPitch, tap, canReveal }: Props) {
+export function Board({
+  free,
+  grip,
+  opens,
+  sounding,
+  target,
+  changedPitch,
+  tap,
+  canReveal,
+  stacked,
+  signature,
+  tight,
+}: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
   const instrument = useAppStore((s) => s.instrument);
@@ -43,6 +63,8 @@ export function Board({ free, grip, opens, sounding, target, changedPitch, tap, 
   }, []);
   const ns = notes.map(midi);
   const score = useMemo(() => (free ? [free] : notes), [free, notes]);
+  // A chord is written as a chord; while one free note is shown, it stands alone.
+  const asChord = !!stacked && !free && notes.length > 1;
   const octave = ns[0] + (ns[0] + 12 <= 108 ? 12 : -12);
   const windowNotes = ns.length === 1 ? [ns[0], octave] : ns;
   const [lo, hi] = [Math.min(...windowNotes), Math.max(...windowNotes)];
@@ -165,6 +187,15 @@ export function Board({ free, grip, opens, sounding, target, changedPitch, tap, 
       ),
     [notes, sounding, held, changedPitch, free],
   );
+  const clef = piano && (free ? midi(free) : middle) < 58 ? 'bass' : 'treble';
+  const duration = asChord ? 'w' : 'q';
+  const trim = useMemo(() => {
+    if (!tight) return 0;
+    const plan = staffPlan(score, clef, instrument, true);
+    const ink = { annotation: plan.annotation, duration, keySignature: signature, chord: asChord };
+    const { staveY } = staffLayout(plan.written, plan.clef, STAFF_HEIGHT, ink);
+    return Math.max(0, staveY + staffInkBounds(plan.written, plan.clef, ink).top - 4);
+  }, [tight, score, clef, instrument, duration, signature, asChord]);
   const playNote = w('Hear', 'Ouvir', 'Escuchar');
   const sideways = !piano && flip ? -1 : 1;
   const slide = (by: number) =>
@@ -172,19 +203,36 @@ export function Board({ free, grip, opens, sounding, target, changedPitch, tap, 
   return (
     <div className="ft-board" ref={ref}>
       <div className="ft-score-scroll">
-        <div className="ft-staff" style={{ minWidth: Math.min(700, 46 + notes.length * 33) }}>
+        <div
+          className="ft-staff"
+          style={{ minWidth: Math.min(700, 46 + notes.length * 33), marginTop: -trim }}
+        >
           <StaffNotation
             notes={score}
-            height={104}
-            clef={piano && (free ? midi(free) : middle) < 58 ? 'bass' : 'treble'}
+            height={STAFF_HEIGHT}
+            clef={clef}
             followInstrument
             noteColors={colors}
             onLayout={layoutChanged}
+            chord={asChord}
+            duration={duration}
+            keySignature={signature}
+            minNoteStartX={asChord ? width / 2 - 12 : undefined}
           />
           {score.map((note, i) => {
-            const x = layout?.xs[i] ?? (width * (i + 0.5)) / score.length;
-            const step =
-              layout?.xs.length === score.length
+            // Under a stacked chord the names stand in a row, lowest note first.
+            const spread = Math.min(56, (width - 24) / score.length);
+            const middleX = clip(
+              layout?.chordX ?? width / 2,
+              (spread * score.length) / 2,
+              width - (spread * score.length) / 2,
+            );
+            const x = asChord
+              ? middleX + (i - (score.length - 1) / 2) * spread
+              : (layout?.xs[i] ?? (width * (i + 0.5)) / score.length);
+            const step = asChord
+              ? spread
+              : layout?.xs.length === score.length
                 ? Math.min(64, ...layout.xs.slice(1).map((v, k) => v - layout.xs[k]))
                 : 32;
             return (

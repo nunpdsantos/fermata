@@ -50,6 +50,7 @@ async function open(browser: Browser, mode: Mode, seed: Seed = {}, path = '/', w
     // Once per context (a second tab of it, or a reload, must keep what the first saved).
     if (!localStorage.getItem('__seeded')) {
       localStorage.clear();
+      localStorage.setItem('fermatina.edition', 'classic');
       if (!s.fresh) {
         localStorage.setItem('fermata-welcome-v1', 'seen');
         localStorage.setItem('music-theory-app', JSON.stringify({ state: { themeMode: 'fermata', language: 'en', instrument: 'piano', lastView: 'explore', ...s.settings }, version: 6 }));
@@ -1404,6 +1405,7 @@ test.describe('review B-2', () => {
     await context.addInitScript(() => {
       if (!localStorage.getItem('__seeded')) {
         localStorage.clear();
+        localStorage.setItem('fermatina.edition', 'classic');
         localStorage.setItem('fermata-welcome-v1', 'seen');
         localStorage.setItem('music-theory-app', JSON.stringify({ state: { themeMode: 'fermata', language: 'en', instrument: 'piano', lastView: 'learn' }, version: 6 }));
         localStorage.setItem('__seeded', '1');
@@ -1731,6 +1733,7 @@ test.describe('reloads that replace the save, and a view that will not load', ()
       await context.addInitScript((last) => {
         if (!localStorage.getItem('__seeded')) {
           localStorage.clear();
+          localStorage.setItem('fermatina.edition', 'classic');
           localStorage.setItem('fermata-welcome-v1', 'seen');
           localStorage.setItem('music-theory-app', JSON.stringify({ state: { themeMode: 'fermata', language: 'en', instrument: 'piano', lastView: last }, version: 6 }));
           localStorage.setItem('__seeded', '1');

@@ -14,6 +14,7 @@ for (const language of ['en', 'pt', 'es'] as const) {
     try {
       await context.addInitScript((lang) => {
         localStorage.clear();
+        localStorage.setItem('fermatina.edition', 'classic');
         localStorage.setItem('music-theory-app', JSON.stringify({
           state: {
             themeMode: 'fermata', language: lang, lastView: 'explore', instrument: 'guitar',

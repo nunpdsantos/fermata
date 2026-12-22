@@ -76,6 +76,7 @@ async function open(browser: Browser, v: Viewport, theme: string, lang: Lang, se
   await context.addInitScript(([blob]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('fermata-welcome-v1', 'seen');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
@@ -381,6 +382,7 @@ for (const lang of ['pt', 'es'] as const) {
     await context.addInitScript(([blob]) => {
       if (sessionStorage.getItem('__seeded')) return;
       localStorage.clear();
+      localStorage.setItem('fermatina.edition', 'classic');
       localStorage.setItem('fermata-welcome-v1', 'seen');
       localStorage.setItem('music-theory-app', blob);
       sessionStorage.setItem('__seeded', '1');

@@ -2,7 +2,13 @@ import { useAppStore } from '../state/store';
 import { setStudio, showTopic, useStudio } from './session';
 import { interpret } from './music';
 import type { Chord, Note, ScaleType } from '../core/types/music';
-import { symbolFor } from '../components/explore/progression/progressionModel';
+import {
+  panelKeyFor,
+  readChords,
+  scaleForKey,
+  symbolFor,
+} from '../components/explore/progression/progressionModel';
+import { findKeys } from '../core/utils/progression/findKeys';
 import { isLooping, stopLoop } from '../components/explore/progression/loopController';
 import { cancelScheduledAudio } from '../core/services/audio';
 import { MODULE_INDEX } from '../data/moduleIndex';
@@ -33,11 +39,47 @@ export function launchLesson(id: string) {
 export const compareMinor = (c: Chord) => buildChord(c.root, c.quality === 'minor' ? 'major' : 'minor');
 export const cleanChord = (c: Chord) =>
   c.notes.filter((n, i) => c.notes.findIndex((x) => getPitchClass(x) === getPitchClass(n)) === i);
+/** Whether `next` is `prev` with at most one chord added, taken out or changed: the same song, being edited. */
+function edited(prev: readonly string[], next: readonly string[]) {
+  const left = [...prev];
+  const shared = next.filter((c) => {
+    const at = left.indexOf(c);
+    if (at < 0) return false;
+    left.splice(at, 1);
+    return true;
+  }).length;
+  return shared >= Math.max(prev.length, next.length) - 1;
+}
+/**
+ * The key a list of chords is read in: the one on screen while it holds every
+ * chord, else the likeliest key that does. G D Em C is in G major, whatever
+ * was being explored before. Null: leave the key as it is.
+ */
+export function keyOfSong(symbols: readonly string[], root: Note, scale: ScaleType) {
+  const now = panelKeyFor(root, scale).key;
+  const [best, ...rest] = findKeys(readChords(symbols));
+  if (!best || best.outsideIndexes.length) return null;
+  const current = [best, ...rest].find(
+    (c) => c.key.mode === now.mode && getPitchClass(c.key.root) === getPitchClass(now.root),
+  );
+  return current?.outsideIndexes.length ? best.key : null;
+}
 export function receiveSelection() {
   // Classic's search, share links and in-lesson actions use the same store.
   return useAppStore.subscribe((s, prev) => {
     if (s.view !== 'explore' || s.lessonLoan || isLooping()) return;
     const ui = useStudio.getState();
+    const song = s.progression?.chords ?? [];
+    const before = prev.progression?.chords ?? [];
+    if (song.length && song !== before && !edited(before, song)) {
+      const found = keyOfSong(song, s.selectedKey, s.selectedScale);
+      if (found) {
+        // Scale first: setScale may respell the root, setKey keeps the one found.
+        s.setScale(scaleForKey(found));
+        s.setKey(found.root);
+        return;
+      }
+    }
     if (
       s.instrument !== prev.instrument ||
       s.guitarTuningId !== prev.guitarTuningId ||

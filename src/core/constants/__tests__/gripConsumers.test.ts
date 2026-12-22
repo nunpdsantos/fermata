@@ -10,7 +10,10 @@
  *    `placeChord` reads it) changes only where the chord names a tone the old
  *    first grip may have lacked, and the new one sounds every named tone;
  *  - the practice sheet's right-hand studies (major, minor and dominant
- *    seventh grips) are byte for byte those of 153caab.
+ *    seventh grips) are byte for byte those of 153caab, but for E major and
+ *    E minor, re-recorded when the standard open B7 joined the library
+ *    (22 December 2026): it is their V7. The same shape gives seven more yeses
+ *    (B7 and its slash chords) and one more changed first grip.
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -42,9 +45,9 @@ describe('the Progression panel\'s capo ideas (hasOpenGrip)', () => {
     if (hasOpenGrip(request(key))) now.push(key);
   }
 
-  it('says yes exactly where the recording says, of 7,956 chords and slash chords (338; 224 at 153caab)', () => {
+  it('says yes exactly where the recording says, of 7,956 chords and slash chords (345; 224 at 153caab)', () => {
     expect(now).toEqual(recorded.open.now);
-    expect(recorded.open.now).toHaveLength(338);
+    expect(recorded.open.now).toHaveLength(345);
   });
 
   it('says no where it said yes at 153caab only for these six, each for the board\'s own reason', () => {
@@ -89,14 +92,15 @@ describe('getChordShapesWithFallback\'s first grip (what the practice studies re
     }
     expect(got).toEqual(recorded.first.now);
     const changed = Object.keys(got).filter((k) => got[k] !== (recorded.first.atBase as Record<string, string>)[k]);
-    expect(changed).toHaveLength(22);
-    expect(changed.every((k) => /\|(major11|minor11|dominant9|dominant9sharp11|major9sharp11)$/.test(k))).toBe(true);
+    expect(changed).toHaveLength(23);
+    expect(got['B|dominant7']).toBe('x-2-1-2-0-2 x 2 1 3 0 4');
+    expect(changed.filter((k) => k !== 'B|dominant7').every((k) => /\|(major11|minor11|dominant9|dominant9sharp11|major9sharp11)$/.test(k))).toBe(true);
     expect(incomplete).toEqual([]);
   });
 });
 
 describe('the practice sheet\'s right-hand studies', () => {
-  it('every study (key × major / minor × pattern) is byte for byte the one of 153caab', () => {
+  it('every study (key × major / minor × pattern) is byte for byte the recorded one', () => {
     const KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb', 'G#', 'D#', 'A#'];
     const differ: string[] = [];
     let n = 0;

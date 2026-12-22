@@ -601,7 +601,7 @@ const l4u14m1: CurriculumModule = {
     {
       title: 'First and Second Species',
       explanation:
-        'First species (1:1) places one counterpoint note against each note in the cantus firmus (given melody). Every interval must be consonant. Begin and end on P1, P5, or P8, use mostly imperfect consonances, and never approach perfect consonances in parallel motion. Second species (2:1) adds two notes against each cantus firmus note. Strong beats must be consonant; in strict species the only dissonance allowed on a weak beat is the passing tone, approached and left by step (dissonant neighbour tones arrive later, in third species — though some modern texts admit them earlier). Weak beats may also be consonant — a leap to a consonant interval is permitted. This is where non-chord tones first enter counterpoint.',
+        'First species (1:1) places one counterpoint note against each note in the cantus firmus (given melody). Every interval must be consonant. Begin on P1, P5, or P8, end on P1 or P8, use mostly imperfect consonances, and never approach perfect consonances in parallel motion. Second species (2:1) adds two notes against each cantus firmus note. Strong beats must be consonant; in strict species the only dissonance allowed on a weak beat is the passing tone, approached and left by step (dissonant neighbour tones arrive later, in third species — though some modern texts admit them earlier). Weak beats may also be consonant — a leap to a consonant interval is permitted. This is where non-chord tones first enter counterpoint.',
       tryThisQuery: 'G major scale',
       tryThisLabel: 'Imagine a second voice against this line',
     },
@@ -613,7 +613,7 @@ const l4u14m1: CurriculumModule = {
     },
     {
       id: 'l4u14m1t2',
-      instruction: "Play 'C major scale' ascending and imagine a second voice a third above (E-F-G-A-B-C-D-E). This parallel-thirds motion is imperfect consonance throughout \u2014 stable and warm, the ideal counterpoint texture",
+      instruction: "Play 'C major scale' ascending and imagine a second voice a third above (E-F-G-A-B-C-D-E). This parallel-thirds motion is imperfect consonance throughout \u2014 stable and warm. Textbooks usually allow only about three parallel thirds in a row: any longer and the second voice just follows the first",
       query: 'C major scale',
     },
     {

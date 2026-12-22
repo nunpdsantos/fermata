@@ -13,13 +13,14 @@ import { useLearnerProfile } from '../../state/learnerProfile.ts';
 const TYPE_KEYS: Record<SearchResultType, string> = {
   Scale: 'search.typeScale',
   Chord: 'search.typeChord',
+  Progression: 'search.typeProgression',
   Key: 'search.typeKey',
   Lesson: 'search.typeLesson',
   Tool: 'search.typeTool',
 };
 
-/** Explore's key picker: the Root select on a laptop, the key button on a phone (as the start hint's ✕). */
-const keyPicker = () => document.querySelector<HTMLElement>('#explore-panel [data-testid="explore-header"] [data-testid="key-picker"]');
+/** Explore's key picker: the Root select on a laptop, the key button on a phone (as the start hint's ✕). In Studio, the name that opens the choices. */
+const keyPicker = () => document.querySelector<HTMLElement>(studio ? '[data-testid="studio-title"]' : '#explore-panel [data-testid="explore-header"] [data-testid="key-picker"]');
 /** How long focus waits for Explore's code to arrive. */
 const EXPLORE_FOCUS_WAIT_MS = 10_000;
 

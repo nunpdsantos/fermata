@@ -33,6 +33,7 @@ async function open(browser: Browser, baseURL: string, opts: { w: number; h: num
   await context.addInitScript(({ blob, origin }) => {
     if (location.origin !== origin || sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('fermata-welcome-v1', 'seen');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');

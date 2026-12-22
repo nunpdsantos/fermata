@@ -8,6 +8,7 @@ import { REPORT_FORMS } from '../src/services/feedbackForms';
 import { ANALYTICS_SRC } from '../src/site/analytics';
 import ptTitles from '../src/data/moduleTitles.pt';
 import esTitles from '../src/data/moduleTitles.es';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * The search pages (2026-11-14, scripts/pages/ + src/site/): plain HTML that
@@ -241,7 +242,7 @@ async function relay(route: Route, local: string) {
 
 /** A browser whose fermatina.com is this run's server; storage as given (empty = a first visit). */
 async function browserWithAddress(browser: Browser, baseURL: string, locale: string, stores: Record<string, string>): Promise<{ context: BrowserContext; page: Page; asked: string[] }> {
-  const context = await browser.newContext({ serviceWorkers: 'block', locale, storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ serviceWorkers: 'block', locale, storageState: CLASSIC_ONLY, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const local = new URL(baseURL).origin;
   const asked: string[] = [];
   await context.route(/^https?:\/\/(www\.)?fermatina\.com(\/|$)/, (route) => {
@@ -252,6 +253,7 @@ async function browserWithAddress(browser: Browser, baseURL: string, locale: str
   await context.addInitScript((seed) => {
     if (location.hostname !== 'fermatina.com' || sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
   }, stores);

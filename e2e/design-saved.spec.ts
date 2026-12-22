@@ -1,6 +1,7 @@
 import { test, expect, type Browser, type Page, type Route } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
 import { LOCALE, type Lang } from './helpers/wave1';
+import { CLASSIC_ONLY, classicEntry } from './helpers/welcome';
 
 /**
  * The design rules on the new sentences of the saved-work stream (audit A15,
@@ -38,7 +39,7 @@ async function open(browser: Browser, v: V, saved: Record<string, string>) {
   const context = await browser.newContext({
     viewport: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch, locale: LOCALE[v.lang], colorScheme: v.scheme,
     reducedMotion: 'reduce',
-    storageState: { cookies: [], origins: [{ origin, localStorage: Object.entries(saved).map(([n, value]) => ({ name: n, value })) }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [classicEntry, ...Object.entries(saved).map(([n, value]) => ({ name: n, value }))] }] },
   });
   return { context, page: await context.newPage() };
 }
@@ -102,7 +103,7 @@ for (const v of [CASES[0], CASES[3], CASES[5], CASES[9]]) {
     test.setTimeout(90_000);
     const context = await browser.newContext({
       viewport: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch, locale: LOCALE[v.lang], colorScheme: v.scheme,
-      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: { cookies: [], origins: [] },
+      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: CLASSIC_ONLY,
     });
     const local = new URL(baseURL!).origin;
     await context.route(`${OLD}/**`, (route) => relay(route, local));
@@ -130,7 +131,7 @@ for (const v of [CASES[0], CASES[3], CASES[5], CASES[9]]) {
     test.setTimeout(90_000);
     const context = await browser.newContext({
       viewport: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch, locale: LOCALE[v.lang], colorScheme: v.scheme,
-      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: { cookies: [], origins: [] },
+      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: CLASSIC_ONLY,
     });
     const local = new URL(baseURL!).origin;
     await context.route(`${OLD}/**`, (route) => relay(route, local));

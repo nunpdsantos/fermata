@@ -27,6 +27,7 @@ async function open(browser: Browser, opts: { w: number; h: number; touch?: bool
   await context.addInitScript((blob) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({

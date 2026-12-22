@@ -18,6 +18,7 @@ import type { SearchResultType } from './quickSearchResults.ts';
 export const SEARCH_BADGE_DEGREE: Record<SearchResultType, keyof typeof DEGREE_COLORS> = {
   Scale: 6,
   Chord: 5,
+  Progression: 3,
   Key: 4,
   Lesson: 2,
   // The app's tools (tuner, metronome: review of b94d761, item 8).

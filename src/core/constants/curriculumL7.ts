@@ -605,7 +605,7 @@ const l7u22m5: CurriculumModule = {
     {
       title: 'Quartal Voicings',
       explanation:
-        'Quartal chords are built by stacking perfect fourths instead of thirds. A quartal voicing on D: D-G-C-F. This could imply Dm7, Dm11, or simply a floating quartal sonority with no clear major/minor identity. The ambiguity is intentional and perfect for modal music — quartal voicings do not pull towards resolution the way triads do. McCoy Tyner built his entire signature sound on quartal stacks, often moving them in parallel over a bass pedal. In the right hand: fourths. In the left hand: the modal tonic as a drone.',
+        'Quartal chords are built by stacking perfect fourths instead of thirds. A quartal voicing on D: D-G-C-F. This could imply Dm7, Dm11, or simply a floating quartal sonority with no clear major/minor identity. The ambiguity is intentional and perfect for modal music — quartal voicings do not pull towards resolution the way triads do. McCoy Tyner built his entire signature sound on quartal stacks, often moving them in parallel over a bass pedal. In the left hand: fourths, over the modal tonic struck low as a drone. In the right hand: the melody.',
       tryThisQuery: 'Dm11',
       tryThisLabel: 'Hear D–G–C–F — perfect fourths stacked on D, one at a time, then together',
       // Second audit, M51: the voicing the sentence names, five half steps between neighbours.
