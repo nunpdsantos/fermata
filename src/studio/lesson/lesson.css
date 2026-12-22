@@ -1,0 +1,283 @@
+/* Studio's lesson: the instrument, one thing to do, and the way on. */
+.ft-lesson .ft-page {
+  align-content: center;
+}
+.ft-lesson .ft-context {
+  margin-bottom: 4px;
+}
+.ft-lesson .ft-overline {
+  display: flex;
+  align-items: center;
+}
+.ft-lesson .ft-question:focus {
+  outline: none;
+}
+.ft-lesson .ft-copy {
+  color: var(--text);
+  min-height: 4.4em;
+}
+.ft-lesson .ft-copy cite {
+  font: italic 500 1.06em/1 var(--ft-serif);
+}
+.ft-count b {
+  color: var(--ft-fire);
+  font: 560 1.7em/1 var(--ft-serif);
+  margin-right: 0.2em;
+}
+.ft-lesson .ft-song {
+  gap: 6px;
+}
+.ft-lesson .ft-song button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+}
+.ft-lesson .ft-song button:disabled {
+  opacity: 0.38;
+}
+/* The one thing to press is filled; anything beside it is a link. */
+.ft-lesson .ft-actions {
+  border: 0;
+  gap: 10px;
+  margin-top: 18px;
+}
+.ft-lesson .ft-actions[data-single] {
+  grid-template-columns: 1fr;
+}
+.ft-lesson .ft-actions button {
+  min-height: 52px;
+  border: 1.5px solid var(--ft-green);
+  border-radius: 6px;
+  color: var(--ft-green);
+}
+.ft-lesson .ft-actions button span {
+  font-size: 13px;
+}
+.ft-lesson .ft-actions button::after {
+  content: none;
+}
+.ft-lesson .ft-actions button[data-main],
+.ft-lesson .ft-actions button[aria-pressed='true'] {
+  background: var(--ft-green);
+  color: var(--bg);
+}
+.ft-ear,
+.ft-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.ft-ear button,
+.ft-choices button {
+  min-height: 84px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+  font: 550 30px/1.1 var(--ft-serif);
+}
+.ft-ear button:disabled {
+  opacity: 0.45;
+}
+.ft-ear button[data-on] {
+  background: #ffce81;
+  color: #382109;
+  opacity: 1;
+}
+.ft-ear button[data-found] {
+  box-shadow: inset 0 0 0 2.5px var(--ft-fire);
+}
+.ft-choices {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ft-choices button {
+  min-height: 72px;
+  padding: 8px 4px;
+}
+.ft-choices button:disabled {
+  opacity: 0.45;
+}
+.ft-choices small {
+  display: block;
+  margin-top: 5px;
+  font: 560 14px/1.2 var(--ft-sans);
+  letter-spacing: -0.01em;
+}
+.ft-seven {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 14px;
+}
+.ft-seven li {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 5px;
+  border: 1.5px dashed var(--ft-rule);
+  color: var(--ft-dim);
+  font: 600 18px/1 var(--ft-serif);
+}
+.ft-seven li[data-have] {
+  border: 1.5px solid var(--ft-green);
+  color: var(--ft-green);
+}
+.ft-seven li[data-fresh] {
+  background: var(--ft-green);
+  color: var(--bg);
+}
+.ft-foot {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding: 0 max(20px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(20px, env(safe-area-inset-left));
+  border-top: 1px solid var(--ft-rule);
+}
+.ft-foot button {
+  min-height: 44px;
+  min-width: 88px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--ft-green);
+}
+.ft-foot button:first-child {
+  justify-self: start;
+  padding-left: 4px;
+  min-width: 0;
+  text-align: left;
+}
+.ft-foot button:first-child:disabled {
+  visibility: hidden;
+}
+.ft-foot button:last-child {
+  justify-self: end;
+}
+.ft-foot button[data-ready] {
+  background: var(--ft-green);
+  color: var(--bg);
+}
+.ft-dots {
+  display: flex;
+  gap: 7px;
+}
+.ft-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ft-dim);
+}
+.ft-dots i[data-on] {
+  background: var(--ft-dim);
+}
+@media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
+  .ft-lesson .ft-page {
+    justify-content: flex-start;
+    gap: 16px;
+    padding-bottom: 14px;
+  }
+  .ft-lesson .ft-copy {
+    min-height: 4.05em;
+  }
+  .ft-lesson .ft-actions {
+    margin-top: 12px;
+  }
+  .ft-lesson :is(.ft-piano, .ft-guitar) {
+    height: clamp(176px, 100cqh - 356px, 330px);
+  }
+  .ft-lesson:is([data-step='why'], [data-step='use']) :is(.ft-piano, .ft-guitar) {
+    height: clamp(168px, 100cqh - 420px, 330px);
+  }
+}
+@media (max-width: 380px) {
+  .ft-lesson .ft-question {
+    font-size: 30px;
+  }
+  .ft-seven li {
+    font-size: 16px;
+  }
+  .ft-foot {
+    padding-inline: 14px;
+  }
+}
+@media (max-height: 770px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson .ft-question {
+    font-size: 30px;
+  }
+  .ft-lesson .ft-page {
+    gap: 12px;
+    padding-bottom: 10px;
+  }
+}
+@media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson .ft-copy {
+    min-height: 2.7em;
+  }
+  .ft-lesson .ft-ear button {
+    min-height: 60px;
+  }
+  .ft-lesson .ft-actions,
+  .ft-lesson .ft-ear {
+    margin-top: 8px;
+  }
+  .ft-lesson .ft-actions button {
+    min-height: 46px;
+  }
+}
+@media (max-height: 525px) and (min-width: 555px) {
+  .ft-lesson .ft-question {
+    font-size: 25px;
+  }
+  .ft-lesson .ft-page {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+  }
+  .ft-lesson .ft-copy {
+    min-height: 0;
+    margin-top: 4px;
+  }
+  .ft-lesson .ft-context {
+    margin: 0;
+  }
+  .ft-lesson .ft-overline {
+    min-height: 30px;
+  }
+  .ft-lesson .ft-context .ft-link {
+    margin-block: -7px;
+  }
+  /* All seven notes are in: their row says it, and the room goes to hearing them. */
+  .ft-lesson .ft-seven:not(:has(li:not([data-have]))) + .ft-song {
+    display: none;
+  }
+  .ft-lesson .ft-actions,
+  .ft-lesson .ft-ear,
+  .ft-lesson .ft-choices,
+  .ft-lesson .ft-seven,
+  .ft-lesson .ft-song {
+    margin-top: 8px;
+  }
+  .ft-lesson .ft-song {
+    gap: 4px;
+  }
+  .ft-lesson .ft-actions button {
+    min-height: 44px;
+  }
+  .ft-lesson .ft-ear button,
+  .ft-lesson .ft-choices button {
+    min-height: 52px;
+    font-size: 22px;
+  }
+  .ft-lesson .ft-seven li {
+    min-height: 32px;
+  }
+  .ft-lesson[data-step] :is(.ft-piano, .ft-guitar) {
+    height: clamp(150px, 100dvh - 130px, 260px);
+  }
+  .ft-foot {
+    height: calc(50px + env(safe-area-inset-bottom));
+  }
+}

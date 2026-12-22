@@ -1,0 +1,169 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../../i18n';
+import { getPitchClass as pc } from '../../core/constants/notes';
+import type { TimedNote } from '../../core/services/audio';
+import { useAppStore } from '../../state/store';
+
+/** What each tap hands to the speakers, in order. */
+const played = vi.hoisted(() => ({ phrases: [] as TimedNote[][], end: null as null | (() => void) }));
+vi.mock('../../core/services/audio', async (original) => ({
+  ...(await original<typeof import('../../core/services/audio')>()),
+  resumeAudio: () => Promise.resolve(),
+  cancelScheduledAudio: () => undefined,
+  setMasterVolume: () => undefined,
+  playTimedNotes: (notes: TimedNote[], _config: unknown, on: { onComplete: () => void }) => {
+    played.phrases.push(notes);
+    played.end = on.onComplete;
+  },
+}));
+
+import KeyLesson from '../lesson/KeyLesson';
+import { EAR, notesOf } from '../lesson/harmony';
+import { goToStep, STEPS, useLesson, type Step } from '../lesson/place';
+
+const BEAT = 60 / 72;
+/** The chords in a phrase, two beats each, as sets of pitch classes. */
+const chordsIn = (notes: TimedNote[]) => {
+  const chords: string[] = [];
+  for (const n of notes) {
+    const i = Math.floor((n.at + 0.001) / (2 * BEAT));
+    const set = new Set((chords[i] ?? '').split(' ').filter(Boolean).map(Number)).add(pc(n.note));
+    chords[i] = [...set].sort((a, b) => a - b).join(' ');
+  }
+  return chords;
+};
+const pcs = (symbol: string) =>
+  notesOf(symbol)
+    .map(pc)
+    .sort((a, b) => a - b)
+    .join(' ');
+const click = async (name: string | RegExp) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name }));
+  });
+};
+const open = (step: Step) => {
+  goToStep(STEPS.indexOf(step));
+  render(<KeyLesson />);
+};
+const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+class Still {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', Still);
+  played.phrases = [];
+  localStorage.clear();
+  useLesson.setState({ open: true, step: 0, runs: 0 });
+  useAppStore.setState({ instrument: 'guitar', guitarTuningId: 'standard', capoFret: 0 });
+});
+
+afterEach(cleanup);
+
+describe.each(['guitar', 'piano'] as const)('on the %s', (instrument) => {
+  beforeEach(() => useAppStore.setState({ instrument }));
+
+  it('plays the song and comes home to G', async () => {
+    open('hear');
+    await click(/Hear the chords/);
+    expect(chordsIn(played.phrases[0])).toEqual(['G', 'D', 'Am', 'Am', 'G', 'D', 'C', 'C', 'G'].map(pcs));
+  });
+
+  it.each([0, 1])('asks for the chord that was really the odd one out, time %i through', async (runs) => {
+    for (const level of [0, 1] as const) {
+      useLesson.setState({ runs });
+      played.phrases = [];
+      const { chords, at } = EAR[level][runs];
+      goToStep(STEPS.indexOf(level ? 'ear2' : 'ear'));
+      const { unmount } = render(<KeyLesson />);
+      expect(screen.getByRole('button', { name: 'Chord 1' }).hasAttribute('disabled')).toBe(true);
+      await click('Listen');
+      expect(chordsIn(played.phrases[0])).toEqual(chords.map(pcs));
+      const wrong = at === 0 ? 1 : 0;
+      await click(`Chord ${wrong + 1}`);
+      screen.getByText(`Chord ${wrong + 1} belongs. Listen again.`);
+      expect(screen.getByRole('button', { name: `Chord ${wrong + 1}` }).hasAttribute('disabled')).toBe(true);
+      // Nothing on screen names the chords before the answer.
+      expect(document.querySelector('.ft-ear')!.textContent).toBe('1234');
+      expect(document.querySelectorAll('.ft-board :is(button span)')).toHaveLength(0);
+      await click(`Chord ${at + 1}`);
+      screen.getByText(/^Yes/);
+      expect(chordsIn(played.phrases.at(-1)!)[0]).toBe(pcs(chords[at]));
+      unmount();
+    }
+  });
+
+  it('gathers seven notes from four chords, then plays them up to the octave', async () => {
+    open('why');
+    const have = () =>
+      [...document.querySelectorAll('.ft-seven [data-have]')].map((x) => x.textContent).join(' ');
+    expect(have()).toBe('');
+    await click(/Add G/);
+    expect(have()).toBe('G B D');
+    screen.getByText('G brings G · B · D.');
+    await click(/Add D/);
+    expect(have()).toBe('G A B D F♯');
+    await click(/Add Am/);
+    expect(have()).toBe('G A B C D E F♯');
+    expect(heading()).toBe('What do they share?');
+    await click(/Add C/);
+    expect(heading()).toBe('Seven notes: a key');
+    expect(screen.getByText(/^C brings nothing new/).textContent).toContain('the key of G major');
+    await click(/Hear the seven notes/);
+    expect(played.phrases.at(-1)!.map((n) => pc(n.note))).toEqual([7, 9, 11, 0, 2, 4, 6, 7]);
+  });
+});
+
+it('writes the scale where a beginner plays it, open strings first', async () => {
+  open('why');
+  for (const c of [/Add G/, /Add D/, /Add Am/, /Add C/, /Hear the seven notes/]) await click(c);
+  const frets = [...document.querySelectorAll('.ft-fret[data-chosen]')].map((b) =>
+    b.getAttribute('aria-label')!.split(' · ').slice(1).join(' '),
+  );
+  expect(frets.sort()).toEqual(
+    [
+      'string 6 fret 3',
+      'string 5 Open',
+      'string 5 fret 2',
+      'string 5 fret 3',
+      'string 4 Open',
+      'string 4 fret 2',
+      'string 4 fret 4',
+      'string 3 Open',
+    ].sort(),
+  );
+});
+
+it('a wrong last answer says which note is not in the key; the right one ends the lesson', async () => {
+  open('use');
+  await click(/^FF/);
+  screen.getByText('F is not one of the seven. The key has F♯.');
+  await click(/^EE/);
+  screen.getByText('G♯ is not one of the seven. The key has G.');
+  await click(/^Em/);
+  expect(heading()).toBe('Your chords live in a key');
+  await click(/Hear G D Em C/);
+  expect(chordsIn(played.phrases.at(-1)!)).toEqual(['G', 'D', 'Em', 'C', 'G'].map(pcs));
+  await click(/Done/);
+  expect(useLesson.getState()).toMatchObject({ open: false, step: 0, runs: 1 });
+});
+
+it('keeps its place, and says so to a screen reader', async () => {
+  open('hear');
+  await click(/Next/);
+  await click(/Next/);
+  expect(useLesson.getState().step).toBe(2);
+  expect(JSON.parse(localStorage.getItem('fermatina.studio.lesson.v1')!)).toEqual({
+    open: true,
+    step: 2,
+    runs: 0,
+  });
+  screen.getByRole('img', { name: 'Step 3 of 6' });
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+  await click(/Back/);
+  expect(heading()).toBe('Now you play it');
+});

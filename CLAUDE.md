@@ -192,7 +192,8 @@ Studio (`src/studio/`) is what fermatina.com opens; Classic (everything above, u
 - **A song brings its key:** chords that arrive together (search, a link, typed) open in the key on screen if it holds them all, else in the likeliest key that does (`keyOfSong` in `actions.ts`); adding or changing one chord never moves the key.
 - **A first visit** (Classic's own gate, `welcomeGate.ts`) shows `Welcome.tsx` on the opening chord: one line and two ways in; it must fit a 390×664 window without scrolling. In PT / ES it turns Dó-Ré-Mi on once.
 - **Learn remembers the lesson** Explore was opened from (`openLearn`); a second tap goes to Learn's first screen.
-- **Browser tests:** `e2e/studio.spec.ts` and `e2e/studio-repairs.spec.ts` are Studio's. Every other spec asks for Classic through `e2e/helpers/welcome.ts`; one that starts from empty storage must use `CLASSIC_ONLY`, or it opens Studio.
+- **A lesson of Studio's own, on trial** (`lesson/`, 22 December 2026): "Your chords live in a key" in six screens (hear, play, two by ear, why, use) on the learner's own board, with one real song's chords. ONLY `/?try=key` opens it: nothing links to it, Learn's lesson of that name (`l1u35m1`) is unchanged, and it writes no progress. `harmony.ts` holds the music and is where every claim in the text is worked out (`lessonHarmony.test.ts`; `KeyLesson.test.tsx` checks what each button really plays); `place.ts` keeps the learner's place in `fermatina.studio.lesson.v1`; `StudioView.tsx` chooses between it and the instrument. Whether it replaces the old one is the owner's decision.
+- **Browser tests:** `e2e/studio.spec.ts`, `e2e/studio-repairs.spec.ts` and `e2e/studio-lesson.spec.ts` are Studio's. Every other spec asks for Classic through `e2e/helpers/welcome.ts`; one that starts from empty storage must use `CLASSIC_ONLY`, or it opens Studio.
 
 ## Project
 

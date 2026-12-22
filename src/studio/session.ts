@@ -9,7 +9,7 @@ const params = new URLSearchParams(typeof location === 'undefined' ? '' : locati
 const editionKey = 'fermatina.edition';
 function isStudioPreferred() {
   if (params.get('classic') === '1' || params.get('studio') === '0') return false;
-  if (params.get('studio') === '1') return true;
+  if (params.get('studio') === '1' || params.has('try')) return true;
   try {
     return localStorage.getItem(editionKey) !== 'classic';
   } catch {
@@ -91,6 +91,7 @@ function initial(): Session {
   }
   if (params.get('start') === 'player' || params.get('start') === 'theory') s.path = 'explore';
   if (params.get('view') === 'explore' && !params.has('studio')) s.path = 'explore';
+  if (params.has('try')) s.path = 'learn';
   if (params.has('prog')) s.topic = 'progressions';
   else if (params.has('chord')) {
     s.topic = 'chords';

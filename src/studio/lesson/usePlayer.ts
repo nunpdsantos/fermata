@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ProgressionLoop, type Cycle } from '../../components/explore/progression/progressionLoop';
+import {
+  cancelScheduledAudio,
+  playTimedNotes,
+  resumeAudio,
+  setMasterVolume,
+} from '../../core/services/audio';
+import type { PitchedNote } from '../../core/types/music';
+import { getSynthConfig } from '../../services/synthConfig';
+import { registerWorkInProgress } from '../../services/workInProgress';
+import { useAppStore } from '../../state/store';
+import { rhythmStarting } from '../../utils/rhythmStart';
+import { fromSymbol, guitarVoicings, tuningFor, type Voicing } from '../music';
+import { ALL_CHORDS, handful, strummed, TEMPO } from './harmony';
+
+/** What is sounding: which control started it, and the chord it has reached. */
+interface Now {
+  id: string;
+  at: number | null;
+}
+const SILENT: Now = { id: '', at: null };
+
+/** The lesson's one voice: a chord, a song once through, or a song going round. */
+export function usePlayer() {
+  const piano = useAppStore((s) => s.instrument) === 'piano';
+  const tuning = useAppStore((s) => s.guitarTuningId);
+  const capo = useAppStore((s) => s.capoFret);
+  const volume = useAppStore((s) => s.volume);
+  const preset = useAppStore((s) => s.synthPreset);
+  const [now, setNow] = useState(SILENT);
+  const run = useRef(0);
+  const [round] = useState(() => new ProgressionLoop());
+  const opens = useMemo(() => tuningFor(tuning), [tuning]);
+  /** The lesson's chords as the learner's own instrument plays them. */
+  const shapes = useMemo(
+    () =>
+      new Map(
+        ALL_CHORDS.map((symbol): [string, Voicing] => [
+          symbol,
+          piano
+            ? { notes: handful(symbol), stops: [] }
+            : guitarVoicings(fromSymbol(symbol).actual, tuning, capo)[0],
+        ]),
+      ),
+    [piano, tuning, capo],
+  );
+  const shape = (symbol: string) => shapes.get(symbol)!;
+
+  const stop = useCallback(() => {
+    run.current++;
+    round.stop('user');
+    cancelScheduledAudio();
+    setNow(SILENT);
+  }, [round]);
+  // Another instrument, tuning or capo; the page put away; the lesson left.
+  useEffect(() => stop, [stop, shapes]);
+  useEffect(() => {
+    const hidden = () => document.hidden && stop();
+    document.addEventListener('visibilitychange', hidden);
+    return () => document.removeEventListener('visibilitychange', hidden);
+  }, [stop]);
+  const sounding = now.id !== '';
+  useEffect(() => (sounding ? registerWorkInProgress('studio-lesson', () => true) : undefined), [sounding]);
+
+  function begin(id: string) {
+    stop();
+    setMasterVolume(volume);
+    setNow({ id, at: null });
+    return run.current;
+  }
+  /** Once through. `finished` is called only if it was heard to the end. */
+  async function once(id: string, cycle: Cycle, finished?: () => void) {
+    const token = begin(id);
+    try {
+      await resumeAudio();
+    } catch {
+      if (token === run.current) setNow(SILENT);
+      return;
+    }
+    if (token !== run.current) return;
+    const ends = performance.now() + cycle.length * 1000 - 400;
+    playTimedNotes(cycle.notes, getSynthConfig(preset), {
+      onNotePlay: (i) => {
+        const at = cycle.chordAt[i];
+        if (token === run.current && at !== undefined) setNow({ id, at });
+      },
+      onComplete: () => {
+        if (token !== run.current) return;
+        setNow(SILENT);
+        if (performance.now() >= ends) finished?.();
+      },
+    });
+  }
+  const voices = (symbols: readonly string[]) => symbols.map((s) => shape(s).notes);
+  return {
+    piano,
+    opens,
+    now,
+    shape,
+    stop,
+    note: (n: PitchedNote) =>
+      void once('note', {
+        notes: [{ note: n, at: 0, duration: 1.2 }],
+        chordAt: [],
+        chordStarts: [],
+        length: 1.2,
+      }),
+    chord: (id: string, symbol: string) =>
+      void once(id, strummed({ chords: [], bpm: TEMPO, guitar: !piano, end: shape(symbol).notes })),
+    /** Notes one after another, up from the first. */
+    line: (id: string, notes: readonly PitchedNote[], finished?: () => void) =>
+      void once(
+        id,
+        {
+          notes: notes.map((note, i) => ({ note, at: i * 0.4, duration: 0.7 })),
+          chordAt: notes.map((_, i) => i),
+          chordStarts: [],
+          length: notes.length * 0.4 + 0.3,
+        },
+        finished,
+      ),
+    song: (
+      id: string,
+      symbols: readonly string[],
+      opts: { plain?: boolean; end?: string } = {},
+      finished?: () => void,
+    ) => {
+      rhythmStarting();
+      void once(
+        id,
+        strummed({
+          chords: voices(symbols),
+          bpm: TEMPO,
+          guitar: !piano,
+          plain: opts.plain,
+          end: opts.end ? shape(opts.end).notes : undefined,
+        }),
+        finished,
+      );
+    },
+    loop: (id: string, symbols: readonly string[], bpm: number) => {
+      rhythmStarting();
+      const token = begin(id);
+      const chords = voices(symbols);
+      void round.start({
+        chords: [],
+        beats: 0,
+        bpm,
+        pitches: () => [],
+        cycle: (countIn) => strummed({ chords, bpm, guitar: !piano, plain: true, countIn }),
+        config: getSynthConfig(preset),
+        onChord: (at) => token === run.current && setNow({ id, at }),
+        onStop: () => token === run.current && setNow(SILENT),
+      });
+    },
+  };
+}
+export type Player = ReturnType<typeof usePlayer>;

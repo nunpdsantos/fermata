@@ -18,7 +18,10 @@ export function isViewMode(v: unknown): v is ViewMode {
  * lastView is the last view of ANY tab); otherwise lastView is restored.
  */
 export function pickBootView(search: string, lastView: ViewMode, entry?: unknown): ViewMode {
-  const paramView = new URLSearchParams(search).get('view');
+  const params = new URLSearchParams(search);
+  // The link to Studio's new lesson, while it is being tried (src/studio/lesson/place.ts).
+  if (params.get('try') === 'key') return 'explore';
+  const paramView = params.get('view');
   const kept = (entry as { v?: unknown } | null | undefined)?.v;
   return isViewMode(paramView) ? paramView : isViewMode(kept) ? kept : lastView;
 }

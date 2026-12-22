@@ -28,6 +28,10 @@ interface Props {
   tight?: boolean;
   /** VexFlow's name for the key signature the staff opens with ("G", "Em"). */
   signature?: string;
+  /** The instrument alone, without the staff or the range buttons (a lesson for someone who reads neither). */
+  bare?: boolean;
+  /** The lowest and highest note to keep on the piano, so the keys stay still while chords change. */
+  hold?: readonly [number, number];
 }
 export function Board({
   free,
@@ -41,6 +45,8 @@ export function Board({
   stacked,
   signature,
   tight,
+  bare,
+  hold,
 }: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
@@ -66,7 +72,7 @@ export function Board({
   // A chord is written as a chord; while one free note is shown, it stands alone.
   const asChord = !!stacked && !free && notes.length > 1;
   const octave = ns[0] + (ns[0] + 12 <= 108 ? 12 : -12);
-  const windowNotes = ns.length === 1 ? [ns[0], octave] : ns;
+  const windowNotes = hold ?? (ns.length === 1 ? [ns[0], octave] : ns);
   const [lo, hi] = [Math.min(...windowNotes), Math.max(...windowNotes)];
   const bottom = whites.filter((k) => k <= lo).length - 1,
     top = whites.findIndex((k) => k >= hi);
@@ -202,55 +208,57 @@ export function Board({
     setStudio({ range: clip(start + by * Math.max(1, Math.floor(count / 2)), from, end) });
   return (
     <div className="ft-board" ref={ref}>
-      <div className="ft-score-scroll">
-        <div
-          className="ft-staff"
-          style={{ minWidth: Math.min(700, 46 + notes.length * 33), marginTop: -trim }}
-        >
-          <StaffNotation
-            notes={score}
-            height={STAFF_HEIGHT}
-            clef={clef}
-            followInstrument
-            noteColors={colors}
-            onLayout={layoutChanged}
-            chord={asChord}
-            duration={duration}
-            keySignature={signature}
-            minNoteStartX={asChord ? width / 2 - 12 : undefined}
-          />
-          {score.map((note, i) => {
-            // Under a stacked chord the names stand in a row, lowest note first.
-            const spread = Math.min(56, (width - 24) / score.length);
-            const middleX = clip(
-              layout?.chordX ?? width / 2,
-              (spread * score.length) / 2,
-              width - (spread * score.length) / 2,
-            );
-            const x = asChord
-              ? middleX + (i - (score.length - 1) / 2) * spread
-              : (layout?.xs[i] ?? (width * (i + 0.5)) / score.length);
-            const step = asChord
-              ? spread
-              : layout?.xs.length === score.length
-                ? Math.min(64, ...layout.xs.slice(1).map((v, k) => v - layout.xs[k]))
-                : 32;
-            return (
-              <button
-                type="button"
-                key={i}
-                data-score={midi(note)}
-                data-change={(!free && midi(note) % 12 === changedPitch) || undefined}
-                aria-label={playNote + ' ' + position(note)}
-                style={{ left: x, width: Math.max(23, step) }}
-                onClick={() => tap(midi(note), true)}
-              >
-                <span>{(sol && solfegeName(note, lang)) || nameOf(note)}</span>
-              </button>
-            );
-          })}
+      {!bare && (
+        <div className="ft-score-scroll">
+          <div
+            className="ft-staff"
+            style={{ minWidth: Math.min(700, 46 + notes.length * 33), marginTop: -trim }}
+          >
+            <StaffNotation
+              notes={score}
+              height={STAFF_HEIGHT}
+              clef={clef}
+              followInstrument
+              noteColors={colors}
+              onLayout={layoutChanged}
+              chord={asChord}
+              duration={duration}
+              keySignature={signature}
+              minNoteStartX={asChord ? width / 2 - 12 : undefined}
+            />
+            {score.map((note, i) => {
+              // Under a stacked chord the names stand in a row, lowest note first.
+              const spread = Math.min(56, (width - 24) / score.length);
+              const middleX = clip(
+                layout?.chordX ?? width / 2,
+                (spread * score.length) / 2,
+                width - (spread * score.length) / 2,
+              );
+              const x = asChord
+                ? middleX + (i - (score.length - 1) / 2) * spread
+                : (layout?.xs[i] ?? (width * (i + 0.5)) / score.length);
+              const step = asChord
+                ? spread
+                : layout?.xs.length === score.length
+                  ? Math.min(64, ...layout.xs.slice(1).map((v, k) => v - layout.xs[k]))
+                  : 32;
+              return (
+                <button
+                  type="button"
+                  key={i}
+                  data-score={midi(note)}
+                  data-change={(!free && midi(note) % 12 === changedPitch) || undefined}
+                  aria-label={playNote + ' ' + position(note)}
+                  style={{ left: x, width: Math.max(23, step) }}
+                  onClick={() => tap(midi(note), true)}
+                >
+                  <span>{(sol && solfegeName(note, lang)) || nameOf(note)}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
       {piano ? (
         <div className="ft-piano">
           {visible.map((n, i) => (
@@ -296,38 +304,40 @@ export function Board({
           </div>
         </div>
       )}
-      <div className="ft-range">
-        <button
-          aria-label={w('Move left', 'Mover para a esquerda', 'Mover a la izquierda')}
-          disabled={sideways === 1 ? start === from : start === end}
-          onClick={() => slide(-sideways)}
-        >
-          ‹
-        </button>
-        <button
-          aria-label={w('Centre on notes', 'Centrar nas notas', 'Centrar en las notas')}
-          onClick={() => setStudio({ range: null })}
-        >
-          {range !== null ? '↺ ' : ''}
-          {piano
-            ? position(tone(visible[0])) + ' – ' + position(tone(visible.at(-1)!))
-            : w('Frets', 'Trastes', 'Trastes') + ' ' + start + ' – ' + (start + count - 1)}
-        </button>
-        <button
-          aria-label={w('Move right', 'Mover para a direita', 'Mover a la derecha')}
-          disabled={sideways === 1 ? start === end : start === from}
-          onClick={() => slide(sideways)}
-        >
-          ›
-        </button>
-        <button onClick={() => setStudio({ extra: !extra, range: null })}>
-          {extra
-            ? w('↤  Fit', '↤  Ajustar', '↤  Ajustar')
-            : piano
-              ? w('↔  More keys', '↔  Mais teclas', '↔  Más teclas')
-              : w('↔  More frets', '↔  Mais trastes', '↔  Más trastes')}
-        </button>
-      </div>
+      {!bare && (
+        <div className="ft-range">
+          <button
+            aria-label={w('Move left', 'Mover para a esquerda', 'Mover a la izquierda')}
+            disabled={sideways === 1 ? start === from : start === end}
+            onClick={() => slide(-sideways)}
+          >
+            ‹
+          </button>
+          <button
+            aria-label={w('Centre on notes', 'Centrar nas notas', 'Centrar en las notas')}
+            onClick={() => setStudio({ range: null })}
+          >
+            {range !== null ? '↺ ' : ''}
+            {piano
+              ? position(tone(visible[0])) + ' – ' + position(tone(visible.at(-1)!))
+              : w('Frets', 'Trastes', 'Trastes') + ' ' + start + ' – ' + (start + count - 1)}
+          </button>
+          <button
+            aria-label={w('Move right', 'Mover para a direita', 'Mover a la derecha')}
+            disabled={sideways === 1 ? start === end : start === from}
+            onClick={() => slide(sideways)}
+          >
+            ›
+          </button>
+          <button onClick={() => setStudio({ extra: !extra, range: null })}>
+            {extra
+              ? w('↤  Fit', '↤  Ajustar', '↤  Ajustar')
+              : piano
+                ? w('↔  More keys', '↔  Mais teclas', '↔  Más teclas')
+                : w('↔  More frets', '↔  Mais trastes', '↔  Más trastes')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

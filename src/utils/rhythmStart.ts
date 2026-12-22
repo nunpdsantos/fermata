@@ -19,7 +19,7 @@ export function onRhythmStart(listener: Listener): () => void {
   };
 }
 
-/** A rhythm is about to play (called by `playRhythm` only). */
+/** A rhythm is about to play (called by `playRhythm`, and by Studio's lesson when it plays a song). */
 export function rhythmStarting(): void {
   for (const listener of [...listeners]) listener();
 }

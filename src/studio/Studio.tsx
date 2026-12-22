@@ -55,7 +55,7 @@ import {
   mod,
   type Voicing,
 } from './music';
-import { compareMinor, receiveSelection, selectChord, selectScale } from './actions';
+import { compareMinor, selectChord, selectScale } from './actions';
 import { useWords } from './words';
 
 const Glossary = lazy(() => import('../glossary/GlossaryHost'));
@@ -158,7 +158,6 @@ export default function Studio() {
   const step = attempt.id === attemptId ? attempt.i : 0;
   const target = practice && !exploring && !explain ? grip.notes[step] : undefined;
   const shown = useRef<HTMLDivElement>(null);
-  useEffect(() => receiveSelection(), []);
   useEffect(
     () => () => {
       stopLoop('closed');
