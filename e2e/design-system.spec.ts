@@ -5,6 +5,7 @@ import { auditPage, type AuditResult } from './helpers/designAudit';
 import { fret, readingFits, readingReady, readingSave, readingTargets, READING_QUEUE } from './helpers/readingDrill';
 import { learnScreens } from './helpers/learnDesignScreens';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * Design system v2 acceptance (W11-A, D-28 / D-26), in a real browser.
@@ -87,6 +88,7 @@ async function open(browser: Browser, v: Viewport, theme: string, state: Record<
     ([blob, progress, drill]) => {
       if (sessionStorage.getItem('__seeded')) return;
       localStorage.clear();
+      localStorage.setItem('fermatina.edition', 'classic');
       localStorage.setItem('music-theory-app', blob);
       if (progress) localStorage.setItem('music-theory-progress', progress);
       if (drill) localStorage.setItem('fermata-drill-v1', drill);
@@ -1114,7 +1116,7 @@ for (const v of VIEWPORTS) {
       {
         const { context, page } = await open(browser, v, th.mode, { lastView: 'learn' }, { progress: levelEndProgress() });
         await expect(learnScreen(page).getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
-        await learnScreen(page).getByRole('button').filter({ has: page.locator('h3') }).first().click();
+        await learnScreen(page).getByRole('button').filter({ has: page.locator('h2, h3') }).first().click();
         await expect(page.getByRole('heading', { level: 1, name: 'Your First Chords — Major Triads' })).toBeVisible({ timeout: 15_000 });
         await page.waitForTimeout(800);
         const done = learnScreen(page).getByRole('button', { name: 'Complete the lesson' });
@@ -1319,7 +1321,7 @@ for (const L of LANGS) {
         await expect(learnScreen(page).getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 15_000 });
         await check(page, v, combo, 'learn-levels');
         // The Continue card opens the first lesson.
-        await learnScreen(page).getByRole('button').filter({ has: page.locator('h3') }).first().click();
+        await learnScreen(page).getByRole('button').filter({ has: page.locator('h2, h3') }).first().click();
         await expect(learnScreen(page).getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 });
         await page.waitForTimeout(800);
         await check(page, v, combo, 'learn-lesson');
@@ -1467,11 +1469,12 @@ for (const th of THEMES) {
 async function openStart(browser: Browser, v: Viewport, theme: string, lang: string) {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block',
-    locale: lang === 'pt' ? 'pt-PT' : lang === 'es' ? 'es-ES' : 'en-GB', storageState: { cookies: [], origins: [] },
+    locale: lang === 'pt' ? 'pt-PT' : lang === 'es' ? 'es-ES' : 'en-GB', storageState: CLASSIC_ONLY,
   });
   await context.addInitScript(([blob]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     if (blob) {
       localStorage.setItem('fermata-welcome-v1', 'pending');
       localStorage.setItem('music-theory-app', blob);

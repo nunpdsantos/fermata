@@ -12,6 +12,7 @@ async function openFresh(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('music-theory-app', JSON.stringify({ state: { lastView: 'drill', language: 'en' }, version: 6 }));
     sessionStorage.setItem('__seeded', '1');
   });

@@ -556,7 +556,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'Voicings cuartales',
           explanation:
-            'Los acordes cuartales se construyen apilando cuartas justas en lugar de terceras. Un voicing cuartal sobre D: D-G-C-F. Puede implicar Dm7, Dm11 o simplemente una sonoridad cuartal flotante sin identidad mayor/menor clara. La ambigüedad es intencional y perfecta para la música modal — los voicings cuartales no tiran hacia la resolución como las tríadas. McCoy Tyner construyó toda su sonoridad de firma sobre apilamientos cuartales, moviéndolos frecuentemente en paralelo sobre un pedal de bajo. En la mano derecha: cuartas. En la mano izquierda: la tónica modal como pedal.',
+            'Los acordes cuartales se construyen apilando cuartas justas en lugar de terceras. Un voicing cuartal sobre D: D-G-C-F. Puede implicar Dm7, Dm11 o simplemente una sonoridad cuartal flotante sin identidad mayor/menor clara. La ambigüedad es intencional y perfecta para la música modal — los voicings cuartales no tiran hacia la resolución como las tríadas. McCoy Tyner construyó toda su sonoridad de firma sobre apilamientos cuartales, moviéndolos frecuentemente en paralelo sobre un pedal de bajo. En la mano izquierda: cuartas, sobre la tónica modal tocada en el grave como pedal. En la mano derecha: la melodía.',
           tryThisLabel: 'Escucha D–G–C–F — cuartas justas apiladas sobre D, una a una y después juntas',
         },
         {

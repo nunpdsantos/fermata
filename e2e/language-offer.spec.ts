@@ -1,7 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { auditPage } from './helpers/designAudit';
-import { WELCOME_KEY, WELCOME_SEEN } from './helpers/welcome';
+import { WELCOME_KEY, WELCOME_SEEN, classicEntry } from './helpers/welcome';
 
 /**
  * A returning learner follows a link in another language (audit 2, P9, 19
@@ -33,7 +33,7 @@ type Lang = keyof typeof ASK;
 async function withStorage(browser: Browser, stores: Record<string, string>, viewport = { width: 1440, height: 900 }, touch = false, locale = 'en-GB') {
   const origin = new URL(test.info().project.use.baseURL!).origin;
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [{ origin, localStorage: Object.entries(stores).map(([name, value]) => ({ name, value })) }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [classicEntry, ...Object.entries(stores).map(([name, value]) => ({ name, value }))] }] },
     viewport, isMobile: touch, hasTouch: touch, locale, serviceWorkers: 'block', reducedMotion: 'reduce',
   });
   return { context, page: await context.newPage() };

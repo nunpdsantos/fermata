@@ -6,6 +6,7 @@ import { requestDemo, useDemoFailed } from '../../state/demoRequest.ts';
 import { resumeAudio } from '../../core/services/audio.ts';
 import { chooseStartDoor } from '../../state/startDoors.ts';
 import type { LearnerProfile } from '../../state/learnerProfile.ts';
+import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Segment } from '../ui/Segment.tsx';
@@ -94,10 +95,7 @@ export default function StartScreen() {
         <header className="start-head">
           {/* Focused by script at load (the page's heading, not a control): no ring. */}
           <h1 ref={headingRef} tabIndex={-1} className="start-title" style={{ outline: 'none' }}>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" className="shrink-0" aria-hidden="true">
-              <path d="M4 14 A 8 8 0 0 1 20 14" />
-              <circle cx="12" cy="16" r="1.8" fill="var(--accent)" />
-            </svg>
+            <FermatinaMark size={32} className="shrink-0" />
             <span>{t('nav.musicTheory')}</span>
           </h1>
           <p className="start-lead">{t('start.tagline')}</p>

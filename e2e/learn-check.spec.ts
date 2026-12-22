@@ -42,6 +42,7 @@ async function open(browser: Browser, v: (typeof VIEWPORTS)[number], lang: Lang,
   await context.addInitScript(([blob, prog]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('music-theory-app', blob);
     if (prog) localStorage.setItem('music-theory-progress', prog);
     sessionStorage.setItem('__seeded', '1');

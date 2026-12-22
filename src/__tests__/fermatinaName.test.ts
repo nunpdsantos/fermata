@@ -87,9 +87,9 @@ describe('the name a person reads', () => {
     expect(manifest).toContain("short_name: 'Fermatina',");
     expect(manifest).toContain("description: 'Fermatina — interactive music theory through your instrument. Explore scales, chords, and keys with a piano or guitar always in reach.',");
     expect(manifest).not.toMatch(OLD_NAME);
-    // The installed app stays the same app: no start_url / scope / id of its own (the defaults, '/'), the same icons and shortcut.
+    // The installed app stays the same app: no start_url / scope / id of its own (the defaults, '/'), the same shortcut, with a separate full-bleed icon for system masks.
     expect(manifest).not.toMatch(/\b(start_url|scope|id):/);
-    expect([...manifest.matchAll(/src: '([^']+)'/g)].map((m) => m[1])).toEqual(['/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-192.png']);
+    expect([...manifest.matchAll(/src: '([^']+)'/g)].map((m) => m[1])).toEqual(['/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/icon-192.png']);
     expect(manifest).toContain("url: '/?view=drill',");
   });
 });

@@ -5,6 +5,7 @@
  * travel in one JSON data block. Not for search engines (noindex), not in
  * the sitemap, linked from nowhere (check.ts checks all three). Pure.
  */
+import { pageMark } from '../../fermatinaMark';
 import { esc, safeJson } from '../html';
 import { STYLESHEET } from '../render';
 import type { SheetContent, SheetLang } from './model';
@@ -14,9 +15,6 @@ export const TEST_PATH = '/test/';
 export const TEST_SCRIPT = '/test/sheet.js';
 export const TEST_STYLESHEET = '/test/sheet.css';
 export const DATA_ID = 'sheet-data';
-
-/** The mark (an arc and a dot: a fermata), as the public pages draw it. */
-const MARK = '<svg class="mark" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 14 A 8 8 0 0 1 20 14"/><circle cx="12" cy="16" r="1.8" fill="currentColor"/></svg>';
 
 /**
  * The page. Without JavaScript it shows the English heading, the lead, the
@@ -37,7 +35,9 @@ export function testSheetHtml(data: Record<SheetLang, SheetContent>): string {
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5efe2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#181208" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="/fermatina.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${STYLESHEET}">
 <link rel="stylesheet" href="${TEST_STYLESHEET}">
@@ -48,7 +48,7 @@ export function testSheetHtml(data: Record<SheetLang, SheetContent>): string {
 <div class="sheet-page">
 <header class="sheet-top">
 <div class="brand-row">
-<div class="brand-name">${MARK}<h1 id="t-title">${esc(en.title)}</h1></div>
+<div class="brand-name">${pageMark(32)}<h1 id="t-title">${esc(en.title)}</h1></div>
 <div class="lang-switch" id="lang-switch" role="group" aria-label="${esc(en.languageLabel)}" hidden>
 ${switcher}
 </div>

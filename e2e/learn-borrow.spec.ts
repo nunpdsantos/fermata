@@ -22,6 +22,7 @@ async function seedExplore(page: Page) {
   await page.addInitScript((blob) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({

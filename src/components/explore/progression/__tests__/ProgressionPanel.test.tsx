@@ -322,7 +322,7 @@ describe('a request (a lesson, a link)', () => {
     render(<><ChordsCard /><ProgressionHost /></>);
     act(() => requestProgression({ chords: ['Am', 'F'], bpm: 120 }));
     const offer = await screen.findByTestId('progression-offer');
-    expect(offer.textContent).toContain('A lesson or shared link offers these chords at 120 beats a minute: Am, F.');
+    expect(offer.textContent).toContain('These chords are ready to use, at 120 beats a minute: Am, F.');
     expect(chips()).toEqual(['GI', 'CIV']);
     fireEvent.click(within(offer).getByRole('button', { name: 'Keep mine' }));
     expect(screen.queryByTestId('progression-offer')).toBeNull();
@@ -337,7 +337,7 @@ describe('a request (a lesson, a link)', () => {
     render(<><ChordsCard /><ProgressionHost /></>);
     act(() => requestProgression({ chords: ['G', 'C'], bpm: 96 }));
     const offer = await screen.findByTestId('progression-offer');
-    expect(offer.textContent).toContain('A lesson or shared link offers these chords at 96 beats a minute: G, C.');
+    expect(offer.textContent).toContain('These chords are ready to use, at 96 beats a minute: G, C.');
     expect(useAppStore.getState().progression!.bpm).toBe(70);
     fireEvent.click(within(offer).getByRole('button', { name: 'Use these' }));
     expect(useAppStore.getState().progression).toEqual({ chords: ['G', 'C'], bpm: 96, beats: 4 });
@@ -346,7 +346,7 @@ describe('a request (a lesson, a link)', () => {
     useAppStore.getState().setProgression({ chords: ['G', 'C'], bpm: 70, beats: 4 });
     render(<><ChordsCard /><ProgressionHost /></>);
     act(() => requestProgression({ chords: ['Am', 'F'] }));
-    expect((await screen.findByTestId('progression-offer')).textContent).toContain('A lesson or shared link offers these chords: Am, F.');
+    expect((await screen.findByTestId('progression-offer')).textContent).toContain('These chords are ready to use: Am, F.');
   });
 });
 

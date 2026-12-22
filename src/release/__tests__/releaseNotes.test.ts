@@ -71,7 +71,9 @@ describe('release 17 (2026-11-20): the second audit round', () => {
 describe('release 18 (2026-11-24): the leftovers round', () => {
   it('follows release 17: not critical, one line per language within 160 characters, the app\'s own words for what it names', async () => {
     const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
-    const [note, previous] = releases;
+    const at = releases.findIndex((r) => r.release === 18);
+    expect(at).toBeGreaterThanOrEqual(0);
+    const [note, previous] = releases.slice(at);
     expect([note.release, note.date, note.critical]).toEqual([18, '2026-11-24', false]);
     expect(previous.release).toBe(17);
     for (const lang of ['en', 'pt', 'es'] as const) expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
@@ -135,4 +137,35 @@ describe('versionInfo (dist/version.json)', () => {
   it('criticalSince 0 when no release was ever critical', () => {
     expect(versionInfo([entry(2), entry(1)], 'b', 'd').criticalSince).toBe(0);
   });
+});
+
+describe('release 19 (2026-12-20): Studio and Classic', () => {
+  it('follows release 18 and offers a non-critical update in all three languages', () => {
+    const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
+    const [note, previous] = releases.slice(releases.findIndex((r) => r.release === 19));
+    expect([note.release, note.date, note.critical, previous.release]).toEqual([19, '2026-12-20', false, 18]);
+    for (const lang of ['en', 'pt', 'es'] as const) {
+      expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
+      expect(note.notes[lang]).toMatch(/Classic|clás[s]?ica/);
+    }
+  });
+});
+
+it('introduces the playable opening and open strings in release 20', () => {
+  const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
+  const [note, previous] = releases.slice(releases.findIndex((r) => r.release === 20));
+  expect([note.release, note.date, note.critical, previous.release]).toEqual([20, '2026-12-20', false, 19]);
+  for (const lang of ['en', 'pt', 'es'] as const) {
+    expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
+    expect(note.notes[lang]).toMatch(/minor|menor/);
+  }
+});
+
+it('announces the new bookmark and home screen mark in release 21', () => {
+  const releases = parseReleaseNotes(JSON.parse(releaseNotesSource));
+  const [note, previous] = releases.slice(releases.findIndex((r) => r.release === 21));
+  expect([note.release, note.date, note.critical, previous.release]).toEqual([21, '2026-12-20', false, 20]);
+  expect(note.notes.en).toContain('bookmarks');
+  expect(note.notes.pt).toContain('favoritos');
+  expect(note.notes.es).toContain('favoritos');
 });

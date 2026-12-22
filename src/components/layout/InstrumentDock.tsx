@@ -224,7 +224,7 @@ export function InstrumentDock({ view, available, onSheetShown }: { view: DockVi
   }
 
   return (
-    <section className="dock-panel" data-testid="instrument-dock" data-detent={detent}>
+    <section aria-label={t('dock.handle')} className="dock-panel" data-testid="instrument-dock" data-detent={detent}>
       <div className="dock-panel-bar">{bar}</div>
       {open && region}
       {neck}

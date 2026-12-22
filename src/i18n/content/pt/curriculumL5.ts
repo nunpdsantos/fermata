@@ -126,7 +126,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Notas cromáticas e os seus alvos',
           explanation:
-            'Cada dominante secundária introduz notas cromáticas específicas. V7/ii traz C# (sensível de D). V7/iii traz D# (sensível de E). V7/IV traz Bb (sétima acima de C, a puxar para A em F maior). V7/vi traz G# (sensível de A). Estas notas cromáticas resolvem sempre na direção em que foram alteradas: sustenidos sobem, bemóis descem. Aprender a ouvir estas inflexões cromáticas é a chave para identificar dominantes secundárias.',
+            'Cada dominante secundária introduz notas cromáticas específicas. V7/ii traz C# (sensível de D). V7/iii traz D# (sensível de E). V7/IV traz Bb (sétima acima de C, a puxar para A em F maior). V7/vi traz G# (sensível de A). Estas notas cromáticas costumam resolver na direção em que foram alteradas: sustenidos sobem, bemóis descem. A exceção é uma cadeia de dominantes: quando A7 passa a D7, o C# desce para C, a sétima do novo acorde. Aprender a ouvir estas inflexões cromáticas é a chave para identificar dominantes secundárias.',
           tryThisLabel: 'Ouve E7 — o V7/vi em C maior',
         },
       ],
@@ -261,7 +261,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Cadeias de dominantes na prática',
           explanation:
-            'A cadeia mais comum no jazz e na música popular é a progressão "contagem decrescente": III7–VI7–II7–V7–I (em C: E7–A7–D7–G7–C). Cada acorde de sétima da dominante resolve uma quinta abaixo para o seguinte. Isto é a espinha dorsal das pontes de rhythm changes, turnarounds de jazz e inúmeras progressões pop. A cadeia funciona porque cada resolução é um V7–I satisfatório, e o movimento global conduz implacavelmente à tónica.',
+            'A cadeia mais comum no jazz e na música popular é a progressão "ragtime": III7–VI7–II7–V7–I (em C: E7–A7–D7–G7–C). Cada acorde de sétima da dominante resolve uma quinta abaixo para o seguinte. Isto é a espinha dorsal das pontes de rhythm changes, turnarounds de jazz e inúmeras progressões pop. A cadeia funciona porque cada resolução é um V7–I satisfatório, e o movimento global conduz implacavelmente à tónica.',
           tryThisLabel: 'Ouve G7 — a dominante final antes da tónica em qualquer cadeia',
         },
       ],
@@ -276,7 +276,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Pensa na cadeia completa: E7 para A7 para D7 para G7 para C. Cinco acordes, quatro resoluções dominantes, cada uma descendente por quinta. Cada nota cromática resolve para o acorde alvo seguinte.',
+            'Pensa na cadeia completa: E7 para A7 para D7 para G7 para C. Cinco acordes, quatro resoluções dominantes, cada uma descendente por quinta. Segue a nota alterada de cada acorde: desce meio-tom para a sétima do seguinte (G# para G, C# para C, F# para F).',
         },
       ],
     },
@@ -531,7 +531,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Seccional vs. contínua',
           explanation:
-            'Uma forma seccional tem fronteiras claras: cada secção termina com uma cadência forte na sua própria tonalidade e poderia existir sozinha. Uma forma contínua flui entre secções sem cadências internas fortes — a música avança através das fronteiras de secção. O mesmo esquema de letras (AB, ABA) pode ser seccional ou contínuo. Seccional parece mais com salas separadas; contínua parece mais com um espaço fluido dividido por cortinas.',
+            'O que as separa é a forma como termina a primeira secção. Numa forma seccional, fecha com uma cadência completa na tonalidade principal, por isso poderia existir sozinha. Numa forma contínua, termina de outra maneira — numa meia cadência ou noutra tonalidade — e a música tem de continuar. O mesmo esquema de letras (AB, ABA) pode ser seccional ou contínuo. Seccional parece mais com salas separadas; contínua parece mais com um espaço fluido dividido por cortinas.',
           tryThisLabel: 'Vê F maior — região tonal contrastante comum na forma',
         },
       ],

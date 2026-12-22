@@ -52,7 +52,7 @@ test.describe('Navigation — first load', () => {
   });
 
   test('instrument region is visible at the bottom', async ({ page }) => {
-    const instrument = page.getByRole('region', { name: /instrument/i });
+    const instrument = page.getByRole('region', { name: /^piano instrument$/i });
     await expect(instrument).toBeVisible();
   });
 });

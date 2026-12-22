@@ -54,6 +54,7 @@ async function open(browser: Browser, { where, lang = 'en', state = {}, extra = 
   await context.addInitScript(([blob, extraItems, welcome]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem(welcome[0], welcome[1]);
     localStorage.setItem('music-theory-app', blob);
     for (const [k, val] of Object.entries(extraItems)) localStorage.setItem(k, val);
@@ -290,6 +291,7 @@ test('keyboard only: open from the menu, step with Enter, Escape or the end card
   const more = page.getByRole('button', { name: 'More', exact: true });
   await more.focus();
   await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown'); // Try Studio
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -316,7 +318,9 @@ test('keyboard only: open from the menu, step with Enter, Escape or the end card
   // Again, and Escape ends it at once.
   await more.focus();
   await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown'); // Try Studio
   await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(bar(page)).toBeVisible();
   await page.keyboard.press('Escape');

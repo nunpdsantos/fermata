@@ -218,7 +218,7 @@ export default defineConfig({
       registerType: 'prompt',
       manifest: {
         // The name a person reads (2026-11-14: Fermata became Fermatina). The
-        // installed app's start_url, scope, icons and shortcuts are unchanged
+        // installed app's start_url, scope and shortcut address are unchanged
         // (there is no `id`): an installed copy keeps being the same app.
         name: 'Fermatina — Music Theory',
         short_name: 'Fermatina',
@@ -242,7 +242,13 @@ export default defineConfig({
             src: '/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'any',
+          },
+          {
+            src: '/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
         shortcuts: [
@@ -390,6 +396,8 @@ export default defineConfig({
           return isTranslatedContent(entry) ? 'assets/i18n-[name]-[hash].js' : 'assets/[name]-[hash].js';
         },
         manualChunks(id) {
+          // Keep the stable renderer cacheable across new Studio releases.
+          if (/node_modules\/(react-dom|react|scheduler)\//.test(id)) return 'react-runtime';
           if (id.includes('node_modules/vexflow')) return 'vexflow';
           if (id.includes('node_modules/framer-motion')) return 'framer-motion';
           if (id.includes('node_modules/zustand')) return 'zustand';

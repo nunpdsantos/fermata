@@ -22,6 +22,7 @@ import { resolveTheoryQuery, type ResolvedTheoryQuery } from './theoryQuery';
 import { parseChordListQuery } from './queryExecutorChords';
 import { selectChordAsWritten } from './chordSelection';
 import { requestProgression } from '../state/progressionRequest';
+import { showInExplore } from '../studio/session';
 
 export type TheoryQueryResult = 'chord' | 'scale' | 'key' | 'circle' | 'progression' | 'fallback';
 
@@ -65,5 +66,8 @@ export function executeTheoryQuery(query: string): TheoryQueryResult {
   // selection below must be applied after it.
   useAppStore.getState().setView('explore');
   const resolved = resolveTheoryQuery(query);
-  return resolved ? applyResolvedTheoryQuery(resolved) : 'fallback';
+  const shown = resolved ? applyResolvedTheoryQuery(resolved) : 'fallback';
+  // Studio shows one subject at a time: the one the lesson opened.
+  showInExplore(shown === 'chord' ? 'chords' : shown === 'scale' ? 'scales' : 'keys');
+  return shown;
 }

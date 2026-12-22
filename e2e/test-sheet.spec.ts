@@ -269,7 +269,7 @@ test('keyboard: every control is reached by Tab; arrows choose a result; Enter o
 
 // ─── The sheet is not the app's ───────────────────────────────────────────────
 
-test('a new tester who answers the sheet first and then opens the app gets the app\'s start screen; the sheet\'s answers stay', async ({ browser }) => {
+test('a new tester who answers the sheet first and then opens the app is welcomed as a first visitor; the sheet\'s answers stay', async ({ browser }) => {
   const { context, page } = await freshContext(browser, { lang: 'en' });
   await page.goto('/test/');
   await ready(page);
@@ -278,10 +278,12 @@ test('a new tester who answers the sheet first and then opens the app gets the a
   // "Open Fermatina": the app in a new tab, in the sheet's language.
   await expect(page.locator('#open-app')).toHaveAttribute('href', '/?lang=en');
   const [app] = await Promise.all([context.waitForEvent('page'), page.locator('#open-app').click()]);
-  await expect(app.getByTestId('start-screen')).toBeVisible({ timeout: 20_000 });
+  // Studio's welcome (since December 2026; Classic's start screen before it), in the sheet's language, with its two ways in.
+  await expect(app.getByTestId('studio-welcome')).toBeVisible({ timeout: 20_000 });
+  await expect(app.getByTestId('studio-doors').getByRole('button')).toHaveCount(2);
   expect(await app.evaluate(() => localStorage.getItem('fermata-welcome-v1'))).toBe('pending');
   expect(JSON.parse((await app.evaluate((k) => localStorage.getItem(k), KEY))!).a.n1.r).toBe('ok');
-  expect(Object.keys(await app.evaluate(() => ({ ...localStorage }))).sort()).toEqual(['fermata-welcome-v1', KEY, 'music-theory-app'].sort());
+  expect(Object.keys(await app.evaluate(() => ({ ...localStorage }))).sort()).toEqual(['fermata-welcome-v1', 'fermatina.studio.navigation.v1', KEY, 'music-theory-app'].sort());
   await context.close();
 });
 

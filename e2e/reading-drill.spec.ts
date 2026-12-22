@@ -10,6 +10,7 @@ for (const size of [
     await context.addInitScript((save) => {
       if (sessionStorage.getItem('reading-seeded')) return;
       localStorage.clear();
+      localStorage.setItem('fermatina.edition', 'classic');
       localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'drill', instrument: 'piano', guitarTuningId: 'drop-d', guitarScalePosition: 9, language: 'en' } }));
       localStorage.setItem('fermata-drill-v1', JSON.stringify(save));
       sessionStorage.setItem('reading-seeded', '1');
@@ -65,6 +66,7 @@ for (const [width, height] of [[320, 740], [360, 800], [390, 844], [844, 390], [
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     await context.addInitScript((save) => {
       localStorage.clear();
+      localStorage.setItem('fermatina.edition', 'classic');
       localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'drill', language: 'en' } }));
       localStorage.setItem('fermata-drill-v1', JSON.stringify(save));
     }, readingSave());

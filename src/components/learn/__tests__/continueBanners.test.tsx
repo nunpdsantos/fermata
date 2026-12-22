@@ -150,13 +150,13 @@ describe('Learn overview Continue banner (W9-10, W9-19)', () => {
     render(overview());
     act(() => useAppStore.setState({ language: 'pt' }));
     await screen.findByText(/^continue$/i, undefined, { timeout: 5000 }); // the PT load (real loader) resolved
-    const ptTitle = screen.getByText(/^continue$/i).parentElement!.querySelector('h3')!.textContent;
+    const ptTitle = screen.getByText(/^continue$/i).parentElement!.querySelector('h2')!.textContent;
     expect(ptTitle).toBeTruthy();
     expect(ptTitle).not.toBe(L1_UNITS[0].modules[0].title); // known positive: the PT overlay applied
     await act(async () => {
       resolveStale({ ...L1, units: [{ ...L1_UNITS[0], modules: [{ ...L1_UNITS[0].modules[0], title: 'STALE ENGLISH' }] }] });
     });
     expect(screen.queryByText('STALE ENGLISH')).toBeNull();
-    expect(screen.getByText(/^continue$/i).parentElement!.querySelector('h3')!.textContent).toBe(ptTitle);
+    expect(screen.getByText(/^continue$/i).parentElement!.querySelector('h2')!.textContent).toBe(ptTitle);
   });
 });

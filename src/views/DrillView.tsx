@@ -216,6 +216,7 @@ export function DrillView() {
 
   return (
     <div className="flex-1 overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+      <h1 className="sr-only">{t('nav.drill')}</h1>
       {/* min-h-full + flex: on a phone the running question fills the screen so
           its answers can sit in the thumb zone (D-26). */}
       <div className={`drill-content ${!subScreen && item?.family === 'read' ? 'drill-content--read' : 'max-w-xl py-6 max-sm:py-4'} mx-auto w-full px-4 min-h-full flex flex-col`} style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>

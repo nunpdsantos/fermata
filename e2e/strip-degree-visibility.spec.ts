@@ -12,6 +12,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768
         try {
           await context.addInitScript(({ language, instrument }) => {
             localStorage.clear();
+            localStorage.setItem('fermatina.edition', 'classic');
             localStorage.setItem('music-theory-app', JSON.stringify({
               state: {
                 themeMode: 'fermata', language, instrument, lastView: 'explore',

@@ -58,7 +58,7 @@ export function isLooping(): boolean {
 }
 
 /** Start the loop over these chords (ignored with none). */
-export function startLoop(chords: readonly Chord[], bpm: number, beats: number): void {
+export function startLoop(chords: readonly Chord[], bpm: number, beats: number, voice?: (chord: Chord) => import('../../../core/types/music').PitchedNote[]): void {
   if (chords.length === 0) return;
   stopLoop('user');
   const app = useAppStore.getState();
@@ -80,7 +80,7 @@ export function startLoop(chords: readonly Chord[], bpm: number, beats: number):
     chords,
     bpm,
     beats,
-    pitches: (chord) => register.chordPitches(chord.notes, chord.bassNote),
+    pitches: voice ?? ((chord) => register.chordPitches(chord.notes, chord.bassNote)),
     config: getSynthConfig(app.synthPreset),
     onChord: (index) => {
       shown = chords[index];

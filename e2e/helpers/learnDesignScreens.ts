@@ -44,6 +44,7 @@ async function open(browser: Browser, v: Viewport, theme: string, lang: Lang, pr
   await context.addInitScript(([blob, prog, more]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
     localStorage.setItem('music-theory-app', blob);
     if (prog) localStorage.setItem('music-theory-progress', prog);
     for (const [k, val] of Object.entries(JSON.parse(more) as Record<string, string>)) localStorage.setItem(k, val);

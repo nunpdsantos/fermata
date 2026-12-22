@@ -1,0 +1,333 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StaffNotation } from '../components/notation/StaffNotation';
+import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
+import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers';
+import { useAudio } from '../hooks/useAudio';
+import { useAppStore } from '../state/store';
+import { midi, nameOf, position, tone, type Voicing } from './music';
+import { useWords } from './words';
+import { useStudio, setStudio } from './session';
+import { solfegeName } from '../i18n/solfege';
+
+const white = (n: number) => [0, 2, 4, 5, 7, 9, 11].includes(n % 12);
+const whites = Array.from({ length: 88 }, (_, i) => i + 21).filter(white);
+const STAFF_HEIGHT = 104;
+const clip = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
+interface Props {
+  free: import('../core/types/music').PitchedNote | null;
+  grip: Voicing;
+  sounding: number[];
+  opens: number[];
+  target?: number;
+  changedPitch?: number;
+  tap: (n: number, staff: boolean) => void;
+  canReveal: boolean;
+  /** The notes sound together: written as one stacked chord. */
+  stacked?: boolean;
+  /** Give the empty room above the staff to the instrument (the welcome, on a short phone). */
+  tight?: boolean;
+  /** VexFlow's name for the key signature the staff opens with ("G", "Em"). */
+  signature?: string;
+}
+export function Board({
+  free,
+  grip,
+  opens,
+  sounding,
+  target,
+  changedPitch,
+  tap,
+  canReveal,
+  stacked,
+  signature,
+  tight,
+}: Props) {
+  const { w, lang } = useWords();
+  const { notes, stops } = grip;
+  const instrument = useAppStore((s) => s.instrument);
+  const piano = instrument === 'piano',
+    flip = useAppStore((s) => s.neckNutSide === 'right'),
+    low = useAppStore((s) => s.neckTopString === 'low');
+  const capo = useAppStore((s) => s.capoFret),
+    held = useAppStore((s) => s.activeNotes),
+    sol = useAppStore((s) => s.showSolfege);
+  const { range, extra } = useStudio();
+  const [layout, layoutChanged] = useState<StaffLayoutInfo | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(340);
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new ResizeObserver((entries) => setWidth(entries[0].contentRect.width));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const ns = notes.map(midi);
+  const score = useMemo(() => (free ? [free] : notes), [free, notes]);
+  // A chord is written as a chord; while one free note is shown, it stands alone.
+  const asChord = !!stacked && !free && notes.length > 1;
+  const octave = ns[0] + (ns[0] + 12 <= 108 ? 12 : -12);
+  const windowNotes = ns.length === 1 ? [ns[0], octave] : ns;
+  const [lo, hi] = [Math.min(...windowNotes), Math.max(...windowNotes)];
+  const bottom = whites.filter((k) => k <= lo).length - 1,
+    top = whites.findIndex((k) => k >= hi);
+  const minFret = Math.min(...stops.map((s) => s.fret)),
+    maxFret = Math.max(...stops.map((s) => s.fret));
+  const keyCount = Math.min(
+    52,
+    Math.max(width > 800 ? 15 : width > 540 ? 11 : 8, top - bottom + 1, extra ? 15 : 0),
+  );
+  const count = piano
+    ? keyCount
+    : Math.min(23 - capo, Math.max(extra ? Math.max(8, Math.floor(width / 52)) : 4, maxFret - minFret + 1));
+  const from = piano ? 0 : capo,
+    end = (piano ? whites.length : 23) - count;
+  const first = piano
+    ? bottom - Math.floor((count - top + bottom - 1) / 2)
+    : minFret - Math.floor((count - maxFret + minFret - 1) / 2);
+  const start = clip(range ?? first, from, end);
+  const visible = whites.slice(start, start + count);
+  const frets = Array.from({ length: count }, (_, i) => start + (flip ? count - 1 - i : i));
+  const openVisible = !piano && start === capo;
+  const openLabel = w('Open', 'Solta', 'Aire');
+  const middle = ns.reduce((a, b) => a + b, 0) / notes.length;
+  const { noteOn, noteOff } = useAudio();
+  const touches = useRef(new Map<number, number>());
+  useEffect(() => {
+    const active = touches.current;
+    function release() {
+      for (const n of active.values()) noteOff(n);
+      active.clear();
+    }
+    window.addEventListener('blur', release);
+    return () => {
+      release();
+      window.removeEventListener('blur', release);
+    };
+  }, [noteOff, instrument]);
+  const release = (id: number) => {
+    const n = touches.current.get(id);
+    touches.current.delete(id);
+    if (n !== undefined && ![...touches.current.values()].includes(n)) noteOff(n);
+  };
+  function hit(id: number, n: number) {
+    if (touches.current.get(id) === n) return;
+    release(id);
+    touches.current.set(id, n);
+    const note = tone(n);
+    tap(n, false);
+    void noteOn(note, note.octave).then((k) => {
+      if (![...touches.current.values()].includes(k)) noteOff(k);
+    });
+  }
+  function key(n: number, row?: number, fret?: number) {
+    const i = row === undefined ? ns.indexOf(n) : stops.findIndex((s) => s.row === row && s.fret === fret);
+    const selected = i >= 0,
+      note = selected ? notes[i] : tone(n);
+    const text = (sol && solfegeName(note, lang)) || nameOf(note);
+    const open = fret === capo;
+    const stringLabel = row === undefined ? '' : w('string ', 'corda ', 'cuerda ') + (6 - row);
+    const fretLabel = open
+      ? openLabel + (capo ? ' · Capo ' + capo : '')
+      : w('fret ', 'traste ', 'traste ') + fret;
+    const on = held.has(n) || sounding.includes(n);
+    return (
+      <button
+        type="button"
+        key={n}
+        data-midi={n}
+        data-chosen={selected || undefined}
+        data-open={open || undefined}
+        data-change={(selected && n % 12 === changedPitch) || undefined}
+        data-on={on || undefined}
+        data-target={(selected && n === target) || undefined}
+        className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
+        aria-label={position(note) + (row === undefined ? '' : ' · ' + stringLabel + ' · ' + fretLabel)}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          hit(e.pointerId, n);
+        }}
+        onPointerMove={(e) => {
+          if (!touches.current.has(e.pointerId)) return;
+          const b = document
+            .elementFromPoint(e.clientX, e.clientY)
+            ?.closest<HTMLButtonElement>('button[data-midi]');
+          if (b) hit(e.pointerId, Number(b.dataset.midi));
+        }}
+        onPointerUp={(e) => release(e.pointerId)}
+        onLostPointerCapture={(e) => release(e.pointerId)}
+        onPointerCancel={(e) => release(e.pointerId)}
+        onClick={(e) => {
+          if (e.detail === 0) tap(n, true);
+        }}
+      >
+        {(selected && canReveal) || on || target === n ? (
+          <span>{text}</span>
+        ) : open ? (
+          <small>{text}</small>
+        ) : piano && n % 12 === 0 ? (
+          <small>{position(note)}</small>
+        ) : null}
+      </button>
+    );
+  }
+  const colors = useMemo(
+    () =>
+      Object.fromEntries(
+        notes.map((n, i) => [
+          i,
+          (
+            free || changedPitch === undefined
+              ? sounding.includes(midi(n)) || held.has(midi(n))
+              : midi(n) % 12 === changedPitch
+          )
+            ? 'var(--ft-fire)'
+            : 'var(--ft-green)',
+        ]),
+      ),
+    [notes, sounding, held, changedPitch, free],
+  );
+  const clef = piano && (free ? midi(free) : middle) < 58 ? 'bass' : 'treble';
+  const duration = asChord ? 'w' : 'q';
+  const trim = useMemo(() => {
+    if (!tight) return 0;
+    const plan = staffPlan(score, clef, instrument, true);
+    const ink = { annotation: plan.annotation, duration, keySignature: signature, chord: asChord };
+    const { staveY } = staffLayout(plan.written, plan.clef, STAFF_HEIGHT, ink);
+    return Math.max(0, staveY + staffInkBounds(plan.written, plan.clef, ink).top - 4);
+  }, [tight, score, clef, instrument, duration, signature, asChord]);
+  const playNote = w('Hear', 'Ouvir', 'Escuchar');
+  const sideways = !piano && flip ? -1 : 1;
+  const slide = (by: number) =>
+    setStudio({ range: clip(start + by * Math.max(1, Math.floor(count / 2)), from, end) });
+  return (
+    <div className="ft-board" ref={ref}>
+      <div className="ft-score-scroll">
+        <div
+          className="ft-staff"
+          style={{ minWidth: Math.min(700, 46 + notes.length * 33), marginTop: -trim }}
+        >
+          <StaffNotation
+            notes={score}
+            height={STAFF_HEIGHT}
+            clef={clef}
+            followInstrument
+            noteColors={colors}
+            onLayout={layoutChanged}
+            chord={asChord}
+            duration={duration}
+            keySignature={signature}
+            minNoteStartX={asChord ? width / 2 - 12 : undefined}
+          />
+          {score.map((note, i) => {
+            // Under a stacked chord the names stand in a row, lowest note first.
+            const spread = Math.min(56, (width - 24) / score.length);
+            const middleX = clip(
+              layout?.chordX ?? width / 2,
+              (spread * score.length) / 2,
+              width - (spread * score.length) / 2,
+            );
+            const x = asChord
+              ? middleX + (i - (score.length - 1) / 2) * spread
+              : (layout?.xs[i] ?? (width * (i + 0.5)) / score.length);
+            const step = asChord
+              ? spread
+              : layout?.xs.length === score.length
+                ? Math.min(64, ...layout.xs.slice(1).map((v, k) => v - layout.xs[k]))
+                : 32;
+            return (
+              <button
+                type="button"
+                key={i}
+                data-score={midi(note)}
+                data-change={(!free && midi(note) % 12 === changedPitch) || undefined}
+                aria-label={playNote + ' ' + position(note)}
+                style={{ left: x, width: Math.max(23, step) }}
+                onClick={() => tap(midi(note), true)}
+              >
+                <span>{(sol && solfegeName(note, lang)) || nameOf(note)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {piano ? (
+        <div className="ft-piano">
+          {visible.map((n, i) => (
+            <div key={n}>
+              {key(n)}
+              {i < visible.length - 1 && !white(n + 1) && key(n + 1)}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="ft-guitar" data-nut={openVisible ? (flip ? 'right' : 'left') : undefined}>
+          <div className="ft-numbers">
+            {frets.map((f) => (
+              <span key={f} className={f === capo ? 'ft-open' : undefined}>
+                {f === capo ? (capo ? 'Capo ' + capo : openLabel) : f}
+              </span>
+            ))}
+          </div>
+          <div className="ft-neck">
+            {opens.map((_, i) => {
+              const row = low ? i : 5 - i;
+              return (
+                <div
+                  key={row}
+                  className="ft-string"
+                  style={{ '--thread': 2.85 - 0.36 * row + 'px' } as React.CSSProperties}
+                >
+                  {!openVisible && <b>{nameOf(tone(opens[row] + capo))}</b>}
+                  {frets.map((f) => (
+                    <div
+                      key={f}
+                      className={f === capo ? 'ft-open' : 'ft-space'}
+                      data-inlay={
+                        (f !== capo && i === 3 && [3, 5, 7, 9, 12, 15, 17, 19, 21].includes(f)) || undefined
+                      }
+                    >
+                      {key(opens[row] + f, row, f)}
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      <div className="ft-range">
+        <button
+          aria-label={w('Move left', 'Mover para a esquerda', 'Mover a la izquierda')}
+          disabled={sideways === 1 ? start === from : start === end}
+          onClick={() => slide(-sideways)}
+        >
+          ‹
+        </button>
+        <button
+          aria-label={w('Centre on notes', 'Centrar nas notas', 'Centrar en las notas')}
+          onClick={() => setStudio({ range: null })}
+        >
+          {range !== null ? '↺ ' : ''}
+          {piano
+            ? position(tone(visible[0])) + ' – ' + position(tone(visible.at(-1)!))
+            : w('Frets', 'Trastes', 'Trastes') + ' ' + start + ' – ' + (start + count - 1)}
+        </button>
+        <button
+          aria-label={w('Move right', 'Mover para a direita', 'Mover a la derecha')}
+          disabled={sideways === 1 ? start === end : start === from}
+          onClick={() => slide(sideways)}
+        >
+          ›
+        </button>
+        <button onClick={() => setStudio({ extra: !extra, range: null })}>
+          {extra
+            ? w('↤  Fit', '↤  Ajustar', '↤  Ajustar')
+            : piano
+              ? w('↔  More keys', '↔  Mais teclas', '↔  Más teclas')
+              : w('↔  More frets', '↔  Mais trastes', '↔  Más trastes')}
+        </button>
+      </div>
+    </div>
+  );
+}

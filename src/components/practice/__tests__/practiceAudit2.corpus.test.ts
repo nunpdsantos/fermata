@@ -137,7 +137,8 @@ describe('the right-hand studies (M40, M41)', () => {
       }
     }
     // The review's count of bars holding a barré, and the strokes in them (4,406), all named now (1,232 were not).
-    expect([held, held + bare]).toEqual([1136, 2040]);
+    // Forty fewer since 22 December 2026: in E major and E minor the V7 is the open B7, which holds no barré.
+    expect([held, held + bare]).toEqual([1096, 2040]);
     expect(wrong.length, wrong.slice(0, 5).join('\n')).toBe(0);
   });
 });

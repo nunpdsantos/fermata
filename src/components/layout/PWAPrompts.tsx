@@ -1,3 +1,4 @@
+import { studio } from '../../studio/session';
 import { useTranslation } from 'react-i18next';
 import { usePWA } from '../../hooks/usePWA.ts';
 import { noteFor } from '../../services/appVersion.ts';
@@ -39,7 +40,8 @@ export function PWAPrompts() {
   //    on those screens before the text arrives (so it is announced), and
   //    draws no card.
   const welcomeVisit = useWelcomeStore((s) => s.shownThisPage);
-  const compact = useMediaQuery(SHEET_QUERY);
+  // Studio places the subject and explanation buttons here on tablets as well.
+  const compact = useMediaQuery(SHEET_QUERY) || studio;
   const offline = offlineReady && !welcomeVisit;
   const offlineCard = offline && !compact;
   const offlineStatus = compact ? (

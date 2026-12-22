@@ -7,6 +7,7 @@ import { getPitchClass } from '../src/core/constants/notes';
 import type { Accidental, ChordQuality, NaturalNote, ScaleType } from '../src/core/types/music';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
 import ptCurriculumL1 from '../src/i18n/content/pt/curriculumL1';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * Wave 2, "Start with sound" end to end (phone 390×844 and laptop 1440×900,
@@ -33,7 +34,7 @@ import ptCurriculumL1 from '../src/i18n/content/pt/curriculumL1';
  * screen → the keyed answer; a build → its notes as pitch classes).
  */
 
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: CLASSIC_ONLY });
 
 const W = {
   en: {

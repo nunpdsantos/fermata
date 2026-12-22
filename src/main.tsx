@@ -1,6 +1,8 @@
 // First: the welcome's "nothing saved yet?" check reads storage before any
 // store module loads (and writes). Keep this import on top.
 import './state/welcomeBoot.ts'
+import { setStudio, studio } from './studio/session'
+import { useWelcomeStore } from './state/welcomeGate'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './i18n/index.ts'
@@ -17,6 +19,19 @@ import { noteBootAddress } from './state/shareParams.ts'
 // one answer, read off the address as it arrived, before the first render.
 noteBootAddress(window.location.search, window.location.hash);
 applyShareLinkRule();
+if (studio) {
+  document.documentElement.classList.add('ft-studio');
+  void import('./studio/studio.css');
+  // Studio opens on a chord to play, not on Classic's start screen: a first
+  // visit is welcomed there (src/studio/Welcome.tsx). The saved flag is left as
+  // it is, so a visitor who took neither way in is still owed it next time.
+  if (!new URLSearchParams(location.search).has('start')) {
+    setStudio({ welcome: useWelcomeStore.getState().open });
+    useWelcomeStore.setState({ open: false, shownThisPage: false });
+  }
+} else if (new URLSearchParams(location.search).get('studio') === '0' || new URLSearchParams(location.search).get('classic') === '1') {
+  useWelcomeStore.setState({open:false,shownThisPage:false});
+}
 
 // One-time eviction of the persisted stores for the removed gamification +
 // concept-tracking features. After the first load the keys are gone and

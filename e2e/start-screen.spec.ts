@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { WELCOME_KEY } from './helpers/welcome';
+import { WELCOME_KEY, CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * The start screen (wave 1) and the start hint, in a real browser — phone
@@ -27,7 +27,7 @@ import { WELCOME_KEY } from './helpers/welcome';
  */
 
 // Empty storage: the configs seed "seen" for every other spec.
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: CLASSIC_ONLY });
 
 const VIEWPORTS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, touch: true },
@@ -59,9 +59,11 @@ type Lang = keyof typeof WORDS;
 async function fresh(browser: Browser, v: Viewport, lang: Lang, init?: () => void) {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block',
-    locale: WORDS[lang].locale, storageState: { cookies: [], origins: [] },
+    locale: WORDS[lang].locale, storageState: CLASSIC_ONLY,
   });
   await context.addInitScript(() => {
+    // The original first-visit tour belongs to Classic. Studio opens directly on a question.
+    try { localStorage.setItem('fermatina.edition', 'classic'); } catch { /* blocked storage */ }
     const w = window as unknown as { __flash: string[]; __startSeen: boolean };
     w.__flash = [];
     w.__startSeen = false;
@@ -246,7 +248,8 @@ test.describe('the tour, a shared link, the language, the keyboard', () => {
   });
 
   test('a Spanish browser gets Spanish on its first visit', async ({ browser }) => {
-    const context = await browser.newContext({ locale: 'es-ES', storageState: { cookies: [], origins: [] }, serviceWorkers: 'block' });
+    const context = await browser.newContext({ locale: 'es-ES', storageState: CLASSIC_ONLY, serviceWorkers: 'block' });
+    await context.addInitScript(() => localStorage.setItem('fermatina.edition', 'classic'));
     const page = await context.newPage();
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 2, name: '¿Cuál es tu punto de partida?' })).toBeVisible({ timeout: 15_000 });

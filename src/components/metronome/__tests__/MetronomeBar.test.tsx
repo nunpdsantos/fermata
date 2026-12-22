@@ -60,11 +60,11 @@ async function openBar() {
 }
 
 describe('the "⋯" menu', () => {
-  it('lists Settings, Show me around, Tuner, then Metronome — and nothing else for a learner who has never opened it', () => {
+  it('shows the Classic menu with the Studio switch after Metronome', () => {
     render(<TopBar />);
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     // Wave 3 integration: the tuner (stream T) sits between Show me around and Metronome; since 2026-11-12 "Feedback or a problem" follows.
-    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Settings', 'Show me around', 'Tuner', 'Metronome', REPORT]);
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT]);
     // The bar is not there until it is chosen.
     expect(screen.queryByRole('region', { name: 'Metronome' })).toBeNull();
     expect(document.querySelector('[data-testid="metronome"]')).toBeNull();
@@ -364,19 +364,19 @@ describe('where the bar is never shown, the menu does not offer it', () => {
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
     return labels;
   };
-  it('in Drill: Settings, Show me around and Tuner only; back in Explore, Metronome again', () => {
+  it('in Drill: keeps Tuner and Try Studio; back in Explore, Metronome again', () => {
     useAppStore.setState({ view: 'drill' });
     render(<TopBar />);
-    expect(items()).toEqual(['Settings', 'Show me around', 'Tuner', REPORT]);
+    expect(items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', REPORT]);
     act(() => useAppStore.setState({ view: 'explore' }));
-    expect(items()).toEqual(['Settings', 'Show me around', 'Tuner', 'Metronome', REPORT]);
+    expect(items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT]);
   });
   it('while the tour plays (neither the tuner nor the metronome)', () => {
     render(<TopBar />);
     act(() => requestDemo('intro', 'menu'));
     expect(items()).toEqual(['Settings', 'Show me around']);
     act(() => clearDemoRequest());
-    expect(items()).toEqual(['Settings', 'Show me around', 'Tuner', 'Metronome', REPORT]);
+    expect(items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT]);
   });
 });
 

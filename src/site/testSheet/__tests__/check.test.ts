@@ -21,7 +21,7 @@ function files(edit: (f: { -readonly [K in keyof TestPageFiles]: TestPageFiles[K
   const f = {
     html: HTML,
     script: SCRIPT,
-    files: new Set(['/', '/index.html', '/pages.css', '/icon.svg', '/fonts/source-serif-4-latin.woff2', '/test/index.html', '/test/sheet.js', '/test/sheet.css']),
+    files: new Set(['/', '/index.html', '/pages.css', '/icon-192.png', '/fermatina.svg', '/apple-touch-icon.png', '/fonts/source-serif-4-latin.woff2', '/test/index.html', '/test/sheet.js', '/test/sheet.css']),
     sitemap: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset><url><loc>https://fermatina.com/en/</loc></url></urlset>\n',
     robots: robotsTxt,
     home: indexHtml,

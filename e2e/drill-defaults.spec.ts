@@ -1,7 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { auditPage } from './helpers/designAudit';
-import { welcomeSeenState } from './helpers/welcome';
+import { welcomeSeenState, CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * Drill's defaults and start (audit 2, 19 November 2026), as the learner
@@ -73,11 +73,11 @@ async function audit(page: Page, where: string, touch: boolean) {
 }
 
 test.describe('P4: a first visit chooses its instrument on the start screen', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
+  test.use({ storageState: CLASSIC_ONLY });
 
   for (const instrument of ['Piano', 'Guitar'] as const) {
     test(`${instrument}: Drill's intro ${instrument === 'Piano' ? 'leaves guitar reading out' : 'lists guitar reading'}, and the first session saves it so`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', serviceWorkers: 'block', reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } });
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', serviceWorkers: 'block', reducedMotion: 'reduce', storageState: CLASSIC_ONLY });
       const page = await context.newPage();
       await page.goto('/');
       await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 15_000 });

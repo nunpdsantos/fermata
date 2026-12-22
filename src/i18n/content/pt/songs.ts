@@ -62,7 +62,7 @@ const overlay: SongOverlay = {
     'Abre com uma quinta perfeita, um intervalo fundamental para o treino auditivo.',
   ],
   'l1u3m4': [
-    'Construída sobre uma progressão de quatro acordes (C–G–Am–F) em que todos os acordes maiores são tríades em posição fundamental.',
+    'Abre com quatro acordes, C–G–Am–F. Três deles (C, G e F) são tríades maiores.',
     'Utiliza tríades maiores simples (A, D, E) num padrão repetitivo — a essência da harmonia básica de acordes.',
   ],
 
@@ -89,12 +89,12 @@ const overlay: SongOverlay = {
     'Esta bourrée está em E menor. A suite foi escrita para um instrumento do tipo alaúde e é muito tocada na guitarra. Usa E como tónica de referência ao escutar.',
   ],
   'l2u5m2': [
-    'Utiliza a escala menor harmónica — a segunda aumentada entre o b6 e o #7 confere-lhe a sua sonoridade distintiva.',
+    'Construída sobre o quinto modo da escala menor harmónica (frígio dominante): as mesmas sete notas, a começar na quinta. A segunda aumentada fica entre o b2 e o 3 e confere-lhe a sua sonoridade distintiva.',
     'O uso de E maior (V) sobre uma tonalidade de A menor implica a menor harmónica, com o 7.º grau elevado (G#) a criar uma forte atração de volta à tónica.',
   ],
   'l2u5m3': [
     'Começa em A menor (relativa menor de C maior), modulando depois — uma relação clássica entre tonalidades relativas.',
-    'Alterna entre os versos em A menor e o contexto da sua relativa maior (C maior), demonstrando a relação próxima entre tonalidades relativas que partilham a mesma armação de clave.',
+    'Passa dos versos em A menor para uma ponte em A maior, a sua homónima maior: a mesma tónica com outra armação de clave.',
     'A abertura está em E maior e a secção central em E menor, a sua tonalidade homónima menor. Escuta o regresso da abertura na forma A–B–A.',
     'O prelúdio está em E menor e a sua secção central em E maior. Compara estas tonalidades homónimas: a tónica mantém-se E enquanto o modo muda.',
   ],
@@ -125,7 +125,7 @@ const overlay: SongOverlay = {
     'A progressão I–III–IV–iv (G–B–C–Cm) apresenta um acorde maior cromático (III) emprestado de fora da tonalidade e um subdominante menor emprestado (iv), mostrando como a qualidade das tríades cria cor emocional.',
   ],
   'l2u7m4': [
-    'A linha de baixo move-se por tríades em posição fundamental e primeira inversão — um exemplo clássico de condução de vozes no baixo cifrado.',
+    'Todos os acordes sobre a linha de baixo repetida estão em posição fundamental: o baixo toca sempre a fundamental. Uma boa referência para comparar com as inversões desta lição.',
     'Cada compasso arpeja um acorde, muitos em primeira ou segunda inversão, seguindo as convenções do baixo cifrado.',
   ],
   'l2u7m5': [
@@ -140,7 +140,7 @@ const overlay: SongOverlay = {
   // ---- L3U9: Acordes de Sétima e Harmonia Diatónica ----
 
   'l3u9m1': [
-    'As mudanças de acorde percorrem acordes de sétima maior, sétima menor e sétima da dominante — três das cinco qualidades de acordes de sétima num único standard.',
+    'As mudanças de acorde percorrem acordes de sétima maior, sétima menor, sétima da dominante e meio-diminuto — quatro das cinco qualidades de acordes de sétima num único standard.',
     'Abre com um acorde de sétima maior, estabelecendo a qualidade calorosa que define a harmonia da bossa nova.',
   ],
   'l3u9m2': [
@@ -175,7 +175,7 @@ const overlay: SongOverlay = {
   // ---- L3U11: Cadências, Frases e Ornamentação ----
 
   'l3u11m1': [
-    'Cada verso termina com uma cadência autêntica clara (V–I) na palavra "Hallelujah". A letra narra a sua própria harmonia: "the fourth, the fifth" (IV–V), "the minor fall" (vi), "the major lift" (IV) — e esse movimento V–vi é um gesto exemplar de cadência interrompida.',
+    'Em C maior, cada verso termina com E7–Am na palavra "Hallelujah": uma cadência autêntica na relativa menor (V7–i em A menor). A letra narra a sua própria harmonia: "the fourth, the fifth" (IV–V), "the minor fall" (vi), "the major lift" (IV) — e esse movimento V–vi é um gesto exemplar de cadência interrompida.',
     'Contém tanto meias cadências (repouso no V) como cadências autênticas dentro da sua estrutura fraseológica.',
   ],
   'l3u11m2': [
@@ -184,7 +184,7 @@ const overlay: SongOverlay = {
   ],
   'l3u11m3': [
     'Utiliza um ritmo harmónico dramaticamente variado — desde acordes lentos de balada até mudanças operáticas em cadência rápida.',
-    'Mantém um ritmo harmónico regular com um acorde por compasso, tornando o andamento harmónico fácil de sentir e analisar.',
+    'Abre com um ritmo harmónico regular de dois acordes por compasso (C–G, depois Am–F), tornando o andamento harmónico fácil de sentir e analisar.',
   ],
   'l3u11m4': [
     'O acompanhamento arpejado apresenta notas de passagem e notas auxiliares entre as notas do acorde.',

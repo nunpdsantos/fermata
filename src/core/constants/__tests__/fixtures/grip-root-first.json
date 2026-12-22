@@ -1,5 +1,5 @@
 {
- "about": "A RECORDING of this code, not a proof the grips are right: the first grip of every root-position chord (12 roots x every quality), frets 6th to 1st | fingers; capo 0 in full, capo 1-9 as sha256 of the lines \"root|quality|frets|fingers\". Recorded at the second review of builder K from the code itself (_review/scripts/rootfix2.mjs); `moved` lists every first grip that differs from aef144d's, and why.",
+ "about": "A RECORDING of this code, not a proof the grips are right: the first grip of every root-position chord (12 roots x every quality), frets 6th to 1st | fingers; capo 0 in full, capo 1-9 as sha256 of the lines \"root|quality|frets|fingers\". Recorded at the second review of builder K from the code itself (_review/scripts/rootfix2.mjs); `moved` lists every first grip that differs from aef144d's, and why. 22 December 2026: the open B7 (x 2 1 2 0 2) joined the library, so B7 is recorded with it, and so is each capo's seventh chord that stands on its shape.",
  "capo0": {
   "C|major": "x-3-2-0-1-0|x 3 2 0 1 0",
   "C|minor": "x-3-5-5-4-3|x bar 3 4 2 bar",
@@ -570,7 +570,7 @@
   "B|minor6": "x-2-4-4-3-4|x 1 3 3 2 4",
   "B|major7": "x-2-4-3-4-2|x 1 3 2 4 1",
   "B|minor7": "x-2-4-2-3-2|x bar 3 bar 2 bar",
-  "B|dominant7": "x-2-4-2-4-2|x bar 2 bar 3 bar",
+  "B|dominant7": "x-2-1-2-0-2|x 2 1 3 0 4",
   "B|diminished7": "x-x-9-10-9-10|x x 1 3 2 4",
   "B|half_diminished7": "x-2-3-2-3-x|x 1 2 1 3 x",
   "B|augmented7": "x-2-1-2-0-3|x 2 1 3 0 4",
@@ -615,15 +615,15 @@
   "B|dominant7flat5sharp9": "x-2-0-2-4-1|x 2 0 3 4 1"
  },
  "hashes": {
-  "1": "2e59506f99f954dc2eaad8f19afd41a8357c5103ef1db8f60d6d5e4f053e12ed",
-  "2": "19b2be77e2a9d2062886b9e01005651f97e049eb8b082a5cb1136fa67fe1679b",
-  "3": "ec6700169efdce082810ade8205f350f62859acc5d28abb0c8d913811451dfcf",
-  "4": "fde576c67b5231b268ca35e5d80167815374b2f5a0943799699977820a5c8858",
-  "5": "2521be6f6541d34627bbfc5be9a0431e2c6c20e608fd3ad5c03f316952cc8bfd",
-  "6": "3efbfecbdef99b3ab2b43914a826d11b6c575f3e7d521189742bc2706cd91d93",
-  "7": "6ce6f588ef0c417adc805b001c2003966ecfb250b4a3087a8fb454de3a568b06",
-  "8": "f1b73b09c3dd3e49478b8abdad9a9a74752cdafd47a0273eaede017f94c9ae81",
-  "9": "36fe052565e57d71b7ede6128c12c85064d9718d4ff71b077e4866d22e6cfd2f"
+  "1": "956a6f36df8973cc2cf3d98ce55f5f22847f5fe4871079f3d5ca58a182669406",
+  "2": "9c1c3356875b57aa2e504cb7be9aec7d5a3eb0389162ff1ea69b3acafead4a36",
+  "3": "ec2a1042de353c11561bdf3526b09556ec40b1e47d522f2fc8b91efe80572019",
+  "4": "417bac753ccc3b533b7f1fd6b7fab07f7333b0e0d1754da4ce069d4bb0ce16f6",
+  "5": "4b4787186d4d4b4603556b4d2e740984bcc906f289a70502242dc4c27610a63c",
+  "6": "a0aa04843bf6e6f6d65e9cd76db644f1a609f125211df91d51f7dc302f67441b",
+  "7": "ebd5e80a5402d0fba3b6c4b25af68ae22cff425ca97479ba09914e26b0d36bd2",
+  "8": "702b55784d5ed7bb01c401fc4b2132737105bba815bf4cbe9edac5df44074f81",
+  "9": "b2a70f880f9e23bb401c0ea63520d7472311f306002093dde330acae93dc47c3"
  },
  "moved": [
   {
@@ -757,6 +757,12 @@
    "aef144d": "x-2-x-2-4-3|x 1 x 2 4 3",
    "now": "x-2-1-2-0-3|x 2 1 3 0 4",
    "why": "no first-position grip and no hand-made one in the list: the search adds whole first-position grips (item 4)"
+  },
+  {
+   "chord": "B|dominant7",
+   "aef144d": "x-2-4-2-4-2|x bar 2 bar 3 bar",
+   "now": "x-2-1-2-0-2|x 2 1 3 0 4",
+   "why": "the standard open B7 joined the library (22 December 2026): it is the first shape players learn for this chord"
   }
  ]
 }

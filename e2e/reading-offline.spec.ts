@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { NEW_STRINGS } from '../src/site/strings';
+import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
  * What the reading pages say about working offline, against what happens
@@ -23,7 +24,7 @@ import { NEW_STRINGS } from '../src/site/strings';
  * the worker's fetches). Build only (vite preview).
  */
 
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({ storageState: CLASSIC_ONLY });
 
 const SLUGS = JSON.parse(fs.readFileSync('scripts/pages/slugs.json', 'utf8')) as Record<string, Record<'en' | 'pt' | 'es', string>>;
 const LESSON = (lang: 'en' | 'pt' | 'es') => `/${lang}/${{ en: 'lessons', pt: 'licoes', es: 'lecciones' }[lang]}/${SLUGS.l1u3m1[lang]}/`;
