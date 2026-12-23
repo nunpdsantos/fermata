@@ -24,6 +24,8 @@ const TRIAL_LESSONS = [
   'more', 'half', 'black', 'scale', 'minor', 'sign',
   // Level 5
   'count', 'third', 'fifth', 'wide', 'guess', 'work',
+  // Level 6
+  'triad', 'mood', 'home', 'change', 'under', 'song',
 ] as const;
 export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>

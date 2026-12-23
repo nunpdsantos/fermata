@@ -1,0 +1,113 @@
+import { useWords } from '../words';
+import { deal } from './cards';
+import { minorOnWhite, MOODS, ONE_DARK, pile, triad, TURN, WHITE } from './chords';
+import { PadLine } from './PadLine';
+import { LessonFrame } from './parts';
+import { usePlace } from './place';
+import { Quiz } from './reading';
+import { Stack } from './Stack';
+import { useChords } from './useChords';
+import { usePhrases } from './usePhrases';
+import { usePlayer } from './usePlayer';
+
+/** "Bright or dark": the middle note makes a chord major or minor. */
+export default function MoodLesson() {
+  const player = usePlayer();
+  const { w } = useWords();
+  const say = usePhrases();
+  const { runs } = usePlace('mood');
+  const { note, name, mood, major, minor, hear } = useChords(player);
+  const capital = (x: string) => x[0].toUpperCase() + x.slice(1);
+  const options = [major, minor].map((x) => ({ label: capital(x) }));
+  const answer = (dark: boolean) => ({
+    options,
+    right: dark ? 1 : 0,
+    yes: say.yes + mood(dark),
+    no: w('No, ', 'Não, ', 'No, ') + mood(dark),
+  });
+  const ask = w('Major or minor?', 'Maior ou menor?', '¿Mayor o menor?');
+  const more = w('Another chord', 'Outro acorde', 'Otro acorde');
+  /** On the white keys: a small third holds one of these. */
+  const inside = `${note(4)}–${note(5)}${w(' or ', ' ou ', ' o ')}${note(11)}–${note(12)}`;
+  return (
+    <LessonFrame
+      id="mood"
+      player={player}
+      screens={{
+        turn: (props) => (
+          <Stack
+            {...props}
+            label={w('One note', 'Uma nota', 'Una nota')}
+            rounds={TURN.map(({ root, minor: dark }) => {
+              const [middle, moved] = [triad(root, dark)[1], triad(root, !dark)[1]];
+              return {
+                ask: dark
+                  ? w('Raise the middle note', 'Sobe a nota do meio', 'Sube la nota del medio')
+                  : w('Lower the middle note', 'Desce a nota do meio', 'Baja la nota del medio'),
+                copy:
+                  w('From ', 'Do ', 'Desde ') +
+                  note(middle) +
+                  (dark
+                    ? w(', a half step up.', ', meio-tom acima.', ', un semitono arriba.')
+                    : w(', a half step down.', ', meio-tom abaixo.', ', un semitono abajo.')),
+                given: triad(root, dark),
+                want: [moved],
+                chord: triad(root, !dark),
+                won: `${note(root)} ${mood(!dark)}`,
+                wonCopy: dark
+                  ? w('Raised, it is major.', 'Subida, é maior.', 'Subida, es mayor.')
+                  : w('Lowered, it is minor.', 'Descida, é menor.', 'Bajada, es menor.'),
+              };
+            })}
+            more={more}
+          />
+        ),
+        ear: (props) => (
+          <Quiz
+            {...props}
+            label={say.ears}
+            ask={ask}
+            copy={w('Major is brighter.', 'O maior é mais claro.', 'El mayor es más claro.')}
+            cards={deal(MOODS, runs, ({ root, minor: dark }) => ({
+              notes: [{ n: 0, hidden: true }],
+              shown: [pile(triad(root, dark))],
+              ...answer(dark),
+            }))}
+            hear={hear}
+            byEar
+            more={more}
+          />
+        ),
+        look: (props) => (
+          <Quiz
+            {...props}
+            label={say.look}
+            ask={ask}
+            copy={w('Minor: ', 'Menor: ', 'Menor: ') + inside + w(' at the bottom.', ' em baixo.', ' abajo.')}
+            cards={deal(WHITE, runs, (root) => ({
+              notes: [pile(triad(root, minorOnWhite(root)))],
+              ...answer(minorOnWhite(root)),
+            }))}
+            hear={hear}
+            more={more}
+          />
+        ),
+        press: (props) => (
+          <PadLine
+            {...props}
+            label={w('Read and play', 'Lê e toca', 'Lee y toca')}
+            copy={`${name(6)}: ${minor}.`}
+            line={{ chords: ONE_DARK, beats: ONE_DARK.map(() => 4) }}
+            pads={[1, 4, 6]}
+            won={w('One dark, two bright', 'Um escuro, dois claros', 'Uno oscuro, dos claros')}
+            wonCopy={w(
+              'A small m means minor.',
+              'Um m pequeno quer dizer menor.',
+              'Una m pequeña quiere decir menor.',
+            )}
+          />
+        ),
+      }}
+    />
+  );
+}

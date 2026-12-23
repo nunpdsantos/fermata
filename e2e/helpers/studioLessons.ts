@@ -92,6 +92,22 @@ export const perform = (page: Page, notes: readonly (number | null)[]) =>
   }, notes);
 
 
+/** Presses each chord as its box lights. */
+export const strum = (page: Page, chords: readonly number[]) =>
+  page.evaluate((chords) => {
+    let last: Element | null = null;
+    let i = 0;
+    const watch = new MutationObserver(() => {
+      const at = document.querySelector('.ft-chart [data-look="on"]');
+      if (!at || at === last) return;
+      last = at;
+      const pad = document.querySelector(`.ft-pads [data-chord="${chords[i++]}"]`);
+      if (i === chords.length) watch.disconnect();
+      pad!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+    });
+    watch.observe(document.querySelector('.ft-page')!, { subtree: true, attributes: true, childList: true });
+  }, chords);
+
 /** Beats of a rhythm; a rest is below nought. */
 export type Beats = readonly number[];
 /** Taps a rhythm back by the clock, from the moment it is the learner's turn. */
@@ -129,6 +145,12 @@ export type Step =
   | ['time', ...(readonly (number | null)[])[]]
   /** Rhythms to tap back. */
   | ['echo', readonly Beats[]]
+  /** Notes one by one until they make a chord, one round after another. */
+  | ['stack', ...(readonly number[])[]]
+  /** A line of chords, one press each. */
+  | ['pads', readonly number[]]
+  /** The same as it goes by. */
+  | ['strum', readonly number[]]
   /** Anything else. */
   | ['do', (v: Visit) => Promise<void>];
 const sounded = (notes: readonly (number | null)[]) => notes.filter((n) => n !== null);
@@ -184,6 +206,33 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
         if (!done) break;
         await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 60_000 });
       }
+    } else if (step[0] === 'stack') {
+      const [, ...rounds] = step;
+      for (const [r, notes] of rounds.entries()) {
+        await press(v, notes.includes(1) ? 0 : 1);
+        if (!r) await look(name + ', a miss');
+        await press(v, ...notes);
+        await expect(page.locator('h1[data-verdict="right"]')).toBeVisible();
+        if (!r) await look(name + ', a chord');
+        if (r < rounds.length - 1) await main(page).click();
+      }
+    } else if (step[0] === 'pads') {
+      const pad = (chord: number) => page.locator(`.ft-pads [data-chord="${chord}"]`);
+      const [first, ...rest] = step[1];
+      await pad(rest.find((c) => c !== first)!).click();
+      await expect(page.locator('h1[data-verdict="wrong"]')).toBeVisible();
+      await look(name + ', a miss');
+      await pad(first).click();
+      await look(name + ', begun');
+      for (const chord of rest) await pad(chord).click();
+      await expect(page.locator('h1[data-verdict="right"]')).toBeVisible();
+    } else if (step[0] === 'strum') {
+      await strum(page, step[1]);
+      await main(page).click();
+      await expect(page.locator('.ft-chart [data-look="right"]').nth(1)).toBeVisible({ timeout: 20_000 });
+      await look(name + ', going by');
+      done = !brief;
+      if (done) await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 80_000 });
     } else if (step[0] === 'echo') {
       for (const [r, beats] of step[1].entries()) {
         if (brief && r) break;

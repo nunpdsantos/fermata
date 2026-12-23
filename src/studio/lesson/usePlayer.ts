@@ -122,11 +122,17 @@ export function usePlayer() {
       rhythmStarting();
       void once(id, { notes, chordAt: at, chordStarts: [], length }, finished);
     },
-    /** A note at once, over whatever is playing. */
-    strike: (note: PitchedNote, duration = 0.3, loudness = 0.6) => {
+    /** A note at once, or a chord, over whatever is playing. */
+    strike: (struck: PitchedNote | readonly PitchedNote[], duration = 0.3, loudness = 0.6) => {
+      const notes = [struck].flat().map((note, i) => ({
+        note,
+        at: piano ? 0 : i * 0.018,
+        duration,
+        volume: loudness,
+      }));
       setMasterVolume(volume);
       void resumeAudio()
-        .then(() => playTimedNotes([{ note, at: 0, duration, volume: loudness }], getSynthConfig(preset)))
+        .then(() => playTimedNotes(notes, getSynthConfig(preset)))
         .catch(() => undefined);
     },
     chord: (id: string, symbol: string) =>

@@ -1,5 +1,5 @@
 import { EIGHTH_REST, FLAG_DOWN, FLAG_UP, QUARTER_REST, SIGN } from './glyphs';
-import { S, type Look, type Placed } from './layOut';
+import { S, signed, type Look, type Placed } from './layOut';
 
 interface Props {
   note: Placed;
@@ -10,12 +10,12 @@ interface Props {
   /** No staff behind it: a long rest brings the line it stands on. */
   bare?: boolean;
 }
-const middle = ({ left, wide, sign }: Placed) => (left + (wide + (sign ? 1 : 0)) / 2) * S;
+const middle = (note: Placed) => (note.left + (note.wide + (signed(note) ? 1 : 0)) / 2) * S;
 const stemX = (note: Placed) => middle(note) + (note.up ? 5.9 : -5.9);
 
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
 export function NoteShape({ note, next, y, look, bare }: Props) {
-  const { n, beats, name, sign, at, up, tip, beam } = note;
+  const { n, beats, name, heads, at, up, tip, beam } = note;
   const cx = middle(note);
   const cy = y(at);
   const x = stemX(note);
@@ -43,16 +43,18 @@ export function NoteShape({ note, next, y, look, bare }: Props) {
     );
   return (
     <g className="ft-head" data-look={look}>
-      {at === -1 && <path className="ft-ledger" d={`M${cx - 10} ${cy}h20`} />}
-      {sign && <path className="ft-solid" d={SIGN[sign]} transform={`translate(${cx - 18} ${cy})`} />}
-      <ellipse
-        cx={cx}
-        cy={cy}
-        rx={beats === 4 ? 7.2 : open ? 5.6 : 6.4}
-        ry={beats === 4 ? 4.2 : open ? 3.7 : 4.5}
-        transform={beats === 4 ? undefined : `rotate(-20 ${cx} ${cy})`}
-        data-open={open || undefined}
-      />
+      {heads.map(({ at, sign }) => (
+        <g key={at} transform={`translate(${cx} ${y(at)})`}>
+          {at === -1 && <path className="ft-ledger" d="M-10 0h20" />}
+          {sign && <path className="ft-solid" d={SIGN[sign]} transform="translate(-18 0)" />}
+          <ellipse
+            rx={beats === 4 ? 7.2 : open ? 5.6 : 6.4}
+            ry={beats === 4 ? 4.2 : open ? 3.7 : 4.5}
+            transform={beats === 4 ? undefined : 'rotate(-20)'}
+            data-open={open || undefined}
+          />
+        </g>
+      ))}
       {/* Half as long again: the dot stands in a space, never on a line. */}
       {(beats === 1.5 || beats === 3) && <circle cx={cx + 11.5} cy={at % 1 === 0 ? cy - 5 : cy} r={2} />}
       {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${cy + (up ? -1.6 : 1.6)}V${y(tip)}`} />}

@@ -58,7 +58,9 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
   // The diff runs during render with state-tracked previous value (react.dev
   // "storing information from previous renders") rather than setState inside
   // an effect body.
-  const [prevActiveNotes, setPrevActiveNotes] = useState<Set<number>>(() => new Set());
+  // A note already down when the question opens belongs to the one before it:
+  // the first note of a visit rings on after its finger has gone (useAudio).
+  const [prevActiveNotes, setPrevActiveNotes] = useState<Set<number>>(activeNotes);
   if (activeNotes !== prevActiveNotes) {
     const added: number[] = [];
     for (const midi of activeNotes) {

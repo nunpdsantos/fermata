@@ -15,6 +15,7 @@ const FIRST: readonly [name: string, url: string, spot: string, saved?: typeof g
   ['the green key of the first tune', '/?try=start', '.ft-board [data-target]'],
   ['the drum', '/?try=beat', '.ft-drum'],
   ['a key of a lesson', '/?try=staff', '.ft-board [data-midi="60"]'],
+  ['a chord pad', '/?try=change', '.ft-pads button'],
   ['a key of the opening page', '/', '.ft-board [data-midi="60"]'],
   ['a fret of the opening page', '/', '.ft-board .ft-fret', guitar],
   ['a key of Classic', '/', '[data-piano-key][data-midi="60"]', classic],

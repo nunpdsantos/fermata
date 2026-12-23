@@ -131,6 +131,36 @@ export const perform = async (
     on!.onComplete();
   });
 };
+/** The buttons with a chord each, one after another. */
+export const chord = async (...places: number[]) => {
+  for (const p of places)
+    await act(async () => {
+      fireEvent.click(document.querySelector(`.ft-pads [data-chord="${p}"]`)!, { detail: 0 });
+    });
+};
+/** Starts a line of chords, presses each at its beat, those in `wrong` late by a beat, and lets it go by. */
+export const strum = async (
+  button: string,
+  { chords, beats, bar = 4 }: { chords: readonly number[]; beats: readonly number[]; bar?: number },
+  gap: number,
+  wrong: (i: number) => boolean = () => false,
+) => {
+  audio.now += 1000;
+  const from = audio.now;
+  await click(button);
+  const { on } = audio;
+  for (const [i, beat] of starts(beats).entries()) {
+    if (wrong(i)) continue;
+    audio.now = from + (bar + beat) * gap * 1000;
+    await act(async () => {
+      fireEvent.keyDown(document.querySelector(`.ft-pads [data-chord="${chords[i]}"]`)!, { key: ' ' });
+    });
+  }
+  await act(async () => {
+    audio.now = from + (bar + beats.reduce((a, b) => a + b, 0)) * gap * 1000;
+    on!.onComplete();
+  });
+};
 /** What every screen owes, whatever it teaches: call it inside `describe.each` over the languages. */
 export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentType>, lang: string) {
   const open = opener(screens);
