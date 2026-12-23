@@ -292,6 +292,24 @@ describe.each([
   });
 });
 
+it.each(['en', 'pt', 'es'])('the drum is called by the word on it, in %s', async (lang) => {
+  await i18n.changeLanguage(lang);
+  try {
+    for (const [id, step] of [
+      ['beat', 'make'],
+      ['long', 'hold'],
+      ['long', 'tap'],
+    ] as const) {
+      open(id, step as never);
+      const words = drum().getAttribute('aria-label')!.toLowerCase().split(' ');
+      expect(words).toContain(drum().textContent!.toLowerCase());
+      cleanup();
+    }
+  } finally {
+    await i18n.changeLanguage('en');
+  }
+});
+
 it.each(['pt', 'es'])('says every line in %s too', async (lang) => {
   const english = /\b(the|and|your|you|tap|hold|listen|beats?|note|tune|again|next)\b/i;
   await i18n.changeLanguage(lang);

@@ -15,6 +15,7 @@ interface DrumProps {
   hit: (at: number) => void;
   /** Up again, for a note that is held. */
   release?: (at: number) => void;
+  /** Its spoken name: it holds the word written on it, or voice control cannot find it. */
   label?: string;
 }
 /** One big thing to tap, by finger, mouse, space bar or Enter. */
@@ -48,7 +49,7 @@ export function Drum({ children, call, hit, release, label }: DrumProps) {
       className="ft-drum"
       data-call={call || undefined}
       data-down={down || undefined}
-      aria-label={label ?? w('Drum', 'Tambor', 'Tambor')}
+      aria-label={label ?? w('Tap the drum', 'Bate no tambor', 'Toca el tambor')}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture?.(e.pointerId);

@@ -153,7 +153,7 @@ function Hold({ player, done }: StepProps) {
           call={!finished}
           hit={press}
           release={lift}
-          label={w('Press and hold', 'Carregar e segurar', 'Pulsar y mantener')}
+          label={w('Press and hold', 'Carrega e segura', 'Pulsa y mantén')}
         >
           {count ?? w('Hold', 'Segura', 'Mantén')}
         </Drum>
