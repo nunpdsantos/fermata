@@ -5,6 +5,7 @@ import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers
 import { useAudio } from '../hooks/useAudio';
 import { useAppStore } from '../state/store';
 import { midi, nameOf, position, tone, type Voicing } from './music';
+import type { PitchedNote } from '../core/types/music';
 import { useWords } from './words';
 import { useStudio, setStudio } from './session';
 import { solfegeName } from '../i18n/solfege';
@@ -14,7 +15,7 @@ const whites = Array.from({ length: 88 }, (_, i) => i + 21).filter(white);
 const STAFF_HEIGHT = 104;
 const clip = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
 interface Props {
-  free: import('../core/types/music').PitchedNote | null;
+  free: PitchedNote | null;
   grip: Voicing;
   sounding: number[];
   opens: number[];
@@ -34,6 +35,8 @@ interface Props {
   hold?: readonly [number, number];
   /** What the last note played was: its sign stands on that key or fret instead of the name. */
   mark?: Mark;
+  /** What a key or fret is called that is not one of the notes shown; "F♯" and the like, unless a lesson writes flats. */
+  named?: (n: number) => PitchedNote;
 }
 export interface Mark {
   n: number;
@@ -55,6 +58,7 @@ export function Board({
   bare,
   hold,
   mark,
+  named = tone,
 }: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
@@ -135,7 +139,7 @@ export function Board({
   function key(n: number, row?: number, fret?: number) {
     const i = row === undefined ? ns.indexOf(n) : stops.findIndex((s) => s.row === row && s.fret === fret);
     const selected = i >= 0,
-      note = selected ? notes[i] : tone(n);
+      note = selected ? notes[i] : named(n);
     const text = (sol && solfegeName(note, lang)) || nameOf(note);
     const open = fret === capo;
     const stringLabel = row === undefined ? '' : w('string ', 'corda ', 'cuerda ') + (6 - row);

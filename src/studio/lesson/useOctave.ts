@@ -1,4 +1,5 @@
 import { useAppStore } from '../../state/store';
+import { spelled } from './spelling';
 import { fretsFor, lowestC, OCTAVE, placed } from './highLow';
 import { tone } from '../music';
 import type { Sound } from './staff';
@@ -21,7 +22,9 @@ export function useOctave(player: Player, { under = 0, over = OCTAVE } = {}) {
     /** The same, to be heard; a rest is nothing to hear. */
     tone: (n: Sound) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low - under, low + over] as const) : frets,
-    show: (notes: readonly number[]) => placed(notes, piano ? null : opens, frets),
+    /** `flats`: the black keys, from C, with the name of the note above. */
+    show: (notes: readonly number[], flats?: readonly number[]) =>
+      placed(notes, piano ? null : opens, frets, spelled(flats)),
   };
 }
 

@@ -39,6 +39,14 @@ const THIRD: readonly Lesson[] = [
   { id: 'copy', name: ['Copy the rhythm', 'Repete o ritmo', 'Repite el ritmo'], open: 'copy' },
   { id: 'dance', name: ['A little dance', 'Uma pequena dança', 'Un pequeño baile'], open: 'dance' },
 ];
+const FOURTH: readonly Lesson[] = [
+  { id: 'more', name: ['Three more notes', 'Mais três notas', 'Tres notas más'], open: 'more' },
+  { id: 'half', name: ['Half and whole steps', 'Tons e meios-tons', 'Tonos y semitonos'], open: 'half' },
+  { id: 'black', name: ['Sharps and flats', 'Sustenidos e bemóis', 'Sostenidos y bemoles'], open: 'black' },
+  { id: 'scale', name: ['The major scale', 'A escala maior', 'La escala mayor'], open: 'scale' },
+  { id: 'minor', name: ['Major and minor', 'Maior e menor', 'Mayor y menor'], open: 'minor' },
+  { id: 'sign', name: ['Two keys', 'Duas tonalidades', 'Dos tonalidades'], open: 'sign' },
+];
 export const LEVELS: readonly Level[] = [
   {
     name: ['Hear and play', 'Ouvir e tocar', 'Escuchar y tocar'],
@@ -59,9 +67,10 @@ export const LEVELS: readonly Level[] = [
     name: ['Scales and keys', 'Escalas e tonalidades', 'Escalas y tonalidades'],
     end: [
       'Play one tune in two keys',
-      'Tocar a mesma melodia em dois tons',
-      'Tocar una melodía en dos tonos',
+      'Tocar uma melodia em duas tonalidades',
+      'Tocar una melodía en dos tonalidades',
     ],
+    lessons: FOURTH,
   },
   {
     name: ['Intervals', 'Intervalos', 'Intervalos'],

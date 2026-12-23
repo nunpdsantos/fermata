@@ -6,6 +6,7 @@ import { Panels } from '../Panels';
 import { setStudio, useStudio } from '../session';
 import { useWords } from '../words';
 import { closeLesson, finishLesson, goToStep, LESSONS, usePlace, type LessonId } from './place';
+import { spelled } from './spelling';
 import type { Player } from './usePlayer';
 import './lesson.css';
 
@@ -73,6 +74,7 @@ export function Instrument({
   target,
   mark,
   over,
+  flats,
   onTap,
 }: {
   player: Player;
@@ -89,6 +91,8 @@ export function Instrument({
   mark?: Mark;
   /** What is played sounds over what is playing, and does not stop it. */
   over?: boolean;
+  /** The black keys, from C, that are named after the note above. */
+  flats?: readonly number[];
   /** A key or fret was played. */
   onTap?: (n: number) => void;
 }) {
@@ -103,6 +107,7 @@ export function Instrument({
       changedPitch={changed}
       target={target}
       mark={mark}
+      named={spelled(flats)}
       canReveal={!blank}
       tap={(n, asked) => {
         onTap?.(n);

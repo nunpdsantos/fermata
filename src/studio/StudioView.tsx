@@ -26,6 +26,12 @@ const SCREENS = {
   dot: lazy(() => import('./lesson/DotLesson')),
   copy: lazy(() => import('./lesson/CopyLesson')),
   dance: lazy(() => import('./lesson/DanceLesson')),
+  more: lazy(() => import('./lesson/MoreLesson')),
+  half: lazy(() => import('./lesson/HalfLesson')),
+  black: lazy(() => import('./lesson/BlackLesson')),
+  scale: lazy(() => import('./lesson/ScaleLesson')),
+  minor: lazy(() => import('./lesson/MinorLesson')),
+  sign: lazy(() => import('./lesson/SignLesson')),
 } satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Path = lazy(() => import('./front/Path'));
