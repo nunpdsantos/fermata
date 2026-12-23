@@ -29,7 +29,7 @@ import { TEST_FORM } from '../src/services/feedbackForms';
  * With TEST_SHOTS=<dir>, the screenshots for the seat and the owner.
  */
 
-const KEY = 'fermatina-test-sheet-v1';
+const KEY = 'fermatina-test-sheet-v2';
 const LANGS: Lang[] = ['en', 'pt', 'es'];
 const STUB = '<!doctype html><title>Test form (stub)</title><p>stub</p>';
 type Content = { ui: Record<string, unknown> & { title: string; sendButton: string; copy: string; tooLong: string; offline: string; copied: string; copyfail: string; tabs: Record<string, string>; find: Record<string, string> }; sheets: Record<string, { tasks: { id: string; goal: string }[] }> };
@@ -276,14 +276,13 @@ test('a new tester who answers the sheet first and then opens the app is welcome
   await choose(page, 'n1', 'ok');
   expect(Object.keys(await page.evaluate(() => ({ ...localStorage })))).toHaveLength(1); // the sheet saved its answers
   // "Open Fermatina": the app in a new tab, in the sheet's language.
-  await expect(page.locator('#open-app')).toHaveAttribute('href', '/?lang=en');
+  await expect(page.locator('#open-app')).toHaveAttribute('href', '/?try=start&lang=en');
   const [app] = await Promise.all([context.waitForEvent('page'), page.locator('#open-app').click()]);
-  // Studio's welcome (since December 2026; Classic's start screen before it), in the sheet's language, with its two ways in.
-  await expect(app.getByTestId('studio-welcome')).toBeVisible({ timeout: 20_000 });
-  await expect(app.getByTestId('studio-doors').getByRole('button')).toHaveCount(2);
+  // The new way in, while it is on trial (since 23 December 2026; Studio's welcome before it): a tune to play, nothing asked.
+  await expect(app.locator('.ft-lesson[data-step="first"]')).toBeVisible({ timeout: 20_000 });
   expect(await app.evaluate(() => localStorage.getItem('fermata-welcome-v1'))).toBe('pending');
   expect(JSON.parse((await app.evaluate((k) => localStorage.getItem(k), KEY))!).a.n1.r).toBe('ok');
-  expect(Object.keys(await app.evaluate(() => ({ ...localStorage }))).sort()).toEqual(['fermata-welcome-v1', 'fermatina.studio.navigation.v1', KEY, 'music-theory-app'].sort());
+  expect(Object.keys(await app.evaluate(() => ({ ...localStorage }))).sort()).toEqual(['fermata-welcome-v1', 'fermatina.studio.lesson.v1', 'fermatina.studio.navigation.v1', KEY, 'music-theory-app'].sort());
   await context.close();
 });
 

@@ -161,13 +161,34 @@ export interface Reading extends Judged {
   /** The right notes in the right order, whatever the beat. */
   order: boolean;
 }
+/**
+ * What the few notes that may go wrong cannot all be: the notes between the
+ * beats, a chord, or a note that comes more than once. Half of each must be
+ * right, or the lesson would praise what it is there to teach being left out.
+ */
+function skipped(tune: Tune<Sound>, at: readonly number[], right: ReadonlySet<number>, how: Asked) {
+  const kinds = new Map<Sound | 'between', number[]>();
+  at.forEach((beat, i) => {
+    const n = tune.notes[i];
+    if (n === null) return;
+    for (const kind of [...(how === 'rhythm' ? [] : [n]), ...(beat % 1 ? ['between' as const] : [])])
+      kinds.set(kind, [...(kinds.get(kind) ?? []), beat]);
+  });
+  return [...kinds].some(
+    ([kind, beats]) =>
+      (beats.length > 1 || how === 'chords' || kind === 'between') &&
+      beats.filter((b) => right.has(b)).length < beats.length / 2,
+  );
+}
+/** What is judged besides the beat: which notes, which chords, or nothing. */
+type Asked = 'notes' | 'chords' | 'rhythm';
 /** A tune played with a beat, against the tune. `from` is when its first beat came, `gap` how long a beat lasts, in seconds. */
 export function judgeTune(
   played: readonly Played[],
   tune: Tune<Sound>,
   from: number,
   gap: number,
-  anyNote = false,
+  how: Asked = 'notes',
 ): Reading {
   const grid = gridOf(tune);
   const slots = Array.from({ length: lengthOf(tune) / grid }, (_, i) => from + i * grid * gap);
@@ -184,8 +205,13 @@ export function judgeTune(
   );
   const hits = all.hits.map((h, i) => {
     const beat = h.beat * grid;
-    return { beat, off: h.off * grid, ok: h.ok && (anyNote || tune.notes[at.indexOf(beat)] === played[i].n) };
+    return {
+      beat,
+      off: h.off * grid,
+      ok: h.ok && (how === 'rhythm' || tune.notes[at.indexOf(beat)] === played[i].n),
+    };
   });
+  const right = new Set(hits.filter((h) => h.ok).map((h) => h.beat));
   const kept = hits.filter((h) => h.ok).length;
   const astray = hits.filter((h) => !asked.includes(h.beat)).length;
   // One in four may go wrong, but not in a bar or two: there one tap makes it another rhythm.
@@ -195,7 +221,7 @@ export function judgeTune(
     drift: all.drift * grid,
     hits,
     kept,
-    good: all.asked - kept + astray <= spare && hits.length - kept <= spare,
+    good: all.asked - kept + astray <= spare && hits.length - kept <= spare && !skipped(tune, at, right, how),
     notes: at.map((b, i) => {
       const until = b + tune.beats[i];
       const on = hits.filter((h) => h.beat === b && tune.notes[i] !== null);

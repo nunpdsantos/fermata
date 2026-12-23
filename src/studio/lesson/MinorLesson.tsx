@@ -50,7 +50,7 @@ export default function MinorLesson() {
                 spot: [E_FLAT],
               },
             ]}
-            won={w('One note changed', 'Só mudou uma nota', 'Solo cambió una nota')}
+            won={w('One note changed', 'Só mudou uma nota', 'Solo ha cambiado una nota')}
             wonCopy={
               w('With ', 'Com ', 'Con ') +
               name(4) +
@@ -65,7 +65,7 @@ export default function MinorLesson() {
             {...props}
             label={say.ears}
             ask={w('Major or minor?', 'Maior ou menor?', '¿Mayor o menor?')}
-            copy={w('Minor sounds darker.', 'Menor soa mais escuro.', 'Menor suena más oscuro.')}
+            copy={w('Minor sounds darker.', 'O menor soa mais escuro.', 'El menor suena más oscuro.')}
             cards={deal(MOODS, runs, (mood) => {
               const it = mood.minor ? w('minor', 'menor', 'menor') : w('major', 'maior', 'mayor');
               return {
@@ -90,7 +90,7 @@ export default function MinorLesson() {
             ask={say.play}
             notes={DARK}
             flats={FLATS}
-            won={w('You played in minor', 'Tocaste em menor', 'Tocaste en menor')}
+            won={w('You played in minor', 'Tocaste em menor', 'Has tocado en menor')}
           />
         ),
         tune: (props) => (

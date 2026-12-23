@@ -32,11 +32,11 @@ function Make({ player, done }: StepProps) {
   const count = Math.min(taps.length, MAKE);
   return (
     <Page
-      label={w('Make a beat', 'Faz uma pulsação', 'Haz un pulso')}
+      label={w('Make a beat', 'Marca uma pulsação', 'Marca un pulso')}
       verdict={made !== null ? 'right' : undefined}
       title={
         made !== null
-          ? w('You made a beat', 'Fizeste uma pulsação', 'Hiciste un pulso')
+          ? w('You made a beat', 'Marcaste uma pulsação', 'Has marcado un pulso')
           : is === 'fast'
             ? w('A little slower', 'Um pouco mais devagar', 'Un poco más despacio')
             : is === 'slow'
@@ -190,7 +190,7 @@ function Follow(props: StepProps) {
       label={w('Tap along', 'Acompanha', 'Acompaña')}
       ask={w('Listen, then tap along', 'Ouve e depois acompanha', 'Escucha y luego acompaña')}
       tapping={w('Now tap along', 'Agora bate também', 'Ahora toca tú también')}
-      won={w('You’re on the beat', 'Estás a tempo', 'Vas a tiempo')}
+      won={w('You’re on the beat', 'Estás no tempo', 'Vas a tiempo')}
       beats={8}
       lead={4}
     />
@@ -206,13 +206,13 @@ function Keep(props: StepProps) {
       hint={w('The sound stops. You don’t.', 'O som para. Tu não.', 'El sonido para. Tú no.')}
       tapping={w('Tap along', 'Acompanha', 'Acompaña')}
       alone={w('Keep going!', 'Continua!', '¡Sigue!')}
-      won={w('You kept the beat', 'Mantiveste a pulsação', 'Mantuviste el pulso')}
+      won={w('You kept the beat', 'Mantiveste a pulsação', 'Has mantenido el pulso')}
       after={({ drift }) =>
         Math.abs(drift) < 0.35
-          ? w('And ended right with it.', 'E acabaste mesmo certo.', 'Y acabaste justo a tiempo.')
+          ? w('And ended right with it.', 'E acabaste mesmo certo.', 'Y has acabado a la vez.')
           : drift < 0
-            ? w('You sped up a little.', 'Aceleraste um pouco.', 'Aceleraste un poco.')
-            : w('You slowed down a little.', 'Abrandaste um pouco.', 'Fuiste un poco más lento.')
+            ? w('You sped up a little.', 'Aceleraste um pouco.', 'Has acelerado un poco.')
+            : w('You slowed down a little.', 'Abrandaste um pouco.', 'Has ido un poco más lento.')
       }
       beats={12}
       lead={4}
@@ -255,7 +255,7 @@ function Under(props: StepProps) {
       ask={w('Tap the beat of a tune', 'Marca a pulsação da melodia', 'Marca el pulso de la melodía')}
       hint={w('Not every note: the beat.', 'Não as notas: a pulsação.', 'No las notas: el pulso.')}
       tapping={w('Keep the beat', 'Mantém a pulsação', 'Mantén el pulso')}
-      won={w('The beat never stopped', 'A pulsação nunca parou', 'El pulso nunca paró')}
+      won={w('The beat never stopped', 'A pulsação nunca parou', 'El pulso no ha parado')}
       after={() =>
         w(
           'A long note lasts, and the beat goes on under it.',

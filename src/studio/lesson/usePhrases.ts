@@ -6,7 +6,7 @@ export function usePhrases() {
   return {
     watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
     follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),
-    ears: w('Use your ears', 'Usa o ouvido', 'Usa el oído'),
+    ears: w('Use your ears', 'De ouvido', 'De oído'),
     which: w('Which one was it?', 'Qual foi?', '¿Cuál era?'),
     read: w('Read and play', 'Lê e toca', 'Lee y toca'),
     fill: w('Fill the bar', 'Completa', 'Completa'),
@@ -20,7 +20,7 @@ export function usePhrases() {
     yes: w('Yes, ', 'Sim, ', 'Sí, '),
     no: w('No, this is ', 'Não, é ', 'No, es '),
     here: (name: string) => w('No, ', 'Não, ', 'No, ') + name + w(' is here', ' é aqui', ' está aquí'),
-    look: w('Just look', 'Só a olhar', 'Solo mirando'),
+    look: w('Just look', 'Só com os olhos', 'Solo con la vista'),
     play: w('Play what you see', 'Toca o que vês', 'Toca lo que ves'),
     tune: w('A tune', 'Uma melodia', 'Una melodía'),
     now: w('Now read this', 'Agora lê isto', 'Ahora lee esto'),
@@ -30,14 +30,14 @@ export function usePhrases() {
     /** A line tapped on the drum as it goes by. */
     tap: {
       label: w('Tap it', 'Bate', 'Tócalo'),
-      ask: w('Tap each note', 'Bate cada nota', 'Toca cada nota'),
-      won: w('You tapped it in time', 'Bateste a tempo', 'Lo tocaste a tiempo'),
+      ask: w('Tap each note', 'Bate o ritmo', 'Marca el ritmo'),
+      won: w('You tapped it in time', 'Bateste a tempo', 'Lo has tocado a tiempo'),
     },
     /** A line played as it goes by. */
     time: {
       label: w('With the beat', 'Com a pulsação', 'Con el pulso'),
       ask: w('Play it in time', 'Toca a tempo', 'Tócala a tiempo'),
-      won: w('You read it in time', 'Leste a tempo', 'La leíste a tiempo'),
+      won: w('You read it in time', 'Leste a tempo', 'La has leído a tiempo'),
     },
     four: w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.'),
     three: w('Three beats, then you.', 'Três tempos, depois tu.', 'Tres tiempos, luego tú.'),

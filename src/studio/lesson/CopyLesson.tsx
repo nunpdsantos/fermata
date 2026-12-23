@@ -21,7 +21,7 @@ export default function CopyLesson() {
   const echo = {
     label: w('Echo', 'Eco', 'Eco'),
     ask: w('Listen, then tap it back', 'Ouve e repete no tambor', 'Escucha y repítelo'),
-    won: w('Just like it', 'Igualzinho', 'Igual de bien'),
+    won: w('Just like it', 'Igualzinho', '¡Idéntico!'),
     more,
     drum: true,
     echo: true,

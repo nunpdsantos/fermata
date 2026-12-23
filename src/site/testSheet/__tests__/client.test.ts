@@ -70,7 +70,7 @@ describe('the page', () => {
     // Each radio has its own label; each group its legend.
     for (const input of $$('fieldset.result input')) expect(document.querySelector(`label[for="${input.id}"]`)).not.toBeNull();
     expect($$('fieldset.result legend').map((l) => l.textContent)[0]).toBe(`${ui('en').result} 1`);
-    expect($('#open-app').getAttribute('href')).toBe('/?lang=en');
+    expect($('#open-app').getAttribute('href')).toBe('/?try=start&lang=en');
     expect($('#open-app').getAttribute('target')).toBe('_blank');
     expect($('#lang-switch').hidden).toBe(false);
     expect($('#progress').textContent).toBe('0 of 8 answered');
@@ -81,12 +81,12 @@ describe('the page', () => {
     load('/test/?lang=pt');
     expect(document.documentElement.lang).toBe('pt-PT');
     expect($('#t-title').textContent).toBe(ui('pt').title);
-    expect($('#open-app').getAttribute('href')).toBe('/?lang=pt');
+    expect($('#open-app').getAttribute('href')).toBe('/?try=start&lang=pt');
     expect($('#lang-switch button[data-lang="pt"]').getAttribute('aria-pressed')).toBe('true');
     load('/test/?lang=es#instrument');
     expect(document.documentElement.lang).toBe('es-ES');
     expect($('h2').textContent).toBe(ui('es').tabs.instrument);
-    expect($$('dl.facts').length).toBe(10);
+    expect($$('dl.facts').length).toBe(9);
   });
 
   it('the language switch: shows Spanish, saves the choice, and takes ?lang= out of the address so a reload keeps it', () => {
@@ -119,7 +119,7 @@ describe('the page', () => {
 });
 
 describe('saving: one key, this browser, only once the person answers', () => {
-  it('an answer, a note, a hint opened and a closing answer are saved under fermatina-test-sheet-v1 and nowhere else', () => {
+  it('an answer, a note, a hint opened and a closing answer are saved under fermatina-test-sheet-v2 and nowhere else', () => {
     localStorage.setItem('fermata-welcome-v1', 'seen');
     localStorage.setItem('music-theory-app', '{"state":{},"version":6}');
     const before = Object.keys(localStorage).sort();

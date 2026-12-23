@@ -188,8 +188,8 @@ describe('a tune played with the beat', () => {
       const x = change(beats[b], tune.notes[i], i);
       return x ? [{ t: x[0], n: x[1] }] : [];
     });
-  const judged = (tune: Tune, change: Parameters<typeof play>[1], anyNote = false) =>
-    judgeTune(play(tune, change), tune, beats[0], gap, anyNote);
+  const judged = (tune: Tune, change: Parameters<typeof play>[1], how?: 'rhythm') =>
+    judgeTune(play(tune, change), tune, beats[0], gap, how);
   it('is good when the notes are right and near their beats, on a slow phone too', () => {
     for (const tune of [CLAIR, HANS[0]])
       for (const late of [0, 0.08, 0.15]) {
@@ -215,10 +215,10 @@ describe('a tune played with the beat', () => {
     expect(half.notes[1]).toBeUndefined();
   });
   it('on the drum only the lengths count: a tap on every beat is not the tune', () => {
-    expect(judged(CLAIR, (t) => [t, 0], true).good).toBe(true);
+    expect(judged(CLAIR, (t) => [t, 0], 'rhythm').good).toBe(true);
     const each = beats.map((t) => ({ t, n: 0 }));
-    expect(judgeTune(each, CLAIR, beats[0], gap, true).good).toBe(false);
-    expect(judgeTune([], CLAIR, beats[0], gap, true).good).toBe(false);
+    expect(judgeTune(each, CLAIR, beats[0], gap, 'rhythm').good).toBe(false);
+    expect(judgeTune([], CLAIR, beats[0], gap, 'rhythm').good).toBe(false);
   });
   it('goes by to a tick of four, the first stronger, and no slower than fifty a minute', () => {
     const { notes, at, length } = ticks(16, BAR, gap);

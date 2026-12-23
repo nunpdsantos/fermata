@@ -1,0 +1,29 @@
+import type { SheetLang } from './model';
+
+/**
+ * Studio's own labels that the test sheet quotes, as `{{studio:<id>}}`. Studio
+ * writes its words beside the button they are on (`w('Next', 'Seguinte',
+ * 'Siguiente')`), not in the locale files, so the build cannot ask for them by
+ * key: they are listed here, and `studioLabels.test.ts` fails as soon as one of
+ * the three is no longer, word for word, in Studio's source.
+ */
+const label = (en: string, pt: string, es: string): Record<SheetLang, string> => ({ en, pt, es });
+
+export const STUDIO_LABELS = {
+  next: label('Next', 'Seguinte', 'Siguiente'),
+  start: label('Start', 'Começar', 'Empezar'),
+  iPlay: label('I already play', 'Já sei tocar', 'Ya sé tocar'),
+  firstTune: label('Your first tune', 'A tua primeira melodia', 'Tu primera melodía'),
+  firstNotes: label('First notes', 'Primeiras notas', 'Primeras notas'),
+  threeAtOnce: label('Three at once', 'Três de uma vez', 'Tres a la vez'),
+  playAlong: label('Play along', 'Com a banda', 'Con la banda'),
+  chords: label('Chords', 'Acordes', 'Acordes'),
+  playSong: label('Play your song', 'Tocar a tua canção', 'Tocar tu canción'),
+  tools: label('All tools', 'Tudo', 'Todo'),
+  progressions: label('Progressions', 'Progressões', 'Progresiones'),
+  editChords: label('Edit chords', 'Editar acordes', 'Editar acordes'),
+  loop: label('Loop chords', 'Repetir acordes', 'Repetir acordes'),
+  nut: label('Nut position', 'Posição da pestana', 'Posición de la cejuela'),
+  topString: label('Top string', 'Corda em cima', 'Cuerda superior'),
+} as const;
+export type StudioLabel = keyof typeof STUDIO_LABELS;

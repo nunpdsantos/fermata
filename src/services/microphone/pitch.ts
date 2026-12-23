@@ -90,6 +90,8 @@ export interface PitchEstimate {
   frequency: number;
   /** 0–1: how periodic the frame is at that frequency (the NSDF peak). */
   clarity: number;
+  /** How loud the frame is (its RMS, 0–1): what tells a string struck again from one still ringing. */
+  level?: number;
 }
 
 /** A frame's pitch, or null when the room is quiet or nothing in it is one note. */
@@ -104,7 +106,8 @@ export function detectPitch(frame: Float32Array, sampleRate: number): PitchEstim
     const v = frame[i] - mean;
     energy += v * v;
   }
-  if (Math.sqrt(energy / total) < QUIET_RMS) return null;
+  const level = Math.sqrt(energy / total);
+  if (level < QUIET_RMS) return null;
 
   // The NSDF on the most recent samples: n_τ = 2·r(τ) / m(τ), r by FFT.
   const n = Math.min(total, nsdfWindow(sampleRate));
@@ -151,7 +154,7 @@ export function detectPitch(frame: Float32Array, sampleRate: number): PitchEstim
   const frequency = sampleRate / period;
   if (frequency < MIN_FREQUENCY || frequency > MAX_FREQUENCY) return null;
   if (!soundsAsOneNote(frame, mean, sampleRate, frequency)) return null;
-  return { frequency, clarity };
+  return { frequency, clarity, level };
 }
 
 /**

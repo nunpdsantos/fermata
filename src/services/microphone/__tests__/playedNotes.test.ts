@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { subscribeExternalNotes, type ExternalNote } from '../../externalNotes';
 import { createNoteTracker, HOLD_MS, RELEASE_MS } from '../noteTracker';
 import { reportPlayedNotes, APP_SOUND_MS } from '../playedNotes';
+import { analysisFrameSize, detectPitch } from '../pitch';
 import { midiHz } from './fakeMic';
 
 const sure = (midi: number, cents = 0) => ({ frequency: midiHz(midi, cents), clarity: 0.97 });
@@ -84,6 +85,49 @@ describe('createNoteTracker', () => {
     }
     tr.reset();
     expect(events).toEqual([[60, true], [60, false], [64, true], [64, false], [67, true], [67, false]]);
+  });
+});
+
+describe('the same note played again while it rings', () => {
+  const RATE = 48000;
+  /** Strings struck at these moments, each with its strength, over one another; a second's e-folding or so. */
+  const strings = (midi: number, strikes: readonly (readonly [at: number, strength: number])[], seconds: number) => {
+    const out = new Float32Array(RATE * seconds);
+    const f = midiHz(midi);
+    for (const [at, strength] of strikes)
+      for (let i = Math.round(at * RATE); i < out.length; i++) {
+        const t = i / RATE - at;
+        for (const [k, a] of [0.5, 1, 0.6, 0.3].entries())
+          out[i] += 0.06 * strength * a * Math.min(1, t / 0.004) * Math.exp(-t * (1.2 + k * 0.7)) * Math.sin(2 * Math.PI * f * (k + 1) * t + k);
+      }
+    return out;
+  };
+  /** What the tracker says of a sound, read as the microphone reads it: a frame every 30 ms. */
+  const notesOf = (sound: Float32Array) => {
+    const events: [number, boolean][] = [];
+    const tr = createNoteTracker((m, on) => events.push([m, on]));
+    const size = analysisFrameSize(RATE);
+    for (let end = size; end <= sound.length; end += RATE * 0.03) tr.push(detectPitch(sound.subarray(end - size, end), RATE), (end / RATE) * 1000);
+    return events;
+  };
+  it.each([52, 60, 64, 76])('MIDI %i struck three times, half a second apart, is three notes', (midi) => {
+    const got = notesOf(strings(midi, [[0.1, 1], [0.6, 1], [1.1, 1]], 1.6));
+    expect(got).toEqual([[midi, true], [midi, false], [midi, true], [midi, false], [midi, true]]);
+  });
+  it.each([52, 60, 64, 76])('MIDI %i struck once and left to ring is one', (midi) => {
+    expect(notesOf(strings(midi, [[0.1, 1]], 1.6))).toEqual([[midi, true]]);
+  });
+  it('a note that swells slowly, or wavers a little, is one', () => {
+    const size = RATE * 3;
+    const swell = new Float32Array(size), waver = new Float32Array(size);
+    for (let i = 0; i < size; i++) {
+      const t = i / RATE;
+      const tone = Math.sin(2 * Math.PI * midiHz(64) * t);
+      swell[i] = 0.05 * (1 + t) * tone;
+      waver[i] = 0.1 * (1 + 0.15 * Math.sin(2 * Math.PI * 5.5 * t)) * tone;
+    }
+    expect(notesOf(swell)).toEqual([[64, true]]);
+    expect(notesOf(waver)).toEqual([[64, true]]);
   });
 });
 

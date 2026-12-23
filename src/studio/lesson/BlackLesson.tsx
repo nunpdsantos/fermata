@@ -35,8 +35,8 @@ export default function BlackLesson() {
             hints={[
               w('♯ is a half step up.', '♯ sobe meio-tom.', '♯ sube un semitono.'),
               w('♭ is a half step down.', '♭ desce meio-tom.', '♭ baja un semitono.'),
-              w('A half step above ', 'Meio-tom acima do ', 'Un semitono sobre ') + name(0) + '.',
-              w('A half step below ', 'Meio-tom abaixo do ', 'Un semitono bajo ') + name(4) + '.',
+              w('A half step above ', 'Meio-tom acima do ', 'Un semitono encima de ') + name(0) + '.',
+              w('A half step below ', 'Meio-tom abaixo do ', 'Un semitono debajo de ') + name(4) + '.',
             ]}
             won={w('Sharps and flats', 'Sustenidos e bemóis', 'Sostenidos y bemoles')}
             wonCopy={w('♯ goes up, ♭ goes down.', '♯ sobe, ♭ desce.', '♯ sube, ♭ baja.')}

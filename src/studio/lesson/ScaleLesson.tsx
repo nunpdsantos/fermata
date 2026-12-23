@@ -55,6 +55,7 @@ export default function ScaleLesson() {
             )}
             hear={scale}
             staff
+            counted
           />
         ),
         play: (props) => <InTime {...props} {...say.time} copy={say.four} tunes={[UP]} />,
@@ -62,7 +63,7 @@ export default function ScaleLesson() {
           <Quiz
             {...props}
             label={say.ears}
-            ask={w('Did it come home?', 'Voltou a casa?', '¿Volvió a casa?')}
+            ask={w('Did it come home?', 'Voltou a casa?', '¿Ha vuelto a casa?')}
             copy={
               w('Home is ', 'A casa é o ', 'La casa es ') +
               name(0) +
@@ -98,7 +99,7 @@ export default function ScaleLesson() {
             flats={FLATS}
             won={w('The same climb', 'A mesma subida', 'La misma subida')}
             wonCopy={
-              w('From ', 'Do ', 'Desde ') +
+              w('From ', 'A partir do ', 'Desde ') +
               name(F) +
               w(' it needs a flat: ', ' precisa de um bemol: ', ' necesita un bemol: ') +
               name(B_FLAT) +
@@ -107,6 +108,7 @@ export default function ScaleLesson() {
             span={{ under: -F, over: F + 12 }}
             hear={scale}
             staff
+            counted
           />
         ),
       }}

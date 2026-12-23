@@ -48,9 +48,9 @@ export function Count({ player, done }: StepProps) {
       }
       copy={
         finished
-          ? w('Both ends count.', 'As duas pontas contam.', 'Las dos puntas cuentan.')
+          ? w('Both ends count.', 'As duas pontas contam.', 'Los dos extremos cuentan.')
           : slip
-            ? w('That was ', 'Esse foi o ', 'Ese era ') + name(last.n - octave.low) + '.'
+            ? w('That was ', 'Esse era o ', 'Ese era ') + name(last.n - octave.low) + '.'
             : !found && white
       }
       call={!finished}

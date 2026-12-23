@@ -1,0 +1,132 @@
+import { act, render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { emitExternalNote } from '../../services/externalNotes';
+import { useAppStore } from '../../state/store';
+import { EARNED, type SongId } from '../front/course';
+import { useFront } from '../front/front';
+import Songs from '../front/Songs';
+import { SONGS, whole } from '../front/tunes';
+import { unplayed, useLesson } from '../lesson/place';
+import { PACES } from '../lesson/staff';
+import { openLearn, useStudio } from '../session';
+import { midi } from '../music';
+import { all, audio, click, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
+
+vi.mock('../../core/services/audio', async (original) =>
+  (await import('./helpers/lessonDriver')).quiet(await original()),
+);
+reset();
+const SAVED = 'fermatina.studio.front.v1';
+const learned = (...ids: SongId[]) =>
+  useLesson.setState({
+    open: null,
+    at: {
+      ...unplayed(),
+      ...Object.fromEntries(ids.map((id) => [EARNED[id], { step: 0, runs: 1, done: true }])),
+    },
+  });
+const song = (id: SongId) => whole(SONGS.find((s) => s.id === id)!);
+const open = (id: SongId) => {
+  useFront.setState({ song: id });
+  render(<Songs />);
+};
+beforeEach(() => {
+  useFront.setState({ on: true, played: true, tune: false, level: 0, song: 'list', known: [] });
+  learned(...(Object.keys(EARNED) as SongId[]));
+});
+
+describe('the list', () => {
+  it('opens what has been earned, and says at which level the others come', async () => {
+    learned('hans', 'buns');
+    render(<Songs />);
+    expect(screen.getByText('2 / 9')).toBeTruthy();
+    expect(all('.ft-levels button').map((b) => b.textContent)).toEqual([
+      '♪Hänschen klein›',
+      '♪Hot Cross Buns›',
+    ]);
+    expect(all('.ft-levels p').map((p) => p.textContent!.slice(-7))).toEqual(
+      ['3', '3', '4', '4', '4', '5', '6'].map((n) => 'Level ' + n),
+    );
+    await click(/Hot Cross Buns/);
+    expect(heading()).toBe('Read and play');
+    expect(screen.getByText('Hot Cross Buns')).toBeTruthy();
+  });
+  it('is left by the Learn tab, for the path', () => {
+    useStudio.setState({ path: 'learn', lesson: false });
+    open('joy');
+    act(() => openLearn());
+    expect(useFront.getState().song).toBeNull();
+  });
+});
+
+describe('a song', () => {
+  it.each(SONGS.filter((s) => s.id !== 'saints').map((s) => s.id))(
+    '%s is heard as it is written, and played to its end',
+    async (id) => {
+      open(id);
+      const { notes } = song(id);
+      await click('Hear it');
+      const tune = up(notes.filter((n) => n !== null));
+      // A rest is handed over too, at no volume.
+      expect(
+        audio.phrases
+          .at(-1)!
+          .filter((n) => n.volume !== 0)
+          .map((n) => midi(n.note)),
+      ).toEqual(tune);
+      await press(...tune);
+      expect(heading()).toBe('✓You played it!');
+      // Heard and read; its mark is for playing it with the beat, where it has one.
+      expect(useFront.getState().known).toEqual(id === 'birthday' ? ['birthday'] : []);
+      expect(all('.ft-foot button').length).toBe(id === 'birthday' ? 1 : 2);
+    },
+  );
+  it.each(SONGS.filter((s) => !['saints', 'birthday'].includes(s.id)).map((s) => s.id))(
+    '%s is played with the beat, and wears its mark from then on',
+    async (id) => {
+      open(id);
+      await click(/With the beat/);
+      expect(heading()).toBe('Play it in time');
+      await perform('Start', song(id), PACES[0]);
+      expect(heading()).toBe('✓You played it!');
+      expect(new Set(looks().filter((_, i) => song(id).notes[i] !== null))).toEqual(new Set(['right']));
+      expect(JSON.parse(localStorage.getItem(SAVED)!).known).toEqual([id]);
+      await click(/Songs/);
+      expect(screen.getByLabelText(', played whole')).toBeTruthy();
+    },
+  );
+  it('"When the Saints" stands where the guitar has its chords, and a band plays along', async () => {
+    useAppStore.setState({ instrument: 'guitar' });
+    open('saints');
+    const { notes } = song('saints');
+    await press(...notes.filter((n) => n !== null).map((n) => 48 + 7 + n));
+    expect(heading()).toBe('✓You played it!');
+    await click(/With the beat/);
+    await click('Start');
+    // Low notes of the band under the clicks.
+    expect(Math.min(...heard())).toBeLessThan(48);
+  });
+});
+
+describe('a real instrument', () => {
+  const play = (n: number, on = true) => act(() => emitExternalNote({ midi: n, on, source: 'midi' }));
+  it('plays the song as the keys on the screen do; letting a key go is no answer', () => {
+    open('buns');
+    for (const n of up(song('buns').notes.filter((n) => n !== null))) {
+      play(n);
+      play(n, false);
+    }
+    expect(document.querySelector('h1')!.dataset.verdict).toBe('right');
+  });
+  it('is not heard behind a sheet that is open', () => {
+    open('buns');
+    const sheet = document.createElement('div');
+    sheet.setAttribute('role', 'dialog');
+    document.body.append(sheet);
+    play(61);
+    expect(document.querySelector('h1')!.dataset.verdict).toBeUndefined();
+    sheet.remove();
+    play(61);
+    expect(document.querySelector('h1')!.dataset.verdict).toBe('wrong');
+  });
+});

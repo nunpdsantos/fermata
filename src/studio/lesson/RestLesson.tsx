@@ -49,13 +49,19 @@ export default function RestLesson() {
               'Notas e pausas somam quatro.',
               'Notas y silencios suman cuatro.',
             )}
-            cards={deal(FILL_REST, runs, ({ bar, gap }) => {
-              const notes = bar.map((beats, i) => ({ n: i === gap ? null : 4, beats }));
+            cards={deal(FILL_REST, runs, ({ bar, gap }, i) => {
+              const notes = bar.map((beats, k) => ({ n: k === gap ? null : 4, beats }));
               return {
-                notes: notes.map((x, i) => ({ ...x, hidden: i === gap })),
+                notes: notes.map((x, k) => ({ ...x, hidden: k === gap })),
                 shown: notes,
                 options: SIZES.map((n) => ({
-                  label: <Rhythm tune={{ notes: [null], beats: [n] }} />,
+                  label: (
+                    <>
+                      <Rhythm tune={{ notes: [null], beats: [n] }} />
+                      {/* What each is worth, until they have been met. */}
+                      {!runs && i < 2 && <small>{n}</small>}
+                    </>
+                  ),
                   said: say.rests[n],
                 })),
                 right: SIZES.indexOf(bar[gap]),
@@ -71,7 +77,7 @@ export default function RestLesson() {
           <InTime
             {...props}
             {...say.tap}
-            copy={w('Leave the silences empty.', 'Deixa as pausas vazias.', 'Deja vacíos los silencios.')}
+            copy={w('Leave the silences empty.', 'Nas pausas, não batas.', 'En los silencios, no toques.')}
             tunes={[HOLES]}
             drum
           />

@@ -96,7 +96,15 @@ export default function MoreLesson() {
             {...say.time}
             copy={say.four}
             tunes={[STAR]}
-            wonCopy={<cite>Twinkle, Twinkle, Little Star</cite>}
+            wonCopy={
+              <cite>
+                {w(
+                  'Twinkle, Twinkle, Little Star',
+                  'Brilha, brilha, estrelinha',
+                  'Estrellita, ¿dónde estás?',
+                )}
+              </cite>
+            }
           />
         ),
       }}

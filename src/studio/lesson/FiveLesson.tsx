@@ -125,7 +125,7 @@ export default function FiveLesson() {
             {...props}
             label={w('A tune', 'Uma melodia', 'Una melodía')}
             ask={w('Now read this', 'Agora lê isto', 'Ahora lee esto')}
-            copy={w('You have played it before.', 'Já a tocaste antes.', 'Ya la tocaste antes.')}
+            copy={w('You have played it before.', 'Já a tocaste antes.', 'Ya la has tocado antes.')}
             notes={ODE}
             timing={ODE_BEATS}
             won={w('Your first tune, read', 'A tua primeira leitura', 'Tu primera lectura')}

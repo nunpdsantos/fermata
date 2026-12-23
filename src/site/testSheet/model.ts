@@ -35,9 +35,17 @@ export const SHORT_CLOSING: readonly ClosingId[] = ['device', 'lang'];
  * is not app data, never enters a backup (utils/backupHelpers.ts lists its
  * keys), is cleared by no "Reset app data" (which clears `music-theory*` and
  * three named keys), and no app code reads it (welcomeGate.test.ts and
- * src/site/testSheet/__tests__/ prove each of these).
+ * src/site/testSheet/__tests__/ prove each of these). `-v2` since the tasks
+ * were rewritten for Studio (23 December 2026): the ids are the same, so an
+ * answer kept under `-v1` would have stood under another task.
  */
-export const SHEET_STORAGE_KEY = 'fermatina-test-sheet-v1';
+export const SHEET_STORAGE_KEY = 'fermatina-test-sheet-v2';
+
+/**
+ * "Open Fermatina": the new way in while it is being tried (src/studio/front/),
+ * in the sheet's language. Nothing public links to it but this hidden page.
+ */
+export const openAppHref = (lang: SheetLang): string => `/?try=start&lang=${lang}`;
 
 /** The sheet's own words in one language (UI chrome, results, closing questions). */
 export interface SheetUi {

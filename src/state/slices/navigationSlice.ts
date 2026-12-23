@@ -20,6 +20,8 @@ export const createNavigationSlice: StateCreator<AppState, [], [], NavigationSli
       selectedChord: null,
       selectedDegree: null,
       activeNotes: new Set(),
+      // A lesson asked for and left before Learn could open it is no longer asked for.
+      ...(view !== 'learn' && { pendingLearnTarget: null }),
     }),
   // Deep links preserve the caller's selections, unlike the tab-switch reset.
   // Record the boot destination in the same update as the in-memory target.

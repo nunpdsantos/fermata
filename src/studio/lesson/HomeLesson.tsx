@@ -43,7 +43,7 @@ export default function HomeLesson() {
           <Journey
             {...props}
             label={say.watch}
-            ask={w('Hear it leave and return', 'Ouve-a sair e voltar', 'Escucha: sale y vuelve')}
+            ask={w('Hear it leave and return', 'Ouve: sai e volta', 'Escucha: sale y vuelve')}
             copy={w(
               'Three chords, four bars.',
               'Três acordes, quatro compassos.',
@@ -63,7 +63,7 @@ export default function HomeLesson() {
           <Quiz
             {...props}
             {...quiz}
-            ask={w('Did it come home?', 'Voltou a casa?', '¿Volvió a casa?')}
+            ask={w('Did it come home?', 'Voltou a casa?', '¿Ha vuelto a casa?')}
             copy={w('Home is ', 'A casa é ', 'La casa es ') + name(1) + '.'}
             cards={deal(ENDS, runs, (chords) => {
               const home = chords.at(-1) === 1;
@@ -88,7 +88,7 @@ export default function HomeLesson() {
           <Quiz
             {...props}
             {...quiz}
-            ask={w('Which came after ', 'Qual veio depois de ', '¿Cuál siguió a ') + name(1) + '?'}
+            ask={w('Which came after ', 'Qual veio depois de ', '¿Cuál va después de ') + name(1) + '?'}
             cards={deal(FOUR_OR_FIVE, runs, (place) => ({
               ...line([1, place], [1]),
               options: [{ label: name(4) }, { label: name(5) }],

@@ -35,7 +35,7 @@ export default function ThreeLesson() {
             names={counts(TURN, '')}
             beat
             meter
-            won={w('Strong, light, light', 'Forte, leve, leve', 'Fuerte, suave, suave')}
+            won={w('Strong, light, light', 'Forte, fraco, fraco', 'Fuerte, débil, débil')}
             wonCopy={w(
               'The 3 means three beats a bar.',
               'O 3: três tempos por compasso.',

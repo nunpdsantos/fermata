@@ -225,7 +225,7 @@ describe('Menu — the "⋯" button', () => {
 
   it('portal: the unplaced popup is transparent, never visibility:hidden, and the first item takes focus', async () => {
     // In a browser a visibility:hidden item cannot take focus, and under
-    // reduced motion index.css's 0.01 ms transition on every property kept
+    // reduced motion index.css's 0.01 ms transition on every property (until release 23) kept
     // the items hidden when the open focused the first one (9 Nov). jsdom has
     // no transitions or visibility-based focus rules, so this pins the
     // contract instead: the style the popup is created with (seen as the

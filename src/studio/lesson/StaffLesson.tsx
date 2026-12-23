@@ -111,7 +111,7 @@ export default function StaffLesson() {
         higher: (props) => (
           <Quiz
             {...props}
-            label={w('Just look', 'Só a olhar', 'Solo mirando')}
+            label={w('Just look', 'Só com os olhos', 'Solo con la vista')}
             ask={w('Tap the higher note', 'Carrega na mais aguda', 'Pulsa la más aguda')}
             cards={deal(HIGHER, runs, ([a, b]) => ({
               notes: [{ n: a }, { n: b }],
@@ -161,7 +161,7 @@ export default function StaffLesson() {
             notes={FOLLOW}
             way
             first
-            won={w('You followed the staff', 'Seguiste a pauta', 'Seguiste el pentagrama')}
+            won={w('You followed the staff', 'Seguiste a pauta', 'Has seguido el pentagrama')}
             wonCopy={w(
               'Line, space, line: one step each.',
               'Linha, espaço, linha: um passo de cada vez.',

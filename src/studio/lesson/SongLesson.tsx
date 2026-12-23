@@ -39,7 +39,7 @@ export default function SongLesson() {
             label={say.time.label}
             ask={w('Now with the beat', 'Agora com a pulsação', 'Ahora con el pulso')}
             copy={say.four}
-            won={w('You played the song', 'Tocaste a canção', 'Tocaste la canción')}
+            won={w('You played the song', 'Tocaste a canção', 'Has tocado la canción')}
             wonCopy={TITLE}
           />
         ),

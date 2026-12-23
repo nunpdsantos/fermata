@@ -55,7 +55,11 @@ export default function HalfLesson() {
             label={half}
             copy={
               piano
-                ? w('Black keys count too.', 'As teclas pretas também contam.', 'Las negras también cuentan.')
+                ? w(
+                    'Black keys count too.',
+                    'As teclas pretas também contam.',
+                    'Las teclas negras también cuentan.',
+                  )
                 : w('On the same string.', 'Na mesma corda.', 'En la misma cuerda.')
             }
             asks={NEXT.map((n) => ({
@@ -64,7 +68,7 @@ export default function HalfLesson() {
               ask:
                 (piano
                   ? w('Next key after ', 'Tecla a seguir ao ', 'La tecla después de ')
-                  : w('One fret up from ', 'Um traste acima do ', 'Un traste más que ')) + name(n),
+                  : w('One fret up from ', 'Um traste acima do ', 'Un traste después de ')) + name(n),
             }))}
             won={w('That is a half step', 'Isso é meio-tom', 'Eso es un semitono')}
             wonCopy={
@@ -73,6 +77,7 @@ export default function HalfLesson() {
                 : w('No fret in between.', 'Sem trastes pelo meio.', 'Sin trastes en medio.')
             }
             hear={say.hear}
+            counted
           />
         ),
         over: (props) => (
@@ -89,12 +94,13 @@ export default function HalfLesson() {
               to: n + 2,
               ask:
                 (piano
-                  ? w('Two keys after ', 'Duas teclas após o ', 'Dos teclas después de ')
-                  : w('Two frets up from ', 'Dois trastes acima do ', 'Dos trastes más que ')) + name(n),
+                  ? w('Two keys after ', 'Duas teclas acima do ', 'Dos teclas después de ')
+                  : w('Two frets up from ', 'Dois trastes acima do ', 'Dos trastes después de ')) + name(n),
             }))}
             won={w('That is a whole step', 'Isso é um tom', 'Eso es un tono')}
             wonCopy={w('Two half steps.', 'Dois meios-tons.', 'Dos semitonos.')}
             hear={say.hear}
+            counted
           />
         ),
         ear: (props) => (
@@ -123,11 +129,16 @@ export default function HalfLesson() {
             label={say.look}
             ask={ask}
             copy={
-              w('Only ', 'Só ', 'Solo ') +
-              gaps.join(w(' and ', ' e ', ' y ')) +
-              (piano
-                ? w(' have no key between.', ' não têm tecla pelo meio.', ' no tienen tecla en medio.')
-                : w(' have no fret between.', ' não têm traste pelo meio.', ' no tienen traste en medio.'))
+              piano
+                ? w('Only ', 'Só ', 'Solo ') +
+                  gaps.join(w(' and ', ' e ', ' y ')) +
+                  w(
+                    ' have no black key between.',
+                    ' não têm tecla preta pelo meio.',
+                    ' no tienen tecla negra en medio.',
+                  )
+                : gaps.join(w(' and ', ' e ', ' y ')) +
+                  w(': neighbouring frets.', ': trastes vizinhos.', ': trastes vecinos.')
             }
             cards={deal(LOOKS, runs, card)}
             hear={hear}

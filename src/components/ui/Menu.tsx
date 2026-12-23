@@ -140,8 +140,8 @@ export function Menu({ label, items, icon = DOTS, testId, badge = false, buttonL
           className="menu-popup"
           // Unplaced = transparent, not `visibility: hidden`: an item cannot
           // take focus while hidden, and under reduced motion (index.css
-          // gives every property a 0.01 ms transition, inherited visibility
-          // included) the items were still hidden when the open focused the
+          // gave every property a 0.01 ms transition until release 23, inherited
+          // visibility included) the items were still hidden when the open focused the
           // first one, so focus stayed on the button (measured, 9 Nov).
           style={portal ? { position: 'fixed', top: fixedAt?.top ?? 0, right: fixedAt?.right ?? 8, opacity: fixedAt ? undefined : 0 } : undefined}
           onKeyDown={onMenuKey}

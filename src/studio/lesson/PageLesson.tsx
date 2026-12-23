@@ -43,7 +43,7 @@ export default function PageLesson() {
             ask={w('Play it in time', 'Toca a tempo', 'Tócala a tiempo')}
             copy={w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.')}
             tunes={[HANS[0]]}
-            won={w('You read it in time', 'Leste a tempo', 'La leíste a tiempo')}
+            won={w('You read it in time', 'Leste a tempo', 'La has leído a tiempo')}
           />
         ),
         whole: (props) => (
@@ -58,7 +58,7 @@ export default function PageLesson() {
             )}
             {...WHOLE}
             lines={HANS.map((l) => l.notes.length)}
-            won={w('You read a whole tune', 'Leste uma melodia inteira', 'Leíste una melodía entera')}
+            won={w('You read a whole tune', 'Leste uma melodia inteira', 'Has leído una melodía entera')}
             wonCopy={name}
             end
           />

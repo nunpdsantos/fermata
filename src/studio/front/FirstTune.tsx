@@ -8,7 +8,7 @@ import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
-import { finishTune, showTune } from './front';
+import { finishTune, showTune, skipTune } from './front';
 import { ODE, ODE_BEATS } from './ode';
 import './front.css';
 
@@ -94,7 +94,12 @@ export default function FirstTune() {
         </Page>
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
-        <button onClick={() => openLesson('key')}>
+        <button
+          onClick={() => {
+            skipTune();
+            openLesson('key');
+          }}
+        >
           {w('I already play', 'Já sei tocar', 'Ya sé tocar')}
         </button>
         {finished && (

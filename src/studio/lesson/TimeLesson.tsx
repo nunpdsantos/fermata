@@ -78,7 +78,7 @@ export default function TimeLesson() {
           <InTime
             {...props}
             label={w('Tap it', 'Bate', 'Tócalo')}
-            ask={w('Tap each note', 'Bate cada nota', 'Toca cada nota')}
+            ask={w('Tap each note', 'Bate o ritmo', 'Marca el ritmo')}
             copy={w(
               'One tap for each, long or short.',
               'Uma batida por nota, longa ou curta.',
@@ -86,7 +86,7 @@ export default function TimeLesson() {
             )}
             tunes={[CLAIR]}
             drum
-            won={w('You tapped it in time', 'Bateste a tempo', 'Lo tocaste a tiempo')}
+            won={w('You tapped it in time', 'Bateste a tempo', 'Lo has tocado a tiempo')}
             wonCopy={title}
           />
         ),
@@ -97,7 +97,7 @@ export default function TimeLesson() {
             ask={w('Play it in time', 'Toca a tempo', 'Tócala a tiempo')}
             copy={w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.')}
             tunes={[CLAIR]}
-            won={w('You read it in time', 'Leste a tempo', 'La leíste a tiempo')}
+            won={w('You read it in time', 'Leste a tempo', 'La has leído a tiempo')}
             wonCopy={title}
           />
         ),

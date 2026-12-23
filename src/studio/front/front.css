@@ -11,10 +11,10 @@
 .ft-front .ft-board small {
   display: none;
 }
-.ft-front .ft-foot[data-two] {
+.ft-frame .ft-foot[data-two] {
   grid-template-columns: 1fr auto;
 }
-.ft-front .ft-foot[data-two] button:first-child {
+.ft-frame .ft-foot[data-two] button:first-child {
   justify-self: start;
   padding-left: 0;
   font-weight: 600;

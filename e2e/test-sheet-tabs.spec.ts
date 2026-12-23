@@ -16,7 +16,7 @@ import { LOCALE, type Lang } from './helpers/wave1';
  *    so, in EN / PT / ES; one answer or one comment is enough to send.
  */
 
-const KEY = 'fermatina-test-sheet-v1';
+const KEY = 'fermatina-test-sheet-v2';
 type Ui = Record<string, unknown> & { sendButton: string; empty?: string };
 let DATA: Record<Lang, { ui: Ui }> | null = null;
 

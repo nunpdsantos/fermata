@@ -52,7 +52,14 @@ function Hear({ player, done }: StepProps) {
           ? w('Long lasts two beats', 'A longa dura dois tempos', 'La larga dura dos tiempos')
           : w('Tap both', 'Carrega nas duas', 'Pulsa las dos')
       }
-      copy={both && w('Short lasts one.', 'A curta dura um.', 'La corta dura uno.')}
+      copy={
+        both &&
+        w(
+          'Short lasts one.',
+          'A curta dura um. Um tempo é uma pulsação.',
+          'La corta dura uno. Un tiempo es un pulso.',
+        )
+      }
       stage={
         <Bars
           beats={ROOM}
@@ -128,7 +135,7 @@ function Hold({ player, done }: StepProps) {
       verdict={holding ? undefined : last === null ? undefined : last === 'right' ? 'right' : 'wrong'}
       title={
         finished
-          ? w('You held all three', 'Seguraste as três', 'Mantuviste las tres')
+          ? w('You held all three', 'Seguraste as três', 'Las has mantenido')
           : holding || last === null
             ? ask
             : last === 'right'
@@ -141,8 +148,8 @@ function Hold({ player, done }: StepProps) {
         finished
           ? w(
               'A note is as long as its beats.',
-              'Uma nota dura os seus tempos.',
-              'Una nota dura sus tiempos.',
+              'Os tempos dizem quanto dura.',
+              'Los tiempos dicen cuánto dura.',
             )
           : last && last !== 'right' && !holding
             ? ask
@@ -153,7 +160,7 @@ function Hold({ player, done }: StepProps) {
           call={!finished}
           hit={press}
           release={lift}
-          label={w('Press and hold', 'Carrega e segura', 'Pulsa y mantén')}
+          label={w('Press and hold', 'Carrega e segura', 'Mantén pulsado')}
         >
           {count ?? w('Hold', 'Segura', 'Mantén')}
         </Drum>
@@ -223,7 +230,7 @@ function Count({ player, done, runs }: StepProps & { runs: number }) {
       }
       copy={
         answer === null &&
-        w('The clicks are the beat.', 'Os toques marcam os tempos.', 'Los toques marcan los tiempos.')
+        w('The clicks are the beat.', 'Os cliques marcam os tempos.', 'Los clics marcan los tiempos.')
       }
       stage={
         <Bars
@@ -380,14 +387,14 @@ function Tap({ player, done }: StepProps) {
         over
           ? good
             ? won === 2
-              ? w('You tapped a tune', 'Tocaste uma melodia', 'Tocaste una melodía')
+              ? w('You tapped a tune', 'Tocaste uma melodia', 'Has tocado una melodía')
               : w('Yes! Now the next line', 'Sim! Agora a outra linha', '¡Sí! Ahora la otra línea')
             : w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
           : !on
-            ? w('Tap what you see', 'Bate o que vês', 'Toca lo que ves')
+            ? w('Tap what you see', 'Bate o ritmo', 'Marca el ritmo')
             : listening
               ? w('Listen', 'Ouve', 'Escucha')
-              : w('Tap each note', 'Bate cada nota', 'Toca cada nota')
+              : w('Tap each note', 'Bate o ritmo', 'Marca el ritmo')
       }
       copy={
         won ? (

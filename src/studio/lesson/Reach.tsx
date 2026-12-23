@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
+import type { Span } from './highLow';
 import { Score } from './Score';
 import { write } from './spelling';
 import { useNames } from './useNames';
+import { useSlip } from './useSlip';
 import { useEight, useOctave } from './useOctave';
 
 export interface Reaching {
@@ -22,19 +24,38 @@ interface Props extends StepProps {
   /** What is found is written down, one line from the first note on. */
   staff?: boolean;
   /** What of the instrument is needed, from the lesson's C. */
-  span?: { under?: number; over?: number };
+  span?: Span;
+  /** Found by counting keys, or frets along one string: those on the way are counted out loud. */
+  counted?: boolean;
   /** "Hear the scale". */
   hear: string;
 }
 /** Notes to find by how far they lie from the one before. */
-export function Reach({ player, done, label, copy, asks, flats, won, wonCopy, staff, span, hear }: Props) {
+export function Reach({
+  player,
+  done,
+  label,
+  copy,
+  asks,
+  flats,
+  won,
+  wonCopy,
+  staff,
+  span,
+  counted,
+  hear,
+}: Props) {
   const { w } = useWords();
-  const octave = useOctave(player, span);
+  const octave = useOctave(player, {
+    ...span,
+    count: counted ? asks.map(({ from, to }) => [from, to - from] as const) : undefined,
+  });
   const eight = useEight(player);
   const name = useNames(flats);
+  const say = useSlip(flats);
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
-  const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
+  const [last, setLast] = useState<{ n: number; ok: boolean; step?: number } | null>(null);
   const finished = found === asks.length;
   const ask = finished ? undefined : asks[found];
   const shown = misses > 2;
@@ -47,6 +68,8 @@ export function Reach({ player, done, label, copy, asks, flats, won, wonCopy, st
     if (!ask) return;
     // The note to start from may be heard again.
     if (n === octave.at(ask.from)) return setLast(null);
+    const step = n - octave.at(ask.from);
+    if (counted && step > 0 && step < ask.to - ask.from) return setLast({ n, ok: true, step });
     const ok = n === octave.at(ask.to);
     setLast({ n, ok });
     setMisses(ok ? 0 : misses + 1);
@@ -68,8 +91,12 @@ export function Reach({ player, done, label, copy, asks, flats, won, wonCopy, st
         finished
           ? wonCopy
           : slip
-            ? w('That was ', 'Esse foi o ', 'Ese era ') + name(last.n - octave.low) + '.'
-            : copy
+            ? say(last.n - octave.low, to)
+            : last?.step
+              ? w('That is ', 'Já contaste ', 'Llevas ') +
+                last.step +
+                w('. Keep going.', '. Continua.', '. Sigue.')
+              : copy
       }
       call={!finished}
       stage={
@@ -77,11 +104,19 @@ export function Reach({ player, done, label, copy, asks, flats, won, wonCopy, st
           player={player}
           flats={flats}
           hold={octave.hold}
-          grip={octave.show(board.map(octave.at), flats)}
+          // Counting starts from one place: from another string the frets would run out.
+          grip={octave.show(board.map(octave.at), flats, counted)}
           target={shown && ask ? octave.at(ask.to) : undefined}
           lit={at !== null ? [octave.at(line[at])] : []}
           mark={
-            last && !finished ? { n: last.n, sign: name(last.n - octave.low), wrong: !last.ok } : undefined
+            last && !finished
+              ? {
+                  n: last.n,
+                  sign: last.step ? String(last.step) : name(last.n - octave.low),
+                  wrong: !last.ok,
+                  step: !!last.step,
+                }
+              : undefined
           }
           onTap={tap}
         />

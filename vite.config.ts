@@ -185,6 +185,37 @@ function workerExactPrecache(): Plugin {
   }
 }
 
+/**
+ * The first screen's own files are asked for with the entry, not after it has
+ * run (release 23): StudioView and what it is made of came one step later, and
+ * on a slow phone the first key half a second later (measured: a mid-range
+ * phone's speed, 1.6 Mbit/s). Classic loads them for nothing, once.
+ */
+function firstScreenPreload(): Plugin {
+  return {
+    name: 'fermatina-first-screen-preload',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const files = new Set<string>()
+        const add = (file: string) => {
+          const chunk = bundle?.[file]
+          if (files.has(file) || chunk?.type !== 'chunk') return
+          files.add(file)
+          chunk.imports.forEach(add)
+        }
+        const first = Object.values(bundle ?? {}).find((c) => c.type === 'chunk' && c.name === 'StudioView')
+        if (!first) throw new Error('fermatina-first-screen-preload: StudioView is no longer a chunk of its own')
+        add(first.fileName)
+        return [...files]
+          .filter((file) => !html.includes(file))
+          .map((file) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` }, injectTo: 'head' as const }))
+      },
+    },
+  }
+}
+
 /** Entry module of a translated-content chunk (see chunkFileNames). */
 function isTranslatedContent(modulePath: string): boolean {
   return modulePath.includes('/src/i18n/content/') || /\/src\/.+\.[a-z]{2}\.(ts|json)$/.test(modulePath)
@@ -207,6 +238,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     versionJson(),
+    firstScreenPreload(),
     // Before previewNotFound: preview would answer the counter's address with the not-found page.
     vercelInsightsStandIn(),
     previewNotFound(),

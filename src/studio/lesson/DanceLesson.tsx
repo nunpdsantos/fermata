@@ -53,7 +53,7 @@ export default function DanceLesson() {
             copy={say.three}
             tunes={[DANCE]}
             band={oompah}
-            won={w('You kept the dance going', 'Aguentaste a dança', 'Mantuviste el baile')}
+            won={w('You kept the dance going', 'A dança não parou', 'El baile no ha parado')}
             wonCopy={<cite>Kuckuck, Kuckuck</cite>}
             meter
             end

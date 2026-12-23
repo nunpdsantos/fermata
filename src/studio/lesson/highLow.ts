@@ -41,25 +41,46 @@ export const moveTo = (from: number, to: number): Move =>
 /** The fret of a note as a beginner plays it: on the highest string that has it lowest down. */
 const lowestFret = (n: number, opens: readonly number[], capo: number) =>
   n - opens[opens.filter((o) => o + capo <= n).length - 1];
-/** The frets the lesson keeps in view: those its octave needs, and at least four. */
-export const fretsFor = (low: number, opens: readonly number[], capo: number): [number, number] => [
-  capo,
-  Math.max(capo + 4, ...Array.from({ length: OCTAVE + 1 }, (_, i) => lowestFret(low + i, opens, capo))),
-];
+/** What of the instrument a screen needs in view, in half steps below and above the lesson's C. */
+export interface Span {
+  under?: number;
+  over?: number;
+  /** Notes found by counting frets: from which note, and how many up the same string. */
+  count?: readonly (readonly [number, number])[];
+}
+/** The frets the lesson keeps in view: those its octave needs, or its `span`, and at least four. */
+export const fretsFor = (
+  low: number,
+  opens: readonly number[],
+  capo: number,
+  { under = 0, over = OCTAVE, count = [] }: Span = {},
+): [number, number] => {
+  const needed = Array.from({ length: under + Math.max(over, OCTAVE) + 1 }, (_, i) => low - under + i);
+  return [
+    capo,
+    Math.max(
+      capo + 4,
+      ...needed.map((n) => lowestFret(n, opens, capo)),
+      ...count.map(([from, by]) => lowestFret(low + from, opens, capo) + by),
+    ),
+  ];
+};
 
-/** Notes on the board: each key, or every place in view where a string sounds that note. */
+/** Notes on the board: each key, or every place in view where a string sounds that note; `once`: only the nearest the nut. */
 export function placed(
   notes: readonly number[],
   opens: readonly number[] | null,
   frets: readonly [number, number],
   named = tone,
+  once = false,
 ): Voicing {
   const all = [...new Set(notes)];
   if (!opens) return { notes: all.map(named), stops: [] };
   const stops: Stop[] = all.flatMap((n) =>
     opens
       .map((open, row) => ({ row, fret: n - open, n }))
-      .filter(({ fret }) => fret >= frets[0] && fret <= frets[1]),
+      .filter(({ fret }) => fret >= frets[0] && fret <= frets[1])
+      .slice(once ? -1 : 0),
   );
   return { notes: stops.map((s) => named(s.n)), stops };
 }

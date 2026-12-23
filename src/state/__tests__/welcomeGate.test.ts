@@ -144,7 +144,7 @@ describe('the test sheet\'s key (/test/, 2026-11-14) is never app data', () => {
   // SHEET_STORAGE_KEY. A tester who opens /test/ first must still get the
   // start screen when they open the app.
   it('its name starts with neither prefix (fermatina-, not fermata-)', () => {
-    expect(SHEET_STORAGE_KEY).toBe('fermatina-test-sheet-v1');
+    expect(SHEET_STORAGE_KEY).toBe('fermatina-test-sheet-v2');
     expect(APP_KEY_PREFIXES.some((p) => SHEET_STORAGE_KEY.startsWith(p))).toBe(false);
   });
 

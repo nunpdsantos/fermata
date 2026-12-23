@@ -342,8 +342,8 @@ export function landChordDetail(detail: HTMLElement, scroller: HTMLElement, stri
   };
   // A landing is followed, a frame later, by another, until one changes
   // nothing — a few at most: a box restyled under reduced motion shows its
-  // old size for a frame (index.css gives every property a 0.01 ms
-  // transition), and the detail's row margin arriving late grew the card by
+  // old size for a frame (index.css gave every property a 0.01 ms
+  // transition until release 23), and the detail's row margin arriving late grew the card by
   // 6 px after the landing, which then left controls under the bar or the
   // fade (review of this round: 10 of 51 All Chords qualities at 1366×768).
   // A landing that left the column short of its target counts as a change

@@ -29,7 +29,7 @@
  */
 import { answeredCount, answerOf, answersText, chooseLanguage, closingKey, hasAnswers, planSend, readState } from './answers';
 import {
-  RESULTS, SHEET_LANGS, SHEET_STORAGE_KEY, SHORT_CLOSING, isSheetLang, isView,
+  RESULTS, SHEET_LANGS, SHEET_STORAGE_KEY, SHORT_CLOSING, isSheetLang, isView, openAppHref,
   type SheetContent, type SheetId, type SheetLang, type ViewId,
 } from './model';
 
@@ -147,14 +147,14 @@ export function mountSheet(doc: Document, win: Window, opts: MountOptions = {}):
   };
 
   function renderChrome() {
-    const { ui, htmlLang } = content();
+    const { ui, htmlLang, lang } = content();
     doc.documentElement.lang = htmlLang;
     doc.title = ui.title;
     byId('t-title')!.textContent = ui.title;
     byId('t-lead')!.textContent = ui.lead;
     const open = byId('open-app') as HTMLAnchorElement;
     open.textContent = ui.open;
-    open.setAttribute('href', `/?lang=${S.lang}`);
+    open.setAttribute('href', openAppHref(lang));
     byId('t-appnote')!.textContent = ui.appnote;
     const switcher = byId('lang-switch')!;
     switcher.setAttribute('aria-label', ui.languageLabel);

@@ -32,9 +32,14 @@ export default function FifthLesson() {
             copy={w('Two tunes, two jumps.', 'Duas melodias, dois saltos.', 'Dos melodías, dos saltos.')}
             two={[
               { name: short(4), tune: AULD, copy: begins('Auld Lang Syne', [0, 5]), spot: [0, 5] },
-              { name: short(5), tune: STARLIGHT, copy: begins('Twinkle, Twinkle', [0, 7]), spot: [0, 7] },
+              {
+                name: short(5),
+                tune: STARLIGHT,
+                copy: begins(w('Twinkle, Twinkle', 'Brilha, brilha, estrelinha', 'Estrellita'), [0, 7]),
+                spot: [0, 7],
+              },
             ]}
-            won={w('That is how to tell them', 'É assim que as conheces', 'Así las reconoces')}
+            won={w('That is how to tell them', 'É assim que se distinguem', 'Así las reconoces')}
             wonCopy={[4, 5].map((size, i) => `${short(size)}: ${name(0)}–${name([5, 7][i])}`).join(' · ')}
           />
         ),
@@ -55,7 +60,7 @@ export default function FifthLesson() {
             {...quiz}
             label={say.ears}
             ask={ask}
-            copy={w('The 5th is Twinkle’s.', 'A 5.ª é a de Twinkle.', 'La 5.ª es la de Twinkle.')}
+            copy={w('The 5th is Twinkle’s.', 'A 5.ª é a da estrelinha.', 'La 5.ª es la de Estrellita.')}
             cards={deal(FOURTH_FIFTH, runs, (pair) => card(pair, [4, 5], true))}
             byEar
           />

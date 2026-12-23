@@ -9,7 +9,7 @@ import { pageMark } from '../../fermatinaMark';
 import { esc, safeJson } from '../html';
 import { STYLESHEET } from '../render';
 import type { SheetContent, SheetLang } from './model';
-import { SHEET_LANGS, SHEET_HTML_LANG } from './model';
+import { SHEET_LANGS, SHEET_HTML_LANG, openAppHref } from './model';
 
 export const TEST_PATH = '/test/';
 export const TEST_SCRIPT = '/test/sheet.js';
@@ -55,7 +55,7 @@ ${switcher}
 </div>
 <p class="lead" id="t-lead">${esc(en.lead)}</p>
 <div class="open-row">
-<a class="button" id="open-app" href="/?lang=en" target="_blank" rel="noopener">${esc(en.open)}</a>
+<a class="button" id="open-app" href="${esc(openAppHref('en'))}" target="_blank" rel="noopener">${esc(en.open)}</a>
 <p class="small" id="t-appnote">${esc(en.appnote)}</p>
 </div>
 </header>
