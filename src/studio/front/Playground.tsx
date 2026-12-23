@@ -1,0 +1,194 @@
+import { useState } from 'react';
+import { fretsFor, lowestC, placed } from '../lesson/highLow';
+import { COUNT, HAND } from '../lesson/harmony';
+import { Actions, Instrument, Page, Voice } from '../lesson/parts';
+import { usePlayer, type Player } from '../lesson/usePlayer';
+import { chordSymbol, fromSymbol, midi } from '../music';
+import { setStudio } from '../session';
+import { useAppStore } from '../../state/store';
+import { useWords } from '../words';
+import { qualityName } from '../../utils/qualityName';
+import { BAND, BAND_BPM, FIVE, SONG_LENGTH } from './band';
+import './front.css';
+
+const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
+
+/** A band going round four chords, and the five notes to make something up with over it. */
+function Along({ player }: { player: Player }) {
+  const { w } = useWords();
+  const capo = useAppStore((s) => s.capoFret);
+  const { piano, opens, now } = player;
+  const playing = now.id === 'band';
+  const counting = playing && now.at !== null && now.at < 0;
+  const at = playing && now.at !== null && now.at >= 0 ? Math.floor(now.at / 2) % BAND.length : null;
+  const frets = fretsFor(lowestC(piano, opens, capo), opens, capo);
+  const low = piano ? 60 : opens[0];
+  const five = Array.from({ length: 37 }, (_, i) => low + i).filter((n) => FIVE.includes(n % 12));
+  return (
+    <Page
+      label={w('Play along', 'Toca com a banda', 'Toca con la banda')}
+      corner={null}
+      title={
+        counting
+          ? w('Ready…', 'Prepara-te…', 'Prepárate…')
+          : playing
+            ? w('Tap any green note', 'Carrega nas verdes', 'Pulsa las verdes')
+            : w('Start the band', 'Chama a banda', 'Llama a la banda')
+      }
+      copy={
+        counting ? (
+          <span className="ft-count">
+            <b>{now.at! + COUNT + 1}</b>
+          </span>
+        ) : (
+          playing &&
+          w('They all fit. Make something up.', 'Todas ficam bem. Inventa.', 'Todas quedan bien. Inventa.')
+        )
+      }
+      call={playing && !counting}
+      stage={
+        <Instrument
+          player={player}
+          hold={piano ? [67, 79] : frets}
+          grip={placed(five, piano ? null : opens, frets)}
+          lit={[]}
+        />
+      }
+    >
+      <div className="ft-song" aria-hidden="true">
+        {BAND.map((s, i) => (
+          <span key={i} data-on={at === i || undefined}>
+            {written(s)}
+          </span>
+        ))}
+      </div>
+      <Actions
+        player={player}
+        call={!playing}
+        items={[
+          {
+            id: 'band',
+            label: w('Start', 'Começar', 'Empezar'),
+            run: () =>
+              player.loop(
+                'band',
+                BAND.flatMap((c) => [c, c]),
+                BAND_BPM,
+              ),
+          },
+        ]}
+      />
+    </Page>
+  );
+}
+
+/** Five chords that go together. The last four tapped are a song, ready to play. */
+function Chords({ player }: { player: Player }) {
+  const { w, lang, noteLabel, noteName } = useWords();
+  const [song, setSong] = useState<string[]>([]);
+  const [shown, show] = useState<string | null>(null);
+  const capo = useAppStore((s) => s.capoFret);
+  const { piano, now } = player;
+  const playing = now.id === 'mine';
+  const at = playing && now.at !== null && now.at >= 0 ? Math.floor(now.at / 2) % song.length : null;
+  const symbol = at === null ? shown : song[at];
+  const grip = player.shape(symbol ?? 'G');
+  const chord = symbol ? fromSymbol(symbol).actual : null;
+  const full = song.length === SONG_LENGTH;
+  function hear(s: string) {
+    show(s);
+    setSong([...song, s].slice(-SONG_LENGTH));
+    player.chord('chord', s);
+  }
+  return (
+    <Page
+      label={w('Chords', 'Acordes', 'Acordes')}
+      corner={null}
+      title={
+        chord
+          ? noteLabel(chord.root) + ' ' + qualityName(chord.quality, lang).toLocaleLowerCase()
+          : w('Tap a chord', 'Carrega num acorde', 'Pulsa un acorde')
+      }
+      copy={
+        chord
+          ? chord.notes.map(noteName).join(' · ')
+          : w(
+              'Any order. They go together.',
+              'Por qualquer ordem. Combinam.',
+              'En cualquier orden. Combinan.',
+            )
+      }
+      stage={
+        <Instrument
+          player={player}
+          // An empty neck has no shape to centre on: the open strings and three frets.
+          hold={piano ? HAND : symbol ? undefined : [capo, capo + 3]}
+          grip={symbol ? grip : { notes: [], stops: [] }}
+          lit={now.id === 'chord' || at !== null ? grip.notes.map(midi) : []}
+        />
+      }
+    >
+      <div className="ft-song" role="group" aria-label={w('Chords', 'Acordes', 'Acordes')}>
+        {['G', 'Em', 'C', 'D', 'Am'].map((s) => (
+          <button key={s} aria-pressed={symbol === s} data-call={!shown || undefined} onClick={() => hear(s)}>
+            {written(s)}
+          </button>
+        ))}
+      </div>
+      <div className="ft-mine">
+        <ol aria-label={w('Your song', 'A tua canção', 'Tu canción')}>
+          {Array.from({ length: SONG_LENGTH }, (_, i) => (
+            <li key={i} data-on={at === i || undefined}>
+              {song[i] ? written(song[i]) : ''}
+            </li>
+          ))}
+        </ol>
+        <Actions
+          player={player}
+          call={full}
+          items={[
+            {
+              id: 'mine',
+              label: w('Play your song', 'Tocar a tua canção', 'Tocar tu canción'),
+              off: song.length < 2,
+              run: () =>
+                player.loop(
+                  'mine',
+                  song.flatMap((c) => [c, c]),
+                  BAND_BPM,
+                ),
+            },
+          ]}
+        />
+      </div>
+    </Page>
+  );
+}
+
+/** Explore, first: two things to do and no words to know. Everything else is behind "All tools". */
+export default function Playground() {
+  const { w } = useWords();
+  const player = usePlayer();
+  const [chords, setChords] = useState(false);
+  const go = (to: boolean) => {
+    player.stop();
+    setChords(to);
+  };
+  return (
+    <div className="ft-frame ft-lesson ft-front" data-step={chords ? 'chords' : 'along'}>
+      <div className="ft-scroll">{chords ? <Chords player={player} /> : <Along player={player} />}</div>
+      <nav className="ft-topics" aria-label={w('Explore', 'Explorar', 'Explorar')}>
+        <button aria-pressed={!chords} onClick={() => go(false)}>
+          {w('Play along', 'Com a banda', 'Con la banda')}
+        </button>
+        <button aria-pressed={chords} onClick={() => go(true)}>
+          {w('Chords', 'Acordes', 'Acordes')}
+        </button>
+        <button onClick={() => setStudio({ tools: true })}>
+          {w('All tools', 'Tudo', 'Todo')} <span aria-hidden="true">›</span>
+        </button>
+      </nav>
+      <Voice player={player} />
+    </div>
+  );
+}

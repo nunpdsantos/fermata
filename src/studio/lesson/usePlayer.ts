@@ -108,26 +108,30 @@ export function usePlayer() {
       }),
     chord: (id: string, symbol: string) =>
       void once(id, strummed({ chords: [], bpm: TEMPO, guitar: !piano, end: shape(symbol).notes })),
-    /** Notes one after another, `gap` seconds apart, each sounding for `ring`. */
+    /**
+     * Notes one after another, `gap` seconds apart, each sounding for `ring`;
+     * with `beats`, `gap` is one beat and each note lasts as many as it says.
+     */
     line: (
       id: string,
       notes: readonly PitchedNote[],
-      { gap = 0.4, ring = 0.7 }: { gap?: number; ring?: number } = {},
+      { gap = 0.4, ring = 0.7, beats }: { gap?: number; ring?: number; beats?: readonly number[] } = {},
       finished?: () => void,
     ) => {
       rhythmStarting();
       const last = Math.max(ring, 0.7);
+      const start = (i: number) => gap * (beats ? beats.slice(0, i).reduce((sum, b) => sum + b, 0) : i);
       void once(
         id,
         {
           notes: notes.map((note, i) => ({
             note,
-            at: i * gap,
-            duration: i < notes.length - 1 ? ring : last,
+            at: start(i),
+            duration: i === notes.length - 1 ? last : beats ? beats[i] * gap * 0.96 : ring,
           })),
           chordAt: notes.map((_, i) => i),
           chordStarts: [],
-          length: (notes.length - 1) * gap + last,
+          length: start(notes.length - 1) + last,
         },
         finished,
       );

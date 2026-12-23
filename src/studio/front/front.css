@@ -1,0 +1,260 @@
+/* The new way in: one thing to do, as big as the phone allows. */
+.ft-front .ft-tally {
+  color: var(--ft-dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ft-front .ft-context {
+  min-height: 44px;
+}
+/* No names on keys nobody has asked about. */
+.ft-front .ft-board small {
+  display: none;
+}
+.ft-front .ft-foot[data-two] {
+  grid-template-columns: 1fr auto;
+}
+.ft-front .ft-foot[data-two] button:first-child {
+  justify-self: start;
+  padding-left: 0;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+}
+/* Fifteen notes in a row. */
+.ft-front[data-step='first'] .ft-shape {
+  gap: 4px;
+}
+.ft-front[data-step='first'] .ft-shape i[data-next]::before {
+  inset: -3px -1px;
+}
+.ft-go {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ft-green);
+  color: var(--ft-green);
+  font-size: 19px;
+  font-weight: 680;
+}
+.ft-go[data-call] {
+  background: var(--ft-green);
+  color: var(--bg);
+}
+.ft-go:disabled {
+  border-color: var(--ft-rule);
+  color: var(--ft-dim);
+}
+/* The path is a scale: each lesson stands one step higher, and fills in when it has been played. */
+.ft-climb {
+  --gap: 18px;
+  position: relative;
+  height: calc(var(--gap) * 8);
+  margin-block: -14px 2px;
+  background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--text) 45%, transparent) 0 1.5px,
+      transparent 1.5px var(--gap)
+    )
+    0 var(--gap) / 100% calc(var(--gap) * 4 + 1.5px) no-repeat;
+}
+.ft-climb button {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  /* Middle C stands on the first ledger line, under the five; every step is half a gap. */
+  top: calc(var(--gap) * (6 - var(--up) / 2) + 0.75px);
+  width: 48px;
+  height: 48px;
+  margin: -24px;
+  display: grid;
+  place-items: center;
+}
+.ft-climb button i {
+  width: 27px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ft-dim);
+  background: var(--bg);
+  transform: rotate(-18deg);
+}
+.ft-climb button:first-child::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: calc(50% - 0.75px);
+  height: 1.5px;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+.ft-climb button i {
+  position: relative;
+}
+.ft-climb button[data-done] i {
+  background: var(--ft-green);
+  border-color: var(--ft-green);
+}
+.ft-climb button[data-next] i {
+  border-color: var(--ft-green);
+}
+.ft-climb button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 2px solid var(--ft-fire);
+}
+/* A level: its number, its name, and what you can do at the end of it. */
+.ft-level {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  min-height: 52px;
+  color: var(--ft-dim);
+  font-weight: 620;
+  line-height: 1.3;
+}
+.ft-levels .ft-level {
+  border-top: 1px solid var(--ft-rule);
+}
+.ft-level b {
+  font: 560 22px/1 var(--ft-serif);
+}
+.ft-level small {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+}
+.ft-controls .ft-level {
+  margin-top: 18px;
+  color: var(--text);
+}
+.ft-controls .ft-level b {
+  color: var(--ft-fire);
+}
+.ft-front .ft-song {
+  margin-top: 14px;
+}
+.ft-front .ft-song button {
+  min-height: 56px;
+  font-size: 23px;
+}
+.ft-front .ft-song button[data-call] {
+  background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
+  outline: 2px solid var(--ft-green);
+  outline-offset: -2px;
+}
+.ft-front .ft-song span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: 5px;
+  color: var(--ft-dim);
+  font: 550 21px/1.3 var(--ft-serif);
+}
+.ft-front .ft-song span[data-on],
+.ft-mine li[data-on] {
+  background: var(--lit);
+  color: #382109;
+}
+.ft-mine {
+  margin-top: 14px;
+}
+.ft-mine ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.ft-mine li {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border-radius: 5px;
+  border: 1.5px dashed var(--ft-rule);
+  font: 550 19px/1 var(--ft-serif);
+}
+.ft-mine li:not(:empty) {
+  border-style: solid;
+}
+@media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
+  .ft-front[data-step] :is(.ft-piano, .ft-guitar) {
+    height: clamp(170px, 100cqh - var(--above), 420px);
+  }
+  .ft-front[data-step='first'] {
+    --above: 256px;
+  }
+  .ft-front[data-step='along'] {
+    --above: 312px;
+  }
+  .ft-front[data-step='first'][data-finished] {
+    --above: 324px;
+  }
+  .ft-front[data-step='chords'] {
+    --above: 374px;
+  }
+  .ft-front .ft-guitar {
+    max-height: 340px;
+  }
+  /* A small phone: the empty places wait until there is something in them. */
+  .ft-front .ft-mine ol {
+    height: 38px;
+  }
+  .ft-front .ft-mine li {
+    height: 38px;
+  }
+  .ft-front .ft-topics {
+    height: calc(60px + env(safe-area-inset-bottom));
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  .ft-front .ft-copy {
+    min-height: 1.6em;
+  }
+}
+.ft-studio:is(:lang(pt), :lang(es)) .ft-front .ft-topics {
+  display: flex;
+  height: calc(60px + env(safe-area-inset-bottom));
+  font-size: 16px;
+}
+@media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-front[data-step] :is(.ft-piano, .ft-guitar) {
+    height: clamp(128px, 100cqh - var(--above), 420px);
+  }
+  .ft-front .ft-song {
+    margin-top: 6px;
+  }
+  .ft-front .ft-song button {
+    min-height: 46px;
+  }
+  .ft-front .ft-mine {
+    margin-top: 6px;
+  }
+  .ft-front[data-step='chords'] {
+    --above: 322px;
+  }
+}
+@media (max-height: 525px) and (min-width: 555px) {
+  .ft-front .ft-mine,
+  .ft-front .ft-song {
+    margin-top: 6px;
+  }
+  .ft-front .ft-song button,
+  .ft-front .ft-song span {
+    min-height: 44px;
+  }
+  .ft-front .ft-mine li {
+    height: 32px;
+  }
+  .ft-front .ft-context {
+    min-height: 30px;
+  }
+  .ft-go {
+    min-height: 48px;
+    margin-top: 6px;
+  }
+  .ft-climb {
+    --gap: 13px;
+  }
+}

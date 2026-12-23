@@ -3,7 +3,7 @@ import { getPitchClass as pc } from '../../core/constants/notes';
 import { requestProgression } from '../../state/progressionRequest';
 import { useAppStore } from '../../state/store';
 import { chordSymbol, fromSymbol, midi, stepNotes, type Voicing } from '../music';
-import { showPath } from '../session';
+import { setStudio, showPath } from '../session';
 import { useWords } from '../words';
 import {
   brought,
@@ -478,6 +478,7 @@ function Use({ player, done }: StepProps) {
               className="ft-link"
               onClick={() => {
                 requestProgression({ chords: LINE, bpm: TEMPO });
+                setStudio({ tools: true });
                 showPath('explore');
               }}
             >
