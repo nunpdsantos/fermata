@@ -21,6 +21,7 @@
  * nearest-sample resolveSample, offline-safe preload, _resetForTesting.
  */
 
+import { wakeContext } from '../core/services/wakeAudio.ts';
 import { GUITAR_SAMPLE_CENTS } from './guitarSampleTuning.ts';
 
 const SAMPLE_BASE_URL = '/samples/guitar';
@@ -255,10 +256,7 @@ export function setVolume(vol: number): void {
 }
 
 export async function resumeContext(): Promise<void> {
-  const ctx = getContext();
-  if (ctx.state === 'suspended') {
-    await ctx.resume();
-  }
+  await wakeContext(getContext());
 }
 
 // ---------------------------------------------------------------------------

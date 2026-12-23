@@ -24,6 +24,8 @@ interface Props {
   size?: Size;
   /** Beats in a bar, and whether the time signature is written. */
   bar?: number;
+  /** Beats before the first whole bar. */
+  up?: number;
   meter?: boolean;
   /** The key signature: so many sharps, or below nought so many flats. */
   signature?: number;
@@ -41,6 +43,7 @@ export function Score({
   end,
   size,
   bar = 4,
+  up,
   meter,
   signature,
 }: Props) {
@@ -50,7 +53,7 @@ export function Score({
     notes,
     named ? 'named' : eight ? 'eight' : 'plain',
     size,
-    { bar, meter, key: signature },
+    { bar, up, meter, key: signature },
   );
   const lasts = (beats?: number) =>
     beats === undefined

@@ -19,9 +19,11 @@
 import { Note, PitchedNote } from '../types/music';
 import { getNoteFrequency, getPitchClass } from '../constants/notes';
 import { chordVoicingPitches } from '../utils/pianoLayout';
+import { wakeContext, wakeOnTouch } from './wakeAudio';
 
 // Audio context (lazy initialization)
 let audioContext: AudioContext | null = null;
+let wakes = false; // the listeners of `wakeOnTouch` are up
 let reverbNode: ConvolverNode | null = null;
 let dryGainNode: GainNode | null = null;
 let wetGainNode: GainNode | null = null;
@@ -43,6 +45,8 @@ function getAudioContext(): AudioContext {
     // Set up master gain and reverb effect chain
     setupMasterGain(audioContext);
     setupReverb(audioContext);
+    if (!wakes) wakeOnTouch(resumeAudio);
+    wakes = true;
   }
   return audioContext;
 }
@@ -191,10 +195,7 @@ export function setInstrumentVoice(voice: InstrumentVoice | null): void {
 
 // Resume audio context (required after user interaction)
 export async function resumeAudio(): Promise<void> {
-  const ctx = getAudioContext();
-  if (ctx.state === 'suspended') {
-    await ctx.resume();
-  }
+  await wakeContext(getAudioContext());
   await instrumentVoice?.resume();
 }
 

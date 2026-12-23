@@ -11,15 +11,13 @@ interface Props extends StepProps {
   label: string;
   ask: string;
   copy?: string;
-  /** The same thing twice, with one difference; `name` is on its button. */
-  two: readonly { name: string; tune: Tune; copy: string }[];
-  /** The notes that make the difference: only they are named. */
-  spot: readonly number[];
+  /** The same thing twice, with one difference; `name` is on its button, and only the notes in `spot` are named. */
+  two: readonly { name: string; tune: Tune; copy: string; spot: readonly number[] }[];
   won: string;
   wonCopy?: string;
 }
 /** Two ways of playing one thing, one after the other, as often as one likes. */
-export function Compare({ player, done, label, ask, copy, two, spot, won, wonCopy }: Props) {
+export function Compare({ player, done, label, ask, copy, two, won, wonCopy }: Props) {
   const octave = useOctave(player);
   const eight = useEight(player);
   /** Which were heard to the end, and which is written on the staff. */
@@ -29,7 +27,7 @@ export function Compare({ player, done, label, ask, copy, two, spot, won, wonCop
   const on = two.findIndex((_, i) => now.id === `way${i}`);
   const at = on < 0 ? null : now.at;
   const both = heard.length === two.length;
-  const { tune } = two[shown];
+  const { tune, spot } = two[shown];
   const name = useNames(tune.flats);
   const lit = at === null ? [] : [octave.at(tune.notes[at])];
   function play(i: number) {
@@ -55,6 +53,7 @@ export function Compare({ player, done, label, ask, copy, two, spot, won, wonCop
         follow={at ?? undefined}
         eight={eight}
         signature={tune.signature}
+        up={tune.up}
         named
       />
       <div className="ft-choices" role="group" aria-label={ask} style={{ gridTemplateColumns: '1fr 1fr' }}>

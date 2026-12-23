@@ -30,7 +30,7 @@ export const signed = (signature: number) => (signature < 0 ? FLATS : SHARPS).sl
  * already, and not twice for the same note in a bar. A line without lengths has
  * no bars, and there every sign is written.
  */
-export function write({ notes, beats, bar = BAR, flats = [], signature = 0 }: Line): Written[] {
+export function write({ notes, beats, bar = BAR, up = 0, flats = [], signature = 0 }: Line): Written[] {
   const key = signed(signature);
   const from = beats && starts(beats);
   const isFlat = (n: number) => flats.includes(mod(n)) || (signature < 0 && key.includes(mod(n)));
@@ -38,9 +38,9 @@ export function write({ notes, beats, bar = BAR, flats = [], signature = 0 }: Li
   const usual = (step: number): Sign =>
     key.some((n) => (stepOf(n, signature < 0) - step) % 7 === 0) ? (signature < 0 ? '♭' : '♯') : '♮';
   let said = new Map<number, Sign>();
-  let now = 0;
+  let now = up ? -1 : 0;
   return notes.map((n, i) => {
-    const at = from ? Math.floor(from[i] / bar) : 0;
+    const at = from ? Math.floor((from[i] - up) / bar) : 0;
     if (at !== now) {
       said = new Map();
       now = at;
@@ -55,4 +55,4 @@ export function write({ notes, beats, bar = BAR, flats = [], signature = 0 }: Li
     return { ...note, ...(flat && { flat }), ...(needed && { sign: is }) };
   });
 }
-type Line = Pick<Tune<Sound>, 'notes' | 'bar' | 'flats' | 'signature'> & { beats?: readonly number[] };
+type Line = Pick<Tune<Sound>, 'notes' | 'bar' | 'up' | 'flats' | 'signature'> & { beats?: readonly number[] };

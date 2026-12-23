@@ -43,6 +43,8 @@ const FLATS = [2, 3.5, 1.5, 3, 1, 2.5, 0.5];
 interface More {
   /** Beats in a bar. */
   bar?: number;
+  /** Beats before the first whole bar. */
+  up?: number;
   /** The time signature is written. */
   meter?: boolean;
   /** The key signature: so many sharps, or below nought so many flats. */
@@ -55,13 +57,13 @@ export function layOut(
   notes: readonly Written[],
   under: keyof typeof BOTTOM,
   size: Size = 'line',
-  { bar = BAR, meter, key = 0 }: More = {},
+  { bar = BAR, up = 0, meter, key = 0 }: More = {},
 ) {
   const timed = notes.some((n) => n.beats);
   const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
   const from = starts(notes.map((n) => n.beats ?? 0));
   /** A bar begins here: room for its line first. */
-  const lead = notes.map((_, i) => (timed && i > 0 && from[i] % bar === 0 ? 0.7 : 0));
+  const lead = notes.map((_, i) => (timed && i > 0 && (from[i] - up) % bar === 0 ? 0.7 : 0));
   /** Two short notes that share a beat share a beam. */
   const beamed = (i: number) =>
     [notes[i], notes[i + 1]].every((x) => x && x.beats === 0.5 && x.n !== null && !x.hidden) &&

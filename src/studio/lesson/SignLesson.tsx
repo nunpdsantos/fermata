@@ -38,14 +38,15 @@ export default function SignLesson() {
                 name: w('♭ each time', '♭ sempre', '♭ siempre'),
                 tune: JOY_SPELLED,
                 copy: w('Before each ', 'Antes de cada ', 'Antes de cada ') + name(11) + '.',
+                spot: [B_FLAT],
               },
               {
                 name: w('♭ once', '♭ uma vez', '♭ una vez'),
                 tune: JOY_IN_F,
                 copy: w('At the start of the line.', 'No início da linha.', 'Al principio de la línea.'),
+                spot: [B_FLAT],
               },
             ]}
-            spot={[B_FLAT]}
             won={w('They sound the same', 'Soam iguais', 'Suenan igual')}
             wonCopy={
               w('♭ at the start: every ', '♭ no início: cada ', '♭ al principio: cada ') +
