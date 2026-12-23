@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { atMidi, tone } from '../music';
+import { atMidi } from '../music';
 import { useWords } from '../words';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
 import { usePlace } from './place';
@@ -98,7 +98,7 @@ function Meet({ player, done }: StepProps) {
             run: () =>
               player.line(
                 'both',
-                GUIDES.map((n) => tone(octave.at(n))),
+                GUIDES.map((n) => octave.tone(n)),
                 { gap: 0.8, ring: 0.9 },
               ),
           },
@@ -181,7 +181,7 @@ function Beside({ player, done }: StepProps) {
             run: () =>
               player.line(
                 'five',
-                FIVE.map((n) => tone(octave.at(n))),
+                FIVE.map((n) => octave.tone(n)),
                 { gap: 0.42, ring: 0.5 },
               ),
           },
@@ -218,7 +218,7 @@ export default function GuideLesson() {
               yes: w('Yes, ', 'Sim, ', 'Sí, ') + name(n),
               no: w('No, this is ', 'Não, é ', 'No, es ') + name(n),
             }))}
-            hear={({ notes }) => player.line('card', [tone(octave.at(notes[0].n))], { ring: 1 })}
+            hear={({ notes }) => player.line('card', [octave.tone(notes[0].n)], { ring: 1 })}
             more={w('Another note', 'Outra nota', 'Otra nota')}
             named
           />

@@ -4,6 +4,7 @@ import { useWords } from '../words';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
 import { usePlace } from './place';
 import { deal } from './cards';
+import type { Written } from './layOut';
 import { Quiz, ReadLine } from './reading';
 import { Score } from './Score';
 import { FIVE, FOLLOW, HIGHER, LINES, onLine } from './staff';
@@ -91,10 +92,10 @@ export default function StaffLesson() {
   const { w } = useWords();
   const { runs } = usePlace('staff');
   const octave = useOctave(player);
-  const hear = (notes: readonly { n: number }[]) =>
+  const hear = (notes: readonly Written[]) =>
     player.line(
       'card',
-      notes.map(({ n }) => tone(octave.at(n))),
+      notes.map(({ n }) => octave.tone(n)),
       { gap: 0.6, ring: 0.8 },
     );
   const [line, space] = [

@@ -1,0 +1,158 @@
+import type { ComponentType } from 'react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { TimedNote } from '../../../core/services/audio';
+import i18n from '../../../i18n';
+import { useAppStore } from '../../../state/store';
+import { goToStep, LESSONS, unplayed, useLesson, type LessonId } from '../../lesson/place';
+import { starts } from '../../lesson/pulse';
+import { lengthOf, type Sound, type Tune } from '../../lesson/staff';
+import { midi } from '../../music';
+
+/**
+ * Drives a lesson as a learner does, with the clock and the speakers in hand.
+ * A test file puts the speakers in place itself, above its imports:
+ *
+ *   vi.mock('../../core/services/audio', async (original) =>
+ *     (await import('./helpers/lessonDriver')).quiet(await original()));
+ */
+export const audio = {
+  /** What reached the speakers. */
+  phrases: [] as TimedNote[][],
+  on: null as null | { onNotePlay: (i: number) => void; onComplete: () => void },
+  now: 0,
+};
+export const quiet = (real: object) => ({
+  ...real,
+  resumeAudio: () => Promise.resolve(),
+  cancelScheduledAudio: () => undefined,
+  setMasterVolume: () => undefined,
+  startSustainedNote: () => undefined,
+  stopSustainedNote: () => undefined,
+  playTimedNotes: (notes: TimedNote[], _config: unknown, on?: typeof audio.on) => {
+    audio.phrases.push(notes);
+    if (on) audio.on = on;
+  },
+});
+class Still {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+export function reset() {
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', Still);
+    audio.now = 1e7;
+    vi.spyOn(performance, 'now').mockImplementation(() => audio.now);
+    audio.phrases = [];
+    localStorage.clear();
+    useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+}
+export const opener =
+  <K extends LessonId>(screens: Record<K, ComponentType>) =>
+  <L extends K>(id: L, step: (typeof LESSONS)[L][number], runs = 0) => {
+    useLesson.setState({ open: id, at: { ...unplayed(), [id]: { step: 0, runs } } });
+    goToStep((LESSONS[id] as readonly string[]).indexOf(step));
+    const Screen: ComponentType = screens[id];
+    render(<Screen />);
+  };
+export const click = async (name: string | RegExp) => {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name }));
+  });
+};
+/** Keys or frets, one after another. */
+export const press = async (...notes: number[]) => {
+  for (const n of notes)
+    await act(async () => {
+      fireEvent.click(document.querySelector(`.ft-board [data-midi="${n}"]`)!, { detail: 0 });
+    });
+};
+export const up = (notes: readonly number[], low = 60) => notes.map((n) => low + n);
+export const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
+export const column = async (i: number) => {
+  await act(async () => {
+    fireEvent.click(all('.ft-column')[i]);
+  });
+};
+export const choose = async (i: number) => {
+  await act(async () => {
+    fireEvent.click(all('.ft-choices button')[i]);
+  });
+};
+/** How each note on the staff looks. */
+export const looks = () => all('.ft-score .ft-head').map((x) => x.dataset.look);
+export const next = () => all('.ft-here[data-look="next"]').length;
+export const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+export const copy = () => document.querySelector('.ft-copy')!.textContent;
+export const ready = () => document.querySelector('.ft-foot [data-ready]') !== null;
+export const heard = () => audio.phrases.at(-1)!.map((n) => midi(n.note));
+export const finish = async () => {
+  await act(async () => {
+    audio.now += 60_000;
+    audio.on!.onComplete();
+  });
+};
+interface Going {
+  wrong?: (i: number) => boolean;
+  /** Beats before the first note is due. */
+  lead?: number;
+}
+/** Starts a tune, plays each note at its beat, `wrong` ones a step off, and lets it go by. */
+export const perform = async (
+  button: string,
+  tune: Tune<Sound>,
+  gap: number,
+  { wrong = () => false, lead = tune.bar ?? 4 }: Going = {},
+) => {
+  audio.now += 1000;
+  const from = audio.now;
+  await click(button);
+  const { on } = audio;
+  for (const [i, beat] of starts(tune.beats).entries()) {
+    const n = tune.notes[i];
+    if (n === null) continue;
+    audio.now = from + (lead + beat) * gap * 1000;
+    const drum = document.querySelector('.ft-drum');
+    if (!drum) await press(60 + n + (wrong(i) ? 1 : 0));
+    else if (!wrong(i))
+      await act(async () => {
+        fireEvent.keyDown(drum, { key: ' ' });
+        fireEvent.keyUp(drum, { key: ' ' });
+      });
+  }
+  await act(async () => {
+    audio.now = from + (lead + lengthOf(tune)) * gap * 1000;
+    on!.onComplete();
+  });
+};
+/** What every screen owes, whatever it teaches: call it inside `describe.each` over the languages. */
+export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentType>, lang: string) {
+  const open = opener(screens);
+  beforeEach(async () => {
+    await i18n.changeLanguage(lang);
+  });
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+  it('says one thing to do and marks what to press', () => {
+    let count = 0;
+    for (const id of Object.keys(screens) as K[])
+      for (const step of LESSONS[id]) {
+        open(id, step as never);
+        const title = heading()!;
+        expect(title.length, id + step).toBeGreaterThan(3);
+        expect(title.length, title).toBeLessThan(28);
+        expect(all('.ft-scroll [data-call]').length, id + step).toBeGreaterThan(0);
+        expect(ready(), id + step).toBe(false);
+        count++;
+        cleanup();
+      }
+    expect(count).toBeGreaterThan(0);
+  });
+}

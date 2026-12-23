@@ -1,52 +1,40 @@
-import type { ComponentType } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import i18n from '../../i18n';
-import type { TimedNote } from '../../core/services/audio';
+import { cleanup, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/store';
-import { midi } from '../music';
 
-/** What reached the speakers, and the clock everything is timed by. */
-const audio = vi.hoisted(() => ({
-  phrases: [] as TimedNote[][],
-  on: null as null | { onNotePlay: (i: number) => void; onComplete: () => void },
-  now: 0,
-}));
-vi.mock('../../core/services/audio', async (original) => ({
-  ...(await original<typeof import('../../core/services/audio')>()),
-  resumeAudio: () => Promise.resolve(),
-  cancelScheduledAudio: () => undefined,
-  setMasterVolume: () => undefined,
-  startSustainedNote: () => undefined,
-  stopSustainedNote: () => undefined,
-  playTimedNotes: (notes: TimedNote[], _config: unknown, on?: typeof audio.on) => {
-    audio.phrases.push(notes);
-    if (on) audio.on = on;
-  },
-}));
+vi.mock('../../core/services/audio', async (original) =>
+  (await import('./helpers/lessonDriver')).quiet(await original()),
+);
 
 import { ODE } from '../front/ode';
 import FiveLesson from '../lesson/FiveLesson';
 import GuideLesson from '../lesson/GuideLesson';
 import PageLesson from '../lesson/PageLesson';
-import { goToStep, LESSONS, unplayed, useLesson, type LessonId } from '../lesson/place';
 import { starts } from '../lesson/pulse';
 import SkipLesson from '../lesson/SkipLesson';
-import {
-  CLAIR,
-  FILL,
-  FIVE,
-  FOLLOW,
-  HANS,
-  HEARD,
-  HIGHER,
-  PACES,
-  WHERE,
-  WHOLE,
-  type Tune,
-} from '../lesson/staff';
+import { CLAIR, FILL, FIVE, FOLLOW, HANS, HEARD, HIGHER, PACES, WHERE, WHOLE } from '../lesson/staff';
 import StaffLesson from '../lesson/StaffLesson';
 import TimeLesson from '../lesson/TimeLesson';
+
+import {
+  all,
+  audio,
+  click,
+  column,
+  copy,
+  finish,
+  heading,
+  heard,
+  looks,
+  next,
+  opener,
+  perform,
+  press,
+  ready,
+  reset,
+  speaksPlainly,
+  up,
+} from './helpers/lessonDriver';
 
 const SCREENS = {
   staff: StaffLesson,
@@ -55,89 +43,9 @@ const SCREENS = {
   skip: SkipLesson,
   time: TimeLesson,
   page: PageLesson,
-} satisfies Partial<Record<LessonId, ComponentType>>;
-class Still {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-function open<L extends keyof typeof SCREENS>(id: L, step: (typeof LESSONS)[L][number], runs = 0) {
-  useLesson.setState({ open: id, at: { ...unplayed(), [id]: { step: 0, runs } } });
-  goToStep((LESSONS[id] as readonly string[]).indexOf(step));
-  const Screen: ComponentType = SCREENS[id];
-  render(<Screen />);
-}
-const click = async (name: string | RegExp) => {
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name }));
-  });
 };
-/** Keys or frets, one after another. */
-const press = async (...notes: number[]) => {
-  for (const n of notes)
-    await act(async () => {
-      fireEvent.click(document.querySelector(`.ft-board [data-midi="${n}"]`)!, { detail: 0 });
-    });
-};
-const up = (notes: readonly number[], low = 60) => notes.map((n) => low + n);
-const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
-const column = async (i: number) => {
-  await act(async () => {
-    fireEvent.click(all('.ft-column')[i]);
-  });
-};
-/** How each note on the staff looks. */
-const looks = () => all('.ft-head').map((x) => x.dataset.look);
-const next = () => all('.ft-here[data-look="next"]').length;
-const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
-const copy = () => document.querySelector('.ft-copy')!.textContent;
-const ready = () => document.querySelector('.ft-foot [data-ready]') !== null;
-const heard = () => audio.phrases.at(-1)!.map((n) => midi(n.note));
-const finish = async () => {
-  await act(async () => {
-    audio.now += 60_000;
-    audio.on!.onComplete();
-  });
-};
-/** Starts a tune, plays each note at its beat, `wrong` ones a step off, and lets it go by. */
-const perform = async (
-  button: string,
-  tune: Tune,
-  gap: number,
-  wrong: (i: number) => boolean = () => false,
-) => {
-  audio.now += 1000;
-  const from = audio.now;
-  await click(button);
-  const { on } = audio;
-  for (const [i, beat] of starts(tune.beats).entries()) {
-    audio.now = from + (4 + beat) * gap * 1000;
-    const drum = document.querySelector('.ft-drum');
-    if (!drum) await press(60 + tune.notes[i] + (wrong(i) ? 1 : 0));
-    else if (!wrong(i))
-      await act(async () => {
-        fireEvent.keyDown(drum, { key: ' ' });
-        fireEvent.keyUp(drum, { key: ' ' });
-      });
-  }
-  await act(async () => {
-    audio.now = from + 20 * gap * 1000;
-    on!.onComplete();
-  });
-};
-
-beforeEach(() => {
-  vi.stubGlobal('ResizeObserver', Still);
-  audio.now = 1e7;
-  vi.spyOn(performance, 'now').mockImplementation(() => audio.now);
-  audio.phrases = [];
-  localStorage.clear();
-  useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
-});
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+const open = opener(SCREENS);
+reset();
 
 describe('The staff', () => {
   it('writes down what is played, and only that', async () => {
@@ -290,7 +198,7 @@ describe('Notes in time', () => {
   });
   it('is played with the beat; a miss shows where, and the next try is slower', async () => {
     open('time', 'play');
-    await perform('Start', CLAIR, PACES[0], (i) => i % 2 === 1);
+    await perform('Start', CLAIR, PACES[0], { wrong: (i) => i % 2 === 1 });
     expect(heading()).toBe('✗Nearly. Once more');
     expect(looks()).toEqual(CLAIR.notes.map((_, i) => (i % 2 ? 'wrong' : 'right')));
     expect(ready()).toBe(false);
@@ -349,26 +257,4 @@ describe('on the guitar', () => {
   });
 });
 
-describe.each(['en', 'pt', 'es'])('every screen in %s', (lang) => {
-  beforeEach(async () => {
-    await i18n.changeLanguage(lang);
-  });
-  afterEach(async () => {
-    await i18n.changeLanguage('en');
-  });
-  it('says one thing to do and marks what to press', () => {
-    const titles: string[] = [];
-    for (const id of Object.keys(SCREENS) as (keyof typeof SCREENS)[])
-      for (const step of LESSONS[id]) {
-        open(id, step as never);
-        const title = heading()!;
-        expect(title.length, id + step).toBeGreaterThan(3);
-        expect(title.length, title).toBeLessThan(28);
-        expect(all('.ft-scroll [data-call]').length, id + step).toBeGreaterThan(0);
-        expect(ready(), id + step).toBe(false);
-        titles.push(title);
-        cleanup();
-      }
-    expect(titles).toHaveLength(25);
-  });
-});
+describe.each(['en', 'pt', 'es'])('every screen in %s', (lang) => speaksPlainly(SCREENS, lang));

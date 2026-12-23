@@ -1,11 +1,11 @@
 import { useWords } from '../words';
-import { onLine, stepOf } from './staff';
+import type { Sign } from './glyphs';
+import { stepOf } from './staff';
 
 /** Where a note stands, for whoever hears the screen. */
 export function usePlaces() {
   const { w } = useWords();
-  return (n: number) => {
-    const step = stepOf(n);
+  const where = (step: number) => {
     if (!step)
       return w(
         'on a ledger line below the staff',
@@ -18,8 +18,19 @@ export function usePlaces() {
         'no espaço logo abaixo da pauta',
         'en el espacio justo debajo del pentagrama',
       );
-    return onLine(n)
+    return step % 2 === 0
       ? w('on line ', 'na linha ', 'en la línea ') + step / 2
       : w('in space ', 'no espaço ', 'en el espacio ') + (step - 1) / 2;
+  };
+  return (n: number, flat?: boolean, sign?: Sign) => {
+    const step = stepOf(n, flat);
+    const before = !sign
+      ? ''
+      : (sign === '♯'
+          ? w('sharp', 'sustenido', 'sostenido')
+          : sign === '♭'
+            ? w('flat', 'bemol', 'bemol')
+            : w('natural', 'bequadro', 'becuadro')) + ' ';
+    return before + where(step);
   };
 }

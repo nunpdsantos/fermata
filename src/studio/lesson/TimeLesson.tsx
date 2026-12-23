@@ -1,80 +1,15 @@
-import { tone } from '../music';
 import { useWords } from '../words';
-import { useState } from 'react';
 import { NoteSign } from './NoteSign';
-import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
+import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { GAP } from './pulse';
 import { deal } from './cards';
-import { InTime, Quiz } from './reading';
-import { Score } from './Score';
+import { InTime, Quiz, Watch } from './reading';
 import { CLAIR, FILL } from './staff';
-import { useEight, useOctave } from './useOctave';
+import { useOctave } from './useOctave';
 import { usePlayer } from './usePlayer';
 
 const SIZES = [1, 2, 4];
-
-function Watch({ player, done }: StepProps) {
-  const { w } = useWords();
-  const octave = useOctave(player);
-  const eight = useEight(player);
-  const [heard, setHeard] = useState(false);
-  const tune = CLAIR.notes.map((n) => octave.at(n));
-  const { now } = player;
-  const at = now.id === 'tune' ? now.at : null;
-  return (
-    <Page
-      label={w('Watch and listen', 'Vê e ouve', 'Mira y escucha')}
-      title={
-        heard && now.id !== 'tune'
-          ? w('Every four beats, a line', 'Quatro tempos, uma barra', 'Cuatro tiempos, una línea')
-          : w('Follow the notes', 'Segue as notas', 'Sigue las notas')
-      }
-      copy={
-        heard &&
-        now.id !== 'tune' &&
-        w('Between two lines: one bar.', 'Entre duas barras: um compasso.', 'Entre dos líneas: un compás.')
-      }
-      stage={
-        <Instrument
-          player={player}
-          hold={octave.hold}
-          grip={octave.show(at !== null ? [tune[at]] : [])}
-          lit={at !== null ? [tune[at]] : []}
-        />
-      }
-    >
-      <Score
-        notes={CLAIR.notes.map((n, i) => ({ n, beats: CLAIR.beats[i] }))}
-        look={(i) => (i === at ? 'on' : undefined)}
-        follow={at ?? undefined}
-        eight={eight}
-      />
-      <Actions
-        player={player}
-        call={!heard}
-        items={[
-          {
-            id: 'tune',
-            label: heard
-              ? w('Listen again', 'Ouvir outra vez', 'Escuchar otra vez')
-              : w('Listen', 'Ouvir', 'Escuchar'),
-            run: () =>
-              player.line(
-                'tune',
-                tune.map(tone),
-                { gap: GAP, beats: CLAIR.beats, ring: CLAIR.beats.at(-1)! * GAP },
-                () => {
-                  setHeard(true);
-                  done();
-                },
-              ),
-          },
-        ]}
-      />
-    </Page>
-  );
-}
 
 /** "Notes in time": bars, and a tune played with the beat. */
 export default function TimeLesson() {
@@ -93,7 +28,20 @@ export default function TimeLesson() {
       id="time"
       player={player}
       screens={{
-        watch: (props) => <Watch {...props} />,
+        watch: (props) => (
+          <Watch
+            {...props}
+            label={w('Watch and listen', 'Vê e ouve', 'Mira y escucha')}
+            ask={w('Follow the notes', 'Segue as notas', 'Sigue las notas')}
+            tune={CLAIR}
+            won={w('Every four beats, a line', 'Quatro tempos, uma barra', 'Cuatro tiempos, una línea')}
+            wonCopy={w(
+              'Between two lines: one bar.',
+              'Entre duas barras: um compasso.',
+              'Entre dos líneas: un compás.',
+            )}
+          />
+        ),
         bar: (props) => (
           <Quiz
             {...props}
@@ -115,7 +63,7 @@ export default function TimeLesson() {
             hear={({ shown }) =>
               player.line(
                 'card',
-                shown!.map(({ n }) => tone(octave.at(n))),
+                shown!.map(({ n }) => octave.tone(n)),
                 {
                   gap: GAP,
                   beats: shown!.map((x) => x.beats!),
@@ -136,7 +84,7 @@ export default function TimeLesson() {
               'Uma batida por nota, longa ou curta.',
               'Un toque por nota, larga o corta.',
             )}
-            tune={CLAIR}
+            tunes={[CLAIR]}
             drum
             won={w('You tapped it in time', 'Bateste a tempo', 'Lo tocaste a tiempo')}
             wonCopy={title}
@@ -148,7 +96,7 @@ export default function TimeLesson() {
             label={w('With the beat', 'Com a pulsação', 'Con el pulso')}
             ask={w('Play it in time', 'Toca a tempo', 'Tócala a tiempo')}
             copy={w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.')}
-            tune={CLAIR}
+            tunes={[CLAIR]}
             won={w('You read it in time', 'Leste a tempo', 'La leíste a tiempo')}
             wonCopy={title}
           />

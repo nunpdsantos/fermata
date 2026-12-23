@@ -65,7 +65,7 @@ describe('the staff', () => {
     expect(layOut([{ n: 7 }], 'plain').placed[0].at).toBe(1);
   });
   it('higher in sound is higher on the staff, one place at a time', () => {
-    expect(FIVE.map(stepOf)).toEqual([0, 1, 2, 3, 4]);
+    expect(FIVE.map((n) => stepOf(n))).toEqual([0, 1, 2, 3, 4]);
     expect(FIVE.map(onLine)).toEqual([true, false, true, false, true]);
   });
 });
@@ -189,7 +189,7 @@ describe('a tune played with the beat', () => {
       return x ? [{ t: x[0], n: x[1] }] : [];
     });
   const judged = (tune: Tune, change: Parameters<typeof play>[1], anyNote = false) =>
-    judgeTune(play(tune, change), tune, beats, gap, anyNote);
+    judgeTune(play(tune, change), tune, beats[0], gap, anyNote);
   it('is good when the notes are right and near their beats, on a slow phone too', () => {
     for (const tune of [CLAIR, HANS[0]])
       for (const late of [0, 0.08, 0.15]) {
@@ -217,8 +217,8 @@ describe('a tune played with the beat', () => {
   it('on the drum only the lengths count: a tap on every beat is not the tune', () => {
     expect(judged(CLAIR, (t) => [t, 0], true).good).toBe(true);
     const each = beats.map((t) => ({ t, n: 0 }));
-    expect(judgeTune(each, CLAIR, beats, gap, true).good).toBe(false);
-    expect(judgeTune([], CLAIR, beats, gap, true).good).toBe(false);
+    expect(judgeTune(each, CLAIR, beats[0], gap, true).good).toBe(false);
+    expect(judgeTune([], CLAIR, beats[0], gap, true).good).toBe(false);
   });
   it('goes by to a tick of four, the first stronger, and no slower than fifty a minute', () => {
     const { notes, at, length } = ticks(16, BAR, gap);

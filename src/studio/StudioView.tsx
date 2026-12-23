@@ -20,6 +20,12 @@ const SCREENS = {
   skip: lazy(() => import('./lesson/SkipLesson')),
   time: lazy(() => import('./lesson/TimeLesson')),
   page: lazy(() => import('./lesson/PageLesson')),
+  eighth: lazy(() => import('./lesson/EighthLesson')),
+  rest: lazy(() => import('./lesson/RestLesson')),
+  three: lazy(() => import('./lesson/ThreeLesson')),
+  dot: lazy(() => import('./lesson/DotLesson')),
+  copy: lazy(() => import('./lesson/CopyLesson')),
+  dance: lazy(() => import('./lesson/DanceLesson')),
 } satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Path = lazy(() => import('./front/Path'));

@@ -1,5 +1,7 @@
 import { useAppStore } from '../../state/store';
 import { fretsFor, lowestC, OCTAVE, placed } from './highLow';
+import { tone } from '../music';
+import type { Sound } from './staff';
 import type { Player } from './usePlayer';
 
 /**
@@ -16,6 +18,8 @@ export function useOctave(player: Player, { under = 0, over = OCTAVE } = {}) {
     low,
     capo,
     at: (offset: number) => low + offset,
+    /** The same, to be heard; a rest is nothing to hear. */
+    tone: (n: Sound) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low - under, low + over] as const) : frets,
     show: (notes: readonly number[]) => placed(notes, piano ? null : opens, frets),
   };

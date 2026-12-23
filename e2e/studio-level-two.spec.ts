@@ -1,5 +1,5 @@
-import { test, expect, type Browser, type Page } from '@playwright/test';
-import { auditPage } from './helpers/designAudit';
+import { test, expect } from '@playwright/test';
+import { CHOICES, COLUMNS, main, next, on, perform, press, quiz, ready, visit, type Opts, type Visit } from './helpers/studioLessons';
 
 /**
  * Level 2, "First notes", while it is being tried (23 December 2026): "The
@@ -8,97 +8,10 @@ import { auditPage } from './helpers/designAudit';
  * What they say about music, and how a tune is judged, is checked in
  * src/studio/__tests__/.
  */
-const LOCALE = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' } as const;
-type Lang = keyof typeof LOCALE;
-interface Opts { lang?: Lang; w?: number; h?: number; how?: string }
-async function visit(browser: Browser, url: string, { lang = 'en', w = 390, h = 664, how }: Opts = {}) {
-  const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] }, locale: LOCALE[lang],
-    viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000,
-    reducedMotion: 'reduce', serviceWorkers: 'block', colorScheme: how === 'night' ? 'dark' : 'light',
-  });
-  if (how)
-    await context.addInitScript((how) => {
-      if (localStorage.getItem('music-theory-app')) return;
-      localStorage.setItem('music-theory-app', JSON.stringify({
-        state: { instrument: how === 'guitar' ? 'guitar' : 'piano', lastView: 'explore', ...(how === 'night' ? { themeMode: 'fermata-night' } : {}) }, version: 6,
-      }));
-      localStorage.setItem('fermata-welcome-v1', 'seen');
-    }, how);
-  const page = await context.newPage();
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(url);
-  await expect(page.locator('.ft-frame').first()).toBeVisible();
-  const look = async (name: string) => {
-    const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
-    expect.soft(audit.fontViolations, name).toEqual([]);
-    expect.soft(audit.contrastViolations, name).toEqual([]);
-    expect.soft(audit.clipViolations, name).toEqual([]);
-    expect.soft(audit.tapViolations, name).toEqual([]);
-    expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
-    // What to press is on screen before any scrolling.
-    const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
-    for (const button of await page.locator('.ft-scroll button[data-call]').all()) {
-      const box = (await button.boundingBox())!;
-      expect.soft(box.y + box.height, name).toBeLessThanOrEqual(floor + 0.5);
-    }
-    if (w === 390)
-      expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name).toBeLessThanOrEqual(1);
-  };
-  return { context, page, look, errors, low: how === 'guitar' ? 48 : 60 };
-}
-type Visit = Awaited<ReturnType<typeof visit>>;
 const ODE = [4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2];
 const CLAIR = [0, 0, 0, 2, 4, 2, 0, 4, 2, 2, 0];
 const SECOND = [7, 4, 4, 5, 2, 2, 0, 4, 7, 7, 0];
 const PAGE = [[7, 4, 4, 5, 2, 2, 0, 2, 4, 5, 7, 7, 7], SECOND, [2, 2, 2, 2, 2, 4, 5, 4, 4, 4, 4, 4, 5, 7], SECOND];
-const main = (page: Page) => page.locator('.ft-actions [data-main]');
-const next = (page: Page) => page.locator('.ft-foot button').last();
-const ready = (page: Page) => expect(next(page)).toHaveAttribute('data-ready', 'true');
-const on = (page: Page, step: string) => expect(page.locator('.ft-lesson')).toHaveAttribute('data-step', step);
-const press = async ({ page, low }: Visit, ...notes: number[]) => {
-  for (const n of notes) await page.locator(`.ft-board [data-midi="${low + n}"]`).first().click();
-};
-/** Four questions, the first answered wrong or right as it comes; the looks are taken on the way. */
-async function quiz({ page, look }: Visit, name: string, answers: string) {
-  const answer = (i: number) => page.locator(answers).nth(i);
-  await expect(answer(0)).toHaveAttribute('data-call', 'true', { timeout: 10_000 });
-  await look(name);
-  await answer(0).click();
-  await expect(page.locator('h1[data-verdict]')).toBeVisible();
-  await look(name + ', answered');
-  for (let i = 1; i < 4; i++) {
-    await main(page).click();
-    await expect(answer(1)).toHaveAttribute('data-call', 'true', { timeout: 10_000 });
-    await answer(1).click();
-    await expect(answer(1)).toHaveAttribute('data-verdict', /right|wrong/);
-  }
-  await ready(page);
-  await look(name + ', done');
-}
-const CHOICES = '.ft-choices button';
-const COLUMNS = '.ft-column';
-/** Plays each note as its turn lights, in the page itself: a test's own clicks arrive too unevenly to be judged. */
-const perform = (page: Page, notes: number[]) =>
-  page.evaluate((notes) => {
-    const w = window as typeof window & { stopPlaying?: () => void };
-    w.stopPlaying?.();
-    let last: string | null = null;
-    let i = 0;
-    const watch = new MutationObserver(() => {
-      const at = document.querySelector('.ft-here[data-look="on"]')?.getAttribute('x');
-      if (!at || at === last) return;
-      last = at;
-      const drum = document.querySelector('.ft-drum');
-      drum?.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-      drum?.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
-      if (!drum) document.querySelector<HTMLElement>(`.ft-board [data-midi="${notes[i]}"]`)!.click();
-      i++;
-    });
-    watch.observe(document.querySelector('.ft-page')!, { subtree: true, attributes: true, childList: true });
-    w.stopPlaying = () => watch.disconnect();
-  }, notes);
 
 const WALKS: Record<string, (v: Visit) => Promise<void>> = {
   async staff(v) {

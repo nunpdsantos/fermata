@@ -1,4 +1,3 @@
-import { tone } from '../music';
 import { useWords } from '../words';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
@@ -33,7 +32,7 @@ export default function SkipLesson() {
   const hear = (pair: Card, finished?: () => void) =>
     player.line(
       'card',
-      (pair.shown ?? pair.notes).map(({ n }) => tone(octave.at(n))),
+      (pair.shown ?? pair.notes).map(({ n }) => octave.tone(n)),
       { gap: 0.7, ring: 0.8 },
       finished,
     );

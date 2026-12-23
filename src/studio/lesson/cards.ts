@@ -11,6 +11,9 @@ export interface Card {
   options?: readonly { label: ReactNode; said?: string }[];
   /** What is asked, when it is not the same each time. */
   ask?: string;
+  /** Beats in a bar, and whether the time signature is written. */
+  bar?: number;
+  meter?: boolean;
   right: number;
   yes: string;
   no: string;
