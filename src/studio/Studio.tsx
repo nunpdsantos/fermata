@@ -437,11 +437,14 @@ export default function Studio() {
           : notes
             ? w('Find another ', 'Encontra outro ', 'Encuentra otro ') + noteName(firstNote)
             : intervals
-              ? w('How far apart?', 'Qual é a distância?', '¿A qué distancia están?')
+              ? w('Which note is higher?', 'Qual é a nota mais aguda?', '¿Cuál es la nota más aguda?')
               : keys || sequence
                 ? w('Which note feels like home?', 'Qual é a tónica?', '¿Cuál es la tónica?')
                 : w('Find the smallest step', 'Encontra o menor passo', 'Encuentra el paso menor');
   const solved = heard === 'yes';
+  // A question waits for its answer: until then nothing on screen may give it away.
+  const answering = path === 'learn';
+  const asking = answering && !practice && !compare && !solved;
   // What a right answer teaches: about the note just played, not the one shown.
   function confirmation() {
     const value = response.played;
@@ -515,9 +518,9 @@ export default function Studio() {
                   )
                 : intervals
                   ? w(
-                      'Count the half steps. Tap the higher note.',
-                      'Conta os meios-tons. Toca na nota mais aguda.',
-                      'Cuenta los semitonos y toca la nota más aguda.',
+                      'Play both, then tap the higher one.',
+                      'Ouve as duas e toca na mais aguda.',
+                      'Escucha las dos y toca la más aguda.',
                     )
                   : keys || sequence
                     ? w(
@@ -530,6 +533,43 @@ export default function Studio() {
                         'Ouve a escala e toca a nota superior do menor passo.',
                         'Escucha la escala y toca la nota superior del paso menor.',
                       );
+  const circle = keys && !asking && (
+    <div className="ft-circle">
+      <CircleOfFifths signatureInFacts />
+      <div className="ft-degrees">
+        {keyChords(keyMode).map(({ chord: c, numeral }) => (
+          <button
+            key={numeral}
+            onClick={() => {
+              choose(c);
+              showPath('explore');
+            }}
+          >
+            <span>{numeral}</span>
+            {chordSymbol(c)}
+          </button>
+        ))}
+      </div>
+      <div className="ft-key-facts">
+        {info.facts.map((f) => (
+          <button
+            key={f.id}
+            disabled={f.id === 'signature'}
+            onClick={() => {
+              if (f.id === 'relative') {
+                const r = relativeKey(keyMode);
+                selectScale(r.root, r.mode === 'major' ? 'major' : 'natural_minor');
+              } else if (f.id === 'parent') selectScale(keyMode.root, 'major');
+              else selectScale(preferredRootSpelling(pc(key) + (f.id === 'dominant' ? 7 : 5), scale), scale);
+            }}
+          >
+            <small>{f.label}</small>
+            {f.value}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
   const missing = chords
     ? actual.notes.filter((n) => !grip.notes.some((x) => pc(x) === pc(n))).map(noteName)
     : [];
@@ -784,47 +824,7 @@ export default function Studio() {
                 )}
               </p>
             )}
-            {keys && (
-              <div className="ft-circle">
-                <CircleOfFifths signatureInFacts />
-                <div className="ft-degrees">
-                  {keyChords(keyMode).map(({ chord: c, numeral }) => (
-                    <button
-                      key={numeral}
-                      onClick={() => {
-                        choose(c);
-                        showPath('explore');
-                      }}
-                    >
-                      <span>{numeral}</span>
-                      {chordSymbol(c)}
-                    </button>
-                  ))}
-                </div>
-                <div className="ft-key-facts">
-                  {info.facts.map((f) => (
-                    <button
-                      key={f.id}
-                      disabled={f.id === 'signature'}
-                      onClick={() => {
-                        if (f.id === 'relative') {
-                          const r = relativeKey(keyMode);
-                          selectScale(r.root, r.mode === 'major' ? 'major' : 'natural_minor');
-                        } else if (f.id === 'parent') selectScale(keyMode.root, 'major');
-                        else
-                          selectScale(
-                            preferredRootSpelling(pc(key) + (f.id === 'dominant' ? 7 : 5), scale),
-                            scale,
-                          );
-                      }}
-                    >
-                      <small>{f.label}</small>
-                      {f.value}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {!answering && circle}
           </section>
           <div className="ft-stage">
             <Board
@@ -841,11 +841,14 @@ export default function Studio() {
               }
               target={target ? midi(target) : undefined}
               tap={tap}
-              canReveal={!target}
+              canReveal={!target && (!asking || notes)}
+              quiet={asking}
               stacked={chords || sequence}
               tight={welcoming || sideways}
               signature={keys ? (getKeySignatureForScale(key, scale) ?? undefined) : undefined}
             />
+            {/* Under the board: nothing may move under the finger that has just answered. */}
+            {answering && circle}
             {welcoming ? (
               <WelcomeDoors />
             ) : (

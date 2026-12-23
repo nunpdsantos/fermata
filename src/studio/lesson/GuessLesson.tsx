@@ -53,7 +53,7 @@ export default function GuessLesson() {
             up,
             FAR,
             [4, 5, 8],
-            w('Listen for the width.', 'Repara na largura.', 'Fíjate en la distancia.'),
+            w('Listen for the width.', 'Ouve a distância.', 'Fíjate en la distancia.'),
           ),
         down: (props) =>
           guess(

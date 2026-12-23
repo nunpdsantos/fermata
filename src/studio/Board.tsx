@@ -22,7 +22,10 @@ interface Props {
   target?: number;
   changedPitch?: number;
   tap: (n: number, staff: boolean) => void;
+  /** The notes shown wear their names. */
   canReveal: boolean;
+  /** A question waits for its answer: the notes shown are dots, and no key is named but the one being played. */
+  quiet?: boolean;
   /** The notes sound together: written as one stacked chord. */
   stacked?: boolean;
   /** Give the empty room above the staff to the instrument (the welcome, on a short phone). */
@@ -35,6 +38,8 @@ interface Props {
   hold?: readonly [number, number];
   /** What the last note played was: its sign stands on that key or fret instead of the name. */
   mark?: Mark;
+  /** One touch is one note: sliding on to the next key plays nothing. */
+  still?: boolean;
   /** What a key or fret is called that is not one of the notes shown; "F♯" and the like, unless a lesson writes flats. */
   named?: (n: number) => PitchedNote;
 }
@@ -42,6 +47,8 @@ export interface Mark {
   n: number;
   sign: string;
   wrong?: boolean;
+  /** Neither right nor wrong: counted on the way. */
+  step?: boolean;
 }
 export function Board({
   free,
@@ -52,12 +59,14 @@ export function Board({
   changedPitch,
   tap,
   canReveal,
+  quiet,
   stacked,
   signature,
   tight,
   bare,
   hold,
   mark,
+  still,
   named = tone,
 }: Props) {
   const { w, lang } = useWords();
@@ -158,7 +167,7 @@ export function Board({
         data-change={(selected && n % 12 === changedPitch) || undefined}
         data-on={on || undefined}
         data-target={(selected && n === target) || undefined}
-        data-mark={marked ? (mark.wrong ? 'wrong' : 'right') : undefined}
+        data-mark={marked ? (mark.wrong ? 'wrong' : mark.step ? 'step' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
         aria-label={
           // The name written on it comes first, when that is not the letter.
@@ -172,7 +181,7 @@ export function Board({
           hit(e.pointerId, n);
         }}
         onPointerMove={(e) => {
-          if (!touches.current.has(e.pointerId)) return;
+          if (still || !touches.current.has(e.pointerId)) return;
           const b = document
             .elementFromPoint(e.clientX, e.clientY)
             ?.closest<HTMLButtonElement>('button[data-midi]');
@@ -185,11 +194,11 @@ export function Board({
           if (e.detail === 0) tap(n, true);
         }}
       >
-        {(selected && canReveal) || on || target === n || marked ? (
-          <span>{marked ? mark.sign : text}</span>
+        {(selected && (canReveal || quiet)) || on || target === n || marked ? (
+          <span>{marked ? mark.sign : canReveal || on || target === n ? text : ''}</span>
         ) : open ? (
           <small>{text}</small>
-        ) : piano && n % 12 === 0 ? (
+        ) : piano && n % 12 === 0 && !quiet ? (
           <small>{position(note)}</small>
         ) : null}
       </button>
@@ -270,7 +279,7 @@ export function Board({
                   style={{ left: x, width: Math.max(23, step) }}
                   onClick={() => tap(midi(note), true)}
                 >
-                  <span>{(sol && solfegeName(note, lang)) || nameOf(note)}</span>
+                  <span>{quiet && !canReveal ? '' : (sol && solfegeName(note, lang)) || nameOf(note)}</span>
                 </button>
               );
             })}

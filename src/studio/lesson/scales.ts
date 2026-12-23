@@ -111,7 +111,8 @@ export const DARK: readonly number[] = [0, 2, 3, 5, 7, 5, 3, 2, 3, 0];
 /** Which of the notes does the sign at the start change? */
 export const CHANGED: readonly { signature: number; notes: readonly number[]; right: number }[] = [
   { signature: -1, notes: [9, 10, 7], right: 1 },
-  { signature: 1, notes: [7, 4, 6], right: 2 },
+  // The sharp stands on the top line: first the note on that line, then the same note lower down.
+  { signature: 1, notes: [14, 16, 18], right: 2 },
   { signature: 1, notes: [6, 9, 2], right: 0 },
   { signature: -1, notes: [12, 9, 10], right: 2 },
   { signature: 1, notes: [4, 6, 9], right: 1 },

@@ -23,6 +23,13 @@ interface Now {
 /** Handed over at no volume: the screen still needs to know when it comes. */
 const REST: PitchedNote = { natural: 'C', accidental: '', octave: 4 };
 const SILENT: Now = { id: '', at: null };
+/** A phone may refuse sound, or never say whether it will start. */
+const PATIENCE_MS = 3000;
+const awake = () =>
+  Promise.race([
+    resumeAudio(),
+    new Promise<never>((_, refuse) => setTimeout(() => refuse(new Error('no sound')), PATIENCE_MS)),
+  ]);
 
 /** A lesson's one voice: notes in a line, a chord, a song once through, or a song going round. */
 export function usePlayer() {
@@ -32,6 +39,7 @@ export function usePlayer() {
   const volume = useAppStore((s) => s.volume);
   const preset = useAppStore((s) => s.synthPreset);
   const [now, setNow] = useState(SILENT);
+  const [mute, setMute] = useState(false);
   const run = useRef(0);
   const began = useRef(0);
   const [round] = useState(() => new ProgressionLoop());
@@ -77,9 +85,12 @@ export function usePlayer() {
   async function once(id: string, cycle: Cycle, finished?: () => void) {
     const token = begin(id);
     try {
-      await resumeAudio();
+      await awake();
+      setMute(false);
     } catch {
-      if (token === run.current) setNow(SILENT);
+      if (token !== run.current) return;
+      setNow(SILENT);
+      setMute(true);
       return;
     }
     if (token !== run.current) return;
@@ -102,6 +113,8 @@ export function usePlayer() {
     piano,
     opens,
     now,
+    /** The last thing asked for could not be heard. */
+    mute,
     shape,
     stop,
     note: (n: PitchedNote) =>

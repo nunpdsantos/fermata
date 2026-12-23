@@ -69,13 +69,14 @@ const NO_BASS_URL = '/?chord=C7%235b9/B&inst=guitar';
 
 // No ResizeObserver loop, two ways. (1) No message: the console's, and the
 // window's error events (Chromium reports "ResizeObserver loop completed with
-// undelivered notifications" as an error event). Under reduced motion every
-// property is transitioned (index.css, 0.01 ms), so a size written in an
+// undelivered notifications" as an error event). Until release 23 reduced
+// motion transitioned every property (index.css, 0.01 ms); a size that is
+// transitioned and written in an
 // observer's callback changes a frame later and is never reported: hence
 // (2) a quiet window: every observer of the page counted for 500 ms while
 // nothing changes. A loop calls back every frame (the planted one below:
 // dozens in that time); one or two callbacks are a last size landing late,
-// not a loop (the same 0.01 ms transition: on GitHub's dev shard one came in
+// not a loop (on GitHub's dev shard one came in
 // a row with no chips at all, run 44688260743, first attempt), so two at
 // most are let pass. Two known-positive rows below plant one loop of each kind.
 const consoleSeen = new WeakMap<Page, string[]>();
@@ -738,7 +739,8 @@ for (const lang of LANGS) {
 // ─── The loop detector sees a loop (two known positives) ─────────────────────
 // An observer planted on the page that changes its own target's size each
 // time it is told. (1) With the size not transitioned the browser reports it;
-// (2) with the size transitioned (reduced motion: every property, 0.01 ms) it
+// (2) with the size transitioned (0.01 ms, as reduced motion did to every
+// property until release 23) it
 // reports nothing, but calls back frame after frame: the quiet window sees
 // it. Either way, the check every row above ends on must fail.
 for (const transitioned of [false, true]) {
@@ -750,7 +752,7 @@ for (const transitioned of [false, true]) {
         const w = window as unknown as LoopWindow;
         const el = document.createElement('div');
         el.style.cssText = 'width: 10px; height: 10px';
-        if (!transitioned) el.style.setProperty('transition', 'none', 'important');
+        el.style.setProperty('transition', transitioned ? 'width 0.01ms' : 'none', 'important');
         document.body.append(el);
         const from = w.__roCalls;
         new ResizeObserver(() => { el.style.width = `${parseFloat(el.style.width) + 1}px`; }).observe(el);

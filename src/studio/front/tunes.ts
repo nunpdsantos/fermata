@@ -1,0 +1,94 @@
+/**
+ * The songs of the course, whole, to be played again whenever the learner
+ * likes: each joins the list when the lesson that teaches the last of what
+ * it needs is done (`EARNED` in course.ts). Pure; tunes.test.ts checks it.
+ *
+ * Whose they are and where the notes come from is said beside each tune in the
+ * lessons' own files; what is added here is note for note as the scores on
+ * Wikipedia have it: the second line of "Ode to Joy" (the first again, with
+ * another end), the middle of "Twinkle", the way "Au clair de la lune" comes
+ * back to its first line after the third.
+ */
+import { SAINTS } from '../lesson/chords';
+import { PHRASES } from '../lesson/earTune';
+import { BIRTHDAY } from '../lesson/intervals';
+import { BUNS, CUCKOO } from '../lesson/keeping';
+import { LINE, TWINKLE } from '../lesson/pulse';
+import { MOON } from '../lesson/scales';
+import { CLAIR, HANS, type Sound, type Tune } from '../lesson/staff';
+import type { Said, SongId } from './course';
+import { ODE, ODE_BEATS } from './ode';
+
+type Line = Pick<Tune<Sound>, 'notes' | 'beats'>;
+export interface Song {
+  id: SongId;
+  name: string | Said;
+  /** As it is written, a line at a time; notes are half steps from the lesson's C, or from home for `home`. */
+  lines: readonly Line[];
+  bar?: number;
+  flats?: readonly number[];
+  signature?: number;
+  /** Its home is where the instrument's easiest chords are, and a band plays along. */
+  band?: true;
+  /** Shorter notes than the course writes: read without lengths, and heard with them. */
+  loose?: true;
+  /** The highest note, if that is more than an octave up. */
+  over?: number;
+}
+const up = ({ notes, beats }: Line, by: number): Line => ({
+  notes: notes.map((n) => (n === null ? null : n + by)),
+  beats,
+});
+const twice = <T>(x: T) => [x, x];
+const G = 7;
+const F = 5;
+const B_FLAT = [10];
+
+const TWINKLES: Line = { notes: TWINKLE, beats: [...LINE, ...LINE] };
+const JOY: Line = { notes: ODE, beats: ODE_BEATS };
+export const SONGS: readonly Song[] = [
+  { id: 'hans', name: 'Hänschen klein', lines: HANS },
+  { id: 'buns', name: 'Hot Cross Buns', lines: [BUNS] },
+  {
+    id: 'joy',
+    name: ['Ode to Joy', 'Ode à Alegria', 'Himno de la alegría'],
+    lines: [JOY, { notes: [...ODE.slice(0, -3), 2, 0, 0], beats: ODE_BEATS }],
+  },
+  { id: 'cuckoo', name: 'Kuckuck, Kuckuck', lines: CUCKOO, bar: 3 },
+  {
+    id: 'star',
+    name: ['Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?'],
+    lines: [TWINKLES, { notes: twice([7, 7, 5, 5, 4, 4, 2]).flat(), beats: [...LINE, ...LINE] }, TWINKLES],
+  },
+  {
+    id: 'moon',
+    name: 'Au clair de la lune',
+    lines: [up(CLAIR, G), up(CLAIR, G), MOON, up(CLAIR, G)],
+    signature: 1,
+  },
+  {
+    id: 'jacques',
+    name: 'Frère Jacques',
+    lines: PHRASES.map((p) => up({ notes: twice(p.notes).flat(), beats: twice(p.beats).flat() }, F)),
+    flats: B_FLAT,
+    signature: -1,
+    over: 14,
+  },
+  {
+    id: 'birthday',
+    name: ['Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz'],
+    lines: BIRTHDAY,
+    flats: B_FLAT,
+    signature: -1,
+    loose: true,
+  },
+  { id: 'saints', name: 'When the Saints Go Marching In', lines: SAINTS, band: true },
+];
+/** All its lines as one tune. */
+export const whole = ({ lines, bar, flats, signature }: Song): Tune<Sound> => ({
+  notes: lines.flatMap((l) => l.notes),
+  beats: lines.flatMap((l) => l.beats),
+  ...(bar && { bar }),
+  ...(flats && { flats }),
+  ...(signature && { signature }),
+});

@@ -28,7 +28,7 @@ export default function ChangeLesson() {
             copy={say.four}
             line={STEADY}
             pads={[1]}
-            won={w('Right on the beat', 'Mesmo a tempo', 'Justo a tiempo')}
+            won={w('Right on the beat', 'Mesmo no tempo', 'Justo en el pulso')}
             guide
           />
         ),
@@ -40,7 +40,7 @@ export default function ChangeLesson() {
             copy={w('One press for each box.', 'Um toque por caixa.', 'Un toque por casilla.')}
             line={TO_FOUR}
             pads={[1, 4]}
-            won={w('You changed in time', 'Mudaste a tempo', 'Cambiaste a tiempo')}
+            won={w('You changed in time', 'Mudaste a tempo', 'Has cambiado a tiempo')}
             guide
           />
         ),

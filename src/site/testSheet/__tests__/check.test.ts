@@ -73,7 +73,7 @@ describe('the test page\'s checks', () => {
   });
 
   it('a link off the site from the page', () => {
-    expect(checkTestPage(files((f) => { f.html = f.html.replace('href="/?lang=en"', 'href="https://fermatina.com/?lang=en"'); }))).toContain('/test/: links to https://fermatina.com/?lang=en (the page links only into its own site; the form opens from the script)');
+    expect(checkTestPage(files((f) => { f.html = f.html.replace('href="/?try=start&amp;lang=en"', 'href="https://fermatina.com/?lang=en"'); }))).toContain('/test/: links to https://fermatina.com/?lang=en (the page links only into its own site; the form opens from the script)');
   });
 
   it('found: in the sitemap, in robots.txt, linked from a public page, named by the app\'s index.html', () => {

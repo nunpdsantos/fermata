@@ -98,7 +98,7 @@ export default function TriadLesson() {
             )}
             line={{ chords: FIRST_CHANGE, beats: FIRST_CHANGE.map(() => 4), row: FIRST_CHANGE.length }}
             pads={[1, 4]}
-            won={w('You changed chords', 'Mudaste de acorde', 'Cambiaste de acorde')}
+            won={w('You changed chords', 'Mudaste de acorde', 'Has cambiado de acorde')}
           />
         ),
       }}

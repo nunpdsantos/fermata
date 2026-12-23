@@ -1,9 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { mod } from '../music';
 import { useWords } from '../words';
 import { Chart } from './Chart';
 import { Drum } from './Drum';
-import { moveTo } from './highLow';
+import { moveTo, type Span } from './highLow';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import { between, GAP, starts, sung, ticks, together, type Score as Sounds } from './pulse';
 import type { Card } from './cards';
@@ -24,6 +23,7 @@ import {
 import { ARROW } from './useHunt';
 import { useNames } from './useNames';
 import { useEight, useOctave } from './useOctave';
+import { useSlip } from './useSlip';
 
 /** What the lessons on reading are made of: a tune to watch, a question about the staff, a line to read at your own pace, a line to read with the beat. */
 
@@ -67,7 +67,8 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
     if (last) done();
   }
   function look(i: number): Look | undefined {
-    if (now.id === 'card' && now.at === i) return 'on';
+    // While something is hidden the page may have fewer notes than what sounds.
+    if (now.id === 'card' && now.at === i && notes.length === (card.shown ?? notes).length) return 'on';
     if (options || !answered) return undefined;
     return i === card.right ? 'right' : i === answer ? 'wrong' : undefined;
   }
@@ -189,6 +190,10 @@ interface LineProps extends StepProps {
   meter?: boolean;
   flats?: readonly number[];
   signature?: number;
+  /** How far it goes beyond an octave. */
+  span?: Span;
+  /** Heard whenever one likes, not only once it has been read. */
+  known?: boolean;
 }
 /** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
@@ -211,11 +216,14 @@ export function ReadLine({
   meter,
   flats,
   signature,
+  span,
+  known,
 }: LineProps) {
   const { w } = useWords();
   const called = useNames(flats);
+  const say = useSlip(flats);
   const written = write({ notes, beats, bar, flats, signature });
-  const octave = useOctave(player);
+  const octave = useOctave(player, span);
   const eight = useEight(player);
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
@@ -269,8 +277,6 @@ export function ReadLine({
   const name = (n: number) => called(n - octave.low);
   const go = higher ? w('Higher', 'Mais agudo', 'Más agudo') : w('Lower', 'Mais grave', 'Más grave');
   const arrow = slip !== null ? ARROW[moveTo(slip, want!)] : '';
-  /** The right name in the wrong octave. */
-  const twin = slip !== null && mod(slip - want!) === 0;
   return (
     <Page
       label={`${label} · ${found} / ${tune.length}`}
@@ -289,14 +295,7 @@ export function ReadLine({
         finished
           ? wonCopy
           : slip !== null
-            ? !way &&
-              (twin
-                ? w('That is another ', 'Esse é outro ', 'Ese es otro ') +
-                  name(slip) +
-                  (higher
-                    ? w('. This one is higher.', '. Este é mais agudo.', '. Este es más agudo.')
-                    : w('. This one is lower.', '. Este é mais grave.', '. Este es más grave.'))
-                : w('That was ', 'Esse foi o ', 'Ese era ') + name(slip) + '.')
+            ? !way && say(slip - octave.low, want! - octave.low)
             : !found && copy
       }
       call={!finished}
@@ -328,7 +327,7 @@ export function ReadLine({
           {
             id: 'line',
             label: w('Hear it', 'Ouvir', 'Oírla'),
-            off: !finished,
+            off: !finished && !known,
             run: () => player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
           },
         ]}
@@ -356,6 +355,8 @@ interface TimeProps extends StepProps {
   more?: string;
   end?: boolean;
   meter?: boolean;
+  /** How far it goes beyond an octave. */
+  span?: Span;
 }
 /** One line to play as it goes by: a bar to get ready, then a note each time its turn comes. */
 export function InTime({
@@ -373,9 +374,10 @@ export function InTime({
   more = '',
   end,
   meter,
+  span,
 }: TimeProps) {
   const { w } = useWords();
-  const octave = useOctave(player);
+  const octave = useOctave(player, span);
   const eight = useEight(player);
   const played = useRef<Played[]>([]);
   const [round, setRound] = useState(0);
@@ -394,7 +396,7 @@ export function InTime({
   const from = starts(tune.beats);
   const leadOf = (t: Tune<Sound>) => (echo ? lengthOf(t) : (t.bar ?? BAR));
   const tell = (t: Tune<Sound>, g: number) => {
-    const result = judgeTune(played.current, t, leadOf(t) * g, g, drum);
+    const result = judgeTune(played.current, t, leadOf(t) * g, g, drum ? 'rhythm' : 'notes');
     setRead(result);
     return result;
   };
@@ -506,7 +508,6 @@ export function InTime({
             hold={octave.hold}
             grip={octave.show([])}
             lit={[]}
-            over
             onTap={(n) => hit(n, performance.now())}
           />
         )

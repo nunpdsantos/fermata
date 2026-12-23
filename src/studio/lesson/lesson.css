@@ -104,6 +104,26 @@
 .ft-lesson .ft-board button[data-mark='wrong'] span {
   background: var(--no);
 }
+/* No sound came: said at the top, over whatever is there. */
+.ft-mute {
+  order: -1;
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--no);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+/* A double tap is one tap: what comes under it is not pressed (fresh.ts). */
+.ft-lesson[data-fresh] :is(.ft-foot, .ft-controls),
+.ft-lesson .ft-actions[data-fresh] {
+  pointer-events: none;
+}
+/* Counted on the way to the answer. */
+.ft-lesson .ft-board button[data-mark='step'] span {
+  background: var(--text);
+}
 .ft-lesson .ft-page {
   align-content: center;
 }

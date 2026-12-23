@@ -45,7 +45,7 @@ export default function MoodLesson() {
                   ? w('Raise the middle note', 'Sobe a nota do meio', 'Sube la nota del medio')
                   : w('Lower the middle note', 'Desce a nota do meio', 'Baja la nota del medio'),
                 copy:
-                  w('From ', 'Do ', 'Desde ') +
+                  w('From ', 'A partir do ', 'Desde ') +
                   note(middle) +
                   (dark
                     ? w(', a half step up.', ', meio-tom acima.', ', un semitono arriba.')
@@ -55,8 +55,8 @@ export default function MoodLesson() {
                 chord: triad(root, !dark),
                 won: `${note(root)} ${mood(!dark)}`,
                 wonCopy: dark
-                  ? w('Raised, it is major.', 'Subida, é maior.', 'Subida, es mayor.')
-                  : w('Lowered, it is minor.', 'Descida, é menor.', 'Bajada, es menor.'),
+                  ? w('Raised, it is major.', 'Se sobe, é maior.', 'Si sube, es mayor.')
+                  : w('Lowered, it is minor.', 'Se desce, é menor.', 'Si baja, es menor.'),
               };
             })}
             more={more}

@@ -4,6 +4,11 @@
  * (Spain's Spanish, tú; for the language review). Three sheets and a guide
  * for someone watching a tester.
  *
+ * Rewritten on 23 December 2026 for Studio and its new way in (`/?try=start`,
+ * which "Open Fermatina" opens): until then it sent testers to Classic's start
+ * screen, tour, tracks and Drill. The answers' key changed with it (model.ts),
+ * so an answer to an old task never shows under a new one.
+ *
  * NO APP LABEL IS TYPED HERE. Wherever the sheet names something in the app
  * (a menu item, a tab, a button, a door of the start screen, a lesson), it
  * writes a placeholder that resolve.ts fills in at build time:
@@ -11,6 +16,9 @@
  *                            pages' `appText` does; a missing key fails the
  *                            build), e.g. {{app:report.menuItem}};
  *   {{app:<key>|name=value}} the same with its {{name}} places filled;
+ *   {{studio:<id>}}          a label of Studio's, from studioLabels.ts (Studio
+ *                            writes its words beside their button; a test finds
+ *                            each of them in its source);
  *   {{lesson:<id>}}          a lesson's title, from the curriculum in that
  *                            language (with its overlay);
  *   {{sheet:<path>}}         the sheet's own words (its tabs, its buttons);
@@ -49,16 +57,13 @@ export interface GuideTemplate {
 }
 
 /**
- * Quoted spans that are not words of the app's locale files, each with why:
- *  - "⋯" and "⇄": glyphs drawn on the app's buttons (the menu's three dots,
- *    an SVG; the flip button's arrow, FlipNeckButton.tsx), not words;
- *  - "build this chord": a description of a kind of check, not a label.
- * A test proves none of these is a string of the app's locale files.
+ * The quoted span that is no word of the app: "⋯", the menu's three dots, a
+ * drawing on its button. A test proves it is no string of the locale files.
  */
 export const NOT_LABELS: Record<SheetLang, readonly string[]> = {
-  en: ['⋯', '⇄', 'build this chord'],
-  pt: ['⋯', '⇄', 'constrói este acorde'],
-  es: ['⋯', '⇄', 'construye este acorde'],
+  en: ['⋯'],
+  pt: ['⋯'],
+  es: ['⋯'],
 };
 
 export const UI_TEMPLATES: Record<SheetLang, SheetUi> = {
@@ -199,17 +204,7 @@ export const UI_TEMPLATES: Record<SheetLang, SheetUi> = {
   },
 };
 
-// Shared tasks (the same goal and hint on both "find" sheets).
-const OPEN_GOAL: T3 = {
-  en: 'Open Fermatina and begin in whichever way suits you.',
-  pt: 'Abre a Fermatina e começa da forma que te parecer melhor.',
-  es: 'Abre Fermatina y empieza de la forma que mejor te parezca.',
-};
-const DOTTED_HINT: T3 = {
-  en: 'Words with a dotted line under them can be tapped.',
-  pt: 'Podes tocar nas palavras com um sublinhado pontilhado.',
-  es: 'Puedes pulsar las palabras subrayadas con puntos.',
-};
+// A shared task (the same goal and hint on both "find" sheets).
 const TELL_GOAL: T3 = {
   en: 'Suppose something in the app looks wrong and you want to tell the people who make it. Find where you would do that. You don’t need to send anything.',
   pt: 'Imagina que algo na app parece errado e queres avisar quem a faz. Descobre onde o poderias fazer. Não precisas de enviar nada.',
@@ -233,38 +228,38 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
     tasks: [
       {
         id: 'n1',
-        goal: OPEN_GOAL,
+        goal: {
+          en: 'Open Fermatina with the button above and do what the first screen asks, to the end.',
+          pt: 'Abre a Fermatina com o botão acima e faz o que o primeiro ecrã pede, até ao fim.',
+          es: 'Abre Fermatina con el botón de arriba y haz lo que pide la primera pantalla, hasta el final.',
+        },
         hint: {
-          en: 'On the first screen, choose “{{app:start.door.new.title}}”.',
-          pt: 'No primeiro ecrã, escolhe «{{app:start.door.new.title}}».',
-          es: 'En la primera pantalla, elige «{{app:start.door.new.title}}».',
+          en: 'Tap whatever is green on the piano or the guitar, one note at a time.',
+          pt: 'Carrega no que está a verde, no piano ou na guitarra, uma nota de cada vez.',
+          es: 'Pulsa lo que está en verde, en el piano o en la guitarra, nota a nota.',
         },
       },
       {
         id: 'n2',
         goal: {
-          en: 'Do the first lesson you are offered, right to the end.',
-          pt: 'Faz a primeira lição que te é proposta, até ao fim.',
-          es: 'Haz hasta el final la primera lección que te proponga la app.',
+          en: 'Go on to the next lesson and do it to the end.',
+          pt: 'Avança para a lição seguinte e fá-la até ao fim.',
+          es: 'Pasa a la lección siguiente y hazla hasta el final.',
         },
         hint: {
-          en: 'It is the first lesson of “{{app:tracks.sound.title}}”, under {{app:nav.learn}}.',
-          pt: 'É a primeira lição de «{{app:tracks.sound.title}}», em {{app:nav.learn}}.',
-          es: 'Es la primera lección de «{{app:tracks.sound.title}}», en {{app:nav.learn}}.',
+          en: '“{{studio:next}}” takes you on. Then press the big button, “{{studio:start}}”.',
+          pt: '«{{studio:next}}» faz-te avançar. Depois carrega no botão grande, «{{studio:start}}».',
+          es: '«{{studio:next}}» te lleva adelante. Después pulsa el botón grande, «{{studio:start}}».',
         },
       },
       {
         id: 'n3',
         goal: {
-          en: 'Leave the lessons and play five notes, any notes, on the instrument on screen.',
-          pt: 'Sai das lições e toca cinco notas, quaisquer, no instrumento que aparece no ecrã.',
-          es: 'Sal de las lecciones y toca cinco notas, las que quieras, en el instrumento de la pantalla.',
+          en: 'Do two more lessons. In the box below, name any screen where it was not clear what to do.',
+          pt: 'Faz mais duas lições. Na caixa em baixo, diz em que ecrãs não era claro o que havia a fazer.',
+          es: 'Haz dos lecciones más. En el recuadro de abajo, di en qué pantallas no estaba claro qué había que hacer.',
         },
-        hint: {
-          en: 'Go to {{app:nav.explore}} and tap the piano keys or the guitar strings.',
-          pt: 'Vai a {{app:nav.explore}} e toca nas teclas do piano ou nas cordas da guitarra.',
-          es: 'Ve a {{app:nav.explore}} y pulsa las teclas del piano o las cuerdas de la guitarra.',
-        },
+        hint: null,
       },
       {
         id: 'n4',
@@ -273,42 +268,50 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           pt: 'Muda do piano para a guitarra, ou ao contrário.',
           es: 'Cambia del piano a la guitarra, o al revés.',
         },
-        hint: null,
+        hint: {
+          en: 'Tap the picture of an instrument at the top of the screen.',
+          pt: 'Carrega no desenho de um instrumento, no topo do ecrã.',
+          es: 'Pulsa el dibujo de un instrumento, en la parte de arriba de la pantalla.',
+        },
       },
       {
         id: 'n5',
         goal: {
-          en: 'Find a word on screen that you don’t understand, and get the app to explain it.',
-          pt: 'Encontra no ecrã uma palavra que não percebas e faz com que a app a explique.',
-          es: 'Busca en la pantalla una palabra que no entiendas y haz que la app te la explique.',
+          en: 'Find where you would learn to read written notes. You don’t need to do it now.',
+          pt: 'Descobre onde aprenderias a ler notas escritas. Não precisas de o fazer agora.',
+          es: 'Busca dónde aprenderías a leer notas escritas. No hace falta que lo hagas ahora.',
         },
-        hint: DOTTED_HINT,
+        hint: {
+          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), the levels are listed under the next lesson. “{{studio:firstNotes}}” is level 2.',
+          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), os níveis estão por baixo da próxima lição. «{{studio:firstNotes}}» é o nível 2.',
+          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), los niveles están debajo de la próxima lección. «{{studio:firstNotes}}» es el nivel 2.',
+        },
       },
       {
         id: 'n6',
         goal: {
-          en: 'Find the one-minute tour of the app and watch it.',
-          pt: 'Encontra a visita guiada de um minuto e vê-a.',
-          es: 'Busca la visita guiada de un minuto y mírala.',
+          en: 'Leave the lessons and make something up of your own, with a band playing along.',
+          pt: 'Sai das lições e inventa qualquer coisa tua, com uma banda a acompanhar-te.',
+          es: 'Sal de las lecciones e invéntate algo tuyo, con una banda que te acompañe.',
         },
         hint: {
-          en: 'Open the “⋯” menu at the top and choose “{{app:showMe.menuItem}}”.',
-          pt: 'Abre o menu «⋯» no topo e escolhe «{{app:showMe.menuItem}}».',
-          es: 'Abre el menú «⋯» de arriba y elige «{{app:showMe.menuItem}}».',
+          en: 'Go to {{app:nav.explore}}. “{{studio:playAlong}}” is the first thing there.',
+          pt: 'Vai a {{app:nav.explore}}. «{{studio:playAlong}}» é a primeira coisa que lá está.',
+          es: 'Ve a {{app:nav.explore}}. «{{studio:playAlong}}» es lo primero que hay ahí.',
         },
       },
       { id: 'n8', goal: TELL_GOAL, hint: TELL_HINT },
       {
         id: 'n7',
         goal: {
-          en: 'Close the page completely. Open it again and carry on with your lessons where you stopped.',
-          pt: 'Fecha a página por completo. Abre-a outra vez e continua as lições no ponto onde ficaste.',
-          es: 'Cierra la página del todo. Vuelve a abrirla y sigue con tus lecciones donde lo dejaste.',
+          en: 'Close Fermatina completely. Open it again with the button above and carry on where you stopped.',
+          pt: 'Fecha a Fermatina por completo. Abre-a outra vez com o botão acima e continua no ponto onde ficaste.',
+          es: 'Cierra Fermatina del todo. Vuelve a abrirla con el botón de arriba y sigue donde lo dejaste.',
         },
         hint: {
-          en: 'Open {{app:nav.learn}} and look for your lessons in “{{app:tracks.sound.title}}”.',
-          pt: 'Abre {{app:nav.learn}} e procura as tuas lições em «{{app:tracks.sound.title}}».',
-          es: 'Abre {{app:nav.learn}} y busca tus lecciones en «{{app:tracks.sound.title}}».',
+          en: '{{app:nav.learn}} always shows your next lesson, with one big button.',
+          pt: '{{app:nav.learn}} mostra sempre a tua próxima lição, com um só botão grande.',
+          es: '{{app:nav.learn}} muestra siempre tu próxima lección, con un solo botón grande.',
         },
       },
     ],
@@ -324,101 +327,96 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
     tasks: [
       {
         id: 'p1',
-        goal: OPEN_GOAL,
+        goal: {
+          en: 'Open Fermatina with the button above. Find the way in for someone who already plays, and do the lesson it opens.',
+          pt: 'Abre a Fermatina com o botão acima. Encontra a entrada para quem já toca e faz a lição que ela abre.',
+          es: 'Abre Fermatina con el botón de arriba. Busca la entrada para quien ya toca y haz la lección que abre.',
+        },
         hint: {
-          en: 'On the first screen, choose “{{app:start.door.player.title}}”.',
-          pt: 'No primeiro ecrã, escolhe «{{app:start.door.player.title}}».',
-          es: 'En la primera pantalla, elige «{{app:start.door.player.title}}».',
+          en: '“{{studio:iPlay}}”, at the foot of the first screen.',
+          pt: '«{{studio:iPlay}}», ao fundo do primeiro ecrã.',
+          es: '«{{studio:iPlay}}», al pie de la primera pantalla.',
         },
       },
       {
         id: 'p2',
+        goal: {
+          en: 'Make up a song of four chords and have the app play it round and round.',
+          pt: 'Inventa uma canção de quatro acordes e põe a app a tocá-la em ciclo.',
+          es: 'Invéntate una canción de cuatro acordes y haz que la app la toque una y otra vez.',
+        },
+        hint: {
+          en: 'In {{app:nav.explore}}, open “{{studio:chords}}” at the foot of the screen. Tap four chords, then “{{studio:playSong}}”.',
+          pt: 'Em {{app:nav.explore}}, abre «{{studio:chords}}» ao fundo do ecrã. Carrega em quatro acordes e depois em «{{studio:playSong}}».',
+          es: 'En {{app:nav.explore}}, abre «{{studio:chords}}» al pie de la pantalla. Pulsa cuatro acordes y después «{{studio:playSong}}».',
+        },
+      },
+      {
+        id: 'p3',
         goal: {
           en: 'Take the chords of a song you know (or use G, D, Em and C). Get the app to tell you which key they belong to.',
           pt: 'Pega nos acordes de uma música que conheças (ou usa Sol, Ré, Mi menor e Dó: G, D, Em e C). Faz com que a app te diga a que tonalidade pertencem.',
           es: 'Elige los acordes de una canción que conozcas (o usa Sol, Re, Mi menor y Do: G, D, Em y C). Haz que la app te diga a qué tonalidad pertenecen.',
         },
         hint: {
-          en: 'In {{app:nav.explore}}, open “{{app:progression.open}}” and add your chords.',
-          pt: 'Em {{app:nav.explore}}, abre «{{app:progression.open}}» e adiciona os teus acordes.',
-          es: 'En {{app:nav.explore}}, abre «{{app:progression.open}}» y añade tus acordes.',
+          en: 'In {{app:nav.explore}}, open “{{studio:tools}}”, then “{{studio:progressions}}”, then “{{studio:editChords}}”, and type your chords with a space between them.',
+          pt: 'Em {{app:nav.explore}}, abre «{{studio:tools}}», depois «{{studio:progressions}}» e «{{studio:editChords}}», e escreve os teus acordes separados por espaços.',
+          es: 'En {{app:nav.explore}}, abre «{{studio:tools}}», después «{{studio:progressions}}» y «{{studio:editChords}}», y escribe tus acordes separados por espacios.',
         },
       },
       {
-        id: 'p3',
+        id: 'p4',
         goal: {
           en: 'Make the app play those chords round and round. Then slow it down.',
           pt: 'Põe a app a tocar esses acordes em ciclo. Depois torna-a mais lenta.',
           es: 'Haz que la app toque esos acordes una y otra vez. Luego haz que suene más despacio.',
         },
         hint: {
-          en: '“{{app:progression.loop}}” starts it. “{{app:progression.tempo}}” has slower and faster.',
-          pt: '«{{app:progression.loop}}» começa a tocar. «{{app:progression.tempo}}» tem mais lento e mais rápido.',
-          es: '«{{app:progression.loop}}» lo pone en marcha. «{{app:progression.tempo}}» tiene botones para ir más lento y más rápido.',
+          en: '“{{studio:loop}}” starts it. The bpm beside it opens “{{app:progression.tempo}}”, with slower and faster.',
+          pt: '«{{studio:loop}}» começa a tocar. O número de bpm ao lado abre «{{app:progression.tempo}}», com mais lento e mais rápido.',
+          es: '«{{studio:loop}}» lo pone en marcha. El número de bpm de al lado abre «{{app:progression.tempo}}», con más lento y más rápido.',
         },
       },
       {
-        id: 'p4',
+        id: 'p5',
         goal: {
-          en: 'Guitarists: you want to play the same song with a capo. Find out which chord shapes to play.',
-          pt: 'Para guitarristas: queres tocar a mesma música com um capo. Descobre que formas de acordes deves tocar.',
-          es: 'Para guitarristas: quieres tocar la misma canción con un capo. Averigua qué formas de acordes tienes que tocar.',
+          en: 'Guitarists: a song goes B♭, F, Gm, E♭, which is awkward on the guitar. Find out from the app where a capo makes it easier, and which shapes to play.',
+          pt: 'Para guitarristas: uma música tem os acordes Si♭, Fá, Sol menor e Mi♭ (B♭, F, Gm, E♭), pouco práticos na guitarra. Descobre na app em que traste um capo a torna mais fácil, e que formas deves tocar.',
+          es: 'Para guitarristas: una canción tiene los acordes Si♭, Fa, Sol menor y Mi♭ (B♭, F, Gm, E♭), incómodos en la guitarra. Averigua en la app en qué traste la hace más fácil un capo y qué formas tienes que tocar.',
         },
         hint: {
-          en: 'The {{app:progression.open}} panel has “{{app:progression.capoIdeas}}”. The guitar neck also has a “{{app:capo.setting}}” setting.',
-          pt: 'O painel {{app:progression.open}} tem «{{app:progression.capoIdeas}}». O braço da guitarra também tem uma opção «{{app:capo.setting}}».',
-          es: 'El panel {{app:progression.open}} tiene «{{app:progression.capoIdeas}}». El mástil de la guitarra también tiene una opción «{{app:capo.setting}}».',
+          en: 'Choose the guitar first. Put these chords in as you did before, then open “{{studio:editChords}}” again: “{{app:progression.capoIdeas}}” is near the end.',
+          pt: 'Escolhe primeiro a guitarra. Escreve estes acordes como fizeste antes e abre «{{studio:editChords}}» outra vez: «{{app:progression.capoIdeas}}» está perto do fim.',
+          es: 'Elige primero la guitarra. Escribe estos acordes como antes y abre «{{studio:editChords}}» otra vez: «{{app:progression.capoIdeas}}» está cerca del final.',
         },
       },
       {
-        id: 'p8',
+        id: 'p6',
         goal: {
           en: 'Guitarists: suppose the neck on screen is drawn the opposite way round to how you picture a guitar. Turn it round, then leave it the way you prefer.',
           pt: 'Para guitarristas: imagina que o braço, no ecrã, está desenhado ao contrário de como costumas ver uma guitarra. Inverte-o e, depois, deixa-o como preferires.',
           es: 'Para guitarristas: imagina que el mástil de la pantalla está dibujado al revés de como te imaginas una guitarra. Dale la vuelta y, después, déjalo como prefieras.',
         },
         hint: {
-          en: 'In the row of buttons under the guitar neck there is a button “⇄” called “{{app:neckView.flip}}” (on a phone, drag the instrument panel at the bottom of the screen upwards if you don’t see it).',
-          pt: 'Na linha de botões por baixo do braço da guitarra há um botão «⇄», chamado «{{app:neckView.flip}}» (num telemóvel, puxa para cima o painel do instrumento, ao fundo do ecrã, se não o vires).',
-          es: 'En la fila de botones debajo del mástil de la guitarra hay un botón «⇄» llamado «{{app:neckView.flip}}» (en un móvil, arrastra hacia arriba el panel del instrumento, al pie de la pantalla, si no lo ves).',
+          en: 'Tap the picture of the guitar at the top of the screen: “{{studio:nut}}” and “{{studio:topString}}”.',
+          pt: 'Carrega no desenho da guitarra, no topo do ecrã: «{{studio:nut}}» e «{{studio:topString}}».',
+          es: 'Pulsa el dibujo de la guitarra, en la parte de arriba de la pantalla: «{{studio:nut}}» y «{{studio:topString}}».',
         },
-      },
-      {
-        id: 'p5',
-        goal: {
-          en: 'Do the first lesson of “{{app:tracks.chords.title}}”.',
-          pt: 'Faz a primeira lição de «{{app:tracks.chords.title}}».',
-          es: 'Haz la primera lección de «{{app:tracks.chords.title}}».',
-        },
-        hint: {
-          en: 'It is under {{app:nav.learn}}.',
-          pt: 'Está em {{app:nav.learn}}.',
-          es: 'Está en {{app:nav.learn}}.',
-        },
-      },
-      {
-        id: 'p6',
-        goal: {
-          en: 'Find a word or symbol on screen that you don’t understand, and get the app to explain it.',
-          pt: 'Encontra no ecrã uma palavra ou um símbolo que não percebas e faz com que a app o explique.',
-          es: 'Busca en la pantalla una palabra o un símbolo que no entiendas y haz que la app te lo explique.',
-        },
-        hint: DOTTED_HINT,
       },
       {
         id: 'p7',
         goal: {
-          en: 'Answer a few quick questions in {{app:nav.drill}}.',
-          pt: 'Responde a algumas perguntas rápidas em {{app:nav.drill}}.',
-          es: 'Responde a unas cuantas preguntas rápidas en {{app:nav.drill}}.',
+          en: 'Skip ahead: open “{{studio:threeAtOnce}}”, the first lesson of level 6.',
+          pt: 'Salta em frente: abre «{{studio:threeAtOnce}}», a primeira lição do nível 6.',
+          es: 'Salta hacia adelante: abre «{{studio:threeAtOnce}}», la primera lección del nivel 6.',
         },
         hint: {
-          en: '{{app:nav.drill}} is the third tab at the top. Press “{{app:drill.intro.start}}”.',
-          pt: '{{app:nav.drill}} é o terceiro separador no topo. Carrega em «{{app:drill.intro.start}}».',
-          es: '{{app:nav.drill}} es la tercera pestaña de arriba. Pulsa «{{app:drill.intro.start}}».',
+          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap a level, then one of its dots. You can do any lesson.',
+          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega num nível e depois num dos seus pontos. Podes fazer qualquer lição.',
+          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa un nivel y después uno de sus puntos. Puedes hacer cualquier lección.',
         },
       },
-      { id: 'p9', goal: TELL_GOAL, hint: TELL_HINT },
+      { id: 'p8', goal: TELL_GOAL, hint: TELL_HINT },
     ],
   },
   instrument: {
@@ -474,9 +472,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'En {{app:nav.explore}}, activa el micrófono y toca notas sueltas, despacio.',
         },
         where: {
-          en: 'The {{app:micSwitchEntry.label}} switch at the top of {{app:nav.explore}}.',
-          pt: 'O interruptor {{app:micSwitchEntry.label}} no topo de {{app:nav.explore}}.',
-          es: 'El interruptor {{app:micSwitchEntry.label}} en la parte de arriba de {{app:nav.explore}}.',
+          en: 'Turn it on in the tuner, close the tuner and go to {{app:nav.explore}}. From then on the {{app:micSwitchEntry.label}} switch is at the top of the screen.',
+          pt: 'Liga-o no afinador, fecha o afinador e vai a {{app:nav.explore}}. A partir daí, o interruptor {{app:micSwitchEntry.label}} está no topo do ecrã.',
+          es: 'Actívalo en el afinador, cierra el afinador y ve a {{app:nav.explore}}. Desde ese momento, el interruptor {{app:micSwitchEntry.label}} está en la parte de arriba de la pantalla.',
         },
         expect: {
           en: 'Each note you play lights up on the instrument on screen. Only single notes are recognised, not chords.',
@@ -487,32 +485,19 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
       {
         id: 'i4',
         goal: {
-          en: 'Answer a “build this chord” check by playing the notes on your instrument, one at a time.',
-          pt: 'Responde a uma verificação «constrói este acorde» tocando as notas no teu instrumento, uma de cada vez.',
-          es: 'Responde a una comprobación de «construye este acorde» tocando las notas en tu instrumento, una a una.',
+          en: 'On a piano or a guitar: play the tune of the first lesson on your own instrument, with the microphone on.',
+          pt: 'Num piano ou numa guitarra: toca a melodia da primeira lição no teu instrumento, com o microfone ligado.',
+          es: 'En un piano o una guitarra: toca la melodía de la primera lección en tu instrumento, con el micrófono activado.',
         },
         where: {
-          en: 'For example the check of “{{lesson:l1u34m5}}” ({{app:nav.learn}} → {{app:tracks.sound.title}}, lesson 5). Turn on the {{app:micSwitchEntry.label}} switch shown inside the check.',
-          pt: 'Por exemplo, a verificação da lição 5 de «{{app:tracks.sound.title}}» (em {{app:nav.learn}}). Liga o interruptor {{app:micSwitchEntry.label}} que aparece dentro da verificação.',
-          es: 'Por ejemplo, la comprobación de «{{lesson:l1u34m5}}» ({{app:nav.learn}} → {{app:tracks.sound.title}}, lección 5). Activa el interruptor {{app:micSwitchEntry.label}} que aparece dentro de la comprobación.',
+          en: '{{app:nav.learn}} → “{{studio:firstTune}}”, the first dot of level 1. At the top of the screen, choose the instrument you are holding.',
+          pt: '{{app:nav.learn}} → «{{studio:firstTune}}», o primeiro ponto do nível 1. No topo do ecrã, escolhe o instrumento que vais tocar.',
+          es: '{{app:nav.learn}} → «{{studio:firstTune}}», el primer punto del nivel 1. En la parte de arriba de la pantalla, elige el instrumento que vas a tocar.',
         },
         expect: {
-          en: 'Each note you play is added to your answer.',
-          pt: 'Cada nota que tocas é acrescentada à tua resposta.',
-          es: 'Cada nota que tocas se añade a tu respuesta.',
-        },
-      },
-      {
-        id: 'i5',
-        goal: {
-          en: 'With the microphone on in {{app:nav.explore}}, go to {{app:nav.learn}}.',
-          pt: 'Com o microfone ligado em {{app:nav.explore}}, vai a {{app:nav.learn}}.',
-          es: 'Con el micrófono activado en {{app:nav.explore}}, ve a {{app:nav.learn}}.',
-        },
-        expect: {
-          en: 'The microphone turns itself off. When you come back to {{app:nav.explore}} it is still off.',
-          pt: 'O microfone desliga-se sozinho. Quando voltas a {{app:nav.explore}}, continua desligado.',
-          es: 'El micrófono se desactiva solo. Cuando vuelves a {{app:nav.explore}}, sigue desactivado.',
+          en: 'Each right note moves the tune on, even when the same note comes twice. A wrong note is marked, and you try again.',
+          pt: 'Cada nota certa faz a melodia avançar, mesmo quando a mesma nota se repete. Uma nota errada fica assinalada, e tentas outra vez.',
+          es: 'Cada nota correcta hace avanzar la melodía, incluso cuando la misma nota se repite. Una nota equivocada queda marcada, y lo intentas otra vez.',
         },
       },
       {
@@ -562,14 +547,14 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
       {
         id: 'i9',
         goal: {
-          en: 'With the metronome clicking, start a chord loop in the {{app:progression.open}} panel.',
-          pt: 'Com o metrónomo a tocar, inicia um ciclo de acordes no painel {{app:progression.open}}.',
-          es: 'Con el metrónomo sonando, inicia un bucle de acordes en el panel {{app:progression.open}}.',
+          en: 'With the metronome clicking, start a loop of chords.',
+          pt: 'Com o metrónomo a tocar, põe os acordes a repetir.',
+          es: 'Con el metrónomo sonando, haz que se repitan los acordes.',
         },
         where: {
-          en: '{{app:nav.explore}} → {{app:progression.open}} → {{app:progression.loop}}.',
-          pt: '{{app:nav.explore}} → {{app:progression.open}} → {{app:progression.loop}}.',
-          es: '{{app:nav.explore}} → {{app:progression.open}} → {{app:progression.loop}}.',
+          en: '{{app:nav.explore}} → “{{studio:tools}}” → “{{studio:progressions}}” → “{{studio:loop}}”.',
+          pt: '{{app:nav.explore}} → «{{studio:tools}}» → «{{studio:progressions}}» → «{{studio:loop}}».',
+          es: '{{app:nav.explore}} → «{{studio:tools}}» → «{{studio:progressions}}» → «{{studio:loop}}».',
         },
         expect: {
           en: 'The metronome stops, because the loop keeps its own time, and says so in one line.',
@@ -590,9 +575,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: '{{app:settings.title}} → {{app:midiInput.title}} → «{{app:midiInput.toggle}}».',
         },
         expect: {
-          en: 'The keys you press sound in the app and light up on screen. If your browser cannot do MIDI, the app says so plainly.',
-          pt: 'As teclas que tocas soam na app e acendem-se no ecrã. Se o teu navegador não suportar MIDI, a app di-lo claramente.',
-          es: 'Las teclas que pulsas suenan en la app y se iluminan en la pantalla. Si tu navegador no admite MIDI, la app lo dice claramente.',
+          en: 'The keys you press sound in the app, light up on screen, and count as your answers in a lesson. If your browser cannot do MIDI, the app says so plainly.',
+          pt: 'As teclas que tocas soam na app, acendem-se no ecrã e contam como respostas numa lição. Se o teu navegador não suportar MIDI, a app di-lo claramente.',
+          es: 'Las teclas que pulsas suenan en la app, se iluminan en la pantalla y cuentan como respuestas en una lección. Si tu navegador no admite MIDI, la app lo dice claramente.',
         },
       },
     ],
@@ -685,9 +670,9 @@ export const GUIDE_TEMPLATE: GuideTemplate = {
       h: { en: 'What to look for: someone new to music', pt: 'O que observar: quem está a começar', es: 'Qué observar: alguien que empieza' },
       items: [
         {
-          en: 'Which of the three starting choices they pick, and how long it takes.',
-          pt: 'Qual das três opções iniciais escolhe, e quanto tempo demora.',
-          es: 'Cuál de las tres opciones iniciales elige y cuánto tarda.',
+          en: 'Whether they know what to do on the first screen, and how long it takes them to play a note.',
+          pt: 'Se percebe o que fazer no primeiro ecrã, e quanto tempo demora a tocar uma nota.',
+          es: 'Si entiende qué hacer en la primera pantalla y cuánto tarda en tocar una nota.',
         },
         {
           en: 'Whether they notice they can choose piano or guitar.',
@@ -695,9 +680,9 @@ export const GUIDE_TEMPLATE: GuideTemplate = {
           es: 'Si se da cuenta de que puede elegir piano o guitarra.',
         },
         {
-          en: 'Whether the first lesson makes a sound within its first few seconds.',
-          pt: 'Se a primeira lição produz som nos primeiros segundos.',
-          es: 'Si la primera lección produce sonido en los primeros segundos.',
+          en: 'Whether the very first tap makes a sound.',
+          pt: 'Se o primeiro toque de todos produz som.',
+          es: 'Si el primer toque de todos produce sonido.',
         },
         {
           en: 'Which musical words stop them.',
@@ -720,9 +705,9 @@ export const GUIDE_TEMPLATE: GuideTemplate = {
       h: { en: 'What to look for: someone who plays', pt: 'O que observar: quem já toca', es: 'Qué observar: alguien que ya toca' },
       items: [
         {
-          en: 'Whether they find “{{app:progression.open}}” without help.',
-          pt: 'Se encontra «{{app:progression.open}}» sem ajuda.',
-          es: 'Si encuentra «{{app:progression.open}}» sin ayuda.',
+          en: 'Whether they find “{{studio:progressions}}” without help.',
+          pt: 'Se encontra «{{studio:progressions}}» sem ajuda.',
+          es: 'Si encuentra «{{studio:progressions}}» sin ayuda.',
         },
         {
           en: 'Whether the key the app names is the one they expected.',
@@ -735,9 +720,9 @@ export const GUIDE_TEMPLATE: GuideTemplate = {
           es: 'Si el número debajo de cada acorde le dice algo.',
         },
         {
-          en: 'Whether the capo line makes sense to them (for example “{{app:capo.line|chord=E|shape=D|fret=2}}”).',
-          pt: 'Se percebe a linha do capo (por exemplo, «{{app:capo.line|chord=E|shape=D|fret=2}}»).',
-          es: 'Si entiende la línea del capo (por ejemplo, «{{app:capo.line|chord=E|shape=D|fret=2}}»).',
+          en: 'Whether the capo ideas make sense to them (for example “{{app:progression.capoIdea|fret=3|shapes=G, D, Em, C}}”).',
+          pt: 'Se percebe as ideias de capo (por exemplo, «{{app:progression.capoIdea|fret=3|shapes=G, D, Em, C}}»).',
+          es: 'Si entiende las ideas de capo (por ejemplo, «{{app:progression.capoIdea|fret=3|shapes=G, D, Em, C}}»).',
         },
         {
           en: 'Whether they find how to turn the neck round, and which way they leave it.',

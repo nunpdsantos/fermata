@@ -30,7 +30,7 @@ export default function EighthLesson() {
             names={counts(SHARED, w('&', 'e', 'y'))}
             beat
             gap={GAP * 1.3}
-            won={w('Two share one beat', 'Duas num só tempo', 'Dos en un solo tiempo')}
+            won={w('Two share one beat', 'Duas por tempo', 'Dos en un solo tiempo')}
             wonCopy={w(
               'Joined at the top: two eighth notes.',
               'Unidas em cima: duas colcheias.',

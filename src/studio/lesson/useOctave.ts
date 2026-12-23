@@ -1,20 +1,20 @@
 import { useAppStore } from '../../state/store';
 import { spelled } from './spelling';
-import { fretsFor, lowestC, OCTAVE, placed } from './highLow';
+import { fretsFor, lowestC, OCTAVE, placed, type Span } from './highLow';
 import { tone } from '../music';
 import type { Sound } from './staff';
 import type { Player } from './usePlayer';
 
 /**
  * The octave the lesson uses on the learner's own instrument, and how to show
- * it. `under` and `over`: the half steps below its C and up from it that the
- * lesson needs in view on the piano, when not exactly the octave.
+ * it. `span`: what it needs in view, when that is not exactly the octave.
  */
-export function useOctave(player: Player, { under = 0, over = OCTAVE } = {}) {
+export function useOctave(player: Player, span: Span = {}) {
+  const { under = 0, over = OCTAVE } = span;
   const capo = useAppStore((s) => s.capoFret);
   const { piano, opens } = player;
   const low = lowestC(piano, opens, capo, under);
-  const frets = fretsFor(low, opens, capo);
+  const frets = fretsFor(low, opens, capo, span);
   return {
     low,
     capo,
@@ -23,8 +23,8 @@ export function useOctave(player: Player, { under = 0, over = OCTAVE } = {}) {
     tone: (n: Sound) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low - under, low + over] as const) : frets,
     /** `flats`: the black keys, from C, with the name of the note above. */
-    show: (notes: readonly number[], flats?: readonly number[]) =>
-      placed(notes, piano ? null : opens, frets, spelled(flats)),
+    show: (notes: readonly number[], flats?: readonly number[], once?: boolean) =>
+      placed(notes, piano ? null : opens, frets, spelled(flats), once),
   };
 }
 

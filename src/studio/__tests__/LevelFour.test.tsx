@@ -147,8 +147,10 @@ describe('The major scale', () => {
   it('is climbed step by step, and written as it goes', async () => {
     open('scale', 'climb');
     expect(heading()).toBe('A whole step up');
+    // The key passed on the way is counted, not marked wrong.
     await press(61);
-    expect(heading()).toBe('✗A whole step up');
+    expect(heading()).toBe('A whole step up');
+    expect(screen.getByText('That is 1. Keep going.')).toBeTruthy();
     await press(62, 64);
     expect(heading()).toBe('A half step up');
     await press(...up(MAJOR.slice(3)));

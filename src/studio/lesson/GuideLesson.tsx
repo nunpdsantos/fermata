@@ -4,109 +4,13 @@ import { useWords } from '../words';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
 import { usePlace } from './place';
 import { deal } from './cards';
+import { Meet } from './Meet';
 import { Quiz, ReadLine } from './reading';
 import { Score } from './Score';
 import { C, FIVE, G, GUIDED, GUIDES, NEAR_BY, WHICH } from './staff';
 import { useEight, useOctave } from './useOctave';
+import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
-
-function Meet({ player, done }: StepProps) {
-  const { w, noteName } = useWords();
-  const octave = useOctave(player);
-  const eight = useEight(player);
-  const [found, setFound] = useState(0);
-  const [misses, setMisses] = useState(0);
-  const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
-  const finished = found === GUIDES.length;
-  const want = finished ? undefined : octave.at(GUIDES[found]);
-  const shown = misses > 2;
-  const name = (n: number) => noteName(atMidi(n));
-  const { now } = player;
-  const at = now.id === 'both' ? now.at : null;
-  function tap(n: number) {
-    player.stop();
-    if (want === undefined) return;
-    const ok = n === want;
-    setLast({ n, ok });
-    setMisses(ok ? 0 : misses + 1);
-    if (!ok) return;
-    setFound(found + 1);
-    if (found + 1 === GUIDES.length) done();
-  }
-  const slip = last && !last.ok;
-  return (
-    <Page
-      label={`${w('Meet them', 'Conhece-as', 'Conócelas')} · ${found} / ${GUIDES.length}`}
-      verdict={finished ? 'right' : slip ? 'wrong' : undefined}
-      title={
-        finished
-          ? w('Your two guides', 'As tuas duas guias', 'Tus dos guías')
-          : w('This is ', 'Este é o ', 'Este es ') +
-            name(GUIDES[found]) +
-            w('. Play it', '. Toca-o', '. Tócalo')
-      }
-      copy={
-        finished
-          ? w(
-              'From these two you can find the rest.',
-              'A partir destas duas encontras as outras.',
-              'A partir de estas dos encuentras las demás.',
-            )
-          : slip
-            ? w('That was ', 'Esse foi o ', 'Ese era ') + name(last.n) + '.'
-            : found
-              ? w(
-                  'The clef curls round its line.',
-                  'A clave enrola-se na linha dele.',
-                  'La clave se enrosca en su línea.',
-                )
-              : w(
-                  'It has a short line of its own.',
-                  'Tem uma linha curta só para ele.',
-                  'Tiene una línea corta para él.',
-                )
-      }
-      call={!finished}
-      stage={
-        <Instrument
-          player={player}
-          hold={octave.hold}
-          grip={octave.show([
-            ...GUIDES.slice(0, found).map(octave.at),
-            ...(shown && want !== undefined ? [want] : []),
-          ])}
-          target={shown ? want : undefined}
-          lit={at !== null ? [octave.at(GUIDES[at])] : []}
-          mark={last && !finished ? { n: last.n, sign: name(last.n), wrong: !last.ok } : undefined}
-          onTap={tap}
-        />
-      }
-    >
-      <Score
-        notes={GUIDES.map((n, i) => (i <= found ? { n, name: name(n) } : { n, hidden: true }))}
-        look={(i) => (i === at ? 'on' : i < found ? 'have' : i === found ? 'next' : undefined)}
-        eight={eight}
-        named
-      />
-      <Actions
-        player={player}
-        items={[
-          {
-            id: 'both',
-            label: w('Hear both', 'Ouvir as duas', 'Oír las dos'),
-            off: !finished,
-            run: () =>
-              player.line(
-                'both',
-                GUIDES.map((n) => octave.tone(n)),
-                { gap: 0.8, ring: 0.9 },
-              ),
-          },
-        ]}
-      />
-    </Page>
-  );
-}
 
 /** The three between them, each from the note beside it. */
 function Beside({ player, done }: StepProps) {
@@ -141,11 +45,11 @@ function Beside({ player, done }: StepProps) {
       title={
         ask
           ? (ask.to > ask.from
-              ? w('One step above ', 'Um passo acima do ', 'Un paso sobre ')
-              : w('One step below ', 'Um passo abaixo do ', 'Un paso bajo ')) + name(ask.from)
+              ? w('One step above ', 'Um passo acima do ', 'Un paso encima de ')
+              : w('One step below ', 'Um passo abaixo do ', 'Un paso debajo de ')) + name(ask.from)
           : w('Now you have five notes', 'Já tens cinco notas', 'Ya tienes cinco notas')
       }
-      copy={slip && ask ? w('That was ', 'Esse foi o ', 'Ese era ') + name(last.n) + '.' : null}
+      copy={slip && ask ? w('That was ', 'Esse era o ', 'Ese era ') + name(last.n) + '.' : null}
       call={!finished}
       stage={
         <Instrument
@@ -196,6 +100,7 @@ export default function GuideLesson() {
   const player = usePlayer();
   const { w, noteName } = useWords();
   const { runs } = usePlace('guide');
+  const say = usePhrases();
   const octave = useOctave(player);
   const name = (n: number) => noteName(atMidi(n));
   const [c, g] = GUIDES.map(name);
@@ -204,7 +109,32 @@ export default function GuideLesson() {
       id="guide"
       player={player}
       screens={{
-        meet: (props) => <Meet {...props} />,
+        meet: (props) => (
+          <Meet
+            {...props}
+            label={say.meet}
+            notes={GUIDES}
+            hints={[
+              w(
+                'It has a short line of its own.',
+                'Tem uma linha curta só para ele.',
+                'Tiene una línea corta para él.',
+              ),
+              w(
+                'The clef curls round its line.',
+                'A clave enrola-se na linha dele.',
+                'La clave se enrosca en su línea.',
+              ),
+            ]}
+            won={w('Your two guides', 'As tuas duas guias', 'Tus dos guías')}
+            wonCopy={w(
+              'From these two you can find the rest.',
+              'A partir destas duas encontras as outras.',
+              'A partir de estas dos encuentras las demás.',
+            )}
+            hear={w('Hear both', 'Ouvir as duas', 'Oír las dos')}
+          />
+        ),
         which: (props) => (
           <Quiz
             {...props}

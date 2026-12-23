@@ -76,15 +76,15 @@ export default function UnderLesson() {
               under: chord,
               options: [
                 { label: w('It fits', 'Encaixa', 'Encaja') },
-                { label: w('It clashes', 'Choca', 'Choca') },
+                { label: w('It clashes', 'Destoa', 'Choca') },
               ],
               right: fits ? 0 : 1,
               yes: fits
                 ? w('Yes, it fits', 'Sim, encaixa', 'Sí, encaja')
-                : w('Right, it clashes', 'Certo, choca', 'Eso, choca'),
+                : w('Right, it clashes', 'Certo, destoa', 'Sí, choca'),
               no: fits
                 ? w('No, it fits', 'Não, encaixa', 'No, encaja')
-                : w('No, it clashes', 'Não, choca', 'No, choca'),
+                : w('No, it clashes', 'Não, destoa', 'No, choca'),
             }))}
             byEar
           />
@@ -96,8 +96,12 @@ export default function UnderLesson() {
             ask={w('Play under the tune', 'Acompanha a melodia', 'Acompaña la melodía')}
             copy={say.four}
             line={STAR}
-            won={w('You played along', 'Acompanhaste-a', 'La acompañaste')}
-            wonCopy="Twinkle, Twinkle, Little Star"
+            won={w('You played along', 'Acompanhaste a melodia', 'Has acompañado la melodía')}
+            wonCopy={w(
+              'Twinkle, Twinkle, Little Star',
+              'Brilha, brilha, estrelinha',
+              'Estrellita, ¿dónde estás?',
+            )}
           />
         ),
         party: (props) => (
@@ -107,7 +111,7 @@ export default function UnderLesson() {
             ask={w('Now one in three', 'Agora a três tempos', 'Ahora a tres tiempos')}
             copy={say.three}
             line={PARTY}
-            won={w('What a party', 'Que festa', 'Qué fiesta')}
+            won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}
             wonCopy={w('Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz')}
           />
         ),

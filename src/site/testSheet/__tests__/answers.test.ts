@@ -25,8 +25,8 @@ const entries = (url: string) => {
 };
 
 describe('the saved answers', () => {
-  it('the key is fermatina-test-sheet-v1', () => {
-    expect(SHEET_STORAGE_KEY).toBe('fermatina-test-sheet-v1');
+  it('the key is fermatina-test-sheet-v2', () => {
+    expect(SHEET_STORAGE_KEY).toBe('fermatina-test-sheet-v2');
   });
 
   it('reads the sheet\'s own shape and drops anything else, field by field', () => {

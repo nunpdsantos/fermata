@@ -34,7 +34,7 @@ import {
   unplayed,
   type LessonId,
 } from '../lesson/place';
-import { useStudio } from '../session';
+import { openLearn, useStudio } from '../session';
 
 class Still {
   observe() {}
@@ -58,7 +58,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', Still);
   played.phrases = [];
   localStorage.clear();
-  useFront.setState({ on: true, played: false, tune: true, level: 0 });
+  useFront.setState({ on: true, played: false, past: false, tune: true, level: 0 });
   useLesson.setState({ open: null, at: unplayed() });
   useStudio.setState({ path: 'learn', tools: false });
   useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
@@ -105,6 +105,30 @@ describe.each([
     expect(gaps).toEqual(ODE_BEATS.slice(0, -1));
     expect(ODE_BEATS.reduce((a, b) => a + b)).toBe(16);
     await click(/Next/);
+    expect(useFront.getState().tune).toBe(false);
+  });
+});
+
+describe('somebody who already plays', () => {
+  it('goes to the chords, and is never sent back to the first tune', async () => {
+    const { unmount } = render(<FirstTune />);
+    act(() => openLearn());
+    expect(useFront.getState().tune).toBe(true);
+    await click('I already play');
+    expect(useLesson.getState().open).toBe('key');
+    expect(useFront.getState()).toMatchObject({ played: false, past: true, tune: false });
+    expect(JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!)).toEqual({
+      played: false,
+      past: true,
+    });
+    unmount();
+    // The path has the tune as its first lesson, still to be played; the Learn tab closes it again.
+    act(() => openLearn());
+    render(<Path />);
+    expect(heading()).toBe('Your first tune');
+    await click('Start');
+    expect(useFront.getState().tune).toBe(true);
+    act(() => openLearn());
     expect(useFront.getState().tune).toBe(false);
   });
 });

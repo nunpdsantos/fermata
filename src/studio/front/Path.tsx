@@ -1,12 +1,13 @@
 import { useState, type CSSProperties } from 'react';
+import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { LESSONS, openLesson, useLesson } from '../lesson/place';
 import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { showPath } from '../session';
 import { useWords } from '../words';
-import { CLIMB, LEVELS, type Lesson } from './course';
-import { showLevel, showTune, useFront } from './front';
+import { CLIMB, EARNED, LEVELS, type Lesson } from './course';
+import { showLevel, showSong, showTune, useFront } from './front';
 import './front.css';
 
 function LevelLine({ i, done }: { i: number; done?: boolean }) {
@@ -28,11 +29,13 @@ function LevelLine({ i, done }: { i: number; done?: boolean }) {
 export default function Path() {
   const { w } = useWords();
   const player = usePlayer();
+  const frame = useFresh<HTMLDivElement>('path');
   const level = useFront((s) => s.level);
   const played = useFront((s) => s.played);
   const places = useLesson((s) => s.at);
   const lessons = LEVELS[level].lessons!;
   const done = ({ open }: Lesson) => (open === 'tune' ? played : !!places[open].done);
+  const songs = Object.values(EARNED).filter((id) => places[id].done).length;
   const waiting = lessons.findIndex((l) => !done(l));
   const next = waiting < 0 ? lessons.length - 1 : waiting;
   const [picked, pick] = useState<number | null>(null);
@@ -58,7 +61,7 @@ export default function Path() {
     else openLesson(open);
   };
   return (
-    <div className="ft-frame ft-lesson ft-front" data-step="path">
+    <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="path">
       <div className="ft-scroll">
         <div className="ft-page">
           <section className="ft-controls">
@@ -76,7 +79,7 @@ export default function Path() {
             </div>
             <h1 className="ft-question" tabIndex={-1} data-verdict={over ? 'right' : undefined}>
               {over && <i aria-hidden="true">✓</i>}
-              {over ? w('You did all six', 'Fizeste as seis', 'Hiciste las seis') : w(...lesson.name)}
+              {over ? w('You did all six', 'Fizeste as seis', 'Has hecho las seis') : w(...lesson.name)}
             </h1>
             <button className="ft-go" data-call={over || !done(lesson) || undefined} onClick={start}>
               {over
@@ -112,6 +115,17 @@ export default function Path() {
             </div>
           </section>
           <ul className="ft-levels">
+            {songs > 0 && (
+              <li>
+                <button className="ft-level" onClick={() => showSong('list')}>
+                  <b aria-hidden="true">♪</b>
+                  <span>
+                    {w('Songs you can play', 'O que já sabes tocar', 'Lo que ya sabes tocar')} · {songs}
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              </li>
+            )}
             {LEVELS.map(({ lessons: written }, i) =>
               i === level ? null : (
                 <li key={i}>

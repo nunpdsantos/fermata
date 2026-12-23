@@ -4,7 +4,7 @@ import { showPath } from '../session';
 import { useWords } from '../words';
 import { HIGH, LOW, moveTo, OCTAVE, PAIRS, speed, TUNE, wavePath, type Move } from './highLow';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
-import { startAgain, usePlace } from './place';
+import { finishLesson, startAgain, usePlace } from './place';
 import { Shape } from './Shape';
 import { ARROW, useHunt } from './useHunt';
 import { useOctave } from './useOctave';
@@ -108,8 +108,8 @@ function Ear({ player, done }: StepProps) {
   }
   const closer = [
     '',
-    w('A little closer together now.', 'Agora um pouco mais próximas.', 'Ahora un poco más cercanas.'),
-    w('Closer still.', 'Ainda mais próximas.', 'Aún más cercanas.'),
+    w('A little closer together now.', 'Agora um pouco mais próximas.', 'Ahora un poco más juntas.'),
+    w('Closer still.', 'Ainda mais próximas.', 'Aún más juntas.'),
     w(
       'Neighbours: no note between them.',
       'São vizinhas: não há nenhuma nota entre elas.',
@@ -131,11 +131,11 @@ function Ear({ player, done }: StepProps) {
         answered
           ? right
             ? up
-              ? w('Yes, it went up', 'Sim, subiu', 'Sí, subió')
-              : w('Yes, it went down', 'Sim, desceu', 'Sí, bajó')
+              ? w('Yes, it went up', 'Sim, subiu', 'Sí, ha subido')
+              : w('Yes, it went down', 'Sim, desceu', 'Sí, ha bajado')
             : up
-              ? w('No, it went up', 'Não, subiu', 'No, subió')
-              : w('No, it went down', 'Não, desceu', 'No, bajó')
+              ? w('No, it went up', 'Não, subiu', 'No, ha subido')
+              : w('No, it went down', 'Não, desceu', 'No, ha bajado')
           : asking
             ? w('Tap the higher one', 'Carrega na mais aguda', 'Pulsa la más aguda')
             : w('Listen', 'Ouve', 'Escucha')
@@ -214,7 +214,7 @@ function Climb({ player, done }: StepProps) {
   }
   const slip = last?.slip;
   const title = finished
-    ? w('Up and down, by ear', 'Subiste e desceste', 'Subiste y bajaste')
+    ? w('Up and down, by ear', 'Subiste e desceste', 'Has subido y bajado')
     : full
       ? w('Great! Now go down', 'Boa! Agora desce', '¡Bien! Ahora baja')
       : slip === 'same'
@@ -238,7 +238,7 @@ function Climb({ player, done }: StepProps) {
     ? w(
         'Which way did you move to go up?',
         'Para que lado foste para subir?',
-        '¿Hacia qué lado fuiste para subir?',
+        '¿Hacia qué lado has ido para subir?',
       )
     : full
       ? w('Start on a high one.', 'Começa numa aguda.', 'Empieza en una aguda.')
@@ -326,9 +326,9 @@ function Why({ player, done }: StepProps) {
       label={w('Why', 'Porquê', 'Por qué')}
       title={
         !seen
-          ? w('Hear them climb', 'Ouve como sobem', 'Oye cómo suben')
+          ? w('Hear them climb', 'Ouve como sobem', 'Escucha cómo suben')
           : piano
-            ? w('Higher is to the right', 'Agudo é para a direita', 'Agudo es a la derecha')
+            ? w('Higher is to the right', 'Mais agudo, à direita', 'Más agudo, a la derecha')
             : w('Two ways up', 'Duas formas de subir', 'Dos formas de subir')
       }
       copy={
@@ -492,7 +492,7 @@ function Use({ player, done }: StepProps) {
       sign={go && ARROW[go]}
       title={
         finished
-          ? w('You played it by ear', 'Tocaste de ouvido', 'Lo tocaste de oído')
+          ? w('You played it by ear', 'Tocaste de ouvido', 'La has tocado de oído')
           : go
             ? go === 'higher'
               ? w('Go higher', 'Mais agudo', 'Más agudo')
@@ -545,7 +545,13 @@ function Use({ player, done }: StepProps) {
       />
       {finished && (
         <div className="ft-links">
-          <button className="ft-link" onClick={() => showPath('explore')}>
+          <button
+            className="ft-link"
+            onClick={() => {
+              finishLesson();
+              showPath('explore');
+            }}
+          >
             {w('Explore on your own', 'Explorar por tua conta', 'Explorar por tu cuenta')}{' '}
             <span aria-hidden="true">→</span>
           </button>

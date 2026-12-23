@@ -218,7 +218,7 @@ describe('on paper', () => {
 describe('played with the beat', () => {
   const gap = PACES[0];
   type Change = (t: number, n: number, i: number) => [number, number] | null;
-  const judged = (tune: Tune<Sound>, change: Change, anyNote = false, from = 4 * gap) =>
+  const judged = (tune: Tune<Sound>, change: Change, from = 4 * gap) =>
     judgeTune(
       starts(tune.beats).flatMap((b, i) => {
         const n = tune.notes[i];
@@ -228,7 +228,6 @@ describe('played with the beat', () => {
       tune,
       from,
       gap,
-      anyNote,
     );
   it('is good a little off the beat, the short notes too, and nothing is asked of a rest', () => {
     for (const tune of [BUNS, HOLES, WALTZ, JOY, DANCE, ...EASY, ...HARD])
@@ -241,13 +240,34 @@ describe('played with the beat', () => {
   it('a tap on every beat is not a rhythm with short notes or silences in it', () => {
     for (const tune of [BUNS, HOLES, DANCE, ...EASY, ...HARD]) {
       const beats = Array.from({ length: lengthOf(tune) }, (_, i) => ({ t: (i + 4) * gap, n: 0 }));
-      expect(judgeTune(beats, tune, 4 * gap, gap, true).good).toBe(false);
+      expect(judgeTune(beats, tune, 4 * gap, gap, 'rhythm').good).toBe(false);
     }
+  });
+  it('what the lesson teaches cannot be among the few notes let off', () => {
+    const at = (b: number) => 4 * gap + b * gap;
+    // Every eighth note between the beats left out; plain beats where the dot should be.
+    for (const tune of [BUNS, JOY]) {
+      const onBeats = starts(tune.beats).filter((b) => Number.isInteger(b));
+      expect(
+        judgeTune(
+          onBeats.map((b) => ({ t: at(b), n: 0 })),
+          tune,
+          at(0),
+          gap,
+          'rhythm',
+        ).good,
+      ).toBe(false);
+    }
+    // One note played for another each time it comes.
+    const wrong = judged(JOY, (t, n) => [t, n === JOY.notes[0] ? n + 1 : n]);
+    expect(wrong.good).toBe(false);
+    // One slip is still let off.
+    expect(judged(JOY, (t, n, i) => [t, i === 3 ? n + 2 : n]).good).toBe(true);
   });
   it('shows what was played in a silence', () => {
     const { notes, beats } = HOLE;
     const all = starts(beats).map((b, i) => ({ t: (b + 4) * gap, n: notes[i] ?? 0 }));
-    const r = judgeTune(all, HOLE, 4 * gap, gap, true);
+    const r = judgeTune(all, HOLE, 4 * gap, gap, 'rhythm');
     expect(r.notes).toEqual(notes.map((n) => n !== null));
   });
   it('one good echo is not another', () => {
@@ -257,7 +277,7 @@ describe('played with the beat', () => {
         const taps = starts(a.beats).flatMap((x, i) =>
           a.notes[i] === null ? [] : [{ t: x * gap + 4 * gap, n: 4 }],
         );
-        expect(judgeTune(taps, b, 4 * gap, gap, true).good, `${a.beats} for ${b.beats}`).toBe(a === b);
+        expect(judgeTune(taps, b, 4 * gap, gap, 'rhythm').good, `${a.beats} for ${b.beats}`).toBe(a === b);
       }
   });
 });

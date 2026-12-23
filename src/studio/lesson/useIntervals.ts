@@ -39,8 +39,8 @@ export function useIntervals(player: Player) {
       w(size === 8 ? 'An ' : 'A ', 'Uma ', 'Una ') +
       it +
       (pair[1] > pair[0]
-        ? w(' up from ', ' acima do ', ' sobre ')
-        : w(' down from ', ' abaixo do ', ' bajo ')) +
+        ? w(' up from ', ' acima do ', ' encima de ')
+        : w(' down from ', ' abaixo do ', ' debajo de ')) +
       name(pair[0])
     );
   };

@@ -233,7 +233,8 @@ test('the tester\'s sheet\'s "Open Fermatina" (build only): the learner\'s Engli
   const res = await page.goto('/test/?lang=es');
   test.skip(!res || res.status() !== 200 || !(await page.locator('#sheet-data').count()), 'the tester\'s sheet is written by the build (dev server: not there)');
   const open = page.getByRole('link', { name: /Fermatina/ }).first();
-  expect(await open.getAttribute('href')).toBe('/?lang=es');
+  // The new way in since release 23 (openAppHref in src/site/testSheet/model.ts).
+  expect(await open.getAttribute('href')).toBe('/?try=start&lang=es');
   const [app] = await Promise.all([context.waitForEvent('page'), open.click()]);
   await expect(toast(app, 'es')).toBeVisible({ timeout: 15_000 });
   await expect(app.locator('html')).toHaveAttribute('lang', 'en');

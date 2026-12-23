@@ -247,7 +247,7 @@ describe('Chords for a tune', () => {
   it('goes under a tune in three, which begins before the first bar', async () => {
     open('under', 'party');
     await strum('Start', PARTY, PACES[0]);
-    expect(heading()).toBe('✓What a party');
+    expect(heading()).toBe('✓What a party!');
     const sung = audio.phrases.find((p) => p.length > 20)!.filter((n) => n.duration > 0.1);
     expect(sung.length).toBeGreaterThanOrEqual(PARTY.tune!.notes.length);
   });

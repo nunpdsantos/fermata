@@ -438,7 +438,7 @@ describe('A13 — the search box suggests queries in the learner\'s language, an
   it.each(['en', 'pt', 'es'] as const)('%s: every example in the placeholder and the no-match line finds a result', async (lang) => {
     await speak(lang);
     const examples = [...quoted(i18n.t('search.placeholder')), ...bracketed(i18n.t('search.noMatch'))];
-    expect(examples.length).toBe(6);
+    expect(examples.length).toBe(5);
     for (const q of examples) expect(getResults(q).filter((r) => r.type !== 'Lesson').length, `${lang} "${q}"`).toBeGreaterThan(0);
   });
 
@@ -446,8 +446,7 @@ describe('A13 — the search box suggests queries in the learner\'s language, an
     await speak(lang);
     for (const s of [i18n.t('search.placeholder'), i18n.t('search.noMatch')]) {
       expect(s).not.toMatch(/\b(harmonic|minor|lydian|dominant)\b/i);
-      expect(s).toContain(i18n.t('scaleName.harmonic_minor'));
     }
-    expect(i18n.t('search.placeholder')).toContain(i18n.t('scaleName.lydian_dominant'));
+    expect(i18n.t('search.noMatch')).toContain(i18n.t('scaleName.harmonic_minor'));
   });
 });

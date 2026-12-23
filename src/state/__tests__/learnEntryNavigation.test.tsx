@@ -68,6 +68,17 @@ describe('Learn entry navigation', () => {
     expect(pickBootView('', savedState().lastView)).toBe('learn');
   });
 
+  it('a lesson asked for and left before Learn has loaded does not open later by itself', () => {
+    const { openLearnTarget, setView } = useAppStore.getState();
+    openLearnTarget(target);
+    setView('explore');
+    expect(useAppStore.getState()).toMatchObject({ view: 'explore', pendingLearnTarget: null });
+    // Learn asked for twice still opens it.
+    openLearnTarget(target);
+    setView('learn');
+    expect(useAppStore.getState().pendingLearnTarget).toEqual(target);
+  });
+
   it('known-bad control: a raw view/target write leaves the persisted boot destination in Explore', () => {
     // The old implementation: the lesson opens now, but a boot restores Explore.
     useAppStore.setState({ view: 'learn', pendingLearnTarget: target });

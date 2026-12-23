@@ -22,6 +22,8 @@ export default function SignLesson() {
   const octave = useOctave(player);
   const name = useNames(FLATS);
   const inKey = (n: number) => w('In ', 'Em ', 'En ') + name(n);
+  /** The word for it, once home has been found. */
+  const key = (n: number) => w('the key of ', 'a tonalidade de ', 'la tonalidad de ') + name(n);
   return (
     <LessonFrame
       id="sign"
@@ -35,7 +37,7 @@ export default function SignLesson() {
             copy={w('Look where the ♭ is.', 'Repara onde está o ♭.', 'Mira dónde está el ♭.')}
             two={[
               {
-                name: w('♭ each time', '♭ sempre', '♭ siempre'),
+                name: w('♭ each time', '♭ repetido', '♭ cada vez'),
                 tune: JOY_SPELLED,
                 copy: w('Before each ', 'Antes de cada ', 'Antes de cada ') + name(11) + '.',
                 spot: [B_FLAT],
@@ -62,9 +64,9 @@ export default function SignLesson() {
             {...props}
             label={say.find}
             copy={w(
-              'The sign is on its line or in its space.',
-              'O sinal está na linha ou no espaço dela.',
-              'El signo está en su línea o en su espacio.',
+              'Its line or space. Higher or lower counts too.',
+              'O sinal vale também mais acima e mais abaixo.',
+              'El signo vale también más arriba y más abajo.',
             )}
             cards={deal(CHANGED, runs, ({ signature, notes, right }) => {
               const sign = signature < 0 ? '♭' : '♯';
@@ -91,7 +93,7 @@ export default function SignLesson() {
             ask={say.now}
             copy={w('Every ', 'Cada ', 'Cada ') + name(F) + w(' is ', ' é ', ' es ') + name(F_SHARP) + '.'}
             {...MOON}
-            won={w('You read a key signature', 'Leste uma armação', 'Leíste una armadura')}
+            won={w('You read a key signature', 'Leste a armação de clave', 'Has leído una armadura')}
             wonCopy={<cite>Au clair de la lune</cite>}
           />
         ),
@@ -99,7 +101,7 @@ export default function SignLesson() {
           <Quiz
             {...props}
             label={w('Where is home?', 'Onde é a casa?', '¿Dónde está la casa?')}
-            ask={w('Which key is this?', 'Que tonalidade é?', '¿Qué tonalidad es?')}
+            ask={w('Which note is home?', 'Que nota é a casa?', '¿Qué nota es la casa?')}
             copy={KEYS.map(
               ({ signature, home }) =>
                 (signature ? (signature < 0 ? '♭' : '♯') : w('No sign', 'Sem sinal', 'Sin signo')) +
@@ -112,8 +114,8 @@ export default function SignLesson() {
               signature: KEYS[i].signature,
               options: KEYS.map(({ home }) => ({ label: name(home) })),
               right: i,
-              yes: say.yes + name(KEYS[i].home),
-              no: say.no + name(KEYS[i].home),
+              yes: say.yes + key(KEYS[i].home),
+              no: say.no + key(KEYS[i].home),
             }))}
             hear={({ notes }) => player.line('card', [octave.tone(notes[0].n)], { ring: 1 })}
             more={w('Another one', 'Outra', 'Otra')}

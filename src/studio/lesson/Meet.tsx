@@ -4,6 +4,7 @@ import { Actions, Instrument, Page, type StepProps } from './parts';
 import { Score } from './Score';
 import { write } from './spelling';
 import { useNames } from './useNames';
+import { useSlip } from './useSlip';
 import { useEight, useOctave } from './useOctave';
 
 interface Props extends StepProps {
@@ -24,6 +25,7 @@ export function Meet({ player, done, label, notes, hints, flats, won, wonCopy, h
   const octave = useOctave(player);
   const eight = useEight(player);
   const name = useNames(flats);
+  const say = useSlip(flats);
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
@@ -55,13 +57,7 @@ export function Meet({ player, done, label, notes, hints, flats, won, wonCopy, h
             name(notes[found]) +
             w('. Play it', '. Toca-o', '. Tócalo')
       }
-      copy={
-        finished
-          ? wonCopy
-          : slip
-            ? w('That was ', 'Esse foi o ', 'Ese era ') + name(last.n - octave.low) + '.'
-            : hints[found]
-      }
+      copy={finished ? wonCopy : slip ? say(last.n - octave.low, notes[found]) : hints[found]}
       call={!finished}
       stage={
         <Instrument

@@ -25,5 +25,5 @@ export interface Card {
   no: string;
 }
 /** The questions of one go; the next time through they start where these ended. */
-export const deal = <T>(list: readonly T[], runs: number, card: (item: T) => Card): Card[] =>
-  Array.from({ length: ASK }, (_, i) => card(turn(list, runs, i)));
+export const deal = <T>(list: readonly T[], runs: number, card: (item: T, i: number) => Card): Card[] =>
+  Array.from({ length: ASK }, (_, i) => card(turn(list, runs, i), i));

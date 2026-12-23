@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { tone } from '../music';
 import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
+import type { Span } from './highLow';
 import { Score } from './Score';
 import { Shape } from './Shape';
 import { write } from './spelling';
@@ -26,7 +27,7 @@ export interface HuntProps extends StepProps {
   /** Already known: nothing to listen to first. */
   known?: boolean;
   /** What of the instrument is needed, from the lesson's C. */
-  span?: { under?: number; over?: number };
+  span?: Span;
   /** What is found is written down, in this key, and a second miss tells how far the jump is. */
   staff?: { flats?: readonly number[]; signature?: number };
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useWords } from '../words';
 import { FLATTED, pile } from './chords';
-import { tone } from '../music';
+import { mod, tone } from '../music';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import { Score } from './Score';
 import { useChords } from './useChords';
 import { useEight, useOctave } from './useOctave';
+import { useSlip } from './useSlip';
 import { usePhrases } from './usePhrases';
 
 export interface Round {
@@ -28,8 +28,8 @@ interface Props extends StepProps {
 }
 /** Notes played one by one until they make a chord; then it sounds. */
 export function Stack({ player, done, label, rounds, more }: Props) {
-  const { w } = useWords();
   const say = usePhrases();
+  const wrong = useSlip(FLATTED);
   const { ring, note } = useChords(player);
   const octave = useOctave(player, { over: 14 });
   const eight = useEight(player);
@@ -63,13 +63,15 @@ export function Stack({ player, done, label, rounds, more }: Props) {
     if (over) done();
   }
   const slip = last && !last.ok && !finished;
+  /** The note asked for that has the same name as the wrong one. */
+  const twin = slip ? want.find((n) => !found.includes(n) && !mod(n - last.n)) : undefined;
   const lit = player.now.id === 'all' ? chord.map(octave.at) : [];
   return (
     <Page
       label={`${label} · ${round + 1} / ${rounds.length}`}
       verdict={finished ? 'right' : slip ? 'wrong' : undefined}
       title={finished ? won : ask}
-      copy={finished ? wonCopy : slip ? w('That was ', 'Esse foi o ', 'Ese era ') + note(last.n) + '.' : copy}
+      copy={finished ? wonCopy : slip ? wrong(last.n, twin) : copy}
       call={!finished}
       stage={
         <Instrument
@@ -80,7 +82,6 @@ export function Stack({ player, done, label, rounds, more }: Props) {
           target={shown ? octave.at(missing!) : undefined}
           lit={lit}
           mark={last && !finished ? { n: octave.at(last.n), sign: note(last.n), wrong: !last.ok } : undefined}
-          over
           onTap={tap}
         />
       }

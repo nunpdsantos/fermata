@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { receiveSelection } from './actions';
-import { showTune, useFront } from './front/front';
+import { showSong, showTune, useFront } from './front/front';
 import { closeLesson, useLesson, type LessonId } from './lesson/place';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
@@ -46,6 +46,7 @@ const SCREENS = {
   song: lazy(() => import('./lesson/SongLesson')),
 } satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
+const Songs = lazy(() => import('./front/Songs'));
 const Path = lazy(() => import('./front/Path'));
 const Playground = lazy(() => import('./front/Playground'));
 
@@ -63,13 +64,17 @@ export default function StudioView() {
   const open = useLesson((s) => s.open);
   const front = useFront((s) => s.on);
   const tune = useFront((s) => s.tune);
-  const played = useFront((s) => s.played);
+  const past = useFront((s) => s.past);
+  const song = useFront((s) => s.song);
   const path = useStudio((s) => s.path);
   const tools = useStudio((s) => s.tools);
   useEffect(() => receiveSelection(), []);
   // A phone's Back: from a lesson to the path, from every tool to the simple Explore.
   useBackLayer(front && path === 'learn' && !!open, closeLesson);
-  useBackLayer(front && path === 'learn' && !open && tune && played, () => showTune(false));
+  useBackLayer(front && path === 'learn' && !open && tune && past, () => showTune(false));
+  // From a song to the list of them, and from the list to the path.
+  useBackLayer(front && path === 'learn' && !open && !!song, () => showSong(null));
+  useBackLayer(front && path === 'learn' && !open && !!song && song !== 'list', () => showSong('list'));
   useBackLayer(front && path !== 'learn' && tools, () => setStudio({ tools: false, path: 'explore' }));
   const Screen =
     path === 'learn' && open
@@ -77,7 +82,9 @@ export default function StudioView() {
       : front && path === 'learn'
         ? tune
           ? FirstTune
-          : Path
+          : song
+            ? Songs
+            : Path
         : front && path === 'explore' && !tools
           ? Playground
           : null;
@@ -89,7 +96,7 @@ export default function StudioView() {
   return Screen ? (
     <Suspense fallback={null}>
       <Screen />
-      {front && <Arrived key={[path, open, tune].join()} />}
+      {front && <Arrived key={[path, open, tune, song].join()} />}
     </Suspense>
   ) : (
     <Studio />

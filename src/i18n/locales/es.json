@@ -549,7 +549,7 @@
     "locrianMood": "Inestable, tensa, oscura"
   },
   "search": {
-    "placeholder": "Prueba \"Cmaj7#11\", \"D menor armónica\", \"D lidio dominante\"...",
+    "placeholder": "Prueba \"G D Em C\" o \"Am\"",
     "noMatch": "Sin resultados. Prueba un acorde (Cmaj7#11), escala (D menor armónica) o nota (Ab).",
     "typeScale": "Escala",
     "typeChord": "Acorde",

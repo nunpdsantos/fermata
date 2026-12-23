@@ -53,7 +53,7 @@ export function PadLine({ player, done, label, copy, line, pads, won, wonCopy }:
         finished
           ? wonCopy
           : wrong
-            ? w('That was ', 'Esse foi o ', 'Ese era ') + name(wrong) + '.'
+            ? w('That was ', 'Esse era o ', 'Ese era ') + name(wrong) + '.'
             : !found && copy
       }
       stage={

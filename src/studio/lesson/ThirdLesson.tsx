@@ -52,12 +52,13 @@ export default function ThirdLesson() {
       asks={pairs.map(([from, to]) => ({
         from,
         to,
-        ask: size + w(' half steps up from ', ' meios-tons acima do ', ' semitonos sobre ') + name(from),
+        ask: size + w(' half steps up from ', ' meios-tons acima do ', ' semitonos encima de ') + name(from),
       }))}
       flats={FLATS}
       won={won}
       wonCopy={wonCopy}
       hear={say.hear}
+      counted
     />
   );
   const inside = [

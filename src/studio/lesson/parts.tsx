@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { subscribeExternalNotes } from '../../services/externalNotes';
 import { Board, type Mark } from '../Board';
 import { fromSymbol, tone, type Voicing } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { Panels } from '../Panels';
 import { setStudio, useStudio } from '../session';
 import { useWords } from '../words';
-import { closeLesson, finishLesson, goToStep, LESSONS, usePlace, type LessonId } from './place';
+import { freshen, useFresh } from './fresh';
+import { finishLesson, goToStep, Leave, LESSONS, played, usePlace, type LessonId } from './place';
 import { spelled } from './spelling';
 import type { Player } from './usePlayer';
 import './lesson.css';
@@ -35,13 +37,14 @@ interface PageProps {
 }
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
   const { w } = useWords();
+  const leave = useContext(Leave);
   return (
     <div className="ft-page">
       <section className="ft-controls">
         <div className="ft-context">
           <p className="ft-overline">{label}</p>
           {corner === undefined ? (
-            <button className="ft-link" onClick={closeLesson}>
+            <button className="ft-link" onClick={leave}>
               {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
             </button>
           ) : (
@@ -73,7 +76,6 @@ export function Instrument({
   hold,
   target,
   mark,
-  over,
   flats,
   onTap,
 }: {
@@ -89,18 +91,30 @@ export function Instrument({
   target?: number;
   /** How the last note played went. */
   mark?: Mark;
-  /** What is played sounds over what is playing, and does not stop it. */
-  over?: boolean;
   /** The black keys, from C, that are named after the note above. */
   flats?: readonly number[];
   /** A key or fret was played. */
   onTap?: (n: number) => void;
 }) {
+  // A real instrument answers too: a MIDI keyboard, or the microphone while its switch is on.
+  const played = useRef(onTap);
+  useEffect(() => {
+    played.current = onTap;
+  });
+  useEffect(
+    () =>
+      subscribeExternalNotes(({ midi, on }) => {
+        if (on && !document.querySelector('[role="dialog"]')) played.current?.(midi);
+      }),
+    [],
+  );
   return (
     <Board
       bare
       hold={hold}
       free={null}
+      // A finger that rolls on to the next key has not answered twice.
+      still={!!onTap}
       grip={grip}
       opens={player.opens}
       sounding={lit}
@@ -112,8 +126,7 @@ export function Instrument({
       tap={(n, asked) => {
         onTap?.(n);
         // A finger sounds the note by itself; the keyboard asks for it here.
-        if (asked && over) player.strike(tone(n), 0.6);
-        else if (asked) player.note(tone(n));
+        if (asked) player.strike(tone(n), 0.8);
       }}
     />
   );
@@ -140,7 +153,12 @@ export function Actions({ player, items, call }: { player: Player; items: Action
             data-call={(call && !i && !playing) || undefined}
             aria-pressed={on}
             disabled={off}
-            onClick={() => (playing ? player.stop() : run())}
+            onClick={(e) => {
+              if (playing) return player.stop();
+              // "Start" is about to become "Stop".
+              freshen(e.currentTarget.parentElement!);
+              run();
+            }}
           >
             {on === undefined && <span aria-hidden="true">{playing ? '■' : '▶'}</span>}
             {playing ? w('Stop', 'Parar', 'Parar') : label}
@@ -151,23 +169,35 @@ export function Actions({ player, items, call }: { player: Player; items: Action
   );
 }
 
-/** Piano or guitar, asked for from the top bar. */
+/** Piano or guitar, asked for from the top bar; and a word when no sound came. */
 export function Voice({ player }: { player: Player }) {
+  const { w } = useWords();
   const panel = useStudio((s) => s.panel);
   const chord = fromSymbol('G');
   return (
-    (panel === 'instrument' || panel === 'guitar') && (
-      <Panels
-        key={panel}
-        chord={chord.plain}
-        actual={chord.actual}
-        inv={0}
-        voicings={[player.shape('G')]}
-        vi={0}
-        play={() => player.chord('chord', 'G')}
-        choose={() => undefined}
-      />
-    )
+    <>
+      {player.mute && (
+        <p className="ft-mute" role="status">
+          {w(
+            'The sound did not start. Tap again.',
+            'O som não começou. Carrega outra vez.',
+            'El sonido no ha empezado. Pulsa otra vez.',
+          )}
+        </p>
+      )}
+      {(panel === 'instrument' || panel === 'guitar') && (
+        <Panels
+          key={panel}
+          chord={chord.plain}
+          actual={chord.actual}
+          inv={0}
+          voicings={[player.shape('G')]}
+          vi={0}
+          play={() => player.chord('chord', 'G')}
+          choose={() => undefined}
+        />
+      )}
+    </>
   );
 }
 
@@ -186,6 +216,7 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
   const page = useRef<HTMLDivElement>(null);
   const id = steps[step];
   const here = id + runs;
+  const frame = useFresh<HTMLDivElement>(here);
   const last = step === steps.length - 1;
   useNewcomerSolfege();
   // Explore may have moved along the neck; the lesson looks where its notes are.
@@ -202,9 +233,15 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
     if (to === steps.length) finishLesson();
     else goToStep(to);
   };
-  const props = { player, done: () => setDone(here) };
+  const props = {
+    player,
+    done: () => {
+      setDone(here);
+      if (last) played();
+    },
+  };
   return (
-    <div className="ft-frame ft-lesson" data-lesson={lesson} data-step={id}>
+    <div className="ft-frame ft-lesson" ref={frame} data-lesson={lesson} data-step={id}>
       <div className="ft-scroll" ref={page} key={here}>
         {screens[id](props)}
       </div>

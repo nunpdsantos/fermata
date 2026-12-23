@@ -140,6 +140,11 @@ export function showPath(path: Path) {
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
   setStudio({ path, panel: null, ...(path === 'learn' ? {} : { welcome: false }) });
 }
+/** Closes the lesson of Studio's own that is open; lesson/place.ts says how, once it has loaded. */
+let leaveLesson = () => {};
+export const onLearnTab = (leave: () => void) => {
+  leaveLesson = leave;
+};
 /**
  * The Learn tab. From Explore it returns to the lesson Explore was opened
  * from; inside Learn it goes to Learn's first screen, as an app's tabs do.
@@ -151,6 +156,7 @@ export function openLearn() {
     app.setView('learn');
     return;
   }
+  if (app.view === 'explore' && path === 'learn') leaveLesson();
   showPath('learn');
   setStudio({ lesson: false });
 }

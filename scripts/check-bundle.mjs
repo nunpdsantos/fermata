@@ -59,6 +59,10 @@ if (!drillChunk || !FSRS_MARKERS.some((m) => fs.readFileSync(path.join(dist, 'as
 for (const marker of FSRS_MARKERS) {
   if (entry.includes(marker)) problems.push(`ts-fsrs ("${marker}") is in the entry chunk`);
 }
+// The first screen is asked for with the entry (vite.config.ts, firstScreenPreload), and nothing heavy with it.
+const preloaded = [...html.matchAll(/<link rel="modulepreload"[^>]+href="\/(assets\/[^"]+)"/g)].map((m) => m[1]);
+if (!preloaded.some((f) => /StudioView-/.test(f))) problems.push('index.html does not preload StudioView, the first screen');
+for (const heavy of preloaded.filter((f) => /vexflow-|curriculumL\d|drillStore-|Playground|Lesson-/.test(f))) problems.push(`index.html preloads ${heavy}, which the first screen does not wait for`);
 for (const lazyChunk of ['Fretboard', 'QuickSearch', 'GuitarPractice']) {
   if (!assets.some((f) => f.startsWith(`${lazyChunk}-`) && f.endsWith('.js'))) {
     problems.push(`no separate ${lazyChunk}-*.js chunk — it was pulled back into the entry`);

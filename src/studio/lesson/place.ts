@@ -1,7 +1,8 @@
+import { createContext } from 'react';
 import { create } from 'zustand';
 import { trialIn, type TrialLesson } from '../../state/bootView';
 import { useAppStore } from '../../state/store';
-import { useStudio } from '../session';
+import { onLearnTab, useStudio } from '../session';
 
 /**
  * Studio's own lessons and where the learner is in each, kept in a key of its
@@ -97,9 +98,16 @@ function initial(): Lessons {
   return lessons;
 }
 export const useLesson = create<Lessons>(() => initial());
-const save = (lessons: Lessons) => {
+const save = ({ open, at }: Lessons) => {
   try {
-    localStorage.setItem(LESSON_KEY, JSON.stringify(lessons));
+    // Another tab may have finished lessons since this one was opened.
+    const kept = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
+    const all = ids.map((id) => {
+      const runs = Math.max(at[id].runs, count(kept?.[id]?.runs));
+      const done = at[id].done || kept?.[id]?.done === true;
+      return [id, { step: at[id].step, runs, ...(done && { done }) }];
+    });
+    localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
     /* Optional */
   }
@@ -115,6 +123,11 @@ export const goToStep = (step: number) => move((p) => ({ ...p, step }));
 export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }));
 export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
+/** What a screen's "Close" does: a lesson's own screens are also used outside a lesson (front/Songs.tsx). */
+export const Leave = createContext(closeLesson);
+onLearnTab(closeLesson);
+/** Its last screen has been played, however it is left from here. */
+export const played = () => move((p) => ({ ...p, done: true }));
 export const finishLesson = () => {
   move((p) => ({ step: 0, runs: p.runs + 1, done: true }));
   closeLesson();

@@ -383,12 +383,15 @@ body {
 }
 
 /* ─── Reduced motion (a11y) ──────────────────────────────────────
-   Users with prefers-reduced-motion get near-instant transitions. */
+   Whoever asks for less motion gets none: a change is drawn at once. No
+   duration but 0 will do: with 0.01 ms every property was still a transition,
+   so a new size or colour landed one frame late. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

@@ -549,7 +549,7 @@
     "locrianMood": "Unstable, tense, dark"
   },
   "search": {
-    "placeholder": "Try \"Cmaj7#11\", \"D harmonic minor\", \"lydian dominant\"...",
+    "placeholder": "Try \"G D Em C\" or \"Am\"",
     "noMatch": "No match. Try a chord (Cmaj7#11), scale (D harmonic minor), or note (Ab).",
     "typeScale": "Scale",
     "typeChord": "Chord",

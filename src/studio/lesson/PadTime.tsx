@@ -42,7 +42,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
   const turn = at === null || at < 0 ? 0 : from.filter((b) => b <= at).length - 1;
   const helped = on && !listening && (guide || misses > 0) && read?.notes[turn] === undefined;
   const tell = (g: number) => {
-    const result = judgeTune(played.current, asked, lead * g, g);
+    const result = judgeTune(played.current, asked, lead * g, g, 'chords');
     setRead(result);
     return result;
   };

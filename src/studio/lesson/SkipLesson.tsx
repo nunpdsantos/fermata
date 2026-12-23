@@ -44,7 +44,7 @@ export default function SkipLesson() {
         see: (props) => (
           <Quiz
             {...props}
-            label={w('Just look', 'Só a olhar', 'Solo mirando')}
+            label={w('Just look', 'Só com os olhos', 'Solo con la vista')}
             ask={ask}
             copy={w(
               'A step goes next door. A skip jumps over one.',
@@ -59,7 +59,7 @@ export default function SkipLesson() {
         hear: (props) => (
           <Quiz
             {...props}
-            label={w('Use your ears', 'Usa o ouvido', 'Usa el oído')}
+            label={w('Use your ears', 'De ouvido', 'De oído')}
             ask={ask}
             copy={w('A skip is wider.', 'O salto é mais largo.', 'El salto es más ancho.')}
             cards={deal(HEARD, runs, (pair) => {
@@ -92,7 +92,7 @@ export default function SkipLesson() {
             ask={w('Read a new tune', 'Lê uma melodia nova', 'Lee una melodía nueva')}
             notes={CLAIR.notes}
             beats={CLAIR.beats}
-            won={w('You read a new tune', 'Leste uma melodia nova', 'Leíste una melodía nueva')}
+            won={w('You read a new tune', 'Leste uma melodia nova', 'Has leído una melodía nueva')}
             wonCopy={<cite>Au clair de la lune</cite>}
           />
         ),

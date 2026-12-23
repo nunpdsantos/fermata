@@ -109,3 +109,16 @@ export const LEVELS: readonly Level[] = [
 ];
 /** White keys from middle C, as half steps: what each step of the path sounds like. */
 export const CLIMB: readonly number[] = [0, 2, 4, 5, 7, 9];
+/** The songs of the course (tunes.ts), and the lesson after which each can be played whole, in the order they come. */
+export const EARNED = {
+  hans: 'page',
+  buns: 'eighth',
+  joy: 'dot',
+  cuckoo: 'dance',
+  star: 'more',
+  moon: 'sign',
+  jacques: 'sign',
+  birthday: 'work',
+  saints: 'song',
+} as const satisfies Record<string, LessonId>;
+export type SongId = keyof typeof EARNED;

@@ -16,7 +16,7 @@ export default function DotLesson() {
   const { runs } = usePlace('dot');
   const say = usePhrases();
   const { which, hear } = useRhythms(player);
-  const title = <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la Alegría')}</cite>;
+  const title = <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>;
   const size = (n: number) => (n === 1.5 ? '1½' : String(n));
   const beats = (n: number) =>
     size(n) + ' ' + (n === 1 ? w('beat', 'tempo', 'tiempo') : w('beats', 'tempos', 'tiempos'));
@@ -35,7 +35,7 @@ export default function DotLesson() {
             beat
             gap={GAP * 1.3}
             meter
-            won={w('A dot adds half', 'O ponto junta metade', 'El puntillo suma la mitad')}
+            won={w('A dot adds half', 'O ponto soma metade', 'El puntillo suma la mitad')}
             wonCopy={w(
               'One beat, and half of one more.',
               'Um tempo, e mais meio.',
@@ -46,7 +46,7 @@ export default function DotLesson() {
         how: (props) => (
           <Quiz
             {...props}
-            label={w('Just look', 'Só a olhar', 'Solo mirando')}
+            label={w('Just look', 'Só com os olhos', 'Solo con la vista')}
             ask={w('How many beats?', 'Quantos tempos?', '¿Cuántos tiempos?')}
             cards={deal(LASTS, runs, (n) => ({
               notes: [{ n: 4, beats: n }],
@@ -65,7 +65,7 @@ export default function DotLesson() {
             {...props}
             label={say.ears}
             ask={say.which}
-            copy={w('Is one of them longer?', 'Há uma mais longa?', '¿Hay una más larga?')}
+            copy={w('Is one of them longer?', 'Há alguma mais longa?', '¿Hay alguna más larga?')}
             cards={which(DOTTED, runs)}
             hear={hear}
             byEar
@@ -77,7 +77,11 @@ export default function DotLesson() {
           <InTime
             {...props}
             {...say.tap}
-            copy={w('You played this one before.', 'Já tocaste esta melodia.', 'Esta melodía ya la tocaste.')}
+            copy={w(
+              'You played this one before.',
+              'Já tocaste esta melodia.',
+              'Esta melodía ya la has tocado.',
+            )}
             tunes={[JOY]}
             drum
             meter

@@ -70,7 +70,7 @@ function Up({ player, done }: StepProps) {
           ? w('Seven names, then ', 'Sete nomes, e outra vez ', 'Siete nombres, y otra vez ') + c
           : miss !== null || !found
             ? green
-            : w('That was ', 'Esse foi o ', 'Ese era ') + noteName(atMidi(run[found - 1]))
+            : w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(run[found - 1]))
       }
       copy={
         finished
@@ -220,7 +220,7 @@ function Name({ player, done }: StepProps) {
         finished
           ? null
           : slip
-            ? w('That was ', 'Esse foi o ', 'Ese era ') + slip + '.'
+            ? w('That was ', 'Esse era o ', 'Ese era ') + slip + '.'
             : !found && w('Count up from ', 'Conta a partir do ', 'Cuenta desde ') + noteName(atMidi(0)) + '.'
       }
       call={!finished}
@@ -350,7 +350,7 @@ function Read({ player, done }: StepProps) {
       verdict={finished ? 'right' : slip ? 'wrong' : undefined}
       title={
         finished
-          ? w('You read a tune', 'Leste uma melodia', 'Leíste una melodía')
+          ? w('You read a tune', 'Leste uma melodia', 'Has leído una melodía')
           : w('Play ', 'Toca ', 'Toca ') + noteName(atMidi(TWINKLE[found]))
       }
       copy={
@@ -359,7 +359,7 @@ function Read({ player, done }: StepProps) {
             {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
           </cite>
         ) : slip ? (
-          w('That was ', 'Esse foi o ', 'Ese era ') + noteName(atMidi(last.n)) + '.'
+          w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(last.n)) + '.'
         ) : (
           !found && w('Then follow the names.', 'Depois segue os nomes.', 'Luego sigue los nombres.')
         )

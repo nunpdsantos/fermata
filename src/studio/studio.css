@@ -100,10 +100,15 @@
 }
 .ft-frame {
   height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+}
+/* The metronome's bar stands at the foot: what is there moves up, and nothing is under it. */
+html[data-metro-room] .ft-frame {
+  padding-bottom: var(--metro-room);
 }
 .ft-scroll {
   overflow: auto;
@@ -699,6 +704,12 @@
   margin-right: 10px;
   font-size: 14px;
 }
+/* The circle comes in under the board once the question is answered: both columns hang from the top, so neither moves. */
+@media (min-width: 941px), (min-width: 736px) and (orientation: landscape) {
+  .ft-frame[data-topic='keys'][data-path='learn'] .ft-page {
+    align-items: start;
+  }
+}
 .ft-circle {
   margin: 10px auto 0;
   max-width: 460px;
@@ -1078,6 +1089,9 @@
   .ft-studio .app-topbar .app-mark {
     display: block;
   }
+  .ft-studio .app-topbar:has(> .ft-tools .mic-switch) .app-mark {
+    display: none;
+  }
   .ft-topics {
     padding-inline: 3px;
     font-size: 12px;
@@ -1099,7 +1113,9 @@
   }
 }
 @media (max-width: 465px) {
-  .ft-studio:is(:lang(pt), :lang(es)) .app-topbar .app-brand {
+  .ft-studio:is(:lang(pt), :lang(es)) .app-topbar .app-brand,
+  /* While the microphone listens its switch is in the bar, and takes the name's place. */
+  .ft-studio .app-topbar:has(> .ft-tools .mic-switch) .app-brand {
     display: none;
   }
   .ft-studio:is(:lang(pt), :lang(es)) .ft-topics {

@@ -28,7 +28,7 @@ import {
   TEMPO,
 } from './harmony';
 import { Actions, Instrument, LessonFrame, Page, type Action, type StepProps } from './parts';
-import { startAgain, usePlace } from './place';
+import { finishLesson, startAgain, usePlace } from './place';
 import { usePlayer } from './usePlayer';
 
 const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
@@ -97,7 +97,7 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
           ? w('Play along', 'Toca também', 'Toca tú también')
           : heard
             ? w('They fit together', 'Soam bem juntos', 'Suenan bien juntos')
-            : w('Hear four chords', 'Ouve quatro acordes', 'Oye cuatro acordes')
+            : w('Hear four chords', 'Ouve quatro acordes', 'Escucha cuatro acordes')
       }
       copy={
         along ? (
@@ -107,7 +107,7 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
             : w(
                 'Take your guitar and strum on every beat.',
                 'Pega na guitarra e toca em cada tempo.',
-                'Toma tu guitarra y rasguea en cada tiempo.',
+                'Coge la guitarra y rasguea en cada tiempo.',
               ))
         ) : heard ? (
           w('Now play them yourself.', 'Agora toca-os tu.', 'Ahora tócalos tú.')
@@ -202,7 +202,7 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
       ? w(
           `The song has ${written(usual)}. One note moved, ${noteName(keyNoteFor(out))} to ${noteName(out)}.`,
           `A canção tem ${written(usual)}. Mudou uma só nota, de ${noteName(keyNoteFor(out))} para ${noteName(out)}.`,
-          `La canción tiene ${written(usual)}. Cambió una sola nota, de ${noteName(keyNoteFor(out))} a ${noteName(out)}.`,
+          `La canción tiene ${written(usual)}. Ha cambiado una sola nota, de ${noteName(keyNoteFor(out))} a ${noteName(out)}.`,
         )
       : w(
           'It shares no note with the others.',
@@ -342,7 +342,7 @@ function Why({ player, done }: StepProps) {
   const copy = complete
     ? w(
         `Together they make the key of ${keyName(HOME, 'major')}. Any chord made only of those seven belongs.`,
-        `Juntas formam a tonalidade de ${keyName(HOME, 'major')}. Qualquer acorde feito só com essas sete pertence.`,
+        `Juntas formam a tonalidade de ${keyName(HOME, 'major')}. Qualquer acorde feito só com essas sete encaixa.`,
         `Juntas forman la tonalidad de ${keyName(HOME, 'major')}. Todo acorde hecho solo con esas siete encaja.`,
       )
     : count
@@ -479,6 +479,7 @@ function Use({ player, done }: StepProps) {
               onClick={() => {
                 requestProgression({ chords: LINE, bpm: TEMPO });
                 setStudio({ tools: true });
+                finishLesson();
                 showPath('explore');
               }}
             >

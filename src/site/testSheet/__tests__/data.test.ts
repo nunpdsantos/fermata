@@ -9,8 +9,6 @@
  *    current label (so the menu's new name reaches the hints), and a key
  *    that disappears fails.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allAppStrings, appText } from '../../content';
 import { GUIDE_TEMPLATE, NOT_LABELS, SHEET_TEMPLATES, UI_TEMPLATES } from '../data';
@@ -32,9 +30,9 @@ describe('the sheet\'s data', () => {
     }
   });
 
-  it('three sheets (8, 9 and 10 tasks) and a guide of six parts, as the owner\'s sheet had them; task ids unique', () => {
+  it('three sheets (8, 8 and 9 tasks) and a guide of six parts; task ids unique', () => {
     expect(SHEET_IDS).toEqual(['new', 'player', 'instrument']);
-    expect(SHEET_IDS.map((id) => SHEET_TEMPLATES[id].tasks.length)).toEqual([8, 9, 10]);
+    expect(SHEET_IDS.map((id) => SHEET_TEMPLATES[id].tasks.length)).toEqual([8, 8, 9]);
     expect(SHEET_IDS.map((id) => SHEET_TEMPLATES[id].kind)).toEqual(['find', 'find', 'check']);
     const ids = SHEET_IDS.flatMap((id) => SHEET_TEMPLATES[id].tasks.map((t) => t.id));
     expect(new Set(ids).size).toBe(ids.length);
@@ -61,7 +59,7 @@ describe('app labels come from the app, by key', () => {
         quoted++;
         const one = placeholdersOf(span);
         const isOnePlaceholder = one.length === 1 && span === span.match(/\{\{[^}]+\}\}/)?.[0];
-        expect(isOnePlaceholder || NOT_LABELS[t.lang].includes(span), `${t.lang} ${t.where}: “${span}” is typed — write {{app:<key>}}`).toBe(true);
+        expect(isOnePlaceholder || NOT_LABELS[t.lang].includes(span), `${t.lang} ${t.where}: “${span}” is typed — write {{app:<key>}} or {{studio:<id>}}`).toBe(true);
       }
     }
     expect(quoted).toBeGreaterThan(40); // known positive: the hints' quotes were read
@@ -81,14 +79,12 @@ describe('app labels come from the app, by key', () => {
     expect(new RegExp('(^|[^\\p{L}])Explore($|[^\\p{L}])', 'u').test('Go to Explore and tap')).toBe(true);
   });
 
-  it('the non-labels are no string of the app\'s locale files; "⇄" is the flip button\'s own glyph', () => {
+  it('the non-labels are no string of the app\'s locale files', () => {
     for (const lang of SHEET_LANGS) {
       const app = new Set(allAppStrings(lang));
       expect(app.size).toBeGreaterThan(1000);
       for (const word of NOT_LABELS[lang]) expect(app.has(word), `${lang} "${word}"`).toBe(false);
     }
-    const flip = readFileSync(join(__dirname, '../../../components/instruments/FlipNeckButton.tsx'), 'utf8');
-    expect(flip).toContain('>⇄</span>');
   });
 
   it('after resolution, every quoted span of a task, a hint or the guide is the label its key gives today', () => {
@@ -112,7 +108,7 @@ describe('app labels come from the app, by key', () => {
       const c = sheetContent(lang);
       const label = appText(lang, 'report.menuItem');
       expect(c.sheets.new.tasks.find((t) => t.id === 'n8')!.hint, lang).toContain(label);
-      expect(c.sheets.player.tasks.find((t) => t.id === 'p9')!.hint, lang).toContain(label);
+      expect(c.sheets.player.tasks.find((t) => t.id === 'p8')!.hint, lang).toContain(label);
     }
     expect(sheetContent('en').sheets.new.tasks.find((t) => t.id === 'n8')!.hint).toContain('“Feedback or a problem (Google form)”');
   });
@@ -125,11 +121,9 @@ describe('app labels come from the app, by key', () => {
 
   it('the keys the sheet uses (the list in CLAUDE.md and the report)', () => {
     expect(usedAppKeys()).toEqual([
-      'capo.line', 'capo.setting', 'drill.intro.start', 'metronomeToolEntry.menuItem', 'micSwitchEntry.label', 'micSwitchEntry.off',
-      'midiInput.title', 'midiInput.toggle', 'nav.drill', 'nav.explore', 'nav.languageLabel', 'nav.learn', 'neckView.flip',
-      'progression.capoIdeas', 'progression.loop', 'progression.open', 'progression.tempo', 'report.menuItem', 'report.offline',
-      'settings.title', 'showMe.menuItem', 'start.door.new.title', 'start.door.player.title', 'tracks.chords.title', 'tracks.sound.title',
-      'tunerEntry.menuItem',
+      'metronomeToolEntry.menuItem', 'micSwitchEntry.label', 'micSwitchEntry.off', 'midiInput.title', 'midiInput.toggle', 'nav.explore',
+      'nav.languageLabel', 'nav.learn', 'progression.capoIdea', 'progression.capoIdeas', 'progression.tempo', 'report.menuItem', 'report.offline',
+      'settings.title', 'tunerEntry.menuItem',
     ]);
   });
 
@@ -137,8 +131,8 @@ describe('app labels come from the app, by key', () => {
     const data = sheetData();
     const json = JSON.stringify(data);
     expect(json).not.toMatch(/\{\{[a-z]+:/);
-    expect(data.en.sheets.instrument.tasks.find((t) => t.id === 'i4')!.where).toContain('“Three Notes Make a Chord”');
-    expect(data.en.guide.sections[4].items[3]).toBe('Whether the capo line makes sense to them (for example “E: the D shape, capo on fret 2”).');
+    expect(data.en.sheets.instrument.tasks.find((t) => t.id === 'i4')!.where).toContain('“Your first tune”');
+    expect(data.en.guide.sections[4].items[3]).toBe('Whether the capo ideas make sense to them (for example “Fret 3: G, D, Em, C”).');
     expect(data.pt.ui.tooLong).toContain(`«${UI_TEMPLATES.pt.copy}»`);
     expect(data.es.ui.open).toBe('Abrir Fermatina');
     expect(data.pt.ui.offline).toBe(appText('pt', 'report.offline'));

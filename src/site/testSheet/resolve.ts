@@ -10,17 +10,18 @@
 import { appText, siteLevel, type SiteLang } from '../content';
 import { newText, type NewStrings } from '../strings';
 import { GUIDE_TEMPLATE, SHEET_TEMPLATES, UI_TEMPLATES, type T3 } from './data';
+import { STUDIO_LABELS, type StudioLabel } from './studioLabels';
 import {
   SHEET_HTML_LANG, SHEET_IDS, SHEET_LANGS,
   type SheetContent, type SheetId, type SheetLang, type SheetText, type SheetUi,
 } from './model';
 
-/** `{{app:key}}`, `{{app:key|name=value|…}}`, `{{lesson:id}}`, `{{sheet:path}}`, `{{site:key}}`. */
-export const PLACEHOLDER = /\{\{(app|lesson|sheet|site):([A-Za-z0-9_.-]+)((?:\|[A-Za-z]+=[^|}]*)*)\}\}/g;
+/** `{{app:key}}`, `{{app:key|name=value|…}}`, `{{studio:id}}`, `{{lesson:id}}`, `{{sheet:path}}`, `{{site:key}}`. */
+export const PLACEHOLDER = /\{\{(app|studio|lesson|sheet|site):([A-Za-z0-9_.-]+)((?:\|[A-Za-z]+=[^|}]*)*)\}\}/g;
 
 /** One placeholder, as written in data.ts. */
 export interface LabelRef {
-  kind: 'app' | 'lesson' | 'sheet' | 'site';
+  kind: 'app' | 'studio' | 'lesson' | 'sheet' | 'site';
   key: string;
   vars: Record<string, string>;
 }
@@ -57,6 +58,11 @@ function sheetWord(ui: SheetUi, path: string): string {
 export function labelFor(lang: SheetLang, ref: LabelRef, ui?: SheetUi): string {
   switch (ref.kind) {
     case 'app': return appText(lang as SiteLang, ref.key, ref.vars);
+    case 'studio': {
+      const label = STUDIO_LABELS[ref.key as StudioLabel];
+      if (!label) throw new Error(`test sheet: no Studio label "${ref.key}"`);
+      return label[lang];
+    }
     case 'lesson': return lessonTitle(lang, ref.key);
     case 'site': return newText(lang as SiteLang, ref.key as keyof NewStrings, ref.vars);
     case 'sheet':
