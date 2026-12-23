@@ -357,6 +357,10 @@ async function resize(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForFunction((w) => window.innerWidth === w && !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === 'running'), width, { timeout: 5_000 }).catch(() => undefined);
+  // Another width can ask for another weight, and until that font has come the
+  // words are measured in the fallback, up to 33 px off (GitHub, pull request
+  // #78: in every wrong pair one of the two reads said "fonts loading").
+  await page.waitForFunction(() => document.fonts.status === 'loaded', undefined, { timeout: 15_000 }).catch(() => undefined);
   await page.waitForTimeout(150);
 }
 
