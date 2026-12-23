@@ -30,7 +30,7 @@ interface Props {
   signature?: string;
   /** The instrument alone, without the staff or the range buttons (a lesson for someone who reads neither). */
   bare?: boolean;
-  /** The lowest and highest note to keep on the piano, so the keys stay still while chords change. */
+  /** The lowest and highest note (on the guitar, fret) to keep in view, so the board stays still while notes change. */
   hold?: readonly [number, number];
 }
 export function Board({
@@ -76,8 +76,7 @@ export function Board({
   const [lo, hi] = [Math.min(...windowNotes), Math.max(...windowNotes)];
   const bottom = whites.filter((k) => k <= lo).length - 1,
     top = whites.findIndex((k) => k >= hi);
-  const minFret = Math.min(...stops.map((s) => s.fret)),
-    maxFret = Math.max(...stops.map((s) => s.fret));
+  const [minFret, maxFret] = [Math.min, Math.max].map((end) => end(...(hold ?? stops.map((s) => s.fret))));
   const keyCount = Math.min(
     52,
     Math.max(width > 800 ? 15 : width > 540 ? 11 : 8, top - bottom + 1, extra ? 15 : 0),

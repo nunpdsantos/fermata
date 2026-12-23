@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { getPitchClass as pc } from '../../core/constants/notes';
 import { requestProgression } from '../../state/progressionRequest';
 import { useAppStore } from '../../state/store';
-import { Board } from '../Board';
-import { chordSymbol, fromSymbol, midi, stepNotes, tone, type Voicing } from '../music';
-import { useNewcomerSolfege } from '../newcomer';
-import { Panels } from '../Panels';
-import { setStudio, showPath, useStudio } from '../session';
+import { chordSymbol, fromSymbol, midi, stepNotes, type Voicing } from '../music';
+import { showPath } from '../session';
 import { useWords } from '../words';
 import {
   brought,
@@ -30,76 +27,12 @@ import {
   SONG_TITLE,
   TEMPO,
 } from './harmony';
-import { closeLesson, finishLesson, goToStep, startAgain, STEPS, useLesson } from './place';
-import { usePlayer, type Player } from './usePlayer';
-import './lesson.css';
+import { Actions, Instrument, LessonFrame, Page, type Action, type StepProps } from './parts';
+import { startAgain, usePlace } from './place';
+import { usePlayer } from './usePlayer';
 
 const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
 
-interface StepProps {
-  player: Player;
-  /** The step has been done: "Next" steps forward. */
-  done: () => void;
-}
-interface PageProps {
-  label: string;
-  title: string;
-  copy: ReactNode;
-  children: ReactNode;
-  stage: ReactNode;
-}
-function Page({ label, title, copy, children, stage }: PageProps) {
-  const { w } = useWords();
-  return (
-    <div className="ft-page">
-      <section className="ft-controls">
-        <div className="ft-context">
-          <p className="ft-overline">{label}</p>
-          <button className="ft-link" onClick={closeLesson}>
-            {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
-          </button>
-        </div>
-        <h1 className="ft-question" tabIndex={-1}>
-          {title}
-        </h1>
-        <p className="ft-copy" aria-live="polite" aria-atomic="true">
-          {copy}
-        </p>
-        {children}
-      </section>
-      <div className="ft-stage">{stage}</div>
-    </div>
-  );
-}
-function Instrument({
-  player,
-  grip,
-  lit,
-  changed,
-  blank,
-}: {
-  player: Player;
-  grip: Voicing;
-  lit: number[];
-  changed?: number;
-  /** An empty instrument: the answer is for the ear to find. */
-  blank?: boolean;
-}) {
-  return (
-    <Board
-      bare
-      hold={player.piano ? HAND : undefined}
-      free={null}
-      grip={grip}
-      opens={player.opens}
-      sounding={lit}
-      changedPitch={changed}
-      canReveal={!blank}
-      // A finger sounds the note by itself; the keyboard asks for it here.
-      tap={(n, asked) => asked && player.note(tone(n))}
-    />
-  );
-}
 function Chords({
   symbols,
   active,
@@ -122,35 +55,6 @@ function Chords({
     </div>
   );
 }
-interface Action {
-  id: string;
-  label: string;
-  run: () => void;
-  /** A switch that is on. */
-  on?: boolean;
-}
-function Actions({ player, items }: { player: Player; items: Action[] }) {
-  const { w } = useWords();
-  return (
-    <div className="ft-actions" data-single={items.length === 1 || undefined}>
-      {items.map(({ id, label, run, on }, i) => {
-        const playing = player.now.id === id;
-        return (
-          <button
-            key={id}
-            data-main={!i || undefined}
-            aria-pressed={on}
-            onClick={() => (playing ? player.stop() : run())}
-          >
-            {on === undefined && <span aria-hidden="true">{playing ? '■' : '▶'}</span>}
-            {playing ? w('Stop', 'Parar', 'Parar') : label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function Song({ player, done, along }: StepProps & { along?: boolean }) {
   const { w } = useWords();
   const [shown, show] = useState(0);
@@ -227,6 +131,7 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
       copy={copy}
       stage={
         <Instrument
+          hold={player.piano ? HAND : undefined}
           player={player}
           grip={grip}
           lit={(at !== null && !counting) || now.id === 'chord' ? grip.notes.map(midi) : []}
@@ -273,7 +178,7 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
 
 function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
   const { w, noteName } = useWords();
-  const runs = useLesson((s) => s.runs);
+  const { runs } = usePlace('key');
   const round = EAR[level][runs % EAR[level].length];
   const stranger = round.chords[round.at];
   const usual = FAMILY[round.at];
@@ -346,6 +251,7 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
       copy={copy}
       stage={
         <Instrument
+          hold={player.piano ? HAND : undefined}
           player={player}
           grip={solved ? grip : player.shape(FAMILY[0])}
           blank={!solved}
@@ -462,7 +368,7 @@ function Why({ player, done }: StepProps) {
           : w('What do they share?', 'O que têm em comum?', '¿Qué tienen en común?')
       }
       copy={copy}
-      stage={<Instrument player={player} grip={grip} lit={lit} />}
+      stage={<Instrument hold={player.piano ? HAND : undefined} player={player} grip={grip} lit={lit} />}
     >
       <Seven have={have} fresh={(i) => !!count && have[i] && !before[i]} />
       <Chords
@@ -548,6 +454,7 @@ function Use({ player, done }: StepProps) {
       copy={copy}
       stage={
         <Instrument
+          hold={player.piano ? HAND : undefined}
           player={player}
           grip={grip}
           lit={at !== null || now.id === 'chord' ? grip.notes.map(midi) : []}
@@ -600,72 +507,19 @@ function Use({ player, done }: StepProps) {
 }
 
 export default function KeyLesson() {
-  const { w } = useWords();
-  const { step, runs } = useLesson();
-  const panel = useStudio((s) => s.panel);
   const player = usePlayer();
-  const [done, setDone] = useState('');
-  const page = useRef<HTMLDivElement>(null);
-  const id = STEPS[step];
-  const here = id + runs;
-  const last = step === STEPS.length - 1;
-  useNewcomerSolfege();
-  // Explore may have moved along the neck; the lesson looks where its chords are.
-  useEffect(() => setStudio({ range: null, extra: false }), []);
-  const arrived = useRef(here);
-  useEffect(() => {
-    if (arrived.current === here) return;
-    arrived.current = here;
-    page.current?.querySelector('h1')?.focus({ preventScroll: true });
-  }, [here]);
-  const { stop } = player;
-  const go = (to: number) => {
-    stop();
-    if (to === STEPS.length) finishLesson();
-    else goToStep(to);
-  };
-  const props = { player, done: () => setDone(here) };
-  const chord = fromSymbol('G');
   return (
-    <div className="ft-frame ft-lesson" data-step={id}>
-      <div className="ft-scroll" ref={page} key={here}>
-        {id === 'hear' && <Song {...props} />}
-        {id === 'play' && <Song {...props} along />}
-        {id === 'ear' && <Ear {...props} level={0} />}
-        {id === 'ear2' && <Ear {...props} level={1} />}
-        {id === 'why' && <Why {...props} />}
-        {id === 'use' && <Use {...props} />}
-      </div>
-      <nav className="ft-foot" aria-label={w('Lesson steps', 'Passos da aula', 'Pasos de la lección')}>
-        <button disabled={!step} onClick={() => go(step - 1)}>
-          <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
-        </button>
-        <span
-          className="ft-dots"
-          role="img"
-          aria-label={w('Step ', 'Passo ', 'Paso ') + (step + 1) + w(' of ', ' de ', ' de ') + STEPS.length}
-        >
-          {STEPS.map((s, i) => (
-            <i key={s} data-on={i <= step || undefined} />
-          ))}
-        </span>
-        <button data-ready={done === here || undefined} onClick={() => go(step + 1)}>
-          {last ? w('Done', 'Concluir', 'Terminar') : w('Next', 'Seguinte', 'Siguiente')}{' '}
-          <span aria-hidden="true">›</span>
-        </button>
-      </nav>
-      {(panel === 'instrument' || panel === 'guitar') && (
-        <Panels
-          key={panel}
-          chord={chord.plain}
-          actual={chord.actual}
-          inv={0}
-          voicings={[player.shape('G')]}
-          vi={0}
-          play={() => player.chord('chord', 'G')}
-          choose={() => undefined}
-        />
-      )}
-    </div>
+    <LessonFrame
+      id="key"
+      player={player}
+      screens={{
+        hear: (props) => <Song {...props} />,
+        play: (props) => <Song {...props} along />,
+        ear: (props) => <Ear {...props} level={0} />,
+        ear2: (props) => <Ear {...props} level={1} />,
+        why: (props) => <Why {...props} />,
+        use: (props) => <Use {...props} />,
+      }}
+    />
   );
 }

@@ -80,8 +80,9 @@ describe('pickBootView (pure)', () => {
     expect(pickBootView('?foo=bar', 'explore')).toBe('explore');
   });
 
-  it("opens Studio's screen for the link to the lesson being tried, wherever the visitor was", () => {
+  it("opens Studio's screen for the links to the lessons being tried, wherever the visitor was", () => {
     expect(pickBootView('?try=key', 'drill', { v: 'learn' })).toBe('explore');
+    expect(pickBootView('?try=high', 'drill', { v: 'learn' })).toBe('explore');
     expect(pickBootView('?try=other', 'drill')).toBe('drill');
   });
 });

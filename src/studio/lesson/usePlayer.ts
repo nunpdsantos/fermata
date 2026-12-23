@@ -21,7 +21,7 @@ interface Now {
 }
 const SILENT: Now = { id: '', at: null };
 
-/** The lesson's one voice: a chord, a song once through, or a song going round. */
+/** A lesson's one voice: notes in a line, a chord, a song once through, or a song going round. */
 export function usePlayer() {
   const piano = useAppStore((s) => s.instrument) === 'piano';
   const tuning = useAppStore((s) => s.guitarTuningId);
@@ -108,18 +108,30 @@ export function usePlayer() {
       }),
     chord: (id: string, symbol: string) =>
       void once(id, strummed({ chords: [], bpm: TEMPO, guitar: !piano, end: shape(symbol).notes })),
-    /** Notes one after another, up from the first. */
-    line: (id: string, notes: readonly PitchedNote[], finished?: () => void) =>
+    /** Notes one after another, `gap` seconds apart, each sounding for `ring`. */
+    line: (
+      id: string,
+      notes: readonly PitchedNote[],
+      { gap = 0.4, ring = 0.7 }: { gap?: number; ring?: number } = {},
+      finished?: () => void,
+    ) => {
+      rhythmStarting();
+      const last = Math.max(ring, 0.7);
       void once(
         id,
         {
-          notes: notes.map((note, i) => ({ note, at: i * 0.4, duration: 0.7 })),
+          notes: notes.map((note, i) => ({
+            note,
+            at: i * gap,
+            duration: i < notes.length - 1 ? ring : last,
+          })),
           chordAt: notes.map((_, i) => i),
           chordStarts: [],
-          length: notes.length * 0.4 + 0.3,
+          length: (notes.length - 1) * gap + last,
         },
         finished,
-      ),
+      );
+    },
     song: (
       id: string,
       symbols: readonly string[],

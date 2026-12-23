@@ -1,7 +1,7 @@
 /**
  * "Your chords live in a key": the music of the lesson, pure. Every claim its
  * sentences make about notes is worked out here from the engine, and
- * harmony.test.ts checks them.
+ * lessonHarmony.test.ts checks them.
  *
  * The song: "Knockin' on Heaven's Door" (Bob Dylan, 1973) is in G major and
  * goes G D Am Am, G D C C from start to end (songnotes.net/lessons/88, read 22

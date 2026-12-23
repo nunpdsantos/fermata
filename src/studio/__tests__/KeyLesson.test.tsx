@@ -20,7 +20,11 @@ vi.mock('../../core/services/audio', async (original) => ({
 
 import KeyLesson from '../lesson/KeyLesson';
 import { EAR, notesOf } from '../lesson/harmony';
-import { goToStep, STEPS, useLesson, type Step } from '../lesson/place';
+import { goToStep, LESSONS, useLesson } from '../lesson/place';
+
+const STEPS = LESSONS.key;
+type Step = (typeof STEPS)[number];
+const placed = (step: number, runs: number) => ({ key: { step, runs }, high: { step: 0, runs: 0 } });
 
 const BEAT = 60 / 72;
 /** The chords in a phrase, two beats each, as sets of pitch classes. */
@@ -58,7 +62,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', Still);
   played.phrases = [];
   localStorage.clear();
-  useLesson.setState({ open: true, step: 0, runs: 0 });
+  useLesson.setState({ open: 'key', at: placed(0, 0) });
   useAppStore.setState({ instrument: 'guitar', guitarTuningId: 'standard', capoFret: 0 });
 });
 
@@ -75,7 +79,7 @@ describe.each(['guitar', 'piano'] as const)('on the %s', (instrument) => {
 
   it.each([0, 1])('asks for the chord that was really the odd one out, time %i through', async (runs) => {
     for (const level of [0, 1] as const) {
-      useLesson.setState({ runs });
+      useLesson.setState({ at: placed(0, runs) });
       played.phrases = [];
       const { chords, at } = EAR[level][runs];
       goToStep(STEPS.indexOf(level ? 'ear2' : 'ear'));
@@ -149,18 +153,17 @@ it('a wrong last answer says which note is not in the key; the right one ends th
   await click(/Hear G D Em C/);
   expect(chordsIn(played.phrases.at(-1)!)).toEqual(['G', 'D', 'Em', 'C', 'G'].map(pcs));
   await click(/Done/);
-  expect(useLesson.getState()).toMatchObject({ open: false, step: 0, runs: 1 });
+  expect(useLesson.getState()).toEqual({ open: null, at: placed(0, 1) });
 });
 
 it('keeps its place, and says so to a screen reader', async () => {
   open('hear');
   await click(/Next/);
   await click(/Next/);
-  expect(useLesson.getState().step).toBe(2);
+  expect(useLesson.getState().at.key.step).toBe(2);
   expect(JSON.parse(localStorage.getItem('fermatina.studio.lesson.v1')!)).toEqual({
-    open: true,
-    step: 2,
-    runs: 0,
+    open: 'key',
+    at: placed(2, 0),
   });
   screen.getByRole('img', { name: 'Step 3 of 6' });
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));

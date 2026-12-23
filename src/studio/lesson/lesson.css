@@ -102,6 +102,78 @@
   font: 560 14px/1.2 var(--ft-sans);
   letter-spacing: -0.01em;
 }
+.ft-ear[data-two] {
+  grid-template-columns: 1fr 1fr;
+}
+.ft-ear[data-two] button {
+  font-size: 26px;
+}
+.ft-ear small {
+  display: block;
+  margin-top: 4px;
+  font: 600 15px/1.2 var(--ft-sans);
+}
+/* Three words to choose from, not three chords. */
+.ft-lesson[data-step='tune'] .ft-choices button {
+  min-height: 50px;
+  padding: 4px;
+  font: 600 16px/1.2 var(--ft-sans);
+}
+.ft-lesson .ft-actions button:disabled {
+  opacity: 0.45;
+}
+/* Notes as steps: the higher it sounds, the higher it stands. */
+.ft-shape {
+  display: flex;
+  gap: 6px;
+  height: var(--room);
+  --room: 84px;
+  margin-top: 18px;
+  padding: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+}
+.ft-shape i {
+  flex: 1;
+  height: 14px;
+  margin-top: calc((1 - var(--up)) * (var(--room) - 30px));
+  border-radius: 7px;
+  border: 1.5px solid var(--ft-dim);
+}
+.ft-shape i[data-empty] {
+  border-style: dashed;
+  opacity: 0.6;
+}
+.ft-shape i[data-have]:not([data-empty]) {
+  background: var(--ft-green);
+  border-color: var(--ft-green);
+}
+.ft-shape i[data-on] {
+  background: #ffce81;
+  border-color: var(--ft-fire);
+}
+.ft-wave {
+  margin-top: 18px;
+}
+.ft-wave svg {
+  display: block;
+  width: 100%;
+  height: 56px;
+  overflow: visible;
+}
+.ft-wave path {
+  fill: none;
+  stroke: var(--ft-green);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.ft-wave figcaption {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ft-dim);
+  font-variant-numeric: tabular-nums;
+}
 .ft-seven {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -189,8 +261,11 @@
   .ft-lesson :is(.ft-piano, .ft-guitar) {
     height: clamp(176px, 100cqh - 356px, 330px);
   }
-  .ft-lesson:is([data-step='why'], [data-step='use']) :is(.ft-piano, .ft-guitar) {
-    height: clamp(168px, 100cqh - 420px, 330px);
+  .ft-lesson:is([data-step='why'], [data-step='use'], [data-step='tune']) :is(.ft-piano, .ft-guitar) {
+    height: clamp(168px, 100cqh - 424px, 330px);
+  }
+  .ft-lesson[data-step='tune']:has(.ft-choices) :is(.ft-piano, .ft-guitar) {
+    height: clamp(138px, 100cqh - 476px, 330px);
   }
 }
 @media (max-width: 380px) {
@@ -212,8 +287,25 @@
     gap: 12px;
     padding-bottom: 10px;
   }
+  .ft-shape {
+    --room: 60px;
+  }
+  .ft-shape,
+  .ft-wave,
+  .ft-lesson[data-step='tune'] .ft-choices {
+    margin-top: 8px;
+  }
 }
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-shape {
+    --room: 50px;
+  }
+  .ft-wave svg {
+    height: 38px;
+  }
+  .ft-lesson[data-step='tune'] .ft-choices button {
+    min-height: 44px;
+  }
   .ft-lesson .ft-copy {
     min-height: 2.7em;
   }
@@ -229,6 +321,20 @@
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {
+  .ft-shape {
+    --room: 52px;
+  }
+  .ft-shape,
+  .ft-wave {
+    margin-top: 8px;
+  }
+  .ft-wave svg {
+    height: 38px;
+  }
+  .ft-lesson[data-step='tune'] .ft-choices button {
+    min-height: 44px;
+    font-size: 16px;
+  }
   .ft-lesson .ft-question {
     font-size: 25px;
   }
