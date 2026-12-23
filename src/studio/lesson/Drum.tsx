@@ -63,9 +63,11 @@ export function Drum({ children, call, hit, release, label }: DrumProps) {
       onKeyUp={(e) => keyed(e, lift)}
       onBlur={() => lift(performance.now())}
     >
-      {/* A new one each time, so the skin moves on every tap. */}
+      {/* New ones each time, so the skin moves on every tap. */}
       <i key={hits} data-struck={hits > 0 || undefined} aria-hidden="true" />
-      <span aria-hidden="true">{children}</span>
+      <span key={`n${hits}`} aria-hidden="true">
+        {children}
+      </span>
     </button>
   );
 }

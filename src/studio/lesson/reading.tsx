@@ -1,18 +1,28 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { atMidi, mod, tone } from '../music';
+import { atMidi, mod } from '../music';
 import { useWords } from '../words';
 import { Drum } from './Drum';
 import { moveTo } from './highLow';
 import { Actions, Instrument, Page, type StepProps } from './parts';
-import { GAP, starts, ticks } from './pulse';
+import { between, GAP, starts, sung, ticks, together, type Score as Sounds } from './pulse';
 import type { Card } from './cards';
-import type { Look } from './layOut';
+import type { Look, Written } from './layOut';
 import { Score } from './Score';
-import { BAR, judgeTune, PACES, type Played, type Reading, type Tune } from './staff';
+import {
+  BAR,
+  gridOf,
+  judgeTune,
+  lengthOf,
+  PACES,
+  type Played,
+  type Reading,
+  type Sound,
+  type Tune,
+} from './staff';
 import { ARROW } from './useHunt';
 import { useEight, useOctave } from './useOctave';
 
-/** The three kinds of screen that Level 2 is made of: a question about the staff, a line to read at your own pace, a line to read with the beat. */
+/** What the lessons on reading are made of: a tune to watch, a question about the staff, a line to read at your own pace, a line to read with the beat. */
 
 interface QuizProps extends StepProps {
   label: string;
@@ -26,8 +36,24 @@ interface QuizProps extends StepProps {
   /** "Another note", "Two more". */
   more: string;
   named?: boolean;
+  /** Answers that need the whole width stand one under another. */
+  rows?: boolean;
+  signature?: number;
 }
-export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more, named }: QuizProps) {
+export function Quiz({
+  player,
+  done,
+  label,
+  ask,
+  copy,
+  cards,
+  hear,
+  byEar,
+  more,
+  named,
+  rows,
+  signature,
+}: QuizProps) {
   const { w } = useWords();
   const eight = useEight(player);
   const [round, setRound] = useState(0);
@@ -76,6 +102,9 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
           eight={eight}
           named={named}
           size="big"
+          bar={card.bar}
+          meter={card.meter && (answered || !byEar)}
+          signature={signature}
           pick={options ? undefined : pick}
           call={() => open}
         />
@@ -84,9 +113,10 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
       {options && (
         <div
           className="ft-choices"
+          data-rows={rows || undefined}
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
-          style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+          style={{ gridTemplateColumns: rows ? '1fr' : `repeat(${options.length}, 1fr)` }}
         >
           {options.map((o, i) => (
             <button
@@ -137,7 +167,7 @@ interface LineProps extends StepProps {
   ask: string;
   copy?: ReactNode;
   /** The line as it is written: with `beats`, notes with their lengths. */
-  notes: readonly number[];
+  notes: readonly Sound[];
   beats?: readonly number[];
   /** A whole page, by the number of notes in each line: the one being read is on screen. */
   lines?: readonly number[];
@@ -151,8 +181,11 @@ interface LineProps extends StepProps {
   first?: boolean;
   end?: boolean;
   gap?: number;
+  bar?: number;
+  meter?: boolean;
+  signature?: number;
 }
-/** One line to play from the staff. It waits for each note. */
+/** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
   player,
   done,
@@ -169,6 +202,9 @@ export function ReadLine({
   first,
   end,
   gap = GAP * 0.8,
+  bar,
+  meter,
+  signature,
 }: LineProps) {
   const { w, noteName } = useWords();
   const octave = useOctave(player);
@@ -176,30 +212,37 @@ export function ReadLine({
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
-  const tune = notes.map(octave.at);
+  /** Where the notes to play stand in the line, rests left out. */
+  const spots = notes.flatMap((n, i) => (n === null ? [] : [i]));
+  const tune = spots.map((i) => octave.at(notes[i]!));
   const finished = found === tune.length;
+  /** The note to play, as the line counts them; past its end once all are played. */
+  const next = finished ? notes.length : spots[found];
   const want = finished ? undefined : tune[found];
   const shown = want !== undefined && (misses > 2 || (first && !found));
   const { now } = player;
   const at = now.id === 'line' ? now.at : null;
-  const here = at ?? Math.min(found, tune.length - 1);
+  const here = at ?? Math.min(next, notes.length - 1);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((a, b) => a + b, 0));
   const line = begins.filter((b) => b <= here).length - 1;
   /** One line of it; a page read to its end is shown whole. */
   const score = (i: number, size?: 'whole') => {
     const from = begins[i];
-    const now = at ?? (finished ? -1 : found);
+    const now = at ?? (finished ? -1 : next);
     return (
       <Score
         key={i}
         notes={notes.slice(from, from + lines[i]).map((n, k) => ({ n, beats: beats?.[from + k] }))}
         look={(k) =>
-          from + k === at ? 'on' : from + k < found ? 'have' : from + k === found ? 'next' : undefined
+          from + k === at ? 'on' : from + k < next ? 'have' : from + k === next ? 'next' : undefined
         }
         follow={now >= from && now < from + lines[i] ? now - from : undefined}
         eight={eight}
         end={end && i === lines.length - 1}
         size={size}
+        bar={bar}
+        meter={meter && (!i || size !== 'whole')}
+        signature={signature}
       />
     );
   };
@@ -258,7 +301,7 @@ export function ReadLine({
             hold={octave.hold}
             grip={octave.show(finished ? tune : shown ? [want] : [])}
             target={shown ? want : undefined}
-            lit={at !== null ? [tune[at]] : []}
+            lit={at !== null && notes[at] !== null ? [octave.at(notes[at])] : []}
             mark={
               last && !finished
                 ? { n: last.n, sign: slip !== null && way ? arrow : name(last.n), wrong: !last.ok }
@@ -277,7 +320,7 @@ export function ReadLine({
             id: 'line',
             label: w('Hear it', 'Ouvir', 'Oírla'),
             off: !finished,
-            run: () => player.line('line', tune.map(tone), timing ? { gap, beats: timing } : {}),
+            run: () => player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
           },
         ]}
       />
@@ -289,63 +332,109 @@ interface TimeProps extends StepProps {
   label: string;
   ask: string;
   copy?: ReactNode;
-  tune: Tune;
+  /** What to play: one line, or several, one after another. */
+  tunes: readonly Tune<Sound>[];
   /** Only the lengths are asked for: a drum plays the notes. */
   drum?: boolean;
+  /** Heard first and played back: it is seen once it has been tried. */
+  echo?: boolean;
+  /** Who plays along, after `lead` beats. */
+  band?: (gap: number, lead: number) => Sounds;
   won: string;
   wonCopy?: ReactNode;
+  /** "Another rhythm". */
+  more?: string;
   end?: boolean;
+  meter?: boolean;
+  signature?: number;
 }
-/** One line to play as it goes by: four beats to get ready, then a note each time its turn comes. */
-export function InTime({ player, done, label, ask, copy, tune, drum, won, wonCopy, end }: TimeProps) {
+/** One line to play as it goes by: a bar to get ready, then a note each time its turn comes. */
+export function InTime({
+  player,
+  done,
+  label,
+  ask,
+  copy,
+  tunes,
+  drum,
+  echo,
+  band,
+  won,
+  wonCopy,
+  more = '',
+  end,
+  meter,
+  signature,
+}: TimeProps) {
   const { w } = useWords();
   const octave = useOctave(player);
   const eight = useEight(player);
   const played = useRef<Played[]>([]);
+  const [round, setRound] = useState(0);
   const [read, setRead] = useState<Reading | null>(null);
   const [over, setOver] = useState(false);
   const [misses, setMisses] = useState(0);
+  const [gap, setGap] = useState(PACES[0]);
   const { now } = player;
   const on = now.id === 'round';
   const at = on ? now.at : null;
   const listening = on && (at === null || at < 0);
   const good = over && !!read?.good;
-  const [gap, setGap] = useState(PACES[0]);
+  const last = round === tunes.length - 1;
+  const tune = tunes[round];
+  const { bar = BAR } = tune;
   const from = starts(tune.beats);
-  const length = from.at(-1)! + tune.beats.at(-1)!;
-  const tell = (g: number) => {
-    const times = Array.from({ length }, (_, i) => (i + BAR) * g);
-    const result = judgeTune(played.current, tune, times, g, drum);
+  const leadOf = (t: Tune<Sound>) => (echo ? lengthOf(t) : (t.bar ?? BAR));
+  const tell = (t: Tune<Sound>, g: number) => {
+    const result = judgeTune(played.current, t, leadOf(t) * g, g, drum);
     setRead(result);
     return result;
   };
-  function start() {
-    const pace = PACES[Math.min(misses, PACES.length - 1)];
+  function start(to: number, tried: number) {
+    const t = tunes[to];
+    const pace = PACES[Math.min(tried, PACES.length - 1)];
+    const [beats, lead] = [lengthOf(t), leadOf(t)];
     played.current = [];
+    setRound(to);
+    setMisses(tried);
     setRead(null);
     setOver(false);
     setGap(pace);
-    player.phrase('round', ticks(length, BAR, pace), () => {
+    const model = echo && sung(t, octave.low, pace);
+    const sounds = together(
+      ticks(beats, lead, pace, t.bar),
+      ...(gridOf(t) < 1 ? [between(beats, lead, pace)] : []),
+      ...(model ? [{ ...model, at: model.at.map(() => undefined) }] : []),
+      ...(band ? [band(pace, lead)] : []),
+    );
+    player.phrase('round', sounds, () => {
       setOver(true);
-      if (tell(pace).good) done();
-      else setMisses((n) => n + 1);
+      if (!tell(t, pace).good) setMisses(tried + 1);
+      else if (to === tunes.length - 1) done();
     });
   }
+  const strike = (i: number, seconds: number) => {
+    const n = octave.tone(tune.notes[i]);
+    if (n) player.strike(n, seconds, 0.75);
+  };
   function hit(n: number, when: number) {
     const t = (when - player.began()) / 1000;
-    const early = !on || t < (BAR - 0.5) * gap;
+    const early = !on || t < (leadOf(tune) - 0.5 * gridOf(tune)) * gap;
     if (!early) {
       played.current = [...played.current, { t, n: n - octave.low }];
-      const beat = tell(gap).hits.at(-1)?.beat ?? 0;
+      const beat = tell(tune, gap).hits.at(-1)?.beat ?? 0;
       if (!drum) return;
       const i = from.filter((b) => b <= beat).length - 1;
-      player.strike(tone(octave.at(tune.notes[i])), tune.beats[i] * gap, 0.75);
-    } else if (drum) player.strike(tone(octave.at(tune.notes[0])), 0.4);
+      // In a rest the drum still answers, shortly.
+      if (tune.notes[i] === null) strike(i - 1, 0.12);
+      else strike(i, tune.beats[i] * gap);
+    } else if (drum) strike(0, 0.4);
   }
   function look(i: number): Look | undefined {
     const how = read?.notes[i];
     if (how !== undefined) return how ? 'right' : 'wrong';
-    if (over) return 'wrong';
+    if (over) return tune.notes[i] === null ? undefined : 'wrong';
+    if (echo) return undefined;
     if (at !== null && at >= from[i] && at < from[i] + tune.beats[i]) return 'on';
     return listening && !i ? 'next' : undefined;
   }
@@ -355,16 +444,17 @@ export function InTime({ player, done, label, ask, copy, tune, drum, won, wonCop
     : at === null
       ? -1
       : from.filter((b) => b <= at).length - 1;
-  const count = at === null ? null : ((((at + BAR) % BAR) + BAR) % BAR) + 1;
+  const count = at === null ? null : (((Math.floor(at) % bar) + bar) % bar) + 1;
+  const notes: Written[] = tune.notes.map((n, i) => ({ n, beats: tune.beats[i] }));
   return (
     <Page
-      label={label}
+      label={tunes.length > 1 ? `${label} · ${round + 1} / ${tunes.length}` : label}
       verdict={over ? (good ? 'right' : 'wrong') : undefined}
       title={
         over ? (
           good ? (
             won
-          ) : read?.order ? (
+          ) : !drum && read?.order ? (
             w(
               'Right notes. Now with the beat',
               'Notas certas. Agora no tempo',
@@ -375,13 +465,17 @@ export function InTime({ player, done, label, ask, copy, tune, drum, won, wonCop
           )
         ) : listening ? (
           <>
-            {w('Get ready', 'Prepara-te', 'Prepárate')}{' '}
+            {echo ? w('Listen', 'Ouve', 'Escucha') : w('Get ready', 'Prepara-te', 'Prepárate')}{' '}
             <span className="ft-lead" aria-hidden="true">
               {count}
             </span>
           </>
         ) : on ? (
-          w('Play!', 'Toca!', '¡Toca!')
+          echo ? (
+            w('Your turn!', 'Agora tu!', '¡Te toca!')
+          ) : (
+            w('Play!', 'Toca!', '¡Toca!')
+          )
         ) : (
           ask
         )
@@ -406,24 +500,114 @@ export function InTime({ player, done, label, ask, copy, tune, drum, won, wonCop
       }
     >
       <Score
-        notes={tune.notes.map((n, i) => ({ n, beats: tune.beats[i] }))}
+        key={round}
+        notes={echo && !over ? [{ ...notes[0], n: notes[0].n ?? 0, hidden: true }] : notes}
         look={look}
         follow={follow < 0 ? undefined : follow}
         eight={eight}
         end={end}
+        bar={bar}
+        meter={meter}
+        signature={signature}
       />
       <Actions
         player={player}
-        call={!good}
+        call={!good || !last}
+        items={[
+          good && !last
+            ? { id: 'round', label: more, run: () => start(round + 1, 0) }
+            : {
+                id: 'round',
+                label: !over
+                  ? w('Start', 'Começar', 'Empezar')
+                  : good || misses >= PACES.length
+                    ? w('Again', 'Outra vez', 'Otra vez')
+                    : w('Again, slower', 'Outra vez, mais devagar', 'Otra vez, más despacio'),
+                run: () => start(round, good ? 0 : misses),
+              },
+        ]}
+      />
+    </Page>
+  );
+}
+
+interface WatchProps extends StepProps {
+  label: string;
+  ask: string;
+  copy?: ReactNode;
+  /** What has been heard, in words. */
+  won: string;
+  wonCopy?: ReactNode;
+  tune: Tune<Sound>;
+  /** What stands under each note: how it is counted. */
+  names?: readonly string[];
+  /** A beat is heard under it. */
+  beat?: boolean;
+  gap?: number;
+  meter?: boolean;
+  signature?: number;
+}
+/** A tune to listen to while its notes light up, on the staff and on the instrument. */
+export function Watch({
+  player,
+  done,
+  label,
+  ask,
+  copy,
+  won,
+  wonCopy,
+  tune,
+  names,
+  beat,
+  gap = GAP,
+  meter,
+  signature,
+}: WatchProps) {
+  const { w } = useWords();
+  const octave = useOctave(player);
+  const eight = useEight(player);
+  const [heard, setHeard] = useState(false);
+  const { now } = player;
+  const on = now.id === 'tune';
+  const at = on ? now.at : null;
+  const n = at === null ? null : tune.notes[at];
+  const lit = n === null ? [] : [octave.at(n)];
+  const finished = () => {
+    setHeard(true);
+    done();
+  };
+  return (
+    <Page
+      label={label}
+      title={heard && !on ? won : ask}
+      copy={heard && !on ? wonCopy : !heard && copy}
+      stage={<Instrument player={player} hold={octave.hold} grip={octave.show(lit)} lit={lit} />}
+    >
+      <Score
+        notes={tune.notes.map((n, i) => ({ n, beats: tune.beats[i], name: names?.[i] }))}
+        look={(i) => (i === at ? 'on' : undefined)}
+        follow={at ?? undefined}
+        eight={eight}
+        named={!!names}
+        bar={tune.bar}
+        meter={meter}
+        signature={signature}
+      />
+      <Actions
+        player={player}
+        call={!heard}
         items={[
           {
-            id: 'round',
-            label: !over
-              ? w('Start', 'Começar', 'Empezar')
-              : good || misses >= PACES.length
-                ? w('Again', 'Outra vez', 'Otra vez')
-                : w('Again, slower', 'Outra vez, mais devagar', 'Otra vez, más despacio'),
-            run: start,
+            id: 'tune',
+            label: heard
+              ? w('Listen again', 'Ouvir outra vez', 'Escuchar otra vez')
+              : w('Listen', 'Ouvir', 'Escuchar'),
+            run: () => {
+              const { at: _, ...beats } = ticks(lengthOf(tune), 0, gap, tune.bar);
+              const under = { ...beats, at: beats.notes.map(() => undefined) };
+              const line = sung(tune, octave.low, gap);
+              player.phrase('tune', beat ? together(line, under) : line, finished);
+            },
           },
         ]}
       />

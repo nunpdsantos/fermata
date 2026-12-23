@@ -42,7 +42,7 @@ export default function PageLesson() {
             label={w('With the beat', 'Com a pulsação', 'Con el pulso')}
             ask={w('Play it in time', 'Toca a tempo', 'Tócala a tiempo')}
             copy={w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.')}
-            tune={HANS[0]}
+            tunes={[HANS[0]]}
             won={w('You read it in time', 'Leste a tempo', 'La leíste a tiempo')}
           />
         ),

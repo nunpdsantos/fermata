@@ -31,6 +31,14 @@ const SECOND: readonly Lesson[] = [
   { id: 'time', name: ['Notes in time', 'Notas a tempo', 'Notas a tiempo'], open: 'time' },
   { id: 'page', name: ['A whole page', 'Uma página inteira', 'Una página entera'], open: 'page' },
 ];
+const THIRD: readonly Lesson[] = [
+  { id: 'eighth', name: ['Two to a beat', 'Duas por tempo', 'Dos por tiempo'], open: 'eighth' },
+  { id: 'rest', name: ['Silences', 'Silêncios', 'Silencios'], open: 'rest' },
+  { id: 'three', name: ['Counting in three', 'Contar até três', 'Contar hasta tres'], open: 'three' },
+  { id: 'dot', name: ['The dot', 'O ponto', 'El puntillo'], open: 'dot' },
+  { id: 'copy', name: ['Copy the rhythm', 'Repete o ritmo', 'Repite el ritmo'], open: 'copy' },
+  { id: 'dance', name: ['A little dance', 'Uma pequena dança', 'Un pequeño baile'], open: 'dance' },
+];
 export const LEVELS: readonly Level[] = [
   {
     name: ['Hear and play', 'Ouvir e tocar', 'Escuchar y tocar'],
@@ -45,6 +53,7 @@ export const LEVELS: readonly Level[] = [
   {
     name: ['Keeping time', 'Ritmo', 'Ritmo'],
     end: ['Play a tune in time', 'Tocar uma melodia a tempo', 'Tocar una melodía a tiempo'],
+    lessons: THIRD,
   },
   {
     name: ['Scales and keys', 'Escalas e tonalidades', 'Escalas y tonalidades'],

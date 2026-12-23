@@ -213,11 +213,11 @@
   background: var(--no);
 }
 .ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict]::before {
-  content: '✓ ' / '';
+  content: '✓\00a0' / '';
   font: 700 0.85em/1 var(--ft-sans);
 }
 .ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict='wrong']::before {
-  content: '✗ ' / '';
+  content: '✗\00a0' / '';
 }
 /* The one it was, beside the one that was pressed. */
 .ft-lesson .ft-ear button[data-answer] {
@@ -229,7 +229,7 @@
   color: #382109;
 }
 .ft-lesson .ft-ear button[data-answer]::before {
-  content: '✓ ' / '';
+  content: '✓\00a0' / '';
   font: 700 0.85em/1 var(--ft-sans);
 }
 .ft-choices {
@@ -460,6 +460,14 @@
 .ft-drum[data-down] span {
   color: #382109;
 }
+.ft-drum i[data-struck] + span {
+  animation: ft-ink 0.28s ease-out;
+}
+@keyframes ft-ink {
+  0% {
+    color: #382109;
+  }
+}
 .ft-lesson .ft-drum[data-call] {
   animation: none;
 }
@@ -612,7 +620,7 @@
   outline-offset: -2px;
 }
 .ft-lesson .ft-choices button[data-answer]::before {
-  content: '✓ ' / '';
+  content: '✓\00a0' / '';
   font: 700 0.85em/1 var(--ft-sans);
 }
 .ft-seven li[data-next] {
@@ -717,8 +725,26 @@
 .ft-head path {
   stroke-width: 1.4;
 }
-.ft-head text {
+.ft-head :is(text, circle, .ft-solid),
+.ft-rest > :not(.ft-ledger) {
   stroke: none;
+}
+.ft-figure {
+  fill: var(--text);
+}
+/* A rhythm on a button, in the button's own colour. */
+.ft-rhythm-sign {
+  height: 40px;
+  max-width: 100%;
+}
+.ft-rhythm-sign .ft-head {
+  --ink: currentColor;
+}
+.ft-choices[data-rows] {
+  gap: 8px;
+}
+.ft-lesson .ft-choices[data-rows] button {
+  min-height: 60px;
 }
 .ft-head:is([data-look='have'], [data-look='next']) {
   --ink: var(--ft-green);
@@ -778,19 +804,8 @@
 .ft-lead {
   color: var(--ft-fire);
 }
-/* Names are what these ask for. */
-.ft-lesson:is(
-    [data-lesson='names'],
-    [data-lesson='ear'],
-    [data-lesson='staff'],
-    [data-lesson='guide'],
-    [data-lesson='five'],
-    [data-lesson='skip'],
-    [data-lesson='time'],
-    [data-lesson='page']
-  )
-  .ft-board
-  small {
+/* Names are what the lessons ask for: only the first two write them on the keys. */
+.ft-lesson:not([data-lesson='high'], [data-lesson='key']) .ft-board small {
   display: none;
 }
 @media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
@@ -812,6 +827,9 @@
   .ft-page:has(> .ft-stage > .ft-paper) :is(.ft-choices, .ft-actions) {
     order: 1;
     margin-top: 0;
+  }
+  .ft-page:has(.ft-choices[data-rows]) .ft-paper {
+    --tall: clamp(104px, 100cqh - 400px, 300px);
   }
   .ft-lesson:has(.ft-paper) .ft-copy {
     min-height: 1.35em;
@@ -900,6 +918,9 @@
   .ft-lesson[data-step='row'] .ft-paper {
     --tall: 132px;
   }
+  .ft-page:has(.ft-choices[data-rows]) .ft-paper {
+    --tall: 96px;
+  }
   .ft-whole .ft-paper {
     --tall: 54px;
     --least: 0px;
@@ -962,6 +983,9 @@
   }
   .ft-paper[data-size='big'] {
     --tall: clamp(140px, 100dvh - 150px, 260px);
+  }
+  .ft-lesson .ft-choices[data-rows] button {
+    min-height: 54px;
   }
   .ft-whole .ft-paper {
     --tall: calc((100dvh - 130px) / 4);

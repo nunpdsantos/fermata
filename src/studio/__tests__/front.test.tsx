@@ -146,24 +146,24 @@ describe('the path', () => {
         ),
       },
     }));
+  const written = LEVELS.filter((l) => l.lessons);
   it('when a level is done, says so and leads to the next one; the last leads to the band', async () => {
-    useFront.setState({ played: true, tune: false });
-    finish(0);
-    const { unmount } = render(<Path />);
-    expect(heading()).toBe('✓You did all six');
-    expect(calls()).toBe(1);
-    await click('Level 2: First notes');
-    expect(heading()).toBe('The staff');
-    expect(screen.getByText('0 / 6')).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!)).toEqual({
-      played: true,
-      level: 1,
-    });
-    unmount();
-    finish(1);
-    render(<Path />);
-    expect(heading()).toBe('✓You did all six');
-    await click('Now play with a band');
+    for (const [i, { name }] of written.entries()) {
+      useFront.setState({ played: true, tune: false });
+      finish(i);
+      const { unmount } = render(<Path />);
+      expect(heading()).toBe('✓You did all six');
+      expect(calls()).toBe(1);
+      const after = written[i + 1];
+      await click(after ? `Level ${i + 2}: ${after.name[0]}` : 'Now play with a band');
+      if (after) {
+        expect(heading()).toBe(after.lessons![0].name[0]);
+        expect(screen.getByText('0 / 6')).toBeTruthy();
+        const saved = JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!);
+        expect(saved, name[0]).toEqual({ played: true, level: i + 1 });
+      }
+      unmount();
+    }
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
   });
   it('opens any level that is written, before the one ahead of it is done too', async () => {
@@ -176,8 +176,10 @@ describe('the path', () => {
     act(() => useLesson.setState({ open: null }));
     await click(/^1 ?Hear and play/);
     expect(heading()).toBe('Low and high');
-    expect(screen.queryByRole('button', { name: /Keeping time/ })).toBeNull();
-    expect(screen.getByText('Keeping time')).toBeTruthy();
+    for (const { name, lessons } of LEVELS.slice(1)) {
+      expect(screen.queryAllByRole('button', { name: new RegExp(name[0]) })).toHaveLength(lessons ? 1 : 0);
+      expect(screen.getByText(name[0])).toBeTruthy();
+    }
   });
   it('has six levels, and one white key to climb for each lesson of those that are written', () => {
     expect(LEVELS).toHaveLength(6);

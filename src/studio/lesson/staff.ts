@@ -10,11 +10,12 @@
  */
 import { mod } from '../music';
 import type { Hit, Judged } from './pulse';
-import { judge } from './pulse';
+import { judge, LAGS, starts } from './pulse';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
-/** Steps on the staff up from C: one for every line and every space. */
-export const stepOf = (n: number) => Math.floor(n / 12) * 7 + WHITE.indexOf(mod(n));
+/** Steps on the staff up from C: one for every line and every space. A black key borrows the place of the white one it is named after. */
+export const stepOf = (n: number, flat = false): number =>
+  WHITE.includes(mod(n)) ? Math.floor(n / 12) * 7 + WHITE.indexOf(mod(n)) : stepOf(flat ? n + 1 : n - 1);
 /** C stands on a short line of its own, and from there lines and spaces take turns. */
 export const onLine = (n: number) => stepOf(n) % 2 === 0;
 export type Way = 'same' | 'step' | 'skip';
@@ -22,13 +23,20 @@ export type Way = 'same' | 'step' | 'skip';
 export const wayOf = (a: number, b: number): Way | undefined =>
   (['same', 'step', 'skip'] as const)[Math.abs(stepOf(a) - stepOf(b))];
 
-/** Beats in a bar of these lessons. */
+/** Beats in a bar, unless a tune says otherwise. */
 export const BAR = 4;
 
-export interface Tune {
-  notes: readonly number[];
+/** A note, or `null` for a rest. */
+export type Sound = number | null;
+export interface Tune<N extends Sound = number> {
+  notes: readonly N[];
   beats: readonly number[];
+  /** Beats in a bar. */
+  bar?: number;
 }
+export const lengthOf = ({ beats }: Tune<Sound>) => beats.reduce((a, b) => a + b, 0);
+/** The finest step a tune takes, in beats. */
+export const gridOf = ({ beats }: Tune<Sound>) => (beats.every(Number.isInteger) ? 1 : 0.5);
 
 export const FIVE: readonly number[] = [0, 2, 4, 5, 7];
 export const C = 0;
@@ -134,6 +142,8 @@ export const turn = <T>(list: readonly T[], runs: number, round: number) =>
 export const PACES: readonly number[] = [60 / 72, 60 / 60, 60 / 50];
 /** How far from its beat a note read from the page may fall, in beats. */
 export const LOOSE = 0.3;
+/** A tune of fewer notes than this is played whole or not at all. */
+const SHORT = 8;
 export interface Played {
   /** Seconds since the count began, and the note. */
   t: number;
@@ -145,32 +155,48 @@ export interface Reading extends Judged {
   /** The right notes in the right order, whatever the beat. */
   order: boolean;
 }
-/** A tune played with a beat, against the tune; `beats` are the times of every beat, from the first note's. */
+/** A tune played with a beat, against the tune. `from` is when its first beat came, `gap` how long a beat lasts, in seconds. */
 export function judgeTune(
   played: readonly Played[],
-  tune: Tune,
-  beats: readonly number[],
+  tune: Tune<Sound>,
+  from: number,
   gap: number,
   anyNote = false,
 ): Reading {
-  const from = tune.beats.map((_, i) => tune.beats.slice(0, i).reduce((a, b) => a + b, 0));
-  const right = (beat: number, n: number) => anyNote || tune.notes[from.indexOf(beat)] === n;
-  const all = judge(
-    played.map((p) => p.t),
-    beats,
-    { gap, near: LOOSE, wanted: (beat) => from.includes(beat) },
+  const grid = gridOf(tune);
+  const slots = Array.from({ length: lengthOf(tune) / grid }, (_, i) => from + i * grid * gap);
+  const at = starts(tune.beats);
+  const asked = at.filter((_, i) => tune.notes[i] !== null);
+  const taps = played.map((p) => p.t);
+  // Among shorter notes the next one is nearer: never closer to it than to its own.
+  const near = Math.min(LOOSE / grid, 0.45);
+  const wanted = (slot: number) => asked.includes(slot * grid);
+  const off = (r: Judged) => r.hits.reduce((sum, h) => sum + Math.abs(h.off), 0);
+  // The delay that explains most of the taps, and of those the one that leaves them closest.
+  const all = LAGS.map((lag) => judge(taps, slots, { gap: gap * grid, near, wanted, lag })).reduce((a, b) =>
+    b.kept > a.kept || (b.kept === a.kept && off(b) < off(a)) ? b : a,
   );
-  const hits = all.hits.map((h, i) => ({ ...h, ok: h.ok && right(h.beat, played[i].n) }));
+  const hits = all.hits.map((h, i) => {
+    const beat = h.beat * grid;
+    return { beat, off: h.off * grid, ok: h.ok && (anyNote || tune.notes[at.indexOf(beat)] === played[i].n) };
+  });
   const kept = hits.filter((h) => h.ok).length;
+  const astray = hits.filter((h) => !asked.includes(h.beat)).length;
+  // One in four may go wrong, but not in a bar or two: there one tap makes it another rhythm.
+  const spare = all.asked < SHORT ? 0 : all.asked / 4;
   return {
     ...all,
+    drift: all.drift * grid,
     hits,
     kept,
-    good: kept >= all.asked * 0.75 && hits.length - kept <= all.asked / 4,
-    notes: from.map((b) => {
-      const met = hits.filter((h) => h.beat === b);
-      return met.length ? met.some((h) => h.ok) : undefined;
+    good: all.asked - kept + astray <= spare && hits.length - kept <= spare,
+    notes: at.map((b, i) => {
+      const until = b + tune.beats[i];
+      const on = hits.filter((h) => h.beat === b && tune.notes[i] !== null);
+      // Something played while it should have gone on, or in a silence.
+      if (hits.some((h) => h.beat >= b && h.beat < until && !on.includes(h))) return false;
+      return on.length ? on.some((h) => h.ok) : undefined;
     }),
-    order: played.map((p) => p.n).join() === tune.notes.join(),
+    order: played.map((p) => p.n).join() === tune.notes.filter((n) => n !== null).join(),
   };
 }

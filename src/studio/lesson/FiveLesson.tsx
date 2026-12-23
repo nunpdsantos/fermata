@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { ODE, ODE_BEATS } from '../front/ode';
-import { atMidi, tone } from '../music';
+import { atMidi } from '../music';
 import { useWords } from '../words';
 import { Instrument, LessonFrame, Page, type StepProps } from './parts';
 import { usePlace } from './place';
 import { deal } from './cards';
 import { Quiz, ReadLine } from './reading';
 import { Score } from './Score';
-import { FIVE, MIXED, NAME_IT, WHERE } from './staff';
+import { FIVE, MIXED, NAME_IT, WHERE, type Sound } from './staff';
 import { useEight, useOctave } from './useOctave';
 import { usePlayer } from './usePlayer';
 
@@ -23,7 +23,7 @@ function Row({ player, done }: StepProps) {
   function hear(i: number) {
     const n = FIVE[i];
     show(i);
-    player.line('one', [tone(octave.at(n))], { ring: 1 });
+    player.line('one', [octave.tone(n)], { ring: 1 });
     if (seen.includes(n)) return;
     setSeen([...seen, n]);
     if (seen.length + 1 === FIVE.length) done();
@@ -69,7 +69,7 @@ export default function FiveLesson() {
   const { runs } = usePlace('five');
   const octave = useOctave(player);
   const name = (n: number) => noteName(atMidi(n));
-  const hear = (n: number) => player.line('card', [tone(octave.at(n))], { ring: 1 });
+  const hear = (n: Sound) => player.line('card', [octave.tone(n)], { ring: 1 });
   return (
     <LessonFrame
       id="five"

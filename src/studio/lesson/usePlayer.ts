@@ -20,6 +20,8 @@ interface Now {
   id: string;
   at: number | null;
 }
+/** Handed over at no volume: the screen still needs to know when it comes. */
+const REST: PitchedNote = { natural: 'C', accidental: '', octave: 4 };
 const SILENT: Now = { id: '', at: null };
 
 /** A lesson's one voice: notes in a line, a chord, a song once through, or a song going round. */
@@ -132,10 +134,11 @@ export function usePlayer() {
     /**
      * Notes one after another, `gap` seconds apart, each sounding for `ring`;
      * with `beats`, `gap` is one beat and each note lasts as many as it says.
+     * `null` is a rest.
      */
     line: (
       id: string,
-      notes: readonly PitchedNote[],
+      notes: readonly (PitchedNote | null)[],
       { gap = 0.4, ring = 0.7, beats }: { gap?: number; ring?: number; beats?: readonly number[] } = {},
       finished?: () => void,
     ) => {
@@ -146,7 +149,8 @@ export function usePlayer() {
         id,
         {
           notes: notes.map((note, i) => ({
-            note,
+            note: note ?? REST,
+            ...(!note && { volume: 0 }),
             at: start(i),
             duration: i === notes.length - 1 ? last : beats ? beats[i] * gap * 0.96 : ring,
           })),

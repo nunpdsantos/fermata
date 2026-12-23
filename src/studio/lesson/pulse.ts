@@ -70,14 +70,52 @@ export function pulse({
   events.sort((a, b) => a.note.at - b.note.at);
   return { notes: events.map((e) => e.note), at: events.map((e) => e.at), length: (beats + lead) * gap };
 }
-/** A dry tick on every beat, the first of four stronger: it leaves the notes to the learner. */
-export function ticks(beats: number, lead: number, gap = GAP): Score {
+/** A dry tick on every beat, the first of each bar stronger: it leaves the notes to the learner. */
+export function ticks(beats: number, lead: number, gap = GAP, bar = 4): Score {
   const score = pulse({ beats, lead, gap });
   const notes = score.notes.map((n, i) => {
-    const strong = i % 4 === 0;
+    const strong = i % bar === 0;
     return { ...n, note: tone(strong ? 84 : 79), duration: 0.12, volume: n.volume && (strong ? 0.42 : 0.28) };
   });
   return { ...score, notes };
+}
+/** Several things at once, in the order they come. */
+export function together(...scores: readonly Score[]): Score {
+  const events = scores.flatMap((s) => s.notes.map((note, i) => ({ note, at: s.at[i] })));
+  events.sort((a, b) => a.note.at - b.note.at);
+  return {
+    notes: events.map((e) => e.note),
+    at: events.map((e) => e.at),
+    length: Math.max(...scores.map((s) => s.length)),
+  };
+}
+/** Nothing to hear between two beats, but the screen is told: for notes shorter than one. */
+export const between = (beats: number, lead: number, gap = GAP): Score => {
+  const all = Array.from({ length: beats + lead }, (_, i) => i + 0.5);
+  return {
+    notes: all.map((b) => ({ note: tone(MIDDLE_C), at: b * gap, duration: 0.01, volume: 0 })),
+    at: all.map((b) => b - lead),
+    length: (beats + lead) * gap,
+  };
+};
+/** A tune by itself, from half steps above `low`; each note's `at` is its place in the tune, and a rest is told and not heard. */
+export function sung(
+  tune: { notes: readonly (number | null)[]; beats: readonly number[] },
+  low: number,
+  gap = GAP,
+  loudness = 0.75,
+): Score {
+  const from = starts(tune.beats);
+  return {
+    notes: tune.notes.map((n, i) => ({
+      note: tone(low + (n ?? 0)),
+      at: from[i] * gap,
+      duration: tune.beats[i] * gap * 0.96,
+      volume: n === null ? 0 : loudness,
+    })),
+    at: tune.notes.map((_, i) => i),
+    length: sum(tune.beats) * gap,
+  };
 }
 /** One note held for some beats, over a soft beat that goes on after it. */
 export function held(lasts: number, beats: number, gap = GAP): Score {
@@ -103,6 +141,12 @@ export const NEAR = 0.2;
  */
 const EARLY = -0.06;
 const LATE = 0.16;
+
+/** Every delay worth trying, for taps so close together that the nearest beat says nothing about it. */
+export const LAGS: readonly number[] = Array.from(
+  { length: Math.round((LATE - EARLY) / 0.02) + 1 },
+  (_, i) => EARLY + i * 0.02,
+);
 
 export interface Hit {
   beat: number;
@@ -130,17 +174,19 @@ interface Rules {
    * before it: nobody holds a speed exactly, and a small difference adds up.
    */
   silent?: number;
+  /** What every tap comes late by, in seconds, when it is known. */
+  lag?: number;
 }
 /** Taps against beats, all in seconds. */
 export function judge(
   taps: readonly number[],
   beats: readonly number[],
-  { gap = GAP, near = NEAR, wanted = () => true, silent = beats.length }: Rules = {},
+  { gap = GAP, near = NEAR, wanted = () => true, silent = beats.length, lag: known }: Rules = {},
 ): Judged {
   const nearest = (t: number) =>
     beats.reduce((best, b, i) => (Math.abs(t - b) < Math.abs(t - beats[best]) ? i : best), 0);
   const heard = taps.filter((t) => nearest(t) < silent);
-  const lag = Math.min(LATE, Math.max(EARLY, median(heard.map((t) => t - beats[nearest(t)]))));
+  const lag = known ?? Math.min(LATE, Math.max(EARLY, median(heard.map((t) => t - beats[nearest(t)]))));
   const met = new Set<number>();
   const hits: Hit[] = [];
   let drift = 0;

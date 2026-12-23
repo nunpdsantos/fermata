@@ -1,0 +1,42 @@
+import { useWords } from '../words';
+
+/** What the lessons say more than once. */
+export function usePhrases() {
+  const { w } = useWords();
+  return {
+    watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
+    follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),
+    ears: w('Use your ears', 'Usa o ouvido', 'Usa el oído'),
+    which: w('Which one was it?', 'Qual foi?', '¿Cuál era?'),
+    read: w('Read and play', 'Lê e toca', 'Lee y toca'),
+    fill: w('Fill the bar', 'Completa', 'Completa'),
+    another: w('Another bar', 'Outro compasso', 'Otro compás'),
+    line: w('Line ', 'Linha ', 'Línea '),
+    /** A line tapped on the drum as it goes by. */
+    tap: {
+      label: w('Tap it', 'Bate', 'Tócalo'),
+      ask: w('Tap each note', 'Bate cada nota', 'Toca cada nota'),
+      won: w('You tapped it in time', 'Bateste a tempo', 'Lo tocaste a tiempo'),
+    },
+    /** A line played as it goes by. */
+    time: {
+      label: w('With the beat', 'Com a pulsação', 'Con el pulso'),
+      ask: w('Play it in time', 'Toca a tempo', 'Tócala a tiempo'),
+      won: w('You read it in time', 'Leste a tempo', 'La leíste a tiempo'),
+    },
+    four: w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.'),
+    three: w('Three beats, then you.', 'Três tempos, depois tu.', 'Tres tiempos, luego tú.'),
+    /** Written notes by how many beats they last. */
+    notes: {
+      1: w('Quarter note, 1 beat', 'Semínima, 1 tempo', 'Negra, 1 tiempo'),
+      2: w('Half note, 2 beats', 'Mínima, 2 tempos', 'Blanca, 2 tiempos'),
+      3: w('Dotted half note, 3 beats', 'Mínima com ponto, 3 tempos', 'Blanca con puntillo, 3 tiempos'),
+      4: w('Whole note, 4 beats', 'Semibreve, 4 tempos', 'Redonda, 4 tiempos'),
+    } as Record<number, string>,
+    rests: {
+      1: w('Quarter rest, 1 beat', 'Pausa de semínima, 1 tempo', 'Silencio de negra, 1 tiempo'),
+      2: w('Half rest, 2 beats', 'Pausa de mínima, 2 tempos', 'Silencio de blanca, 2 tiempos'),
+      4: w('Whole rest, 4 beats', 'Pausa de semibreve, 4 tempos', 'Silencio de redonda, 4 tiempos'),
+    } as Record<number, string>,
+  };
+}
