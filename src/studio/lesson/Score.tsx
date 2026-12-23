@@ -74,7 +74,9 @@ export function Score({
   const said = notes.map((n) =>
     n.hidden
       ? '?'
-      : (n.n === null ? w('rest', 'pausa', 'silencio') : place(n.n, n.flat, n.sign)) +
+      : (n.n === null
+          ? w('rest', 'pausa', 'silencio')
+          : [{ ...n, n: n.n }, ...(n.over ?? [])].map((x) => place(x.n, x.flat, x.sign)).join(' + ')) +
         (n.name ? ' (' + n.name + ')' : '') +
         lasts(n.beats),
   );

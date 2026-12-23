@@ -59,6 +59,18 @@ const FIFTH: readonly Lesson[] = [
   { id: 'guess', name: ['By ear alone', 'Só de ouvido', 'Solo de oído'], open: 'guess' },
   { id: 'work', name: ['Work out a tune', 'Descobre a melodia', 'Saca la melodía'], open: 'work' },
 ];
+const SIXTH: readonly Lesson[] = [
+  { id: 'triad', name: ['Three at once', 'Três de uma vez', 'Tres a la vez'], open: 'triad' },
+  { id: 'mood', name: ['Bright or dark', 'Claro ou escuro', 'Claro u oscuro'], open: 'mood' },
+  { id: 'home', name: ['The way home', 'O caminho para casa', 'El camino a casa'], open: 'home' },
+  { id: 'change', name: ['Change in time', 'Mudar a tempo', 'Cambiar a tiempo'], open: 'change' },
+  {
+    id: 'under',
+    name: ['Chords for a tune', 'Acordes para a melodia', 'Acordes para la melodía'],
+    open: 'under',
+  },
+  { id: 'song', name: ['A whole song', 'Uma canção inteira', 'Una canción entera'], open: 'song' },
+];
 export const LEVELS: readonly Level[] = [
   {
     name: ['Hear and play', 'Ouvir e tocar', 'Escuchar y tocar'],
@@ -92,6 +104,7 @@ export const LEVELS: readonly Level[] = [
   {
     name: ['Chords', 'Acordes', 'Acordes'],
     end: ['Play a whole song', 'Tocar uma canção inteira', 'Tocar una canción entera'],
+    lessons: SIXTH,
   },
 ];
 /** White keys from middle C, as half steps: what each step of the path sounds like. */

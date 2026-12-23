@@ -243,6 +243,7 @@
   opacity: 0.45;
 }
 .ft-choices small {
+  word-spacing: 0.25em;
   display: block;
   margin-top: 5px;
   font: 560 14px/1.2 var(--ft-sans);
@@ -808,6 +809,112 @@
 .ft-lead {
   color: var(--ft-fire);
 }
+/* Chords in a row, as a songbook lines them up. */
+.ft-chart {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  --box: 46px;
+}
+.ft-chart div {
+  display: flex;
+  gap: 6px;
+}
+.ft-chart span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 34px;
+  height: var(--box);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+  font: 560 21px/1 var(--ft-serif);
+}
+.ft-chart[data-big] {
+  --box: clamp(72px, 100cqh - 460px, 120px);
+}
+.ft-chart[data-big] span {
+  font-size: 30px;
+}
+.ft-chart span[data-look='next'] {
+  background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
+  outline: 2px solid var(--ft-green);
+  outline-offset: -2px;
+}
+.ft-chart span[data-look='on'] {
+  background: var(--lit);
+  color: #382109;
+}
+.ft-chart span[data-look='have'],
+.ft-chart span[data-look='right'] {
+  background: color-mix(in srgb, var(--yes) 14%, var(--bg));
+  color: var(--yes);
+}
+.ft-chart span[data-look='wrong'] {
+  background: var(--no);
+  color: var(--bg);
+}
+.ft-chart span[data-look='wrong']::before {
+  content: '✗' / '';
+  font: 700 12px/1 var(--ft-sans);
+}
+/* A chord under each button. */
+.ft-pads {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ft-pads button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 76px;
+  border-radius: 10px;
+  border: 2px solid var(--ft-dim);
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+  color: var(--text);
+  font: 560 30px/1.1 var(--ft-serif);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* From wrong to right at once: a red in between would say the wrong thing. */
+  transition: none;
+}
+.ft-pads small {
+  display: block;
+  margin-top: 4px;
+  font: 560 14px/1.2 var(--ft-sans);
+}
+.ft-pads[data-timed] {
+  margin-top: 0;
+}
+.ft-pads[data-timed] button {
+  min-height: clamp(110px, 100cqh - 336px, 260px);
+  font-size: 38px;
+}
+.ft-pads button[data-call] {
+  border-color: var(--ft-green);
+  background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
+}
+.ft-pads[data-timed] button[data-call] {
+  animation: none;
+}
+.ft-pads button[data-on],
+.ft-pads button:active {
+  background: var(--lit);
+  color: #382109;
+}
+.ft-pads button[data-verdict='wrong'] {
+  border-color: var(--no);
+  background: var(--no);
+  color: var(--bg);
+}
+.ft-pads button[data-verdict='wrong']::before {
+  content: '✗\00a0' / '';
+  font: 700 0.85em/1 var(--ft-sans);
+}
 /* Names are what the lessons ask for: only the first two write them on the keys. */
 .ft-lesson:not([data-lesson='high'], [data-lesson='key']) .ft-board small {
   display: none;
@@ -825,10 +932,10 @@
     margin-top: 12px;
   }
   /* What a question is about stands over its answers. */
-  .ft-page:has(> .ft-stage > .ft-paper) > .ft-controls {
+  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart)) > .ft-controls {
     display: contents;
   }
-  .ft-page:has(> .ft-stage > .ft-paper) :is(.ft-choices, .ft-actions) {
+  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart)) :is(.ft-choices, .ft-actions) {
     order: 1;
     margin-top: 0;
   }
@@ -859,6 +966,12 @@
   }
   .ft-lesson[data-step='tune']:has(.ft-choices) :is(.ft-piano, .ft-guitar) {
     height: clamp(138px, 100cqh - 476px, 330px);
+  }
+  .ft-lesson:has(.ft-pads) :is(.ft-piano, .ft-guitar) {
+    height: clamp(110px, 100cqh - 382px, 300px);
+  }
+  .ft-lesson:has(:is(.ft-chart, .ft-pads)) .ft-copy {
+    min-height: 1.35em;
   }
 }
 @media (max-width: 380px) {
@@ -952,6 +1065,17 @@
   .ft-drum {
     --skin: 140px;
   }
+  .ft-chart {
+    --box: 36px;
+    margin-top: 6px;
+  }
+  .ft-pads button {
+    min-height: 58px;
+    font-size: 26px;
+  }
+  .ft-pads small {
+    margin-top: 2px;
+  }
   .ft-bars {
     gap: 7px;
     padding-block: 10px 4px;
@@ -1008,6 +1132,20 @@
   }
   .ft-drum {
     --skin: clamp(150px, 100dvh - 150px, 300px);
+  }
+  .ft-chart {
+    --box: 40px;
+    margin-top: 8px;
+  }
+  .ft-lesson[data-step]:has(.ft-pads) :is(.ft-piano, .ft-guitar) {
+    height: clamp(110px, 100dvh - 214px, 200px);
+  }
+  .ft-pads button {
+    min-height: 64px;
+    font-size: 26px;
+  }
+  .ft-pads[data-timed] button {
+    min-height: clamp(150px, 100dvh - 150px, 300px);
   }
   .ft-wave svg {
     height: 38px;

@@ -16,6 +16,14 @@ export interface Written {
   flat?: boolean;
   /** Written before it. */
   sign?: Sign;
+  /** Other notes that sound with it, on the same place in the line. */
+  over?: readonly Head[];
+}
+/** One more note of a chord. */
+export interface Head {
+  n: number;
+  flat?: boolean;
+  sign?: Sign;
 }
 /** One staff space, in the drawing's own units. */
 export const S = 10;
@@ -50,6 +58,8 @@ interface More {
   /** The key signature: so many sharps, or below nought so many flats. */
   key?: number;
 }
+/** A sign stands before one of its notes. */
+export const signed = ({ sign, over }: Written) => !!sign || !!over?.some((x) => x.sign);
 const clamp = (x: number, by: number) => Math.max(-by, Math.min(by, x));
 
 /** Where everything on one line of music goes, in staff spaces; `y` in the drawing's units. */
@@ -72,7 +82,7 @@ export function layOut(
     (n, i) =>
       WIDE[n.beats ?? 1] +
       (timed ? 0 : 0.1) +
-      (n.sign ? 1 : 0) +
+      (signed(n) ? 1 : 0) +
       // A short note by itself: its flag stands out towards the next one.
       (n.beats === 0.5 && n.n !== null && !beamed(i) && !beamed(i - 1) ? 1 : 0),
   );
@@ -81,7 +91,8 @@ export function layOut(
   const total = sum(wide) + sum(lead);
   const height = TOP - BOTTOM[under];
   const spread = Math.max(size === 'sign' ? 1.2 : 1, (height * LEAST[size] - begin - END) / total);
-  const at = notes.map(({ n, flat }) => (n === null ? 2 : (stepOf(n, flat) - 2) / 2));
+  const place = (n: number, flat?: boolean) => (stepOf(n, flat) - 2) / 2;
+  const at = notes.map(({ n, flat }) => (n === null ? 2 : place(n, flat)));
   const stem = notes.map((_, i) => {
     const first = beamed(i) ? i : beamed(i - 1) ? i - 1 : undefined;
     if (first === undefined) {
@@ -103,6 +114,10 @@ export function layOut(
       left: before + lead[i] * spread,
       wide: wide[i] * spread,
       at: at[i],
+      heads: [
+        { at: at[i], sign: note.sign },
+        ...(note.over ?? []).map((h) => ({ at: place(h.n, h.flat), sign: h.sign })),
+      ],
     };
   });
   return {

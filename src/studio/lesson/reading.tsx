@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { mod } from '../music';
 import { useWords } from '../words';
+import { Chart } from './Chart';
 import { Drum } from './Drum';
 import { moveTo } from './highLow';
 import { Actions, Instrument, Page, type StepProps } from './parts';
@@ -87,19 +88,29 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
       }
       copy={!answered && copy}
       stage={
-        <Score
-          key={round}
-          notes={notes}
-          look={look}
-          eight={eight}
-          named={named}
-          size="big"
-          bar={card.bar}
-          meter={card.meter && (answered || !byEar)}
-          signature={card.signature}
-          pick={options ? undefined : pick}
-          call={() => open}
-        />
+        card.chart ? (
+          <Chart
+            names={card.chart.names.map((name, i) =>
+              answered || !card.chart!.hidden.includes(i) ? name : '?',
+            )}
+            look={look}
+            big
+          />
+        ) : (
+          <Score
+            key={round}
+            notes={notes}
+            look={look}
+            eight={eight}
+            named={named}
+            size="big"
+            bar={card.bar}
+            meter={card.meter && (answered || !byEar)}
+            signature={card.signature}
+            pick={options ? undefined : pick}
+            call={() => open}
+          />
+        )
       }
     >
       {options && (

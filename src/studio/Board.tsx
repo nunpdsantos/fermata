@@ -160,7 +160,12 @@ export function Board({
         data-target={(selected && n === target) || undefined}
         data-mark={marked ? (mark.wrong ? 'wrong' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
-        aria-label={position(note) + (row === undefined ? '' : ' · ' + stringLabel + ' · ' + fretLabel)}
+        aria-label={
+          // The name written on it comes first, when that is not the letter.
+          (text === nameOf(note) ? '' : text + ' · ') +
+          position(note) +
+          (row === undefined ? '' : ' · ' + stringLabel + ' · ' + fretLabel)
+        }
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);

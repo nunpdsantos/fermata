@@ -43,6 +43,12 @@ export const LESSONS = {
   wide: ['hear', 'play', 'ear', 'look'],
   guess: ['near', 'far', 'down', 'find'],
   work: ['one', 'two', 'three', 'four', 'whole'],
+  triad: ['stack', 'look', 'ear', 'press'],
+  mood: ['turn', 'ear', 'look', 'press'],
+  home: ['hear', 'end', 'which', 'press'],
+  change: ['one', 'two', 'three', 'quick'],
+  under: ['match', 'ear', 'star', 'party'],
+  song: ['slow', 'chords', 'line', 'band'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Place {

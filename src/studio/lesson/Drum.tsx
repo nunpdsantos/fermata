@@ -1,11 +1,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useWords } from '../words';
+import { moment } from './moment';
 
-/** When a finger came down, on `performance.now`'s clock: the screen may be told a little later. */
-const moment = (stamp: number) => {
-  const now = performance.now();
-  return stamp > 0 && stamp <= now && now - stamp < 500 ? stamp : now;
-};
 interface DrumProps {
   /** What stands on it: the count, or what to do. */
   children: ReactNode;

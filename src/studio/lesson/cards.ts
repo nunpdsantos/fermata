@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Place } from './chords';
 import type { Written } from './layOut';
 import { turn, ASK } from './staff';
 
@@ -15,6 +16,10 @@ export interface Card {
   bar?: number;
   meter?: boolean;
   signature?: number;
+  /** Chords instead of notes: which ones, what they are called, and those not named until the answer is in. */
+  chart?: { chords: readonly Place[]; names: readonly string[]; hidden: readonly number[] };
+  /** The chord that sounds under the notes. */
+  under?: Place;
   right: number;
   yes: string;
   no: string;
