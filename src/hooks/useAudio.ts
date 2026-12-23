@@ -42,6 +42,9 @@ export function useAudio() {
   const noteOn = useCallback(
     async (note: Note, octave: number) => {
       const asked = performance.now();
+      const midi = 12 + octave * 12 + getPitchClass(note);
+      // Still ringing for a finger that has gone: this touch is a new note, and is seen as one.
+      if (woken.current.delete(midi)) removeActiveNote(midi);
       try {
         // Cheap when already running. Resuming on every noteOn (not a
         // once-ref) keeps the active voice's engines awake across
@@ -52,15 +55,13 @@ export function useAudio() {
       }
       setMasterVolume(volume);
 
-      const midi = 12 + octave * 12 + getPitchClass(note);
       startSustainedNote(note, octave, getSynthConfig(synthPreset));
       addActiveNote(midi);
       const now = performance.now();
       if (now - asked > ASLEEP_MS) woken.current.set(midi, now + WOKEN_MS);
-      else woken.current.delete(midi);
       return midi;
     },
-    [synthPreset, volume, addActiveNote],
+    [synthPreset, volume, addActiveNote, removeActiveNote],
   );
 
   const noteOff = useCallback(

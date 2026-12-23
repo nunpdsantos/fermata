@@ -246,6 +246,16 @@ describe('useAudio — a note that had to wait for the sound', () => {
     expect(mockStopSustainedNote).toHaveBeenCalledTimes(1);
   });
 
+  it('and that second touch is seen as a new note, so an answer can be taken back', async () => {
+    const result = await late(120);
+    act(() => result.current.noteOff(60));
+    const seen: boolean[] = [];
+    const stop = useAppStore.subscribe((s) => seen.push(s.activeNotes.has(60)));
+    await act(async () => void (await result.current.noteOn(noteC, 4)));
+    stop();
+    expect(seen).toEqual([false, true]);
+  });
+
   it('changes nothing once the sound is awake: a note stops as the finger lifts', async () => {
     const result = await late(5);
     act(() => result.current.noteOff(60));
