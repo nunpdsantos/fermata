@@ -70,6 +70,15 @@ export function pulse({
   events.sort((a, b) => a.note.at - b.note.at);
   return { notes: events.map((e) => e.note), at: events.map((e) => e.at), length: (beats + lead) * gap };
 }
+/** A dry tick on every beat, the first of four stronger: it leaves the notes to the learner. */
+export function ticks(beats: number, lead: number, gap = GAP): Score {
+  const score = pulse({ beats, lead, gap });
+  const notes = score.notes.map((n, i) => {
+    const strong = i % 4 === 0;
+    return { ...n, note: tone(strong ? 84 : 79), duration: 0.12, volume: n.volume && (strong ? 0.42 : 0.28) };
+  });
+  return { ...score, notes };
+}
 /** One note held for some beats, over a soft beat that goes on after it. */
 export function held(lasts: number, beats: number, gap = GAP): Score {
   const score = pulse({ beats, gap });
@@ -112,6 +121,8 @@ export interface Judged {
 }
 interface Rules {
   gap?: number;
+  /** How far from its beat a tap may fall, in beats. */
+  near?: number;
   /** Which beats were asked for; every one unless given. */
   wanted?: (beat: number) => boolean;
   /**
@@ -124,7 +135,7 @@ interface Rules {
 export function judge(
   taps: readonly number[],
   beats: readonly number[],
-  { gap = GAP, wanted = () => true, silent = beats.length }: Rules = {},
+  { gap = GAP, near = NEAR, wanted = () => true, silent = beats.length }: Rules = {},
 ): Judged {
   const nearest = (t: number) =>
     beats.reduce((best, b, i) => (Math.abs(t - b) < Math.abs(t - beats[best]) ? i : best), 0);
@@ -145,7 +156,7 @@ export function judge(
     // Whoever sped up runs out of beats before the end.
     if (beat >= beats.length) return;
     drift = (tap - lag - beats[beat]) / gap;
-    const ok = wanted(beat) && Math.abs(off) <= NEAR && !met.has(beat);
+    const ok = wanted(beat) && Math.abs(off) <= near && !met.has(beat);
     if (ok) met.add(beat);
     hits.push({ beat, off, ok });
   });

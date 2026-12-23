@@ -19,6 +19,12 @@ export const LESSONS = {
   long: ['hear', 'hold', 'count', 'signs', 'tap'],
   names: ['up', 'find', 'name', 'say', 'read'],
   ear: ['echo', 'one', 'two', 'three', 'four', 'whole'],
+  staff: ['write', 'higher', 'line', 'follow'],
+  guide: ['meet', 'which', 'play', 'beside'],
+  five: ['row', 'say', 'where', 'play', 'tune'],
+  skip: ['see', 'hear', 'play', 'tune'],
+  time: ['watch', 'bar', 'tap', 'play'],
+  page: ['one', 'two', 'time', 'whole'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Place {

@@ -5,18 +5,20 @@ import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { showPath } from '../session';
 import { useWords } from '../words';
-import { CLIMB, FIRST_LEVEL, LEVELS, type Lesson, type Level } from './course';
-import { showTune, useFront } from './front';
+import { CLIMB, LEVELS, type Lesson } from './course';
+import { showLevel, showTune, useFront } from './front';
 import './front.css';
 
-function LevelLine({ n, level }: { n: number; level: Level }) {
+function LevelLine({ i, done }: { i: number; done?: boolean }) {
   const { w } = useWords();
+  const { name, end } = LEVELS[i];
   return (
     <>
-      <b>{n}</b>
+      <b>{i + 1}</b>
       <span>
-        {w(...level.name)}
-        <small>{w(...level.end)}</small>
+        {w(...name)}
+        {done && <i aria-label={w(', done', ', feito', ', hecho')}> ✓</i>}
+        <small>{w(...end)}</small>
       </span>
     </>
   );
@@ -26,21 +28,35 @@ function LevelLine({ n, level }: { n: number; level: Level }) {
 export default function Path() {
   const { w } = useWords();
   const player = usePlayer();
+  const level = useFront((s) => s.level);
   const played = useFront((s) => s.played);
   const places = useLesson((s) => s.at);
-  const done = ({ open }: Lesson) => (open === 'tune' ? played : !!open && !!places[open].done);
-  const waiting = FIRST_LEVEL.findIndex((l) => !done(l));
-  const next = waiting < 0 ? FIRST_LEVEL.length - 1 : waiting;
+  const lessons = LEVELS[level].lessons!;
+  const done = ({ open }: Lesson) => (open === 'tune' ? played : !!places[open].done);
+  const waiting = lessons.findIndex((l) => !done(l));
+  const next = waiting < 0 ? lessons.length - 1 : waiting;
   const [picked, pick] = useState<number | null>(null);
   const at = picked ?? next;
-  const lesson = FIRST_LEVEL[at];
+  const lesson = lessons[at];
   const { open } = lesson;
-  const begun = open && open !== 'tune' ? places[open].step : 0;
-  const steps = open && open !== 'tune' ? LESSONS[open].length : 0;
-  const finished = FIRST_LEVEL.filter(done).length;
-  const start = () => (open === 'tune' ? showTune(true) : open && openLesson(open));
+  const begun = open === 'tune' ? 0 : places[open].step;
+  const steps = open === 'tune' ? 0 : LESSONS[open].length;
   /** Every lesson of the level played, and none picked to play again. */
   const over = waiting < 0 && picked === null;
+  /** The level after this one, once it is written. */
+  const further = LEVELS[level + 1]?.lessons ? level + 1 : undefined;
+  const to = (i: number) => {
+    pick(null);
+    showLevel(i);
+    // The button pressed is gone: the keyboard goes on from the title.
+    document.querySelector<HTMLElement>('.ft-front h1')?.focus();
+  };
+  const start = () => {
+    if (over && further !== undefined) to(further);
+    else if (over) showPath('explore');
+    else if (open === 'tune') showTune(true);
+    else openLesson(open);
+  };
   return (
     <div className="ft-frame ft-lesson ft-front" data-step="path">
       <div className="ft-scroll">
@@ -49,43 +65,38 @@ export default function Path() {
             <div className="ft-context">
               <p className="ft-overline">
                 {over
-                  ? w('Level 1', 'Nível 1', 'Nivel 1')
+                  ? w('Level ', 'Nível ', 'Nivel ') + (level + 1)
                   : done(lesson)
                     ? w('Played', 'Já tocada', 'Ya tocada')
                     : at === next
                       ? w('Next', 'A seguir', 'Ahora')
                       : w('Later', 'Mais à frente', 'Más adelante')}
               </p>
-              <span className="ft-tally">{`${finished} / ${FIRST_LEVEL.length}`}</span>
+              <span className="ft-tally">{`${lessons.filter(done).length} / ${lessons.length}`}</span>
             </div>
             <h1 className="ft-question" tabIndex={-1} data-verdict={over ? 'right' : undefined}>
               {over && <i aria-hidden="true">✓</i>}
               {over ? w('You did all six', 'Fizeste as seis', 'Hiciste las seis') : w(...lesson.name)}
             </h1>
-            <button
-              className="ft-go"
-              data-call={over || (open && !done(lesson)) || undefined}
-              disabled={!open}
-              onClick={over ? () => showPath('explore') : start}
-            >
+            <button className="ft-go" data-call={over || !done(lesson) || undefined} onClick={start}>
               {over
-                ? w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
-                : !open
-                  ? w('Being written', 'A ser escrita', 'En preparación')
-                  : done(lesson)
-                    ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
-                    : begun
-                      ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${steps}`
-                      : w('Start', 'Começar', 'Empezar')}
+                ? further !== undefined
+                  ? `${w('Level ', 'Nível ', 'Nivel ')}${further + 1}: ${w(...LEVELS[further].name)}`
+                  : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
+                : done(lesson)
+                  ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
+                  : begun
+                    ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${steps}`
+                    : w('Start', 'Começar', 'Empezar')}
             </button>
             <p className="ft-level">
-              <LevelLine n={1} level={LEVELS[0]} />
+              <LevelLine i={level} />
             </p>
-            <div className="ft-climb" role="group" aria-label={w(...LEVELS[0].name)}>
-              {FIRST_LEVEL.map((l, i) => (
+            <div className="ft-climb" role="group" aria-label={w(...LEVELS[level].name)}>
+              {lessons.map((l, i) => (
                 <button
                   key={l.id}
-                  style={{ '--x': (i + 0.5) / FIRST_LEVEL.length, '--up': i } as CSSProperties}
+                  style={{ '--x': (i + 0.5) / lessons.length, '--up': i } as CSSProperties}
                   aria-label={w(...l.name) + (done(l) ? w(', played', ', já tocada', ', ya tocada') : '')}
                   aria-pressed={!over && i === at}
                   data-done={done(l) || undefined}
@@ -100,13 +111,24 @@ export default function Path() {
               ))}
             </div>
           </section>
-          <ol className="ft-levels" start={2}>
-            {LEVELS.slice(1).map((level, i) => (
-              <li key={i} className="ft-level">
-                <LevelLine n={i + 2} level={level} />
-              </li>
-            ))}
-          </ol>
+          <ul className="ft-levels">
+            {LEVELS.map(({ lessons: written }, i) =>
+              i === level ? null : (
+                <li key={i}>
+                  {written ? (
+                    <button className="ft-level" onClick={() => to(i)}>
+                      <LevelLine i={i} done={written.every(done)} />
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  ) : (
+                    <p className="ft-level">
+                      <LevelLine i={i} />
+                    </p>
+                  )}
+                </li>
+              ),
+            )}
+          </ul>
         </div>
       </div>
       <nav className="ft-foot" data-two aria-label={w('Another way in', 'Outra entrada', 'Otra entrada')}>
