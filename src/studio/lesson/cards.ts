@@ -14,6 +14,7 @@ export interface Card {
   /** Beats in a bar, and whether the time signature is written. */
   bar?: number;
   meter?: boolean;
+  signature?: number;
   right: number;
   yes: string;
   no: string;

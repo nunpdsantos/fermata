@@ -52,15 +52,16 @@ export function placed(
   notes: readonly number[],
   opens: readonly number[] | null,
   frets: readonly [number, number],
+  named = tone,
 ): Voicing {
   const all = [...new Set(notes)];
-  if (!opens) return { notes: all.map(tone), stops: [] };
+  if (!opens) return { notes: all.map(named), stops: [] };
   const stops: Stop[] = all.flatMap((n) =>
     opens
       .map((open, row) => ({ row, fret: n - open, n }))
       .filter(({ fret }) => fret >= frets[0] && fret <= frets[1]),
   );
-  return { notes: stops.map((s) => tone(s.n)), stops };
+  return { notes: stops.map((s) => named(s.n)), stops };
 }
 
 /** How many times a second the note's sound wave repeats (A above middle C is 440). */

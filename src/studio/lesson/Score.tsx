@@ -59,6 +59,15 @@ export function Score({
         (beats === 0.5 ? '½' : beats === 1.5 ? '1½' : beats) +
         ' ' +
         (beats <= 1 ? w('beat', 'tempo', 'tiempo') : w('beats', 'tempos', 'tiempos'));
+  const key =
+    signs.length &&
+    w('key signature: ', 'armação de clave: ', 'armadura: ') +
+      signs.length +
+      ' ' +
+      (signature! < 0
+        ? w('flat', 'bemol', 'bemol') + (signs.length > 1 ? w('s', '', 'es') : '')
+        : w('sharp', 'sustenido', 'sostenido') + (signs.length > 1 ? 's' : '')) +
+      '. ';
   const said = notes.map((n) =>
     n.hidden
       ? '?'
@@ -93,7 +102,12 @@ export function Score({
         style={{ '--ratio': width / height, '--clef': clef / height } as CSSProperties}
         role={pick ? 'group' : 'img'}
         tabIndex={long ? 0 : undefined}
-        aria-label={w('Staff: ', 'Pauta: ', 'Pentagrama: ') + (meter ? bar + '/4. ' : '') + said.join(', ')}
+        aria-label={
+          w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
+          (key || '') +
+          (meter ? bar + '/4. ' : '') +
+          said.join(', ')
+        }
       >
         <div>
           <svg viewBox={`0 0 ${width * S} ${height * S}`} aria-hidden="true">

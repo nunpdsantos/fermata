@@ -33,6 +33,10 @@ export interface Tune<N extends Sound = number> {
   beats: readonly number[];
   /** Beats in a bar. */
   bar?: number;
+  /** The black keys, from C, that are written as flats; the others are sharps. */
+  flats?: readonly number[];
+  /** The key signature: so many sharps, or below nought so many flats. */
+  signature?: number;
 }
 export const lengthOf = ({ beats }: Tune<Sound>) => beats.reduce((a, b) => a + b, 0);
 /** The finest step a tune takes, in beats. */

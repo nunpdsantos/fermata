@@ -121,8 +121,10 @@ export type Step =
   | ['quiz', { ear?: boolean; columns?: boolean }?]
   /** A line to play at one's own pace; rests are `null`. */
   | ['read', readonly (number | null)[]]
-  /** A line that goes by. */
-  | ['time', readonly (number | null)[]]
+  /** One thing in two ways, each to be heard. */
+  | ['both']
+  /** A line that goes by, or several, one after another. */
+  | ['time', ...(readonly (number | null)[])[]]
   /** Rhythms to tap back. */
   | ['echo', readonly Beats[]]
   /** Anything else. */
@@ -150,13 +152,24 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
       await press(v, ...notes.slice(0, 3));
       await look(name + ', begun');
       await press(v, ...notes.slice(3));
+    } else if (step[0] === 'both') {
+      for (const way of [0, 1]) {
+        await page.locator(CHOICES).nth(way).click();
+        await expect(page.locator('.ft-here[data-look="on"]')).toBeVisible({ timeout: 10_000 });
+        await look(name + ', way ' + (way + 1));
+        await expect(page.locator(CHOICES + '[data-on]')).toHaveCount(0, { timeout: 25_000 });
+      }
     } else if (step[0] === 'time') {
-      await main(page).click();
-      await perform(page, step[1].map((n) => (n === null ? null : low + n)));
-      await expect(page.locator('.ft-score .ft-head[data-look="right"]').nth(1)).toBeVisible({ timeout: 20_000 });
-      await look(name + ', going by');
-      done = !brief;
-      if (done) await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 60_000 });
+      const [, ...lines] = step;
+      for (const line of lines) {
+        await main(page).click();
+        await perform(page, line.map((n) => (n === null ? null : low + n)));
+        await expect(page.locator('.ft-score .ft-head[data-look="right"]').nth(1)).toBeVisible({ timeout: 20_000 });
+        await look(name + ', going by');
+        done = !brief;
+        if (!done) break;
+        await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 60_000 });
+      }
     } else if (step[0] === 'echo') {
       for (const [r, beats] of step[1].entries()) {
         if (brief && r) break;
