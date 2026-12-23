@@ -83,6 +83,8 @@ export interface LoopStart {
   bpm: number;
   beats: number;
   pitches: (chord: Chord) => PitchedNote[];
+  /** A schedule of the caller's own in place of `loopCycle` (Studio's lesson strums a song). */
+  cycle?: (countIn: boolean) => Cycle;
   config: Parameters<typeof playTimedNotes>[1];
   /** The chord now sounding (its first beat). */
   onChord: (index: number) => void;
@@ -167,7 +169,7 @@ export class ProgressionLoop {
   private queue(token: number, startAt: number, countIn: boolean): void {
     const opts = this.current;
     if (!opts || token !== this.gen) return;
-    const cycle = loopCycle({ chords: opts.chords, bpm: opts.bpm, beats: opts.beats, pitches: opts.pitches, countIn });
+    const cycle = opts.cycle?.(countIn) ?? loopCycle({ chords: opts.chords, bpm: opts.bpm, beats: opts.beats, pitches: opts.pitches, countIn });
     const calledAt = this.clock.now();
     const offset = Math.max(0, startAt - calledAt);
     const notes = cycle.notes.map((n) => ({ ...n, at: n.at + offset }));

@@ -1,25 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { firstLessonOf, TRACKS } from '../data/tracks';
-import { solfegeLanguage } from '../i18n/solfege';
 import type { LearnerProfile } from '../state/learnerProfile';
 import { chooseStartDoor } from '../state/startDoors';
 import { useAppStore, type InstrumentType } from '../state/store';
-import { setStudio, useStudio } from './session';
+import { useNewcomerSolfege } from './newcomer';
+import { setStudio } from './session';
 import { useWords } from './words';
 
 /** One line for a first visit: what this is and what it costs. */
 export function WelcomeLine() {
   const { w } = useWords();
-  const language = useAppStore((s) => s.language);
-  const given = useStudio((s) => s.solfege);
-  // A newcomer who reads Portuguese or Spanish learned the notes as Dó, Ré, Mi
-  // (the owner's decision of 10 November 2026, which Classic's start screen
-  // carries out). Once only: whoever turns it off in Settings keeps it off.
-  useEffect(() => {
-    if (given || !solfegeLanguage(language)) return;
-    setStudio({ solfege: true });
-    useAppStore.getState().setShowSolfege(true);
-  }, [language, given]);
+  useNewcomerSolfege();
   return (
     <p className="ft-welcome" data-testid="studio-welcome">
       {w(

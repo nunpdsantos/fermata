@@ -23,7 +23,7 @@ import { restoreMidiKeyboard } from './services/midi/midiStatus.ts';
 // Code-split views. ViewSlot owns the lazy() wrappers so a failed download
 // can be retried (audit W9-03); this table must stay a stable module constant.
 const VIEW_LOADERS: Record<ViewMode, ViewLoader> = {
-  explore: studio ? () => import('./studio/Studio.tsx') : () => import('./views/ExploreView.tsx').then((m) => ({ default: m.ExploreView })),
+  explore: studio ? () => import('./studio/StudioView.tsx') : () => import('./views/ExploreView.tsx').then((m) => ({ default: m.ExploreView })),
   learn: () => import('./views/LearnView.tsx').then((m) => ({ default: m.LearnView })),
   drill: () => import('./views/DrillView.tsx').then((m) => ({ default: m.DrillView })),
 };

@@ -11,6 +11,12 @@ export function isViewMode(v: unknown): v is ViewMode {
   return (VALID_VIEWS as readonly unknown[]).includes(v);
 }
 
+/** Studio's new lessons, while they are being tried: `/?try=<id>` opens one (src/studio/lesson/place.ts). */
+const TRIAL_LESSONS = ['key', 'high'] as const;
+export type TrialLesson = (typeof TRIAL_LESSONS)[number];
+export const trialIn = (search: string) =>
+  TRIAL_LESSONS.find((id) => id === new URLSearchParams(search).get('try'));
+
 /**
  * Resolve the boot view from a URL query string and the persisted lastView.
  * A valid ?view= param wins (PWA shortcut / deep link); then the view of this
@@ -18,7 +24,9 @@ export function isViewMode(v: unknown): v is ViewMode {
  * lastView is the last view of ANY tab); otherwise lastView is restored.
  */
 export function pickBootView(search: string, lastView: ViewMode, entry?: unknown): ViewMode {
-  const paramView = new URLSearchParams(search).get('view');
+  const params = new URLSearchParams(search);
+  if (trialIn(search)) return 'explore';
+  const paramView = params.get('view');
   const kept = (entry as { v?: unknown } | null | undefined)?.v;
   return isViewMode(paramView) ? paramView : isViewMode(kept) ? kept : lastView;
 }

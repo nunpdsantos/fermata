@@ -1,0 +1,77 @@
+import { create } from 'zustand';
+import { trialIn, type TrialLesson } from '../../state/bootView';
+import { useAppStore } from '../../state/store';
+import { useStudio } from '../session';
+
+/**
+ * Studio's own lessons and where the learner is in each, kept in a key of its
+ * own: a lesson opens again where it was left, and nothing else in the app
+ * reads or counts it.
+ *
+ * The lessons are being tried (December 2026). `/?try=key` and `/?try=high`
+ * are the only ways in: no screen links to them, and the lessons of the same
+ * names in Learn are as they were.
+ */
+export const LESSONS = {
+  key: ['hear', 'play', 'ear', 'ear2', 'why', 'use'],
+  high: ['hear', 'ear', 'climb', 'why', 'tune', 'use'],
+} as const satisfies Record<TrialLesson, readonly string[]>;
+export type LessonId = TrialLesson;
+interface Place {
+  step: number;
+  /** Times finished or started again: the next time asks other questions. */
+  runs: number;
+}
+interface Lessons {
+  open: LessonId | null;
+  at: Record<LessonId, Place>;
+}
+export const LESSON_KEY = 'fermatina.studio.lesson.v1';
+
+const ids = Object.keys(LESSONS) as LessonId[];
+const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : 0);
+function initial(): Lessons {
+  const lessons: Lessons = { open: null, at: { key: { step: 0, runs: 0 }, high: { step: 0, runs: 0 } } };
+  try {
+    const v = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}');
+    lessons.open = ids.find((id) => id === v.open) ?? null;
+    for (const id of ids) {
+      const step = count(v.at?.[id]?.step);
+      lessons.at[id] = { step: step < LESSONS[id].length ? step : 0, runs: count(v.at?.[id]?.runs) };
+    }
+  } catch {
+    /* Private browsing, or not ours: from the beginning. */
+  }
+  const url = new URL(location.href);
+  const asked = trialIn(url.search);
+  if (asked) {
+    lessons.open = asked;
+    url.searchParams.delete('try');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    // Written for guitar players; whoever has used the app keeps their instrument.
+    if (asked === 'key' && useStudio.getState().welcome) useAppStore.getState().setInstrument('guitar');
+  }
+  return lessons;
+}
+export const useLesson = create<Lessons>(() => initial());
+const save = (lessons: Lessons) => {
+  try {
+    localStorage.setItem(LESSON_KEY, JSON.stringify(lessons));
+  } catch {
+    /* Optional */
+  }
+};
+if (useLesson.getState().open) save(useLesson.getState());
+useLesson.subscribe(save);
+
+export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
+/** Changes the place in the lesson that is open. */
+const move = (to: (place: Place) => Place) =>
+  useLesson.setState((s) => (s.open ? { at: { ...s.at, [s.open]: to(s.at[s.open]) } } : s));
+export const goToStep = (step: number) => move((p) => ({ ...p, step }));
+export const startAgain = () => move((p) => ({ step: 0, runs: p.runs + 1 }));
+export const closeLesson = () => useLesson.setState({ open: null });
+export const finishLesson = () => {
+  startAgain();
+  closeLesson();
+};
