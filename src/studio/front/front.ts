@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { useLesson } from '../lesson/place';
+import { LEVELS } from './course';
 
 /**
  * The new way in, while it is being tried (December 2026): `/?try=start`
@@ -17,11 +18,15 @@ interface Front {
   played: boolean;
   /** The first tune is on screen, whether it is the first time or not. */
   tune: boolean;
+  /** The level the path shows, counted from nought. */
+  level: number;
 }
 function initial(): Front {
-  const front: Front = { on: false, played: false, tune: true };
+  const front: Front = { on: false, played: false, tune: true, level: 0 };
   try {
-    front.played = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '{}').played === true;
+    const saved = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '{}');
+    front.played = saved.played === true;
+    front.level = LEVELS[saved.level]?.lessons ? saved.level : 0;
     front.tune = !front.played;
     front.on = sessionStorage.getItem(TAB_KEY) === 'on';
   } catch {
@@ -42,12 +47,15 @@ function initial(): Front {
   return front;
 }
 export const useFront = create<Front>(() => initial());
-export const finishTune = () => {
-  useFront.setState({ played: true });
+const keep = (change: Partial<Front>) => {
+  useFront.setState(change);
+  const { played, level } = useFront.getState();
   try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify({ played: true }));
+    localStorage.setItem(SAVED_KEY, JSON.stringify({ played, ...(level && { level }) }));
   } catch {
     /* Optional */
   }
 };
+export const finishTune = () => keep({ played: true });
+export const showLevel = (level: number) => keep({ level });
 export const showTune = (tune: boolean) => useFront.setState({ tune });

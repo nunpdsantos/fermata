@@ -20,3 +20,9 @@ export function useOctave(player: Player, { under = 0, over = OCTAVE } = {}) {
     show: (notes: readonly number[]) => placed(notes, piano ? null : opens, frets),
   };
 }
+
+/** The guitar is written an octave above where it sounds, unless the capo has moved the lesson up there. */
+export function useEight(player: Player) {
+  const { low } = useOctave(player);
+  return !player.piano && low === 48;
+}

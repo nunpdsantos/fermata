@@ -53,6 +53,9 @@
   animation: ft-shake 0.35s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
+  .ft-lesson .ft-score {
+    scroll-behavior: auto;
+  }
   .ft-lesson [data-call],
   .ft-lesson .ft-stage[data-call] :is(.ft-piano, .ft-neck),
   .ft-lesson button[data-verdict],
@@ -617,8 +620,177 @@
   background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
   color: var(--text);
 }
-/* Names are what these two ask for. */
-.ft-lesson:is([data-lesson='names'], [data-lesson='ear']) .ft-board small {
+/* Written music, one line of it. A line too long to be read at its full width
+   keeps its size and runs on past the edge; the clef stays where it is. */
+.ft-paper {
+  --paper: color-mix(in srgb, var(--ft-rule) 40%, var(--bg));
+  --tall: 128px;
+  --least: 104px;
+  container-type: inline-size;
+  margin-top: 18px;
+  padding-block: 8px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+.ft-paper[data-size='big'] {
+  --tall: clamp(140px, 100cqh - 330px, 300px);
+  --least: 0px;
+}
+.ft-stage .ft-paper {
+  margin-top: 0;
+}
+.ft-score {
+  overflow: auto hidden;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+}
+.ft-score > div {
+  --h: clamp(var(--least), 100cqw / var(--ratio), var(--tall));
+  position: relative;
+  display: grid;
+  width: calc(var(--h) * var(--ratio));
+  height: var(--h);
+  margin-inline: auto;
+}
+.ft-score svg {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ft-score .ft-clef {
+  overflow: visible;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: calc(var(--h) * var(--clef));
+  background: var(--paper);
+}
+/* A page: its lines one under another. */
+.ft-whole {
+  padding-block: 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, var(--bg));
+}
+.ft-whole .ft-score .ft-clef text {
+  font-size: 16px;
+}
+.ft-whole .ft-paper {
+  --tall: clamp(54px, (100cqh - 266px) / 4, 110px);
+  --least: 0px;
+  padding-block: 0;
+}
+.ft-lines path {
+  stroke: color-mix(in srgb, var(--text) 55%, var(--paper));
+  stroke-width: 1;
+}
+.ft-lines .ft-thick {
+  stroke-width: 3.5;
+}
+.ft-clef {
+  fill: var(--text);
+}
+.ft-score text {
+  font: 600 17px/1 var(--ft-serif);
+  text-anchor: middle;
+}
+.ft-score .ft-clef text {
+  font-size: 14px;
+}
+.ft-score .ft-unknown {
+  font: 700 26px/1 var(--ft-sans);
+  fill: var(--ft-green);
+}
+.ft-head {
+  --ink: var(--text);
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.ft-head ellipse {
+  stroke-width: 0.6;
+}
+.ft-head ellipse[data-open] {
+  fill: none;
+  stroke-width: 2.2;
+}
+.ft-head path {
+  stroke-width: 1.4;
+}
+.ft-head text {
+  stroke: none;
+}
+.ft-head:is([data-look='have'], [data-look='next']) {
+  --ink: var(--ft-green);
+}
+.ft-head[data-look='right'] {
+  --ink: var(--yes);
+}
+.ft-head[data-look='wrong'] {
+  --ink: var(--no);
+}
+.ft-head[data-look='on'] {
+  --ink: #382109;
+}
+.ft-here {
+  fill: var(--lit);
+}
+.ft-here[data-look='next'] {
+  fill: color-mix(in srgb, var(--ft-green) 16%, var(--bg));
+  stroke: var(--ft-green);
+  stroke-width: 1.2;
+}
+/* A note to tap is a whole column of the staff. */
+.ft-column {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 8px;
+}
+.ft-column[data-call] {
+  outline: 2px solid var(--ft-green);
+  outline-offset: -3px;
+}
+.ft-column[data-verdict] {
+  outline: 3px solid var(--yes);
+  outline-offset: -3px;
+}
+.ft-column[data-verdict='wrong'] {
+  outline-color: var(--no);
+}
+.ft-column[data-verdict]::after {
+  content: '✓' / '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--yes);
+  color: var(--bg);
+  font: 800 15px/1 var(--ft-sans);
+}
+.ft-column[data-verdict='wrong']::after {
+  content: '✗' / '';
+  background: var(--no);
+}
+.ft-lead {
+  color: var(--ft-fire);
+}
+/* Names are what these ask for. */
+.ft-lesson:is(
+    [data-lesson='names'],
+    [data-lesson='ear'],
+    [data-lesson='staff'],
+    [data-lesson='guide'],
+    [data-lesson='five'],
+    [data-lesson='skip'],
+    [data-lesson='time'],
+    [data-lesson='page']
+  )
+  .ft-board
+  small {
   display: none;
 }
 @media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
@@ -632,6 +804,23 @@
   }
   .ft-lesson .ft-actions {
     margin-top: 12px;
+  }
+  /* What a question is about stands over its answers. */
+  .ft-page:has(> .ft-stage > .ft-paper) > .ft-controls {
+    display: contents;
+  }
+  .ft-page:has(> .ft-stage > .ft-paper) :is(.ft-choices, .ft-actions) {
+    order: 1;
+    margin-top: 0;
+  }
+  .ft-lesson:has(.ft-paper) .ft-copy {
+    min-height: 1.35em;
+  }
+  .ft-controls > .ft-paper {
+    margin-top: 12px;
+  }
+  .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
+    height: clamp(146px, 100cqh - 366px, 330px);
   }
   .ft-lesson :is(.ft-piano, .ft-guitar) {
     height: clamp(176px, 100cqh - 356px, 330px);
@@ -699,6 +888,31 @@
   .ft-lesson[data-lesson='names']:is([data-step='say'], [data-step='read']) :is(.ft-piano, .ft-guitar) {
     height: 122px;
   }
+  .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
+    height: 124px;
+  }
+  .ft-paper {
+    --tall: 92px;
+    --least: 84px;
+    padding-block: 4px;
+  }
+  .ft-paper[data-size='big'],
+  .ft-lesson[data-step='row'] .ft-paper {
+    --tall: 132px;
+  }
+  .ft-whole .ft-paper {
+    --tall: 54px;
+    --least: 0px;
+  }
+  .ft-whole .ft-score .ft-clef text {
+    font-size: 20px;
+  }
+  .ft-choices button {
+    min-height: 58px;
+  }
+  .ft-controls > .ft-paper {
+    margin-top: 6px;
+  }
   .ft-drum {
     --skin: 140px;
   }
@@ -739,6 +953,19 @@
   .ft-bars,
   .ft-rhythm {
     margin-top: 8px;
+  }
+  .ft-paper {
+    --tall: 100px;
+    --least: 84px;
+    margin-top: 6px;
+    padding-block: 4px;
+  }
+  .ft-paper[data-size='big'] {
+    --tall: clamp(140px, 100dvh - 150px, 260px);
+  }
+  .ft-whole .ft-paper {
+    --tall: calc((100dvh - 130px) / 4);
+    padding-block: 0;
   }
   .ft-drum {
     --skin: clamp(150px, 100dvh - 150px, 300px);

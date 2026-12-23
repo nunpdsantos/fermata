@@ -12,7 +12,13 @@ export function isViewMode(v: unknown): v is ViewMode {
 }
 
 /** Studio's new lessons, while they are being tried: `/?try=<id>` opens one (src/studio/lesson/place.ts). */
-const TRIAL_LESSONS = ['key', 'high', 'beat', 'long', 'names', 'ear'] as const;
+const TRIAL_LESSONS = [
+  'key',
+  // Level 1
+  'high', 'beat', 'long', 'names', 'ear',
+  // Level 2
+  'staff', 'guide', 'five', 'skip', 'time', 'page',
+] as const;
 export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>
   TRIAL_LESSONS.find((id) => id === new URLSearchParams(search).get('try'));

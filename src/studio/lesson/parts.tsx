@@ -72,6 +72,7 @@ export function Instrument({
   hold,
   target,
   mark,
+  over,
   onTap,
 }: {
   player: Player;
@@ -86,6 +87,8 @@ export function Instrument({
   target?: number;
   /** How the last note played went. */
   mark?: Mark;
+  /** What is played sounds over what is playing, and does not stop it. */
+  over?: boolean;
   /** A key or fret was played. */
   onTap?: (n: number) => void;
 }) {
@@ -104,7 +107,8 @@ export function Instrument({
       tap={(n, asked) => {
         onTap?.(n);
         // A finger sounds the note by itself; the keyboard asks for it here.
-        if (asked) player.note(tone(n));
+        if (asked && over) player.strike(tone(n), 0.6);
+        else if (asked) player.note(tone(n));
       }}
     />
   );

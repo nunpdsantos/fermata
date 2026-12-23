@@ -116,7 +116,23 @@
   line-height: 1.3;
 }
 .ft-levels .ft-level {
+  width: 100%;
   border-top: 1px solid var(--ft-rule);
+}
+/* A level already written opens; the others are only what is to come. */
+.ft-levels button.ft-level {
+  grid-template-columns: 34px 1fr auto;
+  color: var(--text);
+  text-align: left;
+}
+.ft-levels button.ft-level > span:last-child {
+  padding-inline: 8px;
+  color: var(--ft-green);
+  font-size: 20px;
+}
+.ft-level span > i {
+  color: var(--ft-green);
+  font-style: normal;
 }
 .ft-level b {
   font: 560 22px/1 var(--ft-serif);
