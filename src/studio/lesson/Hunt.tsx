@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import { tone } from '../music';
+import { useWords } from '../words';
+import { Actions, Instrument, Page, type StepProps } from './parts';
+import { Score } from './Score';
+import { Shape } from './Shape';
+import { write } from './spelling';
+import { ARROW, useHunt } from './useHunt';
+import { useIntervals } from './useIntervals';
+import { useEight, useOctave } from './useOctave';
+
+const PACE = 0.52;
+
+export interface HuntProps extends StepProps {
+  label: string;
+  notes: readonly number[];
+  beats?: readonly number[];
+  /** What to say once it was heard, when all are found, and under that. */
+  ask?: string;
+  won: string;
+  after?: string;
+  /** After the last note: something else to do here. */
+  more?: () => void;
+  /** Heard at the end instead of what was found. */
+  whole?: { notes: readonly number[]; beats: readonly number[] };
+  /** Already known: nothing to listen to first. */
+  known?: boolean;
+  /** What of the instrument is needed, from the lesson's C. */
+  span?: { under?: number; over?: number };
+  /** What is found is written down, in this key, and a second miss tells how far the jump is. */
+  staff?: { flats?: readonly number[]; signature?: number };
+}
+/** Notes to hear and then find on the instrument, the first of them marked. */
+export function Hunt(props: HuntProps) {
+  const { player, label, beats, ask, won, after, more, whole, known, span, staff, done } = props;
+  const { w } = useWords();
+  const octave = useOctave(player, span);
+  const eight = useEight(player);
+  const { from } = useIntervals(player);
+  const notes = props.notes.map(octave.at);
+  const { found, finished, shown, misses, last, go, tap } = useHunt(notes, player, done);
+  const [listened, listen] = useState(false);
+  const { now } = player;
+  const at = now.id === 'tune' ? now.at : null;
+  const song = finished && whole ? whole : { notes: props.notes, beats };
+  const playing = at === null ? null : octave.at(song.notes[at]);
+  const start = known || listened || found > 0;
+  /** After a second miss: how far the note asked for lies from the last one found. */
+  const jump = [props.notes[found - 1], props.notes[found]] as const;
+  const hint =
+    staff && go && found && misses > 1
+      ? jump[0] === jump[1]
+        ? w('The same note again', 'A mesma nota outra vez', 'La misma nota otra vez')
+        : from(jump)
+      : undefined;
+  return (
+    <Page
+      label={`${label} · ${found} / ${notes.length}`}
+      verdict={finished ? 'right' : go ? 'wrong' : undefined}
+      sign={hint ? undefined : go && ARROW[go]}
+      title={
+        finished
+          ? won
+          : go
+            ? (hint ??
+              (go === 'higher'
+                ? w('Go higher', 'Mais agudo', 'Más agudo')
+                : w('Go lower', 'Mais grave', 'Más grave')))
+            : !start || now.id === 'tune'
+              ? w('Listen', 'Ouve', 'Escucha')
+              : found
+                ? w('And the next one', 'E a seguinte', 'Y la siguiente')
+                : (ask ?? w('Now play it', 'Agora toca', 'Ahora tócala'))
+      }
+      copy={
+        finished
+          ? after
+          : go
+            ? shown && found
+              ? w('Or tap the marked note.', 'Ou carrega na nota marcada.', 'O pulsa la nota marcada.')
+              : null
+            : start &&
+              !found &&
+              now.id !== 'tune' &&
+              w('Start on the marked note.', 'Começa na nota marcada.', 'Empieza en la nota marcada.')
+      }
+      call={start && !finished}
+      stage={
+        <Instrument
+          player={player}
+          hold={octave.hold}
+          flats={staff?.flats}
+          grip={octave.show([...notes.slice(0, found), ...(shown ? [notes[found]] : [])], staff?.flats)}
+          target={shown ? notes[found] : undefined}
+          // Where the notes still to be found are would give them away.
+          lit={playing !== null && (finished || at! < Math.max(1, found)) ? [playing] : []}
+          mark={
+            last && now.id !== 'tune' ? { n: last.n, sign: go ? ARROW[go] : '✓', wrong: !!go } : undefined
+          }
+          onTap={tap}
+        />
+      }
+    >
+      {staff ? (
+        <Score
+          notes={write({ notes: props.notes, ...staff }).map((x, i) =>
+            i < found ? x : { ...x, hidden: true },
+          )}
+          look={(i) => (i === at ? 'on' : i < found ? 'have' : i === found ? 'next' : undefined)}
+          follow={at ?? (finished ? undefined : found)}
+          eight={eight}
+          signature={staff.signature}
+        />
+      ) : (
+        <Shape
+          notes={notes}
+          slots={notes.length}
+          have={found}
+          at={finished && whole ? null : at}
+          next={finished ? undefined : go ? ARROW[go] : '?'}
+        />
+      )}
+      <Actions
+        player={player}
+        call={!start || (finished && !!more)}
+        items={[
+          ...(finished && more
+            ? [{ id: 'more', label: w('The next one', 'A seguinte', 'La siguiente'), run: more }]
+            : []),
+          {
+            id: 'tune',
+            label:
+              finished && whole
+                ? w('Hear it all', 'Ouvir tudo', 'Oírlo todo')
+                : listened
+                  ? w('Listen again', 'Ouvir outra vez', 'Escuchar otra vez')
+                  : w('Listen', 'Ouvir', 'Escuchar'),
+            run: () => {
+              listen(true);
+              player.line(
+                'tune',
+                song.notes.map((n) => tone(octave.at(n))),
+                {
+                  gap: PACE,
+                  ring: song.beats ? 1.4 : 0.5,
+                  beats: song.beats,
+                },
+              );
+            },
+          },
+        ]}
+      />
+    </Page>
+  );
+}
+
+interface EchoesProps extends StepProps {
+  label: string;
+  rounds: readonly (readonly number[])[];
+  /** After the last of them. */
+  won: string;
+  /** What there is to say about each. */
+  after?: (round: number) => string;
+  span?: HuntProps['span'];
+  staff?: HuntProps['staff'];
+}
+/** A few notes at a time to hear and play back, one round after another. */
+export function Echoes({ rounds, won, after, ...props }: EchoesProps) {
+  const { w } = useWords();
+  const [round, setRound] = useState(0);
+  const last = round === rounds.length - 1;
+  return (
+    <Hunt
+      key={round}
+      {...props}
+      done={() => last && props.done()}
+      notes={rounds[round]}
+      won={last ? won : w('Yes!', 'Sim!', '¡Sí!')}
+      after={after?.(round)}
+      more={
+        last
+          ? undefined
+          : () => {
+              props.player.stop();
+              setRound(round + 1);
+            }
+      }
+    />
+  );
+}

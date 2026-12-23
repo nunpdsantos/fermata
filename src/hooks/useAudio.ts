@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import {
   resumeAudio,
   startSustainedNote,
@@ -25,14 +25,23 @@ import { getSynthConfig } from '../services/synthConfig.ts';
  * The vestigial 'pluck' synth preset (no UI sets it since WS1) also routes
  * through core: the registered voice decides the sound, as intended.
  */
+/** How long a note rings that could be heard only once the finger was lifted. */
+const WOKEN_MS = 600;
+/** A wait for the sound longer than this was a phone asleep, not a promise settling. */
+const ASLEEP_MS = 40;
+
 export function useAudio() {
   const synthPreset = useAppStore((s) => s.synthPreset);
   const volume = useAppStore((s) => s.volume);
   const addActiveNote = useAppStore((s) => s.addActiveNote);
   const removeActiveNote = useAppStore((s) => s.removeActiveNote);
 
+  /** Notes that began late, and until when they ring at least (`performance.now`). */
+  const woken = useRef(new Map<number, number>());
+
   const noteOn = useCallback(
     async (note: Note, octave: number) => {
+      const asked = performance.now();
       try {
         // Cheap when already running. Resuming on every noteOn (not a
         // once-ref) keeps the active voice's engines awake across
@@ -46,6 +55,9 @@ export function useAudio() {
       const midi = 12 + octave * 12 + getPitchClass(note);
       startSustainedNote(note, octave, getSynthConfig(synthPreset));
       addActiveNote(midi);
+      const now = performance.now();
+      if (now - asked > ASLEEP_MS) woken.current.set(midi, now + WOKEN_MS);
+      else woken.current.delete(midi);
       return midi;
     },
     [synthPreset, volume, addActiveNote],
@@ -53,8 +65,18 @@ export function useAudio() {
 
   const noteOff = useCallback(
     (midi: number) => {
-      stopSustainedNote(midi);
-      removeActiveNote(midi);
+      const until = woken.current.get(midi);
+      const stop = () => {
+        stopSustainedNote(midi);
+        removeActiveNote(midi);
+      };
+      if (until === undefined) return stop();
+      // Touched again meanwhile, it is that touch's to stop.
+      setTimeout(() => {
+        if (woken.current.get(midi) !== until) return;
+        woken.current.delete(midi);
+        stop();
+      }, Math.max(0, until - performance.now()));
     },
     [removeActiveNote],
   );

@@ -20,7 +20,10 @@ const TRIAL_LESSONS = [
   'staff', 'guide', 'five', 'skip', 'time', 'page',
   // Level 3
   'eighth', 'rest', 'three', 'dot', 'copy', 'dance',
+  // Level 4
   'more', 'half', 'black', 'scale', 'minor', 'sign',
+  // Level 5
+  'count', 'third', 'fifth', 'wide', 'guess', 'work',
 ] as const;
 export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>

@@ -15,6 +15,7 @@
  * gain, _resetForTesting.
  */
 
+import { wakeContext } from '../core/services/wakeAudio.ts';
 import { createAmbience, PIANO_AMBIENCE } from './ambience.ts';
 
 const SAMPLE_BASE_URL = '/samples/piano';
@@ -207,10 +208,7 @@ export function setVolume(vol: number): void {
 }
 
 export async function resumeContext(): Promise<void> {
-  const ctx = getContext();
-  if (ctx.state === 'suspended') {
-    await ctx.resume();
-  }
+  await wakeContext(getContext());
 }
 
 // ---------------------------------------------------------------------------

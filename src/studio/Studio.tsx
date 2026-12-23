@@ -211,7 +211,7 @@ export default function Studio() {
     const pitches = kind === 'down' ? [...g.notes].reverse() : g.notes;
     if (!pitches.length) return;
     setMasterVolume(volume);
-    void resumeAudio();
+    void resumeAudio().catch(() => undefined);
     mark(kind);
     playTimedNotes(
       pitches.map((note, i) => ({

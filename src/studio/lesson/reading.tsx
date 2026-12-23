@@ -55,6 +55,10 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
   const { now } = player;
   const open = heard && !answered;
   const notes = (answered && card.shown) || card.notes;
+  /** A long word among three, or four of anything, with a ✓ before it: smaller letters. */
+  const tight =
+    !!options &&
+    (options.length > 3 || (options.length > 2 && options.some((o) => String(o.label).length > 5)));
   function pick(i: number) {
     if (!open) return;
     setAnswer(i);
@@ -102,6 +106,7 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
         <div
           className="ft-choices"
           data-rows={rows || undefined}
+          data-tight={tight || undefined}
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
           style={{ gridTemplateColumns: rows ? '1fr' : `repeat(${options.length}, 1fr)` }}

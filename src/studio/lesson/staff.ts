@@ -33,6 +33,8 @@ export interface Tune<N extends Sound = number> {
   beats: readonly number[];
   /** Beats in a bar. */
   bar?: number;
+  /** Beats that come before the first whole bar. */
+  up?: number;
   /** The black keys, from C, that are written as flats; the others are sharps. */
   flats?: readonly number[];
   /** The key signature: so many sharps, or below nought so many flats. */

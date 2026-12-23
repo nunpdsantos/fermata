@@ -26,6 +26,7 @@ export function useHunt(tune: readonly number[], player: Player, done: () => voi
     finished,
     /** The next note is marked. */
     shown: !finished && (!found || misses > 2),
+    misses,
     last,
     /** Which way the note asked for lies from the last one played, when that was another. */
     go: last?.go,

@@ -123,6 +123,8 @@ export type Step =
   | ['read', readonly (number | null)[]]
   /** One thing in two ways, each to be heard. */
   | ['both']
+  /** Notes to hear and then find, one round after another. */
+  | ['hunt', ...(readonly number[])[]]
   /** A line that goes by, or several, one after another. */
   | ['time', ...(readonly (number | null)[])[]]
   /** Rhythms to tap back. */
@@ -152,6 +154,18 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
       await press(v, ...notes.slice(0, 3));
       await look(name + ', begun');
       await press(v, ...notes.slice(3));
+    } else if (step[0] === 'hunt') {
+      const [, ...rounds] = step;
+      for (const [r, notes] of rounds.entries()) {
+        await page.locator('.ft-actions button').last().click();
+        await press(v, notes[0], notes[1] === 11 ? 9 : 11);
+        if (!r) await look(name + ', a miss');
+        await press(v, notes[1] === 11 ? 9 : 11);
+        if (!r) await look(name + ', the jump told');
+        await press(v, ...notes.slice(1));
+        await expect(page.locator('h1[data-verdict="right"]')).toBeVisible();
+        if (r < rounds.length - 1) await page.locator('.ft-actions button').first().click();
+      }
     } else if (step[0] === 'both') {
       for (const way of [0, 1]) {
         await page.locator(CHOICES).nth(way).click();

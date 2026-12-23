@@ -42,10 +42,14 @@ export default function MinorLesson() {
             ask={w('Listen to both', 'Ouve as duas', 'Escucha las dos')}
             copy={w('The same tune, twice.', 'A mesma melodia, duas vezes.', 'La misma melodía, dos veces.')}
             two={[
-              { name: major, tune: JACQUES, copy: w('With ', 'Com ', 'Con ') + name(4) + '.' },
-              { name: minor, tune: DARKER, copy: w('With ', 'Com ', 'Con ') + name(E_FLAT) + '.' },
+              { name: major, tune: JACQUES, copy: w('With ', 'Com ', 'Con ') + name(4) + '.', spot: [4] },
+              {
+                name: minor,
+                tune: DARKER,
+                copy: w('With ', 'Com ', 'Con ') + name(E_FLAT) + '.',
+                spot: [E_FLAT],
+              },
             ]}
-            spot={[E_FLAT, 4]}
             won={w('One note changed', 'Só mudou uma nota', 'Solo cambió una nota')}
             wonCopy={
               w('With ', 'Com ', 'Con ') +

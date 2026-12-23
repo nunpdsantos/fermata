@@ -257,6 +257,10 @@
 .ft-choices button[data-verdict] i {
   display: none;
 }
+.ft-choices[data-tight] button {
+  font-size: 24px;
+  padding-inline: 2px;
+}
 /* Three words to choose from, not three chords. */
 .ft-lesson[data-step='tune'] .ft-choices button {
   min-height: 50px;
@@ -837,6 +841,10 @@
   .ft-controls > .ft-paper {
     margin-top: 12px;
   }
+  .ft-controls:has(> .ft-choices) > .ft-paper {
+    --tall: 100px;
+    --least: 100px;
+  }
   .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
     height: clamp(146px, 100cqh - 366px, 330px);
   }
@@ -854,6 +862,9 @@
   }
 }
 @media (max-width: 380px) {
+  .ft-choices[data-tight] button {
+    font-size: 21px;
+  }
   .ft-lesson .ft-question {
     font-size: 30px;
   }
@@ -913,6 +924,10 @@
     --tall: 92px;
     --least: 84px;
     padding-block: 4px;
+  }
+  .ft-controls:has(> .ft-choices) > .ft-paper {
+    --tall: 84px;
+    --least: 84px;
   }
   .ft-paper[data-size='big'],
   .ft-lesson[data-step='row'] .ft-paper {

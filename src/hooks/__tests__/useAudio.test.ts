@@ -201,3 +201,54 @@ describe('useAudio — noteOff', () => {
     expect(useAppStore.getState().activeNotes.has(60)).toBe(false);
   });
 });
+
+// =========================================================================
+// The first note of a visit, on a phone (wakeAudio.ts)
+// =========================================================================
+describe('useAudio — a note that had to wait for the sound', () => {
+  /** Asked for on the press; the sound wakes `wait` ms later, when the finger is lifted. */
+  async function late(wait: number) {
+    const { result } = renderHook(() => useAudio());
+    mockResumeAudio.mockImplementationOnce(() => new Promise<void>((r) => setTimeout(r, wait)));
+    const asked = result.current.noteOn(noteC, 4);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(wait);
+      await asked;
+    });
+    return result;
+  }
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('rings for a moment, though the finger is already up', async () => {
+    const result = await late(120);
+    act(() => result.current.noteOff(60));
+    expect(mockStopSustainedNote).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(599));
+    expect(mockStopSustainedNote).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(mockStopSustainedNote).toHaveBeenCalledExactlyOnceWith(60);
+    expect(useAppStore.getState().activeNotes.has(60)).toBe(false);
+  });
+
+  it('is not cut short when the same key is touched again meanwhile', async () => {
+    const result = await late(120);
+    act(() => result.current.noteOff(60));
+    act(() => vi.advanceTimersByTime(300));
+    await act(async () => void (await result.current.noteOn(noteC, 4)));
+    act(() => vi.advanceTimersByTime(2000));
+    expect(mockStopSustainedNote).not.toHaveBeenCalled(); // that finger is still down
+    act(() => result.current.noteOff(60));
+    expect(mockStopSustainedNote).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes nothing once the sound is awake: a note stops as the finger lifts', async () => {
+    const result = await late(5);
+    act(() => result.current.noteOff(60));
+    expect(mockStopSustainedNote).toHaveBeenCalledTimes(1);
+  });
+});

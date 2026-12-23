@@ -47,6 +47,18 @@ const FOURTH: readonly Lesson[] = [
   { id: 'minor', name: ['Major and minor', 'Maior e menor', 'Mayor y menor'], open: 'minor' },
   { id: 'sign', name: ['Two keys', 'Duas tonalidades', 'Dos tonalidades'], open: 'sign' },
 ];
+const FIFTH: readonly Lesson[] = [
+  { id: 'count', name: ['How far apart', 'A que distância', 'A qué distancia'], open: 'count' },
+  {
+    id: 'third',
+    name: ['Two kinds of third', 'Dois tipos de terceira', 'Dos tipos de tercera'],
+    open: 'third',
+  },
+  { id: 'fifth', name: ['Fourths and fifths', 'Quartas e quintas', 'Cuartas y quintas'], open: 'fifth' },
+  { id: 'wide', name: ['Wide jumps', 'Grandes saltos', 'Grandes saltos'], open: 'wide' },
+  { id: 'guess', name: ['By ear alone', 'Só de ouvido', 'Solo de oído'], open: 'guess' },
+  { id: 'work', name: ['Work out a tune', 'Descobre a melodia', 'Saca la melodía'], open: 'work' },
+];
 export const LEVELS: readonly Level[] = [
   {
     name: ['Hear and play', 'Ouvir e tocar', 'Escuchar y tocar'],
@@ -75,6 +87,7 @@ export const LEVELS: readonly Level[] = [
   {
     name: ['Intervals', 'Intervalos', 'Intervalos'],
     end: ['Work out a tune you know', 'Descobrir uma melodia que conheces', 'Sacar una melodía que conoces'],
+    lessons: FIFTH,
   },
   {
     name: ['Chords', 'Acordes', 'Acordes'],

@@ -10,6 +10,8 @@
  * played via AudioBufferSourceNode. No AudioWorklet, no dependencies.
  */
 
+import { wakeContext } from '../core/services/wakeAudio.ts';
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -476,10 +478,7 @@ export function setVolume(vol: number): void {
 }
 
 export async function resumeContext(): Promise<void> {
-  const ctx = getContext();
-  if (ctx.state === 'suspended') {
-    await ctx.resume();
-  }
+  await wakeContext(getContext());
 }
 
 // ---------------------------------------------------------------------------
