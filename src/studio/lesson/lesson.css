@@ -198,6 +198,7 @@
 }
 .ft-lesson :is(.ft-ear, .ft-choices) button[data-on] {
   background: var(--lit);
+  color: #382109;
 }
 .ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict] {
   background: var(--yes);
@@ -408,6 +409,218 @@
 .ft-dots i[data-on] {
   background: var(--ft-dim);
 }
+/* One thing to tap, as big as the room. */
+.ft-drum {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--skin));
+  --skin: clamp(170px, 100cqh - 356px, 330px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  color: var(--ft-green);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ft-drum i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--ft-dim);
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+  box-shadow: inset 0 0 0 10px color-mix(in srgb, var(--ft-rule) 45%, transparent);
+}
+.ft-drum[data-call] i {
+  border-color: var(--ft-green);
+  background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
+}
+.ft-drum[data-down] i {
+  background: var(--lit);
+}
+.ft-drum i[data-struck] {
+  animation: ft-strike 0.28s ease-out;
+}
+@keyframes ft-strike {
+  0% {
+    background: var(--lit);
+    transform: scale(0.955);
+  }
+}
+.ft-drum span {
+  position: relative;
+  color: var(--text);
+  font: 560 46px/1 var(--ft-serif);
+}
+.ft-drum[data-down] span {
+  color: #382109;
+}
+.ft-lesson .ft-drum[data-call] {
+  animation: none;
+}
+/* The beats in a row, and each tap where it fell. */
+.ft-beats {
+  display: flex;
+  gap: 4px;
+  height: 52px;
+  margin-top: 18px;
+  padding: 0 10px;
+  align-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+}
+.ft-beats i {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.ft-beats i::before {
+  content: '';
+  width: min(24px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--ft-dim);
+}
+.ft-beats i[data-weak]::before {
+  width: 8px;
+  background: var(--ft-dim);
+}
+.ft-beats i[data-silent]::before {
+  border-style: dashed;
+}
+.ft-beats i[data-on]::before {
+  background: var(--lit);
+  border-color: var(--ft-fire);
+}
+.ft-beats i[data-missed]::before {
+  border-color: var(--no);
+}
+.ft-beats b {
+  position: absolute;
+  left: calc(50% + var(--off) * 100%);
+  width: min(14px, 78%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--yes);
+}
+.ft-beats b[data-verdict='wrong'] {
+  background: var(--no);
+  border-radius: 2px;
+  transform: translateX(-50%) rotate(45deg);
+}
+/* A note as long as it lasts, over the beats it lasts. */
+.ft-bars {
+  display: grid;
+  gap: 12px;
+  padding: 16px 14px 8px;
+  margin-top: 18px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+}
+.ft-stage .ft-bars {
+  margin-top: 0;
+}
+.ft-bars div {
+  display: flex;
+  height: 44px;
+}
+.ft-bars div i {
+  width: calc(var(--long) / var(--n) * 100% - 4px);
+  margin-right: 4px;
+  border-radius: 8px;
+  border: 2px solid var(--ft-green);
+}
+.ft-bars div i[data-have] {
+  background: var(--ft-green);
+}
+.ft-bars div i[data-hidden] {
+  width: calc(100% - 4px);
+  border: 2px dashed var(--ft-dim);
+  background: none;
+}
+.ft-bars div i[data-on]:not([data-hidden]) {
+  background: var(--lit);
+  border-color: var(--ft-fire);
+}
+.ft-bars ol {
+  display: flex;
+}
+.ft-bars li {
+  flex: 1;
+  min-height: 34px;
+  padding-left: 8px;
+  border-left: 2px solid var(--ft-dim);
+  font: 560 22px/34px var(--ft-serif);
+}
+.ft-bars li[data-on] {
+  background: var(--lit);
+  color: #382109;
+  border-color: var(--ft-fire);
+}
+/* Written notes. */
+.ft-sign {
+  height: 44px;
+  overflow: visible;
+}
+.ft-lesson .ft-choices button svg {
+  display: inline-block;
+}
+.ft-rhythm {
+  display: flex;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
+}
+.ft-rhythm i {
+  flex: 1 1 0;
+  padding: 5px 2px;
+  border-radius: 6px;
+  text-align: center;
+  line-height: 0;
+}
+.ft-rhythm i:last-child {
+  text-align: left;
+  padding-left: 9px;
+}
+.ft-rhythm i[data-verdict='right'] {
+  color: var(--yes);
+}
+.ft-rhythm i[data-verdict='wrong'] {
+  color: var(--no);
+  outline: 2px solid var(--no);
+  outline-offset: -2px;
+}
+.ft-rhythm i[data-on] {
+  background: var(--lit);
+  color: #382109;
+}
+/* The right answer beside the wrong one, as in the ear rows. */
+.ft-lesson .ft-choices button[data-answer] {
+  color: var(--yes);
+  opacity: 1;
+  outline: 2px solid var(--yes);
+  outline-offset: -2px;
+}
+.ft-lesson .ft-choices button[data-answer]::before {
+  content: '✓ ' / '';
+  font: 700 0.85em/1 var(--ft-sans);
+}
+.ft-seven li[data-next] {
+  border: 2px solid var(--ft-green);
+  background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
+  color: var(--text);
+}
+/* Names are what these two ask for. */
+.ft-lesson:is([data-lesson='names'], [data-lesson='ear']) .ft-board small {
+  display: none;
+}
 @media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
   .ft-lesson .ft-page {
     justify-content: flex-start;
@@ -457,6 +670,9 @@
   }
   .ft-shape,
   .ft-wave,
+  .ft-beats,
+  .ft-bars,
+  .ft-rhythm,
   .ft-lesson[data-step='tune'] .ft-choices {
     margin-top: 8px;
   }
@@ -476,6 +692,22 @@
   }
   .ft-shape {
     --room: 50px;
+  }
+  .ft-lesson:is([data-lesson='names'], [data-lesson='ear']) :is(.ft-piano, .ft-guitar) {
+    height: 136px;
+  }
+  .ft-lesson[data-lesson='names']:is([data-step='say'], [data-step='read']) :is(.ft-piano, .ft-guitar) {
+    height: 122px;
+  }
+  .ft-drum {
+    --skin: 140px;
+  }
+  .ft-bars {
+    gap: 7px;
+    padding-block: 10px 4px;
+  }
+  .ft-bars div {
+    height: 28px;
   }
   .ft-wave svg {
     height: 38px;
@@ -502,8 +734,14 @@
     --room: 52px;
   }
   .ft-shape,
-  .ft-wave {
+  .ft-wave,
+  .ft-beats,
+  .ft-bars,
+  .ft-rhythm {
     margin-top: 8px;
+  }
+  .ft-drum {
+    --skin: clamp(150px, 100dvh - 150px, 300px);
   }
   .ft-wave svg {
     height: 38px;

@@ -65,6 +65,13 @@ describe('English is spelt the British way (the owner\'s ruling, 18 November 202
     for (const [re, why] of NOT_READ_AS_CODE) expect(why.length, String(re)).toBeGreaterThan(4);
   });
 
+  it('of a Studio sentence, reads the English and not its translations', () => {
+    const signs = corpus.filter(([w]) => w.startsWith('src/studio/lesson/LongLesson.tsx')).map(([, t]) => t);
+    expect(signs).toContain('Whole note');
+    expect(signs).not.toContain('Semibreve');
+    expect(signs).not.toContain('Redonda');
+  });
+
   it('no American form in any English text a learner reads', () => {
     const found = corpus.flatMap(([where, text]) => americanForms(where, text));
     expect(found.length, found.slice(0, 40).map((f) => `${f.where}: "${f.word}" (${f.rule}) in …${f.text}…`).join('\n')).toBe(0);

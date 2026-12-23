@@ -20,11 +20,11 @@ vi.mock('../../core/services/audio', async (original) => ({
 
 import KeyLesson from '../lesson/KeyLesson';
 import { EAR, notesOf } from '../lesson/harmony';
-import { goToStep, LESSONS, useLesson } from '../lesson/place';
+import { goToStep, LESSONS, useLesson, unplayed } from '../lesson/place';
 
 const STEPS = LESSONS.key;
 type Step = (typeof STEPS)[number];
-const placed = (step: number, runs: number) => ({ key: { step, runs }, high: { step: 0, runs: 0 } });
+const placed = (step: number, runs: number) => ({ ...unplayed(), key: { step, runs } });
 
 const BEAT = 60 / 72;
 /** The chords in a phrase, two beats each, as sets of pitch classes. */

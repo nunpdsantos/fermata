@@ -3,6 +3,7 @@ import { Voice } from '../lesson/parts';
 import { LESSONS, openLesson, useLesson } from '../lesson/place';
 import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
+import { showPath } from '../session';
 import { useWords } from '../words';
 import { CLIMB, FIRST_LEVEL, LEVELS, type Lesson, type Level } from './course';
 import { showTune, useFront } from './front';
@@ -38,6 +39,8 @@ export default function Path() {
   const steps = open && open !== 'tune' ? LESSONS[open].length : 0;
   const finished = FIRST_LEVEL.filter(done).length;
   const start = () => (open === 'tune' ? showTune(true) : open && openLesson(open));
+  /** Every lesson of the level played, and none picked to play again. */
+  const over = waiting < 0 && picked === null;
   return (
     <div className="ft-frame ft-lesson ft-front" data-step="path">
       <div className="ft-scroll">
@@ -45,30 +48,35 @@ export default function Path() {
           <section className="ft-controls">
             <div className="ft-context">
               <p className="ft-overline">
-                {done(lesson)
-                  ? w('Played', 'Já tocada', 'Ya tocada')
-                  : at === next
-                    ? w('Next', 'A seguir', 'Ahora')
-                    : w('Later', 'Mais à frente', 'Más adelante')}
+                {over
+                  ? w('Level 1', 'Nível 1', 'Nivel 1')
+                  : done(lesson)
+                    ? w('Played', 'Já tocada', 'Ya tocada')
+                    : at === next
+                      ? w('Next', 'A seguir', 'Ahora')
+                      : w('Later', 'Mais à frente', 'Más adelante')}
               </p>
               <span className="ft-tally">{`${finished} / ${FIRST_LEVEL.length}`}</span>
             </div>
-            <h1 className="ft-question" tabIndex={-1}>
-              {w(...lesson.name)}
+            <h1 className="ft-question" tabIndex={-1} data-verdict={over ? 'right' : undefined}>
+              {over && <i aria-hidden="true">✓</i>}
+              {over ? w('You did all six', 'Fizeste as seis', 'Hiciste las seis') : w(...lesson.name)}
             </h1>
             <button
               className="ft-go"
-              data-call={(open && !done(lesson)) || undefined}
+              data-call={over || (open && !done(lesson)) || undefined}
               disabled={!open}
-              onClick={start}
+              onClick={over ? () => showPath('explore') : start}
             >
-              {!open
-                ? w('Being written', 'A ser escrita', 'En preparación')
-                : done(lesson)
-                  ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
-                  : begun
-                    ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${steps}`
-                    : w('Start', 'Começar', 'Empezar')}
+              {over
+                ? w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
+                : !open
+                  ? w('Being written', 'A ser escrita', 'En preparación')
+                  : done(lesson)
+                    ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
+                    : begun
+                      ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${steps}`
+                      : w('Start', 'Começar', 'Empezar')}
             </button>
             <p className="ft-level">
               <LevelLine n={1} level={LEVELS[0]} />
@@ -79,7 +87,7 @@ export default function Path() {
                   key={l.id}
                   style={{ '--x': (i + 0.5) / FIRST_LEVEL.length, '--up': i } as CSSProperties}
                   aria-label={w(...l.name) + (done(l) ? w(', played', ', já tocada', ', ya tocada') : '')}
-                  aria-pressed={i === at}
+                  aria-pressed={!over && i === at}
                   data-done={done(l) || undefined}
                   data-next={i === next || undefined}
                   onClick={() => {

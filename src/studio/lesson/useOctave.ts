@@ -2,17 +2,21 @@ import { useAppStore } from '../../state/store';
 import { fretsFor, lowestC, OCTAVE, placed } from './highLow';
 import type { Player } from './usePlayer';
 
-/** The octave the lesson uses on the learner's own instrument, and how to show it. */
-export function useOctave(player: Player) {
+/**
+ * The octave the lesson uses on the learner's own instrument, and how to show
+ * it. `under` and `over`: the half steps below its C and up from it that the
+ * lesson needs in view on the piano, when not exactly the octave.
+ */
+export function useOctave(player: Player, { under = 0, over = OCTAVE } = {}) {
   const capo = useAppStore((s) => s.capoFret);
   const { piano, opens } = player;
-  const low = lowestC(piano, opens, capo);
+  const low = lowestC(piano, opens, capo, under);
   const frets = fretsFor(low, opens, capo);
   return {
     low,
     capo,
     at: (offset: number) => low + offset,
-    hold: piano ? ([low, low + OCTAVE] as const) : frets,
+    hold: piano ? ([low - under, low + over] as const) : frets,
     show: (notes: readonly number[]) => placed(notes, piano ? null : opens, frets),
   };
 }

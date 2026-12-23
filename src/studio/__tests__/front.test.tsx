@@ -25,7 +25,7 @@ import { useFront } from '../front/front';
 import { ODE, ODE_BEATS } from '../front/ode';
 import Path from '../front/Path';
 import Playground from '../front/Playground';
-import { finishLesson, LESSON_KEY, openLesson, useLesson } from '../lesson/place';
+import { finishLesson, LESSON_KEY, openLesson, useLesson, unplayed } from '../lesson/place';
 import { useStudio } from '../session';
 
 class Still {
@@ -51,7 +51,7 @@ beforeEach(() => {
   played.phrases = [];
   localStorage.clear();
   useFront.setState({ on: true, played: false, tune: true });
-  useLesson.setState({ open: null, at: { key: { step: 0, runs: 0 }, high: { step: 0, runs: 0 } } });
+  useLesson.setState({ open: null, at: unplayed() });
   useStudio.setState({ path: 'learn', tools: false });
   useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
 });
@@ -126,6 +126,19 @@ describe('the path', () => {
     useLesson.setState((s) => ({ open: null, at: { ...s.at, high: { step: 2, runs: 0 } } }));
     render(<Path />);
     expect(screen.getByRole('button', { name: 'Carry on · 3 / 6' })).toBeTruthy();
+  });
+  it('when every lesson was played, says so and leads to the band', async () => {
+    useFront.setState({ played: true, tune: false });
+    const at = Object.fromEntries(Object.entries(unplayed()).map(([id, p]) => [id, { ...p, done: true }]));
+    useLesson.setState({ open: null, at: at as ReturnType<typeof unplayed> });
+    render(<Path />);
+    expect(heading()).toBe('✓You did all six');
+    expect(calls()).toBe(1);
+    await click('Now play with a band');
+    expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
+  });
+  it('has a lesson for every note of the climb', () => {
+    expect(FIRST_LEVEL.every((l) => l.open)).toBe(true);
   });
   it('climbs one white key a lesson', () => {
     expect(CLIMB).toHaveLength(FIRST_LEVEL.length);

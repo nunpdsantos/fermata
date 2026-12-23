@@ -12,9 +12,9 @@
 import { tone, type Stop, type Voicing } from '../music';
 
 export const OCTAVE = 12;
-/** The lowest C: the guitar's own, unless a capo has put it out of reach. */
-export const lowestC = (piano: boolean, opens: readonly number[], capo: number) =>
-  piano || opens[0] + capo > 48 ? 60 : 48;
+/** The lowest C: the guitar's own, unless a capo has put it, or a note `under` it, out of reach. */
+export const lowestC = (piano: boolean, opens: readonly number[], capo: number, under = 0) =>
+  piano || opens[0] + capo > 48 - under ? 60 : 48;
 
 export const LOW = 0;
 export const HIGH = 9;

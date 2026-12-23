@@ -293,7 +293,9 @@ export function codeTexts(file: string): [string, string][] {
     if (text !== undefined && !looksLikeCode(text) && !isCodePosition(node)) {
       out.push([`${file}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`, text]);
     }
-    ts.forEachChild(node, visit);
+    // Studio writes a sentence as `w(English, Portuguese, Spanish)`: only the first is English.
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'w' && node.arguments.length === 3) visit(node.arguments[0]);
+    else ts.forEachChild(node, visit);
   };
   visit(sf);
   return out;

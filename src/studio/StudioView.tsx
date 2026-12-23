@@ -3,12 +3,18 @@ import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { receiveSelection } from './actions';
 import { showTune, useFront } from './front/front';
-import { closeLesson, useLesson } from './lesson/place';
+import { closeLesson, useLesson, type LessonId } from './lesson/place';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 
-const KeyLesson = lazy(() => import('./lesson/KeyLesson'));
-const HighLesson = lazy(() => import('./lesson/HighLesson'));
+const SCREENS = {
+  key: lazy(() => import('./lesson/KeyLesson')),
+  high: lazy(() => import('./lesson/HighLesson')),
+  beat: lazy(() => import('./lesson/BeatLesson')),
+  long: lazy(() => import('./lesson/LongLesson')),
+  names: lazy(() => import('./lesson/NamesLesson')),
+  ear: lazy(() => import('./lesson/EarLesson')),
+} satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Path = lazy(() => import('./front/Path'));
 const Playground = lazy(() => import('./front/Playground'));
@@ -37,9 +43,7 @@ export default function StudioView() {
   useBackLayer(front && path !== 'learn' && tools, () => setStudio({ tools: false, path: 'explore' }));
   const Screen =
     path === 'learn' && open
-      ? open === 'key'
-        ? KeyLesson
-        : HighLesson
+      ? SCREENS[open]
       : front && path === 'learn'
         ? tune
           ? FirstTune

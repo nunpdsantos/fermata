@@ -1,0 +1,34 @@
+import { useState } from 'react';
+import { moveTo, type Move } from './highLow';
+import type { Player } from './usePlayer';
+
+export const ARROW = { higher: '↑', same: '=', lower: '↓' } as const satisfies Record<Move, string>;
+
+/** A tune to find note by note: the first is shown, and any other after three misses. */
+export function useHunt(tune: readonly number[], player: Player, done: () => void) {
+  const [found, setFound] = useState(0);
+  /** Wrong notes in a row, and the last note played with the way to go from it. */
+  const [misses, setMisses] = useState(0);
+  const [last, setLast] = useState<{ n: number; go?: Move } | null>(null);
+  const finished = found === tune.length;
+  function tap(n: number) {
+    player.stop();
+    if (finished) return;
+    const right = n === tune[found];
+    setLast({ n, go: right ? undefined : moveTo(n, tune[found]) });
+    setMisses(right ? 0 : misses + 1);
+    if (!right) return;
+    setFound(found + 1);
+    if (found + 1 === tune.length) done();
+  }
+  return {
+    found,
+    finished,
+    /** The next note is marked. */
+    shown: !finished && (!found || misses > 2),
+    last,
+    /** Which way the note asked for lies from the last one played, when that was another. */
+    go: last?.go,
+    tap,
+  };
+}

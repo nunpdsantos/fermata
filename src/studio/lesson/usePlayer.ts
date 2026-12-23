@@ -5,6 +5,7 @@ import {
   playTimedNotes,
   resumeAudio,
   setMasterVolume,
+  type TimedNote,
 } from '../../core/services/audio';
 import type { PitchedNote } from '../../core/types/music';
 import { getSynthConfig } from '../../services/synthConfig';
@@ -30,6 +31,7 @@ export function usePlayer() {
   const preset = useAppStore((s) => s.synthPreset);
   const [now, setNow] = useState(SILENT);
   const run = useRef(0);
+  const began = useRef(0);
   const [round] = useState(() => new ProgressionLoop());
   const opens = useMemo(() => tuningFor(tuning), [tuning]);
   /** The lesson's chords as the learner's own instrument plays them. */
@@ -79,7 +81,8 @@ export function usePlayer() {
       return;
     }
     if (token !== run.current) return;
-    const ends = performance.now() + cycle.length * 1000 - 400;
+    began.current = performance.now();
+    const ends = began.current + cycle.length * 1000 - 400;
     playTimedNotes(cycle.notes, getSynthConfig(preset), {
       onNotePlay: (i) => {
         const at = cycle.chordAt[i];
@@ -106,6 +109,24 @@ export function usePlayer() {
         chordStarts: [],
         length: 1.2,
       }),
+    /** When what is playing began, on the clock a tap is timed by (`performance.now`). */
+    began: () => began.current,
+    /** Notes at times of their own; `at` says where each stands (`now.at`), when that is to be shown. */
+    phrase: (
+      id: string,
+      { notes, at, length }: { notes: TimedNote[]; at: (number | undefined)[]; length: number },
+      finished?: () => void,
+    ) => {
+      rhythmStarting();
+      void once(id, { notes, chordAt: at, chordStarts: [], length }, finished);
+    },
+    /** A note at once, over whatever is playing. */
+    strike: (note: PitchedNote, duration = 0.3, loudness = 0.6) => {
+      setMasterVolume(volume);
+      void resumeAudio()
+        .then(() => playTimedNotes([{ note, at: 0, duration, volume: loudness }], getSynthConfig(preset)))
+        .catch(() => undefined);
+    },
     chord: (id: string, symbol: string) =>
       void once(id, strummed({ chords: [], bpm: TEMPO, guitar: !piano, end: shape(symbol).notes })),
     /**
