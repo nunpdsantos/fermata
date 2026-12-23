@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Board } from '../Board';
+import { Board, type Mark } from '../Board';
 import { fromSymbol, tone, type Voicing } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { Panels } from '../Panels';
@@ -15,14 +15,22 @@ export interface StepProps {
   /** The step has been done: "Next" steps forward. */
   done: () => void;
 }
+export type Verdict = 'right' | 'wrong';
 interface PageProps {
   label: string;
-  title: string;
-  copy: ReactNode;
+  /** What to do now, or how it went: the one line everybody reads. */
+  title: ReactNode;
+  verdict?: Verdict;
+  /** The sign before the title: ✓ or ✗, unless the way to go says more. */
+  sign?: string;
+  /** What helps but is not needed to go on. */
+  copy?: ReactNode;
   children: ReactNode;
   stage: ReactNode;
+  /** The instrument is what to touch now. */
+  call?: boolean;
 }
-export function Page({ label, title, copy, children, stage }: PageProps) {
+export function Page({ label, title, verdict, sign, copy, children, stage, call }: PageProps) {
   const { w } = useWords();
   return (
     <div className="ft-page">
@@ -33,15 +41,18 @@ export function Page({ label, title, copy, children, stage }: PageProps) {
             {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
           </button>
         </div>
-        <h1 className="ft-question" tabIndex={-1}>
-          {title}
-        </h1>
-        <p className="ft-copy" aria-live="polite" aria-atomic="true">
-          {copy}
-        </p>
+        <div className="ft-ask" aria-live="polite" aria-atomic="true">
+          <h1 className="ft-question" tabIndex={-1} data-verdict={verdict}>
+            {verdict && <i aria-hidden="true">{sign ?? (verdict === 'right' ? '✓' : '✗')}</i>}
+            {title}
+          </h1>
+          <p className="ft-copy">{copy}</p>
+        </div>
         {children}
       </section>
-      <div className="ft-stage">{stage}</div>
+      <div className="ft-stage" data-call={call || undefined}>
+        {stage}
+      </div>
     </div>
   );
 }
@@ -54,6 +65,7 @@ export function Instrument({
   blank,
   hold,
   target,
+  mark,
   onTap,
 }: {
   player: Player;
@@ -66,6 +78,8 @@ export function Instrument({
   hold?: readonly [number, number];
   /** The note to play next. */
   target?: number;
+  /** How the last note played went. */
+  mark?: Mark;
   /** A key or fret was played. */
   onTap?: (n: number) => void;
 }) {
@@ -79,6 +93,7 @@ export function Instrument({
       sounding={lit}
       changedPitch={changed}
       target={target}
+      mark={mark}
       canReveal={!blank}
       tap={(n, asked) => {
         onTap?.(n);
@@ -96,7 +111,8 @@ export interface Action {
   on?: boolean;
   off?: boolean;
 }
-export function Actions({ player, items }: { player: Player; items: Action[] }) {
+/** Buttons that play. The first is filled while it is the thing to press, and only then. */
+export function Actions({ player, items, call }: { player: Player; items: Action[]; call?: boolean }) {
   const { w } = useWords();
   return (
     <div className="ft-actions" data-single={items.length === 1 || undefined}>
@@ -106,6 +122,7 @@ export function Actions({ player, items }: { player: Player; items: Action[] }) 
           <button
             key={id}
             data-main={!i || undefined}
+            data-call={(call && !i && !playing) || undefined}
             aria-pressed={on}
             disabled={off}
             onClick={() => (playing ? player.stop() : run())}

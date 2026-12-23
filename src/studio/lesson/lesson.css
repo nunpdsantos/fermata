@@ -1,4 +1,106 @@
-/* Studio's lesson: the instrument, one thing to do, and the way on. */
+/* Studio's lessons: the instrument, one thing to do, and the way on. The big
+   line says what to do; whatever is to be pressed next is filled or ringed, and
+   nothing else is; right and wrong show on the thing that was pressed. */
+.ft-lesson {
+  --yes: #176c3b;
+  --no: #b3261e;
+  --lit: #ffce81;
+}
+.fermata-night .ft-lesson {
+  --yes: #7fd99f;
+  --no: #ffa095;
+}
+@keyframes ft-call {
+  0% {
+    box-shadow: 0 0 0 0 var(--ring);
+  }
+  100% {
+    box-shadow: 0 0 0 11px transparent;
+  }
+}
+@keyframes ft-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes ft-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+.ft-lesson [data-call],
+.ft-foot button[data-ready] {
+  --ring: color-mix(in srgb, var(--ft-green) 65%, transparent);
+}
+/* Three beats, under five seconds, then still. */
+.ft-lesson button[data-call],
+.ft-lesson .ft-stage[data-call] :is(.ft-piano, .ft-neck),
+.ft-foot button[data-ready] {
+  animation: ft-call 1.5s ease-out 3;
+}
+.ft-lesson button[data-verdict='right'] {
+  animation: ft-pop 0.3s ease-out;
+}
+.ft-lesson button[data-verdict='wrong'] {
+  animation: ft-shake 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-lesson [data-call],
+  .ft-lesson .ft-stage[data-call] :is(.ft-piano, .ft-neck),
+  .ft-lesson button[data-verdict],
+  .ft-foot button[data-ready] {
+    animation: none;
+  }
+}
+.ft-lesson .ft-question i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.28em;
+  border-radius: 50%;
+  background: var(--yes);
+  color: var(--bg);
+  font: 700 0.72em/1 var(--ft-sans);
+  letter-spacing: 0;
+  vertical-align: 0.1em;
+}
+.ft-lesson .ft-question[data-verdict='right'] {
+  color: var(--yes);
+}
+.ft-lesson .ft-question[data-verdict='wrong'] {
+  color: var(--no);
+}
+.ft-lesson .ft-question[data-verdict='wrong'] i {
+  background: var(--no);
+}
+/* The note to tap: the same green as everything else to be pressed. */
+.ft-lesson .ft-board button[data-target] span {
+  --ring: var(--ft-green);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #165f56;
+}
+/* The sign stands on the key or fret itself. */
+.ft-lesson .ft-board button[data-mark] span {
+  background: var(--yes);
+  color: var(--bg);
+  border: 0;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.ft-lesson .ft-board button[data-mark='wrong'] span {
+  background: var(--no);
+}
 .ft-lesson .ft-page {
   align-content: center;
 }
@@ -14,7 +116,7 @@
 }
 .ft-lesson .ft-copy {
   color: var(--text);
-  min-height: 4.4em;
+  min-height: 3em;
 }
 .ft-lesson .ft-copy cite {
   font: italic 500 1.06em/1 var(--ft-serif);
@@ -35,7 +137,6 @@
 .ft-lesson .ft-song button:disabled {
   opacity: 0.38;
 }
-/* The one thing to press is filled; anything beside it is a link. */
 .ft-lesson .ft-actions {
   border: 0;
   gap: 10px;
@@ -56,10 +157,12 @@
 .ft-lesson .ft-actions button::after {
   content: none;
 }
-.ft-lesson .ft-actions button[data-main],
-.ft-lesson .ft-actions button[aria-pressed='true'] {
+.ft-lesson .ft-actions button[data-call] {
   background: var(--ft-green);
   color: var(--bg);
+}
+.ft-lesson .ft-actions button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ft-green) 18%, transparent);
 }
 .ft-ear,
 .ft-choices {
@@ -83,8 +186,47 @@
   color: #382109;
   opacity: 1;
 }
-.ft-ear button[data-found] {
-  box-shadow: inset 0 0 0 2.5px var(--ft-fire);
+.ft-ear button i {
+  font: 400 15px/1 var(--ft-sans);
+  vertical-align: 0.25em;
+}
+/* What can be tapped now, and how it went. */
+.ft-lesson :is(.ft-ear, .ft-choices) button[data-call] {
+  background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
+  outline: 2px solid var(--ft-green);
+  outline-offset: -2px;
+}
+.ft-lesson :is(.ft-ear, .ft-choices) button[data-on] {
+  background: var(--lit);
+}
+.ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict] {
+  background: var(--yes);
+  color: var(--bg);
+  opacity: 1;
+  outline: 0;
+}
+.ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict='wrong'] {
+  background: var(--no);
+}
+.ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict]::before {
+  content: '✓ ' / '';
+  font: 700 0.85em/1 var(--ft-sans);
+}
+.ft-lesson :is(.ft-ear, .ft-choices) button[data-verdict='wrong']::before {
+  content: '✗ ' / '';
+}
+/* The one it was, beside the one that was pressed. */
+.ft-lesson .ft-ear button[data-answer] {
+  color: var(--yes);
+  outline: 2px solid var(--yes);
+  outline-offset: -2px;
+}
+.ft-lesson .ft-ear button[data-answer][data-on] {
+  color: #382109;
+}
+.ft-lesson .ft-ear button[data-answer]::before {
+  content: '✓ ' / '';
+  font: 700 0.85em/1 var(--ft-sans);
 }
 .ft-choices {
   grid-template-columns: repeat(3, 1fr);
@@ -108,10 +250,8 @@
 .ft-ear[data-two] button {
   font-size: 26px;
 }
-.ft-ear small {
-  display: block;
-  margin-top: 4px;
-  font: 600 15px/1.2 var(--ft-sans);
+.ft-choices button[data-verdict] i {
+  display: none;
 }
 /* Three words to choose from, not three chords. */
 .ft-lesson[data-step='tune'] .ft-choices button {
@@ -147,6 +287,27 @@
 .ft-shape i[data-have]:not([data-empty]) {
   background: var(--ft-green);
   border-color: var(--ft-green);
+}
+.ft-shape i[data-next] {
+  position: relative;
+  opacity: 1;
+  border: 0;
+}
+.ft-shape i[data-next]::before {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+  border-radius: 12px;
+  border: 2px solid var(--ft-green);
+  background: var(--bg);
+}
+.ft-shape i[data-next] b {
+  position: absolute;
+  inset: -5px 0;
+  display: grid;
+  place-items: center;
+  font: 800 16px/1 var(--ft-sans);
+  color: var(--ft-green);
 }
 .ft-shape i[data-on] {
   background: #ffce81;
@@ -210,6 +371,7 @@
 }
 .ft-foot button {
   min-height: 44px;
+  white-space: nowrap;
   min-width: 88px;
   padding: 0 14px;
   border-radius: 6px;
@@ -253,7 +415,7 @@
     padding-bottom: 14px;
   }
   .ft-lesson .ft-copy {
-    min-height: 4.05em;
+    min-height: 2.7em;
   }
   .ft-lesson .ft-actions {
     margin-top: 12px;
@@ -263,6 +425,9 @@
   }
   .ft-lesson:is([data-step='why'], [data-step='use'], [data-step='tune']) :is(.ft-piano, .ft-guitar) {
     height: clamp(168px, 100cqh - 424px, 330px);
+  }
+  .ft-lesson[data-lesson='key']:has(.ft-links) :is(.ft-piano, .ft-guitar) {
+    height: clamp(130px, 100cqh - 480px, 330px);
   }
   .ft-lesson[data-step='tune']:has(.ft-choices) :is(.ft-piano, .ft-guitar) {
     height: clamp(138px, 100cqh - 476px, 330px);
@@ -296,7 +461,19 @@
     margin-top: 8px;
   }
 }
+/* All seven notes are in: their row says it, and on a small screen the room goes
+   to hearing them. Once the last answer is in, that row has done its work too. */
+@media (max-height: 600px) {
+  .ft-lesson .ft-seven:not(:has(li:not([data-have]))) + .ft-song,
+  .ft-lesson:has(.ft-links) .ft-seven {
+    display: none;
+  }
+}
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson[data-lesson='key']:is([data-step='why'], [data-step='use']) :is(.ft-piano, .ft-guitar),
+  .ft-lesson[data-lesson]:has(.ft-links) :is(.ft-piano, .ft-guitar) {
+    height: 128px;
+  }
   .ft-shape {
     --room: 50px;
   }
@@ -354,10 +531,6 @@
   }
   .ft-lesson .ft-context .ft-link {
     margin-block: -7px;
-  }
-  /* All seven notes are in: their row says it, and the room goes to hearing them. */
-  .ft-lesson .ft-seven:not(:has(li:not([data-have]))) + .ft-song {
-    display: none;
   }
   .ft-lesson .ft-actions,
   .ft-lesson .ft-ear,

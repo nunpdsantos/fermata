@@ -67,7 +67,6 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
   const active = at === null ? shown : chipAt(at);
   const next = LINE[(active + 1) % LINE.length];
   const grip = player.shape(LINE[active]);
-  const song = <cite>{SONG_TITLE}</cite>;
   const start = (bpm = slow ? SLOW : TEMPO) => {
     show(0);
     if (along) {
@@ -79,25 +78,7 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
         done();
       });
   };
-  const copy = !along ? (
-    heard ? (
-      w(
-        'They sound right together. Now play them yourself.',
-        'Soam bem juntos. Agora toca-os tu.',
-        'Suenan bien juntos. Ahora tócalos tú.',
-      )
-    ) : (
-      <>
-        {w('These are the chords of ', 'São os acordes de ', 'Son los acordes de ')}
-        {song}
-        {w(
-          ', a Bob Dylan song from 1973.',
-          ', uma canção de Bob Dylan, de 1973.',
-          ', una canción de Bob Dylan de 1973.',
-        )}
-      </>
-    )
-  ) : playing ? (
+  const count = playing && (
     <span className="ft-count" aria-hidden="true">
       {counting ? (
         <b>{now.at! + COUNT + 1}</b>
@@ -107,28 +88,37 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
         </>
       )}
     </span>
-  ) : player.piano ? (
-    w(
-      'Play along on your piano, one chord on every beat. Or tap a chord here to hear it.',
-      'Acompanha no teu piano, um acorde em cada tempo. Ou carrega num acorde para o ouvires.',
-      'Acompaña con tu piano, un acorde en cada tiempo. O pulsa un acorde para oírlo.',
-    )
-  ) : (
-    w(
-      'Take your guitar and strum on every beat. Or tap a chord here to hear it.',
-      'Pega na tua guitarra e toca em cada tempo. Ou carrega num acorde para o ouvires.',
-      'Toma tu guitarra y rasguea en cada tiempo. O pulsa un acorde para oírlo.',
-    )
   );
   return (
     <Page
       label={along ? w('Play it', 'Toca', 'Toca') : w('Hear it', 'Ouve', 'Escucha')}
       title={
         along
-          ? w('Now you play it', 'Agora tocas tu', 'Ahora tocas tú')
-          : w('Four chords, one song', 'Quatro acordes, uma canção', 'Cuatro acordes, una canción')
+          ? w('Play along', 'Toca também', 'Toca tú también')
+          : heard
+            ? w('They fit together', 'Soam bem juntos', 'Suenan bien juntos')
+            : w('Hear four chords', 'Ouve quatro acordes', 'Oye cuatro acordes')
       }
-      copy={copy}
+      copy={
+        along ? (
+          count ||
+          (player.piano
+            ? w('One chord on every beat.', 'Um acorde em cada tempo.', 'Un acorde en cada tiempo.')
+            : w(
+                'Take your guitar and strum on every beat.',
+                'Pega na guitarra e toca em cada tempo.',
+                'Toma tu guitarra y rasguea en cada tiempo.',
+              ))
+        ) : heard ? (
+          w('Now play them yourself.', 'Agora toca-os tu.', 'Ahora tócalos tú.')
+        ) : (
+          <>
+            {w('From ', 'De ', 'De ')}
+            <cite>{SONG_TITLE}</cite>
+            {w(', Bob Dylan, 1973.', ', Bob Dylan, 1973.', ', Bob Dylan, 1973.')}
+          </>
+        )
+      }
       stage={
         <Instrument
           hold={player.piano ? HAND : undefined}
@@ -149,12 +139,11 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
       />
       <Actions
         player={player}
+        call={!playing && !heard}
         items={[
           {
             id: 'song',
-            label: along
-              ? w('Play along', 'Acompanhar', 'Acompañar')
-              : w('Hear the chords', 'Ouvir os acordes', 'Oír los acordes'),
+            label: along ? w('Play along', 'Acompanhar', 'Acompañar') : w('Listen', 'Ouvir', 'Escuchar'),
             run: start,
           },
           ...(along
@@ -205,35 +194,32 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
   }
   const out = outside(stranger)[0];
   const name = written(stranger);
+  const missed = !solved && last !== null;
+  /** Heard to the end, and not answered yet. */
+  const asking = listened && !solved && now.id !== 'ear';
   const copy = solved
     ? level
       ? w(
-          `Yes: ${name} instead of ${written(usual)}. One note moved, ${noteName(keyNoteFor(out))} to ${noteName(out)}, and the chord no longer belongs.`,
-          `Certo: ${name} em vez de ${written(usual)}. Mudou uma só nota, de ${noteName(keyNoteFor(out))} para ${noteName(out)}, e o acorde já não pertence.`,
-          `Correcto: ${name} en lugar de ${written(usual)}. Cambió una sola nota, de ${noteName(keyNoteFor(out))} a ${noteName(out)}, y el acorde ya no encaja.`,
+          `The song has ${written(usual)}. One note moved, ${noteName(keyNoteFor(out))} to ${noteName(out)}.`,
+          `A canção tem ${written(usual)}. Mudou uma só nota, de ${noteName(keyNoteFor(out))} para ${noteName(out)}.`,
+          `La canción tiene ${written(usual)}. Cambió una sola nota, de ${noteName(keyNoteFor(out))} a ${noteName(out)}.`,
         )
       : w(
-          `Yes, ${name}. It shares no note with the others.`,
-          `Certo, ${name}. Não tem nenhuma nota em comum com os outros.`,
-          `Correcto, ${name}. No comparte ninguna nota con los demás.`,
+          'It shares no note with the others.',
+          'Não tem nenhuma nota em comum com os outros.',
+          'No comparte ninguna nota con los demás.',
         )
-    : last !== null
+    : level
       ? w(
-          `Chord ${last + 1} belongs. Listen again.`,
-          `O acorde ${last + 1} pertence. Ouve outra vez.`,
-          `El acorde ${last + 1} encaja. Escucha otra vez.`,
+          'Harder: only one note is out of place.',
+          'Mais difícil: só uma nota está fora do lugar.',
+          'Más difícil: solo una nota está fuera de lugar.',
         )
-      : level
-        ? w(
-            'Harder now: only one note is out of place. Which chord has it?',
-            'Agora mais difícil: só uma nota está fora do lugar. Que acorde a tem?',
-            'Ahora más difícil: solo una nota está fuera de lugar. ¿Qué acorde la tiene?',
-          )
-        : w(
-            'Three of these are from the song. One is not. Listen, then tap it.',
-            'Três destes são da canção. Um não é. Ouve e carrega nele.',
-            'Tres de estos son de la canción. Uno no. Escucha y púlsalo.',
-          );
+      : w(
+          'One of these is not in the song.',
+          'Um destes não é da canção.',
+          'Uno de estos no es de la canción.',
+        );
   const grip = player.shape(round.chords[shown]);
   const original: Action = {
     id: 'original',
@@ -243,10 +229,15 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
   return (
     <Page
       label={w('Use your ears', 'De ouvido', 'De oído')}
+      verdict={solved ? 'right' : missed ? 'wrong' : undefined}
       title={
-        level
-          ? w('And this time?', 'E desta vez?', '¿Y esta vez?')
-          : w('Find the stranger', 'Encontra o intruso', 'Encuentra al intruso')
+        solved
+          ? w('Yes, ', 'Sim, ', 'Sí, ') + name
+          : missed
+            ? w('No, that one fits', 'Não, esse encaixa', 'No, ese encaja')
+            : asking
+              ? w('Tap the odd one out', 'Carrega no intruso', 'Pulsa el intruso')
+              : w('Listen', 'Ouve', 'Escucha')
       }
       copy={copy}
       stage={
@@ -267,7 +258,8 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
             aria-label={w('Chord ', 'Acorde ', 'Acorde ') + (i + 1) + (solved ? ': ' + written(c) : '')}
             aria-pressed={solved ? shown === i : undefined}
             data-on={at === i || (now.id === 'one' && shown === i) || undefined}
-            data-found={(solved && i === round.at) || undefined}
+            data-call={(asking && !tried.includes(i)) || undefined}
+            data-verdict={solved && i === round.at ? 'right' : tried.includes(i) ? 'wrong' : undefined}
             disabled={!solved && (!listened || tried.includes(i))}
             onClick={() => pick(i)}
           >
@@ -277,6 +269,7 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
       </div>
       <Actions
         player={player}
+        call={!listened}
         items={[
           {
             id: 'ear',
@@ -348,24 +341,20 @@ function Why({ player, done }: StepProps) {
     : '';
   const copy = complete
     ? w(
-        `C brings nothing new. Four chords, seven notes: that is the key of ${keyName(HOME, 'major')}. Any chord made only of those seven belongs to it.`,
-        `C não traz nada de novo. Quatro acordes, sete notas: é a tonalidade de ${keyName(HOME, 'major')}. Qualquer acorde feito só com essas sete pertence-lhe.`,
-        `C no trae nada nuevo. Cuatro acordes, siete notas: es la tonalidad de ${keyName(HOME, 'major')}. Todo acorde hecho solo con esas siete le pertenece.`,
+        `Together they make the key of ${keyName(HOME, 'major')}. Any chord made only of those seven belongs.`,
+        `Juntas formam a tonalidade de ${keyName(HOME, 'major')}. Qualquer acorde feito só com essas sete pertence.`,
+        `Juntas forman la tonalidad de ${keyName(HOME, 'major')}. Todo acorde hecho solo con esas siete encaja.`,
       )
     : count
       ? w(`${chord} brings ${news}.`, `${chord} traz ${news}.`, `${chord} trae ${news}.`)
-      : w(
-          'Add the song’s chords one at a time and watch the notes.',
-          'Junta os acordes da canção um a um e repara nas notas.',
-          'Añade los acordes de la canción uno a uno y fíjate en las notas.',
-        );
+      : w('Watch the notes fill in.', 'Repara nas notas que aparecem.', 'Fíjate en las notas que aparecen.');
   return (
     <Page
       label={w('Why', 'Porquê', 'Por qué')}
       title={
         complete
           ? w('Seven notes: a key', 'Sete notas: uma tonalidade', 'Siete notas: una tonalidad')
-          : w('What do they share?', 'O que têm em comum?', '¿Qué tienen en común?')
+          : w('Add the chords', 'Junta os acordes', 'Añade los acordes')
       }
       copy={copy}
       stage={<Instrument hold={player.piano ? HAND : undefined} player={player} grip={grip} lit={lit} />}
@@ -396,7 +385,7 @@ function Why({ player, done }: StepProps) {
         />
       ) : (
         <div className="ft-actions" data-single>
-          <button data-main onClick={next}>
+          <button data-main data-call onClick={next}>
             <span aria-hidden="true">＋</span>
             {w('Add ', 'Juntar ', 'Añadir ') + written(FAMILY[count])}
           </button>
@@ -424,32 +413,27 @@ function Use({ player, done }: StepProps) {
   }
   const copy = solved
     ? w(
-        `Yes: every note of ${written(FITS)} is one of the seven. Hear it in place of Am.`,
-        `Certo: todas as notas de ${written(FITS)} estão entre as sete. Ouve-o no lugar de Am.`,
-        `Correcto: todas las notas de ${written(FITS)} están entre las siete. Escúchalo en lugar de Am.`,
+        'All its notes are among the seven. Your chords live in a key.',
+        'Todas as suas notas estão entre as sete. Os teus acordes vivem numa tonalidade.',
+        'Todas sus notas están entre las siete. Tus acordes viven en una tonalidad.',
       )
     : out
       ? w(
-          `${noteName(out)} is not one of the seven. The key has ${noteName(keyNoteFor(out))}.`,
-          `${noteName(out)} não é uma das sete. A tonalidade tem ${noteName(keyNoteFor(out))}.`,
-          `${noteName(out)} no es una de las siete. La tonalidad tiene ${noteName(keyNoteFor(out))}.`,
+          `${noteName(out)} is not one of the seven.`,
+          `${noteName(out)} não é uma das sete.`,
+          `${noteName(out)} no es una de las siete.`,
         )
-      : w(
-          'One of these is made only of the seven notes. Which one?',
-          'Um destes é feito só com as sete notas. Qual?',
-          'Uno de estos está hecho solo con las siete notas. ¿Cuál?',
-        );
+      : w('It uses only these seven notes.', 'Usa só estas sete notas.', 'Usa solo estas siete notas.');
   return (
     <Page
       label={w('Use it', 'Usa', 'Úsalo')}
+      verdict={solved ? 'right' : last ? 'wrong' : undefined}
       title={
         solved
-          ? w(
-              'Your chords live in a key',
-              'Os teus acordes vivem numa tonalidade',
-              'Tus acordes viven en una tonalidad',
-            )
-          : w('Which chord fits too?', 'Que acorde também serve?', '¿Qué otro acorde encaja?')
+          ? w('Yes, ', 'Sim, ', 'Sí, ') + written(FITS) + w(' fits', ' encaixa', ' encaja')
+          : last
+            ? w('No, not ', 'Não, ', 'No, ') + written(last) + w('', ' não encaixa', ' no encaja')
+            : w('Tap the one that fits', 'Carrega no que encaixa', 'Pulsa el que encaja')
       }
       copy={copy}
       stage={
@@ -463,16 +447,20 @@ function Use({ player, done }: StepProps) {
       }
     >
       <Seven have={gathered(FAMILY.length)} />
-      {!solved && (
-        <div className="ft-choices" role="group" aria-label={w('Chords', 'Acordes', 'Acordes')}>
-          {CHOICES.map((c) => (
-            <button key={c} disabled={tried.includes(c)} onClick={() => pick(c)}>
-              <b>{written(c)}</b>
-              <small>{notesOf(c).map(noteName).join(' · ')}</small>
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="ft-choices" role="group" aria-label={w('Chords', 'Acordes', 'Acordes')}>
+        {CHOICES.map((c) => (
+          <button
+            key={c}
+            data-call={(!solved && !tried.includes(c)) || undefined}
+            data-verdict={tried.includes(c) ? 'wrong' : solved && c === FITS ? 'right' : undefined}
+            disabled={solved || tried.includes(c)}
+            onClick={() => pick(c)}
+          >
+            <b>{written(c)}</b>
+            <small>{notesOf(c).map(noteName).join(' · ')}</small>
+          </button>
+        ))}
+      </div>
       {solved && (
         <>
           <Actions

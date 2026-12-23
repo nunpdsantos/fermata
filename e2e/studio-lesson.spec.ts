@@ -63,7 +63,8 @@ async function through(page: Page, look: (name: string) => Promise<void> = async
     await expect(ear(page, 0)).toBeDisabled();
     await look(name);
     await ear(page, at).click();
-    await expect(ear(page, at)).toHaveAttribute('data-found', 'true');
+    await expect(ear(page, 0)).toHaveAttribute('data-verdict', 'wrong');
+    await expect(ear(page, at)).toHaveAttribute('data-verdict', 'right');
     await look(name + ' answered');
     await next(page).click();
   }
@@ -96,7 +97,8 @@ async function throughHigh(page: Page, low: number, look: (name: string) => Prom
   // A miss, then each distance answered right.
   for (const [i, answer] of [0, 0, 0, 0, 1].entries()) {
     await ear(page, answer).click();
-    await expect(page.locator('.ft-ear [data-found]')).toHaveCount(1);
+    await expect(ear(page, answer)).toHaveAttribute('data-verdict', i ? 'right' : 'wrong');
+    await expect(page.locator('.ft-ear [data-answer]')).toHaveCount(i ? 0 : 1);
     if (!i || i === 4) await look(i ? 'ear, the last answer' : 'ear, a miss');
     if (i < 4) await main(page).click();
   }
@@ -122,7 +124,8 @@ async function throughHigh(page: Page, low: number, look: (name: string) => Prom
   await page.locator('.ft-choices button').first().click();
   await look('tune, a miss');
   await page.locator('.ft-choices button').last().click();
-  await expect(page.locator('.ft-choices')).toHaveCount(0);
+  await expect(page.locator('.ft-choices button').first()).toHaveAttribute('data-verdict', 'wrong');
+  await expect(page.locator('.ft-choices button').last()).toHaveAttribute('data-verdict', 'right');
   await look('tune answered');
   await next(page).click();
   await step(page, 'use');
@@ -238,7 +241,7 @@ test('the song plays to its end, and the lesson says what comes next', async ({ 
   const lit = page.locator('.ft-song [aria-pressed="true"]');
   await expect(lit).toHaveText('D', { timeout: 5_000 });
   await expect(lit).toHaveText('Am', { timeout: 5_000 });
-  await expect(page.locator('.ft-copy')).toHaveText('They sound right together. Now play them yourself.', { timeout: 25_000 });
+  await expect(page.locator('.ft-lesson h1')).toHaveText('They fit together', { timeout: 25_000 });
   await expect(next(page)).toHaveAttribute('data-ready', 'true');
   await context.close();
 });
@@ -319,6 +322,37 @@ test('the keyboard alone can do it', async ({ browser }) => {
   await step(page, 'climb');
   await expect(page.locator('.ft-lesson h1')).toBeFocused();
   for (const n of [60, 62, 64, 65]) await page.locator(`.ft-board [data-midi="${n}"]`).press('Enter');
-  await expect(page.locator('.ft-lesson h1')).toHaveText('Now come down');
+  await expect(page.locator('.ft-lesson h1')).toHaveText('✓Great! Now go down');
+  await context.close();
+});
+
+test('one thing to press at a time, and the answer shows where it was pressed', async ({ browser }) => {
+  const { context, page } = await visit(browser, { url: HIGH });
+  /** What stands out as the thing to press: filled or ringed, the instrument, or the way on. */
+  const calls = () =>
+    page.locator('.ft-lesson').evaluate((e) =>
+      Array.from(e.querySelectorAll('[data-call], .ft-foot [data-ready]')).map((x) =>
+        x.classList.contains('ft-stage') ? 'instrument' : (x.textContent ?? '').replace(/[^A-Za-z ]/g, '').trim()));
+  await expect.poll(calls).toEqual(['Low']);
+  await ear(page, 0).click();
+  await expect.poll(calls).toEqual(['High']);
+  await ear(page, 1).click();
+  await expect.poll(calls).toEqual(['Next']);
+  await next(page).click();
+  await expect.poll(calls).toEqual(['Listen']);
+  await main(page).click();
+  await expect.poll(calls).toEqual(['First', 'Second']);
+  await ear(page, 0).click();
+  await expect(ear(page, 0)).toHaveAttribute('data-verdict', 'wrong');
+  // Never by colour alone: the sign is drawn before the word.
+  expect(await ear(page, 0).evaluate((e) => getComputedStyle(e, '::before').content)).toContain('✗');
+  expect(await ear(page, 1).evaluate((e) => getComputedStyle(e, '::before').content)).toContain('✓');
+  await expect.poll(calls).toEqual(['Two more notes']);
+  await next(page).click();
+  await expect.poll(calls).toEqual(['instrument']);
+  await page.locator('.ft-board [data-midi="64"]').click();
+  await expect(page.locator('.ft-board [data-mark="right"]')).toHaveText('✓');
+  await page.locator('.ft-board [data-midi="60"]').click();
+  await expect(page.locator('.ft-board [data-mark="wrong"]')).toHaveText('✗');
   await context.close();
 });

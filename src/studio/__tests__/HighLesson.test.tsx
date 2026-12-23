@@ -46,6 +46,11 @@ const open = (step: (typeof LESSONS.high)[number]) => {
 };
 const copy = () => document.querySelector('.ft-copy')!.textContent;
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+/** What the thing just pressed says about it. */
+const verdicts = () =>
+  [...document.querySelectorAll('[data-verdict]:not(h1), [data-mark]')].map(
+    (x) => (x.getAttribute('data-verdict') ?? x.getAttribute('data-mark')) + ' ' + x.textContent,
+  );
 const ready = () => document.querySelector('.ft-foot [data-ready]') !== null;
 const named = () => [...document.querySelectorAll('.ft-board button span')].map((x) => x.textContent);
 
@@ -71,10 +76,9 @@ describe.each([
     expect(ready()).toBe(false);
     await click('High');
     expect(heard()).toEqual([low + 9]);
-    expect(copy()).toContain('Not louder: higher');
+    expect(heading()).toBe('Low and high');
+    expect(copy()).toBe('Not louder: higher.');
     expect(ready()).toBe(true);
-    await click('Hear both');
-    expect(heard()).toEqual([low, low + 9]);
   });
 
   it.each([0, 1, 2])(
@@ -91,14 +95,10 @@ describe.each([
         // Nothing shows where the notes are before the answer.
         expect(named()).toEqual([]);
         await click(b > a ? 'Second' : 'First');
-        expect(copy()).toBe(
-          b > a
-            ? 'Yes: the sound went up, so the second is higher.'
-            : 'Yes: the sound went down, so the first is higher.',
-        );
-        expect(document.querySelector('[data-target]')?.getAttribute('data-midi')).toBe(
-          String(low + Math.max(a, b)),
-        );
+        expect(heading()).toBe(b > a ? '✓Yes, it went up' : '✓Yes, it went down');
+        expect(copy()).toBe(b > a ? 'The second is higher.' : 'The first is higher.');
+        expect(verdicts()).toEqual([b > a ? 'right Second' : 'right First']);
+        expect(document.querySelector('[data-answer]')).toBeNull();
         expect(ready()).toBe(level === 3);
         if (level < 3) await click('Two more notes');
       }
@@ -110,7 +110,9 @@ describe.each([
     open('ear');
     await click('Listen');
     await click('First');
-    expect(copy()).toBe('Not that one: the sound went up, so the second is higher.');
+    expect(heading()).toBe('✗No, it went up');
+    expect(verdicts()).toEqual(['wrong First']);
+    expect(document.querySelector('[data-answer]')!.textContent).toBe('Second');
     expect(ready()).toBe(false);
     await click('Two more notes');
     expect(screen.getByText('Use your ears · 1 / 4')).toBeTruthy();
@@ -122,17 +124,21 @@ describe.each([
     expect(screen.getByRole('button', { name: 'Hear your notes' }).hasAttribute('disabled')).toBe(true);
     // The highest key first leaves nowhere to climb: a lower one starts again from there.
     await press(low + 12);
+    expect(new Set(verdicts())).toEqual(new Set(['right ✓']));
     await press(low + 2);
-    expect(copy()).toBe('That was lower. Climb from there.');
+    expect(heading()).toBe('✗That was lower');
+    expect(new Set(verdicts())).toEqual(new Set(['wrong ✗']));
     await press(low + 2);
-    expect(copy()).toBe('The same note. Go higher.');
+    expect(heading()).toBe('✗The same note');
+    expect(copy()).toBe('Go higher.');
     for (const n of [4, 5, 7]) await press(low + n);
-    expect(heading()).toBe('Now come down');
+    expect(heading()).toBe('✓Great! Now go down');
     await click('Hear your notes');
     expect(heard()).toEqual([2, 4, 5, 7].map((n) => low + n));
     await press(low + 9);
     await press(low + 11);
-    expect(copy()).toBe('That was higher. Come down from there.');
+    expect(heading()).toBe('✗That was higher');
+    expect(copy()).toBe('Go down from there.');
     for (const n of [7, 5]) await press(low + n);
     expect(ready()).toBe(false);
     await press(low);
@@ -146,28 +152,28 @@ describe.each([
     expect(document.querySelector('figcaption')!.textContent).toBe(
       `${instrument === 'piano' ? 262 : 131} times a second`,
     );
-    for (const name of instrument === 'piano'
-      ? ['Hear them climb']
-      : ['Along a string', 'Across the strings']) {
+    for (const name of instrument === 'piano' ? ['Listen'] : ['Along a string', 'Across the strings']) {
       await click(name);
       const notes = heard();
       for (let i = 1; i < notes.length; i++) expect(notes[i]).toBeGreaterThan(notes[i - 1]);
-      expect(notes).toHaveLength(name === 'Hear them climb' ? 13 : name === 'Along a string' ? 5 : 6);
+      expect(notes).toHaveLength(name === 'Listen' ? 13 : name === 'Along a string' ? 5 : 6);
     }
-    expect(heading()).toBe(instrument === 'piano' ? 'Higher is to the right' : 'Two ways to go higher');
+    expect(heading()).toBe(instrument === 'piano' ? 'Higher is to the right' : 'Two ways up');
   });
 
   it('asks where the tune goes at its end, and says so', async () => {
     open('tune');
     await click('Listen');
     expect(heard()).toEqual(TUNE.map((n) => low + n));
-    await click('Higher');
-    expect(copy()).toContain('Not that.');
+    await click(/goes up/);
+    expect(heading()).toBe('✗No, listen again');
+    expect(verdicts()).toEqual(['wrong ↑ goes up']);
     expect(heard()).toEqual([low + 9, low + 7]);
-    await click('Lower');
-    expect(copy()).toContain('Yes, lower.');
+    await click(/goes down/);
+    expect(heading()).toBe('✓Yes, it goes down');
+    expect(verdicts()).toEqual(['wrong ↑ goes up', 'right ↓ goes down']);
     expect(screen.getByRole('img', { name: /shape/ }).getAttribute('aria-label')).toBe(
-      'The shape of the notes: the same, higher, the same, higher, the same, lower',
+      'The shape of the notes: the same, up, the same, up, the same, down',
     );
     expect(ready()).toBe(true);
   });
@@ -180,22 +186,25 @@ describe.each([
     expect(marked()).toBeNull();
     await press(low);
     await press(low + 4);
-    expect(copy()).toBe('Too low. Go higher.');
+    expect(heading()).toBe('↑Go higher');
+    expect(new Set(verdicts())).toEqual(new Set(['wrong ↑']));
     await press(low + 11);
-    expect(copy()).toBe('Too high. Go lower.');
+    expect(heading()).toBe('↓Go lower');
+    expect(copy()).toBe('');
     await press(low + 5);
-    expect(copy()).toBe('Too low. Go higher, or take the marked note.');
+    expect(heading()).toBe('↑Go higher');
+    expect(copy()).toBe('Or tap the marked note.');
     expect(marked()).toBe(String(low + 7));
     for (const n of TUNE.slice(2)) await press(low + n);
-    expect(heading()).toBe('You played it by ear');
+    expect(heading()).toBe('✓You played it by ear');
     await click(/Done/);
     expect(useLesson.getState()).toEqual({ open: null, at: placed(0, 1) });
   });
 });
 
 it.each([
-  ['pt', 'Grave e agudo', 'Brilha, brilha, estrelinha começa assim.'],
-  ['es', 'Grave y agudo', 'Estrellita, ¿dónde estás? empieza así.'],
+  ['pt', 'Carrega nos dois', 'Brilha, brilha, estrelinha'],
+  ['es', 'Pulsa los dos', 'Estrellita, ¿dónde estás?'],
 ])('speaks %s', async (lang, title, tune) => {
   await act(async () => {
     await i18n.changeLanguage(lang);

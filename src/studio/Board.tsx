@@ -32,6 +32,13 @@ interface Props {
   bare?: boolean;
   /** The lowest and highest note (on the guitar, fret) to keep in view, so the board stays still while notes change. */
   hold?: readonly [number, number];
+  /** What the last note played was: its sign stands on that key or fret instead of the name. */
+  mark?: Mark;
+}
+export interface Mark {
+  n: number;
+  sign: string;
+  wrong?: boolean;
 }
 export function Board({
   free,
@@ -47,6 +54,7 @@ export function Board({
   tight,
   bare,
   hold,
+  mark,
 }: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
@@ -135,6 +143,7 @@ export function Board({
       ? openLabel + (capo ? ' · Capo ' + capo : '')
       : w('fret ', 'traste ', 'traste ') + fret;
     const on = held.has(n) || sounding.includes(n);
+    const marked = mark?.n === n;
     return (
       <button
         type="button"
@@ -145,6 +154,7 @@ export function Board({
         data-change={(selected && n % 12 === changedPitch) || undefined}
         data-on={on || undefined}
         data-target={(selected && n === target) || undefined}
+        data-mark={marked ? (mark.wrong ? 'wrong' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
         aria-label={position(note) + (row === undefined ? '' : ' · ' + stringLabel + ' · ' + fretLabel)}
         onPointerDown={(e) => {
@@ -166,8 +176,8 @@ export function Board({
           if (e.detail === 0) tap(n, true);
         }}
       >
-        {(selected && canReveal) || on || target === n ? (
-          <span>{text}</span>
+        {(selected && canReveal) || on || target === n || marked ? (
+          <span>{marked ? mark.sign : text}</span>
         ) : open ? (
           <small>{text}</small>
         ) : piano && n % 12 === 0 ? (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useAppStore } from '../../state/store';
 import { tone } from '../music';
 import { showPath } from '../session';
@@ -25,6 +25,7 @@ import { usePlayer, type Player } from './usePlayer';
 const PAIR = { gap: 0.85, ring: 0.8 };
 const TUNE_PACE = { gap: 0.52, ring: 0.5 };
 const CLIMB = 4;
+const ARROW = { higher: '↑', same: '=', lower: '↓' } as const satisfies Record<Move, string>;
 
 /** The octave the lesson uses on the learner's own instrument, and how to show it. */
 function useOctave(player: Player) {
@@ -40,32 +41,29 @@ function useOctave(player: Player) {
     show: (notes: readonly number[]) => placed(notes, piano ? null : opens, frets),
   };
 }
-function useMoves() {
-  const { w } = useWords();
-  return {
-    higher: w('Higher', 'Mais aguda', 'Más aguda'),
-    same: w('The same', 'Igual', 'Igual'),
-    lower: w('Lower', 'Mais grave', 'Más grave'),
-  } satisfies Record<Move, string>;
-}
 
-/** Notes as steps, each as high as it sounds: a tune's shape before any notation. */
-function Shape({
-  notes,
-  slots,
-  have,
-  at,
-}: {
+interface ShapeProps {
   notes: number[];
   slots: number;
+  /** How many of the steps are there already. */
   have: number;
   at: number | null;
-}) {
+  /** The sign on the step still to come: which way to go, or a question. */
+  next?: string;
+}
+/** Notes as steps, each as high as it sounds: a tune's shape before any notation. */
+function Shape({ notes, slots, have, at, next }: ShapeProps) {
   const { w } = useWords();
-  const moves = useMoves();
+  const moves: Record<Move, string> = {
+    higher: w('up', 'sobe', 'sube'),
+    same: w('the same', 'igual', 'igual'),
+    lower: w('down', 'desce', 'baja'),
+  };
   const lo = Math.min(...notes);
   const span = Math.max(OCTAVE, Math.max(...notes) - lo);
-  const said = notes.slice(1).map((n, i) => moves[moveTo(notes[i], n)].toLowerCase());
+  const said = notes.slice(1).map((n, i) => moves[moveTo(notes[i], n)]);
+  /** A step still to come stands by the last one, until it is known. */
+  const height = (i: number) => (notes.length ? (notes[Math.min(i, notes.length - 1)] - lo) / span : 0);
   return (
     <div
       className="ft-shape"
@@ -75,15 +73,21 @@ function Shape({
         (said.length ? ': ' + said.join(', ') : '')
       }
     >
-      {Array.from({ length: slots }, (_, i) => (
-        <i
-          key={i}
-          data-empty={i >= notes.length || undefined}
-          data-have={i < have || undefined}
-          data-on={at === i || undefined}
-          style={{ '--up': i < notes.length ? (notes[i] - lo) / span : 0 } as React.CSSProperties}
-        />
-      ))}
+      {Array.from({ length: slots }, (_, i) => {
+        const coming = next !== undefined && i === have;
+        return (
+          <i
+            key={i}
+            data-empty={i >= notes.length || undefined}
+            data-have={i < have || undefined}
+            data-on={at === i || undefined}
+            data-next={coming || undefined}
+            style={{ '--up': i < notes.length || coming ? height(i) : 0 } as CSSProperties}
+          >
+            {coming && <b>{next}</b>}
+          </i>
+        );
+      })}
     </div>
   );
 }
@@ -94,7 +98,7 @@ function Hear({ player, done }: StepProps) {
   const [heard, setHeard] = useState<number[]>([]);
   const notes = [octave.at(LOW), octave.at(HIGH)];
   const { now } = player;
-  const on = now.id === 'both' ? now.at : now.id === 'low' ? 0 : now.id === 'high' ? 1 : null;
+  const on = now.id === 'low' ? 0 : now.id === 'high' ? 1 : null;
   const both = heard.length === 2;
   function hear(i: number) {
     player.line(i ? 'high' : 'low', [tone(notes[i])], { ring: 1.4 });
@@ -105,15 +109,13 @@ function Hear({ player, done }: StepProps) {
   return (
     <Page
       label={w('Hear it', 'Ouve', 'Escucha')}
-      title={w('Low and high', 'Grave e agudo', 'Grave y agudo')}
-      copy={
+      title={
         both
-          ? w(
-              'One is lower, the other is higher. Not louder: higher.',
-              'Um é mais grave, o outro é mais agudo. Não é mais forte: é mais agudo.',
-              'Uno es más grave, el otro es más agudo. No es más fuerte: es más agudo.',
-            )
-          : w('Tap each one and listen.', 'Carrega em cada um e ouve.', 'Pulsa cada uno y escucha.')
+          ? w('Low and high', 'Grave e agudo', 'Grave y agudo')
+          : w('Tap both', 'Carrega nos dois', 'Pulsa los dos')
+      }
+      copy={
+        both && w('Not louder: higher.', 'Não é mais forte: é mais agudo.', 'No es más fuerte: es más agudo.')
       }
       stage={
         <Instrument
@@ -126,33 +128,23 @@ function Hear({ player, done }: StepProps) {
     >
       <div className="ft-ear" data-two>
         {[w('Low', 'Grave', 'Grave'), w('High', 'Agudo', 'Agudo')].map((name, i) => (
-          <button key={i} data-on={on === i || undefined} onClick={() => hear(i)}>
-            {name}
+          <button
+            key={i}
+            data-on={on === i || undefined}
+            // One at a time: the low one, then the high one.
+            data-call={(!heard.includes(i) && heard.includes(0) === !!i) || undefined}
+            onClick={() => hear(i)}
+          >
+            <i aria-hidden="true">▶</i> {name}
           </button>
         ))}
       </div>
-      <Actions
-        player={player}
-        items={[
-          {
-            id: 'both',
-            label: w('Hear both', 'Ouvir os dois', 'Oír los dos'),
-            run: () => {
-              player.line('both', notes.map(tone), PAIR, () => {
-                setHeard([0, 1]);
-                done();
-              });
-            },
-          },
-        ]}
-      />
     </Page>
   );
 }
 
 function Ear({ player, done }: StepProps) {
   const { w } = useWords();
-  const moves = useMoves();
   const octave = useOctave(player);
   const { runs } = usePlace('high');
   const [level, setLevel] = useState(0);
@@ -166,9 +158,11 @@ function Ear({ player, done }: StepProps) {
   const higher = up ? 1 : 0;
   const answered = answer !== null;
   const right = answer === higher;
-  const last = level === PAIRS.length - 1;
+  const over = right && level === PAIRS.length - 1;
   const { now } = player;
   const on = now.id === 'pair' ? now.at : now.id === 'first' ? 0 : now.id === 'second' ? 1 : null;
+  /** Heard to the end, and not answered yet. */
+  const asking = listened && !answered && now.id !== 'pair';
   const play = (notes: number[]) => {
     listen(true);
     player.line('pair', notes.map(tone), PAIR);
@@ -180,64 +174,61 @@ function Ear({ player, done }: StepProps) {
     setAnswer(null);
     play(pairAt(to.l, to.t));
   }
-  const ask = [
+  function pick(i: number) {
+    if (answered) {
+      player.line(i ? 'second' : 'first', [tone(pair[i])], { ring: 1.4 });
+      return;
+    }
+    player.stop();
+    setAnswer(i);
+    if (i === higher && level === PAIRS.length - 1) done();
+  }
+  const closer = [
+    '',
+    w('A little closer together now.', 'Agora um pouco mais próximas.', 'Ahora un poco más cercanas.'),
+    w('Closer still.', 'Ainda mais próximas.', 'Aún más cercanas.'),
     w(
-      'Two notes, one after the other. Listen, then tap the higher one.',
-      'Duas notas, uma depois da outra. Ouve e carrega na mais aguda.',
-      'Dos notas, una después de otra. Escucha y pulsa la más aguda.',
-    ),
-    w(
-      'A little closer together now. Which is higher?',
-      'Agora um pouco mais próximas. Qual é a mais aguda?',
-      'Ahora un poco más cercanas. ¿Cuál es la más aguda?',
-    ),
-    w(
-      'Closer still. Which is higher?',
-      'Ainda mais próximas. Qual é a mais aguda?',
-      'Aún más cercanas. ¿Cuál es la más aguda?',
-    ),
-    w(
-      'These two are neighbours: no note between them. Which is higher?',
-      'Estas duas são vizinhas: não há nenhuma nota entre elas. Qual é a mais aguda?',
-      'Estas dos son vecinas: no hay ninguna nota entre ellas. ¿Cuál es la más aguda?',
+      'Neighbours: no note between them.',
+      'São vizinhas: não há nenhuma nota entre elas.',
+      'Son vecinas: no hay ninguna nota entre ellas.',
     ),
   ][level];
-  const because = up
-    ? w(
-        'the sound went up, so the second is higher.',
-        'o som subiu, por isso a segunda é mais aguda.',
-        'el sonido subió, así que la segunda es más aguda.',
-      )
-    : w(
-        'the sound went down, so the first is higher.',
-        'o som desceu, por isso a primeira é mais aguda.',
-        'el sonido bajó, así que la primera es más aguda.',
-      );
   const again = {
     id: 'pair',
-    label:
-      listened || answered
-        ? w('Listen again', 'Ouvir outra vez', 'Escuchar otra vez')
-        : w('Listen', 'Ouvir', 'Escuchar'),
+    label: listened
+      ? w('Listen again', 'Ouvir outra vez', 'Escuchar otra vez')
+      : w('Listen', 'Ouvir', 'Escuchar'),
     run: () => play(pair),
   };
   return (
     <Page
       label={`${w('Use your ears', 'De ouvido', 'De oído')} · ${level + 1} / ${PAIRS.length}`}
-      title={w('Which is higher?', 'Qual é a mais aguda?', '¿Cuál es más aguda?')}
+      verdict={answered ? (right ? 'right' : 'wrong') : undefined}
+      title={
+        answered
+          ? right
+            ? up
+              ? w('Yes, it went up', 'Sim, subiu', 'Sí, subió')
+              : w('Yes, it went down', 'Sim, desceu', 'Sí, bajó')
+            : up
+              ? w('No, it went up', 'Não, subiu', 'No, subió')
+              : w('No, it went down', 'Não, desceu', 'No, bajó')
+          : asking
+            ? w('Tap the higher one', 'Carrega na mais aguda', 'Pulsa la más aguda')
+            : w('Listen', 'Ouve', 'Escucha')
+      }
       copy={
         answered
-          ? (right
-              ? w('Yes: ', 'Certo: ', 'Correcto: ')
-              : w('Not that one: ', 'Não é essa: ', 'No es esa: ')) + because
-          : ask
+          ? up
+            ? w('The second is higher.', 'A segunda é mais aguda.', 'La segunda es más aguda.')
+            : w('The first is higher.', 'A primeira é mais aguda.', 'La primera es más aguda.')
+          : closer
       }
       stage={
         <Instrument
           player={player}
           hold={octave.hold}
           grip={octave.show(answered ? pair : [])}
-          target={answered ? pair[higher] : undefined}
           lit={answered && on !== null ? [pair[on]] : []}
         />
       }
@@ -247,26 +238,21 @@ function Ear({ player, done }: StepProps) {
           <button
             key={i}
             data-on={on === i || undefined}
-            data-found={(answered && i === higher) || undefined}
+            data-call={asking || undefined}
+            data-verdict={answered && i === answer ? (right ? 'right' : 'wrong') : undefined}
+            data-answer={(answered && !right && i === higher) || undefined}
             disabled={!listened}
-            onClick={() => {
-              if (answered) {
-                player.line(i ? 'second' : 'first', [tone(pair[i])], { ring: 1.4 });
-                return;
-              }
-              setAnswer(i);
-              if (i === higher && last) done();
-            }}
+            onClick={() => pick(i)}
           >
             {name}
-            {answered && <small>{i === higher ? moves.higher : moves.lower}</small>}
           </button>
         ))}
       </div>
       <Actions
         player={player}
+        call={!listened || (answered && !over)}
         items={
-          answered && !(right && last)
+          answered && !over
             ? [
                 { id: 'more', label: w('Two more notes', 'Mais duas notas', 'Dos notas más'), run: more },
                 again,
@@ -283,95 +269,90 @@ function Climb({ player, done }: StepProps) {
   const octave = useOctave(player);
   const [down, setDown] = useState(false);
   const [notes, setNotes] = useState<number[]>([]);
-  /** What the last note did, when it was not what was asked for. */
-  const [slip, setSlip] = useState<Move | null>(null);
+  /** The last note played, and what it did if that was not what was asked for. */
+  const [last, setLast] = useState<{ n: number; slip?: Move } | null>(null);
   const full = notes.length === CLIMB;
+  const finished = full && down;
   const { now } = player;
   const at = now.id === 'mine' ? now.at : null;
   const wanted: Move = down ? 'lower' : 'higher';
   function tap(n: number) {
     player.stop();
-    if (full && down) return;
+    if (finished) return;
     const from = full ? [] : notes;
     if (full) setDown(true);
-    const move = from.length ? moveTo(from.at(-1)!, n) : null;
-    const ok = !move || move === wanted;
-    setSlip(ok ? null : move);
+    const move = from.length ? moveTo(from.at(-1)!, n) : wanted;
+    setLast({ n, slip: move === wanted ? undefined : move });
     if (move === 'same') return;
     // The other way: the climb starts again from there, so nobody is stuck at the top.
-    const next = ok ? [...from, n] : [n];
+    const next = move === wanted ? [...from, n] : [n];
     setNotes(next);
     if (down && next.length === CLIMB) done();
   }
-  const copy = full
-    ? down
-      ? w(
-          'Up and down, by ear. Which way did you move to go up?',
-          'A subir e a descer, de ouvido. Para que lado foste para subir?',
-          'Subir y bajar, de oído. ¿Hacia qué lado fuiste para subir?',
-        )
-      : w(
-          'Four notes, each higher than the last. Now start high and come down.',
-          'Quatro notas, cada uma mais aguda do que a anterior. Agora começa no agudo e desce.',
-          'Cuatro notas, cada una más aguda que la anterior. Ahora empieza en lo agudo y baja.',
-        )
-    : slip === 'same'
-      ? down
-        ? w('The same note. Go lower.', 'É a mesma nota. Mais grave.', 'Es la misma nota. Más grave.')
-        : w('The same note. Go higher.', 'É a mesma nota. Mais agudo.', 'Es la misma nota. Más agudo.')
-      : slip
-        ? down
-          ? w(
-              'That was higher. Come down from there.',
-              'Essa era mais aguda. Desce a partir daí.',
-              'Esa era más aguda. Baja desde ahí.',
-            )
-          : w(
-              'That was lower. Climb from there.',
-              'Essa era mais grave. Sobe a partir daí.',
-              'Esa era más grave. Sube desde ahí.',
-            )
-        : notes.length > 1
+  const slip = last?.slip;
+  const title = finished
+    ? w('Up and down, by ear', 'Subiste e desceste', 'Subiste y bajaste')
+    : full
+      ? w('Great! Now go down', 'Boa! Agora desce', '¡Bien! Ahora baja')
+      : slip === 'same'
+        ? w('The same note', 'É a mesma nota', 'Es la misma nota')
+        : slip
           ? down
-            ? w('Lower. Again.', 'Mais grave. Outra vez.', 'Más grave. Otra vez.')
-            : w('Higher. Again.', 'Mais aguda. Outra vez.', 'Más aguda. Otra vez.')
-          : notes.length
-            ? down
-              ? w('Now a lower one.', 'Agora uma mais grave.', 'Ahora una más grave.')
-              : w('Now a higher one.', 'Agora uma mais aguda.', 'Ahora una más aguda.')
-            : player.piano
-              ? w(
-                  'Tap any key. Then find one that sounds higher, and keep going.',
-                  'Carrega numa tecla. Depois procura uma que soe mais aguda, e continua.',
-                  'Pulsa una tecla. Luego busca una que suene más aguda, y sigue.',
-                )
-              : w(
-                  'Tap a string anywhere on the neck. Then find a higher note, and keep going.',
-                  'Carrega numa corda, em qualquer ponto do braço. Depois procura uma nota mais aguda, e continua.',
-                  'Pulsa una cuerda en cualquier punto del mástil. Luego busca una nota más aguda, y sigue.',
-                );
+            ? w('That was higher', 'Essa é mais aguda', 'Esa es más aguda')
+            : w('That was lower', 'Essa é mais grave', 'Esa es más grave')
+          : !notes.length
+            ? player.piano
+              ? w('Tap any key', 'Carrega numa tecla', 'Pulsa una tecla')
+              : w('Tap any string', 'Carrega numa corda', 'Pulsa una cuerda')
+            : notes.length === 1
+              ? down
+                ? w('Now a lower one', 'Agora mais grave', 'Ahora más grave')
+                : w('Now a higher one', 'Agora mais agudo', 'Ahora más agudo')
+              : down
+                ? w('Lower still', 'Ainda mais grave', 'Aún más grave')
+                : w('Higher still', 'Ainda mais agudo', 'Aún más agudo');
+  const copy = finished
+    ? w(
+        'Which way did you move to go up?',
+        'Para que lado foste para subir?',
+        '¿Hacia qué lado fuiste para subir?',
+      )
+    : full
+      ? w('Start on a high one.', 'Começa numa aguda.', 'Empieza en una aguda.')
+      : slip === 'same'
+        ? down
+          ? w('Go lower.', 'Mais grave.', 'Más grave.')
+          : w('Go higher.', 'Mais agudo.', 'Más agudo.')
+        : slip
+          ? down
+            ? w('Go down from there.', 'Desce a partir daí.', 'Baja desde ahí.')
+            : w('Go up from there.', 'Sobe a partir daí.', 'Sube desde ahí.')
+          : null;
   return (
     <Page
       label={w('Find it', 'Procura', 'Busca')}
-      title={
-        full && down
-          ? w('You found the way', 'Encontraste o caminho', 'Encontraste el camino')
-          : down || full
-            ? w('Now come down', 'Agora desce', 'Ahora baja')
-            : w('Climb', 'Sobe', 'Sube')
-      }
+      verdict={slip ? 'wrong' : full ? 'right' : undefined}
+      title={title}
       copy={copy}
+      call={!finished}
       stage={
         <Instrument
           player={player}
           hold={octave.hold}
           grip={octave.show(notes)}
           lit={at === null ? [] : [notes[at]]}
+          mark={last && now.id !== 'mine' ? { n: last.n, sign: slip ? '✗' : '✓', wrong: !!slip } : undefined}
           onTap={tap}
         />
       }
     >
-      <Shape notes={notes} slots={CLIMB} have={notes.length} at={at} />
+      <Shape
+        notes={notes}
+        slots={CLIMB}
+        have={notes.length}
+        at={at}
+        next={notes.length ? ARROW[wanted] : undefined}
+      />
       <Actions
         player={player}
         items={[
@@ -407,33 +388,43 @@ function Why({ player, done }: StepProps) {
     setStill(runs[id].at(-1)!);
     player.line(id, runs[id].map(tone), { gap: piano ? 0.32 : 0.5, ring: piano ? 0.4 : 0.6 }, done);
   };
+  const along = {
+    id: 'along',
+    label: piano ? w('Listen', 'Ouvir', 'Escuchar') : w('Along a string', 'Pela corda', 'Por la cuerda'),
+    run: () => hear('along'),
+  };
+  const across = {
+    id: 'across',
+    label: w('Across the strings', 'De corda em corda', 'De cuerda en cuerda'),
+    run: () => hear('across'),
+  };
   return (
     <Page
       label={w('Why', 'Porquê', 'Por qué')}
       title={
         !seen
-          ? w('What makes a note high?', 'O que torna uma nota aguda?', '¿Qué hace aguda a una nota?')
+          ? w('Hear them climb', 'Ouve como sobem', 'Oye cómo suben')
           : piano
-            ? w('Higher is to the right', 'Mais agudo é para a direita', 'Más agudo es hacia la derecha')
-            : w('Two ways to go higher', 'Duas formas de subir', 'Dos formas de subir')
+            ? w('Higher is to the right', 'Agudo é para a direita', 'Agudo es a la derecha')
+            : w('Two ways up', 'Duas formas de subir', 'Dos formas de subir')
       }
       copy={
         !seen
           ? w(
-              'Sound is something shaking, very fast. The faster it shakes, the higher the note.',
-              'O som é algo a vibrar, muito depressa. Quanto mais depressa vibra, mais aguda é a nota.',
-              'El sonido es algo que vibra, muy rápido. Cuanto más rápido vibra, más aguda es la nota.',
+              'The faster a sound shakes, the higher it is.',
+              'Quanto mais depressa o som vibra, mais agudo é.',
+              'Cuanto más rápido vibra el sonido, más agudo es.',
             )
           : piano
             ? w(
-                'Each key is a little higher than the one on its left, black keys too.',
-                'Cada tecla é um pouco mais aguda do que a que tem à esquerda, as pretas também.',
-                'Cada tecla es un poco más aguda que la que tiene a su izquierda, las negras también.',
+                'Every key, white or black, is a little higher than the one before.',
+                'Cada tecla, branca ou preta, é um pouco mais aguda do que a anterior.',
+                'Cada tecla, blanca o negra, es un poco más aguda que la anterior.',
               )
             : w(
-                'Move along a string towards the guitar’s body, or cross to a thinner string.',
-                'Avança pela corda em direção ao corpo da guitarra, ou passa para uma corda mais fina.',
-                'Avanza por la cuerda hacia el cuerpo de la guitarra, o pasa a una cuerda más fina.',
+                'Along a string towards the body, or across to a thinner string.',
+                'Pela corda em direção ao corpo, ou para uma corda mais fina.',
+                'Por la cuerda hacia el cuerpo, o a una cuerda más fina.',
               )
       }
       stage={
@@ -453,48 +444,13 @@ function Why({ player, done }: StepProps) {
           {Math.round(speed(note))} {w('times a second', 'vezes por segundo', 'veces por segundo')}
         </figcaption>
       </figure>
-      <Actions
-        player={player}
-        items={
-          piano
-            ? [
-                {
-                  id: 'along',
-                  label: w('Hear them climb', 'Ouvir as notas a subir', 'Oír cómo suben'),
-                  run: () => hear('along'),
-                },
-              ]
-            : [
-                {
-                  id: 'along',
-                  label: w('Along a string', 'Pela corda', 'Por la cuerda'),
-                  run: () => hear('along'),
-                },
-                {
-                  id: 'across',
-                  label: w('Across the strings', 'De corda em corda', 'De cuerda en cuerda'),
-                  run: () => hear('across'),
-                },
-              ]
-        }
-      />
+      <Actions player={player} call={!seen} items={piano ? [along] : [along, across]} />
     </Page>
   );
 }
 
-const useTitle = () => {
-  const { w } = useWords();
-  return (
-    <cite>
-      {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
-    </cite>
-  );
-};
-
 function Tune({ player, done }: StepProps) {
   const { w } = useWords();
-  const moves = useMoves();
-  const title = useTitle();
   const octave = useOctave(player);
   const tune = TUNE.map(octave.at);
   const end = tune.length - 1;
@@ -502,39 +458,41 @@ function Tune({ player, done }: StepProps) {
   const [listened, listen] = useState(false);
   const [tried, setTried] = useState<Move[]>([]);
   const solved = tried.includes(answer);
+  const missed = !solved && tried.length > 0;
   const { now } = player;
+  const asking = listened && !solved && now.id !== 'tune';
   const at = now.at === null ? null : now.id === 'tune' ? now.at : now.id === 'two' ? end - 1 + now.at : null;
   function pick(move: Move) {
     setTried([...tried, move]);
-    if (move === answer) done();
-    else player.line('two', tune.slice(-2).map(tone), PAIR);
+    if (move === answer) {
+      player.stop();
+      done();
+    } else player.line('two', tune.slice(-2).map(tone), PAIR);
   }
   return (
     <Page
       label={w('In a tune', 'Numa melodia', 'En una melodía')}
-      title={w('Where does it go?', 'Para onde vai?', '¿Adónde va?')}
+      verdict={solved ? 'right' : missed ? 'wrong' : undefined}
+      title={
+        solved
+          ? w('Yes, it goes down', 'Sim, desce', 'Sí, baja')
+          : missed
+            ? w('No, listen again', 'Não, ouve outra vez', 'No, escucha otra vez')
+            : asking
+              ? w('The last note goes…', 'A última nota…', 'La última nota…')
+              : w('Listen to the end', 'Ouve até ao fim', 'Escucha hasta el final')
+      }
       copy={
         solved ? (
           w(
-            'Yes, lower. The tune jumps up, steps up, then steps back down. That is its shape.',
-            'Certo, mais grave. A melodia salta para cima, sobe mais um pouco e volta a descer. É esse o seu desenho.',
-            'Correcto, más grave. La melodía salta hacia arriba, sube un poco más y vuelve a bajar. Ese es su dibujo.',
-          )
-        ) : tried.length ? (
-          w(
-            'Not that. Here are the last two notes again.',
-            'Não é isso. Aqui estão outra vez as duas últimas notas.',
-            'No es eso. Aquí están otra vez las dos últimas notas.',
+            'A jump up, a step up, a step back down: that is the tune’s shape.',
+            'Um salto para cima, mais um passo e volta a descer: é o desenho da melodia.',
+            'Un salto hacia arriba, un paso más y vuelve a bajar: es el dibujo de la melodía.',
           )
         ) : (
-          <>
-            {title}
-            {w(
-              ' starts like this. Is the last note higher, lower or the same as the one before it?',
-              ' começa assim. A última nota é mais aguda, mais grave ou igual à anterior?',
-              ' empieza así. ¿La última nota es más aguda, más grave o igual que la anterior?',
-            )}
-          </>
+          <cite>
+            {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
+          </cite>
         )
       }
       stage={
@@ -547,22 +505,39 @@ function Tune({ player, done }: StepProps) {
         />
       }
     >
-      <Shape notes={solved ? tune : tune.slice(0, end)} slots={tune.length} have={tune.length} at={at} />
-      {!solved && (
-        <div
-          className="ft-choices"
-          role="group"
-          aria-label={w('The last note', 'A última nota', 'La última nota')}
-        >
-          {(['higher', 'same', 'lower'] as const).map((move) => (
-            <button key={move} disabled={!listened || tried.includes(move)} onClick={() => pick(move)}>
-              {moves[move]}
-            </button>
-          ))}
-        </div>
-      )}
+      <Shape
+        notes={solved ? tune : tune.slice(0, end)}
+        slots={tune.length}
+        have={solved ? tune.length : end}
+        at={at}
+        next={solved ? undefined : '?'}
+      />
+      <div
+        className="ft-choices"
+        role="group"
+        aria-label={w('The last note', 'A última nota', 'La última nota')}
+      >
+        {(
+          [
+            ['higher', w('goes up', 'sobe', 'sube')],
+            ['same', w('stays', 'fica igual', 'sigue igual')],
+            ['lower', w('goes down', 'desce', 'baja')],
+          ] as const
+        ).map(([move, name]) => (
+          <button
+            key={move}
+            data-call={(asking && !tried.includes(move)) || undefined}
+            data-verdict={tried.includes(move) ? (move === answer ? 'right' : 'wrong') : undefined}
+            disabled={!listened || solved || tried.includes(move)}
+            onClick={() => pick(move)}
+          >
+            <i aria-hidden="true">{ARROW[move]}</i> {name}
+          </button>
+        ))}
+      </div>
       <Actions
         player={player}
+        call={!listened}
         items={[
           {
             id: 'tune',
@@ -585,57 +560,51 @@ function Use({ player, done }: StepProps) {
   const octave = useOctave(player);
   const tune = TUNE.map(octave.at);
   const [found, setFound] = useState(0);
-  /** The wrong notes tried for the one being looked for. */
-  const [misses, setMisses] = useState<Move[]>([]);
+  /** Wrong notes in a row, and the last note played with the way to go from it. */
+  const [misses, setMisses] = useState(0);
+  const [last, setLast] = useState<{ n: number; go?: Move } | null>(null);
   const finished = found === tune.length;
-  const shown = !finished && (!found || misses.length > 2);
+  const shown = !finished && (!found || misses > 2);
   const { now } = player;
   const at = now.id === 'tune' ? now.at : null;
   function tap(n: number) {
     player.stop();
     if (finished) return;
-    if (n !== tune[found]) {
-      setMisses([...misses, moveTo(n, tune[found])]);
-      return;
-    }
-    setMisses([]);
+    const right = n === tune[found];
+    setLast({ n, go: right ? undefined : moveTo(n, tune[found]) });
+    setMisses(right ? 0 : misses + 1);
+    if (!right) return;
     setFound(found + 1);
     if (found + 1 === tune.length) done();
   }
-  const slip = misses.at(-1);
-  const copy = finished
-    ? w(
-        'Seven notes, found by listening for higher and lower.',
-        'Sete notas, encontradas só a ouvir o que sobe e o que desce.',
-        'Siete notas, encontradas escuchando qué sube y qué baja.',
-      )
-    : slip
-      ? (slip === 'higher'
-          ? w('Too low. Go higher', 'Demasiado grave. Sobe', 'Demasiado grave. Sube')
-          : w('Too high. Go lower', 'Demasiado aguda. Desce', 'Demasiado aguda. Baja')) +
-        (shown && found
-          ? w(', or take the marked note.', ', ou usa a nota marcada.', ', o usa la nota marcada.')
-          : '.')
-      : found
-        ? w(
-            `Yes, ${found} of ${tune.length}. What comes next?`,
-            `Certo, ${found} de ${tune.length}. E a seguir?`,
-            `Correcto, ${found} de ${tune.length}. ¿Y ahora?`,
-          )
-        : w(
-            'Start on the marked note, then find the rest by ear.',
-            'Começa na nota marcada e encontra as outras de ouvido.',
-            'Empieza en la nota marcada y encuentra las demás de oído.',
-          );
+  const go = last?.go;
   return (
     <Page
-      label={w('Play it', 'Toca', 'Toca')}
+      label={`${w('Play it', 'Toca', 'Toca')} · ${found} / ${tune.length}`}
+      verdict={finished ? 'right' : go ? 'wrong' : undefined}
+      sign={go && ARROW[go]}
       title={
         finished
           ? w('You played it by ear', 'Tocaste de ouvido', 'Lo tocaste de oído')
-          : w('Find the tune', 'Encontra a melodia', 'Encuentra la melodía')
+          : go
+            ? go === 'higher'
+              ? w('Go higher', 'Mais agudo', 'Más agudo')
+              : w('Go lower', 'Mais grave', 'Más grave')
+            : found
+              ? w('Find the next one', 'Encontra a próxima', 'Busca la siguiente')
+              : w('Tap the marked note', 'Carrega na marcada', 'Pulsa la marcada')
       }
-      copy={copy}
+      copy={
+        finished
+          ? null
+          : go
+            ? shown && found
+              ? w('Or tap the marked note.', 'Ou carrega na nota marcada.', 'O pulsa la nota marcada.')
+              : null
+            : !found &&
+              w('Then find the rest of the tune.', 'Depois encontra o resto.', 'Luego busca el resto.')
+      }
+      call={!finished}
       stage={
         <Instrument
           player={player}
@@ -643,11 +612,20 @@ function Use({ player, done }: StepProps) {
           grip={octave.show([...tune.slice(0, found), ...(shown ? [tune[found]] : [])])}
           target={shown ? tune[found] : undefined}
           lit={at !== null && at < Math.max(1, found) ? [tune[at]] : []}
+          mark={
+            last && now.id !== 'tune' ? { n: last.n, sign: go ? ARROW[go] : '✓', wrong: !!go } : undefined
+          }
           onTap={tap}
         />
       }
     >
-      <Shape notes={tune} slots={tune.length} have={found} at={at ?? (finished ? null : found)} />
+      <Shape
+        notes={tune}
+        slots={tune.length}
+        have={found}
+        at={at}
+        next={finished ? undefined : go ? ARROW[go] : '?'}
+      />
       <Actions
         player={player}
         items={[
