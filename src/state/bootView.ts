@@ -17,6 +17,9 @@ export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>
   TRIAL_LESSONS.find((id) => id === new URLSearchParams(search).get('try'));
 
+/** The new first screen, path and Explore, while they are being tried: `/?try=start` (src/studio/front/). */
+export const frontIn = (search: string) => new URLSearchParams(search).get('try') === 'start';
+
 /**
  * Resolve the boot view from a URL query string and the persisted lastView.
  * A valid ?view= param wins (PWA shortcut / deep link); then the view of this
@@ -25,7 +28,7 @@ export const trialIn = (search: string) =>
  */
 export function pickBootView(search: string, lastView: ViewMode, entry?: unknown): ViewMode {
   const params = new URLSearchParams(search);
-  if (trialIn(search)) return 'explore';
+  if (trialIn(search) || frontIn(search)) return 'explore';
   const paramView = params.get('view');
   const kept = (entry as { v?: unknown } | null | undefined)?.v;
   return isViewMode(paramView) ? paramView : isViewMode(kept) ? kept : lastView;

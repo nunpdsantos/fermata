@@ -1,0 +1,188 @@
+import { test, expect, type Browser, type Page } from '@playwright/test';
+import { auditPage } from './helpers/designAudit';
+
+/**
+ * The new way in while it is being tried (`/?try=start`, 23 December 2026): a
+ * first tune, the path, and an Explore with two things in it. Nothing links
+ * to it. What it says about music is checked in src/studio/__tests__/front.test.tsx.
+ */
+const LOCALE = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' } as const;
+type Lang = keyof typeof LOCALE;
+const ODE = [4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2];
+async function visit(
+  browser: Browser,
+  opts: { lang?: Lang; w?: number; h?: number; url?: string; guitar?: boolean; night?: boolean } = {},
+) {
+  const w = opts.w ?? 390;
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] }, locale: LOCALE[opts.lang ?? 'en'],
+    viewport: { width: w, height: opts.h ?? 664 }, isMobile: w < 1000, hasTouch: w < 1000,
+    reducedMotion: 'reduce', serviceWorkers: 'block', colorScheme: opts.night ? 'dark' : 'light',
+  });
+  if (opts.guitar || opts.night)
+    await context.addInitScript(([guitar, night]) => {
+      if (localStorage.getItem('music-theory-app')) return;
+      localStorage.setItem('music-theory-app', JSON.stringify({
+        state: { instrument: guitar ? 'guitar' : 'piano', lastView: 'explore', ...(night ? { themeMode: 'fermata-night' } : {}) }, version: 6,
+      }));
+      localStorage.setItem('fermata-welcome-v1', 'seen');
+    }, [opts.guitar, opts.night]);
+  const page = await context.newPage();
+  await page.goto(opts.url ?? '/?try=start');
+  await expect(page.locator('.ft-frame').first()).toBeVisible();
+  return { context, page };
+}
+const step = (page: Page, name: string) => expect(page.locator('.ft-front')).toHaveAttribute('data-step', name);
+const title = (page: Page) => page.locator('.ft-frame h1');
+const main = (page: Page) => page.locator('.ft-actions [data-main]');
+const topic = (page: Page, i: number) => page.locator('.ft-topics button').nth(i);
+/** The lit key or fret, whichever it is. */
+const tapLit = (page: Page) => page.locator('.ft-board [data-target]').first().click();
+async function playTune(page: Page) {
+  for (let i = 0; i < ODE.length; i++) {
+    await tapLit(page);
+    await expect(page.locator('.ft-tally')).toHaveText(`${i + 1} / 15`);
+  }
+}
+
+const SCREENS = [
+  ['en', 390, 664], ['pt', 390, 664], ['es', 390, 664], ['es', 320, 568], ['pt', 320, 568],
+  ['pt', 844, 390], ['es', 667, 375], ['en', 1440, 900], ['en', 390, 664, 'guitar'], ['pt', 320, 568, 'guitar'],
+  ['en', 390, 664, 'night'], ['pt', 1440, 900, 'guitar'],
+] as const;
+for (const [lang, w, h, how] of SCREENS) {
+  test(`the way in fits and reads well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const { context, page } = await visit(browser, { lang, w, h, guitar: how === 'guitar', night: how === 'night' });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const look = async (name: string, scrolls = false) => {
+      const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
+      expect.soft(audit.fontViolations, name).toEqual([]);
+      expect.soft(audit.contrastViolations, name).toEqual([]);
+      expect.soft(audit.clipViolations, name).toEqual([]);
+      expect.soft(audit.tapViolations, name).toEqual([]);
+      expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
+      // What to press is on screen before any scrolling.
+      const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
+      for (const box of await page.locator('.ft-scroll button[data-call]').all()) {
+        const b = (await box.boundingBox())!;
+        expect.soft(b.y + b.height, name).toBeLessThanOrEqual(floor + 0.5);
+      }
+      if (w === 390 && !scrolls)
+        expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name).toBeLessThanOrEqual(1);
+    };
+    await step(page, 'first');
+    await look('first');
+    await tapLit(page);
+    await page.locator(`.ft-board [data-midi="${how === 'guitar' ? 59 : 71}"]`).first().click();
+    await expect(page.locator('.ft-board [data-mark="wrong"]').first()).toBeVisible();
+    await look('a wrong note');
+    for (let i = 1; i < ODE.length; i++) await tapLit(page);
+    await expect(title(page)).toHaveAttribute('data-verdict', 'right');
+    await look('played');
+    await page.locator('.ft-foot [data-ready]').click();
+    await step(page, 'path');
+    await look('path', true);
+    await page.locator('.ft-climb button').last().click();
+    await expect(page.locator('.ft-go')).toBeDisabled();
+    await look('path, a lesson to come', true);
+    await page.locator('#tab-explore').click();
+    await step(page, 'along');
+    await look('along');
+    await main(page).click();
+    await expect(page.locator('.ft-song [data-on]')).toBeVisible({ timeout: 10_000 });
+    await look('along, playing');
+    await topic(page, 1).click();
+    await step(page, 'chords');
+    await look('chords');
+    for (let i = 0; i < 4; i++) await page.locator('.ft-song button').nth(i).click();
+    await expect(page.locator('.ft-mine li').last()).toHaveText('D');
+    await look('chords, a song');
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}
+
+test('a first visit plays a tune, takes a lesson and comes back to the next one', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const { context, page } = await visit(browser);
+  expect(new URL(page.url()).search).toBe('');
+  await expect(title(page)).toHaveText('Tap the green key');
+  await playTune(page);
+  await page.locator('.ft-foot [data-ready]').click();
+  await expect(title(page)).toHaveText('Low and high');
+  // The path remembers, in this tab and after a reload.
+  await page.reload();
+  await step(page, 'path');
+  await page.locator('.ft-go').click();
+  await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'high');
+  await page.locator('.ft-foot button').last().click();
+  // A phone's Back closes the lesson, not the site, and its place is kept.
+  await page.goBack();
+  await expect(page.locator('.ft-go')).toHaveText('Carry on · 2 / 6');
+  await page.locator('.ft-go').click();
+  for (let i = 0; i < 5; i++) await page.locator('.ft-foot button').last().click();
+  await step(page, 'path');
+  await expect(page.locator('.ft-tally')).toHaveText('2 / 6');
+  await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);
+  // The tune again, and Back.
+  await page.locator('.ft-climb button').first().click();
+  await page.locator('.ft-go').click();
+  await step(page, 'first');
+  await page.goBack();
+  await step(page, 'path');
+  await context.close();
+});
+
+test('every tool is one tap away, and Back or the tab returns to the simple Explore', async ({ browser }) => {
+  const { context, page } = await visit(browser);
+  await page.locator('#tab-explore').click();
+  await step(page, 'along');
+  await topic(page, 2).click();
+  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await page.goBack();
+  await step(page, 'along');
+  await topic(page, 2).click();
+  await page.locator('#tab-explore').click();
+  await step(page, 'along');
+  // Something looked for opens where it can be seen.
+  const search = async (words: string, found: string) => {
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').fill(words);
+    await expect(page.getByRole('option').first()).toContainText(found);
+    await page.keyboard.press('Enter');
+  };
+  await search('F#m7', 'F♯');
+  await expect(page.getByTestId('studio-title')).toContainText('F♯m7');
+  await page.locator('#tab-learn').click();
+  await step(page, 'first');
+  await search('g d em c', 'Progression');
+  await expect(page.locator('.ft-song')).toContainText('GDEmC');
+  await context.close();
+});
+
+test('only this tab: the site everybody else sees is as it was', async ({ browser }) => {
+  const { context, page } = await visit(browser);
+  await step(page, 'first');
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('.ft-frame')).toBeVisible();
+  await expect(other.locator('.ft-front')).toHaveCount(0);
+  await expect(other.getByTestId('studio-doors')).toBeVisible();
+  await context.close();
+});
+
+test('the keyboard alone can play it', async ({ browser }) => {
+  const { context, page } = await visit(browser, { w: 1366, h: 768 });
+  for (const n of ODE) await page.locator(`.ft-board [data-midi="${60 + n}"]`).press('Enter');
+  await expect(title(page)).toHaveText('✓You played it!');
+  // The button pressed is gone each time: the keyboard goes on from the new screen's title.
+  await page.locator('.ft-foot [data-ready]').press('Enter');
+  await step(page, 'path');
+  await expect(title(page)).toBeFocused();
+  await page.locator('.ft-go').press('Enter');
+  await expect(title(page)).toHaveText('Tap both');
+  await expect(title(page)).toBeFocused();
+  await context.close();
+});

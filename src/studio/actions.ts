@@ -97,10 +97,11 @@ export function receiveSelection() {
           panel: null,
           range: null,
           variant: 0,
+          tools: true,
           ...(symbol ? { symbol } : {}),
         });
       } else if (s.selectedKey !== prev.selectedKey || s.selectedScale !== prev.selectedScale) {
-        setStudio({ topic: 'scales', path: 'explore', panel: null, range: null });
+        setStudio({ topic: 'scales', path: 'explore', panel: null, range: null, tools: true });
       }
     }
     if (

@@ -1,19 +1,62 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { useBackLayer } from '../state/appHistory';
+import { useProgressionRequest } from '../state/progressionRequest';
 import { receiveSelection } from './actions';
-import { useLesson } from './lesson/place';
-import { useStudio } from './session';
+import { showTune, useFront } from './front/front';
+import { closeLesson, useLesson } from './lesson/place';
+import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 
 const KeyLesson = lazy(() => import('./lesson/KeyLesson'));
 const HighLesson = lazy(() => import('./lesson/HighLesson'));
+const FirstTune = lazy(() => import('./front/FirstTune'));
+const Path = lazy(() => import('./front/Path'));
+const Playground = lazy(() => import('./front/Playground'));
+
+/** The button that led here is gone: the keyboard, and a screen reader, go on from the new screen's title. */
+function Arrived() {
+  useEffect(() => {
+    if (navigator.userActivation?.hasBeenActive && document.activeElement === document.body)
+      document.querySelector<HTMLElement>('.ft-lesson h1')?.focus({ preventScroll: true });
+  }, []);
+  return null;
+}
 
 /** Studio's screen: one of its own lessons while it is open in Learn, else the instrument. */
 export default function StudioView() {
   const open = useLesson((s) => s.open);
-  const learning = useStudio((s) => s.path === 'learn');
+  const front = useFront((s) => s.on);
+  const tune = useFront((s) => s.tune);
+  const played = useFront((s) => s.played);
+  const path = useStudio((s) => s.path);
+  const tools = useStudio((s) => s.tools);
   useEffect(() => receiveSelection(), []);
-  return open && learning ? (
-    <Suspense fallback={null}>{open === 'key' ? <KeyLesson /> : <HighLesson />}</Suspense>
+  // A phone's Back: from a lesson to the path, from every tool to the simple Explore.
+  useBackLayer(front && path === 'learn' && !!open, closeLesson);
+  useBackLayer(front && path === 'learn' && !open && tune && played, () => showTune(false));
+  useBackLayer(front && path !== 'learn' && tools, () => setStudio({ tools: false, path: 'explore' }));
+  const Screen =
+    path === 'learn' && open
+      ? open === 'key'
+        ? KeyLesson
+        : HighLesson
+      : front && path === 'learn'
+        ? tune
+          ? FirstTune
+          : Path
+        : front && path === 'explore' && !tools
+          ? Playground
+          : null;
+  // Chords searched for are shown by the full Explore, which takes the request once it is on screen.
+  const asked = useProgressionRequest() !== null && !!Screen;
+  useEffect(() => {
+    if (asked) setStudio({ tools: true, path: 'explore' });
+  }, [asked]);
+  return Screen ? (
+    <Suspense fallback={null}>
+      <Screen />
+      {front && <Arrived key={[path, open, tune].join()} />}
+    </Suspense>
   ) : (
     <Studio />
   );

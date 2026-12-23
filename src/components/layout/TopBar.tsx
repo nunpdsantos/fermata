@@ -209,7 +209,7 @@ export function TopBar() {
       {studio ? (
         <nav className="ft-paths" aria-label={t('nav.appViews')}>
           <button id={view==='drill'?'tab-drill':'tab-learn'} aria-pressed={view!=='explore'||path!=='explore'} onClick={openLearn}>{t('nav.learn')}</button>
-          <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={()=>showPath('explore')}>{t('nav.explore')}</button>
+          <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={()=>{setStudio({tools:false});showPath('explore')}}>{t('nav.explore')}</button>
         </nav>
       ) : <Segment
         mode="tabs"

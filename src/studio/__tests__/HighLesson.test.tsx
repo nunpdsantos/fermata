@@ -198,7 +198,9 @@ describe.each([
     for (const n of TUNE.slice(2)) await press(low + n);
     expect(heading()).toBe('✓You played it by ear');
     await click(/Done/);
-    expect(useLesson.getState()).toEqual({ open: null, at: placed(0, 1) });
+    const { open: still, at } = useLesson.getState();
+    expect(still).toBeNull();
+    expect(at.high).toEqual({ step: 0, runs: 1, done: true });
   });
 });
 

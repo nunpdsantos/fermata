@@ -48,6 +48,8 @@ interface Session {
   made: string;
   /** Dó Ré Mi was switched on for this newcomer once; from then on it is theirs to change. */
   solfege: boolean;
+  /** Every tool of Explore, not only the simple one (while the new way in is tried, front/front.ts). Never saved. */
+  tools: boolean;
   /** A first visit: the opening screen says what this is and offers two ways in. Never saved. */
   welcome: boolean;
 }
@@ -67,6 +69,7 @@ function initial(): Session {
     lesson: false,
     made: '',
     solfege: false,
+    tools: false,
     welcome: false,
   };
   if (!studio) return s;
@@ -98,7 +101,10 @@ function initial(): Session {
     s.variant = 0;
   } else if (params.has('scale')) s.topic = 'scales';
   else if (params.has('key')) s.topic = 'keys';
-  if (['prog', 'chord', 'scale', 'key'].some((k) => params.has(k))) s.path = 'explore';
+  if (['prog', 'chord', 'scale', 'key'].some((k) => params.has(k))) {
+    s.path = 'explore';
+    s.tools = true;
+  }
   return s;
 }
 export const useStudio = create<Session>(() => initial());
@@ -152,7 +158,7 @@ export function openLearn() {
 export function showInExplore(topic: Subject) {
   if (!studio) return;
   showTopic(topic);
-  setStudio({ path: 'explore', variant: 0 });
+  setStudio({ path: 'explore', variant: 0, tools: true });
 }
 export function switchEdition(view: ViewMode) {
   const url = new URL(location.href);

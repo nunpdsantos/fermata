@@ -29,17 +29,23 @@ interface PageProps {
   stage: ReactNode;
   /** The instrument is what to touch now. */
   call?: boolean;
+  /** What stands where Close does, on a screen that is not a lesson. */
+  corner?: ReactNode;
 }
-export function Page({ label, title, verdict, sign, copy, children, stage, call }: PageProps) {
+export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
   const { w } = useWords();
   return (
     <div className="ft-page">
       <section className="ft-controls">
         <div className="ft-context">
           <p className="ft-overline">{label}</p>
-          <button className="ft-link" onClick={closeLesson}>
-            {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
-          </button>
+          {corner === undefined ? (
+            <button className="ft-link" onClick={closeLesson}>
+              {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
+            </button>
+          ) : (
+            corner
+          )}
         </div>
         <div className="ft-ask" aria-live="polite" aria-atomic="true">
           <h1 className="ft-question" tabIndex={-1} data-verdict={verdict}>
@@ -136,6 +142,26 @@ export function Actions({ player, items, call }: { player: Player; items: Action
   );
 }
 
+/** Piano or guitar, asked for from the top bar. */
+export function Voice({ player }: { player: Player }) {
+  const panel = useStudio((s) => s.panel);
+  const chord = fromSymbol('G');
+  return (
+    (panel === 'instrument' || panel === 'guitar') && (
+      <Panels
+        key={panel}
+        chord={chord.plain}
+        actual={chord.actual}
+        inv={0}
+        voicings={[player.shape('G')]}
+        vi={0}
+        play={() => player.chord('chord', 'G')}
+        choose={() => undefined}
+      />
+    )
+  );
+}
+
 interface FrameProps {
   id: LessonId;
   player: Player;
@@ -147,7 +173,6 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
   const { w } = useWords();
   const { step, runs } = usePlace(lesson);
   const steps = LESSONS[lesson];
-  const panel = useStudio((s) => s.panel);
   const [done, setDone] = useState('');
   const page = useRef<HTMLDivElement>(null);
   const id = steps[step];
@@ -169,7 +194,6 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
     else goToStep(to);
   };
   const props = { player, done: () => setDone(here) };
-  const chord = fromSymbol('G');
   return (
     <div className="ft-frame ft-lesson" data-lesson={lesson} data-step={id}>
       <div className="ft-scroll" ref={page} key={here}>
@@ -193,18 +217,7 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
           <span aria-hidden="true">›</span>
         </button>
       </nav>
-      {(panel === 'instrument' || panel === 'guitar') && (
-        <Panels
-          key={panel}
-          chord={chord.plain}
-          actual={chord.actual}
-          inv={0}
-          voicings={[player.shape('G')]}
-          vi={0}
-          play={() => player.chord('chord', 'G')}
-          choose={() => undefined}
-        />
-      )}
+      <Voice player={player} />
     </div>
   );
 }

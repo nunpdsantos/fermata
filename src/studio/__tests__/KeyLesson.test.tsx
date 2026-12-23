@@ -156,7 +156,9 @@ it('a wrong last answer says which note is not in the key; the right one ends th
   await click(/Hear G D Em C/);
   expect(chordsIn(played.phrases.at(-1)!)).toEqual(['G', 'D', 'Em', 'C', 'G'].map(pcs));
   await click(/Done/);
-  expect(useLesson.getState()).toEqual({ open: null, at: placed(0, 1) });
+  const { open: still, at } = useLesson.getState();
+  expect(still).toBeNull();
+  expect(at.key).toEqual({ step: 0, runs: 1, done: true });
 });
 
 it('keeps its place, and says so to a screen reader', async () => {

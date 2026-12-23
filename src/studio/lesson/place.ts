@@ -21,6 +21,8 @@ interface Place {
   step: number;
   /** Times finished or started again: the next time asks other questions. */
   runs: number;
+  /** Finished at least once. */
+  done?: boolean;
 }
 interface Lessons {
   open: LessonId | null;
@@ -37,7 +39,11 @@ function initial(): Lessons {
     lessons.open = ids.find((id) => id === v.open) ?? null;
     for (const id of ids) {
       const step = count(v.at?.[id]?.step);
-      lessons.at[id] = { step: step < LESSONS[id].length ? step : 0, runs: count(v.at?.[id]?.runs) };
+      lessons.at[id] = {
+        step: step < LESSONS[id].length ? step : 0,
+        runs: count(v.at?.[id]?.runs),
+        ...(v.at?.[id]?.done === true && { done: true }),
+      };
     }
   } catch {
     /* Private browsing, or not ours: from the beginning. */
@@ -69,9 +75,10 @@ export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
 const move = (to: (place: Place) => Place) =>
   useLesson.setState((s) => (s.open ? { at: { ...s.at, [s.open]: to(s.at[s.open]) } } : s));
 export const goToStep = (step: number) => move((p) => ({ ...p, step }));
-export const startAgain = () => move((p) => ({ step: 0, runs: p.runs + 1 }));
+export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }));
+export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
 export const finishLesson = () => {
-  startAgain();
+  move((p) => ({ step: 0, runs: p.runs + 1, done: true }));
   closeLesson();
 };
