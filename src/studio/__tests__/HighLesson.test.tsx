@@ -20,14 +20,14 @@ vi.mock('../../core/services/audio', async (original) => ({
 
 import HighLesson from '../lesson/HighLesson';
 import { PAIRS, TUNE } from '../lesson/highLow';
-import { goToStep, LESSONS, useLesson } from '../lesson/place';
+import { goToStep, LESSONS, unplayed, useLesson } from '../lesson/place';
 
 class Still {
   observe() {}
   unobserve() {}
   disconnect() {}
 }
-const placed = (step: number, runs: number) => ({ key: { step: 0, runs: 0 }, high: { step, runs } });
+const placed = (step: number, runs: number) => ({ ...unplayed(), high: { step, runs } });
 const heard = () => played.phrases.at(-1)!.map((n) => midi(n.note));
 const click = async (name: string | RegExp) => {
   await act(async () => {

@@ -8,13 +8,17 @@ import { useStudio } from '../session';
  * own: a lesson opens again where it was left, and nothing else in the app
  * reads or counts it.
  *
- * The lessons are being tried (December 2026). `/?try=key` and `/?try=high`
- * are the only ways in: no screen links to them, and the lessons of the same
- * names in Learn are as they were.
+ * The lessons are being tried (December 2026). `/?try=<id>` and the path on
+ * trial (`/?try=start`) are the only ways in: no screen links to them, and the
+ * lessons of the same names in Learn are as they were.
  */
 export const LESSONS = {
   key: ['hear', 'play', 'ear', 'ear2', 'why', 'use'],
   high: ['hear', 'ear', 'climb', 'why', 'tune', 'use'],
+  beat: ['make', 'follow', 'keep', 'strong', 'under'],
+  long: ['hear', 'hold', 'count', 'signs', 'tap'],
+  names: ['up', 'find', 'name', 'say', 'read'],
+  ear: ['echo', 'one', 'two', 'three', 'four', 'whole'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Place {
@@ -31,9 +35,12 @@ interface Lessons {
 export const LESSON_KEY = 'fermatina.studio.lesson.v1';
 
 const ids = Object.keys(LESSONS) as LessonId[];
+/** Every lesson at its beginning. */
+export const unplayed = () =>
+  Object.fromEntries(ids.map((id) => [id, { step: 0, runs: 0 }])) as Record<LessonId, Place>;
 const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : 0);
 function initial(): Lessons {
-  const lessons: Lessons = { open: null, at: { key: { step: 0, runs: 0 }, high: { step: 0, runs: 0 } } };
+  const lessons: Lessons = { open: null, at: unplayed() };
   try {
     const v = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}');
     lessons.open = ids.find((id) => id === v.open) ?? null;

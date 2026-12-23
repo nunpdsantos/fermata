@@ -6,6 +6,7 @@ import { HIGH, LOW, moveTo, OCTAVE, PAIRS, speed, TUNE, wavePath, type Move } fr
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
 import { startAgain, usePlace } from './place';
 import { Shape } from './Shape';
+import { ARROW, useHunt } from './useHunt';
 import { useOctave } from './useOctave';
 import { usePlayer } from './usePlayer';
 
@@ -13,7 +14,6 @@ import { usePlayer } from './usePlayer';
 const PAIR = { gap: 0.85, ring: 0.8 };
 const TUNE_PACE = { gap: 0.52, ring: 0.5 };
 const CLIMB = 4;
-const ARROW = { higher: '↑', same: '=', lower: '↓' } as const satisfies Record<Move, string>;
 
 function Hear({ player, done }: StepProps) {
   const { w } = useWords();
@@ -482,25 +482,9 @@ function Use({ player, done }: StepProps) {
   const { w } = useWords();
   const octave = useOctave(player);
   const tune = TUNE.map(octave.at);
-  const [found, setFound] = useState(0);
-  /** Wrong notes in a row, and the last note played with the way to go from it. */
-  const [misses, setMisses] = useState(0);
-  const [last, setLast] = useState<{ n: number; go?: Move } | null>(null);
-  const finished = found === tune.length;
-  const shown = !finished && (!found || misses > 2);
+  const { found, finished, shown, last, go, tap } = useHunt(tune, player, done);
   const { now } = player;
   const at = now.id === 'tune' ? now.at : null;
-  function tap(n: number) {
-    player.stop();
-    if (finished) return;
-    const right = n === tune[found];
-    setLast({ n, go: right ? undefined : moveTo(n, tune[found]) });
-    setMisses(right ? 0 : misses + 1);
-    if (!right) return;
-    setFound(found + 1);
-    if (found + 1 === tune.length) done();
-  }
-  const go = last?.go;
   return (
     <Page
       label={`${w('Play it', 'Toca', 'Toca')} · ${found} / ${tune.length}`}

@@ -1,0 +1,184 @@
+/**
+ * Beats and taps, pure: what a beat sounds like, and how close a tap came to
+ * it. levelOneFacts.test.ts checks every number the lessons on rhythm rely on.
+ */
+import type { TimedNote } from '../../core/services/audio';
+import { tone } from '../music';
+
+/** One beat in seconds: 92 a minute, a walking pace. */
+export const GAP = 60 / 92;
+/** "Twinkle, Twinkle, Little Star", two lines: six notes of one beat and one of two (highLow.ts says whose it is). */
+export const TWINKLE: readonly number[] = [0, 0, 7, 7, 9, 9, 7, 5, 5, 4, 4, 2, 2, 0];
+export const LINE: readonly number[] = [1, 1, 1, 1, 1, 1, 2];
+/** The lessons on rhythm show no instrument: the tune stands on middle C. */
+export const MIDDLE_C = 60;
+
+const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+/** The beat each note of a rhythm begins on. */
+export const starts = (beats: readonly number[]) => beats.map((_, i) => sum(beats.slice(0, i)));
+
+export interface Score {
+  notes: TimedNote[];
+  /** The beat each note stands on, counted from the first after the lead-in; a tune's notes have none. */
+  at: (number | undefined)[];
+  length: number;
+}
+interface Pulse {
+  beats: number;
+  /** Beats to listen to first: −lead … −1. */
+  lead?: number;
+  gap?: number;
+  /** The first of every so many is stronger. */
+  group?: number;
+  /** From this beat on nothing sounds: the learner goes on alone. */
+  silent?: number;
+  /** Quiet and low, to leave room for a tune: always so when one is given. */
+  under?: boolean;
+  /** Notes over the beat, from beat 0: half steps from middle C, and how many beats each lasts. */
+  tune?: { notes: readonly number[]; beats: readonly number[] };
+}
+export function pulse({
+  beats,
+  lead = 0,
+  gap = GAP,
+  group,
+  silent = beats,
+  tune,
+  under = !!tune,
+}: Pulse): Score {
+  const events: { note: TimedNote; at?: number }[] = [];
+  const add = (n: number, time: number, duration: number, volume: number, at?: number) =>
+    events.push({ note: { note: tone(n), at: time, duration, volume }, at });
+  for (let i = 0 - lead; i < beats; i++) {
+    const time = (i + lead) * gap;
+    const strong = group && (i + lead) % group === 0;
+    // A silent beat is handed over too, at no volume: the screen still needs to know when it comes.
+    const heard = i < silent;
+    if (under) add(strong ? 48 : 55, time, 0.3, strong ? 0.6 : 0.4, i);
+    else if (!group) add(MIDDLE_C, time, 0.25, heard ? 0.65 : 0, i);
+    else {
+      add(strong ? MIDDLE_C : 67, time, 0.25, strong ? 0.8 : 0.35, i);
+      if (strong) add(48, time, 0.4, 0.8);
+    }
+  }
+  tune?.notes.forEach((n, i) => {
+    const [from, lasts] = [starts(tune.beats)[i], tune.beats[i]];
+    add(MIDDLE_C + n, (from + lead) * gap, lasts * gap * 0.96, 0.7);
+  });
+  // Nothing to hear: the end of the last beat, so that a tap on it still counts.
+  add(MIDDLE_C, (beats + lead) * gap, 0.01, 0);
+  events.sort((a, b) => a.note.at - b.note.at);
+  return { notes: events.map((e) => e.note), at: events.map((e) => e.at), length: (beats + lead) * gap };
+}
+/** One note held for some beats, over a soft beat that goes on after it. */
+export function held(lasts: number, beats: number, gap = GAP): Score {
+  const score = pulse({ beats, gap });
+  const notes = score.notes.map((n) => ({ ...n, note: tone(79), duration: 0.12, volume: n.volume && 0.3 }));
+  const long = [48, 60].map((n) => ({ note: tone(n), at: 0, duration: lasts * gap, volume: 0.75 }));
+  return { notes: [...long, ...notes], at: [undefined, undefined, ...score.at], length: score.length };
+}
+
+const median = (xs: readonly number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return !s.length ? 0 : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/** How far from the beat a tap may fall and still be on it, in beats: 0.13 seconds at the lessons' pace. */
+export const NEAR = 0.2;
+/**
+ * Everything a phone and a pair of headphones add comes out as the same delay
+ * on every tap, so what all the taps share is not the learner's error: up to
+ * this much, in seconds. It is short enough that tapping between the beats
+ * can never pass for tapping on them.
+ */
+const EARLY = -0.06;
+const LATE = 0.16;
+
+export interface Hit {
+  beat: number;
+  /** How far from it, in beats: below nought is early. */
+  off: number;
+  ok: boolean;
+}
+export interface Judged {
+  hits: Hit[];
+  /** Beats that were met, of those asked for. */
+  kept: number;
+  asked: number;
+  good: boolean;
+  /** Where the last tap stood against its beat, in beats: below nought, the learner had sped up. */
+  drift: number;
+}
+interface Rules {
+  gap?: number;
+  /** Which beats were asked for; every one unless given. */
+  wanted?: (beat: number) => boolean;
+  /**
+   * From this beat on nothing sounded. There each tap is measured from the one
+   * before it: nobody holds a speed exactly, and a small difference adds up.
+   */
+  silent?: number;
+}
+/** Taps against beats, all in seconds. */
+export function judge(
+  taps: readonly number[],
+  beats: readonly number[],
+  { gap = GAP, wanted = () => true, silent = beats.length }: Rules = {},
+): Judged {
+  const nearest = (t: number) =>
+    beats.reduce((best, b, i) => (Math.abs(t - b) < Math.abs(t - beats[best]) ? i : best), 0);
+  const heard = taps.filter((t) => nearest(t) < silent);
+  const lag = Math.min(LATE, Math.max(EARLY, median(heard.map((t) => t - beats[nearest(t)]))));
+  const met = new Set<number>();
+  const hits: Hit[] = [];
+  let drift = 0;
+  taps.forEach((tap, i) => {
+    let beat = nearest(tap - lag);
+    let off = (tap - lag - beats[beat]) / gap;
+    const before = hits.at(-1);
+    if (before && beat >= silent) {
+      const steps = (tap - taps[i - 1]) / gap;
+      beat = before.beat + Math.round(steps);
+      off = steps - Math.round(steps);
+    }
+    // Whoever sped up runs out of beats before the end.
+    if (beat >= beats.length) return;
+    drift = (tap - lag - beats[beat]) / gap;
+    const ok = wanted(beat) && Math.abs(off) <= NEAR && !met.has(beat);
+    if (ok) met.add(beat);
+    hits.push({ beat, off, ok });
+  });
+  const asked = beats.filter((_, i) => wanted(i)).length;
+  const kept = met.size;
+  // Three in four, and no more stray taps than the fourth: anybody's first go, but not drumming at random.
+  return { hits, kept, asked, drift, good: kept >= asked * 0.75 && hits.length - kept <= asked / 4 };
+}
+
+/** Taps it takes to make a beat. */
+export const MAKE = 8;
+export type Pace = 'more' | 'fast' | 'slow' | 'uneven' | number;
+/** What the last taps make: a beat, as so many a minute, or what is in the way of one. */
+export function pace(taps: readonly number[]): { is: Pace; offs: number[] } {
+  const last = taps.slice(-MAKE);
+  const gaps = last.slice(1).map((t, i) => t - last[i]);
+  const usual = median(gaps);
+  const offs = last.map((_, i) => (i ? (gaps[i - 1] - usual) / usual : 0));
+  const is =
+    last.length < MAKE
+      ? 'more'
+      : usual < 60 / 200
+        ? 'fast'
+        : usual > 60 / 40
+          ? 'slow'
+          : offs.some((off) => Math.abs(off) > NEAR)
+            ? 'uneven'
+            : Math.round(60 / usual);
+  return { is, offs };
+}
+
+/** Holding a note: how many beats it lasted against how many were asked for. */
+export const heldFor = (seconds: number, asked: number, gap = GAP): 'short' | 'right' | 'long' => {
+  const off = seconds / gap - asked;
+  return off < -0.45 ? 'short' : off > 0.45 ? 'long' : 'right';
+};

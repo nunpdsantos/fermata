@@ -85,8 +85,8 @@ for (const [lang, w, h, how] of SCREENS) {
     await step(page, 'path');
     await look('path', true);
     await page.locator('.ft-climb button').last().click();
-    await expect(page.locator('.ft-go')).toBeDisabled();
-    await look('path, a lesson to come', true);
+    await expect(page.locator('.ft-go')).toBeEnabled();
+    await look('path, a later lesson', true);
     await page.locator('#tab-explore').click();
     await step(page, 'along');
     await look('along');

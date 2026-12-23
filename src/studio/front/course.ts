@@ -46,10 +46,10 @@ export const LEVELS: readonly Level[] = [
 export const FIRST_LEVEL: readonly Lesson[] = [
   { id: 'tune', name: ['Your first tune', 'A tua primeira melodia', 'Tu primera melodía'], open: 'tune' },
   { id: 'high', name: ['Low and high', 'Grave e agudo', 'Grave y agudo'], open: 'high' },
-  { id: 'beat', name: ['The beat', 'A pulsação', 'El pulso'] },
-  { id: 'long', name: ['Long and short', 'Longo e curto', 'Largo y corto'] },
-  { id: 'names', name: ['Notes have names', 'As notas têm nome', 'Las notas tienen nombre'] },
-  { id: 'ear', name: ['A tune by ear', 'Uma melodia de ouvido', 'Una melodía de oído'] },
+  { id: 'beat', name: ['The beat', 'A pulsação', 'El pulso'], open: 'beat' },
+  { id: 'long', name: ['Long and short', 'Longo e curto', 'Largo y corto'], open: 'long' },
+  { id: 'names', name: ['Notes have names', 'As notas têm nome', 'Las notas tienen nombre'], open: 'names' },
+  { id: 'ear', name: ['A tune by ear', 'Uma melodia de ouvido', 'Una melodía de oído'], open: 'ear' },
 ];
 /** White keys from middle C, as half steps: what each step of the path sounds like. */
 export const CLIMB: readonly number[] = [0, 2, 4, 5, 7, 9];
