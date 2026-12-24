@@ -106,6 +106,7 @@ describe('the course in a backup', () => {
     ['an open lesson that is no name', LESSON_KEY, { open: 7, at: {} }],
     ['a tune played "true"', FRONT_KEY, { played: 'true' }],
     ['a level that is no number', FRONT_KEY, { played: true, level: 'two' }],
+    ['a lesson last opened that is no name', FRONT_KEY, { played: true, last: 4 }],
     ['songs that are no list', FRONT_KEY, { played: true, known: 'hans' }],
     ['a song that is no name', FRONT_KEY, { played: true, known: ['hans', 3] }],
   ])('a file that would lose something is refused before anything is asked: %s', async (_name, key, bad) => {

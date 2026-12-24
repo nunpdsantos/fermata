@@ -17,7 +17,7 @@ const letters = (id: SongId) =>
 describe('the songs of the course', () => {
   it('are each in the list once, and come in the order of the lessons that earn them', () => {
     expect(SONGS.map((s) => s.id)).toEqual(Object.keys(EARNED));
-    const order = LEVELS.flatMap((l) => l.lessons!.map((x) => x.open));
+    const order = LEVELS.flatMap((l) => l.lessons.map((x) => x.open));
     const at = Object.values(EARNED).map((id) => order.indexOf(id));
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(at[0]).toBeGreaterThan(-1);

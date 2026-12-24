@@ -92,7 +92,7 @@ test('the first tune is played on a real instrument, heard by the microphone, it
   await context.grantPermissions(['microphone']);
   const page = await context.newPage();
   await page.goto('/?try=start');
-  // Somebody who has used the app opens on the path, and the tune is its first lesson.
+  // Somebody who has used the app opens on the map, and the tune is its first lesson.
   await on(page, 'path');
   await page.locator('.ft-go').click();
   await on(page, 'first');
@@ -117,7 +117,7 @@ test('a song is played on a real keyboard', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('/?try=start');
   await on(page, 'path');
-  await page.locator('.ft-levels button').first().click();
+  await page.locator('.ft-more').getByRole('button', { name: 'Songs' }).click();
   await on(page, 'songs');
   await page.getByRole('button', { name: /Hot Cross Buns/ }).click();
   await on(page, 'pace');

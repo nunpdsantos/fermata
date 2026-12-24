@@ -32,9 +32,19 @@ interface PageProps {
   stage: ReactNode;
   /** The instrument is what to touch now. */
   call?: boolean;
-  /** What stands where Close does, on a screen that is not a lesson. */
+  /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
 }
+/** Two notes on a staff: what the map is made of. */
+const MapSign = () => (
+  <svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true">
+    <path d="M0 2.5h20M0 8h20M0 13.5h20" stroke="currentColor" strokeWidth="1.3" />
+    <g fill="currentColor">
+      <ellipse cx="5.5" cy="10.7" rx="3" ry="2.1" transform="rotate(-18 5.5 10.7)" />
+      <ellipse cx="14.5" cy="5.3" rx="3" ry="2.1" transform="rotate(-18 14.5 5.3)" />
+    </g>
+  </svg>
+);
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
   const { w } = useWords();
   const leave = useContext(Leave);
@@ -44,8 +54,9 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
         <div className="ft-context">
           <p className="ft-overline">{label}</p>
           {corner === undefined ? (
-            <button className="ft-link" onClick={leave}>
-              {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
+            <button className="ft-link ft-tomap" onClick={leave}>
+              <MapSign />
+              {w('Map', 'Mapa', 'Mapa')}
             </button>
           ) : (
             corner

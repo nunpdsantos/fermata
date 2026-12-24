@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { receiveSelection } from './actions';
-import { showSong, showTune, useFront } from './front/front';
-import { closeLesson, useLesson, type LessonId } from './lesson/place';
+import { openMap, showSong, showTune, useFront } from './front/front';
+import { closeLesson, Leave, useLesson, type LessonId } from './lesson/place';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 
@@ -59,7 +59,7 @@ function Arrived() {
   return null;
 }
 
-/** Studio's screen: in Learn the course (its path, a lesson, a song), in Explore something to play, or every tool. */
+/** Studio's screen: in Learn the course (its map, a lesson, a song), in Explore something to play, or every tool. */
 export default function StudioView() {
   const open = useLesson((s) => s.open);
   const tune = useFront((s) => s.tune);
@@ -68,13 +68,15 @@ export default function StudioView() {
   const path = useStudio((s) => s.path);
   const tools = useStudio((s) => s.tools);
   const kept = useStudio((s) => s.kept);
+  const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
-  // A phone's Back: from a lesson to the path, from every tool to the simple Explore.
+  // A phone's Back: from a lesson to the map, from every tool to the simple Explore, or to the map that opened it.
   useBackLayer(path === 'learn' && !!open, closeLesson);
   useBackLayer(path === 'learn' && !open && tune && past, () => showTune(false));
-  // From a song to the list of them, and from the list to the path.
+  // From a song to the list of them, and from the list to the map.
   useBackLayer(path === 'learn' && !open && !!song, () => showSong(null));
   useBackLayer(path === 'learn' && !open && !!song && song !== 'list', () => showSong('list'));
+  useBackLayer(path !== 'learn' && map, openMap);
   useBackLayer(path !== 'learn' && tools && !kept, () => setStudio({ tools: false, path: 'explore' }));
   useEffect(() => {
     if (kept && !tools) setStudio({ kept: false });
@@ -98,7 +100,9 @@ export default function StudioView() {
   }, [asked]);
   return Screen ? (
     <Suspense fallback={null}>
-      <Screen />
+      <Leave value={openMap}>
+        <Screen />
+      </Leave>
       <Arrived key={[path, open, tune, song].join()} />
     </Suspense>
   ) : (

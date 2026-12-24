@@ -70,6 +70,22 @@
       document.querySelector('.ft-foot button').click();
       await shown('.ft-climb');
     },
+    /** The last lesson of all is picked at the foot of the map: its name and its button stay in sight. */
+    async later() {
+      const last = all('.ft-climb button').at(-1);
+      last.scrollIntoView({ block: 'center' });
+      await wait(100);
+      last.click();
+      await until(() => last.getAttribute('aria-pressed') === 'true', 'the last lesson');
+      const go = document.querySelector('.ft-go').getBoundingClientRect();
+      const room = document.querySelector('.ft-scroll').getBoundingClientRect();
+      if (go.top < room.top || go.bottom > room.bottom) throw new Error('the button is out of sight at the foot of the map');
+      document.querySelector('.ft-scroll').scrollTop = 0;
+    },
+    async songs() {
+      all('.ft-more button')[2].click();
+      await shown('.ft-front[data-step="songs"]');
+    },
     async along() {
       document.querySelector('#tab-explore').click();
       await shown('.ft-front[data-step="along"]');

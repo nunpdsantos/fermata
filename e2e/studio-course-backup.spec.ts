@@ -8,9 +8,9 @@ import { visit } from './helpers/studioLessons';
  * one, which has never been used.
  */
 const WORDS = {
-  en: { more: 'More', settings: 'Settings', out: 'Export backup', in: 'Import backup', done: 'Backup downloaded', part: 'course progress', songs: 'Songs you can play · 1', played: ', played' },
-  pt: { more: 'Mais', settings: 'Definições', out: 'Exportar dados', in: 'Importar dados', done: 'Backup transferido', part: 'progresso no curso', songs: 'O que já sabes tocar · 1', played: ', já tocada' },
-  es: { more: 'Más', settings: 'Ajustes', out: 'Exportar datos', in: 'Importar datos', done: 'Backup descargado', part: 'progreso en el curso', songs: 'Lo que ya sabes tocar · 1', played: ', ya tocada' },
+  en: { more: 'More', settings: 'Settings', out: 'Export backup', in: 'Import backup', done: 'Backup downloaded', part: 'course progress', songs: 'Songs', tally: '12 of 36 played', played: ', played' },
+  pt: { more: 'Mais', settings: 'Definições', out: 'Exportar dados', in: 'Importar dados', done: 'Backup transferido', part: 'progresso no curso', songs: 'Canções', tally: '12 de 36 tocadas', played: ', já tocada' },
+  es: { more: 'Más', settings: 'Ajustes', out: 'Exportar datos', in: 'Importar datos', done: 'Backup descargado', part: 'progreso en el curso', songs: 'Canciones', tally: '12 de 36 tocadas', played: ', ya tocada' },
 } as const;
 const LEVEL_ONE = ['high', 'beat', 'long', 'names', 'ear'];
 const LEVEL_TWO = ['staff', 'guide', 'five', 'skip', 'time', 'page'];
@@ -51,16 +51,16 @@ for (const lang of ['en', 'pt', 'es'] as const)
     const chooser = fresh.page.waitForEvent('filechooser');
     await fresh.page.getByRole('button', { name: w.in }).click();
     await (await chooser).setFiles(path);
-    // It opens on the path, at the level and the lesson they had reached.
+    // It opens on the map, at the level and the lesson they had reached.
     await expect(fresh.page.locator('.ft-go')).toContainText('3 / 5', { timeout: 15_000 });
     expect(asked.split(w.part)).toHaveLength(2);
-    await expect(fresh.page.locator('.ft-tally')).toHaveText('0 / 6');
-    await expect(fresh.page.getByRole('button', { name: w.songs })).toBeVisible();
-    await expect(fresh.page.locator('.ft-levels [aria-label]').filter({ hasText: '✓' })).toHaveCount(2);
-    await fresh.page.locator('.ft-levels .ft-level', { hasText: '1' }).filter({ hasNotText: '♪' }).first().click();
-    await expect(fresh.page.locator(`.ft-climb [aria-label$="${w.played}"]`)).toHaveCount(6);
+    await expect(fresh.page.locator('.ft-tally')).toHaveText(w.tally);
+    await expect(fresh.page.locator('.ft-map h2 [role="img"]')).toHaveCount(2);
+    await expect(fresh.page.locator(`.ft-climb [aria-label$="${w.played}"]`)).toHaveCount(12);
+    await fresh.page.getByRole('button', { name: w.songs, exact: true }).click();
+    await expect(fresh.page.locator('.ft-tally')).toHaveText('1 / 9');
     const [lessons, front] = await saves(fresh.page);
-    expect(front).toEqual({ ...kept[1], level: undefined });
+    expect(front).toEqual(kept[1]);
     for (const id of [...LEVEL_ONE, ...LEVEL_TWO, 'eighth']) expect(lessons.at[id], id).toEqual(kept[0].at[id]);
     // No newcomer any more: the first-visit welcome does not come back.
     expect(await fresh.page.evaluate(() => localStorage.getItem('fermata-welcome-v1'))).toBe('seen');

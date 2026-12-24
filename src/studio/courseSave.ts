@@ -5,7 +5,7 @@
  */
 /** Where the learner is in each lesson (lesson/place.ts). */
 export const LESSON_KEY = 'fermatina.studio.lesson.v1';
-/** The first tune, the level the path shows, the songs played whole (front/front.ts). */
+/** The first tune, the level and the lesson the learner is at, the songs played whole (front/front.ts). */
 export const FRONT_KEY = 'fermatina.studio.front.v1';
 export type CourseKey = typeof LESSON_KEY | typeof FRONT_KEY;
 
@@ -41,6 +41,7 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       played: saved.played === true,
       past: saved.past === true,
       level: count(saved.level),
+      last: typeof saved.last === 'string' ? saved.last : null,
       known: Array.isArray(saved.known) ? saved.known.filter((id) => typeof id === 'string') : [],
     };
     return { read, begun: read.played || read.past || read.level > 0 || read.known.length > 0 };

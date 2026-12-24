@@ -47,63 +47,154 @@
   border-color: var(--ft-rule);
   color: var(--ft-dim);
 }
-/* The path is a scale: each lesson stands one step higher, and fills in when it has been played. */
+/* The map: a line of music for each level, a note for each lesson one step
+   higher than the one before, filled once it has been played. */
+.ft-map {
+  /* Between two lines of a staff: a phone just takes six staves, a tablet has room for bigger ones. */
+  --gap: clamp(6.5px, (100cqh - 395px) / 40, 13px);
+}
+.ft-map section {
+  padding-top: 3px;
+}
+.ft-map h2,
+.ft-more h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--ft-dim);
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.2;
+}
+.ft-map h2 b {
+  font: 560 17px/1 var(--ft-serif);
+}
+.ft-map h2 span {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.ft-map h2 i {
+  color: var(--ft-green);
+  font-style: normal;
+  font-weight: 800;
+}
+.ft-map section[data-now] h2,
+.ft-more h2 {
+  color: var(--text);
+}
+.ft-map section[data-now] h2 b {
+  color: var(--ft-fire);
+}
 .ft-climb {
-  --gap: 18px;
-  position: relative;
-  height: calc(var(--gap) * 8);
-  margin-block: -14px 2px;
+  --edge: max(7.5px, var(--gap) * 1.3 - 1px);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  height: calc(var(--gap) * 4 + var(--edge) * 2);
   background: repeating-linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--text) 45%, transparent) 0 1.5px,
-      transparent 1.5px var(--gap)
+      color-mix(in srgb, var(--text) 32%, transparent) 0 1px,
+      transparent 1px var(--gap)
     )
-    0 var(--gap) / 100% calc(var(--gap) * 4 + 1.5px) no-repeat;
+    0 var(--edge) / 100% calc(var(--gap) * 4 + 1px) no-repeat;
 }
 .ft-climb button {
-  position: absolute;
-  left: calc(var(--x) * 100%);
-  /* Middle C stands on the first ledger line, under the five; every step is half a gap. */
-  top: calc(var(--gap) * (6 - var(--up) / 2) + 0.75px);
-  width: 48px;
-  height: 48px;
-  margin: -24px;
-  display: grid;
-  place-items: center;
-}
-.ft-climb button i {
-  width: 27px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2.5px solid var(--ft-dim);
-  background: var(--bg);
-  transform: rotate(-18deg);
-}
-.ft-climb button:first-child::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  top: calc(50% - 0.75px);
-  height: 1.5px;
-  background: color-mix(in srgb, var(--text) 45%, transparent);
-}
-.ft-climb button i {
   position: relative;
+  /* Never lower than a finger needs, whatever the staff. */
+  height: max(100%, 44px);
+  align-self: center;
 }
-.ft-climb button[data-done] i {
+.ft-climb i {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--gap) * (2 - var(--up) / 2) + 0.5px);
+  width: calc(var(--gap) * 3.2);
+  height: calc(var(--gap) * 2.15);
+  transform: translate(-50%, -50%) rotate(-18deg);
+  border-radius: 50%;
+  border: 2px solid var(--ft-dim);
+  background: var(--bg);
+}
+.ft-climb [data-done] i {
   background: var(--ft-green);
   border-color: var(--ft-green);
 }
-.ft-climb button[data-next] i {
+/* Just played: the note comes in with a bounce. */
+@keyframes ft-filled {
+  0% {
+    scale: 0.3;
+  }
+  45% {
+    scale: 1.7;
+  }
+}
+.ft-climb [data-filled] i {
+  animation: ft-filled 0.7s ease-out 0.25s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-climb [data-filled] i {
+    animation: none;
+  }
+}
+.ft-climb [data-next] i {
   border-color: var(--ft-green);
 }
-.ft-climb button[aria-pressed='true']::after {
+.ft-climb [aria-pressed='true'] i::after {
   content: '';
   position: absolute;
-  inset: 3px;
+  inset: calc(var(--gap) * -1.55) calc(var(--gap) * -1.05);
   border-radius: 50%;
   border: 2px solid var(--ft-fire);
+}
+.ft-more {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ft-rule);
+}
+.ft-more div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 6px;
+}
+.ft-more button {
+  min-height: 44px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 48%, var(--bg));
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 620;
+}
+.ft-more button[data-wide] {
+  grid-column: 1 / -1;
+  padding: 7px;
+}
+.ft-more small {
+  display: block;
+  font-size: 13px;
+  font-weight: 450;
+}
+/* What a note is called, and the button that opens it, stay in sight wherever the map has been moved to. */
+.ft-front[data-step='path'] .ft-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+/* Beside the map on a wide screen, the two together in the middle. */
+.ft-front[data-step='path'] .ft-scroll {
+  display: grid;
+}
+.ft-front[data-step='path'] .ft-page {
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  row-gap: 14px;
+  min-height: 0;
+}
+.ft-front[data-step='path'] .ft-map {
+  grid-column: 2;
+  grid-row: 1 / 3;
 }
 /* A level: its number, its name, and what you can do at the end of it. */
 .ft-level {
@@ -141,13 +232,6 @@
   display: block;
   font-size: 14px;
   font-weight: 450;
-}
-.ft-controls .ft-level {
-  margin-top: 18px;
-  color: var(--text);
-}
-.ft-controls .ft-level b {
-  color: var(--ft-fire);
 }
 .ft-front .ft-song {
   margin-top: 14px;
@@ -194,7 +278,9 @@
 .ft-mine li:not(:empty) {
   border-style: solid;
 }
-@media (max-width: 1100px) and (orientation: portrait), (max-width: 735px) and (min-height: 526px), (max-width: 554px) {
+@media (max-width: 1100px) and (orientation: portrait),
+  (max-width: 735px) and (min-height: 526px),
+  (max-width: 554px) {
   /* The tune's picture takes some of what a tall phone has to spare, as much before the last note as after it. */
   .ft-front[data-step='first'] {
     --board: calc((min(100cqw, var(--page)) - 40px) * 0.8);
@@ -219,6 +305,25 @@
   }
   .ft-front .ft-copy {
     min-height: 1.6em;
+  }
+  /* The map takes the phone from top to bottom. */
+  .ft-front[data-step='path'] .ft-page {
+    display: flex;
+    height: auto;
+    min-height: 100%;
+    align-items: stretch;
+    padding-block: 0 8px;
+    gap: 0;
+  }
+  .ft-front[data-step='path'] .ft-controls {
+    padding-bottom: 6px;
+  }
+  .ft-front[data-step='path'] :is(.ft-context, .ft-overline) {
+    min-height: 30px;
+  }
+  .ft-front[data-step='path'] .ft-go {
+    min-height: 52px;
+    margin-top: 8px;
   }
 }
 .ft-studio:is(:lang(pt), :lang(es)) .ft-front .ft-topics {
@@ -255,8 +360,5 @@
   .ft-go {
     min-height: 48px;
     margin-top: 6px;
-  }
-  .ft-climb {
-    --gap: 13px;
   }
 }

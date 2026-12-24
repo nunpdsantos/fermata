@@ -9,6 +9,7 @@ import { useAppStore } from '../../state/store';
 import { useWords } from '../words';
 import { qualityName } from '../../utils/qualityName';
 import { BAND, BAND_BPM, FIVE, SONG_LENGTH } from './band';
+import { showFree, useFront } from './front';
 import './front.css';
 
 const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
@@ -27,7 +28,6 @@ function Along({ player }: { player: Player }) {
   return (
     <Page
       label={w('Play along', 'Toca com a banda', 'Toca con la banda')}
-      corner={null}
       title={
         counting
           ? w('Ready…', 'Prepara-te…', 'Prepárate…')
@@ -103,7 +103,6 @@ function Chords({ player }: { player: Player }) {
   return (
     <Page
       label={w('Chords', 'Acordes', 'Acordes')}
-      corner={null}
       title={
         chord
           ? noteLabel(chord.root) + ' ' + qualityName(chord.quality, lang).toLocaleLowerCase()
@@ -169,19 +168,19 @@ function Chords({ player }: { player: Player }) {
 export default function Playground() {
   const { w } = useWords();
   const player = usePlayer();
-  const [chords, setChords] = useState(false);
-  const go = (to: boolean) => {
+  const chords = useFront((s) => s.free === 'chords');
+  const go = (to: 'along' | 'chords') => {
     player.stop();
-    setChords(to);
+    showFree(to);
   };
   return (
     <div className="ft-frame ft-lesson ft-front" data-step={chords ? 'chords' : 'along'}>
       <div className="ft-scroll">{chords ? <Chords player={player} /> : <Along player={player} />}</div>
       <nav className="ft-topics" aria-label={w('Explore', 'Explorar', 'Explorar')}>
-        <button aria-pressed={!chords} onClick={() => go(false)}>
+        <button aria-pressed={!chords} onClick={() => go('along')}>
           {w('Play along', 'Com a banda', 'Con la banda')}
         </button>
-        <button aria-pressed={chords} onClick={() => go(true)}>
+        <button aria-pressed={chords} onClick={() => go('chords')}>
           {w('Chords', 'Acordes', 'Acordes')}
         </button>
         <button onClick={() => setStudio({ tools: true })}>

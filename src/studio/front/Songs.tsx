@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { band, MARCH, moved } from '../lesson/chords';
 import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
-import { Leave, useLesson } from '../lesson/place';
+import { useLesson } from '../lesson/place';
 import { InTime, ReadLine } from '../lesson/reading';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
@@ -14,7 +14,7 @@ import { showSong, songPlayed, useFront } from './front';
 import { SONGS, whole, type Song } from './tunes';
 import './front.css';
 
-const levelOf = ({ id }: Song) => LEVELS.findIndex((l) => l.lessons!.some((x) => x.open === EARNED[id])) + 1;
+const levelOf = ({ id }: Song) => LEVELS.findIndex((l) => l.lessons.some((x) => x.open === EARNED[id])) + 1;
 const useTitle = () => {
   const { w } = useWords();
   return ({ name }: Song) => (typeof name === 'string' ? name : w(...name));
@@ -34,11 +34,17 @@ function List() {
         <div className="ft-page">
           <section className="ft-controls">
             <div className="ft-context">
-              <p className="ft-overline">{w('Play again', 'Tocar outra vez', 'Tocar otra vez')}</p>
+              <p className="ft-overline">
+                {earned.length
+                  ? w('Play again', 'Tocar outra vez', 'Tocar otra vez')
+                  : w('Songs', 'Canções', 'Canciones')}
+              </p>
               <span className="ft-tally">{`${earned.length} / ${SONGS.length}`}</span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
-              {w('Songs you can play', 'O que já sabes tocar', 'Lo que ya sabes tocar')}
+              {earned.length
+                ? w('Songs you can play', 'O que já sabes tocar', 'Lo que ya sabes tocar')
+                : w('Songs you will play', 'O que vais tocar', 'Lo que vas a tocar')}
             </h1>
           </section>
           <ul className="ft-levels">
@@ -71,7 +77,7 @@ function List() {
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
         <button onClick={() => showSong(null)}>
-          <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
+          <span aria-hidden="true">‹</span> {w('Map', 'Mapa', 'Mapa')}
         </button>
       </nav>
     </div>
@@ -110,49 +116,47 @@ function Whole({ song }: { song: Song }) {
     page.current?.scrollTo?.(0, 0);
   };
   return (
-    <Leave value={toList}>
-      <div className="ft-frame ft-lesson" ref={frame} data-lesson="songs" data-step={timed ? 'time' : 'pace'}>
-        <div className="ft-scroll" ref={page} key={String(timed)}>
-          {timed ? (
-            <InTime
-              {...props}
-              {...both}
-              label={say.time.label}
-              ask={say.time.ask}
-              copy={tune.bar === 3 ? say.three : say.four}
-              tunes={[tune]}
-              band={song.band && ((gap, lead) => band(MARCH, home, gap, lead))}
-              won={won}
-              wonCopy={name}
-            />
-          ) : (
-            <ReadLine
-              {...props}
-              {...(song.loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
-              label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
-              ask={say.read}
-              copy={name}
-              lines={song.lines.map((l) => l.notes.length)}
-              won={won}
-              wonCopy={name}
-              known
-            />
-          )}
-        </div>
-        <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
-          <button onClick={toList}>
-            <span aria-hidden="true">‹</span> {w('Songs', 'Canções', 'Canciones')}
-          </button>
-          {!song.loose && (
-            <button data-ready={(done && !timed) || undefined} onClick={turn}>
-              {timed ? w('At your pace', 'Ao teu ritmo', 'A tu ritmo') : say.time.label}{' '}
-              <span aria-hidden="true">›</span>
-            </button>
-          )}
-        </nav>
-        <Voice player={player} />
+    <div className="ft-frame ft-lesson" ref={frame} data-lesson="songs" data-step={timed ? 'time' : 'pace'}>
+      <div className="ft-scroll" ref={page} key={String(timed)}>
+        {timed ? (
+          <InTime
+            {...props}
+            {...both}
+            label={say.time.label}
+            ask={say.time.ask}
+            copy={tune.bar === 3 ? say.three : say.four}
+            tunes={[tune]}
+            band={song.band && ((gap, lead) => band(MARCH, home, gap, lead))}
+            won={won}
+            wonCopy={name}
+          />
+        ) : (
+          <ReadLine
+            {...props}
+            {...(song.loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
+            label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
+            ask={say.read}
+            copy={name}
+            lines={song.lines.map((l) => l.notes.length)}
+            won={won}
+            wonCopy={name}
+            known
+          />
+        )}
       </div>
-    </Leave>
+      <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
+        <button onClick={toList}>
+          <span aria-hidden="true">‹</span> {w('Songs', 'Canções', 'Canciones')}
+        </button>
+        {!song.loose && (
+          <button data-ready={(done && !timed) || undefined} onClick={turn}>
+            {timed ? w('At your pace', 'Ao teu ritmo', 'A tu ritmo') : say.time.label}{' '}
+            <span aria-hidden="true">›</span>
+          </button>
+        )}
+      </nav>
+      <Voice player={player} />
+    </div>
   );
 }
 

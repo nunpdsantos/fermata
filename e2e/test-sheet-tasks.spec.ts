@@ -62,7 +62,7 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     // n5: the levels, under the next lesson.
     says('new', 'n5', app('nav.learn'), label('firstNotes'));
     await path(page);
-    await expect(page.locator('.ft-levels button', { hasText: label('firstNotes') })).toContainText('2');
+    await expect(page.locator('.ft-map h2', { hasText: label('firstNotes') })).toContainText('2');
     // n6: the band.
     says('new', 'n6', app('nav.explore'), label('playAlong'));
     await tab(page, 'nav.explore');
@@ -129,10 +129,9 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await expect(page.getByRole('dialog')).toContainText(idea);
     expect(sheet[lang].guide.sections[4].items[3]).toContain(idea);
     await page.keyboard.press('Escape');
-    // p7: level 6, its first dot.
+    // p7: level 6, its first note.
     await path(page);
-    await page.locator('.ft-levels button', { hasText: /^6/ }).click();
-    await page.locator('.ft-climb button').first().click();
+    await page.locator('.ft-map section', { hasText: /^6/ }).locator('.ft-climb button').first().click();
     await expect(page.locator('h1.ft-question')).toHaveText(label('threeAtOnce'));
     await page.locator('.ft-go').click();
     await expect(page.locator('.ft-lesson[data-step="path"]')).toHaveCount(0);
