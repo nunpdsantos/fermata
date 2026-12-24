@@ -2,22 +2,19 @@ import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { FRONT_KEY } from '../courseSave';
 import { closeLesson, useLesson } from '../lesson/place';
-import { onLearnTab } from '../session';
+import { onLearnTab, useStudio } from '../session';
 import { EARNED, LEVELS, type SongId } from './course';
 
 /**
- * The new way in, while it is being tried (December 2026): `/?try=start`
- * opens it, for this tab only, and nothing links to it. A first tune instead
- * of a question, then a path that always shows the next lesson, and an
- * Explore with two things in it. The full Explore stays behind "All tools".
+ * Studio's way in, for everybody since release 24 (24 December 2026): a first
+ * tune instead of a question, then a path that always shows the next lesson,
+ * and an Explore with two things in it. The full Explore stays behind "All
+ * tools". `/?try=start`, the testers' link from before that, opens Learn.
  */
-const TAB_KEY = 'fermatina.studio.front';
-
 interface Front {
-  on: boolean;
   /** The first tune has been played. */
   played: boolean;
-  /** It has been, or whoever is here said they already play: Learn opens on the path. */
+  /** It has been, or whoever is here has used the app before, or said they already play: Learn opens on the path. */
   past: boolean;
   /** The first tune is on screen, whether it is the first time or not. */
   tune: boolean;
@@ -29,27 +26,22 @@ interface Front {
   known: readonly SongId[];
 }
 function initial(): Front {
-  const front: Front = { on: false, played: false, past: false, tune: true, level: 0, song: null, known: [] };
+  const front: Front = { played: false, past: false, tune: true, level: 0, song: null, known: [] };
+  const newcomer = useStudio.getState().welcome;
   try {
     const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}');
     front.played = saved.played === true;
     front.level = LEVELS[saved.level]?.lessons ? saved.level : 0;
     front.past = front.played || saved.past === true;
-    front.tune = !front.past;
     if (Array.isArray(saved.known))
       front.known = (Object.keys(EARNED) as SongId[]).filter((id) => saved.known.includes(id));
-    front.on = sessionStorage.getItem(TAB_KEY) === 'on';
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
+  front.past ||= !newcomer;
+  front.tune = !front.past;
   const url = new URL(location.href);
   if (frontIn(url.search)) {
-    front.on = true;
-    try {
-      sessionStorage.setItem(TAB_KEY, 'on');
-    } catch {
-      /* This page only. */
-    }
     url.searchParams.delete('try');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     useLesson.setState({ open: null });

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, type ViewMode } from '../../state/store.ts';
-import { studio, switchEdition, useStudio, showPath, openLearn, setStudio } from '../../studio/session';
+import { studio, switchEdition, useStudio, openExplore, openLearn, setStudio } from '../../studio/session';
 import { Segment } from '../ui/Segment.tsx';
 import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
@@ -209,7 +209,7 @@ export function TopBar() {
       {studio ? (
         <nav className="ft-paths" aria-label={t('nav.appViews')}>
           <button id={view==='drill'?'tab-drill':'tab-learn'} aria-pressed={view!=='explore'||path!=='explore'} onClick={openLearn}>{t('nav.learn')}</button>
-          <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={()=>{setStudio({tools:false});showPath('explore')}}>{t('nav.explore')}</button>
+          <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={openExplore}>{t('nav.explore')}</button>
         </nav>
       ) : <Segment
         mode="tabs"
@@ -260,7 +260,7 @@ export function TopBar() {
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
             ...(!tourPlaying ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Try Studio','Experimentar Studio','Probar Studio'),onSelect:()=>switchEdition(view)}] : []),
             ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [
-              { id:'ft-course', label:text('Lessons & progress','Aulas e progresso','Lecciones y progreso'), onSelect:()=>setView('learn') },
+              { id:'ft-course', label:text('Theory lessons','Aulas de teoria','Lecciones de teoría'), onSelect:()=>setView('learn') },
               { id:'ft-practice', label:text('Practise','Praticar','Practicar'), onSelect:()=>setView('drill') },
             ]),
             ...(offerTuner ? [{ id: 'tuner', label: t('tunerEntry.menuItem'), onSelect: openTuner }] : []),

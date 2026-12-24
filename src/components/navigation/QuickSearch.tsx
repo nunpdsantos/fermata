@@ -229,7 +229,7 @@ export function QuickSearch() {
       r.action();
       if(studio && (r.type==='Chord'||r.type==='Scale'||r.type==='Key')){
         showTopic(r.type==='Chord'?'chords':r.type==='Key'?'keys':'scales');
-        setStudio({path:'explore',variant:0});
+        setStudio({path:'explore',variant:0,tools:true});
       }
       setQuickSearchOpen(false);
       setQuery('');

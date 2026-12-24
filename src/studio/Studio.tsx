@@ -32,7 +32,6 @@ import { getSynthConfig } from '../services/synthConfig';
 import { qualityName } from '../utils/qualityName';
 import { Board } from './Board';
 import { Panels } from './Panels';
-import { WelcomeDoors, WelcomeLine } from './Welcome';
 import { setStudio, useStudio, showPath, showTopic, subjects } from './session';
 import { getKeySignatureForScale } from '../utils/notationHelpers';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -62,7 +61,7 @@ const Glossary = lazy(() => import('../glossary/GlossaryHost'));
 const example = { chords: ['C', 'G', 'Am', 'F'], beats: DEFAULT_BEATS, bpm: DEFAULT_BPM };
 
 export default function Studio() {
-  const { topic, path, panel, variant, symbol, single, interval, index, welcome } = useStudio();
+  const { topic, path, panel, variant, symbol, single, interval, index } = useStudio();
   const { w, t, lang, labels, distance, inversion, noteName, noteLabel, keyName, halfSteps } = useWords();
   const key = useAppStore((s) => s.selectedKey),
     scale = useAppStore((s) => s.selectedScale);
@@ -327,7 +326,6 @@ export default function Studio() {
     if (sub === 'keys' && !['major', 'natural_minor'].includes(scale))
       selectScale(keyMode.root, keyMode.mode === 'minor' ? 'natural_minor' : 'major');
     showTopic(sub);
-    setStudio({ welcome: false });
   }
   const compare = chords && !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality);
   const home = sequence ? keyMode.root : key;
@@ -404,7 +402,6 @@ export default function Studio() {
             ? [info.signatureText, info.relative].filter(Boolean).join(' · ')
             : grip.notes.map(noteName).join(' · ');
   const canPlayBack = !sequence && !keys;
-  const welcoming = welcome && chords && path === 'learn' && !practice;
   const comparing = compare && !practice && !exploring && !explain;
   const changed = comparing && changedChord === chordSymbol(chord);
   const minor = chord.quality === 'minor';
@@ -444,7 +441,7 @@ export default function Studio() {
                 : w('Find the smallest step', 'Encontra o menor passo', 'Encuentra el paso menor');
   const solved = heard === 'yes';
   // A question waits for its answer: until then nothing on screen may give it away.
-  const answering = path === 'learn';
+  const answering = path === 'try';
   const asking = answering && !practice && !compare && !solved;
   // What a right answer teaches: about the note just played, not the one shown.
   function confirmation() {
@@ -685,26 +682,22 @@ export default function Studio() {
     </button>
   );
   return (
-    <div className="ft-frame" data-topic={topic} data-path={path} data-welcome={welcoming || undefined}>
+    <div className="ft-frame" data-topic={topic} data-path={path}>
       <div className="ft-scroll" ref={shown}>
         <div className="ft-page">
           <section className="ft-controls">
-            {welcoming ? (
-              <WelcomeLine />
-            ) : (
-              <div className="ft-context">
-                <button
-                  className="ft-overline"
-                  onClick={() => setStudio({ panel: sequence ? 'song' : 'choose' })}
-                >
-                  {labels[topic]}
-                  {!exploring && ' ﹀'}
-                </button>
-                {exploring
-                  ? secondary(w('Explain this', 'Explicar', 'Explícame'), () => showPath('explain'))
-                  : secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))}
-              </div>
-            )}
+            <div className="ft-context">
+              <button
+                className="ft-overline"
+                onClick={() => setStudio({ panel: sequence ? 'song' : 'choose' })}
+              >
+                {labels[topic]}
+                {!exploring && ' ﹀'}
+              </button>
+              {exploring
+                ? secondary(w('Explain this', 'Explicar', 'Explícame'), () => showPath('explain'))
+                : secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))}
+            </div>
             {exploring ? (
               <>
                 <div className="ft-head">
@@ -845,51 +838,47 @@ export default function Studio() {
               canReveal={!target && (!asking || notes)}
               quiet={asking}
               stacked={chords || sequence}
-              tight={welcoming || sideways || small}
+              tight={sideways || small}
               signature={keys ? (getKeySignatureForScale(key, scale) ?? undefined) : undefined}
             />
             {/* Under the board: nothing may move under the finger that has just answered. */}
             {answering && circle}
-            {welcoming ? (
-              <WelcomeDoors />
-            ) : (
-              <div className="ft-links">
-                {exploring || explain
+            <div className="ft-links">
+              {exploring || explain
+                ? secondary(
+                    chords
+                      ? w('Related keys', 'Tonalidades', 'Tonalidades')
+                      : scales
+                        ? w('Compare', 'Comparar', 'Comparar')
+                        : sequence
+                          ? w('Edit chords', 'Editar acordes', 'Editar acordes')
+                          : w('More', 'Mais', 'Más'),
+                    () => setStudio({ panel: scales ? 'compare' : sequence ? 'song' : 'related' }),
+                  )
+                : canPlayBack
                   ? secondary(
-                      chords
-                        ? w('Related keys', 'Tonalidades', 'Tonalidades')
-                        : scales
-                          ? w('Compare', 'Comparar', 'Comparar')
-                          : sequence
-                            ? w('Edit chords', 'Editar acordes', 'Editar acordes')
-                            : w('More', 'Mais', 'Más'),
-                      () => setStudio({ panel: scales ? 'compare' : sequence ? 'song' : 'related' }),
+                      practice
+                        ? w('Back to question', 'Voltar à pergunta', 'Volver a la pregunta')
+                        : w('Play it back', 'Repete', 'Repítelo'),
+                      () => {
+                        stop();
+                        practise(!practice);
+                        answer({ id: '', i: 0, miss: '' });
+                      },
                     )
+                  : secondary(w('Practise', 'Praticar', 'Practicar'), () =>
+                      useAppStore.getState().setView('drill'),
+                    )}
+              {explain
+                ? secondary(w('Try it', 'Experimentar', 'Practicar'), () => showPath('try'))
+                : exploring
+                  ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
                   : canPlayBack
-                    ? secondary(
-                        practice
-                          ? w('Back to question', 'Voltar à pergunta', 'Volver a la pregunta')
-                          : w('Play it back', 'Repete', 'Repítelo'),
-                        () => {
-                          stop();
-                          practise(!practice);
-                          answer({ id: '', i: 0, miss: '' });
-                        },
-                      )
-                    : secondary(w('Practise', 'Praticar', 'Practicar'), () =>
+                    ? secondary(w('Practise', 'Praticar', 'Practicar'), () =>
                         useAppStore.getState().setView('drill'),
-                      )}
-                {explain
-                  ? secondary(w('Try it', 'Experimentar', 'Practicar'), () => showPath('learn'))
-                  : exploring
-                    ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
-                    : canPlayBack
-                      ? secondary(w('Practise', 'Praticar', 'Practicar'), () =>
-                          useAppStore.getState().setView('drill'),
-                        )
-                      : secondary(w('Explore', 'Explorar', 'Explorar'), () => showPath('explore'))}
-              </div>
-            )}
+                      )
+                    : secondary(w('Explore', 'Explorar', 'Explorar'), () => showPath('explore'))}
+            </div>
           </div>
         </div>
       </div>

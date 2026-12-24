@@ -8,7 +8,7 @@
   addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
   localStorage.clear();
   sessionStorage.clear();
-  for (const [k, v] of Object.entries(JOB.saved)) localStorage.setItem(k, JSON.stringify(v));
+  for (const [k, v] of Object.entries(JOB.saved)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   localStorage.setItem('fermata-welcome-v1', 'seen');
 
   // A finger the script makes up cannot be captured.
@@ -52,7 +52,7 @@
       await shown('[role="dialog"]');
     },
     async lessons() {
-      await menu('Lessons & progress');
+      await menu('Theory lessons');
       await shown('#learn-panel button, #learn-panel a');
     },
     async practise() {

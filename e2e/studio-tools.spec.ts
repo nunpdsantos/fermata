@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { on, ready, visit } from './helpers/studioLessons';
+import { allTools, on, ready, visit } from './helpers/studioLessons';
 import { installFakeMidi, noteOff, noteOn, sendMidi } from './helpers/fakeMidi';
 import { launchWithFakeMic, micContext, micFixture, turnOnMic } from './helpers/micFixtures';
 import { ODE } from '../src/studio/front/ode';
@@ -18,6 +18,7 @@ const more = async (page: Page, item: string) => {
 for (const [w, h] of [[390, 664], [320, 568], [844, 390], [1440, 900]] as const)
   test(`the metronome covers nothing you press at ${w}×${h}`, async ({ browser }) => {
     const { page, context, errors } = await visit(browser, '/?view=explore', { w, h });
+    await allTools(page);
     await more(page, 'Metronome');
     const bar = page.getByTestId('metronome');
     await expect(bar).toHaveAttribute('data-measured', 'true');
@@ -91,6 +92,9 @@ test('the first tune is played on a real instrument, heard by the microphone, it
   await context.grantPermissions(['microphone']);
   const page = await context.newPage();
   await page.goto('/?try=start');
+  // Somebody who has used the app opens on the path, and the tune is its first lesson.
+  await on(page, 'path');
+  await page.locator('.ft-go').click();
   await on(page, 'first');
   await more(page, 'Tuner');
   await turnOnMic(page.getByRole('dialog'));

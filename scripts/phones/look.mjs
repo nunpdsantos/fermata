@@ -54,12 +54,14 @@ const rest = (app) => {
 const screens = (instrument, course) => {
   const app = { 'music-theory-app': { state: { instrument, lastView: 'explore' }, version: 6 } };
   const front = { [FRONT_KEY]: { played: true, past: true } };
+  // The first tune greets whoever has done nothing yet, an instrument chosen or not (src/state/welcomeGate.ts).
+  const fresh = { ...app, 'fermata-welcome-v1': 'pending' };
   return [
-    { name: 'first', url: '/?try=start', ready: '.ft-front[data-step="first"] .ft-board', saved: app },
-    { name: 'played', url: '/?try=start', ready: '.ft-front[data-step="first"] .ft-board', act: 'played', saved: app },
-    { name: 'path', url: '/?try=start', ready: '.ft-climb', scrolls: true, saved: { ...app, ...front } },
-    { name: 'along', url: '/?try=start', ready: '.ft-climb', act: 'along', saved: { ...app, ...front } },
-    { name: 'chords', url: '/?try=start', ready: '.ft-climb', act: 'chords', saved: { ...app, ...front } },
+    { name: 'first', url: '/', ready: '.ft-front[data-step="first"] .ft-board', saved: fresh },
+    { name: 'played', url: '/', ready: '.ft-front[data-step="first"] .ft-board', act: 'played', saved: fresh },
+    { name: 'path', url: '/', ready: '.ft-climb', scrolls: true, saved: { ...app, ...front } },
+    { name: 'along', url: '/', ready: '.ft-climb', act: 'along', saved: { ...app, ...front } },
+    { name: 'chords', url: '/', ready: '.ft-climb', act: 'chords', saved: { ...app, ...front } },
     ...rest(app),
     ...(course ? LESSONS : LESSONS.slice(0, 2)).flatMap(([id, steps]) =>
       steps.map((step, i) => ({

@@ -4,7 +4,10 @@ import { Voice } from '../lesson/parts';
 import { LESSONS, openLesson, useLesson } from '../lesson/place';
 import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
-import { showPath } from '../session';
+import { setStudio, showPath } from '../session';
+import { useAppStore } from '../../state/store';
+import { useInstall } from '../../hooks/usePWA';
+import { useOlderLesson } from './older';
 import { useWords } from '../words';
 import { CLIMB, EARNED, LEVELS, type Lesson } from './course';
 import { showLevel, showSong, showTune, useFront } from './front';
@@ -39,6 +42,8 @@ export default function Path() {
   const waiting = lessons.findIndex((l) => !done(l));
   const next = waiting < 0 ? lessons.length - 1 : waiting;
   const [picked, pick] = useState<number | null>(null);
+  const older = useOlderLesson();
+  const install = useInstall();
   const at = picked ?? next;
   const lesson = lessons[at];
   const { open } = lesson;
@@ -56,7 +61,10 @@ export default function Path() {
   };
   const start = () => {
     if (over && further !== undefined) to(further);
-    else if (over) showPath('explore');
+    else if (over) {
+      setStudio({ tools: false });
+      showPath('explore');
+    }
     else if (open === 'tune') showTune(true);
     else openLesson(open);
   };
@@ -141,6 +149,34 @@ export default function Path() {
                   )}
                 </li>
               ),
+            )}
+            <li>
+              <button className="ft-level" onClick={() => useAppStore.getState().setView('learn')}>
+                <b aria-hidden="true">+</b>
+                <span>
+                  {w('Theory lessons', 'Aulas de teoria', 'Lecciones de teoría')}
+                  <small>
+                    {older
+                      ? `${w('Carry on', 'Continuar', 'Continuar')} · ${older}`
+                      : w('To read, with questions', 'Para ler, com perguntas', 'Para leer, con preguntas')}
+                  </small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </li>
+            {install && (
+              <li>
+                <button className="ft-level" onClick={install}>
+                  <b aria-hidden="true">↓</b>
+                  <span>
+                    {w('Install Fermatina', 'Instalar a Fermatina', 'Instalar Fermatina')}
+                    <small>
+                      {w('It works without internet', 'Funciona sem internet', 'Funciona sin internet')}
+                    </small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              </li>
             )}
           </ul>
         </div>

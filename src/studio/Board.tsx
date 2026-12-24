@@ -28,7 +28,7 @@ interface Props {
   quiet?: boolean;
   /** The notes sound together: written as one stacked chord. */
   stacked?: boolean;
-  /** Give the empty room above the staff to the instrument (the welcome, on a short phone). */
+  /** Give the empty room above the staff to the instrument (a small phone, or one held sideways). */
   tight?: boolean;
   /** VexFlow's name for the key signature the staff opens with ("G", "Em"). */
   signature?: string;

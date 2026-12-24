@@ -9,15 +9,21 @@ import { WELCOME_KEY, WELCOME_SEEN, classicEntry } from './helpers/welcome';
  */
 test.use({ launchOptions: { args: ['--autoplay-policy=document-user-activation-required'] } });
 
-const guitar = [{ name: 'music-theory-app', value: '{"state":{"instrument":"guitar"},"version":6}' }];
+// A newcomer still ('pending'), with the guitar chosen.
+const guitar = [
+  { name: 'music-theory-app', value: '{"state":{"instrument":"guitar"},"version":6}' },
+  { name: WELCOME_KEY, value: 'pending' },
+];
 const classic = [classicEntry, { name: WELCOME_KEY, value: WELCOME_SEEN }];
 const FIRST: readonly [name: string, url: string, spot: string, saved?: typeof guitar][] = [
-  ['the green key of the first tune', '/?try=start', '.ft-board [data-target]'],
+  ['the green key of the first tune', '/', '.ft-board [data-target]'],
   ['the drum', '/?try=beat', '.ft-drum'],
   ['a key of a lesson', '/?try=staff', '.ft-board [data-midi="60"]'],
   ['a chord pad', '/?try=change', '.ft-pads button'],
-  ['a key of the opening page', '/', '.ft-board [data-midi="60"]'],
+  ['another key of the opening page', '/', '.ft-board [data-midi="60"]'],
   ['a fret of the opening page', '/', '.ft-board .ft-fret', guitar],
+  ['a key of Explore', '/?chord=C', '.ft-board [data-midi="60"]'],
+  ['a fret of Explore', '/?chord=C&inst=guitar', '.ft-board .ft-fret'],
   ['a key of Classic', '/', '[data-piano-key][data-midi="60"]', classic],
 ];
 const phone = (browser: Browser, baseURL: string, saved: typeof guitar = []) =>

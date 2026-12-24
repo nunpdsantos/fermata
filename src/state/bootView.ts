@@ -11,7 +11,7 @@ export function isViewMode(v: unknown): v is ViewMode {
   return (VALID_VIEWS as readonly unknown[]).includes(v);
 }
 
-/** Studio's new lessons, while they are being tried: `/?try=<id>` opens one (src/studio/lesson/place.ts). */
+/** Studio's lessons, by the name `/?try=<id>` opens each by (src/studio/lesson/place.ts); `try` is from when they were being tried. */
 const TRIAL_LESSONS = [
   'key',
   // Level 1
@@ -31,7 +31,7 @@ export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>
   TRIAL_LESSONS.find((id) => id === new URLSearchParams(search).get('try'));
 
-/** The new first screen, path and Explore, while they are being tried: `/?try=start` (src/studio/front/). */
+/** `/?try=start`, the testers' link: Studio, on Learn (src/studio/front/). */
 export const frontIn = (search: string) => new URLSearchParams(search).get('try') === 'start';
 
 /**

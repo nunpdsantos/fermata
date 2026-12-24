@@ -58,7 +58,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', Still);
   played.phrases = [];
   localStorage.clear();
-  useFront.setState({ on: true, played: false, past: false, tune: true, level: 0 });
+  useFront.setState({ played: false, past: false, tune: true, level: 0 });
   useLesson.setState({ open: null, at: unplayed() });
   useStudio.setState({ path: 'learn', tools: false });
   useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });

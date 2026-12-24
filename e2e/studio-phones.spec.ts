@@ -17,7 +17,8 @@ async function phone(browser: Browser, w: number, h: number, url: string, guitar
     await context.addInitScript(() => {
       if (localStorage.getItem('music-theory-app')) return;
       localStorage.setItem('music-theory-app', JSON.stringify({ state: { instrument: 'guitar', lastView: 'explore' }, version: 6 }));
-      localStorage.setItem('fermata-welcome-v1', 'seen');
+      // An instrument chosen on an earlier visit that went no further: still a newcomer.
+      localStorage.setItem('fermata-welcome-v1', 'pending');
     });
   const page = await context.newPage();
   await page.goto(url);

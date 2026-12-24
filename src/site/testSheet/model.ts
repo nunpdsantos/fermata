@@ -42,8 +42,8 @@ export const SHORT_CLOSING: readonly ClosingId[] = ['device', 'lang'];
 export const SHEET_STORAGE_KEY = 'fermatina-test-sheet-v2';
 
 /**
- * "Open Fermatina": the new way in while it is being tried (src/studio/front/),
- * in the sheet's language. Nothing public links to it but this hidden page.
+ * "Open Fermatina": Learn (src/studio/front/), in the sheet's language. The
+ * address is from when the course was being tried, and stays: sheets are out.
  */
 export const openAppHref = (lang: SheetLang): string => `/?try=start&lang=${lang}`;
 

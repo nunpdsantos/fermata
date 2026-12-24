@@ -10,9 +10,8 @@ import { onLearnTab, useStudio } from '../session';
  * own: a lesson opens again where it was left, and nothing else in the app
  * reads or counts it but the backup file (courseSave.ts).
  *
- * The lessons are being tried (December 2026). `/?try=<id>` and the path on
- * trial (`/?try=start`) are the only ways in: no screen links to them, and the
- * lessons of the same names in Learn are as they were.
+ * They are opened by the path, Learn's first screen (front/Path.tsx), and by
+ * `/?try=<id>`. The older lessons of the same names are as they were.
  */
 export const LESSONS = {
   key: ['hear', 'play', 'ear', 'ear2', 'why', 'use'],

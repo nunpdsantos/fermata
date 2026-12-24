@@ -1,8 +1,8 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { allTools, tryIt } from './helpers/studioLessons';
 
 /**
- * Studio's repairs of 22 December 2026, each as a visitor meets it: the first
- * screen, the way back to an open lesson, a phone held sideways, replies that
+ * Studio's repairs of 22 December 2026, each as a visitor meets it: the way back to an open lesson, a phone held sideways, replies that
  * talk about the note just played, chords and keys on the staff, search.
  */
 const EMPTY = { cookies: [], origins: [] };
@@ -21,56 +21,29 @@ async function visit(browser: Browser, opts: { lang?: Lang; w?: number; h?: numb
 const subject = (page: Page, i: number) => page.locator('.ft-topics button').nth(i);
 const heading = (page: Page) => page.locator('#learn-panel h1').first();
 
-const WELCOME = {
-  en: { line: 'Learn how music works by playing it. Free, no account.', name: 'C major', fresh: "I'm new to music", notes: 'C · E · G' },
-  pt: { line: 'Aprende como funciona a música, a tocar. Grátis, sem conta.', name: 'C (Dó) maior', fresh: 'A música é nova para mim', notes: 'Dó · Mi · Sol' },
-  es: { line: 'Aprende cómo funciona la música, tocando. Gratis, sin cuenta.', name: 'C (Do) mayor', fresh: 'La música es nueva para mí', notes: 'Do · Mi · Sol' },
-} as const;
-for (const lang of ['en', 'pt', 'es'] as const) {
-  test(`a first visit in ${lang} says what this is and offers two ways in, with nothing to scroll`, async ({ browser }) => {
-    const { context, page } = await visit(browser, { lang, h: 664 });
-    const W = WELCOME[lang];
-    await expect(page.getByTestId('studio-welcome')).toHaveText(W.line);
-    await expect(page.locator('.ft-question')).toHaveText(W.name);
-    await expect(page.locator('.ft-copy')).toHaveText(W.notes);
-    const doors = page.getByTestId('studio-doors').getByRole('button');
-    await expect(doors).toHaveCount(2);
-    const bar = (await page.locator('.ft-topics').boundingBox())!;
-    const door = (await doors.last().boundingBox())!;
-    const last = bar.y > 300 ? bar.y : 664;
-    expect(door.y + door.height).toBeLessThanOrEqual(last);
-    expect(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
-    await doors.first().tap();
-    await expect(heading(page)).toBeVisible();
-    await page.reload();
-    await expect(page.getByTestId('studio-doors')).toHaveCount(0);
-    await context.close();
-  });
-}
-test('someone who plays says what they play and starts their own lessons; Learn returns to the lesson', async ({ browser }) => {
-  const { context, page } = await visit(browser);
-  await page.getByTestId('studio-doors').getByRole('button').last().tap();
-  await page.getByTestId('studio-doors').getByRole('button', { name: 'Guitar' }).tap();
+test('Learn returns to the lesson Explore was opened from, then to the path', async ({ browser }) => {
+  const { context, page } = await visit(browser, { url: '/?lesson=l1u35m1&inst=guitar' });
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
-  await page.locator('#tab-explore').tap();
-  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await allTools(page);
   await expect(page.locator('.ft-guitar')).toBeVisible();
   await page.locator('#tab-learn').tap();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await page.locator('#tab-learn').tap();
-  await expect(page.locator('.ft-question')).toBeVisible();
+  await expect(page.locator('.ft-front')).toBeVisible();
   await context.close();
 });
 test('Dó Ré Mi, once turned off, stays off', async ({ browser }) => {
   const { context, page } = await visit(browser, { lang: 'pt' });
-  await expect(page.locator('.ft-question')).toHaveText('C (Dó) maior');
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'first');
+  await allTools(page);
+  await expect(page.getByTestId('studio-title')).toContainText('C (Dó) maior');
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('music-theory-app')!);
     delete save.state.showSolfege;
     localStorage.setItem('music-theory-app', JSON.stringify(save));
   });
   await page.reload();
-  await expect(page.locator('.ft-question')).toHaveText('C maior');
+  await expect(page.getByTestId('studio-title')).toContainText('C maior');
   await context.close();
 });
 for (const [w, h] of [[844, 390], [667, 375], [640, 360]] as const) {
@@ -90,6 +63,7 @@ for (const [w, h] of [[844, 390], [667, 375], [640, 360]] as const) {
 }
 test('a chord is one chord on the staff, and a key is written with its signature', async ({ browser }) => {
   const { context, page } = await visit(browser);
+  await allTools(page);
   const drawing = page.locator('.ft-staff svg').first();
   await expect(drawing.locator('.vf-notehead')).toHaveCount(3);
   const xs = await drawing.locator('.vf-notehead').evaluateAll((heads) => heads.map((e) => Math.round(e.getBoundingClientRect().x)));
@@ -103,6 +77,7 @@ test('a chord is one chord on the staff, and a key is written with its signature
 });
 test('a right answer is about the note just played', async ({ browser }) => {
   const { context, page } = await visit(browser);
+  await tryIt(page);
   await subject(page, 0).tap();
   const first = Number(await page.locator('[data-chosen]').first().getAttribute('data-midi'));
   const other = page.locator(`[data-midi="${first + 12}"], [data-midi="${first - 12}"]`).first();
@@ -147,8 +122,7 @@ test('a chord found from a lesson opens in Explore, with the keyboard on its nam
 test('every button around the instrument is a full target for a thumb, down to 320 px', async ({ browser }) => {
   for (const [lang, w, h] of [['en', 320, 568], ['pt', 375, 549], ['pt', 390, 664], ['es', 844, 390], ['en', 812, 320]] as const) {
     const { context, page } = await visit(browser, { lang, w, h });
-    await page.locator('#tab-explore').tap();
-    await expect(page.getByTestId('studio-title')).toBeVisible();
+    await allTools(page);
     const small = await page.locator('.app-topbar button:visible, .ft-frame button:visible').evaluateAll((all) =>
       all.filter((e) => !e.closest('.ft-piano, .ft-guitar, .ft-neck, .ft-staff')).map((e) => ({ name: e.getAttribute('aria-label') ?? e.textContent, box: e.getBoundingClientRect() }))
         .filter(({ box }) => box.width < 43.5 || box.height < 43.5).map(({ name, box }) => `${name} ${box.width}×${box.height}`));
