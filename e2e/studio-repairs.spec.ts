@@ -145,7 +145,7 @@ test('a chord found from a lesson opens in Explore, with the keyboard on its nam
   await context.close();
 });
 test('every button around the instrument is a full target for a thumb, down to 320 px', async ({ browser }) => {
-  for (const [lang, w, h] of [['en', 320, 568], ['pt', 390, 664], ['es', 844, 390]] as const) {
+  for (const [lang, w, h] of [['en', 320, 568], ['pt', 375, 549], ['pt', 390, 664], ['es', 844, 390], ['en', 812, 320]] as const) {
     const { context, page } = await visit(browser, { lang, w, h });
     await page.locator('#tab-explore').tap();
     await expect(page.getByTestId('studio-title')).toBeVisible();

@@ -82,6 +82,7 @@ export default function Studio() {
   const glossary = useGlossaryUi((s) => s.wanted);
   // A phone held sideways: the staff gives its empty room to the instrument.
   const sideways = useMediaQuery('(max-height: 525px) and (min-width: 555px)');
+  const small = useMediaQuery('(max-height: 600px) and (orientation: portrait)');
   const notes = topic === 'notes',
     intervals = topic === 'intervals',
     chords = topic === 'chords',
@@ -844,7 +845,7 @@ export default function Studio() {
               canReveal={!target && (!asking || notes)}
               quiet={asking}
               stacked={chords || sequence}
-              tight={welcoming || sideways}
+              tight={welcoming || sideways || small}
               signature={keys ? (getKeySignatureForScale(key, scale) ?? undefined) : undefined}
             />
             {/* Under the board: nothing may move under the finger that has just answered. */}
