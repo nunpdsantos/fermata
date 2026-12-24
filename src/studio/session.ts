@@ -50,6 +50,8 @@ interface Session {
   solfege: boolean;
   /** Every tool of Explore, not only the simple one (while the new way in is tried, front/front.ts). Never saved. */
   tools: boolean;
+  /** A lesson or a screen of the new way in is up, where the title is the instruction: no offer covers it. Never saved. */
+  playing: boolean;
   /** A first visit: the opening screen says what this is and offers two ways in. Never saved. */
   welcome: boolean;
 }
@@ -70,6 +72,7 @@ function initial(): Session {
     made: '',
     solfege: false,
     tools: false,
+    playing: false,
     welcome: false,
   };
   if (!studio) return s;

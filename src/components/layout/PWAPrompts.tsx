@@ -1,4 +1,4 @@
-import { studio } from '../../studio/session';
+import { studio, useStudio } from '../../studio/session';
 import { useTranslation } from 'react-i18next';
 import { usePWA } from '../../hooks/usePWA.ts';
 import { noteFor } from '../../services/appVersion.ts';
@@ -50,7 +50,11 @@ export function PWAPrompts() {
     </p>
   ) : null;
 
-  const anyCard = showUpdate || finishUpdate || !!updated || offlineCard || canInstall;
+  // An offer, not a task: it waits while a Studio lesson is on screen, whose title it would cover.
+  const playing = useStudio((s) => s.playing);
+  const offerInstall = canInstall && !playing;
+
+  const anyCard = showUpdate || finishUpdate || !!updated || offlineCard || offerInstall;
 
   // ONE stack, highest priority first (update > finish updating > updated > offline-ready > install).
   // Each toast used to fix itself at the same spot, so later ones covered the
@@ -104,7 +108,7 @@ export function PWAPrompts() {
       )}
 
       {/* Install prompt */}
-      {canInstall && (
+      {offerInstall && (
         <Toast
           message={t('pwa.installPrompt')}
           action={t('common.install')}

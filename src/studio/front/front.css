@@ -201,6 +201,16 @@
   .ft-front[data-step='first'] {
     --above: 256px;
   }
+  /* The tune's picture takes some of what a tall phone has to spare, as much before the last note as after it. */
+  .ft-front[data-step='first'] {
+    --board: calc((min(100cqw, 680px) - 40px) * 0.8);
+  }
+  .ft-front[data-step='first']:has(.ft-guitar) {
+    --board: 340px;
+  }
+  .ft-front[data-step='first'] .ft-shape {
+    --room: clamp(84px, 100cqh - 260px - var(--board), 160px);
+  }
   .ft-front[data-step='along'] {
     --above: 312px;
   }

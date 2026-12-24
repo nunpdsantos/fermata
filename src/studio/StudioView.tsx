@@ -88,6 +88,11 @@ export default function StudioView() {
         : front && path === 'explore' && !tools
           ? Playground
           : null;
+  const playing = !!Screen;
+  useEffect(() => {
+    setStudio({ playing });
+    return () => setStudio({ playing: false });
+  }, [playing]);
   // Chords searched for are shown by the full Explore, which takes the request once it is on screen.
   const asked = useProgressionRequest() !== null && !!Screen;
   useEffect(() => {

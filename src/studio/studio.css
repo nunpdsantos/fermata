@@ -968,6 +968,11 @@ html[data-metro-room] .ft-frame {
     /* Keep the actions above the subject bar on tall phones, including safe areas. */
     height: clamp(201px, min(32dvh, 100cqh - 487px), 340px);
   }
+  /* A key is never longer than a real one (150 mm by 23.5): a tall phone has room to spare, not a taller piano. */
+  .ft-piano {
+    --real: calc((min(100cqw, 680px) - 40px) / var(--keys, 8) * 6.4);
+    max-height: max(200px, var(--real));
+  }
   .ft-circle .cof-root svg {
     max-width: 344px;
   }

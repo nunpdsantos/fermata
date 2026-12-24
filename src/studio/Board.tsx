@@ -287,7 +287,7 @@ export function Board({
         </div>
       )}
       {piano ? (
-        <div className="ft-piano">
+        <div className="ft-piano" style={{ '--keys': visible.length } as React.CSSProperties}>
           {visible.map((n, i) => (
             <div key={n}>
               {key(n)}

@@ -945,6 +945,10 @@
     gap: 16px;
     padding-bottom: 14px;
   }
+  /* What a tall phone has to spare goes round the instrument. */
+  .ft-lesson .ft-stage:has(> .ft-board) {
+    margin-block: auto;
+  }
   .ft-lesson .ft-copy {
     min-height: 2.7em;
   }
@@ -973,7 +977,10 @@
     --least: 100px;
   }
   .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
-    height: clamp(146px, 100cqh - 366px, 330px);
+    height: clamp(146px, 100cqh - 392px, 330px);
+  }
+  .ft-lesson:has(.ft-controls .ft-paper) .ft-drum {
+    --skin: clamp(170px, 100cqh - 380px, 330px);
   }
   .ft-lesson :is(.ft-piano, .ft-guitar) {
     height: clamp(176px, 100cqh - 356px, 330px);
@@ -1009,6 +1016,12 @@
   }
 }
 @media (max-height: 770px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
+    height: clamp(146px, 100cqh - 366px, 330px);
+  }
+  .ft-lesson:has(.ft-controls .ft-paper) .ft-drum {
+    --skin: clamp(170px, 100cqh - 356px, 330px);
+  }
   .ft-lesson .ft-question {
     font-size: 30px;
   }

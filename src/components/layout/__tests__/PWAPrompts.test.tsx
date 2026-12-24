@@ -68,6 +68,21 @@ describe('PWA toasts never overlap (review B1)', () => {
     expect(within(toasts[2]).getByRole('button', { name: /install/i })).toBeTruthy();
   });
 
+  it('the install offer waits while a Studio lesson is on screen; an update does not', async () => {
+    const { stub, PWAPrompts } = await fresh();
+    const { setStudio } = await import('../../../studio/session');
+    render(<PWAPrompts />);
+    fireEvent.pointerDown(window);
+    act(() => {
+      setStudio({ playing: true });
+      stub.lastOptions!.onNeedRefresh!();
+      fireInstallPrompt();
+    });
+    expect(screen.getAllByRole('alert').map((t) => t.textContent)).toEqual([expect.stringMatching(/new version/i)]);
+    act(() => setStudio({ playing: false }));
+    expect(screen.getAllByRole('alert')[1].textContent).toMatch(/install/i);
+  });
+
   it('no toast → no stack element at all', async () => {
     const { PWAPrompts } = await fresh();
     const { container } = render(<PWAPrompts />);
