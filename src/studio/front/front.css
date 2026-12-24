@@ -54,7 +54,7 @@
   --gap: clamp(6.5px, (100cqh - 395px) / 40, 13px);
 }
 .ft-map section {
-  padding-top: 3px;
+  padding-top: 2px;
 }
 .ft-map h2,
 .ft-more h2 {
@@ -149,7 +149,7 @@
 }
 .ft-more {
   margin-top: 4px;
-  padding-top: 7px;
+  padding-top: 6px;
   border-top: 1px solid var(--ft-rule);
 }
 .ft-more div {
