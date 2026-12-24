@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StaffNotation } from '../components/notation/StaffNotation';
 import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
 import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers';
@@ -82,8 +82,10 @@ export function Board({
   const [layout, layoutChanged] = useState<StaffLayoutInfo | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(340);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ref.current) return;
+    // Known before the first picture: the observer speaks only after it, and the keys would change under the eye.
+    if (ref.current.clientWidth) setWidth(ref.current.clientWidth);
     const observer = new ResizeObserver((entries) => setWidth(entries[0].contentRect.width));
     observer.observe(ref.current);
     return () => observer.disconnect();
