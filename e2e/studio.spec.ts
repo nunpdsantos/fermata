@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { fine } from '../src/fermatinaMark';
+import { small } from '../src/fermatinaMark';
 
 test.use({
   storageState: { cookies: [], origins: [] },
@@ -30,7 +30,7 @@ async function checkNotes(page: Page, bass?: number) {
 }
 test('the fermata stays clear of the name and the navigation across phone and tablet widths', async ({ page }) => {
   await page.goto('/?lang=en');
-  await expect(page.locator('.app-mark path')).toHaveAttribute('d', fine.arc);
+  await expect(page.locator('.app-mark path')).toHaveAttribute('d', small.arc);
   for (const [width, gap] of [[375, 0], [381, 6], [390, 6], [820, 7], [1024, 8]]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));

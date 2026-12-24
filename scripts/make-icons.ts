@@ -2,20 +2,25 @@
 // Run npm run pages:og as well when changing the shared outlines.
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { fine, hairline, markShapes } from '../src/fermatinaMark';
+import { large, markShapes, small } from '../src/fermatinaMark';
 
 const save = (name: string, data: Buffer | string) => writeFileSync(new URL('../public/' + name, import.meta.url), data);
 
+// The dot and the tips are at the mark's foot, so equal gaps above and below look
+// low: it stands 0.3 above the middle.
 function icon(kind: 'browser' | 'app' | 'apple' | 'maskable') {
-  const small = kind === 'browser';
-  const rounded = small || kind === 'app';
+  const tab = kind === 'browser';
+  const rounded = tab || kind === 'app';
   // Keep the maskable artwork within a circle whose radius is 40% of the tile.
-  // Apple and Android apply their own corner masks to an opaque square.
-  const scale = small ? 0.91 : kind === 'maskable' ? 0.78 : 0.84;
+  // Apple and Android apply their own corner masks to an opaque square; Android
+  // also crops the maskable one to about 86% of its width. At these sizes the
+  // mark is drawn about 70% as wide as the icon on every home screen.
+  const scale = tab ? 0.91 : kind === 'maskable' ? 0.73 : 0.85;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
-  <rect width="24" height="24" rx="${rounded ? 5 : 0}" fill="#faf7ef"/>
-  <g fill="#a65a2a" transform="translate(12 12) scale(${scale}) translate(-12 -11.6)">
-    ${markShapes(small ? fine : hairline)}
+  <linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0763a"/><stop offset="1" stop-color="#c2561f"/></linearGradient>
+  <rect width="24" height="24" rx="${rounded ? 5 : 0}" fill="url(#o)"/>
+  <g fill="#fffaf1" transform="translate(12 11.7) scale(${scale}) translate(-12 -12)">
+    ${markShapes(tab ? small : large)}
   </g>
 </svg>\n`;
 }

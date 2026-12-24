@@ -1,7 +1,7 @@
-import { fine, hairline } from '../../fermatinaMark';
+import { large, small } from '../../fermatinaMark';
 
 export function FermatinaMark({ size, className }: { size: 22 | 32; className?: string }) {
-  const mark = size === 22 ? fine : hairline;
+  const mark = size === 22 ? small : large;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="var(--accent)" className={className} aria-hidden="true">
       <path d={mark.arc} />
