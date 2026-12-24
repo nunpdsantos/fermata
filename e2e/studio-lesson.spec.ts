@@ -319,7 +319,7 @@ test('the keyboard alone can do it', async ({ browser }) => {
   await step(page, 'climb');
   await expect(page.locator('.ft-lesson h1')).toBeFocused();
   for (const n of [60, 62, 64, 65]) await page.locator(`.ft-board [data-midi="${n}"]`).press('Enter');
-  await expect(page.locator('.ft-lesson h1')).toHaveText('✓Great! Now go down');
+  await expect(page.locator('.ft-lesson h1')).toHaveText('✓Great! Now 4 going down');
   await context.close();
 });
 
