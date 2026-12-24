@@ -77,11 +77,14 @@
   };
 
   async function look() {
-    // The browser's own bars may still be moving: only what is still so counts.
+    // The browser's own bars may still be moving: only what is still so after six
+    // seconds counts, and how long it took is written down.
+    let was;
     for (let i = 0; ; i++) {
       const seen = measure();
-      if (!seen.wrong.length || i === 3) return seen;
-      await wait(900);
+      if (!seen.wrong.length || i === 12) return was && !seen.wrong.length ? { ...seen, settled: `${was} for ${i / 2} s` } : seen;
+      was ??= seen.wrong.join('; ');
+      await wait(500);
     }
   }
   function measure() {
@@ -105,7 +108,7 @@
         if (height && bottom > floor + 1.5) wrong.push(`${el.className || el.textContent.slice(0, 20)} is under the foot`);
       }
     const foot = document.querySelector('.ft-foot, .ft-topics')?.getBoundingClientRect();
-    if (foot && foot.bottom > innerHeight + 1) wrong.push('the foot is off the screen');
+    if (foot && foot.bottom > innerHeight + 1) wrong.push(`the foot is off the screen: it ends at ${Math.round(foot.bottom)}, the page at ${innerHeight}, what is seen of it at ${Math.round(visualViewport.height)}`);
     // Nothing to press may stand past the side of the screen, unless its row slides.
     for (const el of all('button, a[href], select, input')) {
       const { left, right, width, height } = el.getBoundingClientRect();

@@ -145,6 +145,7 @@ async function visit(phone, instrument, { open, shot }, course = instrument === 
   writeFileSync(`${folder}.json`, JSON.stringify({ label, view, results }, null, 1));
   const line = `| ${label} | ${view ? `${view[0]} × ${view[1]} at ${view[2]}` : '?'} | ${results.length} | ${wrong.length || 'none'} | ${Math.round((Date.now() - started) / 1000)} s |`;
   console.log(line);
+  for (const r of results.filter((r) => r.settled)) console.log(`   (${r.name} settled late: ${r.settled})`);
   for (const r of wrong.slice(0, 30)) console.log(`   ${r.name}: ${r.wrong.join('; ')}`);
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n' + wrong.map((r) => `| | ${r.name} | ${r.wrong.join('; ')} | | |\n`).join(''));
@@ -197,7 +198,7 @@ if (kind === 'iphone') {
   const online = () => /\tdevice$/m.test(sh('adb', 'devices'));
   const revive = () => {
     if (++falls > 6) throw new Error('the phone went down more than six times');
-    console.log('the phone went down: starting it again');
+    console.log(`the phone went down: starting it again. ${readFileSync(path.join(root, 'emulator.log'), 'utf8').match(/^the emulator ended.*$/gm)?.at(-1) ?? 'It left no word.'}`);
     execFileSync(process.env.PHONES_UP, { stdio: 'ignore', timeout: 460_000 });
     if (screen) dress(...screen);
   };

@@ -6,8 +6,12 @@ export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/avd}"
 # What is left of one that went down would keep the new one from starting.
 pkill -f -- '-avd phone' && sleep 5
 rm -f "$ANDROID_AVD_HOME"/phone.avd/*.lock
-nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
-  -gpu swiftshader_indirect -feature -Vulkan -memory 4096 -cores 3 >> emulator.log 2>&1 &
+(
+  "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot \
+    -gpu swiftshader_indirect -feature -Vulkan -memory 4096 -cores 3
+  echo "the emulator ended with $?; $(free -m | awk '/Mem/ {print $7}') MB free; $(sudo dmesg | tail -3 | tr '\n' ' ')"
+) >> emulator.log 2>&1 < /dev/null &
+disown
 # Asked from here each time: the phone drops the line more than once while it starts.
 up=
 for _ in $(seq 1 100); do
