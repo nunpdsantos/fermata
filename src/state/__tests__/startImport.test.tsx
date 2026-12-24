@@ -39,6 +39,8 @@ const SAVED: Record<(typeof BACKUP_KEYS)[number], string> = {
   } }, version: 4 }),
   'fermata-drill-v1': JSON.stringify(drillV3),
   'fermata-fingering-v1': JSON.stringify({ state: { overrides: {}, labelMode: 'degree' }, version: 1 }),
+  'fermatina.studio.lesson.v1': JSON.stringify({ open: null, at: { high: { step: 0, runs: 1, done: true }, beat: { step: 3, runs: 0 } } }),
+  'fermatina.studio.front.v1': JSON.stringify({ played: true, level: 1, known: ['hans'] }),
 };
 
 /** Today's export, written out: the envelope Settings → Export downloads (pretty-printed, 2 spaces). */
@@ -71,7 +73,7 @@ afterEach(() => {
 });
 
 describe('a backup file as the app exports it today', () => {
-  it('is what buildBackup makes of these saves (format "fermata-backup", the four stores)', () => {
+  it('is what buildBackup makes of these saves (format "fermata-backup", every store and the course)', () => {
     for (const [k, v] of Object.entries(SAVED)) localStorage.setItem(k, v);
     const built = buildBackup(localStorage);
     const today = JSON.parse(TODAYS_FILE);
@@ -82,6 +84,7 @@ describe('a backup file as the app exports it today', () => {
   });
 
   it('Settings → Your data → Import: asks first, then every store comes back byte for byte', async () => {
+    localStorage.setItem(WELCOME_KEY, 'pending');
     // This tab was on Explore with Settings open; the file's save was on Learn.
     window.history.replaceState({ fm: 1, i: 3, v: 'explore', s: '', l: 1 }, '');
     sessionStorage.setItem('fermatina-history-v1', '[[3,"explore",""]]');
@@ -91,6 +94,8 @@ describe('a backup file as the app exports it today', () => {
     await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
     expect(confirm).toHaveBeenCalledTimes(1);
     for (const [k, v] of Object.entries(SAVED)) expect(localStorage.getItem(k), k).toBe(v);
+    // On a new phone this is still a first visit: with their progress brought in, it is one no longer.
+    expect(localStorage.getItem(WELCOME_KEY)).toBe('seen');
     // The place is the imported save's (its Learn), at the same position; the tab's old record is gone.
     expect(window.history.state).toEqual({ fm: 1, i: 3, v: 'learn', l: 0 });
     expect(sessionStorage.getItem('fermatina-history-v1')).toBeNull();

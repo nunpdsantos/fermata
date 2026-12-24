@@ -2,12 +2,13 @@ import { createContext } from 'react';
 import { create } from 'zustand';
 import { trialIn, type TrialLesson } from '../../state/bootView';
 import { useAppStore } from '../../state/store';
+import { LESSON_KEY, readPlace, type Place } from '../courseSave';
 import { onLearnTab, useStudio } from '../session';
 
 /**
  * Studio's own lessons and where the learner is in each, kept in a key of its
  * own: a lesson opens again where it was left, and nothing else in the app
- * reads or counts it.
+ * reads or counts it but the backup file (courseSave.ts).
  *
  * The lessons are being tried (December 2026). `/?try=<id>` and the path on
  * trial (`/?try=start`) are the only ways in: no screen links to them, and the
@@ -52,36 +53,24 @@ export const LESSONS = {
   song: ['slow', 'chords', 'line', 'band'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
-interface Place {
-  step: number;
-  /** Times finished or started again: the next time asks other questions. */
-  runs: number;
-  /** Finished at least once. */
-  done?: boolean;
-}
 interface Lessons {
   open: LessonId | null;
   at: Record<LessonId, Place>;
 }
-export const LESSON_KEY = 'fermatina.studio.lesson.v1';
+export { LESSON_KEY };
 
 const ids = Object.keys(LESSONS) as LessonId[];
 /** Every lesson at its beginning. */
 export const unplayed = () =>
   Object.fromEntries(ids.map((id) => [id, { step: 0, runs: 0 }])) as Record<LessonId, Place>;
-const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : 0);
 function initial(): Lessons {
   const lessons: Lessons = { open: null, at: unplayed() };
   try {
     const v = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}');
     lessons.open = ids.find((id) => id === v.open) ?? null;
     for (const id of ids) {
-      const step = count(v.at?.[id]?.step);
-      lessons.at[id] = {
-        step: step < LESSONS[id].length ? step : 0,
-        runs: count(v.at?.[id]?.runs),
-        ...(v.at?.[id]?.done === true && { done: true }),
-      };
+      const place = readPlace(v.at?.[id]);
+      lessons.at[id] = { ...place, step: place.step < LESSONS[id].length ? place.step : 0 };
     }
   } catch {
     /* Private browsing, or not ours: from the beginning. */
@@ -103,8 +92,9 @@ const save = ({ open, at }: Lessons) => {
     // Another tab may have finished lessons since this one was opened.
     const kept = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
     const all = ids.map((id) => {
-      const runs = Math.max(at[id].runs, count(kept?.[id]?.runs));
-      const done = at[id].done || kept?.[id]?.done === true;
+      const other = readPlace(kept?.[id]);
+      const runs = Math.max(at[id].runs, other.runs);
+      const done = at[id].done || other.done;
       return [id, { step: at[id].step, runs, ...(done && { done }) }];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));

@@ -26,7 +26,8 @@
       "preferences": "preferences",
       "learnProgress": "Learn progress",
       "drillProgress": "Drill memory",
-      "guitarFingerings": "guitar fingerings"
+      "guitarFingerings": "guitar fingerings",
+      "course": "course progress"
     },
     "menuLabel": "Backup",
     "export": "Export backup",
