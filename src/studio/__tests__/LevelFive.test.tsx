@@ -59,9 +59,9 @@ const staff = () => screen.getByRole('img', { name: /Staff/ }).getAttribute('ari
 describe('How far apart', () => {
   it('is counted key by key, both ends included', async () => {
     open('count', 'count');
-    expect(heading()).toBe('Count from C to E');
+    expect(heading()).toBe('Play every note, C to E');
     await press(60, 64);
-    expect(heading()).toBe('✗Count from C to E');
+    expect(heading()).toBe('✗Play every note, C to E');
     expect(copy()).toBe('That was E.');
     await press(62, 64);
     expect(heading()).toBe('✓C to E: a third');
@@ -83,9 +83,9 @@ describe('How far apart', () => {
   });
   it('is played, up and down', async () => {
     open('count', 'play');
-    expect(heading()).toBe('A 3rd up from C');
+    expect(heading()).toBe('Go up a 3rd from C');
     await press(64, 67);
-    expect(heading()).toBe('A 3rd down from A');
+    expect(heading()).toBe('Go down a 3rd from A');
     await press(...up(JUMPS.slice(2).map(([, to]) => to)));
     expect(heading()).toBe('✓You can count them');
     expect(ready()).toBe(true);
@@ -95,7 +95,7 @@ describe('How far apart', () => {
 describe('Two kinds of third', () => {
   it('are found by counting half steps: major has four', async () => {
     open('third', 'major');
-    expect(heading()).toBe('4 half steps up from C');
+    expect(heading()).toBe('Go up 4 half steps from C');
     await press(...up(MAJORS.map(([, to]) => to)));
     expect(heading()).toBe('✓That is a major third');
   });
@@ -152,9 +152,9 @@ describe('Wide jumps', () => {
   });
   it('an octave is asked for by its name', async () => {
     open('wide', 'play');
-    expect(heading()).toBe('A 6th up from C');
+    expect(heading()).toBe('Go up a 6th from C');
     await press(69);
-    expect(heading()).toBe('An octave up from C');
+    expect(heading()).toBe('Go up an octave from C');
     await press(...up(WIDE.slice(1).map(([, to]) => to)));
     expect(ready()).toBe(true);
   });
@@ -176,7 +176,7 @@ describe('By ear alone', () => {
     await press(60, 69);
     expect(heading()).toBe('↓Go lower');
     await press(69);
-    expect(heading()).toBe('✗A 3rd up from C');
+    expect(heading()).toBe('✗Go up a 3rd from C');
     expect(all('[data-target]')).toHaveLength(0);
     await press(69);
     expect(all('[data-target]')).toHaveLength(1);
@@ -200,7 +200,7 @@ describe('Work out a tune', () => {
     await press(60, 60);
     expect(staff()!.match(/\?/g)).toHaveLength(4);
     await press(62, 60, 64, 64);
-    expect(heading()).toBe('✗A 4th up from C');
+    expect(heading()).toBe('✗Go up a 4th from C');
     await press(65, 64);
     expect(copy()).toBe('The jump is a fourth.');
     expect(staff()).not.toContain('?');

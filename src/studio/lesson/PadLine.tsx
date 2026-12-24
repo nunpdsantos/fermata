@@ -48,7 +48,7 @@ export function PadLine({ player, done, label, copy, line, pads, won, wonCopy }:
     <Page
       label={`${label} · ${found} / ${chords.length}`}
       verdict={finished ? 'right' : wrong ? 'wrong' : undefined}
-      title={finished ? won : w('Play ', 'Toca ', 'Toca ') + name(next)}
+      title={finished ? won : w('Press ', 'Carrega em ', 'Pulsa ') + name(next)}
       copy={
         finished
           ? wonCopy

@@ -8,6 +8,7 @@ import { NoteSign } from './NoteSign';
 import { Actions, LessonFrame, Page, type StepProps } from './parts';
 import { GAP, held, heldFor, judge, LINE, MIDDLE_C, pulse, starts, TWINKLE, type Judged } from './pulse';
 import { usePlace } from './place';
+import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
 const SHORT = 1;
@@ -31,12 +32,15 @@ function useBeats() {
 
 function Hear({ player, done }: StepProps) {
   const { w } = useWords();
+  const say = usePhrases();
   const beats = useBeats();
   const [heard, setHeard] = useState<number[]>([]);
   const { now } = player;
   const both = heard.length === 2;
   const sizes = [SHORT, LONG];
   const names = [w('Short', 'Curta', 'Corta'), w('Long', 'Longa', 'Larga')];
+  /** The first not heard yet: one thing to press at a time. */
+  const next = heard.includes(0) ? 1 : 0;
   function hear(i: number) {
     player.phrase('size' + i, held(sizes[i], ROOM));
     if (heard.includes(i)) return;
@@ -50,7 +54,7 @@ function Hear({ player, done }: StepProps) {
       title={
         both
           ? w('Long lasts two beats', 'A longa dura dois tempos', 'La larga dura dos tiempos')
-          : w('Tap both', 'Carrega nas duas', 'Pulsa las dos')
+          : say.press(names[next], !!heard.length)
       }
       copy={
         both &&
@@ -80,7 +84,7 @@ function Hear({ player, done }: StepProps) {
           <button
             key={i}
             data-on={on === i || undefined}
-            data-call={(!heard.includes(i) && heard.includes(0) === !!i) || undefined}
+            data-call={(!both && i === next) || undefined}
             aria-label={name + (heard.includes(i) ? ', ' + beats(sizes[i]) : '')}
             onClick={() => hear(i)}
           >
@@ -289,7 +293,7 @@ function Signs({ player, done }: StepProps) {
   return (
     <Page
       label={w('On paper', 'No papel', 'En el papel')}
-      title={shown === null ? w('Tap each sign', 'Carrega em cada sinal', 'Pulsa cada signo') : names[shown]}
+      title={shown === null ? w('Tap the ', 'Carrega nos ', 'Pulsa los ') + SIZES.length + w(' signs', ' sinais', ' signos') : names[shown]}
       copy={
         shown === null
           ? w(
@@ -391,7 +395,7 @@ function Tap({ player, done }: StepProps) {
               : w('Yes! Now the next line', 'Sim! Agora a outra linha', '¡Sí! Ahora la otra línea')
             : w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
           : !on
-            ? w('Tap what you see', 'Bate o ritmo', 'Marca el ritmo')
+            ? w('Tap this rhythm', 'Bate este ritmo', 'Marca este ritmo')
             : listening
               ? w('Listen', 'Ouve', 'Escucha')
               : w('Tap each note', 'Bate o ritmo', 'Marca el ritmo')

@@ -67,8 +67,8 @@ export default function HalfLesson() {
               to: n + 1,
               ask:
                 (piano
-                  ? w('Next key after ', 'Tecla a seguir ao ', 'La tecla después de ')
-                  : w('One fret up from ', 'Um traste acima do ', 'Un traste después de ')) + name(n),
+                  ? w('Go up 1 key from ', 'Sobe 1 tecla desde o ', 'Sube 1 tecla desde ')
+                  : w('Go up 1 fret from ', 'Sobe 1 traste desde o ', 'Sube 1 traste desde ')) + name(n),
             }))}
             won={w('That is a half step', 'Isso é meio-tom', 'Eso es un semitono')}
             wonCopy={
@@ -94,8 +94,8 @@ export default function HalfLesson() {
               to: n + 2,
               ask:
                 (piano
-                  ? w('Two keys after ', 'Duas teclas acima do ', 'Dos teclas después de ')
-                  : w('Two frets up from ', 'Dois trastes acima do ', 'Dos trastes después de ')) + name(n),
+                  ? w('Go up 2 keys from ', 'Sobe 2 teclas desde o ', 'Sube 2 teclas desde ')
+                  : w('Go up 2 frets from ', 'Sobe 2 trastes desde o ', 'Sube 2 trastes desde ')) + name(n),
             }))}
             won={w('That is a whole step', 'Isso é um tom', 'Eso es un tono')}
             wonCopy={w('Two half steps.', 'Dois meios-tons.', 'Dos semitonos.')}

@@ -122,7 +122,7 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
               app.setView('learn');
             }}
           >
-            {w('Lessons & progress', 'Aulas e progresso', 'Lecciones y progreso')}
+            {w('Theory lessons', 'Aulas de teoria', 'Lecciones de teoría')}
             <b>→</b>
           </button>
           <button

@@ -218,6 +218,8 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
   const here = id + runs;
   const frame = useFresh<HTMLDivElement>(here);
   const last = step === steps.length - 1;
+  /** The one way on, once the screen has been done; until then there is only a quiet way past it. */
+  const ready = done === here;
   useNewcomerSolfege();
   // Explore may have moved along the neck; the lesson looks where its notes are.
   useEffect(() => setStudio({ range: null, extra: false }), []);
@@ -258,9 +260,15 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
             <i key={s} data-on={i <= step || undefined} />
           ))}
         </span>
-        <button data-ready={done === here || undefined} onClick={() => go(step + 1)}>
-          {last ? w('Done', 'Concluir', 'Terminar') : w('Next', 'Seguinte', 'Siguiente')}{' '}
-          <span aria-hidden="true">›</span>
+        <button data-ready={ready || undefined} data-skip={!ready || undefined} onClick={() => go(step + 1)}>
+          {ready ? (
+            <>
+              {last ? w('Done', 'Concluir', 'Terminar') : w('Next', 'Seguinte', 'Siguiente')}{' '}
+              <span aria-hidden="true">›</span>
+            </>
+          ) : (
+            w('Skip this', 'Passar à frente', 'Saltar esto')
+          )}
         </button>
       </nav>
       <Voice player={player} />

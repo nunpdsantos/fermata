@@ -1,4 +1,4 @@
-import { studio, useStudio } from '../../studio/session';
+import { studio } from '../../studio/session';
 import { useTranslation } from 'react-i18next';
 import { usePWA } from '../../hooks/usePWA.ts';
 import { noteFor } from '../../services/appVersion.ts';
@@ -51,10 +51,10 @@ export function PWAPrompts() {
     </p>
   ) : null;
 
-  // An offer, not a task: it waits while a Studio lesson is on screen, whose title it would cover.
+  // An offer, not a task: it never covers Studio's own screens, where the title is the instruction.
+  // Learn has a row for it (studio/front/Path.tsx).
   const instrumentUp = useAppStore((s) => s.view === 'explore');
-  const playing = useStudio((s) => s.playing) && instrumentUp;
-  const offerInstall = canInstall && !playing;
+  const offerInstall = canInstall && !(studio && instrumentUp);
 
   const anyCard = showUpdate || finishUpdate || !!updated || offlineCard || offerInstall;
 

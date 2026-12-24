@@ -8,8 +8,9 @@
   addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
   localStorage.clear();
   sessionStorage.clear();
-  for (const [k, v] of Object.entries(JOB.saved)) localStorage.setItem(k, JSON.stringify(v));
+  // Somebody who has been here before, unless the screen is a newcomer's.
   localStorage.setItem('fermata-welcome-v1', 'seen');
+  for (const [k, v] of Object.entries(JOB.saved)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
 
   // A finger the script makes up cannot be captured.
   Element.prototype.setPointerCapture = () => {};
@@ -52,7 +53,7 @@
       await shown('[role="dialog"]');
     },
     async lessons() {
-      await menu('Lessons & progress');
+      await menu('Theory lessons');
       await shown('#learn-panel button, #learn-panel a');
     },
     async practise() {
@@ -64,6 +65,10 @@
         touch(await shown('.ft-board [data-target]'));
         await until(() => document.querySelector('.ft-tally')?.textContent === `${i} / 15`, `note ${i}`);
       }
+    },
+    async players() {
+      document.querySelector('.ft-foot button').click();
+      await shown('.ft-climb');
     },
     async along() {
       document.querySelector('#tab-explore').click();

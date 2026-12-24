@@ -44,7 +44,10 @@ export function Count({ player, done }: StepProps) {
       title={
         finished
           ? name(from) + w(' to ', ' a ', ' a ') + name(to) + ': ' + long(sizeOf([from, to]))
-          : w('Count from ', 'Conta de ', 'Cuenta de ') + name(from) + w(' to ', ' a ', ' a ') + name(to)
+          : w('Play every note, ', 'Toca cada nota, de ', 'Toca cada nota, de ') +
+            name(from) +
+            w(' to ', ' a ', ' a ') +
+            name(to)
       }
       copy={
         finished

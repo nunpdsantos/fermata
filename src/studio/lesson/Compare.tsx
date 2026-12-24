@@ -6,10 +6,10 @@ import { write } from './spelling';
 import type { Tune } from './staff';
 import { useNames } from './useNames';
 import { useEight, useOctave } from './useOctave';
+import { usePhrases } from './usePhrases';
 
 interface Props extends StepProps {
   label: string;
-  ask: string;
   copy?: string;
   /** The same thing twice, with one difference; `name` is on its button, and only the notes in `spot` are named. */
   two: readonly { name: string; tune: Tune; copy: string; spot: readonly number[] }[];
@@ -17,7 +17,8 @@ interface Props extends StepProps {
   wonCopy?: string;
 }
 /** Two ways of playing one thing, one after the other, as often as one likes. */
-export function Compare({ player, done, label, ask, copy, two, won, wonCopy }: Props) {
+export function Compare({ player, done, label, copy, two, won, wonCopy }: Props) {
+  const say = usePhrases();
   const octave = useOctave(player);
   const eight = useEight(player);
   /** Which were heard to the end, and which is written on the staff. */
@@ -27,6 +28,8 @@ export function Compare({ player, done, label, ask, copy, two, won, wonCopy }: P
   const on = two.findIndex((_, i) => now.id === `way${i}`);
   const at = on < 0 ? null : now.at;
   const both = heard.length === two.length;
+  /** The first not heard yet: one thing to press at a time. */
+  const next = two.findIndex((_, i) => !heard.includes(i));
   const { tune, spot } = two[shown];
   const name = useNames(tune.flats);
   const lit = at === null ? [] : [octave.at(tune.notes[at])];
@@ -42,7 +45,7 @@ export function Compare({ player, done, label, ask, copy, two, won, wonCopy }: P
   return (
     <Page
       label={label}
-      title={on >= 0 ? two[on].name : both ? won : ask}
+      title={on >= 0 ? two[on].name : both ? won : say.press(two[next].name, !!heard.length)}
       copy={on >= 0 ? two[on].copy : both ? wonCopy : copy}
       stage={<Instrument player={player} hold={octave.hold} grip={octave.show(lit, tune.flats)} lit={lit} />}
     >
@@ -56,13 +59,13 @@ export function Compare({ player, done, label, ask, copy, two, won, wonCopy }: P
         up={tune.up}
         named
       />
-      <div className="ft-choices" role="group" aria-label={ask} style={{ gridTemplateColumns: '1fr 1fr' }}>
+      <div className="ft-choices" role="group" aria-label={label} style={{ gridTemplateColumns: '1fr 1fr' }}>
         {two.map(({ name }, i) => (
           <button
             key={name}
             type="button"
             data-on={on === i || undefined}
-            data-call={(!heard.includes(i) && on < 0) || undefined}
+            data-call={(i === next && on < 0) || undefined}
             onClick={() => play(i)}
           >
             {name}

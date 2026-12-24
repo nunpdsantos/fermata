@@ -37,7 +37,7 @@ export default function SongLesson() {
             {...props}
             {...chords}
             label={say.time.label}
-            ask={w('Now with the beat', 'Agora com a pulsação', 'Ahora con el pulso')}
+            ask={w('Now play them in time', 'Agora toca-os a tempo', 'Ahora tócalos a tiempo')}
             copy={say.four}
             won={w('You played the song', 'Tocaste a canção', 'Has tocado la canción')}
             wonCopy={TITLE}
@@ -47,7 +47,7 @@ export default function SongLesson() {
           <ReadLine
             {...props}
             label={w('Its tune', 'A melodia', 'La melodía')}
-            ask={w('Now read the tune', 'Agora lê a melodia', 'Ahora lee la melodía')}
+            ask={w('Now play the tune', 'Agora toca a melodia', 'Ahora toca la melodía')}
             copy={w('Pass over the rests.', 'Salta as pausas.', 'Salta los silencios.')}
             {...tune}
             lines={SAINTS.map((l) => l.notes.length)}
@@ -60,7 +60,7 @@ export default function SongLesson() {
           <InTime
             {...props}
             label={w('With a band', 'Com uma banda', 'Con una banda')}
-            ask={w('You and the band', 'Tu e a banda', 'Tú y la banda')}
+            ask={w('Play it with the band', 'Toca com a banda', 'Toca con la banda')}
             copy={say.four}
             tunes={[tune]}
             band={(gap, lead) => band(MARCH, home, gap, lead)}

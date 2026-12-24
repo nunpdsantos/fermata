@@ -31,7 +31,7 @@ const open = (id: SongId) => {
   render(<Songs />);
 };
 beforeEach(() => {
-  useFront.setState({ on: true, played: true, tune: false, level: 0, song: 'list', known: [] });
+  useFront.setState({ played: true, tune: false, level: 0, song: 'list', known: [] });
   learned(...(Object.keys(EARNED) as SongId[]));
 });
 

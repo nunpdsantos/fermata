@@ -24,8 +24,8 @@ export default function ScaleLesson() {
       to: start + MAJOR[i + 1],
       ask:
         step === 1
-          ? w('A half step up', 'Sobe meio-tom', 'Sube un semitono')
-          : w('A whole step up', 'Sobe um tom', 'Sube un tono'),
+          ? w('Go up a half step', 'Sobe meio-tom', 'Sube un semitono')
+          : w('Go up a whole step', 'Sobe um tom', 'Sube un tono'),
     }));
   const from = (n: number) => w('Starting on ', 'A começar no ', 'Empezando en ') + name(n) + '.';
   const hear = (card: Card, finished?: () => void) =>

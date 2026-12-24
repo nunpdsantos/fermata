@@ -85,7 +85,6 @@ export default function MoreLesson() {
           <ReadLine
             {...props}
             label={say.read}
-            ask={say.play}
             notes={HIGHER_UP}
             won={w('You can read eight notes', 'Já lês oito notas', 'Ya lees ocho notas')}
           />

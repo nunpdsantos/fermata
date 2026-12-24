@@ -1,10 +1,11 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
+import { allTools } from './helpers/studioLessons';
 
 /**
- * Studio's own lessons while they are being tried: "Your chords live in a
- * key" (`/?try=key`, 22 December 2026) and "Low and high" (`/?try=high`, 23
- * December 2026). Nothing links to them. What they say about music is checked
+ * Two of Studio's own lessons: "Your chords live in a key" (`/?try=key`, 22
+ * December 2026) and "Low and high" (`/?try=high`, 23 December 2026). The path
+ * opens them (studio-front.spec.ts). What they say about music is checked
  * in src/studio/__tests__/.
  */
 const LOCALE = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' } as const;
@@ -179,7 +180,7 @@ for (const [what, lang, w, h] of SCREENS) {
   });
 }
 
-test('it opens again where it was left, and only for someone who had the link', async ({ browser }) => {
+test('it opens again where it was left, until it is closed', async ({ browser }) => {
   const { context, page } = await visit(browser);
   await step(page, 'hear');
   expect(new URL(page.url()).search).toBe('');
@@ -188,27 +189,24 @@ test('it opens again where it was left, and only for someone who had the link', 
   await page.reload();
   await step(page, 'ear');
   // Explore and back.
-  await page.locator('#tab-explore').click();
-  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await allTools(page);
   await page.locator('#tab-learn').click();
   await step(page, 'ear');
   // Nothing of the learner's was written: no lesson ticked, no answer counted.
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /progress|session|drill/.test(k)))).toEqual([]);
   await page.locator('.ft-lesson .ft-context button').click();
-  await expect(page.locator('.ft-question')).toHaveText('C major');
+  await expect(page.locator('.ft-front')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.ft-question')).toHaveText('C major');
-  await expect(lesson(page)).toHaveCount(0);
+  await expect(page.locator('.ft-front')).toBeVisible();
+  await expect(page.locator('[data-lesson]')).toHaveCount(0);
   // The link again: where it was closed.
   await page.goto(LINK);
   await step(page, 'ear');
   await context.close();
 });
 
-test('without the link there is no such lesson, and the one in Learn is as it was', async ({ browser }) => {
+test('the older lesson of the same name is as it was', async ({ browser }) => {
   const { context, page } = await visit(browser, { url: '/' });
-  await expect(lesson(page)).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('fermatina.studio.lesson.v1'))).toBeNull();
   await page.goto('/?lesson=l1u35m1');
   await expect(page.locator('#learn-panel h1').first()).toHaveText('Your Chords Live in a Key');
   await expect(page.locator('#learn-panel')).toContainText('Four Chords That Belong Together');
@@ -251,8 +249,7 @@ test('stopped by leaving: no chord goes on sounding in Explore', async ({ browse
   await next(page).click();
   await main(page).click();
   await expect(page.locator('.ft-count')).toBeVisible();
-  await page.locator('#tab-explore').click();
-  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await allTools(page);
   await page.locator('#tab-learn').click();
   await expect(main(page)).toContainText('Play along');
   await context.close();
@@ -322,7 +319,7 @@ test('the keyboard alone can do it', async ({ browser }) => {
   await step(page, 'climb');
   await expect(page.locator('.ft-lesson h1')).toBeFocused();
   for (const n of [60, 62, 64, 65]) await page.locator(`.ft-board [data-midi="${n}"]`).press('Enter');
-  await expect(page.locator('.ft-lesson h1')).toHaveText('✓Great! Now go down');
+  await expect(page.locator('.ft-lesson h1')).toHaveText('✓Great! Now 4 going down');
   await context.close();
 });
 

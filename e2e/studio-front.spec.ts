@@ -2,9 +2,9 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
 
 /**
- * The new way in while it is being tried (`/?try=start`, 23 December 2026): a
- * first tune, the path, and an Explore with two things in it. Nothing links
- * to it. What it says about music is checked in src/studio/__tests__/front.test.tsx.
+ * Studio's way in (for everybody since 24 December 2026, release 24): a first
+ * tune, the path, and an Explore with two things in it. What it says about
+ * music is checked in src/studio/__tests__/front.test.tsx.
  */
 const LOCALE = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' } as const;
 type Lang = keyof typeof LOCALE;
@@ -25,10 +25,11 @@ async function visit(
       localStorage.setItem('music-theory-app', JSON.stringify({
         state: { instrument: guitar ? 'guitar' : 'piano', lastView: 'explore', ...(night ? { themeMode: 'fermata-night' } : {}) }, version: 6,
       }));
-      localStorage.setItem('fermata-welcome-v1', 'seen');
+      // Chosen on an earlier visit that went no further: still a newcomer.
+      localStorage.setItem('fermata-welcome-v1', 'pending');
     }, [opts.guitar, opts.night]);
   const page = await context.newPage();
-  await page.goto(opts.url ?? '/?try=start');
+  await page.goto(opts.url ?? '/');
   await expect(page.locator('.ft-frame').first()).toBeVisible();
   return { context, page };
 }
@@ -162,14 +163,118 @@ test('every tool is one tap away, and Back or the tab returns to the simple Expl
   await context.close();
 });
 
-test('only this tab: the site everybody else sees is as it was', async ({ browser }) => {
+const USED = {
+  'music-theory-app': JSON.stringify({ state: { instrument: 'piano', lastView: 'explore' }, version: 6 }),
+  'fermata-welcome-v1': 'seen',
+};
+async function returning(browser: Browser, saved: Record<string, string>, url = '/') {
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] }, locale: LOCALE.en, viewport: { width: 390, height: 664 },
+    isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  await context.addInitScript((saved) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    for (const [k, v] of Object.entries(saved)) localStorage.setItem(k, v);
+  }, saved);
+  const page = await context.newPage();
+  await page.goto(url);
+  await expect(page.locator('.ft-frame, #learn-panel h1').first()).toBeVisible();
+  return { context, page };
+}
+
+test('someone who has used the app is not greeted as new, and keeps every tool in Explore', async ({ browser }) => {
+  const nav = { 'fermatina.studio.navigation.v1': JSON.stringify({ topic: 'chords', path: 'learn', symbol: 'Em', index: 0 }) };
+  for (const saved of [USED, { ...USED, ...nav }]) {
+    const { context, page } = await returning(browser, saved);
+    await step(page, 'path');
+    await expect(title(page)).toHaveText('Your first tune');
+    await page.locator('#tab-explore').click();
+    await expect(page.getByTestId('studio-title')).toBeVisible();
+    // Learn and back: Explore is as it was left. The tab again: its simple screen, remembered after a reload.
+    await page.locator('#tab-learn').click();
+    await step(page, 'path');
+    await page.locator('#tab-explore').click();
+    await expect(page.getByTestId('studio-title')).toBeVisible();
+    await page.locator('#tab-explore').click();
+    await step(page, 'along');
+    await page.reload();
+    await step(page, 'along');
+    await context.close();
+  }
+});
+
+test('the older lessons are one tap from the path, at the one left open', async ({ browser }) => {
+  const { context, page } = await returning(browser, USED, '/?lesson=l1u1m1');
+  const name = (await page.locator('#learn-panel h1').first().textContent())!;
+  await page.locator('#tab-learn').click();
+  await step(page, 'path');
+  const row = page.locator('.ft-levels button', { hasText: 'Theory lessons' });
+  await expect(row).toContainText('Carry on · ' + name);
+  await row.click();
+  await expect(page.locator('#learn-panel h1').first()).toHaveText(name);
+  await context.close();
+});
+
+test('a newcomer finds the older lessons, and no offer to install over the tune: it is a row on the path', async ({ browser }) => {
   const { context, page } = await visit(browser);
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event('beforeinstallprompt'), {
+      prompt: async () => void ((window as never as { asked: boolean }).asked = true),
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(offer);
+  });
   await step(page, 'first');
-  const other = await context.newPage();
-  await other.goto('/');
-  await expect(other.locator('.ft-frame')).toBeVisible();
-  await expect(other.locator('.ft-front')).toHaveCount(0);
-  await expect(other.getByTestId('studio-doors')).toBeVisible();
+  await expect(page.getByTestId('pwa-toast-stack')).toHaveCount(0);
+  await playTune(page);
+  await page.locator('.ft-foot [data-ready]').click();
+  await expect(page.getByTestId('pwa-toast-stack')).toHaveCount(0);
+  await expect(page.locator('.ft-levels button', { hasText: 'Theory lessons' })).toContainText('To read, with questions');
+  const install = page.locator('.ft-levels button', { hasText: 'Install Fermatina' });
+  await install.click();
+  await expect(install).toHaveCount(0);
+  expect(await page.evaluate(() => (window as never as { asked: boolean }).asked)).toBe(true);
+  await context.close();
+});
+
+test("the testers' link and a public page's door still open the app", async ({ browser }) => {
+  const tester = await visit(browser, { url: '/?try=start' });
+  await step(tester.page, 'first');
+  expect(new URL(tester.page.url()).search).toBe('');
+  await tester.context.close();
+  const { context, page } = await visit(browser, { url: '/?start=theory&lang=en' });
+  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await context.close();
+});
+
+test('somebody who already plays is told what the chords are before they open', async ({ browser }) => {
+  const { context, page } = await visit(browser);
+  const foot = page.locator('.ft-foot button');
+  await foot.first().click();
+  await step(page, 'path');
+  await expect(title(page)).toHaveText('Why chords fit together');
+  await expect(page.locator('.ft-front .ft-copy')).toContainText('On piano or guitar');
+  await foot.first().click();
+  await expect(title(page)).toHaveText('Your first tune');
+  await foot.first().click();
+  await page.locator('.ft-go').click();
+  await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'key');
+  await context.close();
+});
+
+test('"Next" is there once a screen is done; until then there is only a quiet way past it', async ({ browser }) => {
+  const { context, page } = await visit(browser, { url: '/?try=high' });
+  const foot = page.locator('.ft-foot button').last();
+  await expect(foot).toHaveText('Skip this');
+  await page.locator('.ft-ear button').first().click();
+  await expect(title(page)).toHaveText('Now tap “High”');
+  await expect(foot).toHaveText('Skip this');
+  await page.locator('.ft-ear button').last().click();
+  await expect(foot).toHaveText('Next ›');
+  await foot.click();
+  await expect(title(page)).toHaveText('Listen to two notes');
+  await expect(foot).toHaveText('Skip this');
   await context.close();
 });
 
@@ -182,7 +287,7 @@ test('the keyboard alone can play it', async ({ browser }) => {
   await step(page, 'path');
   await expect(title(page)).toBeFocused();
   await page.locator('.ft-go').press('Enter');
-  await expect(title(page)).toHaveText('Tap both');
+  await expect(title(page)).toHaveText('Tap “Low”');
   await expect(title(page)).toBeFocused();
   await context.close();
 });

@@ -10,7 +10,7 @@ export default function DanceLesson() {
   const player = usePlayer();
   const { w } = useWords();
   const say = usePhrases();
-  const line = { ask: say.read, meter: true };
+  const line = { meter: true };
   return (
     <LessonFrame
       id="dance"

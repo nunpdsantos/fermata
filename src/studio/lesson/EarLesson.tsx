@@ -53,7 +53,7 @@ function Whole(props: StepProps) {
       span={SPAN}
       label={w('All of it', 'Tudo seguido', 'Todo seguido')}
       known
-      ask={w('Now the whole tune', 'Agora a melodia toda', 'Ahora toda la melodía')}
+      ask={w('Now play the whole tune', 'Agora toca a melodia toda', 'Ahora toca toda la melodía')}
       notes={ONCE}
       beats={PHRASES.flatMap((p) => p.beats)}
       won={w('A whole tune, by ear', 'Uma melodia inteira, de ouvido', 'Una melodía entera, de oído')}

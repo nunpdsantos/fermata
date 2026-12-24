@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { small } from '../src/fermatinaMark';
+import { allTools, tryIt } from './helpers/studioLessons';
 
 test.use({
   storageState: { cookies: [], origins: [] },
@@ -44,10 +45,11 @@ test('the fermata stays clear of the name and the navigation across phone and ta
   }
 });
 
-test('first visit teaches, Explore keeps the inversion on piano and guitar and opens the corresponding lesson', async ({
+test('"Try it" compares, Explore keeps the inversion on piano and guitar and opens the corresponding lesson', async ({
   page,
 }) => {
   await page.goto('/');
+  await tryIt(page);
   await expect(page.locator('.ft-question')).toHaveText('C major');
   await page.getByRole('button', { name: 'Play C major' }).tap();
   await page.getByRole('button', { name: 'Try minor' }).tap();
@@ -75,7 +77,7 @@ test('keys and transposing a song, followed by a persistent and reversible editi
   page,
 }) => {
   await page.goto('/');
-  await page.locator('#tab-explore').tap();
+  await allTools(page);
   await page.locator('.ft-topics button').filter({ hasText: 'Keys' }).tap();
   await page.locator('.cof-root svg [role=button]').first().tap();
   await page.locator('.ft-degrees button').nth(4).tap();
@@ -102,6 +104,7 @@ test('the Classic link works on a clean visit without locking a visitor into Cla
 
 test('open strings are playable outside the nut on either side and follow the capo', async ({ page }) => {
   await page.goto('/');
+  await tryIt(page);
   await page.locator('.ft-voice').tap();
   await page.getByRole('button', { name: 'Guitar', exact: true }).tap();
   const open = page.locator('.ft-neck button[data-open]');

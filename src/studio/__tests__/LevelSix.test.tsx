@@ -107,7 +107,7 @@ describe('Three at once', () => {
     open('triad', 'press');
     expect(chart()).toEqual(['C', 'F', 'C', 'F', 'C']);
     await chord(4);
-    expect(heading()).toBe('✗Play C');
+    expect(heading()).toBe('✗Press C');
     expect(copy()).toBe('That was F.');
     expect(all('.ft-pads [data-verdict="wrong"]').map((x) => x.textContent)).toEqual(['F']);
     await chord(...FIRST_CHANGE);
@@ -155,7 +155,7 @@ describe('The way home', () => {
   it('is heard, with a word for each chord', async () => {
     open('home', 'hear');
     await click('Listen');
-    expect(heading()).toBe('Hear it leave and return');
+    expect(heading()).toBe('Hear the music come home');
     const { on } = audio;
     const { act } = await import('@testing-library/react');
     const said = [];
@@ -276,7 +276,7 @@ describe('A whole song', () => {
     await press(...up(notes));
     expect(heading()).toBe('✓That is the tune');
     await click(/Next/);
-    expect(heading()).toBe('You and the band');
+    expect(heading()).toBe('Play it with the band');
     await perform('Start', SONG, PACES[0]);
     expect(heading()).toBe('✓You can play a song');
     expect(copy()).toBe('When the Saints Go Marching In');

@@ -58,7 +58,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', Still);
   played.phrases = [];
   localStorage.clear();
-  useFront.setState({ on: true, played: false, past: false, tune: true, level: 0 });
+  useFront.setState({ played: false, past: false, tune: true, level: 0, chords: null });
   useLesson.setState({ open: null, at: unplayed() });
   useStudio.setState({ path: 'learn', tools: false });
   useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
@@ -110,18 +110,25 @@ describe.each([
 });
 
 describe('somebody who already plays', () => {
-  it('goes to the chords, and is never sent back to the first tune', async () => {
+  it('is told what the chords are before they open, and is never sent back to the first tune', async () => {
     const { unmount } = render(<FirstTune />);
     act(() => openLearn());
     expect(useFront.getState().tune).toBe(true);
     await click('I already play');
-    expect(useLesson.getState().open).toBe('key');
+    expect(useLesson.getState().open).toBeNull();
     expect(useFront.getState()).toMatchObject({ played: false, past: true, tune: false });
     expect(JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!)).toEqual({
       played: false,
       past: true,
     });
     unmount();
+    const path = render(<Path />);
+    expect(heading()).toBe('Why chords fit together');
+    expect(screen.getByText(/^Four chords of a song/)).toBeTruthy();
+    expect(calls()).toBe(1);
+    await click('Start');
+    expect(useLesson.getState().open).toBe('key');
+    path.unmount();
     // The path has the tune as its first lesson, still to be played; the Learn tab closes it again.
     act(() => openLearn());
     render(<Path />);
@@ -134,6 +141,30 @@ describe('somebody who already plays', () => {
 });
 
 describe('the path', () => {
+  it('offers the lesson for players until it is finished, or left for the beginning', async () => {
+    useFront.setState({ played: true, tune: false });
+    render(<Path />);
+    await click(/^I already play/);
+    expect(heading()).toBe('Why chords fit together');
+    await click(/^New to music/);
+    expect(heading()).toBe('Low and high');
+    await click(/^I already play/);
+    // A note of the staff is another lesson.
+    await click('The beat');
+    expect(heading()).toBe('The beat');
+    await click(/^I already play/);
+    await click('Start');
+    act(() => useLesson.setState((s) => ({ open: null, at: { ...s.at, key: { step: 2, runs: 0 } } })));
+    expect(screen.getByRole('button', { name: 'Carry on · 3 / 6' })).toBeTruthy();
+    act(() => {
+      openLesson('key');
+      finishLesson();
+    });
+    expect(heading()).toBe('Low and high');
+    // Played once, it is still there for whoever asks.
+    await click(/^I already play/);
+    expect(screen.getByRole('button', { name: 'Play it again' })).toBeTruthy();
+  });
   it('shows the next lesson with one thing to press, and moves on when it is finished', async () => {
     useFront.setState({ played: true, tune: false });
     const { unmount } = render(<Path />);

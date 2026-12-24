@@ -93,7 +93,7 @@ export default function UnderLesson() {
           <PadTime
             {...props}
             {...pads}
-            ask={w('Play under the tune', 'Acompanha a melodia', 'Acompaña la melodía')}
+            ask={w('Play the chords in time', 'Toca os acordes a tempo', 'Toca los acordes a tiempo')}
             copy={say.four}
             line={STAR}
             won={w('You played along', 'Acompanhaste a melodia', 'Has acompañado la melodía')}
@@ -108,7 +108,7 @@ export default function UnderLesson() {
           <PadTime
             {...props}
             {...pads}
-            ask={w('Now one in three', 'Agora a três tempos', 'Ahora a tres tiempos')}
+            ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
             copy={say.three}
             line={PARTY}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}

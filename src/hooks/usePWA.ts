@@ -512,6 +512,17 @@ if (typeof window !== 'undefined') {
 }
 const setInstallPrompt = (offer: BeforeInstallPromptEvent | null) => useInstallOfferStore.setState({ offer });
 
+/** The offer to install, for a screen that has a place of its own for it (studio/front/Path.tsx); null when there is none. */
+export const useInstall = () => {
+  const offer = useInstallOfferStore((s) => s.offer);
+  return offer && (() => void askToInstall(offer));
+};
+async function askToInstall(offer: BeforeInstallPromptEvent) {
+  await offer.prompt();
+  const { outcome } = await offer.userChoice;
+  if (outcome === 'accepted') setInstallPrompt(null);
+}
+
 export function usePWA() {
   const needRefresh = usePwaUpdateStore((s) => s.needRefresh);
   const offlineReady = usePwaUpdateStore((s) => s.offlineReady);
@@ -526,10 +537,7 @@ export function usePWA() {
   }, []);
 
   const install = useCallback(async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === 'accepted') setInstallPrompt(null);
+    if (installPrompt) await askToInstall(installPrompt);
   }, [installPrompt]);
 
   const dismissInstall = useCallback(() => setInstallPrompt(null), []);

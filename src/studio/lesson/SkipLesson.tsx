@@ -75,7 +75,6 @@ export default function SkipLesson() {
           <ReadLine
             {...props}
             label={w('Read and play', 'Lê e toca', 'Lee y toca')}
-            ask={w('Play the skips', 'Toca os saltos', 'Toca los saltos')}
             copy={w(
               'Line to line, or space to space.',
               'De linha a linha, ou de espaço a espaço.',
@@ -89,7 +88,11 @@ export default function SkipLesson() {
           <ReadLine
             {...props}
             label={w('A tune', 'Uma melodia', 'Una melodía')}
-            ask={w('Read a new tune', 'Lê uma melodia nova', 'Lee una melodía nueva')}
+            copy={w(
+              'A tune you have not played yet.',
+              'Uma melodia que ainda não tocaste.',
+              'Una melodía que aún no has tocado.',
+            )}
             notes={CLAIR.notes}
             beats={CLAIR.beats}
             won={w('You read a new tune', 'Leste uma melodia nova', 'Has leído una melodía nueva')}

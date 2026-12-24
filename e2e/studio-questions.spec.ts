@@ -1,7 +1,8 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { tryIt } from './helpers/studioLessons';
 
 /**
- * Learn's questions about the notes on screen (23 December 2026). Until then
+ * The questions about the notes on screen, "Try it" (23 December 2026). Until then
  * each stood beside its answer: every key wore its name, and "Which note feels
  * like home?" stood above a circle with C lit and the letter C in the middle.
  */
@@ -20,7 +21,7 @@ async function open(browser: Browser, instrument: 'piano' | 'guitar') {
   );
   const page = await context.newPage();
   await page.goto('/');
-  await page.locator('.ft-topics button').first().waitFor();
+  await tryIt(page);
   return { context, page };
 }
 const names = (page: Page) =>

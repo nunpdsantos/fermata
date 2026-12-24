@@ -82,7 +82,7 @@ export default function CopyLesson() {
           <Quiz
             {...props}
             label={say.fill}
-            ask={w('What was hidden?', 'O que estava escondido?', '¿Qué estaba oculto?')}
+            ask={w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')}
             cards={deal(MISSING, runs, ({ beats, gap }) => {
               const all = beats.map(cell);
               const notes = (c: { notes: (number | null)[]; beats: number[] }) =>

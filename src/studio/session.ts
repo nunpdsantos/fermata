@@ -1,4 +1,4 @@
-import { WELCOME_KEY } from '../state/welcomeGate';
+import { useWelcomeStore, WELCOME_KEY } from '../state/welcomeGate';
 import { create } from 'zustand';
 import { useAppStore } from '../state/store';
 import { closeProgressionPanel } from '../state/progressionPanel';
@@ -19,7 +19,9 @@ function isStudioPreferred() {
 export const studio = isStudioPreferred();
 export const subjects = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'] as const;
 export type Subject = (typeof subjects)[number];
-type Path = 'learn' | 'explore' | 'explain';
+/** `learn` is the course (front/); `try` asks something about what is on the instrument ("Try it"). */
+const paths = ['learn', 'explore', 'explain', 'try'] as const;
+type Path = (typeof paths)[number];
 type Panel =
   | 'choose'
   | 'bass'
@@ -48,12 +50,11 @@ interface Session {
   made: string;
   /** Dó Ré Mi was switched on for this newcomer once; from then on it is theirs to change. */
   solfege: boolean;
-  /** Every tool of Explore, not only the simple one (while the new way in is tried, front/front.ts). Never saved. */
+  /** Every tool of Explore, not only the simple one (front/Playground.tsx). Kept: Explore opens as it was left. */
   tools: boolean;
-  /** A lesson or a screen of the new way in is up, where the title is the instruction: no offer covers it.
-   *  True until Studio's screen has loaded and says otherwise. Never saved. */
-  playing: boolean;
-  /** A first visit: the opening screen says what this is and offers two ways in. Never saved. */
+  /** They were up when the page opened: Back has no simple Explore to return to. Never saved. */
+  kept: boolean;
+  /** A first visit: Learn opens on the first tune, and the notes get their Dó Ré Mi. Never saved. */
   welcome: boolean;
 }
 const storageKey = 'fermatina.studio.navigation.v1';
@@ -73,14 +74,17 @@ function initial(): Session {
     made: '',
     solfege: false,
     tools: false,
-    playing: studio,
+    kept: false,
     welcome: false,
   };
   if (!studio) return s;
   try {
-    const v = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+    const saved = localStorage.getItem(storageKey);
+    const v = JSON.parse(saved ?? '{}');
+    // Whoever used the app before the simple Explore had every tool there, and keeps them.
+    s.tools = saved === null ? !useWelcomeStore.getState().open : v.tools !== false;
     if (subjects.includes(v.topic)) s.topic = v.topic;
-    if (['explore', 'explain', 'learn'].includes(v.path)) s.path = v.path;
+    if (paths.includes(v.path)) s.path = v.path;
     s.lesson = v.lesson === true;
     s.solfege = v.solfege === true;
     if (typeof v.made === 'string' && v.made.length <= 100) s.made = v.made;
@@ -96,7 +100,11 @@ function initial(): Session {
   } catch {
     /* Private browsing or malformed optional UI preferences. */
   }
-  if (params.get('start') === 'player' || params.get('start') === 'theory') s.path = 'explore';
+  // Whoever says on a public page that they play, or know some theory, gets every tool.
+  if (params.get('start') === 'player' || params.get('start') === 'theory') {
+    s.path = 'explore';
+    s.tools = true;
+  }
   if (params.get('view') === 'explore' && !params.has('studio')) s.path = 'explore';
   if (params.has('try')) s.path = 'learn';
   if (params.has('prog')) s.topic = 'progressions';
@@ -109,16 +117,17 @@ function initial(): Session {
     s.path = 'explore';
     s.tools = true;
   }
+  s.kept = s.tools;
   return s;
 }
 export const useStudio = create<Session>(() => initial());
 export const setStudio = useStudio.setState;
 if (studio) {
-  useStudio.subscribe(({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege }) => {
+  useStudio.subscribe(({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege, tools }) => {
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege }),
+        JSON.stringify({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege, tools }),
       );
     } catch {
       /* Optional */
@@ -163,6 +172,12 @@ export function openLearn() {
   if (app.view === 'explore' && path === 'learn') leaveLesson();
   showPath('learn');
   setStudio({ lesson: false });
+}
+/** The Explore tab: Explore as it was left; from inside it, its first screen. */
+export function openExplore() {
+  if (useAppStore.getState().view === 'explore' && useStudio.getState().path === 'explore')
+    setStudio({ tools: false });
+  showPath('explore');
 }
 /** Something chosen in a lesson was opened in Explore: show it there, on its own subject. */
 export function showInExplore(topic: Subject) {

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { OCTAVE } from '../lesson/highLow';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
-import { openLesson } from '../lesson/place';
 import { Shape } from '../lesson/Shape';
 import { useOctave } from '../lesson/useOctave';
 import { usePlayer } from '../lesson/usePlayer';
@@ -94,14 +93,7 @@ export default function FirstTune() {
         </Page>
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
-        <button
-          onClick={() => {
-            skipTune();
-            openLesson('key');
-          }}
-        >
-          {w('I already play', 'Já sei tocar', 'Ya sé tocar')}
-        </button>
+        <button onClick={skipTune}>{w('I already play', 'Já sei tocar', 'Ya sé tocar')}</button>
         {finished && (
           <button data-ready onClick={() => showTune(false)}>
             {w('Next', 'Seguinte', 'Siguiente')} <span aria-hidden="true">›</span>
