@@ -233,8 +233,8 @@ test('the map opens everything, and Back or "Map" returns to it from everywhere'
     ['Band', '.ft-front[data-step="along"]', true],
     ['Chords', '.ft-front[data-step="chords"]', true],
     ['Songs', '.ft-front[data-step="songs"]', false],
-    ['Practise', '#drill-panel', false],
-    ['Theory', '#learn-panel', false],
+    ['Practise', '#drill-panel', true],
+    ['Theory', '#learn-panel', true],
     ['All tools', '[data-testid="studio-title"]', false],
   ] as const) {
     await more(page, name).click();
@@ -243,8 +243,8 @@ test('the map opens everything, and Back or "Map" returns to it from everywhere'
     await step(page, 'path');
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
-    // On screen the way back is "Map", or the Learn tab.
-    if (corner) await map.click();
+    // On screen the way back is "Map", in the page's corner or in the header, or the Learn tab.
+    if (corner) await page.getByRole('button', { name: 'Map', exact: true }).click();
     else await page.locator('.ft-paths').getByRole('button', { name: 'Learn' }).click();
     await step(page, 'path');
   }
@@ -271,6 +271,31 @@ test('the map opens everything, and Back or "Map" returns to it from everywhere'
   expect(errors).toEqual([]);
   await context.close();
 });
+
+for (const [w, h, lang] of [
+  [320, 568, 'pt'],
+  [381, 667, 'pt'],
+  [390, 664, 'en'],
+  [1366, 660, 'es'],
+] as const)
+  test(`the way back to the map has room in the header: ${lang} ${w}×${h}`, async ({ browser }) => {
+    // A newcomer who asked for the map: the same header, in each language.
+    const { context, page } = await visit(browser, { lang, w, h });
+    await page.locator('#tab-explore').click();
+    await page.locator('.ft-tomap').click();
+    await page.locator('.ft-more button').nth(3).click();
+    const back = page.locator('.ft-backtomap');
+    await expect(back).toHaveText(lang === 'en' ? 'Map' : 'Mapa');
+    const boxes = await page.locator('.app-topbar button:visible, .app-topbar .app-mark:visible').evaluateAll((all) =>
+      all.map((x) => x.getBoundingClientRect()).map(({ left, right, height }) => ({ left, right, height })).sort((a, b) => a.left - b.left),
+    );
+    for (const [i, box] of boxes.entries()) if (i) expect(box.left).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
+    expect(boxes.at(-1)!.right).toBeLessThanOrEqual(w);
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+    await back.click();
+    await step(page, 'path');
+    await context.close();
+  });
 
 test('"Map" from Explore shows the map to a newcomer too', async ({ browser }) => {
   const { context, page } = await visit(browser);
