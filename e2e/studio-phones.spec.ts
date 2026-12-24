@@ -40,6 +40,7 @@ const PHONES = {
   'Galaxy Z Flip': [412, 880], 'Galaxy Z Fold, closed': [344, 748], 'Galaxy Z Fold, open': [691, 641],
   'iPhone 13 mini, sideways': [812, 320], 'iPhone SE, sideways': [667, 331],
   'iPad mini': [744, 1026], 'iPad mini, sideways': [1133, 650], 'iPad Pro 13-inch': [1024, 1266],
+  'Galaxy Tab S9, sideways': [1205, 573],
 } as const;
 for (const [name, [w, h]] of Object.entries(PHONES)) {
   for (const guitar of [false, true])
@@ -56,7 +57,7 @@ for (const [name, [w, h]] of Object.entries(PHONES)) {
   // One of each kind: chords, a shape, names, written music with a piano or a drum under it, pads.
   test(`the lessons fit: ${name}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    for (const lesson of ['key', 'high', 'names', 'staff', 'black', 'copy', 'mood']) {
+    for (const lesson of ['key', 'high', 'names', 'staff', 'black', 'copy', 'mood', 'fifth']) {
       const { context, page } = await phone(browser, w, h, `/?try=${lesson}`);
       for (let i = 0; i < 9; i++) {
         const at = (await page.locator('.ft-lesson').getAttribute('data-step'))!;

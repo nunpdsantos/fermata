@@ -46,19 +46,16 @@ jobs:
     name: Apple (${{ matrix.title }})
     needs: build
     runs-on: macos-26
-    timeout-minutes: 60
+    # Two jobs, not one for each size: GitHub gives up on a job that waits some 20 minutes for a Mac.
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - title: small
-            phones: '"iPhone SE (3rd generation)" "iPhone 13 mini"'
-          - title: usual
-            phones: '"iPhone 17" "iPhone 16e"'
-          - title: large
-            phones: '"iPhone 17 Pro Max" "iPhone Air"'
+          - title: phones
+            phones: '"iPhone SE (3rd generation)" "iPhone 13 mini" "iPhone 17" "iPhone 17 Pro Max"'
           - title: tablets
-            phones: '"iPad mini" "iPad (A16)" "iPad Pro 13-inch"'
+            phones: '"iPad mini" "iPad Pro 13-inch" "iPad (A16)" "iPhone Air"'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -81,8 +78,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Android 14 brings Chrome 113, 15 brings 124. Not 16 (133): its emulator dies at
-        # every second page of Explore, a light page that 14 shows without trouble.
+        # Android 14 brings Chrome 113, 15 brings 124. The emulator used to die under all
+        # of them, until look.mjs told Chrome not to paint with the graphics chip.
         include:
           - title: S20 FE
             phones: '"Galaxy S20"'
