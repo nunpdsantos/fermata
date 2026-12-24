@@ -77,11 +77,12 @@
   };
 
   async function look() {
-    const first = measure();
-    if (!first.wrong.length) return first;
     // The browser's own bars may still be moving: only what is still so counts.
-    await wait(900);
-    return measure();
+    for (let i = 0; ; i++) {
+      const seen = measure();
+      if (!seen.wrong.length || i === 3) return seen;
+      await wait(900);
+    }
   }
   function measure() {
     const wrong = [];

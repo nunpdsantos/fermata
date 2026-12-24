@@ -35,7 +35,7 @@ async function fits(page: Page, name: string) {
 
 /** What each phone's browser leaves to the page, its bars showing. */
 const PHONES = {
-  'iPhone SE': [375, 553], 'iPhone 13 mini': [375, 629], 'iPhone 16': [393, 659], 'iPhone 17 Pro Max': [440, 796],
+  'iPhone SE': [375, 549], 'iPhone 13 mini': [375, 629], 'iPhone 16': [393, 659], 'iPhone 17 Pro Max': [440, 796],
   'Galaxy S25': [360, 652], 'Galaxy S20 FE': [412, 778], 'Galaxy S20 FE, installed': [412, 866],
   'Galaxy Z Flip': [412, 880], 'Galaxy Z Fold, closed': [344, 748], 'Galaxy Z Fold, open': [691, 641],
   'iPhone 13 mini, sideways': [812, 320], 'iPhone SE, sideways': [667, 331],
@@ -76,8 +76,6 @@ for (const guitar of [false, true])
   test(`Explore shows the whole ${guitar ? 'guitar' : 'piano'} on every phone and tablet`, async ({ browser }) => {
     test.setTimeout(120_000);
     for (const [name, [w, h]] of Object.entries(PHONES)) {
-      // 553 px is too little for the words, the staff and a piano to play: it scrolls.
-      if (name === 'iPhone SE') continue;
       const context = await browser.newContext({
         storageState: { cookies: [], origins: [] }, viewport: { width: w, height: h },
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',

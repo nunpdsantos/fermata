@@ -90,7 +90,8 @@ const server = createServer(async (req, res) => {
     const { n, ...result } = JSON.parse(await body(req));
     const job = run.jobs[n];
     if (n === run.at) {
-      if (job.photo || result.wrong.length) await run.photo(job.name);
+      // The phone went down under the camera: this screen is opened again.
+      if ((job.photo || result.wrong.length) && (await run.photo(job.name)) === false) return res.destroy();
       run.results.push({ name: job.name, ...result });
       run.at = n + 1;
       run.heard = Date.now();
@@ -118,21 +119,24 @@ async function visit(phone, instrument, { open, shot }, course = instrument === 
   const started = Date.now();
   const results = await new Promise((resolve, reject) => {
     const jobs = screens(instrument, course);
-    run = { jobs, at: 0, results: [], heard: Date.now(), finish: () => resolve(run.results), photo: (name) => shot(path.join(folder, `${name}.png`)) };
+    const mine = (run = { jobs, at: 0, results: [], heard: Date.now(), finish: () => resolve(run.results), photo: (name) => shot(path.join(folder, `${name}.png`)) });
     let times = 0;
     const watch = setInterval(() => {
-      if (run.at === jobs.length) return clearInterval(watch);
-      if (Date.now() - run.heard < (run.at ? 25_000 : 90_000)) return;
+      if (mine.at === jobs.length) return clearInterval(watch);
+      if (Date.now() - mine.heard < (mine.at ? 25_000 : 90_000)) return;
       // The browser stalled or was never ready: open the same screen again.
-      if (++times > 5) {
+      if (++times > 8) {
         clearInterval(watch);
-        shot(path.join(folder, 'stuck.png'));
-        return reject(new Error(`${label}: stuck at ${jobs[run.at].name}`));
+        return reject(new Error(`${label}: stuck at ${jobs[mine.at].name}`));
       }
-      console.log(`${label}: nothing heard at ${jobs[run.at].name}, opening it again; asked last for\n   ${asked.slice(-6).join('\n   ')}`);
-      shot(path.join(folder, `stalled-${times}.png`));
-      run.heard = Date.now();
-      open(`http://localhost:${PORT}${jobs[run.at].url}`);
+      console.log(`${label}: nothing heard at ${jobs[mine.at].name}, opening it again; asked last for\n   ${asked.slice(-6).join('\n   ')}`);
+      try {
+        shot(path.join(folder, `stalled-${times}.png`));
+      } catch {
+        /* A photograph less. */
+      }
+      mine.heard = Date.now();
+      open(`http://localhost:${PORT}${jobs[mine.at].url}`);
     }, 1000);
     open(`http://localhost:${PORT}${jobs[0].url}`);
   });
@@ -187,6 +191,16 @@ if (kind === 'iphone') {
   }
 } else if (kind === 'android') {
   /** The line to the phone drops now and then: wait for it, tell it again where our server is, and repeat. */
+  let screen = null;
+  /** How often the phone itself went down and was started again. */
+  let falls = 0;
+  const online = () => /\tdevice$/m.test(sh('adb', 'devices'));
+  const revive = () => {
+    if (++falls > 6) throw new Error('the phone went down more than six times');
+    console.log('the phone went down: starting it again');
+    execFileSync(process.env.PHONES_UP, { stdio: 'ignore', timeout: 460_000 });
+    if (screen) dress(...screen);
+  };
   const again = (tell) => {
     for (let i = 0; ; i++) {
       try {
@@ -195,7 +209,8 @@ if (kind === 'iphone') {
         if (i === 5) throw e;
         console.log(`the line to the phone dropped (${String(e.stderr || e.message).trim().split('\n')[0]})`);
         try {
-          execFileSync('adb', ['wait-for-device'], { timeout: 60_000 });
+          for (let n = 0; n < 10 && !online(); n++) execFileSync('sleep', ['2']);
+          if (!online() && process.env.PHONES_UP) revive();
           execFileSync('sleep', ['3']);
           sh('adb', 'reverse', `tcp:${PORT}`, `tcp:${PORT}`);
         } catch {
@@ -212,8 +227,27 @@ if (kind === 'iphone') {
       adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
       shell(`am start -a android.intent.action.VIEW -d '${url}' ${chrome}`);
     },
-    shot: (file) => writeFileSync(file, again(() => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }))),
+    /** False when the phone went down meanwhile: what it shows now is not the screen that was asked for. */
+    shot: (file) => {
+      const before = falls;
+      const photo = again(() => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+      if (falls !== before) return false;
+      writeFileSync(file, photo);
+      return true;
+    },
   };
+  /** The welcome Chrome shows once, the three buttons a Samsung has under the page, and the Samsung's screen. */
+  function dress(size, density, text) {
+    shell(`am set-debug-app --persistent ${chrome}`);
+    shell(`pm grant ${chrome} android.permission.POST_NOTIFICATIONS`);
+    shell(`echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Vulkan,DefaultANGLEVulkan' > /data/local/tmp/chrome-command-line`);
+    shell('cmd overlay enable com.android.internal.systemui.navbar.threebutton || true');
+    shell(`am force-stop ${chrome}`);
+    shell(`wm size ${size}`);
+    shell(`wm density ${density}`);
+    shell(`settings put system font_scale ${text}`);
+    execFileSync('sleep', ['4']);
+  }
   console.log(`Android ${shell('getprop ro.build.version.release').trim()}, Chrome ${shell(`dumpsys package ${chrome}`).match(/versionName=(\S+)/)?.[1]}`);
   if (names.includes('--as-is')) failed += await visit(shell('getprop ro.product.model').trim(), 'piano', phone);
   else {
@@ -233,17 +267,8 @@ if (kind === 'iphone') {
       ['Galaxy Tab A9+', '1200x1920', 240],
     ];
     const chosen = names.length ? SAMSUNGS.filter(([n]) => names.some((x) => n.startsWith(x))) : SAMSUNGS;
-    // The welcome Chrome shows once, and the three buttons a Samsung has under the page.
-    shell(`am set-debug-app --persistent ${chrome}`);
-    shell(`pm grant ${chrome} android.permission.POST_NOTIFICATIONS`);
-    shell(`echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Vulkan,DefaultANGLEVulkan' > /data/local/tmp/chrome-command-line`);
-    shell('cmd overlay enable com.android.internal.systemui.navbar.threebutton || true');
     for (const [name, size, density, text = 1] of chosen) {
-      shell(`am force-stop ${chrome}`);
-      shell(`wm size ${size}`);
-      shell(`wm density ${density}`);
-      shell(`settings put system font_scale ${text}`);
-      await new Promise((r) => setTimeout(r, 4000));
+      dress(...(screen = [size, density, text]));
       failed += await visit(name, 'piano', phone);
       failed += await visit(name, 'guitar', phone, name === 'Galaxy S20 FE');
     }

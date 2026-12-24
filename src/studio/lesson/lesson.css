@@ -994,7 +994,7 @@
   }
   .ft-lesson .ft-board {
     flex: 0 1 auto;
-    min-height: 114px;
+    min-height: 110px;
     margin-block: auto;
   }
   .ft-lesson .ft-board > :is(.ft-piano, .ft-guitar) {
@@ -1101,7 +1101,7 @@
     --tall: 132px;
   }
   .ft-page:has(.ft-choices[data-rows]) .ft-paper {
-    --tall: 90px;
+    --tall: 84px;
   }
   .ft-whole .ft-paper {
     --tall: 54px;

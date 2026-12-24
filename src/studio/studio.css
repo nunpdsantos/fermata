@@ -1253,9 +1253,10 @@ html[data-metro-room] .ft-frame {
     position: static;
   }
 }
-/* The same phone once its browser has taken its bars: six strings need all the height
-   there is. The names are on the neck already, so the staff gives up its row of them. */
-@media (max-height: 380px) and (min-width: 555px) {
+/* The same phone once its browser has taken its bars, and the smallest phone upright: six
+   strings need all the height there is. The names are on the neck already, so the staff
+   gives up its row of them. */
+@media (max-height: 380px) and (min-width: 555px), (max-height: 600px) and (orientation: portrait) {
   .ft-frame:not(.ft-lesson) .ft-board:has(> .ft-guitar) {
     gap: 2px;
   }
@@ -1265,18 +1266,34 @@ html[data-metro-room] .ft-frame {
   .ft-frame:not(.ft-lesson) .ft-board:has(> .ft-guitar) .ft-staff > button span {
     display: none;
   }
-  .ft-frame:not(.ft-lesson) .ft-guitar {
-    height: clamp(124px, 100dvh - 194px, 204px);
-  }
   .ft-frame:not(.ft-lesson) .ft-numbers {
     padding-bottom: 2px;
     line-height: 1.2;
+  }
+}
+@media (max-height: 380px) and (min-width: 555px) {
+  .ft-frame:not(.ft-lesson) .ft-guitar {
+    height: clamp(124px, 100dvh - 194px, 204px);
   }
   .ft-frame:not(.ft-lesson) .ft-fret span {
     width: 17px;
     min-width: 17px;
     font-size: 12px;
     line-height: 1;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .ft-frame:not(.ft-lesson) :is(.ft-context, .ft-overline, .ft-variants, .ft-facts) {
+    min-height: 36px;
+  }
+  .ft-frame:not(.ft-lesson) .ft-context {
+    height: 36px;
+  }
+  .ft-frame:not(.ft-lesson) .ft-piano {
+    height: clamp(110px, 100cqh - 324px, 232px);
+  }
+  .ft-frame:not(.ft-lesson) .ft-guitar {
+    height: clamp(124px, 100cqh - 294px, 232px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
