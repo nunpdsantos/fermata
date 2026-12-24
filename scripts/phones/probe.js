@@ -32,7 +32,33 @@
     el.dispatchEvent(new PointerEvent('pointerup', at));
     el.click();
   }
+  /** Opens "⋯" and picks what it offers under these words. */
+  async function menu(words) {
+    (await shown('[data-testid="app-menu"] > button')).click();
+    const item = await until(() => all('[role="menuitem"]').find((el) => el.textContent.trim() === words), words);
+    item.click();
+  }
   const ACTS = {
+    async instrument() {
+      document.querySelector('.ft-voice').click();
+      await shown('[role="dialog"]');
+    },
+    async search() {
+      document.querySelector('.app-topbar button[aria-label*="earch"]').click();
+      await shown('[role="dialog"]');
+    },
+    async settings() {
+      await menu('Settings');
+      await shown('[role="dialog"]');
+    },
+    async lessons() {
+      await menu('Lessons & progress');
+      await shown('#learn-panel button, #learn-panel a');
+    },
+    async practise() {
+      await menu('Practise');
+      await shown('#drill-panel button');
+    },
     async played() {
       for (let i = 1; i <= 15; i++) {
         touch(await shown('.ft-board [data-target]'));
@@ -50,6 +76,13 @@
     },
   };
 
+  async function look() {
+    const first = measure();
+    if (!first.wrong.length) return first;
+    // The browser's own bars may still be moving: only what is still so counts.
+    await wait(900);
+    return measure();
+  }
   function measure() {
     const wrong = [];
     const scroll = document.querySelector('.ft-scroll');
@@ -61,7 +94,8 @@
     if (wide > 1) wrong.push(`${wide} px too wide`);
     const ratios = all('.ft-white').map((k) => k.offsetHeight / k.offsetWidth);
     if (ratios.length && Math.max(...ratios) > 6.6) wrong.push(`keys ${Math.max(...ratios).toFixed(1)} times as long as wide`);
-    if (ratios.length && Math.min(...ratios) < 2) wrong.push(`keys only ${Math.min(...ratios).toFixed(1)} times as long as wide`);
+    // Sideways, Explore's staff and board share some 230 px: shorter keys are the price of seeing both.
+    if (ratios.length && Math.min(...ratios) < (innerHeight < 420 && JOB.scrolls ? 1.6 : 2)) wrong.push(`keys only ${Math.min(...ratios).toFixed(1)} times as long as wide`);
     for (const d of all('.ft-drum'))
       if (Math.abs(d.offsetWidth - d.offsetHeight) > 2) wrong.push(`the drum is ${d.offsetWidth} by ${d.offsetHeight}`);
     if (!JOB.scrolls)
@@ -71,8 +105,18 @@
       }
     const foot = document.querySelector('.ft-foot, .ft-topics')?.getBoundingClientRect();
     if (foot && foot.bottom > innerHeight + 1) wrong.push('the foot is off the screen');
-    for (const el of all('.ft-frame h1, .ft-frame button, .ft-foot button, .app-topbar button'))
-      if (el.clientWidth && el.scrollWidth > el.clientWidth + 1 && !el.closest('.ft-score, .ft-board, .ft-drum'))
+    // Nothing to press may stand past the side of the screen, unless its row slides.
+    for (const el of all('button, a[href], select, input')) {
+      const { left, right, width, height } = el.getBoundingClientRect();
+      if (!width || !height || (left > -2 && right < innerWidth + 2) || getComputedStyle(el).visibility === 'hidden') continue;
+      let row = el.parentElement;
+      while (row && row.scrollWidth <= row.clientWidth + 1) row = row.parentElement;
+      if (!row || row === page || row === document.body) wrong.push(`past the side: ${(el.ariaLabel || el.textContent).trim().slice(0, 30)}`);
+    }
+    const instrument = document.querySelector('.ft-piano, .ft-guitar')?.getBoundingClientRect();
+    if (JOB.instrument && instrument && instrument.bottom > floor + 1.5) wrong.push(`${Math.round(instrument.bottom - floor)} px of the instrument is under the foot`);
+    for (const el of all('h1, .ft-frame button, .ft-foot button, .app-topbar button, [role="dialog"] button'))
+      if (el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1 && !el.closest('.ft-score, .ft-board, .ft-drum'))
         wrong.push(`cut off: ${el.textContent.slice(0, 30)}`);
     const board = document.querySelector('.ft-piano, .ft-guitar, .ft-drum');
     return {
@@ -91,10 +135,12 @@
       if (JOB.act) await ACTS[JOB.act]();
       await document.fonts.ready;
       await wait(200);
-      result = measure();
+      result = await look();
     } catch (e) {
       result = { wrong: [String(e.message ?? e)] };
     }
+    // A simulated phone draws well after the page is ready: the camera waits for it.
+    if (JOB.photo || result.wrong.length) await wait(1500);
     if (errors.length) result.wrong.push(...errors.map((e) => 'error: ' + e));
     // The answer comes once the server has photographed the phone.
     const next = await fetch('/__phones/report', { method: 'POST', body: JSON.stringify({ n: JOB.n, ...result }) });

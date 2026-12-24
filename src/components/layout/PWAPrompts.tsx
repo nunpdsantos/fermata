@@ -5,6 +5,7 @@ import { noteFor } from '../../services/appVersion.ts';
 import { Button, IconButton } from '../ui/Button';
 import { useToastRoom } from './toastLayout.ts';
 import { useMediaQuery, SHEET_QUERY } from '../../hooks/useMediaQuery.ts';
+import { useAppStore } from '../../state/store.ts';
 import { useWelcomeStore } from '../../state/welcomeGate.ts';
 
 /**
@@ -51,7 +52,8 @@ export function PWAPrompts() {
   ) : null;
 
   // An offer, not a task: it waits while a Studio lesson is on screen, whose title it would cover.
-  const playing = useStudio((s) => s.playing);
+  const instrumentUp = useAppStore((s) => s.view === 'explore');
+  const playing = useStudio((s) => s.playing) && instrumentUp;
   const offerInstall = canInstall && !playing;
 
   const anyCard = showUpdate || finishUpdate || !!updated || offlineCard || offerInstall;

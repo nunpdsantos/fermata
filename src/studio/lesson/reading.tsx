@@ -121,7 +121,7 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
           data-tight={tight || undefined}
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
-          style={{ gridTemplateColumns: rows ? '1fr' : `repeat(${options.length}, 1fr)` }}
+          style={rows ? undefined : { gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
         >
           {options.map((o, i) => (
             <button

@@ -1,6 +1,8 @@
 /**
- * Looks at every screen of the course on a real phone system: Safari in Apple's
- * iPhone simulator, Chrome on an Android phone set to each Samsung's screen.
+ * Looks at every screen of the course, and the rest of the app, on real phone and
+ * tablet systems: Safari in Apple's iPhone and iPad simulators, Chrome on an
+ * Android phone set to each Samsung's screen. With the piano, then the guitar
+ * (a few lessons with it; all of them on one phone of each make).
  * A small server serves dist/ with probe.js in front of the app; the phone's
  * browser opens one address and goes through all the screens by itself, so
  * nothing emulates it. .github/workflows/phones.yml runs this.
@@ -8,7 +10,8 @@
  *   npm run build, then
  *   node scripts/phones/look.mjs iphone "iPhone SE (3rd generation)" ...
  *   node scripts/phones/look.mjs android         (a running emulator, or a phone on USB: --as-is)
- *   node scripts/phones/look.mjs here [webkit]   (a browser on this computer, to try the script itself)
+ *   node scripts/phones/look.mjs here webkit 1133x650 412x778 [--app]   (a browser on this computer at these
+ *                                                sizes; --app leaves most lessons out)
  *
  * Writes phones/<phone>/*.png, phones/<phone>.json and a summary; exits 1 when
  * something does not fit.
@@ -23,7 +26,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = path.join(root, 'dist');
 const out = path.join(root, 'phones');
 // Not 4190: Safari refuses that port (the Fetch standard's list of blocked ones).
-const PORT = 4517;
+const PORT = Number(process.env.PHONES_PORT ?? 4517);
 const [kind, ...names] = process.argv.slice(2);
 
 // ---- The screens: every step of every lesson, and the way in. ----
@@ -32,8 +35,23 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'path', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two']);
-const screens = (instrument) => {
+const PHOTOGRAPHED = new Set(['first', 'played', 'path', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
+const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
+const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
+/** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
+const rest = (app) => {
+  const at = (topic) => ({ ...app, [NAVIGATION_KEY]: { topic, path: 'explore' } });
+  const over = (name) => ({ name: `over.${name}`, url: '/?view=explore', ready: '.ft-frame[data-topic]', act: name, scrolls: true, photo: true, saved: at('chords') });
+  return [
+    ...TOPICS.map((topic) => ({ name: `explore.${topic}`, url: '/?view=explore', ready: `.ft-frame[data-topic="${topic}"]`, scrolls: true, instrument: topic !== 'keys', photo: true, saved: at(topic) })),
+    ...['instrument', 'search', 'settings', 'lessons', 'practise'].map(over),
+    ...['explore', 'learn', 'drill'].map((view) => ({ name: `classic.${view}`, url: `/?classic=1&view=${view}`, ready: `#${view}-panel button`, scrolls: true, photo: true, saved: app })),
+    { name: 'page.home', url: '/pt/', ready: 'h1', scrolls: true, photo: true, saved: app },
+    { name: 'page.lessons', url: '/en/lessons/', ready: 'h1', scrolls: true, photo: true, saved: app },
+    { name: 'page.test', url: '/test/', ready: 'h1', scrolls: true, photo: true, saved: app },
+  ];
+};
+const screens = (instrument, course) => {
   const app = { 'music-theory-app': { state: { instrument, lastView: 'explore' }, version: 6 } };
   const front = { [FRONT_KEY]: { played: true, past: true } };
   return [
@@ -42,14 +60,14 @@ const screens = (instrument) => {
     { name: 'path', url: '/?try=start', ready: '.ft-climb', scrolls: true, saved: { ...app, ...front } },
     { name: 'along', url: '/?try=start', ready: '.ft-climb', act: 'along', saved: { ...app, ...front } },
     { name: 'chords', url: '/?try=start', ready: '.ft-climb', act: 'chords', saved: { ...app, ...front } },
-    { name: 'explore', url: '/?view=explore', ready: '.ft-frame[data-topic]', scrolls: true, saved: app },
-    ...LESSONS.flatMap(([id, steps]) =>
+    ...rest(app),
+    ...(course ? LESSONS : LESSONS.slice(0, 2)).flatMap(([id, steps]) =>
       steps.map((step, i) => ({
         name: `${id}.${step}`, url: `/?try=${id}`, ready: `.ft-lesson[data-step="${step}"] .ft-question`,
         saved: { ...app, [LESSON_KEY]: { open: id, at: { [id]: { step: i, runs: 0 } } } },
       })),
     ),
-  ].map((s, n) => ({ ...s, n }));
+  ].map((s, n) => ({ ...s, n, photo: s.photo || PHOTOGRAPHED.has(s.name) }));
 };
 
 // ---- The server. ----
@@ -72,7 +90,7 @@ const server = createServer(async (req, res) => {
     const { n, ...result } = JSON.parse(await body(req));
     const job = run.jobs[n];
     if (n === run.at) {
-      if (PHOTOGRAPHED.has(job.name) || result.wrong.length) run.photo(job.name);
+      if (job.photo || result.wrong.length) await run.photo(job.name);
       run.results.push({ name: job.name, ...result });
       run.at = n + 1;
       run.heard = Date.now();
@@ -82,6 +100,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   let file = path.join(dist, path.normalize(decodeURIComponent(pathname)));
+  if (pathname !== '/' && existsSync(path.join(file, 'index.html'))) file = path.join(file, 'index.html');
   const there = file.startsWith(dist) && existsSync(file) && !statSync(file).isDirectory();
   // No service worker, which would keep one phone's page for the next, and no visit counter.
   if (/^\/(sw|workbox)/.test(pathname) || (!there && path.extname(pathname))) return res.writeHead(404).end();
@@ -92,26 +111,26 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(PORT, r));
 
 /** Sends one phone through the screens; `open` takes it to an address, `shot` photographs it. */
-async function visit(phone, instrument, { open, shot }) {
+async function visit(phone, instrument, { open, shot }, course = instrument === 'piano') {
   const label = `${phone}${instrument === 'guitar' ? ', guitar' : ''}`;
   const folder = path.join(out, label.replace(/[^\w ,-]/g, '').replace(/[ ,]+/g, '-'));
   mkdirSync(folder, { recursive: true });
   const started = Date.now();
   const results = await new Promise((resolve, reject) => {
-    const jobs = screens(instrument);
+    const jobs = screens(instrument, course);
     run = { jobs, at: 0, results: [], heard: Date.now(), finish: () => resolve(run.results), photo: (name) => shot(path.join(folder, `${name}.png`)) };
-    let again = 0;
+    let times = 0;
     const watch = setInterval(() => {
       if (run.at === jobs.length) return clearInterval(watch);
       if (Date.now() - run.heard < (run.at ? 25_000 : 90_000)) return;
       // The browser stalled or was never ready: open the same screen again.
-      if (++again > 3) {
+      if (++times > 5) {
         clearInterval(watch);
         shot(path.join(folder, 'stuck.png'));
         return reject(new Error(`${label}: stuck at ${jobs[run.at].name}`));
       }
       console.log(`${label}: nothing heard at ${jobs[run.at].name}, opening it again; asked last for\n   ${asked.slice(-6).join('\n   ')}`);
-      shot(path.join(folder, `stalled-${again}.png`));
+      shot(path.join(folder, `stalled-${times}.png`));
       run.heard = Date.now();
       open(`http://localhost:${PORT}${jobs[run.at].url}`);
     }, 1000);
@@ -136,27 +155,64 @@ let failed = 0;
 if (kind === 'iphone') {
   const simctl = (...args) => sh('xcrun', 'simctl', ...args);
   const runtime = JSON.parse(simctl('list', 'runtimes', '-j')).runtimes.filter((r) => r.isAvailable && r.platform === 'iOS').at(-1);
-  console.log(`${runtime.name}; phones it can be: ${runtime.supportedDeviceTypes.filter((d) => d.productFamily === 'iPhone').map((d) => d.name).join(', ')}`);
+  console.log(`${runtime.name}; it can be: ${runtime.supportedDeviceTypes.filter((d) => /iPhone|iPad/.test(d.productFamily)).map((d) => d.name).join(', ')}`);
   for (const name of names) {
-    const type = runtime.supportedDeviceTypes.find((d) => d.name === name);
+    const type = runtime.supportedDeviceTypes.find((d) => d.name === name) ?? runtime.supportedDeviceTypes.find((d) => d.name.startsWith(name));
     if (!type) throw new Error(`${runtime.name} has no ${name}`);
     const id = simctl('create', `Fermatina ${name}`, type.identifier, runtime.identifier).trim();
     simctl('boot', id);
     simctl('bootstatus', id, '-b');
-    const phone = { open: (url) => simctl('openurl', id, url), shot: (file) => simctl('io', id, 'screenshot', file) };
+    /** A phone just switched on is busy for a while, and says no. */
+    const patiently = (tell) => {
+      for (let i = 0; ; i++) {
+        try {
+          return tell();
+        } catch (e) {
+          if (i === 8) throw e;
+          console.log(`${name} is not ready (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+          execFileSync('sleep', ['10']);
+        }
+      }
+    };
+    patiently(() => simctl('launch', id, 'com.apple.mobilesafari'));
+    execFileSync('sleep', ['5']);
+    const phone = {
+      open: (url) => patiently(() => simctl('openurl', id, url)),
+      shot: (file) => patiently(() => simctl('io', id, 'screenshot', file)),
+    };
     failed += await visit(name, 'piano', phone);
-    if (name === names[0]) failed += await visit(name, 'guitar', phone);
+    failed += await visit(name, 'guitar', phone, name === 'iPhone 17');
     simctl('shutdown', id);
     simctl('delete', id);
   }
 } else if (kind === 'android') {
-  const adb = (...args) => sh('adb', ...args);
+  /** The line to the phone drops now and then: wait for it, tell it again where our server is, and repeat. */
+  const again = (tell) => {
+    for (let i = 0; ; i++) {
+      try {
+        return tell();
+      } catch (e) {
+        if (i === 5) throw e;
+        console.log(`the line to the phone dropped (${String(e.stderr || e.message).trim().split('\n')[0]})`);
+        try {
+          execFileSync('adb', ['wait-for-device'], { timeout: 60_000 });
+          execFileSync('sleep', ['3']);
+          sh('adb', 'reverse', `tcp:${PORT}`, `tcp:${PORT}`);
+        } catch {
+          /* Still away: the next turn waits again. */
+        }
+      }
+    }
+  };
+  const adb = (...args) => again(() => sh('adb', ...args));
   const shell = (line) => adb('shell', line);
   const chrome = 'com.android.chrome';
-  adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
   const phone = {
-    open: (url) => shell(`am start -a android.intent.action.VIEW -d '${url}' ${chrome}`),
-    shot: (file) => writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 })),
+    open: (url) => {
+      adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
+      shell(`am start -a android.intent.action.VIEW -d '${url}' ${chrome}`);
+    },
+    shot: (file) => writeFileSync(file, again(() => execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }))),
   };
   console.log(`Android ${shell('getprop ro.build.version.release').trim()}, Chrome ${shell(`dumpsys package ${chrome}`).match(/versionName=(\S+)/)?.[1]}`);
   if (names.includes('--as-is')) failed += await visit(shell('getprop ro.product.model').trim(), 'piano', phone);
@@ -172,6 +228,9 @@ if (kind === 'iphone') {
       ['Galaxy Z Flip', '1080x2640', 420],
       ['Galaxy Z Fold, closed', '904x2316', 420],
       ['Galaxy Z Fold, open', '1812x2176', 420],
+      ['Galaxy Tab S9', '1600x2560', 340],
+      ['Galaxy Tab S9, sideways', '2560x1600', 340],
+      ['Galaxy Tab A9+', '1200x1920', 240],
     ];
     const chosen = names.length ? SAMSUNGS.filter(([n]) => names.some((x) => n.startsWith(x))) : SAMSUNGS;
     // The welcome Chrome shows once, and the three buttons a Samsung has under the page.
@@ -186,17 +245,20 @@ if (kind === 'iphone') {
       shell(`settings put system font_scale ${text}`);
       await new Promise((r) => setTimeout(r, 4000));
       failed += await visit(name, 'piano', phone);
-      if (name === chosen[0][0]) failed += await visit(name, 'guitar', phone);
+      failed += await visit(name, 'guitar', phone, name === 'Galaxy S20 FE');
     }
     shell('wm size reset; wm density reset; settings put system font_scale 1.0');
   }
 } else if (kind === 'here') {
   const browser = await (await import('@playwright/test'))[names[0] ?? 'chromium'].launch();
-  for (const instrument of ['piano', 'guitar']) {
-    const page = await browser.newPage({ viewport: { width: 412, height: 778 }, isMobile: true, hasTouch: true });
-    failed += await visit('This computer', instrument, { open: (url) => void page.goto(url).catch(() => {}), shot: () => {} });
-    await page.close();
-  }
+  const course = !names.includes('--app');
+  for (const size of names.filter((n) => /^\d+x\d+$/.test(n)))
+    for (const instrument of ['piano', 'guitar']) {
+      const [width, height] = size.split('x').map(Number);
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+      failed += await visit(size, instrument, { open: (url) => void page.goto(url).catch(() => {}), shot: (file) => page.screenshot({ path: file }).catch(() => {}) }, course);
+      await page.close();
+    }
   await browser.close();
 } else throw new Error('Say iphone, android or here (see the top of this file).');
 

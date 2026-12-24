@@ -194,16 +194,16 @@
 .ft-mine li:not(:empty) {
   border-style: solid;
 }
-@media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
+@media (max-width: 1100px) and (orientation: portrait), (max-width: 735px) and (min-height: 526px), (max-width: 554px) {
   /* The tune's picture takes some of what a tall phone has to spare, as much before the last note as after it. */
   .ft-front[data-step='first'] {
-    --board: calc((min(100cqw, 680px) - 40px) * 0.8);
+    --board: calc((min(100cqw, var(--page)) - 40px) * 0.8);
   }
   .ft-front[data-step='first']:has(.ft-guitar) {
     --board: 340px;
   }
   .ft-front[data-step='first'] .ft-shape {
-    --room: clamp(84px, 100cqh - 260px - var(--board), 160px);
+    --room: clamp(84px, 100cqh - 260px - var(--board), max(160px, 19cqh));
   }
   /* A small phone: the empty places wait until there is something in them. */
   .ft-front .ft-mine ol {
@@ -240,14 +240,14 @@
 @media (max-height: 525px) and (min-width: 555px) {
   .ft-front .ft-mine,
   .ft-front .ft-song {
-    margin-top: 6px;
+    margin-top: 5px;
   }
   .ft-front .ft-song button,
   .ft-front .ft-song span {
     min-height: 44px;
   }
   .ft-front .ft-mine li {
-    height: 32px;
+    height: 30px;
   }
   .ft-front .ft-context {
     min-height: 30px;

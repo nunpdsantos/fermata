@@ -1,7 +1,8 @@
 name: Phones
 
-# Every screen of the course on real phone systems: Safari in Apple's iPhone
-# simulator, and Chrome on an Android phone set to each Samsung's screen
+# Every screen of the course, and the rest of the app, on real phone and tablet
+# systems: Safari in Apple's iPhone and iPad simulators, and Chrome on an
+# Android phone set to each Samsung's screen, with the piano and with the guitar
 # (scripts/phones/look.mjs). The photographs are kept a week, on the run's page.
 on:
   workflow_dispatch:
@@ -10,7 +11,7 @@ on:
     paths:
       - 'src/studio/**'
       - 'src/index.css'
-      - 'src/components/layout/**'
+      - 'src/components/**'
       - 'scripts/phones/**'
       - '.github/workflows/phones.yml'
 
@@ -42,10 +43,10 @@ jobs:
           retention-days: 1
 
   iphone:
-    name: iPhone (${{ matrix.title }})
+    name: Apple (${{ matrix.title }})
     needs: build
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +57,8 @@ jobs:
             phones: '"iPhone 17" "iPhone 16e"'
           - title: large
             phones: '"iPhone 17 Pro Max" "iPhone Air"'
+          - title: tablets
+            phones: '"iPad mini" "iPad (A16)" "iPad Pro 13-inch"'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -74,7 +77,7 @@ jobs:
     name: Samsung (${{ matrix.title }})
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -84,10 +87,14 @@ jobs:
             android: 36
           - title: S25 and A16
             phones: '"Galaxy S25" "Galaxy A16"'
+            # An older Chrome too: 113, on Android 14.
             android: 34
           - title: folding
             phones: '"Galaxy Z"'
-            android: 35
+            android: 36
+          - title: tablets
+            phones: '"Galaxy Tab"'
+            android: 36
     env:
       IMAGE: system-images;android-${{ matrix.android }};google_apis;x86_64
     steps:

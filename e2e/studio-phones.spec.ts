@@ -37,7 +37,9 @@ async function fits(page: Page, name: string) {
 const PHONES = {
   'iPhone SE': [375, 553], 'iPhone 13 mini': [375, 629], 'iPhone 16': [393, 659], 'iPhone 17 Pro Max': [440, 796],
   'Galaxy S25': [360, 652], 'Galaxy S20 FE': [412, 778], 'Galaxy S20 FE, installed': [412, 866],
-  'Galaxy Z Flip': [412, 880], 'Galaxy Z Fold, closed': [344, 748], 'Galaxy Z Fold, open': [690, 740],
+  'Galaxy Z Flip': [412, 880], 'Galaxy Z Fold, closed': [344, 748], 'Galaxy Z Fold, open': [691, 641],
+  'iPhone 13 mini, sideways': [812, 320], 'iPhone SE, sideways': [667, 331],
+  'iPad mini': [744, 1026], 'iPad mini, sideways': [1133, 650], 'iPad Pro 13-inch': [1024, 1266],
 } as const;
 for (const [name, [w, h]] of Object.entries(PHONES)) {
   for (const guitar of [false, true])
@@ -68,6 +70,39 @@ for (const [name, [w, h]] of Object.entries(PHONES)) {
     }
   });
 }
+
+/** Explore scrolls, so nothing there may need it: the whole instrument is in sight, and no string's name lies on the next. */
+for (const guitar of [false, true])
+  test(`Explore shows the whole ${guitar ? 'guitar' : 'piano'} on every phone and tablet`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    for (const [name, [w, h]] of Object.entries(PHONES)) {
+      // 553 px is too little for the words, the staff and a piano to play: it scrolls.
+      if (name === 'iPhone SE') continue;
+      const context = await browser.newContext({
+        storageState: { cookies: [], origins: [] }, viewport: { width: w, height: h },
+        isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',
+      });
+      await context.addInitScript((instrument) => {
+        localStorage.setItem('music-theory-app', JSON.stringify({ state: { instrument, lastView: 'explore' }, version: 6 }));
+        localStorage.setItem('fermata-welcome-v1', 'seen');
+      }, guitar ? 'guitar' : 'piano');
+      const page = await context.newPage();
+      await page.goto('/');
+      await page.locator('#tab-explore').click();
+      for (const topic of ['Notes', 'Chords', 'Scales', 'Progressions']) {
+        await page.locator('.ft-topics button', { hasText: topic }).click();
+        const board = page.locator(guitar ? '.ft-guitar' : '.ft-piano');
+        await expect(board).toBeVisible();
+        const under = await board.evaluate((el) => el.getBoundingClientRect().bottom - document.querySelector('.ft-scroll')!.getBoundingClientRect().bottom);
+        expect.soft(under, `${name}, ${topic}`).toBeLessThanOrEqual(1);
+        const overlap = await page.locator('.ft-string > .ft-open :is(span, small)').evaluateAll((all) =>
+          Math.max(0, ...all.slice(1).map((el, i) => all[i].getBoundingClientRect().bottom - el.getBoundingClientRect().top)),
+        );
+        expect.soft(overlap, `${name}, ${topic}: open strings`).toBeLessThanOrEqual(3);
+      }
+      await context.close();
+    }
+  });
 
 test('the offer to install waits until no lesson is on screen', async ({ browser }) => {
   const { context, page } = await phone(browser, 412, 778, '/?try=start');
