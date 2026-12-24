@@ -240,7 +240,7 @@ if (kind === 'iphone') {
   function dress(size, density, text) {
     shell(`am set-debug-app --persistent ${chrome}`);
     shell(`pm grant ${chrome} android.permission.POST_NOTIFICATIONS`);
-    shell(`echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Vulkan,DefaultANGLEVulkan' > /data/local/tmp/chrome-command-line`);
+    shell(`echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-gpu-rasterization --disable-features=Vulkan,DefaultANGLEVulkan' > /data/local/tmp/chrome-command-line`);
     shell('cmd overlay enable com.android.internal.systemui.navbar.threebutton || true');
     shell(`am force-stop ${chrome}`);
     shell(`wm size ${size}`);

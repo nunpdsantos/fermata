@@ -81,20 +81,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Android 14 brings Chrome 113, 15 brings 124. Not 16 (133): its emulator dies at
+        # every second page of Explore, a light page that 14 shows without trouble.
         include:
           - title: S20 FE
             phones: '"Galaxy S20"'
-            android: 36
+            android: 34
           - title: S25 and A16
             phones: '"Galaxy S25" "Galaxy A16"'
-            # An older Chrome too: 113, on Android 14.
             android: 34
           - title: folding
             phones: '"Galaxy Z"'
-            android: 36
+            android: 35
           - title: tablets
             phones: '"Galaxy Tab"'
-            android: 36
+            android: 34
             # A phone's screen made this large brings the emulator down.
             device: pixel_tablet
     env:
