@@ -31,6 +31,9 @@ const DRILL = JSON.stringify({
   version: 1,
 });
 const FINGERING = JSON.stringify({ state: { overrides: {}, labelMode: 'finger' }, version: 1 });
+// Studio's course, which writes its own two saves (studio/courseSave.ts).
+const LESSONS = JSON.stringify({ open: null, at: { high: { step: 0, runs: 1, done: true } } });
+const FRONT = JSON.stringify({ played: true });
 
 describe('backupHelpers', () => {
   it('exports every persisted store that exists', () => {
@@ -39,6 +42,8 @@ describe('backupHelpers', () => {
       'music-theory-progress': PROGRESS,
       'fermata-drill-v1': DRILL,
       'fermata-fingering-v1': FINGERING,
+      'fermatina.studio.lesson.v1': LESSONS,
+      'fermatina.studio.front.v1': FRONT,
     });
     const backup = buildBackup(storage);
     expect(backup.format).toBe('fermata-backup');

@@ -14,6 +14,7 @@ import { DRILL_STORE_KEY } from '../drillStore';
 import { FINGERING_STORE_KEY } from '../fingeringStore';
 import { LEARN_SESSION_KEY } from '../learnSessionPersistence';
 import { BACKUP_KEYS } from '../../utils/backupHelpers';
+import { isCourseKey } from '../../studio/courseSave';
 import { SHEET_STORAGE_KEY } from '../../site/testSheet/model';
 
 beforeEach(() => {
@@ -169,7 +170,7 @@ describe('the test sheet\'s key (/test/, 2026-11-14) is never app data', () => {
 });
 
 describe('the prefixes cover every persisted store', () => {
-  it('every zustand persist name and every backup key in src/ starts with an app prefix', () => {
+  it('every zustand persist name and every backup key in src/ starts with an app prefix, but for the course', () => {
     const src = join(__dirname, '..', '..');
     const names: string[] = [];
     const walk = (dir: string) => {
@@ -189,7 +190,9 @@ describe('the prefixes cover every persisted store', () => {
     const resolved = names.map((n) => (n.startsWith("'") ? n.slice(1, -1) : constants[n] ?? `unresolved ${n}`));
     // A known positive: the scan really finds the five stores.
     expect(new Set(resolved)).toEqual(new Set(['music-theory-app', 'music-theory-progress', DRILL_STORE_KEY, FINGERING_STORE_KEY, LEARN_SESSION_KEY]));
-    for (const key of [...resolved, ...BACKUP_KEYS]) {
+    // Studio's course does not count (as before it was in the backup): a visitor who has only tried it
+    // is still new to the rest of the app. Bringing a file in settles the gate by itself (SettingsSheet).
+    for (const key of [...resolved, ...BACKUP_KEYS.filter((k) => !isCourseKey(k))]) {
       expect(APP_KEY_PREFIXES.some((p) => key.startsWith(p)), key).toBe(true);
     }
   });

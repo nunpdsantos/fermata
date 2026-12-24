@@ -49,6 +49,8 @@ const NEW: Record<Key, Record<string, unknown>> = {
   'music-theory-progress': JSON.parse(progress(['l1u1m1', 'l1u1m2', 'l1u1m3', 'l1u2m1'])),
   'fermata-drill-v1': { state: { ...drillV3.state, lifetime: { answered: 999, correct: 900 } }, version: 3 },
   'fermata-fingering-v1': { state: { overrides: {}, labelMode: 'note' }, version: 1 },
+  'fermatina.studio.lesson.v1': { open: null, at: { high: { step: 0, runs: 1, done: true }, beat: { step: 3, runs: 0 } } },
+  'fermatina.studio.front.v1': { played: true, level: 1, known: ['hans'] },
 };
 const BACKUP: FermataBackup = { format: 'fermata-backup', version: 1, exportedAt: '2026-11-18T10:00:00.000Z', data: NEW };
 const FILE = JSON.stringify(BACKUP, null, 2);
@@ -122,13 +124,13 @@ describe('applyBackup: all sections or none', () => {
     for (const k of BACKUP_KEYS) expect(localStorage.getItem(k)).toBe(JSON.stringify(NEW[k]));
   });
 
-  it.each([1, 2, 3, 4])('storage full on write %i of 4: every key is back exactly as it was (a key that did not exist is gone again)', (n) => {
+  it.each([1, 2, 3, 4, 5, 6])('storage full on write %i of 6: every key is back exactly as it was (a key that did not exist is gone again)', (n) => {
     const before = allStorage();
     storageFullAt(n);
     const result = applyBackup(BACKUP, localStorage);
     expect(result).toMatchObject({ ok: false, restored: true });
     expect(allStorage()).toEqual(before);
-    expect(localStorage.getItem('fermata-fingering-v1')).toBeNull();
+    for (const k of ['fermata-fingering-v1', 'fermatina.studio.lesson.v1', 'fermatina.studio.front.v1']) expect(localStorage.getItem(k)).toBeNull();
   });
 
   it('a key that did not exist, WRITTEN and then rolled back, is removed again (not left holding the backup\'s version)', () => {
@@ -213,7 +215,7 @@ describe('a key that cannot even be read back (third review)', () => {
 
 describe('Settings → Your data → Import, storage full half-way', () => {
   for (const lang of ['en', 'pt', 'es'] as const) {
-    it.each([1, 2, 3, 4])(`${lang}: write %i refused — nothing changed, no reload, and one plain sentence`, async (n) => {
+    it.each([1, 2, 3, 4, 5, 6])(`${lang}: write %i refused — nothing changed, no reload, and one plain sentence`, async (n) => {
       await i18n.changeLanguage(lang);
       const before = allStorage();
       placeTab();

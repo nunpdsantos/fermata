@@ -3,8 +3,9 @@
  *
  * Long-term progress lives only in browser localStorage; these helpers give
  * it a file-based escape hatch. A backup is a JSON envelope around the raw
- * zustand persist payloads of the persisted stores. Import writes the payloads
- * back to localStorage and the app is reloaded.
+ * zustand persist payloads of the persisted stores, and the two saves of
+ * Studio's course. Import writes the payloads back to localStorage and the app
+ * is reloaded.
  *
  * Every section is vetted with its store's OWN guard BEFORE the confirm step
  * (audit W9-18 / F-24): when a section failed only after the reload, the
@@ -16,6 +17,7 @@
 import { useAppStore, invalidAppStateFields } from '../state/store.ts';
 import { tabLine } from '../state/tabSafe.ts';
 import { same, savedNow } from '../state/tabMerge.ts';
+import { FRONT_KEY, isCourseKey, LESSON_KEY, readCourse, type CourseKey } from '../studio/courseSave.ts';
 
 export const BACKUP_KEYS = [
   'music-theory-app',
@@ -24,6 +26,10 @@ export const BACKUP_KEYS = [
   // Guitar fingering overrides (W10-05) — FINGERING_STORE_KEY in
   // state/fingeringStore.ts; inlined so this module stays dependency-free.
   'fermata-fingering-v1',
+  // Studio's course (December 2026): its lessons, and the way in with its songs.
+  // Not zustand envelopes: src/studio/courseSave.ts reads them.
+  LESSON_KEY,
+  FRONT_KEY,
 ] as const;
 
 export type BackupKey = (typeof BACKUP_KEYS)[number];
@@ -42,6 +48,17 @@ export interface FermataBackup {
   damaged?: Partial<Record<BackupKey, string>>;
 }
 
+/**
+ * The Learn tab saves the course's lessons as "not begun" for someone who has
+ * never opened one. That is no progress: it stays out of the file, so that
+ * importing it elsewhere does not put "not begun" over lessons done there.
+ */
+function courseNotBegun(key: BackupKey, saved: unknown): boolean {
+  if (!isCourseKey(key)) return false;
+  const { begun, whole } = readCourse(key, saved);
+  return whole && !begun;
+}
+
 type ReadableStorage = Pick<Storage, 'getItem'>;
 /** What an import needs of the storage: read (to keep the old data), write, and remove (to put back a key that was absent). */
 type WritableStorage = Pick<Storage, 'getItem' | 'setItem'> & Partial<Pick<Storage, 'removeItem'>>;
@@ -53,7 +70,7 @@ export function buildBackup(storage: ReadableStorage): FermataBackup {
     if (raw === null) continue;
     try {
       const parsed: unknown = JSON.parse(raw);
-      if (typeof parsed === 'object' && parsed !== null) {
+      if (typeof parsed === 'object' && parsed !== null && !courseNotBegun(key, parsed)) {
         data[key] = parsed as Record<string, unknown>;
       }
     } catch {
@@ -78,6 +95,8 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 
 /** Why a section would be rejected by its store, or null when it is fine. */
 async function sectionProblem(key: BackupKey, payload: Record<string, unknown>): Promise<string | null> {
+  if (isCourseKey(key)) return readCourse(key, payload).whole ? null : 'the course does not match the saved format';
+
   const { state, version } = payload;
   if (!isPlainObject(state) || typeof version !== 'number') {
     return 'not a saved-store envelope ({ state, version })';
@@ -230,7 +249,7 @@ export function applyBackup(backup: FermataBackup, storage: WritableStorage): Ap
 }
 
 /** Each section's store, loaded on demand (Learn progress and Drill stay out of the entry chunk). */
-const STORE_MODULES: Record<BackupKey, () => Promise<unknown>> = {
+const STORE_MODULES: Record<Exclude<BackupKey, CourseKey>, () => Promise<unknown>> = {
   'music-theory-app': () => import('../state/store.ts'),
   'music-theory-progress': () => import('../state/progressStore.ts'),
   'fermata-drill-v1': () => import('../state/drillStore.ts'),
@@ -245,6 +264,15 @@ export interface CheckedBackup {
   partly: BackupKey[];
   /** Saved by a newer Fermatina, which this page cannot read: left out (it is not damaged, and stays in the browser). */
   newer: BackupKey[];
+}
+
+/** What a saved text holds, or undefined when it is not JSON. */
+function parsed(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -269,8 +297,16 @@ export async function buildCheckedBackup(storage: ReadableStorage): Promise<Chec
   for (const key of BACKUP_KEYS) {
     const raw = storage.getItem(key);
     const payload = backup.data[key];
-    if (raw === null || (payload && !(await sectionProblem(key, payload)))) continue;
+    if (raw === null || (payload ? !(await sectionProblem(key, payload)) : courseNotBegun(key, parsed(raw)))) continue;
     delete backup.data[key];
+    if (isCourseKey(key)) {
+      // No store to ask: what can be read of the save is what the course shows.
+      const { read, begun } = readCourse(key, payload);
+      damaged[key] = raw;
+      if (begun) backup.data[key] = read;
+      (begun ? partly : missing).push(key);
+      continue;
+    }
     await STORE_MODULES[key]();
     const store = tabLine(key)?.store?.();
     if (store && typeof payload?.version === 'number' && payload.version > (store.persist.getOptions().version ?? 0)) {
@@ -301,7 +337,7 @@ export async function buildCheckedBackup(storage: ReadableStorage): Promise<Chec
   return { backup, missing, partly, newer };
 }
 
-export type BackupSection = 'preferences' | 'learnProgress' | 'drillProgress' | 'guitarFingerings';
+export type BackupSection = 'preferences' | 'learnProgress' | 'drillProgress' | 'guitarFingerings' | 'course';
 
 /**
  * The sections present in a backup, for the confirm step — as i18n keys
@@ -313,8 +349,11 @@ export const SECTION_OF: Record<BackupKey, BackupSection> = {
   'music-theory-progress': 'learnProgress',
   'fermata-drill-v1': 'drillProgress',
   'fermata-fingering-v1': 'guitarFingerings',
+  [LESSON_KEY]: 'course',
+  [FRONT_KEY]: 'course',
 };
 
-export function backupSections(backup: FermataBackup): BackupSection[] {
-  return (Object.keys(backup.data) as BackupKey[]).map((k) => SECTION_OF[k]);
-}
+/** The parts these keys hold, each named once: the course is one part in two keys. */
+export const sectionsOf = (keys: readonly BackupKey[]): BackupSection[] => [...new Set(keys.map((k) => SECTION_OF[k]))];
+
+export const backupSections = (backup: FermataBackup): BackupSection[] => sectionsOf(Object.keys(backup.data) as BackupKey[]);

@@ -5,6 +5,7 @@ import { useAppStore, type ThemeMode, type NeckNutSide, type NeckTopString } fro
 import { SUPPORTED_LANGUAGES } from '../../i18n/index.ts';
 import { toast } from '../../state/toastStore.ts';
 import { applyBackup, backupSections } from '../../utils/backupHelpers.ts';
+import { closeWelcome } from '../../state/welcomeGate.ts';
 import { exportAndTell, importFailedText, NOTE_INK, readBackupFile, toastImportFailed, type ExportNote } from '../../utils/backupFile.ts';
 import { reloadPage } from '../../utils/pageReload.ts';
 import { placeFromSave } from '../../state/savedPlace';
@@ -115,6 +116,8 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
       setDataNotes([{ text: importFailedText(applied), tone: 'error' }]);
       return;
     }
+    // Whoever brings their progress in is no newcomer: a new phone's first visit is settled, as the start screen's import does.
+    closeWelcome();
     // Reload so every store rehydrates through its shape guards + migrations,
     // at the imported save's own view, not this tab's entry (state/savedPlace.ts).
     placeFromSave(localStorage);

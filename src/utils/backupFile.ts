@@ -15,7 +15,7 @@ import i18n from '../i18n';
 import '../i18n/backupFile/index.ts';
 import { toast } from '../state/toastStore.ts';
 import {
-  buildCheckedBackup, validateBackup, SECTION_OF,
+  buildCheckedBackup, validateBackup, sectionsOf,
   type ApplyResult, type BackupKey, type BackupValidation,
 } from './backupHelpers.ts';
 
@@ -42,8 +42,11 @@ export function backupFileName(exportedAt: string): string {
   return `fermatina-backup-${exportedAt.slice(0, 10)}.json`;
 }
 
-/** The parts of the learner's data, in their language ("Learn progress, Drill memory"). */
-const sectionNames = (keys: readonly BackupKey[]) => keys.map((k) => i18n.t(`backup.section.${SECTION_OF[k]}`)).join(', ');
+/** The parts of the learner's data, in their language ("Learn progress, Drill memory"), and how many they are. */
+const parts = (keys: readonly BackupKey[]) => {
+  const names = sectionsOf(keys).map((s) => i18n.t(`backup.section.${s}`));
+  return { count: names.length, sections: names.join(', ') };
+};
 
 export interface ExportReport {
   fileName: string;
@@ -77,7 +80,7 @@ export async function downloadBackup(storage: Pick<Storage, 'getItem'> = localSt
  * and the parts a newer Fermatina saved (not damaged; this page cannot read them).
  */
 export function exportWarnings({ missing, partly, newer = [] }: Pick<ExportReport, 'missing' | 'partly'> & Partial<Pick<ExportReport, 'newer'>>): string[] {
-  const line = (key: string, parts: BackupKey[]) => (parts.length > 0 ? [i18n.t(key, { count: parts.length, sections: sectionNames(parts) })] : []);
+  const line = (key: string, keys: BackupKey[]) => (keys.length > 0 ? [i18n.t(key, parts(keys))] : []);
   return [...line('backupFile.exportedWithout', missing), ...line('backupFile.exportedPartly', partly), ...line('backupFile.exportedNewer', newer)];
 }
 
@@ -123,12 +126,12 @@ export function importFailedText(result: Extract<ApplyResult, { ok: false }>): s
   if (unknown.length === 0) {
     return notRestored.length === 0
       ? i18n.t('backupFile.importFailed')
-      : i18n.t('backupFile.importFailedPartly', { count: notRestored.length, sections: sectionNames(notRestored) });
+      : i18n.t('backupFile.importFailedPartly', parts(notRestored));
   }
   return [
     i18n.t('backupFile.importNotInFull'),
-    ...(notRestored.length ? [i18n.t('backupFile.importFromBackup', { count: notRestored.length, sections: sectionNames(notRestored) })] : []),
-    i18n.t('backupFile.importUnknown', { count: unknown.length, sections: sectionNames(unknown) }),
+    ...(notRestored.length ? [i18n.t('backupFile.importFromBackup', parts(notRestored))] : []),
+    i18n.t('backupFile.importUnknown', parts(unknown)),
     i18n.t('backupFile.importRestAsItWas'),
   ].join(' ');
 }

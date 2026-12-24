@@ -25,7 +25,8 @@ import { BACKUP_KEYS, validateBackup } from '../backupHelpers';
 import { useToastStore } from '../../state/toastStore';
 import { SettingsSheet } from '../../components/layout/SettingsSheet';
 
-type Key = (typeof BACKUP_KEYS)[number];
+/** The four stores: what a learner who never opened Studio's course has saved. The course: studio/__tests__/courseBackup.test.tsx. */
+type Key = Exclude<(typeof BACKUP_KEYS)[number], `fermatina.studio.${string}`>;
 const FAR = 4102444800000;
 const DONE = ['l1u1m1', 'l1u1m2', 'l1u1m3'];
 const PROGRESS = { progress: {

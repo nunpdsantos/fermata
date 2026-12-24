@@ -1,0 +1,67 @@
+/**
+ * What the course keeps in this browser, in two keys of its own, and what can
+ * be read of each. Pure: `lesson/place.ts` and `front/front.ts` read and write
+ * them, and the backup file (utils/backupHelpers.ts) carries both.
+ */
+/** Where the learner is in each lesson (lesson/place.ts). */
+export const LESSON_KEY = 'fermatina.studio.lesson.v1';
+/** The first tune, the level the path shows, the songs played whole (front/front.ts). */
+export const FRONT_KEY = 'fermatina.studio.front.v1';
+export type CourseKey = typeof LESSON_KEY | typeof FRONT_KEY;
+
+export interface Place {
+  step: number;
+  /** Times finished or started again: the next time asks other questions. */
+  runs: number;
+  /** Finished at least once. */
+  done?: boolean;
+}
+type Saved = Record<string, unknown>;
+const isObj = (v: unknown): v is Saved => typeof v === 'object' && v !== null && !Array.isArray(v);
+const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : 0);
+
+/** One lesson's place, each part on its own: what cannot be read counts as not begun. */
+export function readPlace(v: unknown): Place {
+  const p = isObj(v) ? v : {};
+  return { step: count(p.step), runs: count(p.runs), ...(p.done === true && { done: true }) };
+}
+
+const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }> = {
+  [LESSON_KEY]: (saved) => {
+    const at = Object.entries(isObj(saved.at) ? saved.at : {}).map(
+      ([id, v]) => [id, { done: false, ...readPlace(v) }] as const,
+    );
+    return {
+      read: { open: typeof saved.open === 'string' ? saved.open : null, at: Object.fromEntries(at) },
+      begun: at.some(([, p]) => p.step > 0 || p.runs > 0 || p.done),
+    };
+  },
+  [FRONT_KEY]: (saved) => {
+    const read = {
+      played: saved.played === true,
+      past: saved.past === true,
+      level: count(saved.level),
+      known: Array.isArray(saved.known) ? saved.known.filter((id) => typeof id === 'string') : [],
+    };
+    return { read, begun: read.played || read.past || read.level > 0 || read.known.length > 0 };
+  },
+};
+export const isCourseKey = (key: string): key is CourseKey => key === LESSON_KEY || key === FRONT_KEY;
+
+/** Is everything of `was` in what was read of it? What a later version adds is not a fault, and an absent part is a part not begun. */
+function kept(was: unknown, read: unknown): boolean {
+  if (was === undefined || was === null || was === false) return true;
+  if (Array.isArray(was)) return Array.isArray(read) && was.length === read.length;
+  if (isObj(was)) return isObj(read) && Object.keys(was).every((k) => !(k in read) || kept(was[k], read[k]));
+  return was === read;
+}
+
+/**
+ * A save of the course as the app reads it: `whole` when nothing was lost in
+ * the reading, `begun` when it holds anything at all (the Learn tab writes
+ * every lesson "not begun" for someone who never opened one).
+ */
+export function readCourse(key: CourseKey, saved: unknown): { read: Saved; begun: boolean; whole: boolean } {
+  const { read, begun } = READ[key](isObj(saved) ? saved : {});
+  return { read, begun, whole: isObj(saved) && kept(saved, read) };
+}

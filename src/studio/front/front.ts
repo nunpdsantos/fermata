@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
+import { FRONT_KEY } from '../courseSave';
 import { closeLesson, useLesson } from '../lesson/place';
 import { onLearnTab } from '../session';
 import { EARNED, LEVELS, type SongId } from './course';
@@ -11,7 +12,6 @@ import { EARNED, LEVELS, type SongId } from './course';
  * Explore with two things in it. The full Explore stays behind "All tools".
  */
 const TAB_KEY = 'fermatina.studio.front';
-const SAVED_KEY = 'fermatina.studio.front.v1';
 
 interface Front {
   on: boolean;
@@ -31,7 +31,7 @@ interface Front {
 function initial(): Front {
   const front: Front = { on: false, played: false, past: false, tune: true, level: 0, song: null, known: [] };
   try {
-    const saved = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '{}');
+    const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}');
     front.played = saved.played === true;
     front.level = LEVELS[saved.level]?.lessons ? saved.level : 0;
     front.past = front.played || saved.past === true;
@@ -62,7 +62,7 @@ const keep = (change: Partial<Front>) => {
   const { played, past, level, known } = useFront.getState();
   try {
     localStorage.setItem(
-      SAVED_KEY,
+      FRONT_KEY,
       JSON.stringify({
         played,
         ...(past && !played && { past }),

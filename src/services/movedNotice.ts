@@ -19,7 +19,7 @@
  *
  * The flag, `fermatina-moved-v1` = {"stopped":true}: its own localStorage key
  * (not a store's field, not in the backup — utils/backupHelpers.ts lists the
- * four keys it carries — and not counted as app data by the first-visit gate,
+ * keys it carries — and not counted as app data by the first-visit gate,
  * whose prefixes are 'music-theory' and 'fermata-'), written only here, on the
  * old address, and read through a shape guard: anything else is ignored.
  */

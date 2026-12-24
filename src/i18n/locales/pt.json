@@ -26,7 +26,8 @@
       "preferences": "preferências",
       "learnProgress": "progresso em Aprender",
       "drillProgress": "memória do Treino",
-      "guitarFingerings": "dedilhações da guitarra"
+      "guitarFingerings": "dedilhações da guitarra",
+      "course": "progresso no curso"
     },
     "menuLabel": "Backup",
     "export": "Exportar dados",
