@@ -28,12 +28,14 @@ export interface HuntProps extends StepProps {
   known?: boolean;
   /** What of the instrument is needed, from the lesson's C. */
   span?: Span;
+  /** Which of several rounds this is, told instead of how many notes are found. */
+  tally?: string;
   /** What is found is written down, in this key, and a second miss tells how far the jump is. */
   staff?: { flats?: readonly number[]; signature?: number };
 }
 /** Notes to hear and then find on the instrument, the first of them marked. */
 export function Hunt(props: HuntProps) {
-  const { player, label, beats, ask, won, after, more, whole, known, span, staff, done } = props;
+  const { player, label, beats, ask, won, after, more, whole, known, span, staff, tally, done } = props;
   const { w } = useWords();
   const octave = useOctave(player, span);
   const eight = useEight(player);
@@ -46,6 +48,7 @@ export function Hunt(props: HuntProps) {
   const song = finished && whole ? whole : { notes: props.notes, beats };
   const playing = at === null ? null : octave.at(song.notes[at]);
   const start = known || listened || found > 0;
+  const many = notes.length + w(' notes', ' notas', ' notas');
   /** After a second miss: how far the note asked for lies from the last one found. */
   const jump = [props.notes[found - 1], props.notes[found]] as const;
   const hint =
@@ -56,7 +59,7 @@ export function Hunt(props: HuntProps) {
       : undefined;
   return (
     <Page
-      label={`${label} · ${found} / ${notes.length}`}
+      label={`${label} · ${tally ?? `${found} / ${notes.length}`}`}
       verdict={finished ? 'right' : go ? 'wrong' : undefined}
       sign={hint ? undefined : go && ARROW[go]}
       title={
@@ -67,11 +70,13 @@ export function Hunt(props: HuntProps) {
               (go === 'higher'
                 ? w('Go higher', 'Mais agudo', 'Más agudo')
                 : w('Go lower', 'Mais grave', 'Más grave')))
-            : !start || now.id === 'tune'
+            : now.id === 'tune'
               ? w('Listen', 'Ouve', 'Escucha')
-              : found
-                ? w('And the next one', 'E a seguinte', 'Y la siguiente')
-                : (ask ?? w('Now play it', 'Agora toca', 'Ahora tócala'))
+              : !start
+                ? w('Listen to these ', 'Ouve estas ', 'Escucha estas ') + many
+                : found
+                  ? w('And the next one', 'E a seguinte', 'Y la siguiente')
+                  : (ask ?? w('Now play those ', 'Agora toca essas ', 'Ahora toca esas ') + many)
       }
       copy={
         finished
@@ -176,6 +181,7 @@ export function Echoes({ rounds, won, after, ...props }: EchoesProps) {
       {...props}
       done={() => last && props.done()}
       notes={rounds[round]}
+      tally={`${round + 1} / ${rounds.length}`}
       won={last ? won : w('Yes!', 'Sim!', '¡Sí!')}
       after={after?.(round)}
       more={

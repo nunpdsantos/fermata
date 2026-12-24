@@ -28,7 +28,6 @@ export default function FifthLesson() {
           <Compare
             {...props}
             label={say.watch}
-            ask={w('Hear how they begin', 'Ouve como começam', 'Escucha cómo empiezan')}
             copy={w('Two tunes, two jumps.', 'Duas melodias, dois saltos.', 'Dos melodías, dos saltos.')}
             two={[
               { name: short(4), tune: AULD, copy: begins('Auld Lang Syne', [0, 5]), spot: [0, 5] },

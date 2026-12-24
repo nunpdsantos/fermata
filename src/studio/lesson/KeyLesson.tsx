@@ -237,7 +237,9 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
             ? w('No, that one fits', 'Não, esse encaixa', 'No, ese encaja')
             : asking
               ? w('Tap the odd one out', 'Carrega no intruso', 'Pulsa el intruso')
-              : w('Listen', 'Ouve', 'Escucha')
+              : listened
+                ? w('Listen', 'Ouve', 'Escucha')
+                : w('Listen: find the odd one', 'Ouve e procura o intruso', 'Escucha y busca al intruso')
       }
       copy={copy}
       stage={
@@ -354,7 +356,7 @@ function Why({ player, done }: StepProps) {
       title={
         complete
           ? w('Seven notes: a key', 'Sete notas: uma tonalidade', 'Siete notas: una tonalidad')
-          : w('Add the chords', 'Junta os acordes', 'Añade los acordes')
+          : w('Add chords one by one', 'Junta os acordes um a um', 'Añade acordes uno a uno')
       }
       copy={copy}
       stage={<Instrument hold={player.piano ? HAND : undefined} player={player} grip={grip} lit={lit} />}
@@ -433,7 +435,7 @@ function Use({ player, done }: StepProps) {
           ? w('Yes, ', 'Sim, ', 'Sí, ') + written(FITS) + w(' fits', ' encaixa', ' encaja')
           : last
             ? w('No, not ', 'Não, ', 'No, ') + written(last) + w('', ' não encaixa', ' no encaja')
-            : w('Tap the one that fits', 'Carrega no que encaixa', 'Pulsa el que encaja')
+            : w('Which chord fits?', 'Que acorde encaixa?', '¿Qué acorde encaja?')
       }
       copy={copy}
       stage={

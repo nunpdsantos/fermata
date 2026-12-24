@@ -54,9 +54,6 @@ interface Session {
   tools: boolean;
   /** They were up when the page opened: Back has no simple Explore to return to. Never saved. */
   kept: boolean;
-  /** A lesson or a screen of the new way in is up, where the title is the instruction: no offer covers it.
-   *  True until Studio's screen has loaded and says otherwise. Never saved. */
-  playing: boolean;
   /** A first visit: Learn opens on the first tune, and the notes get their Dó Ré Mi. Never saved. */
   welcome: boolean;
 }
@@ -78,7 +75,6 @@ function initial(): Session {
     solfege: false,
     tools: false,
     kept: false,
-    playing: studio,
     welcome: false,
   };
   if (!studio) return s;

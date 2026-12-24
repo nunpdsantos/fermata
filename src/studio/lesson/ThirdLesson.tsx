@@ -52,7 +52,11 @@ export default function ThirdLesson() {
       asks={pairs.map(([from, to]) => ({
         from,
         to,
-        ask: size + w(' half steps up from ', ' meios-tons acima do ', ' semitonos encima de ') + name(from),
+        ask: w(
+          `Go up ${size} half steps from ${name(from)}`,
+          `Do ${name(from)}, sobe ${size} meios-tons`,
+          `Sube ${size} semitonos desde ${name(from)}`,
+        ),
       }))}
       flats={FLATS}
       won={won}
@@ -92,6 +96,7 @@ export default function ThirdLesson() {
             {...quiz}
             label={say.ears}
             ask={w('Major or minor third?', 'Terceira maior ou menor?', '¿Tercera mayor o menor?')}
+            first={w('Listen: major or minor?', 'Ouve: maior ou menor?', 'Escucha: ¿mayor o menor?')}
             copy={w('Minor is narrower.', 'A menor é mais estreita.', 'La menor es más estrecha.')}
             cards={deal(THIRDS, runs, (pair) => card(pair, true))}
             byEar
@@ -101,7 +106,11 @@ export default function ThirdLesson() {
           <ReadLine
             {...props}
             label={say.read}
-            ask={w('Play the cuckoo', 'Toca o cuco', 'Toca el cuco')}
+            ask={
+              w('Play the cuckoo: ', 'Toca o cuco: ', 'Toca el cuco: ') +
+              CUCKOOS.length +
+              w(' notes', ' notas', ' notas')
+            }
             copy={w('Thirds, going down.', 'Terceiras, a descer.', 'Terceras, bajando.')}
             notes={CUCKOOS}
             won={w('Both kinds of third', 'Os dois tipos de terceira', 'Los dos tipos de tercera')}

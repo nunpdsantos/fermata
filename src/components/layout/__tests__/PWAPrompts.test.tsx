@@ -68,19 +68,23 @@ describe('PWA toasts never overlap (review B1)', () => {
     expect(within(toasts[2]).getByRole('button', { name: /install/i })).toBeTruthy();
   });
 
-  it('the install offer waits while a Studio lesson is on screen; an update does not', async () => {
+  it('the install offer never covers a screen of Studio, which has a row for it; an update may', async () => {
+    window.history.replaceState(null, '', '/?studio=1');
     const { stub, PWAPrompts } = await fresh();
-    const { setStudio } = await import('../../../studio/session');
+    const { studio } = await import('../../../studio/session');
+    const { useAppStore } = await import('../../../state/store');
+    expect(studio).toBe(true);
+    useAppStore.setState({ view: 'explore' });
     render(<PWAPrompts />);
     fireEvent.pointerDown(window);
     act(() => {
-      setStudio({ playing: true });
       stub.lastOptions!.onNeedRefresh!();
       fireInstallPrompt();
     });
     expect(screen.getAllByRole('alert').map((t) => t.textContent)).toEqual([expect.stringMatching(/new version/i)]);
-    act(() => setStudio({ playing: false }));
+    act(() => useAppStore.setState({ view: 'learn' }));
     expect(screen.getAllByRole('alert')[1].textContent).toMatch(/install/i);
+    window.history.replaceState(null, '', '/');
   });
 
   it('no toast → no stack element at all', async () => {

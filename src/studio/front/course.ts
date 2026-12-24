@@ -107,6 +107,12 @@ export const LEVELS: readonly Level[] = [
     lessons: SIXTH,
   },
 ];
+/** Not on the path: what "I already play" offers. */
+export const FOR_PLAYERS: Lesson = {
+  id: 'key',
+  name: ['Why chords fit together', 'Porque encaixam os acordes', 'Por qué encajan los acordes'],
+  open: 'key',
+};
 /** White keys from middle C, as half steps: what each step of the path sounds like. */
 export const CLIMB: readonly number[] = [0, 2, 4, 5, 7, 9];
 /** The songs of the course (tunes.ts), and the lesson after which each can be played whole, in the order they come. */

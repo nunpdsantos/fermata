@@ -36,7 +36,7 @@ export default function ChangeLesson() {
           <PadTime
             {...props}
             label={label}
-            ask={w('Two chords now', 'Agora dois acordes', 'Ahora dos acordes')}
+            ask={w('Play the chords in time', 'Toca os acordes a tempo', 'Toca los acordes a tiempo')}
             copy={w('One press for each box.', 'Um toque por caixa.', 'Un toque por casilla.')}
             line={TO_FOUR}
             pads={[1, 4]}
@@ -48,7 +48,7 @@ export default function ChangeLesson() {
           <PadTime
             {...props}
             label={label}
-            ask={w('Three chords now', 'Agora três acordes', 'Ahora tres acordes')}
+            ask={w('Now with three chords', 'Agora com três acordes', 'Ahora con tres acordes')}
             copy={w('Look one box ahead.', 'Olha para a caixa seguinte.', 'Mira la casilla siguiente.')}
             line={ALL_THREE}
             pads={[1, 4, 5]}
@@ -59,8 +59,8 @@ export default function ChangeLesson() {
           <PadTime
             {...props}
             label={label}
-            ask={w('Two chords in each bar', 'Dois em cada compasso', 'Dos en cada compás')}
-            copy={w('Press on 1 and on 3.', 'Carrega no 1 e no 3.', 'Pulsa en el 1 y en el 3.')}
+            ask={w('Press on 1 and on 3', 'Carrega no 1 e no 3', 'Pulsa en el 1 y en el 3')}
+            copy={w('Two chords in each bar.', 'Dois acordes em cada compasso.', 'Dos acordes en cada compás.')}
             line={QUICK}
             pads={[1, 4, 5]}
             won={w('Quick hands', 'Mãos rápidas', 'Manos rápidas')}

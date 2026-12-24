@@ -87,11 +87,11 @@ describe('Three more notes', () => {
 describe('Half and whole steps', () => {
   it('the next key, black or white, is a half step; the note to start from may be heard again', async () => {
     open('half', 'next');
-    expect(heading()).toBe('Next key after C');
+    expect(heading()).toBe('Go up 1 key from C');
     await press(60);
-    expect(heading()).toBe('Next key after C');
+    expect(heading()).toBe('Go up 1 key from C');
     await press(62);
-    expect(heading()).toBe('✗Next key after C');
+    expect(heading()).toBe('✗Go up 1 key from C');
     for (const n of NEXT) await press(60 + n + 1);
     expect(heading()).toBe('✓That is a half step');
     expect(ready()).toBe(true);
@@ -99,7 +99,7 @@ describe('Half and whole steps', () => {
   it('is asked in frets on the guitar', () => {
     useAppStore.setState({ instrument: 'guitar' });
     open('half', 'over');
-    expect(heading()).toBe('Two frets up from C');
+    expect(heading()).toBe('Go up 2 frets from C');
   });
   it('shows the second note only when it is named', async () => {
     open('half', 'ear');
@@ -146,13 +146,13 @@ describe('Sharps and flats', () => {
 describe('The major scale', () => {
   it('is climbed step by step, and written as it goes', async () => {
     open('scale', 'climb');
-    expect(heading()).toBe('A whole step up');
+    expect(heading()).toBe('Go up a whole step');
     // The key passed on the way is counted, not marked wrong.
     await press(61);
-    expect(heading()).toBe('A whole step up');
+    expect(heading()).toBe('Go up a whole step');
     expect(screen.getByText('That is 1. Keep going.')).toBeTruthy();
     await press(62, 64);
-    expect(heading()).toBe('A half step up');
+    expect(heading()).toBe('Go up a half step');
     await press(...up(MAJOR.slice(3)));
     expect(heading()).toBe('✓A major scale');
     expect(names()).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C']);

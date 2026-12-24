@@ -39,7 +39,6 @@ export default function MinorLesson() {
           <Compare
             {...props}
             label={say.watch}
-            ask={w('Listen to both', 'Ouve as duas', 'Escucha las dos')}
             copy={w('The same tune, twice.', 'A mesma melodia, duas vezes.', 'La misma melodía, dos veces.')}
             two={[
               { name: major, tune: JACQUES, copy: w('With ', 'Com ', 'Con ') + name(4) + '.', spot: [4] },
@@ -87,7 +86,6 @@ export default function MinorLesson() {
           <ReadLine
             {...props}
             label={say.read}
-            ask={say.play}
             notes={DARK}
             flats={FLATS}
             won={w('You played in minor', 'Tocaste em menor', 'Has tocado en menor')}

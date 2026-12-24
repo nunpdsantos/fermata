@@ -79,7 +79,7 @@ export default function ThreeLesson() {
           <Quiz
             {...props}
             label={say.fill}
-            ask={w('What is missing?', 'O que falta?', '¿Qué falta?')}
+            ask={w('Which note is missing?', 'Que nota falta?', '¿Qué nota falta?')}
             copy={w(
               'With a dot, a half note lasts three.',
               'Com um ponto, a mínima dura três.',

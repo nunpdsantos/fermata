@@ -69,7 +69,6 @@ export default function EighthLesson() {
           <ReadLine
             {...props}
             label={say.read}
-            ask={w('Now find its notes', 'Agora encontra as notas', 'Ahora busca sus notas')}
             copy={w('Take your time.', 'Sem pressa.', 'Sin prisa.')}
             {...BUNS}
             won={w('You have the notes', 'Já tens as notas', 'Ya tienes las notas')}

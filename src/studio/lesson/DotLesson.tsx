@@ -29,7 +29,7 @@ export default function DotLesson() {
           <Watch
             {...props}
             label={say.watch}
-            ask={w('Long, then quick', 'Longa, depois rápida', 'Larga, luego rápida')}
+            ask={w('Hear long, then quick', 'Ouve: longa, depois rápida', 'Escucha: larga y rápida')}
             tune={LEAN}
             names={counts(LEAN, w('&', 'e', 'y'))}
             beat

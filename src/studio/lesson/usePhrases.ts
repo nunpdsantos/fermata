@@ -3,6 +3,11 @@ import { useWords } from '../words';
 /** What the lessons say more than once. */
 export function usePhrases() {
   const { w } = useWords();
+  /** Under "Play it in time": what the numbers after "Get ready" are for. */
+  const lead = (beats: number) =>
+    w('Press Start, count to ', 'Carrega em Começar, conta até ', 'Pulsa Empezar, cuenta hasta ') +
+    beats +
+    w(' and play.', ' e toca.', ' y toca.');
   return {
     watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
     follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),
@@ -21,16 +26,14 @@ export function usePhrases() {
     no: w('No, this is ', 'Não, é ', 'No, es '),
     here: (name: string) => w('No, ', 'Não, ', 'No, ') + name + w(' is here', ' é aqui', ' está aquí'),
     look: w('Just look', 'Só com os olhos', 'Solo con la vista'),
-    play: w('Play what you see', 'Toca o que vês', 'Toca lo que ves'),
     tune: w('A tune', 'Uma melodia', 'Una melodía'),
-    now: w('Now read this', 'Agora lê isto', 'Ahora lee esto'),
     hear: w('Hear them', 'Ouvir', 'Oírlas'),
     two: w('Two more', 'Outras duas', 'Otras dos'),
     other: w('Another note', 'Outra nota', 'Otra nota'),
     /** A line tapped on the drum as it goes by. */
     tap: {
       label: w('Tap it', 'Bate', 'Tócalo'),
-      ask: w('Tap each note', 'Bate o ritmo', 'Marca el ritmo'),
+      ask: w('Tap once for each note', 'Bate uma vez por nota', 'Da un toque por nota'),
       won: w('You tapped it in time', 'Bateste a tempo', 'Lo has tocado a tiempo'),
     },
     /** A line played as it goes by. */
@@ -39,8 +42,15 @@ export function usePhrases() {
       ask: w('Play it in time', 'Toca a tempo', 'Tócala a tiempo'),
       won: w('You read it in time', 'Leste a tempo', 'La has leído a tiempo'),
     },
-    four: w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.'),
-    three: w('Three beats, then you.', 'Três tempos, depois tu.', 'Tres tiempos, luego tú.'),
+    four: lead(4),
+    three: lead(3),
+    /** A button to press, by what is written on it; "Now" once another has been. */
+    press: (name: string, now?: boolean) =>
+      (now
+        ? w('Now tap “', 'Agora carrega em “', 'Ahora pulsa “')
+        : w('Tap “', 'Carrega em “', 'Pulsa “')) +
+      name +
+      '”',
     /** Written notes by how many beats they last. */
     notes: {
       1: w('Quarter note, 1 beat', 'Semínima, 1 tempo', 'Negra, 1 tiempo'),

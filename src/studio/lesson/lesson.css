@@ -424,6 +424,12 @@
   background: var(--ft-green);
   color: var(--bg);
 }
+/* The way past a screen that has not been done: there, and nothing like the way on. */
+.ft-foot button[data-skip] {
+  color: var(--ft-dim);
+  font-size: 15px;
+  font-weight: 500;
+}
 .ft-dots {
   display: flex;
   gap: 7px;

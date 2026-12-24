@@ -63,7 +63,7 @@ function Up({ player, done }: StepProps) {
   }
   return (
     <Page
-      label={w('Going up', 'A subir', 'Hacia arriba')}
+      label={`${w('Going up', 'A subir', 'Hacia arriba')} · ${found} / ${run.length}`}
       verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
       title={
         finished
@@ -140,7 +140,7 @@ function Find({ player, done }: StepProps) {
           ? w('Two notes, one name', 'Duas notas, um nome', 'Dos notas, un nombre')
           : found.length
             ? w('Now the other ', 'Agora o outro ', 'Ahora el otro ') + c
-            : w('Find ', 'Encontra o ', 'Busca ') + c
+            : w('Find two notes called ', 'Encontra os dois ', 'Busca los dos ') + c
       }
       copy={
         finished

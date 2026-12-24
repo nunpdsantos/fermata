@@ -49,7 +49,7 @@ export default function WorkLesson() {
             staff={{ flats: FLATS, signature: -1 }}
             label={w('All of it', 'Tudo seguido', 'Todo seguido')}
             known
-            ask={w('Now the whole tune', 'Agora a melodia toda', 'Ahora toda la melodía')}
+            ask={w('Now play the whole tune', 'Agora toca a melodia toda', 'Ahora toca toda la melodía')}
             {...ALL}
             won={w('You worked it out', 'Descobriste-a', 'La has sacado')}
             after={w('Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz')}

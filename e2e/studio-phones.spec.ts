@@ -64,7 +64,8 @@ for (const [name, [w, h]] of Object.entries(PHONES)) {
         const at = (await page.locator('.ft-lesson').getAttribute('data-step'))!;
         await fits(page, `${lesson}, ${at}`);
         const next = page.locator('.ft-foot button').last();
-        if ((await next.textContent())?.startsWith('Concluir')) break;
+        // The last dot is filled on the last screen.
+        if (await page.locator('.ft-dots i').last().getAttribute('data-on')) break;
         await next.click();
         await expect(page.locator('.ft-lesson')).not.toHaveAttribute('data-step', at);
       }
@@ -104,7 +105,7 @@ for (const guitar of [false, true])
     }
   });
 
-test('the offer to install waits until no lesson is on screen', async ({ browser }) => {
+test('the offer to install never covers a screen of Studio', async ({ browser }) => {
   const { context, page } = await phone(browser, 412, 778, '/?try=start');
   await page.evaluate(() =>
     window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: 'dismissed' }) })),
@@ -113,11 +114,11 @@ test('the offer to install waits until no lesson is on screen', async ({ browser
   await page.locator('.ft-board [data-target]').first().click();
   await expect(page.locator('.ft-tally')).toHaveText('1 / 15');
   await expect(offer).toHaveCount(0);
-  // Every tool is a workbench, not a lesson: there it is offered.
   await page.locator('#tab-explore').click();
   await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'along');
   await expect(offer).toHaveCount(0);
   await page.locator('.ft-topics button').last().click();
-  await expect(offer).toBeVisible();
+  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await expect(offer).toHaveCount(0);
   await context.close();
 });

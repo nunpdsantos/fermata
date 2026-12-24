@@ -45,8 +45,8 @@ function Beside({ player, done }: StepProps) {
       title={
         ask
           ? (ask.to > ask.from
-              ? w('One step above ', 'Um passo acima do ', 'Un paso encima de ')
-              : w('One step below ', 'Um passo abaixo do ', 'Un paso debajo de ')) + name(ask.from)
+              ? w('Go up one step from ', 'Sobe um passo desde o ', 'Sube un paso desde ')
+              : w('Go down one step from ', 'Desce um passo desde o ', 'Baja un paso desde ')) + name(ask.from)
           : w('Now you have five notes', 'Já tens cinco notas', 'Ya tienes cinco notas')
       }
       copy={slip && ask ? w('That was ', 'Esse era o ', 'Ese era ') + name(last.n) + '.' : null}
@@ -139,7 +139,7 @@ export default function GuideLesson() {
           <Quiz
             {...props}
             label={w('Which is it?', 'Qual é?', '¿Cuál es?')}
-            ask={w('', '', '¿') + c + w(' or ', ' ou ', ' o ') + g + '?'}
+            ask={w('Is this ', 'Isto é ', '¿Es ') + c + w(' or ', ' ou ', ' o ') + g + '?'}
             cards={deal(WHICH, runs, (n) => ({
               notes: [{ n }],
               shown: [{ n, name: name(n) }],
@@ -157,7 +157,6 @@ export default function GuideLesson() {
           <ReadLine
             {...props}
             label={w('Read and play', 'Lê e toca', 'Lee y toca')}
-            ask={w('Play what you see', 'Toca o que vês', 'Toca lo que ves')}
             copy={w('Only ', 'Só ', 'Solo ') + name(C) + w(' and ', ' e ', ' y ') + name(G) + '.'}
             notes={GUIDED}
             won={w('You can read two notes', 'Já lês duas notas', 'Ya lees dos notas')}

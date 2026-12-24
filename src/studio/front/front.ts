@@ -22,11 +22,17 @@ interface Front {
   level: number;
   /** The list of songs, or one of them, is on screen. */
   song: SongId | 'list' | null;
+  /**
+   * The path offers the lesson for people who already play, because that was
+   * asked for: how many times it had been finished then, so that finishing it
+   * brings the path back to the next lesson.
+   */
+  chords: number | null;
   /** Songs played whole. */
   known: readonly SongId[];
 }
 function initial(): Front {
-  const front: Front = { played: false, past: false, tune: true, level: 0, song: null, known: [] };
+  const front: Front = { played: false, past: false, tune: true, level: 0, song: null, chords: null, known: [] };
   const newcomer = useStudio.getState().welcome;
   try {
     const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}');
@@ -68,14 +74,21 @@ const keep = (change: Partial<Front>) => {
 };
 export const finishTune = () => keep({ played: true, past: true });
 export const showLevel = (level: number) => keep({ level });
+/** The path says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
+export const offerChords = (offer: boolean) =>
+  useFront.setState({ chords: offer ? useLesson.getState().at.key.runs : null });
 /** "I already play": Learn opens on the path from now on, with the first tune still to play. */
-export const skipTune = () => keep({ past: true, tune: false });
+export const skipTune = () => {
+  keep({ past: true, tune: false });
+  offerChords(true);
+};
 export const showTune = (tune: boolean) => useFront.setState({ tune });
 export const showSong = (song: Front['song']) => useFront.setState({ song });
 // The Learn tab goes back to the path, from a lesson, from a song and from the first tune played again.
 onLearnTab(() => {
   closeLesson();
   showSong(null);
+  offerChords(false);
   if (useFront.getState().past) showTune(false);
 });
 export const songPlayed = (id: SongId) => {

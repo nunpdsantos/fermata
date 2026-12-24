@@ -71,8 +71,10 @@ describe.each([
 
   it('plays a low note and a high one, and is done once both were heard', async () => {
     open('hear');
+    expect(heading()).toBe('Tap “Low”');
     await click('Low');
     expect(heard()).toEqual([low]);
+    expect(heading()).toBe('Now tap “High”');
     expect(ready()).toBe(false);
     await click('High');
     expect(heard()).toEqual([low + 9]);
@@ -132,7 +134,7 @@ describe.each([
     expect(heading()).toBe('✗The same note');
     expect(copy()).toBe('Go higher.');
     for (const n of [4, 5, 7]) await press(low + n);
-    expect(heading()).toBe('✓Great! Now go down');
+    expect(heading()).toBe('✓Great! Now 4 going down');
     await click('Hear your notes');
     expect(heard()).toEqual([2, 4, 5, 7].map((n) => low + n));
     await press(low + 9);
@@ -205,8 +207,8 @@ describe.each([
 });
 
 it.each([
-  ['pt', 'Carrega nos dois', 'Brilha, brilha, estrelinha'],
-  ['es', 'Pulsa los dos', 'Estrellita, ¿dónde estás?'],
+  ['pt', 'Carrega em “Grave”', 'Brilha, brilha, estrelinha'],
+  ['es', 'Pulsa “Grave”', 'Estrellita, ¿dónde estás?'],
 ])('speaks %s', async (lang, title, tune) => {
   await act(async () => {
     await i18n.changeLanguage(lang);

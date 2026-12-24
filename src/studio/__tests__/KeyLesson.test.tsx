@@ -115,7 +115,7 @@ describe.each(['guitar', 'piano'] as const)('on the %s', (instrument) => {
     expect(have()).toBe('G A B D F♯');
     await click(/Add Am/);
     expect(have()).toBe('G A B C D E F♯');
-    expect(heading()).toBe('Add the chords');
+    expect(heading()).toBe('Add chords one by one');
     await click(/Add C/);
     expect(heading()).toBe('Seven notes: a key');
     expect(screen.getByText(/^Together they make/).textContent).toContain('the key of G major');
@@ -163,8 +163,8 @@ it('a wrong last answer says which note is not in the key; the right one ends th
 
 it('keeps its place, and says so to a screen reader', async () => {
   open('hear');
-  await click(/Next/);
-  await click(/Next/);
+  await click('Skip this');
+  await click('Skip this');
   expect(useLesson.getState().at.key.step).toBe(2);
   expect(JSON.parse(localStorage.getItem('fermatina.studio.lesson.v1')!)).toEqual({
     open: 'key',

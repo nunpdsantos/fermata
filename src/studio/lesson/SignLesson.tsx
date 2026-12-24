@@ -33,7 +33,6 @@ export default function SignLesson() {
           <Compare
             {...props}
             label={say.watch}
-            ask={w('Listen to both', 'Ouve as duas', 'Escucha las dos')}
             copy={w('Look where the ♭ is.', 'Repara onde está o ♭.', 'Mira dónde está el ♭.')}
             two={[
               {
@@ -90,7 +89,6 @@ export default function SignLesson() {
           <ReadLine
             {...props}
             label={say.tune}
-            ask={say.now}
             copy={w('Every ', 'Cada ', 'Cada ') + name(F) + w(' is ', ' é ', ' es ') + name(F_SHARP) + '.'}
             {...MOON}
             won={w('You read a key signature', 'Leste a armação de clave', 'Has leído una armadura')}

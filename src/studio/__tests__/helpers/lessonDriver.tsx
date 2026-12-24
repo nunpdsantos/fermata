@@ -180,6 +180,10 @@ export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentTy
         expect(title.length, title).toBeLessThan(28);
         expect(all('.ft-scroll [data-call]').length, id + step).toBeGreaterThan(0);
         expect(ready(), id + step).toBe(false);
+        // Nothing looks like the way on until there is one.
+        expect(all('.ft-foot button').at(-1)!.textContent, id + step).toBe(
+          { en: 'Skip this', pt: 'Passar à frente', es: 'Saltar esto' }[lang],
+        );
         count++;
         cleanup();
       }

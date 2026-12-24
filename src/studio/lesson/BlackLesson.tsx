@@ -68,7 +68,6 @@ export default function BlackLesson() {
           <ReadLine
             {...props}
             label={say.read}
-            ask={say.play}
             copy={w('♮ takes the sign away.', '♮ tira o sinal.', '♮ quita el signo.')}
             notes={SIGNED}
             flats={FLATS}
@@ -79,7 +78,6 @@ export default function BlackLesson() {
           <ReadLine
             {...props}
             label={say.tune}
-            ask={say.now}
             copy={
               player.piano
                 ? both + w(' are the same key.', ' são a mesma tecla.', ' son la misma tecla.')

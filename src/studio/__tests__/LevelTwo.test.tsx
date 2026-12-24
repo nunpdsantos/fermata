@@ -124,11 +124,11 @@ describe('Two guide notes', () => {
   });
   it('lead to the three between them', async () => {
     open('guide', 'beside');
-    expect(heading()).toBe('One step above C');
+    expect(heading()).toBe('Go up one step from C');
     await press(62);
-    expect(heading()).toBe('One step below G');
+    expect(heading()).toBe('Go down one step from G');
     await press(65);
-    expect(heading()).toBe('One step below F');
+    expect(heading()).toBe('Go down one step from F');
     await press(64);
     expect(heading()).toBe('✓Now you have five notes');
     expect(all('.ft-head text').map((x) => x.textContent)).toEqual(['C', 'D', 'E', 'F', 'G']);
@@ -167,7 +167,7 @@ describe('Five notes', () => {
 describe('Steps and skips', () => {
   it('by ear: the notes sound first, and the second is seen only once answered', async () => {
     open('skip', 'hear');
-    expect(heading()).toBe('Listen first');
+    expect(heading()).toBe('Listen: step or skip?');
     expect(screen.getByRole('button', { name: 'Skip' }).hasAttribute('disabled')).toBe(true);
     await click('Listen');
     expect(heard()).toEqual(up(HEARD[0]));

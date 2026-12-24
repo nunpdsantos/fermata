@@ -30,6 +30,8 @@ import { useSlip } from './useSlip';
 interface QuizProps extends StepProps {
   label: string;
   ask?: string;
+  /** What to do first, where "Listen: " and the question do not say it well. */
+  first?: string;
   copy?: ReactNode;
   cards: readonly Card[];
   /** The notes sound when the answer is in, and when asked for: seconds apart, or beats. */
@@ -42,7 +44,7 @@ interface QuizProps extends StepProps {
   /** Answers that need the whole width stand one under another. */
   rows?: boolean;
 }
-export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more, named, rows }: QuizProps) {
+export function Quiz({ player, done, label, ask, first, copy, cards, hear, byEar, more, named, rows }: QuizProps) {
   const { w } = useWords();
   const eight = useEight(player);
   const [round, setRound] = useState(0);
@@ -85,7 +87,9 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
             ? (card.ask ?? ask)
             : now.id === 'card'
               ? w('Listen', 'Ouve', 'Escucha')
-              : w('Listen first', 'Primeiro ouve', 'Primero escucha')
+              : (first ??
+                w('Listen: ', 'Ouve: ', 'Escucha: ') +
+                  (card.ask ?? ask ?? '').replace(/\p{L}/u, (c) => c.toLowerCase()))
       }
       copy={!answered && copy}
       stage={
@@ -169,7 +173,8 @@ export function Quiz({ player, done, label, ask, copy, cards, hear, byEar, more,
 
 interface LineProps extends StepProps {
   label: string;
-  ask: string;
+  /** "Play these 8 notes", unless there is something better to say. */
+  ask?: string;
   copy?: ReactNode;
   /** The line as it is written: with `beats`, notes with their lengths. */
   notes: readonly Sound[];
@@ -289,7 +294,7 @@ export function ReadLine({
             ? go
             : found && slip === null
               ? w('And the next', 'E a seguinte', 'Y la siguiente')
-              : ask
+              : (ask ?? w('Play these ', 'Toca estas ', 'Toca estas ') + tune.length + w(' notes', ' notas', ' notas'))
       }
       copy={
         finished

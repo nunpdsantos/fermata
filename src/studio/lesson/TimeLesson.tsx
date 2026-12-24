@@ -7,6 +7,7 @@ import { deal } from './cards';
 import { InTime, Quiz, Watch } from './reading';
 import { CLAIR, FILL } from './staff';
 import { useOctave } from './useOctave';
+import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
 const SIZES = [1, 2, 4];
@@ -15,6 +16,7 @@ const SIZES = [1, 2, 4];
 export default function TimeLesson() {
   const player = usePlayer();
   const { w } = useWords();
+  const say = usePhrases();
   const { runs } = usePlace('time');
   const octave = useOctave(player);
   const names: Record<number, string> = {
@@ -46,7 +48,7 @@ export default function TimeLesson() {
           <Quiz
             {...props}
             label={w('Fill the bar', 'Completa', 'Completa')}
-            ask={w('What is missing?', 'O que falta?', '¿Qué falta?')}
+            ask={w('Which note is missing?', 'Que nota falta?', '¿Qué nota falta?')}
             copy={w(
               'Each bar holds four beats.',
               'Cada compasso tem quatro tempos.',
@@ -78,12 +80,8 @@ export default function TimeLesson() {
           <InTime
             {...props}
             label={w('Tap it', 'Bate', 'Tócalo')}
-            ask={w('Tap each note', 'Bate o ritmo', 'Marca el ritmo')}
-            copy={w(
-              'One tap for each, long or short.',
-              'Uma batida por nota, longa ou curta.',
-              'Un toque por nota, larga o corta.',
-            )}
+            ask={say.tap.ask}
+            copy={w('Long or short, one tap.', 'Longa ou curta, uma batida.', 'Larga o corta, un toque.')}
             tunes={[CLAIR]}
             drum
             won={w('You tapped it in time', 'Bateste a tempo', 'Lo has tocado a tiempo')}
@@ -95,7 +93,7 @@ export default function TimeLesson() {
             {...props}
             label={w('With the beat', 'Com a pulsação', 'Con el pulso')}
             ask={w('Play it in time', 'Toca a tempo', 'Tócala a tiempo')}
-            copy={w('Four beats, then you.', 'Quatro tempos, depois tu.', 'Cuatro tiempos, luego tú.')}
+            copy={say.four}
             tunes={[CLAIR]}
             won={w('You read it in time', 'Leste a tempo', 'La has leído a tiempo')}
             wonCopy={title}

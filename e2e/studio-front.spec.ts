@@ -248,6 +248,36 @@ test("the testers' link and a public page's door still open the app", async ({ b
   await context.close();
 });
 
+test('somebody who already plays is told what the chords are before they open', async ({ browser }) => {
+  const { context, page } = await visit(browser);
+  const foot = page.locator('.ft-foot button');
+  await foot.first().click();
+  await step(page, 'path');
+  await expect(title(page)).toHaveText('Why chords fit together');
+  await expect(page.locator('.ft-front .ft-copy')).toContainText('On piano or guitar');
+  await foot.first().click();
+  await expect(title(page)).toHaveText('Your first tune');
+  await foot.first().click();
+  await page.locator('.ft-go').click();
+  await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'key');
+  await context.close();
+});
+
+test('"Next" is there once a screen is done; until then there is only a quiet way past it', async ({ browser }) => {
+  const { context, page } = await visit(browser, { url: '/?try=high' });
+  const foot = page.locator('.ft-foot button').last();
+  await expect(foot).toHaveText('Skip this');
+  await page.locator('.ft-ear button').first().click();
+  await expect(title(page)).toHaveText('Now tap “High”');
+  await expect(foot).toHaveText('Skip this');
+  await page.locator('.ft-ear button').last().click();
+  await expect(foot).toHaveText('Next ›');
+  await foot.click();
+  await expect(title(page)).toHaveText('Listen to two notes');
+  await expect(foot).toHaveText('Skip this');
+  await context.close();
+});
+
 test('the keyboard alone can play it', async ({ browser }) => {
   const { context, page } = await visit(browser, { w: 1366, h: 768 });
   for (const n of ODE) await page.locator(`.ft-board [data-midi="${60 + n}"]`).press('Enter');
@@ -257,7 +287,7 @@ test('the keyboard alone can play it', async ({ browser }) => {
   await step(page, 'path');
   await expect(title(page)).toBeFocused();
   await page.locator('.ft-go').press('Enter');
-  await expect(title(page)).toHaveText('Tap both');
+  await expect(title(page)).toHaveText('Tap “Low”');
   await expect(title(page)).toBeFocused();
   await context.close();
 });

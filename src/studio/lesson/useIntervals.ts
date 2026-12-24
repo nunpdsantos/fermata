@@ -31,16 +31,15 @@ export function useIntervals(player: Player) {
       w('a seventh', 'uma sétima', 'una séptima'),
       w('an octave', 'uma oitava', 'una octava'),
     ][size - 2];
-  /** "A 3rd up from C". */
+  /** "Go up a 3rd from C". */
   const from = (pair: Pair) => {
     const size = sizeOf(pair);
     const it = size === 8 ? short(8).toLowerCase() : short(size);
     return (
-      w(size === 8 ? 'An ' : 'A ', 'Uma ', 'Una ') +
+      (pair[1] > pair[0] ? w('Go up ', 'Sobe ', 'Sube ') : w('Go down ', 'Desce ', 'Baja ')) +
+      w(size === 8 ? 'an ' : 'a ', 'uma ', 'una ') +
       it +
-      (pair[1] > pair[0]
-        ? w(' up from ', ' acima do ', ' encima de ')
-        : w(' down from ', ' abaixo do ', ' debajo de ')) +
+      w(' from ', ' desde o ', ' desde ') +
       name(pair[0])
     );
   };

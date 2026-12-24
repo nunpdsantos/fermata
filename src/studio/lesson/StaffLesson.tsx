@@ -32,7 +32,7 @@ function Write({ player, done }: StepProps) {
   }
   return (
     <Page
-      label={w('Written down', 'Escrito', 'Escrito')}
+      label={`${w('Written down', 'Escrito', 'Escrito')} · ${found} / ${run.length}`}
       verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
       title={
         finished
@@ -152,7 +152,6 @@ export default function StaffLesson() {
           <ReadLine
             {...props}
             label={w('Follow it', 'Segue', 'Síguelo')}
-            ask={w('Play what you see', 'Toca o que vês', 'Toca lo que ves')}
             copy={w(
               'Up on the staff, up in sound.',
               'Sobe na pauta, sobe no som.',
