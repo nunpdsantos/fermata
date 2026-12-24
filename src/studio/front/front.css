@@ -195,12 +195,6 @@
   border-style: solid;
 }
 @media (max-width: 940px) and (orientation: portrait), (max-width: 735px) {
-  .ft-front[data-step] :is(.ft-piano, .ft-guitar) {
-    height: clamp(170px, 100cqh - var(--above), 420px);
-  }
-  .ft-front[data-step='first'] {
-    --above: 256px;
-  }
   /* The tune's picture takes some of what a tall phone has to spare, as much before the last note as after it. */
   .ft-front[data-step='first'] {
     --board: calc((min(100cqw, 680px) - 40px) * 0.8);
@@ -210,18 +204,6 @@
   }
   .ft-front[data-step='first'] .ft-shape {
     --room: clamp(84px, 100cqh - 260px - var(--board), 160px);
-  }
-  .ft-front[data-step='along'] {
-    --above: 312px;
-  }
-  .ft-front[data-step='first'][data-finished] {
-    --above: 324px;
-  }
-  .ft-front[data-step='chords'] {
-    --above: 374px;
-  }
-  .ft-front .ft-guitar {
-    max-height: 340px;
   }
   /* A small phone: the empty places wait until there is something in them. */
   .ft-front .ft-mine ol {
@@ -245,9 +227,6 @@
   font-size: 16px;
 }
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
-  .ft-front[data-step] :is(.ft-piano, .ft-guitar) {
-    height: clamp(128px, 100cqh - var(--above), 420px);
-  }
   .ft-front .ft-song {
     margin-top: 6px;
   }
@@ -256,9 +235,6 @@
   }
   .ft-front .ft-mine {
     margin-top: 6px;
-  }
-  .ft-front[data-step='chords'] {
-    --above: 322px;
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {

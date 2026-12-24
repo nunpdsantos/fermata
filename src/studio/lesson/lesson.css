@@ -666,7 +666,7 @@
   background: var(--paper);
 }
 .ft-paper[data-size='big'] {
-  --tall: clamp(140px, 100cqh - 330px, 300px);
+  --tall: clamp(140px, 100cqh - 344px, 300px);
   --least: 0px;
 }
 .ft-stage .ft-paper {
@@ -945,10 +945,6 @@
     gap: 16px;
     padding-bottom: 14px;
   }
-  /* What a tall phone has to spare goes round the instrument. */
-  .ft-lesson .ft-stage:has(> .ft-board) {
-    margin-block: auto;
-  }
   .ft-lesson .ft-copy {
     min-height: 2.7em;
   }
@@ -976,29 +972,42 @@
     --tall: 100px;
     --least: 100px;
   }
-  .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
-    height: clamp(146px, 100cqh - 392px, 330px);
-  }
-  .ft-lesson:has(.ft-controls .ft-paper) .ft-drum {
-    --skin: clamp(170px, 100cqh - 380px, 330px);
-  }
-  .ft-lesson :is(.ft-piano, .ft-guitar) {
-    height: clamp(176px, 100cqh - 356px, 330px);
-  }
-  .ft-lesson:is([data-step='why'], [data-step='use'], [data-step='tune']) :is(.ft-piano, .ft-guitar) {
-    height: clamp(168px, 100cqh - 424px, 330px);
-  }
-  .ft-lesson[data-lesson='key']:has(.ft-links) :is(.ft-piano, .ft-guitar) {
-    height: clamp(130px, 100cqh - 480px, 330px);
-  }
-  .ft-lesson[data-step='tune']:has(.ft-choices) :is(.ft-piano, .ft-guitar) {
-    height: clamp(138px, 100cqh - 476px, 330px);
-  }
-  .ft-lesson:has(.ft-pads) :is(.ft-piano, .ft-guitar) {
-    height: clamp(110px, 100cqh - 382px, 300px);
-  }
   .ft-lesson:has(:is(.ft-chart, .ft-pads)) .ft-copy {
     min-height: 1.35em;
+  }
+}
+/* A screen is as tall as the phone leaves it, whatever the phone, its text size
+   or the language. Everything but the instrument takes the height it needs; the
+   instrument takes what is left, up to its own proportions, and what is still
+   to spare goes round it. No height here is worked out from another. */
+@media (max-width: 940px) and (orientation: portrait), (max-width: 735px) and (min-height: 526px) {
+  .ft-lesson .ft-page {
+    height: 100%;
+    min-height: 0;
+  }
+  .ft-lesson .ft-page > * {
+    flex: none;
+  }
+  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum)) {
+    display: contents;
+  }
+  .ft-lesson .ft-board {
+    flex: 0 1 auto;
+    min-height: 114px;
+    margin-block: auto;
+  }
+  .ft-lesson .ft-board > :is(.ft-piano, .ft-guitar) {
+    flex: 0 1 var(--real, 340px);
+    height: auto;
+    min-height: 0;
+    margin-top: 0;
+  }
+  .ft-lesson .ft-drum {
+    flex: 0 1 min(330px, 100cqw - 40px);
+    min-height: 128px;
+    width: auto;
+    align-self: center;
+    margin-block: auto;
   }
 }
 @media (max-width: 380px) {
@@ -1016,12 +1025,6 @@
   }
 }
 @media (max-height: 770px) and (max-width: 640px) and (orientation: portrait) {
-  .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
-    height: clamp(146px, 100cqh - 366px, 330px);
-  }
-  .ft-lesson:has(.ft-controls .ft-paper) .ft-drum {
-    --skin: clamp(170px, 100cqh - 356px, 330px);
-  }
   .ft-lesson .ft-question {
     font-size: 30px;
   }
@@ -1050,21 +1053,8 @@
   }
 }
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
-  .ft-lesson[data-lesson='key']:is([data-step='why'], [data-step='use']) :is(.ft-piano, .ft-guitar),
-  .ft-lesson[data-lesson]:has(.ft-links) :is(.ft-piano, .ft-guitar) {
-    height: 128px;
-  }
   .ft-shape {
     --room: 50px;
-  }
-  .ft-lesson:is([data-lesson='names'], [data-lesson='ear']) :is(.ft-piano, .ft-guitar) {
-    height: 136px;
-  }
-  .ft-lesson[data-lesson='names']:is([data-step='say'], [data-step='read']) :is(.ft-piano, .ft-guitar) {
-    height: 122px;
-  }
-  .ft-lesson:has(.ft-controls .ft-paper) :is(.ft-piano, .ft-guitar) {
-    height: 124px;
   }
   .ft-paper {
     --tall: 92px;
@@ -1080,7 +1070,7 @@
     --tall: 132px;
   }
   .ft-page:has(.ft-choices[data-rows]) .ft-paper {
-    --tall: 96px;
+    --tall: 90px;
   }
   .ft-whole .ft-paper {
     --tall: 54px;
@@ -1094,9 +1084,6 @@
   }
   .ft-controls > .ft-paper {
     margin-top: 6px;
-  }
-  .ft-drum {
-    --skin: 140px;
   }
   .ft-chart {
     --box: 36px;

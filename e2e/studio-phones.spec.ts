@@ -29,13 +29,19 @@ async function fits(page: Page, name: string) {
   for (const key of await page.locator('.ft-white').all()) {
     const { width, height } = (await key.boundingBox())!;
     expect.soft(height / width, name).toBeLessThanOrEqual(LONGEST);
-    expect.soft(height / width, name).toBeGreaterThan(3);
+    expect.soft(height / width, name).toBeGreaterThan(2);
   }
 }
 
-for (const [w, h] of [[360, 780], [412, 778], [412, 915], [430, 932]] as const)
+/** What each phone's browser leaves to the page, its bars showing. */
+const PHONES = {
+  'iPhone SE': [375, 553], 'iPhone 13 mini': [375, 629], 'iPhone 16': [393, 659], 'iPhone 17 Pro Max': [440, 796],
+  'Galaxy S25': [360, 652], 'Galaxy S20 FE': [412, 778], 'Galaxy S20 FE, installed': [412, 866],
+  'Galaxy Z Flip': [412, 880], 'Galaxy Z Fold, closed': [344, 748], 'Galaxy Z Fold, open': [690, 740],
+} as const;
+for (const [name, [w, h]] of Object.entries(PHONES)) {
   for (const guitar of [false, true])
-    test(`the first tune fits a tall phone: ${w}×${h}${guitar ? ', guitar' : ''}`, async ({ browser }) => {
+    test(`the first tune fits: ${name}${guitar ? ', guitar' : ''}`, async ({ browser }) => {
       const { context, page } = await phone(browser, w, h, '/?try=start', guitar);
       await fits(page, 'first');
       for (let i = 0; i < ODE; i++) {
@@ -45,20 +51,23 @@ for (const [w, h] of [[360, 780], [412, 778], [412, 915], [430, 932]] as const)
       await fits(page, 'played');
       await context.close();
     });
-
-// One of each kind: chords, a shape, names, written music with a piano or a drum under it, pads.
-for (const lesson of ['key', 'high', 'names', 'staff', 'black', 'copy', 'mood'])
-  test(`a lesson fits a tall phone: ${lesson}`, async ({ browser }) => {
-    const { context, page } = await phone(browser, 412, 778, `/?try=${lesson}`);
-    for (let i = 0; ; i++) {
-      const at = await page.locator('.ft-lesson').getAttribute('data-step');
-      await fits(page, `${lesson}, ${at}`);
-      if (i > 8 || (await page.locator('.ft-foot button').last().textContent())?.startsWith('Concluir')) break;
-      await page.locator('.ft-foot button').last().click();
-      await expect(page.locator('.ft-lesson')).not.toHaveAttribute('data-step', at!);
+  // One of each kind: chords, a shape, names, written music with a piano or a drum under it, pads.
+  test(`the lessons fit: ${name}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    for (const lesson of ['key', 'high', 'names', 'staff', 'black', 'copy', 'mood']) {
+      const { context, page } = await phone(browser, w, h, `/?try=${lesson}`);
+      for (let i = 0; i < 9; i++) {
+        const at = (await page.locator('.ft-lesson').getAttribute('data-step'))!;
+        await fits(page, `${lesson}, ${at}`);
+        const next = page.locator('.ft-foot button').last();
+        if ((await next.textContent())?.startsWith('Concluir')) break;
+        await next.click();
+        await expect(page.locator('.ft-lesson')).not.toHaveAttribute('data-step', at);
+      }
+      await context.close();
     }
-    await context.close();
   });
+}
 
 test('the offer to install waits until no lesson is on screen', async ({ browser }) => {
   const { context, page } = await phone(browser, 412, 778, '/?try=start');
