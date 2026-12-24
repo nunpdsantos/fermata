@@ -131,7 +131,7 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await page.keyboard.press('Escape');
     // p7: level 6, its first dot.
     await path(page);
-    await page.locator('.ft-levels button').last().click();
+    await page.locator('.ft-levels button', { hasText: /^6/ }).click();
     await page.locator('.ft-climb button').first().click();
     await expect(page.locator('h1.ft-question')).toHaveText(label('threeAtOnce'));
     await page.locator('.ft-go').click();

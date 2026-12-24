@@ -35,7 +35,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'path', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'path', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
 /** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
@@ -53,12 +53,14 @@ const rest = (app) => {
 };
 const screens = (instrument, course) => {
   const app = { 'music-theory-app': { state: { instrument, lastView: 'explore' }, version: 6 } };
-  const front = { [FRONT_KEY]: { played: true, past: true } };
+  // Somebody on the course: Explore is the simple one. Whoever used the app before it keeps every tool there (src/studio/session.ts).
+  const front = { [FRONT_KEY]: { played: true, past: true }, [NAVIGATION_KEY]: { path: 'learn', tools: false } };
   // The first tune greets whoever has done nothing yet, an instrument chosen or not (src/state/welcomeGate.ts).
   const fresh = { ...app, 'fermata-welcome-v1': 'pending' };
   return [
     { name: 'first', url: '/', ready: '.ft-front[data-step="first"] .ft-board', saved: fresh },
     { name: 'played', url: '/', ready: '.ft-front[data-step="first"] .ft-board', act: 'played', saved: fresh },
+    { name: 'players', url: '/', ready: '.ft-front[data-step="first"] .ft-board', act: 'players', scrolls: true, saved: fresh },
     { name: 'path', url: '/', ready: '.ft-climb', scrolls: true, saved: { ...app, ...front } },
     { name: 'along', url: '/', ready: '.ft-climb', act: 'along', saved: { ...app, ...front } },
     { name: 'chords', url: '/', ready: '.ft-climb', act: 'chords', saved: { ...app, ...front } },
