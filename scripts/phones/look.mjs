@@ -8,7 +8,7 @@
  *   npm run build, then
  *   node scripts/phones/look.mjs iphone "iPhone SE (3rd generation)" ...
  *   node scripts/phones/look.mjs android         (a running emulator, or a phone on USB: --as-is)
- *   node scripts/phones/look.mjs here            (Chromium on this computer, to try the script itself)
+ *   node scripts/phones/look.mjs here [webkit]   (a browser on this computer, to try the script itself)
  *
  * Writes phones/<phone>/*.png, phones/<phone>.json and a summary; exits 1 when
  * something does not fit.
@@ -22,7 +22,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = path.join(root, 'dist');
 const out = path.join(root, 'phones');
-const PORT = 4190;
+// Not 4190: Safari refuses that port (the Fetch standard's list of blocked ones).
+const PORT = 4321;
 const [kind, ...names] = process.argv.slice(2);
 
 // ---- The screens: every step of every lesson, and the way in. ----
@@ -55,6 +56,8 @@ const screens = (instrument) => {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const probe = readFileSync(path.join(root, 'scripts/phones/probe.js'), 'utf8');
 let run = null;
+/** What the phone asked for last, to say where it stopped. */
+const asked = [];
 const body = async (req) => {
   let text = '';
   for await (const part of req) text += part;
@@ -62,6 +65,7 @@ const body = async (req) => {
 };
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://phone');
+  asked.push(`${new Date().toISOString().slice(14, 19)} ${req.method} ${req.url}`);
   const send = (type, content) => res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(content);
   if (pathname === '/__phones/probe.js') return send(TYPES['.js'], `const JOB = ${JSON.stringify(run.jobs[run.at] ?? run.jobs[0])};\n${probe}`);
   if (pathname === '/__phones/report') {
@@ -106,7 +110,8 @@ async function visit(phone, instrument, { open, shot }) {
         shot(path.join(folder, 'stuck.png'));
         return reject(new Error(`${label}: stuck at ${jobs[run.at].name}`));
       }
-      console.log(`${label}: nothing heard at ${jobs[run.at].name}, opening it again`);
+      console.log(`${label}: nothing heard at ${jobs[run.at].name}, opening it again; asked last for\n   ${asked.slice(-6).join('\n   ')}`);
+      shot(path.join(folder, `stalled-${again}.png`));
       run.heard = Date.now();
       open(`http://localhost:${PORT}${jobs[run.at].url}`);
     }, 1000);
@@ -171,7 +176,8 @@ if (kind === 'iphone') {
     const chosen = names.length ? SAMSUNGS.filter(([n]) => names.some((x) => n.startsWith(x))) : SAMSUNGS;
     // The welcome Chrome shows once, and the three buttons a Samsung has under the page.
     shell(`am set-debug-app --persistent ${chrome}`);
-    shell(`echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line`);
+    shell(`pm grant ${chrome} android.permission.POST_NOTIFICATIONS`);
+    shell(`echo '_ --disable-fre --no-first-run --no-default-browser-check --disable-features=Vulkan,DefaultANGLEVulkan' > /data/local/tmp/chrome-command-line`);
     shell('cmd overlay enable com.android.internal.systemui.navbar.threebutton || true');
     for (const [name, size, density, text = 1] of chosen) {
       shell(`am force-stop ${chrome}`);
@@ -185,8 +191,7 @@ if (kind === 'iphone') {
     shell('wm size reset; wm density reset; settings put system font_scale 1.0');
   }
 } else if (kind === 'here') {
-  const { chromium } = await import('@playwright/test');
-  const browser = await chromium.launch();
+  const browser = await (await import('@playwright/test'))[names[0] ?? 'chromium'].launch();
   for (const instrument of ['piano', 'guitar']) {
     const page = await browser.newPage({ viewport: { width: 412, height: 778 }, isMobile: true, hasTouch: true });
     failed += await visit('This computer', instrument, { open: (url) => void page.goto(url).catch(() => {}), shot: () => {} });
