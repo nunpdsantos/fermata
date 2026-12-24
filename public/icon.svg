@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
-  <rect width="24" height="24" rx="5" fill="#faf7ef"/>
-  <g fill="#a65a2a" transform="translate(12 12) scale(0.84) translate(-12 -11.6)">
-    <path d="M2.44 16.34 C2.81 10.55 6.98 6.37 12 6.37 C17.02 6.37 21.19 10.55 21.56 16.34 C21.59 16.82 21.08 16.89 20.97 16.43 C19.93 11.34 16.42 7.86 12 7.86 C7.58 7.86 4.07 11.34 3.03 16.43 C2.92 16.89 2.41 16.82 2.44 16.34Z"/><circle cx="12" cy="14.84" r="1.9"/>
+  <linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0763a"/><stop offset="1" stop-color="#c2561f"/></linearGradient>
+  <rect width="24" height="24" rx="5" fill="url(#o)"/>
+  <g fill="#fffaf1" transform="translate(12 11.7) scale(0.85) translate(-12 -12)">
+    <path d="M2 17.402 C2 10.817 6.2 6.048 12 6.048 C17.8 6.048 22 10.817 22 17.402 A.55 .55 0 0 1 20.9 17.402 C20.9 12.876 16.94 9.248 12 9.248 C7.06 9.248 3.1 12.876 3.1 17.402 A.55 .55 0 0 1 2 17.402Z"/><circle cx="12" cy="15.702" r="2.25"/>
   </g>
 </svg>
