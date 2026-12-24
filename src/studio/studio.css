@@ -1283,7 +1283,8 @@ html[data-metro-room] .ft-frame {
   }
 }
 @media (max-height: 600px) and (orientation: portrait) {
-  .ft-frame:not(.ft-lesson) :is(.ft-context, .ft-overline, .ft-variants, .ft-facts) {
+  /* Lower rows; what is pressed in them keeps its 44 px and reaches past them. */
+  .ft-frame:not(.ft-lesson) :is(.ft-context, .ft-variants, .ft-facts) {
     min-height: 36px;
   }
   .ft-frame:not(.ft-lesson) .ft-context {
