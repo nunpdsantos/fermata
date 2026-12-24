@@ -23,7 +23,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = path.join(root, 'dist');
 const out = path.join(root, 'phones');
 // Not 4190: Safari refuses that port (the Fetch standard's list of blocked ones).
-const PORT = 4321;
+const PORT = 4517;
 const [kind, ...names] = process.argv.slice(2);
 
 // ---- The screens: every step of every lesson, and the way in. ----
