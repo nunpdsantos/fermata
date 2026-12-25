@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
 import { BASS_CLEF, CLEF, FIGURE, SIGN } from './glyphs';
-import { layOut, S, type Look, type Size, type Written } from './layOut';
+import { held, layOut, S, type Look, type Size, type Written } from './layOut';
 import { NoteShape } from './NoteShape';
 import { sizeOf } from './staff';
 import { usePlaces } from './usePlaces';
@@ -188,7 +188,12 @@ export function Score({
                     ?
                   </text>
                   {note.name && (
-                    <text fill="currentColor" x={(note.left + note.wide / 2) * S} y={y(foot)}>
+                    <text
+                      fill="currentColor"
+                      data-tight={held(note.name) || undefined}
+                      x={(note.left + note.wide / 2) * S}
+                      y={y(foot)}
+                    >
                       {note.name}
                     </text>
                   )}

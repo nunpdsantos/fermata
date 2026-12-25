@@ -87,6 +87,8 @@ export interface Beam {
   from: readonly [x: number, at: number];
   to: readonly [x: number, at: number];
 }
+/** A count with something in brackets, held or silent, "1 (2 3)": smaller letters, and room for all of it. */
+export const held = (name = '') => name.includes('(');
 /** A sign stands before one of its notes. */
 export const signed = ({ sign, over }: Written) => !!sign || !!over?.some((x) => x.sign);
 /** The middle of a note's head, in the drawing's units: a sign before it moves it on. */
@@ -118,7 +120,7 @@ export function layOut(
   const groupOf = (i: number) => groups.find((g) => g.length > 1 && g.includes(i));
   const wide = notes.map(
     (n, i) =>
-      WIDE[n.beats ?? 1] +
+      Math.max(WIDE[n.beats ?? 1], held(n.name) ? n.name!.length * 0.6 + 0.4 : 0) +
       (timed ? 0 : 0.1) +
       (signed(n) ? 1 : 0) +
       // A short note by itself: its flag stands out towards the next one.

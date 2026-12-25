@@ -844,7 +844,7 @@
   font: 600 17px/1 var(--ft-serif);
   text-anchor: middle;
 }
-/* A longer count under a short note. */
+/* A count that is held, or silent. */
 .ft-score text[data-tight] {
   font-size: 14px;
 }

@@ -1,5 +1,5 @@
 import { EIGHTH_REST, FLAG_DOWN, FLAG_UP, FLAGS_DOWN, FLAGS_UP, QUARTER_REST, SIGN, THREE } from './glyphs';
-import { middle, S, STEM_X, tails, type Look, type Placed } from './layOut';
+import { held, middle, S, STEM_X, tails, type Look, type Placed } from './layOut';
 
 interface Props {
   note: Placed;
@@ -25,7 +25,7 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
   const x = cx + (up ? STEM_X : -STEM_X);
   const open = (beats ?? 1) >= 2;
   const under = name && (
-    <text data-tight={(name.includes('(') && !!beats && beats < 2) || undefined} x={cx} y={y(foot)}>
+    <text data-tight={held(name) || undefined} x={cx} y={y(foot)}>
       {name}
     </text>
   );
