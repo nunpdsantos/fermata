@@ -157,6 +157,7 @@ export default function GroundLesson() {
               );
             }}
             more={w('Another bass note', 'Outra nota do baixo', 'Otra nota del bajo')}
+            named
           />
         ),
         play: (props) => (

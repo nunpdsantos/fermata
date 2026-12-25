@@ -65,6 +65,9 @@ export type Size = keyof typeof LEAST;
 const ALIKE = 9.6;
 /** After the last note. */
 const END = 1;
+/** Notes to tap are at least as wide as a finger, on the narrowest paper there is, in pixels. */
+const FINGER = 44;
+const PAPER = 280;
 /** Heights above the bottom line: over a stem from G, and under what hangs below the staff. */
 const TOP = 5.9;
 const BOTTOM = { plain: -2.1, eight: -3.1, named: -4.6 };
@@ -113,6 +116,8 @@ interface More {
   /** One of two voices on the same staff: the way all its stems point, and the notes of the other, which need room too. */
   stems?: 'up' | 'down';
   beside?: readonly Written[];
+  /** Each note is something to tap. */
+  tap?: boolean;
 }
 /** One beam, or a part of one: from stem to stem, `level` 1 for the second. */
 export interface Beam {
@@ -206,6 +211,7 @@ export function layOut(
     voice,
     stems,
     beside = [],
+    tap,
   }: More = {},
 ) {
   const timed = notes.some((n) => n.beats);
@@ -283,8 +289,14 @@ export function layOut(
   const height = top - bottom;
   // Two staves are twice as tall, and not twice as wide for it.
   const across = clef === 'grand' ? height * (size === 'line' ? 0.67 : 0.8) : height;
+  const tight = tap ? Math.min(...wide) * PAPER - FINGER * total : 0;
   const spread =
-    columns?.spread ?? Math.max(size === 'sign' ? 1.2 : 1, (across * LEAST[size] - begin - END) / total);
+    columns?.spread ??
+    Math.max(
+      size === 'sign' ? 1.2 : 1,
+      (across * LEAST[size] - begin - END) / total,
+      tight > 0 ? (FINGER * (begin + END)) / tight : 0,
+    );
   const lefts = notes.map((_, i) =>
     columns
       ? columns.at.get(from[i])!.left

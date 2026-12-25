@@ -49,6 +49,8 @@ const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
 };
 /** The least height of a staff space, in pixels, at which the smallest count under the notes (15.2 of ten to a space) is 12 pixels high. */
 const READABLE = 7.95;
+/** The same for the names beside the clef (13.6). */
+const GUIDED = 8.85;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
 
@@ -94,7 +96,7 @@ export function Score({
   const { w } = useWords();
   const place = usePlaces();
   const under = named ? 'named' : eight && !clef ? 'eight' : 'plain';
-  const more = { bar, up, meter, key: signature, unit, clef, guides: guides?.map((g) => g.n) };
+  const more = { bar, up, meter, key: signature, unit, clef, guides: guides?.map((g) => g.n), tap: !!pick };
   const columns = other && columnsOf([notes, other.notes], { ...more, size });
   const beside =
     other &&
@@ -211,7 +213,13 @@ export function Score({
           {
             '--ratio': width / height,
             '--clef': room / height,
-            '--floor': named && (size ?? 'line') === 'line' && !grand ? height * READABLE + 'px' : undefined,
+            '--floor': grand
+              ? undefined
+              : guides?.length
+                ? height * GUIDED + 'px'
+                : named && (size ?? 'line') === 'line'
+                  ? height * READABLE + 'px'
+                  : undefined,
           } as CSSProperties
         }
         role={pick ? 'group' : 'img'}
