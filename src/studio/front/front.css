@@ -233,6 +233,73 @@
   font-size: 14px;
   font-weight: 450;
 }
+/* The map in words: every lesson by name, under the name of its level. */
+.ft-frame .ft-foot .ft-tonames {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ft-green);
+  font-weight: 600;
+}
+.ft-tonames i {
+  width: 17px;
+  height: 13px;
+  background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 5.5px);
+}
+.ft-front[data-step='names'] .ft-page {
+  display: block;
+  height: auto;
+}
+.ft-front[data-step='names'] .ft-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 8px;
+  background: var(--bg);
+}
+.ft-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px 32px;
+}
+/* Moved to, they stop under the title. */
+.ft-names :is(section, button) {
+  scroll-margin-block: 100px 8px;
+}
+.ft-names h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-block: 4px 8px;
+  font-size: 16px;
+  font-weight: 680;
+}
+.ft-names h2 b {
+  color: var(--ft-fire);
+  font: 560 19px/1 var(--ft-serif);
+}
+.ft-names button.ft-level {
+  min-height: 48px;
+}
+.ft-names .ft-level > i {
+  width: 18px;
+  height: 12px;
+  transform: rotate(-18deg);
+  border-radius: 50%;
+  border: 2px solid var(--ft-dim);
+}
+.ft-names .ft-level > i[data-done] {
+  background: var(--ft-green);
+  border-color: var(--ft-green);
+}
+.ft-names [data-here] > i {
+  border-color: var(--ft-green);
+  outline: 2px solid var(--ft-fire);
+  outline-offset: 4px;
+}
+.ft-names [data-here] small {
+  color: var(--ft-fire);
+}
 .ft-front .ft-song {
   margin-top: 14px;
 }

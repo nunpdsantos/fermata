@@ -1,15 +1,15 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
-import { LESSONS, openLesson, useLesson } from '../lesson/place';
+import { LESSONS } from '../lesson/place';
 import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { exploreFromMap } from '../session';
 import { useAppStore } from '../../state/store';
 import { useInstall } from '../../hooks/usePWA';
 import { useWords } from '../words';
-import { CLIMB, COURSE, FOR_PLAYERS, levelAfter, LEVELS, placeIn, type Lesson } from './course';
-import { offerChords, showFree, showLevel, showSong, showTune, useFront } from './front';
+import { CLIMB, COURSE, FOR_PLAYERS, levelAfter, LEVELS } from './course';
+import { begin, offerChords, showFree, showLevel, showNames, showSong, useCourse, useFront } from './front';
 import './front.css';
 
 /**
@@ -21,12 +21,9 @@ export default function Path() {
   const { w } = useWords();
   const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('path');
-  const level = useFront((s) => s.level);
-  const last = useFront((s) => s.last);
-  const tunePlayed = useFront((s) => s.played);
-  const places = useLesson((s) => s.at);
-  const done = ({ open }: Lesson) => (open === 'tune' ? tunePlayed : !!places[open].done);
-  const next = placeIn(level, last, done);
+  // It stands where a lesson's "Done" was: a hurried second tap there is not meant for it.
+  const list = useFresh<HTMLButtonElement>('path', 800);
+  const { level, places, done, next } = useCourse();
   const [picked, pick] = useState<number | null>(null);
   const install = useInstall();
   const filled = useFront((s) => s.filled);
@@ -44,8 +41,7 @@ export default function Path() {
       if (further === undefined) return play('along');
       showLevel(further);
       toTitle();
-    } else if (lesson.open === 'tune') showTune(true);
-    else openLesson(lesson.open);
+    } else begin(lesson);
   };
   const play = (free: 'along' | 'chords') => {
     showFree(free);
@@ -200,6 +196,15 @@ export default function Path() {
                 'Ya sé tocar: empezar por acordes',
               )}{' '}
           <span aria-hidden="true">›</span>
+        </button>
+        <button
+          className="ft-tonames"
+          ref={list}
+          aria-label={w('List of lessons', 'Lista de aulas', 'Lista de lecciones')}
+          onClick={() => showNames(true)}
+        >
+          <i aria-hidden="true" />
+          {w('List', 'Lista', 'Lista')}
         </button>
       </nav>
       <Voice player={player} />

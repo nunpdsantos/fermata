@@ -95,6 +95,10 @@ for (const [lang, w, h, how] of SCREENS) {
     // Wherever the map has been moved to, the lesson's name and its button are in sight.
     await expect(page.locator('.ft-go')).toBeInViewport({ ratio: 1 });
     await look('the map, a later lesson', true);
+    await page.locator('.ft-tonames').click();
+    await step(page, 'names');
+    await expect(page.locator('.ft-names button')).toHaveCount(36);
+    await look('the list', true);
     await page.locator('#tab-explore').click();
     await step(page, 'along');
     await look('along');
@@ -131,6 +135,16 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await expect(page.locator('.ft-go')).toHaveText('Carry on · 2 / 6');
   await page.locator('.ft-go').click();
   for (let i = 0; i < 5; i++) await page.locator('.ft-foot button').last().click();
+  await step(page, 'path');
+  // Every screen gone past: the way on is the next lesson, and this one's note is still empty.
+  await expect(title(page)).toHaveText('The beat');
+  await expect(page.locator('.ft-tally')).toHaveText('1 of 36 played');
+  await page.getByRole('button', { name: 'Low and high' }).click();
+  await page.locator('.ft-go').click();
+  // One screen played, the others gone past: it is filled.
+  for (const i of [0, 1]) await page.locator('.ft-ear button').nth(i).click();
+  await expect(page.locator('.ft-foot [data-ready]')).toBeVisible();
+  for (let i = 0; i < 6; i++) await page.locator('.ft-foot button').last().click();
   await step(page, 'path');
   await expect(page.locator('.ft-tally')).toHaveText('2 of 36 played');
   await expect(title(page)).toHaveText('The beat');
@@ -210,6 +224,32 @@ test('someone who has used the app is not greeted as new, and keeps every tool i
     await step(page, 'along');
     await context.close();
   }
+});
+
+test('a lesson is found by its name: Back goes to the list, then to the map', async ({ browser }) => {
+  const at = Object.fromEntries(['high', 'beat', 'long', 'names', 'ear', 'staff', 'guide', 'five', 'skip', 'time', 'page', 'eighth'].map((id) => [id, { step: 0, runs: 1, done: true }]));
+  const { context, page } = await returning(browser, {
+    ...USED, 'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}', 'fermatina.studio.front.v1': '{"played":true,"level":2}',
+    'fermatina.studio.lesson.v1': JSON.stringify({ open: null, at }),
+  });
+  await page.locator('.ft-tonames').click();
+  await step(page, 'names');
+  // It opens at the level they are in, under the title, which stays in sight.
+  await expect(page.locator('[data-here]')).toContainText('Silences');
+  await expect(page.locator('[data-here]')).toBeInViewport({ ratio: 1 });
+  await expect(title(page)).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Two guide notes, played' }).click();
+  await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'guide');
+  await page.goBack();
+  await step(page, 'names');
+  await page.goBack();
+  await step(page, 'path');
+  // "Map" in a lesson opened from the list is the map.
+  await page.locator('.ft-tonames').click();
+  await page.getByRole('button', { name: 'Silences' }).click();
+  await page.locator('.ft-tomap').click();
+  await step(page, 'path');
+  await context.close();
 });
 
 test('the older lessons are one tap from the map, at the one left open', async ({ browser }) => {

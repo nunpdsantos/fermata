@@ -168,7 +168,8 @@ it('keeps its place, and says so to a screen reader', async () => {
   expect(useLesson.getState().at.key.step).toBe(2);
   expect(JSON.parse(localStorage.getItem('fermatina.studio.lesson.v1')!)).toEqual({
     open: 'key',
-    at: placed(2, 0),
+    // Two screens gone past, none of them played.
+    at: { ...placed(2, 0), key: { step: 2, runs: 0, did: false } },
   });
   screen.getByRole('img', { name: 'Step 3 of 6' });
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));

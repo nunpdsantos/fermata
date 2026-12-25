@@ -35,7 +35,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'path', 'map', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'path', 'map', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
 /** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
@@ -64,6 +64,7 @@ const screens = (instrument, course) => {
     { name: 'path', url: '/', ready: '.ft-climb', scrolls: true, saved: { ...app, ...front } },
     // Half-way through the course, the lesson last opened well down the map.
     { name: 'map', url: '/', ready: '.ft-climb', act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
+    { name: 'names', url: '/', ready: '.ft-climb', act: 'names', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
     { name: 'songs', url: '/', ready: '.ft-climb', act: 'songs', scrolls: true, saved: { ...app, ...front } },
     { name: 'along', url: '/', ready: '.ft-climb', act: 'along', saved: { ...app, ...front } },
     { name: 'chords', url: '/', ready: '.ft-climb', act: 'chords', saved: { ...app, ...front } },

@@ -15,9 +15,9 @@ import { FRONT_KEY, LESSON_KEY } from '../courseSave';
 /** The app as a page load finds it: the course reads what this browser holds. */
 async function page() {
   vi.resetModules();
-  const { closeLesson, finishLesson, goToStep, LESSONS, openLesson, useLesson } = await import('../lesson/place');
+  const { closeLesson, finishLesson, goToStep, LESSONS, openLesson, tried, useLesson } = await import('../lesson/place');
   const { finishTune, showLevel, songPlayed, useFront } = await import('../front/front');
-  return { closeLesson, finishLesson, goToStep, LESSONS, openLesson, useLesson, finishTune, showLevel, songPlayed, useFront };
+  return { closeLesson, finishLesson, goToStep, LESSONS, openLesson, tried, useLesson, finishTune, showLevel, songPlayed, useFront };
 }
 const roundTrip = async () => {
   const { backup } = await buildCheckedBackup(localStorage);
@@ -43,9 +43,11 @@ describe('the course in a backup', () => {
     here.finishTune();
     for (const id of ['high', 'beat', 'page'] as const) {
       here.openLesson(id);
+      here.tried();
       here.finishLesson();
     }
     here.openLesson('eighth');
+    here.tried();
     here.goToStep(3);
     here.showLevel(2);
     here.songPlayed('hans');
@@ -60,7 +62,7 @@ describe('the course in a backup', () => {
     const there = await page();
     expect(there.useLesson.getState().at).toEqual(here.useLesson.getState().at);
     expect(there.useLesson.getState().at.page.done).toBe(true);
-    expect(there.useLesson.getState().at.eighth.step).toBe(3);
+    expect(there.useLesson.getState().at.eighth).toEqual({ step: 3, runs: 0, did: true });
     expect(there.useFront.getState()).toMatchObject({ played: true, past: true, tune: false, level: 2, known: ['hans'] });
   });
 

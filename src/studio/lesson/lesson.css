@@ -117,6 +117,7 @@
 }
 /* A double tap is one tap: what comes under it is not pressed (fresh.ts). */
 .ft-lesson[data-fresh] :is(.ft-foot, .ft-controls),
+.ft-lesson .ft-foot button[data-fresh],
 .ft-lesson .ft-actions[data-fresh] {
   pointer-events: none;
 }
@@ -952,7 +953,9 @@
 .ft-lesson:not([data-lesson='high'], [data-lesson='key']) .ft-board small {
   display: none;
 }
-@media (max-width: 1100px) and (orientation: portrait), (max-width: 735px) and (min-height: 526px), (max-width: 554px) {
+@media (max-width: 1100px) and (orientation: portrait),
+  (max-width: 735px) and (min-height: 526px),
+  (max-width: 554px) {
   .ft-lesson .ft-page {
     justify-content: flex-start;
     gap: 16px;
@@ -1025,7 +1028,8 @@
 }
 /* Beside the words, on a tablet held sideways or a computer: as big as its column
    lets it be in its own proportions, up to half the screen's height. */
-@media (min-width: 736px) and (min-height: 526px) and (orientation: landscape), (min-width: 1101px) and (min-height: 526px) {
+@media (min-width: 736px) and (min-height: 526px) and (orientation: landscape),
+  (min-width: 1101px) and (min-height: 526px) {
   .ft-lesson .ft-piano {
     height: auto;
     aspect-ratio: calc(var(--keys, 8) / 6.4);
@@ -1070,7 +1074,8 @@
   }
 }
 /* The second kind is a folding phone, open: almost square once its browser has taken its bars. */
-@media (max-height: 770px) and (max-width: 640px) and (orientation: portrait), (min-height: 526px) and (max-height: 770px) and (max-width: 735px) {
+@media (max-height: 770px) and (max-width: 640px) and (orientation: portrait),
+  (min-height: 526px) and (max-height: 770px) and (max-width: 735px) {
   .ft-lesson .ft-question {
     font-size: clamp(30px, 5.2vw, 36px);
   }
@@ -1293,7 +1298,20 @@
     --room: 38px;
   }
   .ft-lesson
-    :is(.ft-shape, .ft-wave, .ft-beats, .ft-bars, .ft-rhythm, .ft-chart, .ft-actions, .ft-ear, .ft-choices, .ft-seven, .ft-song, .ft-mine) {
+    :is(
+      .ft-shape,
+      .ft-wave,
+      .ft-beats,
+      .ft-bars,
+      .ft-rhythm,
+      .ft-chart,
+      .ft-actions,
+      .ft-ear,
+      .ft-choices,
+      .ft-seven,
+      .ft-song,
+      .ft-mine
+    ) {
     margin-top: 5px;
   }
   .ft-lesson .ft-wave svg {
