@@ -411,9 +411,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Salta hacia adelante: abre «{{studio:threeAtOnce}}», la primera lección del nivel 6.',
         },
         hint: {
-          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap a level, then one of its dots. You can do any lesson.',
-          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega num nível e depois num dos seus pontos. Podes fazer qualquer lição.',
-          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa un nivel y después uno de sus puntos. Puedes hacer cualquier lección.',
+          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), each line of music is a level and each note is a lesson. Tap the first note of level 6. You can do any lesson.',
+          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), cada linha de música é um nível e cada nota é uma lição. Carrega na primeira nota do nível 6. Podes fazer qualquer lição.',
+          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), cada línea de música es un nivel y cada nota es una lección. Pulsa la primera nota del nivel 6. Puedes hacer cualquier lección.',
         },
       },
       { id: 'p8', goal: TELL_GOAL, hint: TELL_HINT },
@@ -490,9 +490,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'En un piano o una guitarra: toca la melodía de la primera lección en tu instrumento, con el micrófono activado.',
         },
         where: {
-          en: '{{app:nav.learn}} → “{{studio:firstTune}}”, the first dot of level 1. At the top of the screen, choose the instrument you are holding.',
-          pt: '{{app:nav.learn}} → «{{studio:firstTune}}», o primeiro ponto do nível 1. No topo do ecrã, escolhe o instrumento que vais tocar.',
-          es: '{{app:nav.learn}} → «{{studio:firstTune}}», el primer punto del nivel 1. En la parte de arriba de la pantalla, elige el instrumento que vas a tocar.',
+          en: '{{app:nav.learn}} → “{{studio:firstTune}}”, the first note of level 1. At the top of the screen, choose the instrument you are holding.',
+          pt: '{{app:nav.learn}} → «{{studio:firstTune}}», a primeira nota do nível 1. No topo do ecrã, escolhe o instrumento que vais tocar.',
+          es: '{{app:nav.learn}} → «{{studio:firstTune}}», la primera nota del nivel 1. En la parte de arriba de la pantalla, elige el instrumento que vas a tocar.',
         },
         expect: {
           en: 'Each right note moves the tune on, even when the same note comes twice. A wrong note is marked, and you try again.',

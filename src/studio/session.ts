@@ -54,6 +54,8 @@ interface Session {
   tools: boolean;
   /** They were up when the page opened: Back has no simple Explore to return to. Never saved. */
   kept: boolean;
+  /** Explore was opened from Learn's map: Back returns there. Never saved. */
+  map: boolean;
   /** A first visit: Learn opens on the first tune, and the notes get their Dó Ré Mi. Never saved. */
   welcome: boolean;
 }
@@ -75,6 +77,7 @@ function initial(): Session {
     solfege: false,
     tools: false,
     kept: false,
+    map: false,
     welcome: false,
   };
   if (!studio) return s;
@@ -151,7 +154,7 @@ export function showTopic(topic: Subject) {
 }
 export function showPath(path: Path) {
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
-  setStudio({ path, panel: null, ...(path === 'learn' ? {} : { welcome: false }) });
+  setStudio({ path, panel: null, ...(path === 'learn' ? { map: false } : { welcome: false }) });
 }
 /** Closes the lesson of Studio's own that is open; lesson/place.ts says how, once it has loaded. */
 let leaveLesson = () => {};
@@ -172,6 +175,11 @@ export function openLearn() {
   if (app.view === 'explore' && path === 'learn') leaveLesson();
   showPath('learn');
   setStudio({ lesson: false });
+}
+/** Explore from the map, simple or with every tool: a phone's Back returns to the map from either. */
+export function exploreFromMap(tools: boolean) {
+  showPath('explore');
+  setStudio({ tools, kept: tools, map: true });
 }
 /** The Explore tab: Explore as it was left; from inside it, its first screen. */
 export function openExplore() {

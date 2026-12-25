@@ -1,6 +1,6 @@
 import type { LessonId } from '../lesson/place';
 
-/** The course as the path shows it. */
+/** The course as the map shows it. */
 export type Said = readonly [en: string, pt: string, es: string];
 export interface Lesson {
   id: string;
@@ -11,10 +11,8 @@ export interface Level {
   name: Said;
   /** What you can do at the end of it. */
   end: Said;
-  /** Its lessons, once they are written. */
-  lessons?: readonly Lesson[];
+  lessons: readonly Lesson[];
 }
-/** On the path each lesson stands one step higher on the staff, from middle C. */
 const FIRST: readonly Lesson[] = [
   { id: 'tune', name: ['Your first tune', 'A tua primeira melodia', 'Tu primera melodía'], open: 'tune' },
   { id: 'high', name: ['Low and high', 'Grave e agudo', 'Grave y agudo'], open: 'high' },
@@ -107,14 +105,35 @@ export const LEVELS: readonly Level[] = [
     lessons: SIXTH,
   },
 ];
-/** Not on the path: what "I already play" offers. */
+/** Every lesson in order, and the level it is in. */
+export const COURSE = LEVELS.flatMap(({ lessons }, level) => lessons.map((lesson) => ({ ...lesson, level })));
+/**
+ * Where the learner is in a level, as a place in the course: the lesson last
+ * begun there while it is not finished, else the first one after it still to
+ * play, else the first one before it. Undefined once the level is done.
+ */
+export function placeIn(level: number, last: Lesson['open'] | null, done: (l: Lesson) => boolean) {
+  const all = COURSE.map((_, i) => i).filter((i) => COURSE[i].level === level);
+  const from = Math.max(
+    0,
+    all.findIndex((i) => COURSE[i].open === last),
+  );
+  return [...all.slice(from), ...all.slice(0, from)].find((i) => !done(COURSE[i]));
+}
+/** The next level with something still to play, round to the first; undefined when all of them are done. */
+export const levelAfter = (level: number, done: (l: Lesson) => boolean) =>
+  LEVELS.map((_, i) => (level + 1 + i) % LEVELS.length).find((i) => !LEVELS[i].lessons.every(done));
+/** Not on the map: what "I already play" offers. */
 export const FOR_PLAYERS: Lesson = {
   id: 'key',
   name: ['Why chords fit together', 'Porque encaixam os acordes', 'Por qué encajan los acordes'],
   open: 'key',
 };
-/** White keys from middle C, as half steps: what each step of the path sounds like. */
-export const CLIMB: readonly number[] = [0, 2, 4, 5, 7, 9];
+/**
+ * On the map each lesson of a level stands one step higher, from the bottom line
+ * of its staff: E to C, as half steps from C. Touched, it sounds what is drawn.
+ */
+export const CLIMB: readonly number[] = [4, 5, 7, 9, 11, 12];
 /** The songs of the course (tunes.ts), and the lesson after which each can be played whole, in the order they come. */
 export const EARNED = {
   hans: 'page',

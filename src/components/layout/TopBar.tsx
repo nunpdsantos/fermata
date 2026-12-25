@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 
 import { useTranslation } from 'react-i18next';
 import { useAppStore, type ViewMode } from '../../state/store.ts';
 import { studio, switchEdition, useStudio, openExplore, openLearn, setStudio } from '../../studio/session';
+import { MapSign } from '../../studio/MapSign';
 import { Segment } from '../ui/Segment.tsx';
 import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
@@ -227,6 +228,8 @@ export function TopBar() {
       />}
 
       <div className="flex items-center gap-1 justify-end ft-tools">
+        {/* Practise and the theory lessons are opened from Studio's map, and have no way back to it of their own. */}
+        {studio && view!=='explore' && <button className="ft-voice ft-backtomap" onClick={() => void import('../../studio/front/front').then((m) => m.openMap())}><MapSign />{text('Map','Mapa','Mapa')}</button>}
         {studio && view==='explore' && <button className="ft-voice" aria-label={`${text('Instrument','Instrumento','Instrumento')}: ${instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}`} onClick={()=>setStudio({panel:'instrument'})}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {instrument==='piano'?<path d="M2 5h20v14H2zM7 5v8M9 13v6M15 13v6M17 5v8M6 5h2v8H6zM16 5h2v8h-2z"/>:<><path d="M11.5 7a3.5 3.5 0 0 0-4 2.5Q7 11 5 11.6c-4.8 1.1-4.5 6-.8 8.6 2.8 2.1 6.5 1.8 7.4-1.9q.3-1.5 2-2.6 3.6-1.7 1-5.6L22 4l-2-2-6.7 6.5z"/><circle cx="10" cy="13" r="1.7"/></>}

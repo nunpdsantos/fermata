@@ -7,7 +7,7 @@ import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
-import { finishTune, showTune, skipTune } from './front';
+import { finishTune, showTune, skipTune, useFront } from './front';
 import { ODE, ODE_BEATS } from './ode';
 import './front.css';
 
@@ -19,6 +19,8 @@ export default function FirstTune() {
   const [found, setFound] = useState(0);
   const [miss, setMiss] = useState<number | null>(null);
   useNewcomerSolfege();
+  /** Opened from the map, which a newcomer has not seen yet. */
+  const [again] = useState(() => useFront.getState().past);
   const tune = ODE.map(octave.at);
   const finished = found === tune.length;
   const { now, piano } = player;
@@ -42,7 +44,9 @@ export default function FirstTune() {
               ? w('Your first tune', 'A tua primeira melodia', 'Tu primera melodía')
               : w('Play a tune now', 'Toca já uma melodia', 'Toca ya una melodía')
           }
-          corner={found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : null}
+          corner={
+            again ? undefined : found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : null
+          }
           verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
           title={
             finished
@@ -61,7 +65,7 @@ export default function FirstTune() {
                 <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>, Beethoven, 1824.
               </>
             ) : (
-              !found && w('Free. No account.', 'Grátis. Sem conta.', 'Gratis. Sin cuenta.')
+              !found && !again && w('Free. No account.', 'Grátis. Sem conta.', 'Gratis. Sin cuenta.')
             )
           }
           call={!finished}

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
 import { Board, type Mark } from '../Board';
+import { MapSign } from '../MapSign';
 import { fromSymbol, tone, type Voicing } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { Panels } from '../Panels';
@@ -32,7 +33,7 @@ interface PageProps {
   stage: ReactNode;
   /** The instrument is what to touch now. */
   call?: boolean;
-  /** What stands where Close does, on a screen that is not a lesson. */
+  /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
 }
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
@@ -44,8 +45,9 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
         <div className="ft-context">
           <p className="ft-overline">{label}</p>
           {corner === undefined ? (
-            <button className="ft-link" onClick={leave}>
-              {w('Close', 'Fechar', 'Cerrar')} <span aria-hidden="true">×</span>
+            <button className="ft-link ft-tomap" onClick={leave}>
+              <MapSign />
+              {w('Map', 'Mapa', 'Mapa')}
             </button>
           ) : (
             corner

@@ -8,6 +8,9 @@
   addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
   localStorage.clear();
   sessionStorage.clear();
+  // The same address opened again in a tab keeps that tab's entry, and the app goes back to the view in it. It happened
+  // where Safari had stalled and was sent the page once more, in a second tab: the next visitor found the first one's.
+  history.replaceState(null, '');
   // Somebody who has been here before, unless the screen is a newcomer's.
   localStorage.setItem('fermata-welcome-v1', 'seen');
   for (const [k, v] of Object.entries(JOB.saved)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
@@ -70,6 +73,22 @@
       document.querySelector('.ft-foot button').click();
       await shown('.ft-climb');
     },
+    /** The last lesson of all is picked at the foot of the map: its name and its button stay in sight. */
+    async later() {
+      const last = all('.ft-climb button').at(-1);
+      last.scrollIntoView({ block: 'center' });
+      await wait(100);
+      last.click();
+      await until(() => last.getAttribute('aria-pressed') === 'true', 'the last lesson');
+      const go = document.querySelector('.ft-go').getBoundingClientRect();
+      const room = document.querySelector('.ft-scroll').getBoundingClientRect();
+      if (go.top < room.top || go.bottom > room.bottom) throw new Error('the button is out of sight at the foot of the map');
+      document.querySelector('.ft-scroll').scrollTop = 0;
+    },
+    async songs() {
+      all('.ft-more button')[2].click();
+      await shown('.ft-front[data-step="songs"]');
+    },
     async along() {
       document.querySelector('#tab-explore').click();
       await shown('.ft-front[data-step="along"]');
@@ -96,6 +115,8 @@
     const wrong = [];
     const scroll = document.querySelector('.ft-scroll');
     const page = document.documentElement;
+    const panel = document.querySelector('[role="tabpanel"]');
+    if (panel && getComputedStyle(panel).opacity !== '1') wrong.push('the page has not faded in: nothing is to be seen');
     const floor = Math.min(scroll?.getBoundingClientRect().bottom ?? innerHeight, visualViewport?.height ?? innerHeight);
     const over = scroll ? scroll.scrollHeight - scroll.clientHeight : 0;
     if (over > 1 && !JOB.scrolls) wrong.push(`${over} px too tall`);

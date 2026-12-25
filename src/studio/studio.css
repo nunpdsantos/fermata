@@ -48,6 +48,10 @@
   gap: 7px;
   font-weight: 600;
 }
+/* The way back to the course from Practise and the theory lessons. */
+.ft-backtomap {
+  color: var(--ft-green);
+}
 .ft-paths {
   height: 100%;
   gap: 32px;
@@ -988,6 +992,10 @@ html[data-metro-room] .ft-frame {
     min-width: 44px;
     padding-inline: 0;
   }
+  .ft-studio .app-topbar > div.flex:last-of-type > .ft-backtomap {
+    width: auto;
+    padding-inline: 6px;
+  }
   .ft-paths {
     font-size: 14px;
     gap: 14px;
@@ -1015,6 +1023,9 @@ html[data-metro-room] .ft-frame {
   }
 }
 @media (max-width: 380px) {
+  .ft-backtomap svg {
+    display: none;
+  }
   .ft-studio .app-topbar .app-brand {
     display: none;
   }
@@ -1048,6 +1059,9 @@ html[data-metro-room] .ft-frame {
   .ft-studio:is(:lang(pt), :lang(es)) .app-topbar .app-brand,
   /* While the microphone listens its switch is in the bar, and takes the name's place. */
   .ft-studio .app-topbar:has(> .ft-tools .mic-switch) .app-brand {
+    display: none;
+  }
+  .ft-tools:has(.mic-switch) .ft-backtomap svg {
     display: none;
   }
   .ft-studio:is(:lang(pt), :lang(es)) .ft-topics {

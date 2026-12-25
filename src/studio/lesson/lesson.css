@@ -134,6 +134,12 @@
   display: flex;
   align-items: center;
 }
+/* The way to the map, on every screen of the course. */
+.ft-tomap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
 .ft-lesson .ft-question:focus {
   outline: none;
 }

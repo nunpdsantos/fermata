@@ -2,42 +2,60 @@ import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { FRONT_KEY } from '../courseSave';
 import { closeLesson, useLesson } from '../lesson/place';
-import { onLearnTab, useStudio } from '../session';
-import { EARNED, LEVELS, type SongId } from './course';
+import { onLearnTab, setStudio, showPath, useStudio } from '../session';
+import { COURSE, EARNED, LEVELS, type Lesson, type SongId } from './course';
 
 /**
  * Studio's way in, for everybody since release 24 (24 December 2026): a first
- * tune instead of a question, then a path that always shows the next lesson,
- * and an Explore with two things in it. The full Explore stays behind "All
+ * tune instead of a question, then a map of the whole course that always shows
+ * the next lesson, and an Explore with two things in it. The full Explore stays behind "All
  * tools". `/?try=start`, the testers' link from before that, opens Learn.
  */
 interface Front {
   /** The first tune has been played. */
   played: boolean;
-  /** It has been, or whoever is here has used the app before, or said they already play: Learn opens on the path. */
+  /** It has been, or whoever is here has used the app before, or said they already play: Learn opens on the map. */
   past: boolean;
   /** The first tune is on screen, whether it is the first time or not. */
   tune: boolean;
-  /** The level the path shows, counted from nought. */
+  /** The level the learner is in, counted from nought. */
   level: number;
+  /** The last lesson they began: where the map says they are, or, once it is finished, goes on from. */
+  last: Lesson['open'] | null;
   /** The list of songs, or one of them, is on screen. */
   song: SongId | 'list' | null;
   /**
-   * The path offers the lesson for people who already play, because that was
+   * The map offers the lesson for people who already play, because that was
    * asked for: how many times it had been finished then, so that finishing it
-   * brings the path back to the next lesson.
+   * brings the map back to the next lesson.
    */
   chords: number | null;
+  /** The lesson just played for the first time: its note fills in as the map comes back. */
+  filled: Lesson['open'] | null;
+  /** What the simple Explore shows. */
+  free: 'along' | 'chords';
   /** Songs played whole. */
   known: readonly SongId[];
 }
 function initial(): Front {
-  const front: Front = { played: false, past: false, tune: true, level: 0, song: null, chords: null, known: [] };
+  const front: Front = {
+    played: false,
+    past: false,
+    tune: true,
+    level: 0,
+    last: null,
+    song: null,
+    chords: null,
+    filled: null,
+    free: 'along',
+    known: [],
+  };
   const newcomer = useStudio.getState().welcome;
   try {
     const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}');
     front.played = saved.played === true;
-    front.level = LEVELS[saved.level]?.lessons ? saved.level : 0;
+    front.level = LEVELS[saved.level] ? saved.level : 0;
+    front.last = COURSE.find((l) => l.open === saved.last)?.open ?? null;
     front.past = front.played || saved.past === true;
     if (Array.isArray(saved.known))
       front.known = (Object.keys(EARNED) as SongId[]).filter((id) => saved.known.includes(id));
@@ -57,7 +75,7 @@ function initial(): Front {
 export const useFront = create<Front>(() => initial());
 const keep = (change: Partial<Front>) => {
   useFront.setState(change);
-  const { played, past, level, known } = useFront.getState();
+  const { played, past, level, last, known } = useFront.getState();
   try {
     localStorage.setItem(
       FRONT_KEY,
@@ -65,6 +83,7 @@ const keep = (change: Partial<Front>) => {
         played,
         ...(past && !played && { past }),
         ...(level && { level }),
+        ...(last && { last }),
         ...(known.length && { known }),
       }),
     );
@@ -72,19 +91,44 @@ const keep = (change: Partial<Front>) => {
     /* Optional */
   }
 };
-export const finishTune = () => keep({ played: true, past: true });
+export const finishTune = () => {
+  if (!useFront.getState().played) useFront.setState({ filled: 'tune' });
+  keep({ played: true, past: true });
+};
 export const showLevel = (level: number) => keep({ level });
-/** The path says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
+/** The map says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
 export const offerChords = (offer: boolean) =>
   useFront.setState({ chords: offer ? useLesson.getState().at.key.runs : null });
-/** "I already play": Learn opens on the path from now on, with the first tune still to play. */
+/** "I already play": Learn opens on the map from now on, with the first tune still to play. */
 export const skipTune = () => {
   keep({ past: true, tune: false });
   offerChords(true);
 };
 export const showTune = (tune: boolean) => useFront.setState({ tune });
 export const showSong = (song: Front['song']) => useFront.setState({ song });
-// The Learn tab goes back to the path, from a lesson, from a song and from the first tune played again.
+export const showFree = (free: Front['free']) => useFront.setState({ free });
+/** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
+function arrive() {
+  const { open, at } = useLesson.getState();
+  const lesson = COURSE.find((l) => l.open === open);
+  if (!open || !lesson || at[open].done || !at[open].step || useFront.getState().last === open) return;
+  keep({ level: lesson.level, last: open });
+}
+arrive();
+useLesson.subscribe((s, was) => {
+  arrive();
+  if (was.open && !s.open && was.open === useFront.getState().last && s.at[was.open].done)
+    useFront.setState({ filled: was.open });
+});
+/** The map, from wherever the learner is. Whoever asks for it is not sent back to the first tune. */
+export const openMap = () => {
+  closeLesson();
+  showSong(null);
+  keep({ past: true, tune: false });
+  showPath('learn');
+  setStudio({ lesson: false });
+};
+// The Learn tab goes back to the map, from a lesson, from a song and from the first tune played again.
 onLearnTab(() => {
   closeLesson();
   showSong(null);

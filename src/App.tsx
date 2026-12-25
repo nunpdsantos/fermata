@@ -75,6 +75,9 @@ function App() {
   const [linkOpening, setLinkOpening] = useState(
     () => readShareParams(window.location.search, window.location.hash) !== null,
   );
+  // The view the app opened on, until the learner leaves it: it does not fade in (below).
+  const [opened, setOpened] = useState<string | null>(view);
+  if (opened !== null && opened !== view) setOpened(null);
   const bootResolved = useRef(false);
   // The learner has gone elsewhere since a shared link began to open (below).
   const moved = useRef(false);
@@ -97,6 +100,7 @@ function App() {
     const link = readShareParams(search, hash);
     const { setView, lastView } = useAppStore.getState();
     setView(pickBootView(search, lastView, window.history.state));
+    setOpened(useAppStore.getState().view);
 
     // Strip ?view=, ?lang= (i18n/language.ts: it has chosen the language of a
     // first visit by now, or was ignored) and the link's parameters (keep
@@ -161,10 +165,13 @@ function App() {
             reduced motion). With no view on its way out there is nothing to
             arrive in. The guards are still needed: a lesson drawn just before
             the view is left runs its first effects before the next view is
-            drawn, with the store already on that view. */}
+            drawn, with the store already on that view.
+            The view the app opens on is simply there (25 December 2026): on
+            one of GitHub's iPhones the fade never began, and the first screen
+            stayed empty for as long as it was looked at. */}
         <m.div
           key={view}
-          initial={{ opacity: 0, y: 8 }}
+          initial={opened === null ? { opacity: 0, y: 8 } : false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.15 }}
           className="h-full flex flex-col min-h-0"
