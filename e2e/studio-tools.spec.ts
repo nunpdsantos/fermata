@@ -92,8 +92,8 @@ test('the first tune is played on a real instrument, heard by the microphone, it
   await context.grantPermissions(['microphone']);
   const page = await context.newPage();
   await page.goto('/?try=start');
-  // Somebody who has used the app opens on the map, and the tune is its first lesson.
-  await on(page, 'path');
+  // Somebody who has used the app opens at home, and the tune is the first lesson.
+  await on(page, 'home');
   await page.locator('.ft-go').click();
   await on(page, 'first');
   await more(page, 'Tuner');

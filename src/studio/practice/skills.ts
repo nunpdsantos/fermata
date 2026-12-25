@@ -44,7 +44,7 @@ export const SKILLS: readonly Skill[] = [
     steps: [
       {
         id: 'rhythm.long',
-        name: ['Quarter, half, whole', 'Semínima, mínima, semibreve', 'Negra, blanca, redonda'],
+        name: ['Quarter, half, whole', 'Da semínima à semibreve', 'Negra, blanca, redonda'],
         sign: [1, 2, 4],
       },
       { id: 'rhythm.rests', name: ['Rests', 'Pausas', 'Silencios'], sign: [-1, -2] },
