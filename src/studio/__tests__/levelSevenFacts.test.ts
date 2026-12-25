@@ -3,10 +3,10 @@ import { getPitchClass as pc } from '../../core/constants/notes';
 import { KEYS, MINOR_KEY, OF_MINOR, onKeys, REACH_MINOR, triad, type Changes } from '../lesson/chords';
 import type { Span } from '../lesson/highLow';
 import * as M from '../lesson/minors';
-import { starts } from '../lesson/pulse';
+import { starts, under } from '../lesson/pulse';
 import { MAJOR } from '../lesson/scales';
 import { signed, spell, write } from '../lesson/spelling';
-import { ASK, BAR, lengthOf, turn, type Sound, type Tune } from '../lesson/staff';
+import { ASK, BAR, leadIn, lengthOf, turn, type Sound, type Tune } from '../lesson/staff';
 import { majorOf, minorOf } from '../lesson/useKeyNames';
 import { fromSymbol, guitarVoicings, midi, mod, nameOf, stepNotes } from '../music';
 
@@ -224,6 +224,20 @@ describe('the circle of fifths', () => {
 });
 
 describe('the old tunes', () => {
+  it('are counted in so that the strong tick comes on the first whole bar, not on what goes before it', () => {
+    for (const tune of [M.MERRY_TUNE, M.SLEEVES]) {
+      const { bar = BAR, up = 0 } = tune;
+      const lead = leadIn(tune);
+      const { notes, at } = under(lengthOf(tune), lead, 1, tune);
+      const loud = Math.max(...notes.map((n) => n.volume ?? 0));
+      const strong = notes.flatMap((n, i) => (n.volume === loud ? [at[i]!] : []));
+      expect(lead + up).toBe(bar);
+      expect(strong).toEqual(strong.map((_, i) => (i - 1) * bar + up));
+      expect(strong).toContain(up);
+    }
+    // "Count to 3", "count to 5": the last count before the tune begins.
+    expect([leadIn(M.MERRY_TUNE), leadIn(M.SLEEVES) * 2]).toEqual([3, 5]);
+  });
   it('"God Rest Ye Merry, Gentlemen" is the printed one, moved from E minor', () => {
     const lines = [
       'E|EBBA|GFED|EFGA|B3',

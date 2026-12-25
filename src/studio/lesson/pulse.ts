@@ -72,11 +72,14 @@ export function pulse({
   events.sort((a, b) => a.note.at - b.note.at);
   return { notes: events.map((e) => e.note), at: events.map((e) => e.at), length: (beats + lead) * gap };
 }
+/** Does a bar begin here, `b` beats after the first tick? A tune may begin `up` beats before its first whole bar. */
+const barsAt = (lead: number, up: number, bar: number) => (b: number) => exact(b - lead - up) % bar === 0;
 /** A dry tick on every beat, the first of each bar stronger: it leaves the notes to the learner. */
-export function ticks(beats: number, lead: number, gap = GAP, bar = 4): Score {
+export function ticks(beats: number, lead: number, gap = GAP, bar = 4, up = 0): Score {
   const score = pulse({ beats, lead, gap });
+  const first = barsAt(lead, up, bar);
   const notes = score.notes.map((n, i) => {
-    const strong = i % bar === 0;
+    const strong = first(i);
     return { ...n, note: tone(strong ? 84 : 79), duration: 0.12, volume: n.volume && (strong ? 0.42 : 0.28) };
   });
   return { ...score, notes };
@@ -98,13 +101,14 @@ export const countedIn = (unit = 1) => FEELS[unit].counts;
 /** The parts of a beat that tick softly between two beats. */
 const PARTS: Record<number, number> = { 1.5: 0.5, 2: 1, 3: 1, 0.5: 0.5 };
 /** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Other bars the same way, by their own `unit`. */
-export function sixes(beats: number, lead: number, gap = GAP, bar = 3, unit = 1.5): Score {
+export function sixes(beats: number, lead: number, gap = GAP, bar = 3, up = 0, unit = 1.5): Score {
   const part = PARTS[unit];
   const all = Array.from({ length: Math.round((beats + lead) / part) }, (_, i) => i * part);
+  const [bars, felt] = [barsAt(lead, up, bar), barsAt(lead, up, unit)];
   return {
     notes: [
       ...all.map((b) => {
-        const [first, strong] = [b % bar === 0, b % unit === 0];
+        const [first, strong] = [bars(b), felt(b)];
         return {
           note: tone(first ? 84 : 79),
           at: b * gap,
@@ -123,8 +127,8 @@ export const under = (
   beats: number,
   lead: number,
   gap: number,
-  { bar, unit }: { bar?: number; unit?: number },
-) => (unit && unit !== 1 ? sixes(beats, lead, gap, bar, unit) : ticks(beats, lead, gap, bar));
+  { bar, unit, up }: { bar?: number; unit?: number; up?: number },
+) => (unit && unit !== 1 ? sixes(beats, lead, gap, bar, up, unit) : ticks(beats, lead, gap, bar, up));
 /** Several things at once, in the order they come. */
 export function together(...scores: readonly Score[]): Score {
   const events = scores.flatMap((s) => s.notes.map((note, i) => ({ note, at: s.at[i] })));
@@ -151,7 +155,7 @@ export const beatUnder = (
   beats: number,
   lead: number,
   gap: number,
-  tune: { bar?: number; unit?: number },
+  tune: { bar?: number; unit?: number; up?: number },
   grid: number,
 ): Score => {
   const told = PARTS[tune.unit ?? 1] ?? 1;

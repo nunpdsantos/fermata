@@ -26,6 +26,7 @@ import {
   BAR,
   gridOf,
   judgeTune,
+  leadIn,
   lengthOf,
   PACES,
   type Played,
@@ -495,9 +496,9 @@ export function InTime({
   const listening = on && (at === null || at < 0);
   const good = over && !!read?.good;
   const last = round === tunes.length - 1;
-  const { bar = BAR, unit } = tune;
+  const { bar = BAR, unit, up = 0 } = tune;
   const from = starts(tune.beats);
-  const leadOf = (t: Tune<Sound>) => (echo ? lengthOf(t) : (t.bar ?? BAR));
+  const leadOf = (t: Tune<Sound>) => (echo ? lengthOf(t) : leadIn(t));
   const tell = (t: Tune<Sound>, g: number) => {
     const result = judgeTune(played.current, t, leadOf(t) * g, g, drum ? 'rhythm' : 'notes');
     setRead(result);
@@ -560,7 +561,7 @@ export function InTime({
   /** What is counted: beats, or in 6/8 eighth notes. */
   const step = countedIn(unit);
   const all = bar / step;
-  const count = at === null ? null : (((Math.floor(at / step) % all) + all) % all) + 1;
+  const count = at === null ? null : (((Math.floor((at - up) / step) % all) + all) % all) + 1;
   const notes = write(tune).map((x, i) => (help.counts ? { ...x, name: help.counts[i] } : x));
   return (
     <Page

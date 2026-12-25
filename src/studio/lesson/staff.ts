@@ -79,6 +79,11 @@ export interface Tune<N extends Sound = number> {
   other?: { notes: readonly Sound[]; beats: readonly number[]; low?: boolean };
 }
 export const lengthOf = ({ beats }: Tune<Sound>) => exact(beats.reduce((a, b) => a + b, 0));
+/**
+ * Beats to count before a tune: a bar, less what the tune itself has before its
+ * first whole one, so that the last beat of the bar is where it begins.
+ */
+export const leadIn = ({ bar = BAR, up = 0 }: Pick<Tune<Sound>, 'bar' | 'up'>) => bar - up;
 /** A third of a beat: one note of a triplet. */
 export const THIRD = 1 / 3;
 const PARTS: Record<number, string> = { 0.25: '¼', [THIRD]: '⅓', 0.5: '½', 0.75: '¾', 1.5: '1½' };
