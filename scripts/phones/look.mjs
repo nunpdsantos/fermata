@@ -44,7 +44,7 @@ const PRACTICE = [
   ['sixteenths.hear', 2, 2, 0, 'hear'], ['sixteenths.tap', 2, 2, 0, 'tap'], ['off.gap', 2, 2, 1, 'gap'], ['triplets.value', 2, 2, 2, 'value'], ['triplets.which', 2, 2, 2, 'which'],
   ['three.echo', 3, 1, 0, 'echo'], ['steps.shapes', 3, 1, 1, 'shapes'], ['mood.chord', 3, 1, 3, 'chord'], ['intervals.both', 3, 2, 1, 'both'], ['chords.third', 3, 2, 2, 'third'], ['write.tune', 3, 2, 3, 'tune'],
   ['one.back', 4, 1, 0, 'back'], ['three.along', 4, 1, 1, 'along'], ['five.say', 4, 1, 2, 'say'], ['minor.read', 4, 2, 2, 'read'], ['sing.tune', 4, 2, 3, 'tune'],
-  ['grand.line', 1, 3, 0, 'line'], ['tenor.meet', 1, 3, 2, 'meet'], ['turn.line', 1, 3, 3, 'line'],
+  ['grand.line', 1, 3, 0, 'line'], ['tenor.first', 1, 3, 2, 'tenor'], ['turn.line', 1, 3, 3, 'line'],
   ['silent.gap', 2, 3, 1, 'gap'], ['compound.tap', 2, 3, 2, 'tap'], ['hands.both', 2, 3, 3, 'both'],
   ['bottom.chord', 3, 3, 1, 'chord'], ['dictation.rhythm', 3, 3, 3, 'rhythm'], ['others.along', 4, 3, 2, 'along'], ['two.alone', 4, 3, 3, 'alone'],
 ];

@@ -212,7 +212,7 @@ describe('Beats of three', () => {
 });
 
 describe('The circle of fifths', () => {
-  const circle = (look: string) => all(`.ft-circle [data-look="${look}"]`).map((x) => x.textContent);
+  const circle = (look: string) => all(`.ft-fifths [data-look="${look}"]`).map((x) => x.textContent);
   it('is walked round, a sharp more at each step', async () => {
     open('circle', 'round');
     expect(heading()).toBe('Go up a 5th from C');

@@ -13,6 +13,10 @@ const LEADING = [-3, 0, 4, 5, 4, 9, 8, 9, 4, -3];
 const MERRY = [-3, -3, 4, 4, 2, 0, -1, -3, -5, -3, -1, 0, 2, 4];
 const BROKEN = [0, 7, 4, 7, 0, 9, 5, 9, -1, 7, 2, 7, 0];
 const SLEEVES = [4, 7, 9, 11, 12, 11, 9, 6, 2, 4, 6, 7, 4, 4, 3, 4, 6, 3, -1];
+const JIG = [1, 0.5, 0.75, 0.25, 0.5];
+const SLEEVES_BEATS = [0.5, ...JIG, ...JIG, ...JIG, 1, 0.5, 1.5];
+/** 50 beats a minute, a beat of three a little faster (`SLOW`, `PACE_OF_SIXES`). */
+const SLOW = (60_000 / 50) * 0.8;
 const ROW = [
   [0, 0, 0, 2, 4, 4, 2, 4, 5, 7],
   [12, 12, 12, 7, 7, 7, 4, 4, 4, 0, 0, 0, 7, 5, 4, 2, 0],
@@ -31,7 +35,7 @@ const LESSONS: Record<string, readonly Step[]> = {
   turn: [['stack', [12], [0], [2]], ['quiz'], EAR, ['read', BROKEN], ['time', BROKEN]],
   dusk: [['do', listen], EAR, ['pads', [1, 4, 1, 5, 1, 4, 5, 1]], ['strum', [1, 1, 4, 4, 1, 4, 5, 1]], ['strum', [1, 1, 5, 1, 1, 1, 5, 1]]],
   swing: [['watch'], EAR, ['quiz'], ['time', ...taps(7, 8, 7)], ['time', ...ROW]],
-  circle: [['read', [7, 14, 9]], ['read', [5, -2, 3]], ['quiz'], ['quiz'], ['read', SLEEVES], ['time', SLEEVES]],
+  circle: [['read', [7, 14, 9]], ['read', [5, -2, 3]], ['quiz'], ['quiz'], ['read', SLEEVES], ['clock', SLEEVES, SLEEVES_BEATS, SLOW]],
 };
 /** Everything is played to its end on the first; the others are for how it looks. */
 const SIZES: readonly Opts[] = [

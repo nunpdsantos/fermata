@@ -843,12 +843,12 @@
   background: var(--paper);
 }
 /* The keys round a circle, each a fifth from the next. */
-.ft-circle {
+.ft-fifths {
   display: block;
   height: clamp(172px, 100cqh - 460px, 250px);
   margin: 14px auto 0;
 }
-.ft-circle[data-big] {
+.ft-fifths[data-big] {
   height: clamp(190px, 100cqh - 330px, 380px);
   margin-top: 0;
 }
@@ -857,28 +857,28 @@
   stroke: var(--ft-rule);
   stroke-width: 2;
 }
-.ft-circle g circle {
+.ft-fifths g circle {
   fill: var(--bg);
   stroke: var(--ft-dim);
   stroke-width: 1.5;
 }
-.ft-circle text {
+.ft-fifths text {
   fill: var(--text);
   font: 600 15px/1 var(--ft-serif);
   text-anchor: middle;
 }
-.ft-circle g[data-look='have'] circle {
+.ft-fifths g[data-look='have'] circle {
   fill: color-mix(in srgb, var(--ft-green) 18%, var(--bg));
   stroke: var(--ft-green);
 }
-.ft-circle g[data-look='on'] circle {
+.ft-fifths g[data-look='on'] circle {
   fill: var(--ft-green);
   stroke: var(--ft-green);
 }
-.ft-circle g[data-look='on'] text {
+.ft-fifths g[data-look='on'] text {
   fill: var(--bg);
 }
-.ft-circle .ft-center {
+.ft-fifths .ft-center {
   font-size: 34px;
 }
 /* A page: its lines one under another. */
@@ -1155,10 +1155,10 @@
     margin-top: 12px;
   }
   /* What a question is about stands over its answers. */
-  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart, .ft-circle)) > .ft-controls {
+  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart, .ft-fifths)) > .ft-controls {
     display: contents;
   }
-  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart, .ft-circle)) :is(.ft-choices, .ft-actions) {
+  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart, .ft-fifths)) :is(.ft-choices, .ft-actions) {
     order: 1;
     margin-top: 0;
   }
@@ -1258,7 +1258,7 @@
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: clamp(116px, 100cqh - 450px, 230px);
   }
-  .ft-circle:not([data-big]) {
+  .ft-fifths:not([data-big]) {
     height: clamp(150px, 100cqh - 460px, 250px);
     margin-top: 4px;
   }
@@ -1277,13 +1277,13 @@
   .ft-lesson .ft-controls {
     padding-block: 0;
   }
-  .ft-controls:has(> .ft-circle) {
+  .ft-controls:has(> .ft-fifths) {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     column-gap: 14px;
   }
-  .ft-controls:has(> .ft-circle) > :not(.ft-circle, .ft-actions) {
+  .ft-controls:has(> .ft-fifths) > :not(.ft-fifths, .ft-actions) {
     grid-column: 1 / -1;
   }
 }
@@ -1300,12 +1300,12 @@
 }
 /* A short phone: the circle has the button beside it instead of under it. */
 @media (max-height: 600px) and (orientation: portrait) {
-  .ft-circle,
-  .ft-circle[data-big] {
+  .ft-fifths,
+  .ft-fifths[data-big] {
     height: 150px;
     margin: 0;
   }
-  .ft-circle text {
+  .ft-fifths text {
     font-size: 16.4px;
   }
   .ft-score text[data-tight] {
@@ -1330,27 +1330,27 @@
   .ft-paper[data-grand] .ft-clef .ft-guide-name text {
     font-size: 13.6px;
   }
-  .ft-controls:has(> .ft-circle) {
+  .ft-controls:has(> .ft-fifths) {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     gap: 4px 14px;
   }
-  .ft-lesson .ft-page:has(> .ft-stage > .ft-circle) {
+  .ft-lesson .ft-page:has(> .ft-stage > .ft-fifths) {
     display: grid;
     grid-template-columns: auto 1fr;
     align-content: start;
     align-items: center;
     gap: 12px 14px;
   }
-  .ft-controls:has(> .ft-circle) > :not(.ft-circle, .ft-actions),
-  .ft-page:has(> .ft-stage > .ft-circle) > .ft-controls > :not(.ft-actions) {
+  .ft-controls:has(> .ft-fifths) > :not(.ft-fifths, .ft-actions),
+  .ft-page:has(> .ft-stage > .ft-fifths) > .ft-controls > :not(.ft-actions) {
     grid-column: 1 / -1;
   }
-  .ft-page:has(> .ft-stage > .ft-circle) > .ft-stage {
+  .ft-page:has(> .ft-stage > .ft-fifths) > .ft-stage {
     order: 1;
   }
-  .ft-page:has(> .ft-stage > .ft-circle) .ft-actions {
+  .ft-page:has(> .ft-stage > .ft-fifths) .ft-actions {
     order: 2;
   }
   /* Two lines of music and a drum: each gives way a little, the counting no smaller than it may be. */
@@ -1543,11 +1543,11 @@
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: 110px;
   }
-  .ft-circle:not([data-big]) {
+  .ft-fifths:not([data-big]) {
     height: 150px;
     margin: 0;
   }
-  .ft-circle text {
+  .ft-fifths text {
     font-size: 16.4px;
   }
   /* The 8 under the guitar's clef. */
@@ -1572,13 +1572,13 @@
   .ft-duo[data-staff] text {
     font-size: 16.6px;
   }
-  .ft-controls:has(> .ft-circle) {
+  .ft-controls:has(> .ft-fifths) {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
     gap: 4px 14px;
   }
-  .ft-controls:has(> .ft-circle) > :not(.ft-circle, .ft-actions) {
+  .ft-controls:has(> .ft-fifths) > :not(.ft-fifths, .ft-actions) {
     grid-column: 1 / -1;
   }
   .ft-duo svg {

@@ -19,7 +19,7 @@ export function Circle({ at, met = [], center, big }: Props) {
   const { major } = useKeyNames();
   return (
     <svg
-      className="ft-circle"
+      className="ft-fifths"
       data-big={big || undefined}
       viewBox="-101 -101 202 202"
       role="img"
