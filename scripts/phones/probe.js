@@ -8,6 +8,9 @@
   addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
   localStorage.clear();
   sessionStorage.clear();
+  // The same address opened again in a tab keeps that tab's entry, and the app goes back to the view in it. It happened
+  // where Safari had stalled and was sent the page once more, in a second tab: the next visitor found the first one's.
+  history.replaceState(null, '');
   // Somebody who has been here before, unless the screen is a newcomer's.
   localStorage.setItem('fermata-welcome-v1', 'seen');
   for (const [k, v] of Object.entries(JOB.saved)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
