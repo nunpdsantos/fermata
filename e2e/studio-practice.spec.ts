@@ -2,9 +2,10 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { main, next, on, perform, ready, visit, type Opts } from './helpers/studioLessons';
 
 /**
- * Reading and rhythm, the lines under the lessons at home (release 27): eight
- * steps each, made fresh every time. That what is made is good to play is
- * checked in src/studio/__tests__/practiceMake.test.ts.
+ * Reading, rhythm, ear and singing, the four skills under the lessons at home:
+ * the steps of each in two grades, made fresh every time. That what is made is
+ * good to play is checked in src/studio/__tests__/practiceMake.test.ts and
+ * makeHeard.test.ts; singing with a voice is in studio-voice.spec.ts.
  */
 const SIZES: readonly Opts[] = [
   { lang: 'en' }, { lang: 'pt', how: 'guitar' }, { lang: 'es', w: 320, h: 568 },
@@ -22,27 +23,46 @@ const skill = async (page: Page, i: number) => {
   await on(page, 'skill');
 };
 for (const size of SIZES)
-  for (const [i, name] of [[1, 'reading'], [2, 'rhythm']] as const)
+  for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing']] as const)
     test(`${name}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(180_000);
       const v = await open(browser, size);
       const { page, look } = v;
       await look('home');
       await skill(page, i);
-      await look('the steps');
-      await expect(page.locator('.ft-steps button')).toHaveCount(8);
-      for (let s = 0; s < 8; s++) {
-        await page.locator('.ft-steps button').nth(s).click();
-        await expect(page.locator('.ft-dots')).toBeVisible();
-        const screens = await page.locator('.ft-dots i').count();
-        for (let k = 0; k < screens; k++) {
-          await look(`step ${s + 1}, ${await page.locator('.ft-lesson').getAttribute('data-step')}`);
-          await next(page).click();
+      let steps = 0;
+      let helped = 0;
+      for (const grade of [1, 2]) {
+        await page.locator('.ft-grades button').nth(grade - 1).click();
+        await look(`the steps of grade ${grade}`);
+        const count = await page.locator('.ft-steps button').count();
+        steps += count;
+        for (let s = 0; s < count; s++) {
+          await page.locator('.ft-steps button').nth(s).click();
+          await expect(page.locator('.ft-dots')).toBeVisible();
+          const screens = await page.locator('.ft-dots i').count();
+          for (let k = 0; k < screens; k++) {
+            const name = `grade ${grade}, step ${s + 1}, ${await page.locator('.ft-lesson').getAttribute('data-step')}`;
+            await look(name);
+            // "Help" fits on the same screen.
+            const help = page.locator('.ft-actions button[aria-pressed]').filter({ has: page.locator('b') });
+            if (await help.count()) {
+              await help.click();
+              await expect(help).toHaveAttribute('aria-pressed', 'true');
+              await expect(page.locator('.ft-copy')).not.toBeEmpty();
+              await look(name + ', helped');
+              helped++;
+            }
+            await next(page).click();
+          }
+          await on(page, 'skill');
         }
-        await on(page, 'skill');
+        // Gone past, none of them is done.
+        await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
-      // Gone past, none of them is done.
-      await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
+      expect(steps).toBe(8);
+      // Where the ear answers there is none.
+      expect(helped > 0).toBe(name !== 'ear');
       expect(v.errors).toEqual([]);
       await v.context.close();
     });
@@ -84,13 +104,13 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
   await expect(next(page)).toHaveText(/^Done/);
   await next(page).click();
   await on(page, 'skill');
-  await expect(page.locator('.ft-tally')).toHaveText('1 / 8');
-  await expect(page.locator('.ft-frame h1')).toHaveText('Rests');
+  await expect(page.locator('.ft-tally')).toHaveText('1 / 5');
+  await expect(page.locator('.ft-frame h1')).toHaveText('Eighth notes');
   await page.goBack();
   for (const again of [false, true]) {
     if (again) await page.reload();
     await on(page, 'home');
-    await expect(page.getByRole('button', { name: 'Rhythm, 1 of 8' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rhythm, 1 of 5' })).toBeVisible();
   }
   expect(v.errors).toEqual([]);
   await v.context.close();
@@ -100,13 +120,14 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   const v = await open(browser);
   const { page } = v;
   await skill(page, 1);
-  await page.locator('.ft-steps button').nth(5).click();
+  await page.locator('.ft-grades button').nth(1).click();
+  await page.locator('.ft-steps button').nth(1).click();
   await on(page, 'meet');
   await next(page).click();
   await on(page, 'say');
   await page.goBack();
   await on(page, 'skill');
-  await page.locator('.ft-steps button').nth(5).click();
+  await page.locator('.ft-steps button').nth(1).click();
   await page.locator('.ft-tomap').click();
   await on(page, 'home');
   await skill(page, 1);

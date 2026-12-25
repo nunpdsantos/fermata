@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { Rhythm } from '../lesson/Rhythm';
-import { nextIn, SKILLS, type Step } from '../practice/skills';
+import { nextIn, SKILLS, stepsIn, type Step } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
-import { openPractice, showSkill, useFront } from './front';
+import { openPractice, showSkill, useCourse, useFront } from './front';
+import { Grades } from './Grades';
 import './front.css';
 
-/** The eight steps of a skill: the next one on the button, and any of them by its name. */
+/** The steps of a skill in the learner's grade: the next one on the button, and any of them by its name. */
 export default function Skill() {
   const { w } = useWords();
   const stepName = useStepName();
@@ -17,19 +18,22 @@ export default function Skill() {
   const filled = useFront((s) => s.filled);
   useEffect(() => () => useFront.setState({ filled: null }), []);
   const skill = SKILLS.find((s) => s.id === id) ?? SKILLS[0];
-  const next = nextIn(skill, steps);
+  const { grade, practice } = useCourse();
+  const own = stepsIn(skill, grade);
+  const next = own.find((s) => s.id === practice?.id) ?? nextIn(own, steps);
   // Once through, the one practised least comes round again.
   const times = (s: Step) => steps[s.id] ?? 0;
-  const at = next ?? skill.steps.reduce((a, b) => (times(b) < times(a) ? b : a));
+  const at = next ?? own.reduce((a, b) => (times(b) < times(a) ? b : a));
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="skill">
       <div className="ft-scroll">
         <div className="ft-page">
           <section className="ft-controls">
+            <Grades />
             <div className="ft-context">
               <p className="ft-overline">{w(...skill.name)}</p>
               <span className="ft-tally">
-                {skill.steps.filter(times).length} / {skill.steps.length}
+                {own.filter(times).length} / {own.length}
               </span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
@@ -42,7 +46,7 @@ export default function Skill() {
             </button>
           </section>
           <ul className="ft-levels ft-steps">
-            {skill.steps.map((s) => (
+            {own.map((s) => (
               <li key={s.id}>
                 <button
                   className="ft-level"

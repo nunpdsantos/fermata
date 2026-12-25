@@ -4,6 +4,7 @@ import {
   CELLS,
   CHORDS,
   counts,
+  countsOf,
   CUCKOO,
   DANCE,
   DOTTED,
@@ -167,6 +168,23 @@ describe('counting', () => {
     expect(counts(HOLE, '&')).toEqual(['1', '2', '3', '(4)', '1', '2', '3', '(4)']);
     expect(counts(TURN, '&')).toEqual(['1', '2', '3', '1', '2', '3']);
     expect(counts(LEAN, '&')).toEqual(['1 (2)', '&', '3 (4)']);
+    expect(countsOf(LEAN, '&')).toEqual(counts(LEAN, '&'));
+  });
+  it('6/8 in eighth notes; four to a beat only where a beat begins', () => {
+    const notes = [4, 4, 4, 4];
+    expect(countsOf({ notes, beats: [1, 0.5, 0.5, 1], bar: 3, unit: 1.5 }, '&')).toEqual([
+      '1 (2)',
+      '3',
+      '4',
+      '5 (6)',
+    ]);
+    expect(countsOf({ notes: [...notes, 4], beats: [0.25, 0.25, 0.25, 0.25, 1] }, '&')).toEqual([
+      '1',
+      '',
+      '',
+      '',
+      '2',
+    ]);
   });
 });
 

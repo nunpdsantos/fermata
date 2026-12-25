@@ -22,6 +22,7 @@ import {
 } from './staff';
 import { ARROW } from './useHunt';
 import { useNames } from './useNames';
+import { useHelp } from './useHelp';
 import { useEight, useOctave } from './useOctave';
 import { useSlip } from './useSlip';
 
@@ -43,6 +44,8 @@ interface QuizProps extends StepProps {
   named?: boolean;
   /** Answers that need the whole width stand one under another. */
   rows?: boolean;
+  /** "Help" is there for whoever wants it: notes to count from, or how the lengths are counted. */
+  help?: boolean;
 }
 export function Quiz({
   player,
@@ -57,6 +60,7 @@ export function Quiz({
   more,
   named,
   rows,
+  help: helps,
 }: QuizProps) {
   const { w } = useWords();
   const eight = useEight(player);
@@ -70,7 +74,17 @@ export function Quiz({
   const right = answer === card.right;
   const { now } = player;
   const open = heard && !answered;
-  const notes = (answered && card.shown) || card.notes;
+  const octave = useOctave(player, {}, card.bass);
+  const help = useHelp(octave, {
+    notes: card.notes.flatMap(({ n, over = [] }) => [n, ...over.map((x) => x.n)]),
+    bass: card.bass,
+    rhythm: card.rhythm,
+  });
+  /** How the lengths are counted, under what is still being asked; the answer comes without. */
+  const counts = !(answered && card.shown) ? help.counts : undefined;
+  const notes = ((answered && card.shown) || card.notes).map((x, i) =>
+    counts ? { ...x, name: counts[i] } : x,
+  );
   /** A long word among three, or four of anything, with a ✓ before it: smaller letters. */
   const tight =
     !!options &&
@@ -104,7 +118,7 @@ export function Quiz({
                 w('Listen: ', 'Ouve: ', 'Escucha: ') +
                   (card.ask ?? ask ?? '').replace(/\p{L}/u, (c) => c.toLowerCase()))
       }
-      copy={!answered && copy}
+      copy={!answered && (help.copy ?? copy)}
       stage={
         card.chart ? (
           <Chart
@@ -120,7 +134,8 @@ export function Quiz({
             notes={notes}
             look={look}
             eight={eight}
-            named={named}
+            named={named || !!help.counts}
+            guides={help.guides}
             size="big"
             bar={card.bar}
             meter={card.meter && (answered || !byEar)}
@@ -180,6 +195,7 @@ export function Quiz({
                 off: !byEar && !answered,
                 run: () => hear(card, () => setHeard(true)),
               },
+          ...(helps ? [help.action] : []),
         ]}
       />
     </Page>
@@ -248,6 +264,7 @@ export function ReadLine({
   const written = write({ notes, beats, bar, flats, signature });
   const octave = useOctave(player, span, bass);
   const eight = useEight(player);
+  const help = useHelp(octave, { notes, bass });
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
@@ -283,6 +300,7 @@ export function ReadLine({
         meter={meter && (!i || size !== 'whole')}
         signature={signature}
         bass={bass}
+        guides={size ? undefined : help.guides}
       />
     );
   };
@@ -323,7 +341,7 @@ export function ReadLine({
           ? wonCopy
           : slip !== null
             ? !way && say(slip - octave.low, want! - octave.low)
-            : !found && copy
+            : (help.copy ?? (!found && copy))
       }
       call={!finished}
       stage={
@@ -337,6 +355,7 @@ export function ReadLine({
             grip={octave.show(finished ? tune : shown ? [want] : [], flats)}
             target={shown ? want : undefined}
             lit={at !== null && notes[at] !== null ? [octave.at(notes[at])] : []}
+            guides={help.board}
             mark={
               last && !finished
                 ? { n: last.n, sign: slip !== null && way ? arrow : name(last.n), wrong: !last.ok }
@@ -357,6 +376,8 @@ export function ReadLine({
             off: !finished && !known,
             run: () => player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
           },
+          // While only up and down count, there is nothing to count from yet.
+          ...(way ? [] : [help.action]),
         ]}
       />
     </Page>
@@ -411,6 +432,7 @@ export function InTime({
   const tune = tunes[round];
   const octave = useOctave(player, tune.span ?? span, tune.bass);
   const eight = useEight(player);
+  const help = useHelp(octave, { ...tune, rhythm: drum ? tune : undefined });
   const played = useRef<Played[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
   const [over, setOver] = useState(false);
@@ -487,7 +509,7 @@ export function InTime({
   /** What is counted: beats, or in 6/8 eighth notes. */
   const [step, all] = unit === 1.5 ? [0.5, bar * 2] : [1, bar];
   const count = at === null ? null : (((Math.floor(at / step) % all) + all) % all) + 1;
-  const notes = write(tune);
+  const notes = write(tune).map((x, i) => (help.counts ? { ...x, name: help.counts[i] } : x));
   return (
     <Page
       label={tunes.length > 1 ? `${label} · ${round + 1} / ${tunes.length}` : label}
@@ -526,7 +548,7 @@ export function InTime({
           ask
         )
       }
-      copy={good ? wonCopy : !on && !over && copy}
+      copy={good ? wonCopy : !on && (help.copy ?? (!over && copy))}
       call={on && !drum}
       stage={
         drum ? (
@@ -540,6 +562,7 @@ export function InTime({
             hold={octave.hold}
             grip={octave.show([])}
             lit={[]}
+            guides={help.board}
             onTap={(n) => hit(n, performance.now())}
           />
         )
@@ -557,6 +580,8 @@ export function InTime({
         signature={tune.signature}
         unit={unit}
         bass={tune.bass}
+        named={!!help.counts}
+        guides={help.guides}
       />
       <Actions
         player={player}
@@ -573,6 +598,8 @@ export function InTime({
                     : w('Again, slower', 'Outra vez, mais devagar', 'Otra vez, más despacio'),
                 run: () => start(round, good ? 0 : misses),
               },
+          // An echo is for the ear.
+          ...(echo ? [] : [help.action]),
         ]}
       />
     </Page>

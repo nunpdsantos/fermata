@@ -1,46 +1,69 @@
 import { LESSONS } from '../lesson/place';
-import { nextIn, skillOf, SKILLS } from '../practice/skills';
+import { READY, REVIEWS, skillOf } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
-import { COURSE, FOR_PLAYERS, levelAfter, LEVELS } from './course';
-import { begin, openPractice, play, showLevel, toTitle, useCourse, useForPlayers, useFront } from './front';
+import { COURSE, FOR_PLAYERS, lessonsIn, levelAfter, LEVELS } from './course';
+import {
+  begin,
+  openPractice,
+  play,
+  showGrade,
+  showLevel,
+  toTitle,
+  useCourse,
+  useForPlayers,
+  useFront,
+} from './front';
+import { Grades } from './Grades';
 
 /**
- * Where the learner is, with one button to go on from: the next lesson, the
- * next level once this one is done, and after the whole course the next thing
- * to practise. `picked`: another lesson, touched on the map.
+ * Where the learner is, with one button to go on from. Home: the next lesson,
+ * or the exercises that go with the one just finished; after a level the next
+ * one, and at the end of the grade what is left of it, its review and the grade
+ * after. The map: the next lesson, or `picked`, the one touched there; all of
+ * them played, the review.
  */
 export function Here({ picked, tally }: { picked?: number | null; tally?: boolean }) {
   const { w } = useWords();
   const stepName = useStepName();
-  const { level, places, done, next } = useCourse();
-  const practised = useFront((s) => s.steps);
+  const steps = useFront((s) => s.steps);
+  const { level, grade, places, done, next, practice } = useCourse();
   const asked = useForPlayers();
-  const players = picked === undefined && asked;
+  const home = picked === undefined;
+  const players = home && asked;
+  const step = home && !players ? practice : undefined;
   const at = picked ?? next;
-  const lesson = players ? FOR_PLAYERS : at === undefined ? undefined : COURSE[at];
+  const lesson = players ? FOR_PLAYERS : step || at === undefined ? undefined : COURSE[at];
   const begun = !lesson || lesson.open === 'tune' ? 0 : places[lesson.open].step;
   const further = levelAfter(level, done);
-  /** After the last lesson: the first step still to do. */
-  const step =
-    lesson || further !== undefined ? undefined : SKILLS.map((s) => nextIn(s, practised)).find((s) => s);
+  /** On the map, once all of its lessons have been played. */
+  const review = home ? undefined : REVIEWS.find((x) => x.grade === grade && !steps[x.id]);
+  /** The grade after this one. */
+  const up = READY.find((g) => g > grade);
   const start = () => {
-    if (lesson) return begin(lesson);
     if (step) return openPractice(step.id);
-    if (further === undefined) return play('along');
-    showLevel(further);
+    if (lesson) return begin(lesson);
+    if (further !== undefined) showLevel(further);
+    else if (review) return openPractice(review.id);
+    else if (up) showGrade(up);
+    else return play('along');
     toTitle();
   };
+  const of = LEVELS[lesson && !players ? COURSE.find((l) => l.id === lesson.id)!.level : level];
+  const skill = step && skillOf(step.id);
   return (
     <section className="ft-controls">
+      <Grades />
       <div className="ft-context">
         <p className="ft-overline">
           {players
             ? w('For people who play', 'Para quem já toca', 'Para quien ya toca')
             : step
-              ? w(...skillOf(step.id).name)
-              : !lesson
-                ? w('Level ', 'Nível ', 'Nivel ') + (level + 1)
+              ? skill
+                ? w(...skill.name)
+                : w('To finish', 'Para terminar', 'Para terminar')
+              : home || !lesson
+                ? w(...of.name)
                 : done(lesson)
                   ? w('Played', 'Já tocada', 'Ya tocada')
                   : at === next
@@ -49,22 +72,24 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
         </p>
         {tally && (
           <span className="ft-tally">
-            {COURSE.filter(done).length}
+            {lessonsIn(grade).filter(done).length}
             {w(' of ', ' de ', ' de ')}
-            {COURSE.length}
+            {lessonsIn(grade).length}
             {w(' played', ' tocadas', ' tocadas')}
           </span>
         )}
       </div>
       <h1 className="ft-question" tabIndex={-1} data-verdict={lesson || step ? undefined : 'right'}>
         {!lesson && !step && <i aria-hidden="true">✓</i>}
-        {lesson
-          ? w(...lesson.name)
-          : step
-            ? stepName(step)
-            : further === undefined
-              ? w('You played them all', 'Tocaste-as todas', '¡Las has tocado todas!')
-              : w('You did all six', 'Fizeste as seis', 'Has hecho las seis')}
+        {step
+          ? stepName(step)
+          : lesson
+            ? w(...lesson.name)
+            : further !== undefined
+              ? w('You did all six', 'Fizeste as seis', 'Has hecho las seis')
+              : home
+                ? w('Grade done!', 'Grau concluído!', '¡Grado terminado!')
+                : w('You played them all', 'Tocaste-as todas', '¡Las has tocado todas!')}
       </h1>
       {players && (
         <p className="ft-copy">
@@ -79,9 +104,13 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
         {step
           ? w('Start', 'Começar', 'Empezar')
           : !lesson
-            ? further === undefined
-              ? w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
-              : `${w('Level ', 'Nível ', 'Nivel ')}${further + 1}: ${w(...LEVELS[further].name)}`
+            ? further !== undefined
+              ? w('Next: ', 'A seguir: ', 'Siguiente: ') + w(...LEVELS[further].name)
+              : review
+                ? w('Start the review', 'Fazer a revisão', 'Hacer el repaso')
+                : up
+                  ? w('Go on to grade ', 'Seguir para o grau ', 'Pasar al grado ') + up
+                  : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
             : done(lesson)
               ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
               : begun && lesson.open !== 'tune'

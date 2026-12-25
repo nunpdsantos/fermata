@@ -37,10 +37,14 @@ export default function Names() {
             </h1>
           </section>
           <div className="ft-names">
-            {LEVELS.map(({ name, lessons }, l) => (
+            {LEVELS.map(({ name, lessons, grade }, l) => (
               <section key={l}>
                 <h2>
-                  <b>{l + 1}</b> {w(...name)}
+                  {w(...name)}
+                  <span>
+                    {w('Grade ', 'Grau ', 'Grado ')}
+                    {grade}
+                  </span>
                 </h2>
                 <ul className="ft-levels">
                   {lessons.map((x) => (

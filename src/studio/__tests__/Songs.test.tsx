@@ -44,9 +44,12 @@ describe('the list', () => {
       '♪Hänschen klein›',
       '♪Hot Cross Buns›',
     ]);
-    expect(all('.ft-levels p').map((p) => p.textContent!.slice(-7))).toEqual(
-      ['3', '3', '4', '4', '4', '5', '6'].map((n) => 'Level ' + n),
-    );
+    expect(all('.ft-levels p').map((p) => p.querySelector('small')!.textContent)).toEqual([
+      ...Array(2).fill('Grade 1 · Keeping time'),
+      ...Array(3).fill('Grade 1 · Scales and keys'),
+      'Grade 2 · Intervals',
+      'Grade 2 · Chords',
+    ]);
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
     expect(screen.getByText('Hot Cross Buns')).toBeTruthy();

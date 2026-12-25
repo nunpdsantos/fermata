@@ -254,7 +254,7 @@ test('the drum answers a finger, and a finger that slides off lets the note go',
   await context.close();
 });
 
-test('a level ends on its last lesson, and leads to Level 2', async ({ browser }) => {
+test('a level ends on its last lesson, and leads to the next one', async ({ browser }) => {
   const { context, page } = await visit(browser, '/?try=start');
   await page.evaluate(() => {
     localStorage.setItem('fermatina.studio.front.v1', '{"played":true}');
@@ -265,9 +265,14 @@ test('a level ends on its last lesson, and leads to Level 2', async ({ browser }
   await expect(page.locator('.ft-go')).toHaveText('Carry on · 6 / 6');
   await page.locator('.ft-go').click();
   await next(page).click();
+  // Its exercises first: three notes by ear. Gone past, they are not offered again.
+  await expect(page.locator('.ft-overline')).toHaveText('Ear');
+  await expect(page.locator('.ft-frame h1')).toHaveText('C D E');
+  await page.locator('.ft-go').click();
+  for (let i = 0; i < 3; i++) await next(page).click();
   await expect(page.locator('.ft-frame h1')).toHaveText('✓You did all six');
-  await expect(page.locator('.ft-climb [data-done]')).toHaveCount(6);
-  await expect(page.locator('.ft-go')).toHaveText('Level 2: First notes');
+  await expect(page.locator('.ft-line').first().locator('.ft-climb [data-done]')).toHaveCount(6);
+  await expect(page.locator('.ft-go')).toHaveText('Next: First notes');
   await page.locator('.ft-go').click();
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
   await expect(page.locator('.ft-frame h1')).toBeFocused();

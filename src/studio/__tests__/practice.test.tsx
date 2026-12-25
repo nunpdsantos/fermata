@@ -8,17 +8,34 @@ vi.mock('../../core/services/audio', async (original) =>
 );
 
 import { openHome, openPractice, useFront } from '../front/front';
+import { LEVELS } from '../front/course';
 import Skill from '../front/Skill';
 import { gaps, line, names, pairs, seeded, taps, tunes, values } from '../practice/make';
+import EarPractice from '../practice/EarPractice';
 import ReadPractice from '../practice/ReadPractice';
 import RhythmPractice from '../practice/RhythmPractice';
-import { SKILLS, STEPS, type PracticeId, type ReadStep, type RhythmStep } from '../practice/skills';
+import Review from '../practice/Review';
+import SingPractice from '../practice/SingPractice';
+import {
+  PRACTICES,
+  READY,
+  SKILLS,
+  STEPS,
+  stepsIn,
+  type EarStep,
+  type Grade,
+  type PracticeId,
+  type ReadStep,
+  type RhythmStep,
+  type SingStep,
+} from '../practice/skills';
 import { useStudio } from '../session';
 import {
   all,
   choose,
   click,
   column,
+  copy,
   finish,
   heading,
   looks,
@@ -36,11 +53,13 @@ const open = (id: PracticeId) => {
   const [skill, step] = id.split('.');
   act(() => openPractice(id));
   return render(
-    skill === 'read' ? (
-      <ReadPractice step={step as ReadStep} />
-    ) : (
-      <RhythmPractice step={step as RhythmStep} />
-    ),
+    {
+      read: <ReadPractice step={step as ReadStep} />,
+      rhythm: <RhythmPractice step={step as RhythmStep} />,
+      ear: <EarPractice step={step as EarStep} />,
+      sing: <SingPractice step={step as SingStep} />,
+      review: <Review grade={Number(step) as Grade} />,
+    }[skill]!,
   );
 };
 const steps = () => useFront.getState().steps;
@@ -52,6 +71,9 @@ beforeEach(() => {
   useStudio.setState({ path: 'learn', tools: false, map: false });
   useFront.setState({
     steps: {},
+    passed: [],
+    level: 0,
+    last: null,
     skill: null,
     practice: null,
     filled: null,
@@ -62,23 +84,31 @@ beforeEach(() => {
 });
 
 describe('the steps of a skill', () => {
-  it('are eight, the next one on the button and every one a tap away', async () => {
-    for (const { id, steps: list } of SKILLS) {
-      useFront.setState({ skill: id, steps: { [list[0].id]: 1 }, practice: null });
-      const { unmount } = render(<Skill />);
-      expect(list).toHaveLength(8);
-      expect(all('.ft-steps button')).toHaveLength(8);
-      expect(screen.getByText('1 / 8')).toBeTruthy();
-      expect(all('.ft-steps [data-done]')).toHaveLength(1);
-      expect(all('.ft-steps button')[0].getAttribute('aria-label')).toMatch(/, done$/);
-      expect(all('.ft-steps button')[1].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
-      await click('Start');
-      expect(useFront.getState().practice).toBe(list[1].id);
-      await act(async () => all('.ft-steps button')[6].click());
-      expect(useFront.getState().practice).toBe(list[6].id);
-      unmount();
-    }
-  });
+  it.each(READY)(
+    'are those of grade %s, the next one on the button and every one a tap away',
+    async (grade) => {
+      for (const skill of SKILLS) {
+        const list = stepsIn(skill, grade);
+        useFront.setState({
+          skill: skill.id,
+          steps: { [list[0].id]: 1 },
+          practice: null,
+          level: LEVELS.findIndex((l) => l.grade === grade),
+        });
+        const { unmount } = render(<Skill />);
+        expect(all('.ft-steps button')).toHaveLength(list.length);
+        expect(screen.getByText(`1 / ${list.length}`)).toBeTruthy();
+        expect(all('.ft-steps [data-done]')).toHaveLength(1);
+        expect(all('.ft-steps button')[0].getAttribute('aria-label')).toMatch(/, done$/);
+        expect(all('.ft-steps button')[1].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
+        await click('Start');
+        expect(useFront.getState().practice).toBe(list[1].id);
+        await act(async () => all('.ft-steps button').at(-1)!.click());
+        expect(useFront.getState().practice).toBe(list.at(-1)!.id);
+        unmount();
+      }
+    },
+  );
   it('once all are done, offers the one practised least', () => {
     const often = Object.fromEntries(STEPS.map((s) => [s.id, 3]));
     useFront.setState({ skill: 'rhythm', steps: { ...often, 'rhythm.dot': 1 } });
@@ -102,7 +132,7 @@ describe.each(LANGUAGES)('in %s', (lang) => {
   afterEach(async () => {
     await i18n.changeLanguage('en');
   });
-  it.each(STEPS.map((s) => s.id))(
+  it.each(PRACTICES.map((s) => s.id))(
     '%s: every screen says one thing to do; gone past, it is not done',
     async (id) => {
       open(id);
@@ -122,7 +152,8 @@ describe.each(LANGUAGES)('in %s', (lang) => {
         await click(SKIP[lang]);
       }
       expect(seen.size).toBe(dots);
-      expect(useFront.getState()).toMatchObject({ practice: null, steps: {}, filled: null });
+      // Gone past, it is not done, and home does not offer it again at once.
+      expect(useFront.getState()).toMatchObject({ practice: null, steps: {}, filled: null, passed: [id] });
     },
   );
 });
@@ -188,6 +219,12 @@ describe('practising', () => {
     ways(rnd);
     const lines = [line(step, rnd), line(step, rnd, 1)];
     const played = tunes(step, rnd, 2);
+    // The clef first: the note it curls round, lit on the keys, and the other to count from.
+    expect(heading()).toBe('This is G. Play it');
+    expect(document.querySelector('.ft-board [data-target]')!.getAttribute('data-midi')).toBe('67');
+    await press(67, 60);
+    expect(heading()).toBe('✓Your two guides');
+    await click('Next');
     for (const [i, x] of say.entries()) {
       if (i) await click(/^Another/);
       await choose(x.from.indexOf(x.note));
@@ -210,6 +247,62 @@ describe('practising', () => {
       expect(heading()).toMatch(/^✓/);
     }
     expect(steps()).toEqual({ 'read.five': 1 });
+  });
+  it('"Help" lights the notes to count from, on the staff and on the instrument, for as long as it is wanted', async () => {
+    const guides = () => all('.ft-score .ft-guide-name').map((x) => x.textContent);
+    const board = () => all('.ft-board em').map((x) => x.textContent);
+    open('read.five');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(heading()).toBe('Play these 8 notes');
+    const page = () =>
+      all('.ft-ask, .ft-paper, .ft-stage')
+        .map((x) => x.innerHTML)
+        .join();
+    const before = page();
+    await click('Help');
+    expect(heading()).toBe('Play these 8 notes');
+    expect(copy()).toBe('The clef curls round G. Count from there.');
+    expect(guides()).toEqual(['C', 'G']);
+    expect(all('.ft-board em').map((x) => x.parentElement!.dataset.midi)).toEqual(['60', '67']);
+    expect(document.querySelector('.ft-score')!.getAttribute('aria-label')).toMatch(/C: .*, G: on line 2$/);
+    await click('Help');
+    expect(page() === before).toBe(true);
+    cleanup();
+    // On the guitar every open string says its name too.
+    act(() => useAppStore.setState({ instrument: 'guitar' }));
+    open('read.five');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(board()).toEqual([]);
+    await click('Help');
+    expect(board().sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'E', 'G']);
+    cleanup();
+    act(() => useAppStore.setState({ instrument: 'piano' }));
+    // The bass clef has its own.
+    open('read.bass');
+    await click('Skip this');
+    await click('Help');
+    expect(copy()).toBe('F is between the two dots. Count from there.');
+    expect(guides().slice(0, 2)).toEqual(['C', 'F']);
+  });
+  it('"Help" with a rhythm shows how it is counted, the missing one too, and never the answer to what is heard', async () => {
+    const names = () =>
+      all('.ft-score text')
+        .map((x) => x.textContent)
+        .filter((x) => /\d/.test(x!));
+    open('rhythm.long');
+    await click('Skip this');
+    expect(names()).toEqual([]);
+    await click('Help');
+    expect(copy()).toBe('Count aloud as you go.');
+    expect(names()[0]).toMatch(/^1/);
+    await click('Skip this');
+    await click('Help');
+    const bar = names().join(' ').replace(/[()]/g, '');
+    expect(bar).toBe('1 2 3 4');
+    await click('Skip this');
+    expect(screen.queryByRole('button', { name: 'Help' })).toBeNull();
+    await click('Skip this');
+    expect(screen.getByRole('button', { name: 'Help' }).getAttribute('aria-pressed')).toBe('false');
   });
   it('"Home" leaves it, from any screen, for home', async () => {
     useFront.setState({ skill: 'read' });

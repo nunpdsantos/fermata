@@ -127,7 +127,8 @@ html[data-metro-room] .ft-frame {
   width: min(100%, 1370px);
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(290px, 0.8fr) minmax(420px, 1.3fr);
+  /* In a narrow window the two give way together, or the right one runs off the page. */
+  grid-template-columns: minmax(min(290px, 40%), 0.8fr) minmax(min(420px, 52%), 1.3fr);
   column-gap: clamp(32px, 6vw, 118px);
   padding: clamp(22px, 4vh, 56px) max(5%, env(safe-area-inset-left));
   min-height: 100%;
@@ -625,6 +626,43 @@ html[data-metro-room] .ft-frame {
 }
 .ft-space:has(+ .ft-open) .ft-fret {
   padding-right: 7px;
+}
+/* A ring for every open string, as chord diagrams have it: it can be played too. */
+.ft-fret[data-open]:not(:has(span, em))::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: min(30px, 100% - 6px);
+  aspect-ratio: 1;
+  border: 2px solid color-mix(in srgb, var(--ft-green) 75%, var(--bg));
+  border-radius: 50%;
+}
+.ft-fret[data-open]:active::before {
+  background: color-mix(in srgb, var(--ft-green) 22%, transparent);
+}
+/* A note to find one's way from, named where it is. */
+.ft-board em {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 22px;
+  padding-inline: 4px;
+  border-radius: 11px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font: 650 13px/1 var(--ft-sans);
+  pointer-events: none;
+}
+.ft-fret[data-open] em {
+  min-width: 36px;
+  height: min(26px, 100% - 2px);
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 1.5px var(--ft-green);
+  background: var(--bg);
+  color: var(--ft-green);
 }
 .ft-open small {
   color: var(--ft-dim);

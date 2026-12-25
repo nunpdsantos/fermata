@@ -4,23 +4,29 @@ import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { useWords } from '../words';
+import { REVIEWS } from '../practice/skills';
 import { CLIMB, COURSE, LEVELS } from './course';
-import { showCourse, showNames, useCourse, useFront } from './front';
+import { openPractice, showCourse, showNames, useCourse, useFront } from './front';
 import { Here } from './Here';
 import './front.css';
 
 /**
- * The map of the course, one tap from home: its six levels as lines of music
- * with a note for each lesson, filled once it has been played. A note touched
- * says its lesson's name, and the button opens it.
+ * The lessons of a grade, one tap from home: its levels as lines of music with
+ * a note for each lesson, filled once it has been played. A note touched
+ * says its lesson's name, and the button opens it. Under them, the review.
  */
 export default function Path() {
   const { w } = useWords();
   const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('path');
-  const { done, next } = useCourse();
-  const [picked, pick] = useState<number | null>(null);
+  const { grade, done, next } = useCourse();
+  const levels = LEVELS.map((level, l) => ({ ...level, l })).filter((x) => x.grade === grade);
+  const [touched, pick] = useState<number | null>(null);
+  /** One touched in another grade is not here. */
+  const picked = touched !== null && LEVELS[COURSE[touched].level].grade === grade ? touched : null;
   const filled = useFront((s) => s.filled);
+  const steps = useFront((s) => s.steps);
+  const review = REVIEWS.find((x) => x.grade === grade)!;
   useEffect(() => () => useFront.setState({ filled: null }), []);
   const at = picked ?? next;
   return (
@@ -28,13 +34,13 @@ export default function Path() {
       <div className="ft-scroll">
         <div className="ft-page">
           <Here picked={picked} tally />
-          <div className="ft-map" style={{ '--lines': LEVELS.length } as CSSProperties}>
-            {LEVELS.map(({ name, lessons }, l) => {
+          <div className="ft-map" style={{ '--lines': levels.length } as CSSProperties}>
+            {levels.map(({ name, lessons, l }, i) => {
               const played = lessons.filter(done).length;
               return (
                 <section key={l} data-now={(at !== undefined && COURSE[at].level === l) || undefined}>
                   <h2>
-                    <b>{l + 1}</b> {w(...name)}
+                    <b>{i + 1}</b> {w(...name)}
                     <span data-all={played === lessons.length || undefined}>
                       {played === lessons.length ? (
                         <i role="img" aria-label={w('done', 'feito', 'hecho')}>
@@ -78,6 +84,16 @@ export default function Path() {
                 </section>
               );
             })}
+            <button
+              className="ft-review"
+              data-done={!!steps[review.id] || undefined}
+              data-filled={review.id === filled || undefined}
+              onClick={() => openPractice(review.id)}
+            >
+              <i aria-hidden="true" />
+              {w(...review.name)}
+              <span aria-hidden="true">›</span>
+            </button>
           </div>
         </div>
       </div>

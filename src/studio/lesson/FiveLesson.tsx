@@ -98,6 +98,7 @@ export default function FiveLesson() {
             hear={({ notes }) => hear(notes[0].n)}
             more={w('Another note', 'Outra nota', 'Otra nota')}
             named
+            help
           />
         ),
         where: (props) => (
@@ -115,6 +116,7 @@ export default function FiveLesson() {
             hear={({ notes, right }) => hear(notes[right].n)}
             more={w('Another note', 'Outra nota', 'Otra nota')}
             named
+            help
           />
         ),
         play: (props) => (

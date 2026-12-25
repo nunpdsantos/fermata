@@ -62,6 +62,7 @@ export default function MoreLesson() {
             hear={({ notes }) => hear(notes[0].n)}
             more={say.other}
             named
+            help
           />
         ),
         find: (props) => (
@@ -79,6 +80,7 @@ export default function MoreLesson() {
             hear={({ notes, right }) => hear(notes[right].n)}
             more={say.other}
             named
+            help
           />
         ),
         play: (props) => (

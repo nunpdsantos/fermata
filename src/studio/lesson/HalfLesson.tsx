@@ -144,6 +144,7 @@ export default function HalfLesson() {
             hear={hear}
             more={say.two}
             named
+            help
           />
         ),
       }}

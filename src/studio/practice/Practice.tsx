@@ -1,15 +1,16 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { closePractice, practise } from '../front/front';
+import { closePractice, passPractice, practise } from '../front/front';
 import { Steps, type StepProps } from '../lesson/parts';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import type { PracticeId } from './skills';
 
+/** One after another; one that is not wanted this time is left out. */
+export type Screens = Record<string, ((props: StepProps) => ReactNode) | false>;
 interface Props {
   id: PracticeId;
   player: Player;
-  /** One after another; one that is not wanted this time is left out. */
-  screens: Record<string, ((props: StepProps) => ReactNode) | false>;
+  screens: Screens;
 }
 /**
  * One step of a skill, made fresh each time. Its last screen puts together what
@@ -28,7 +29,7 @@ export function Practice({ id, player, screens }: Props) {
       player={player}
       screens={screens as Record<string, (props: StepProps) => ReactNode>}
       label={w('Steps', 'Passos', 'Pasos')}
-      go={(to) => (to === steps.length ? closePractice() : go(to))}
+      go={(to) => (to < steps.length ? go(to) : counted.current ? closePractice() : passPractice(id))}
       done={(last) => {
         if (!last || counted.current) return;
         counted.current = true;

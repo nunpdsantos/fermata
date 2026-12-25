@@ -35,13 +35,15 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
-/** Of the steps to practise, those with the most on screen: the line at home, the step, its screen. */
+/** Of the steps to practise, those with the most on screen: the line at home, the grade, the step in it, its screen. */
 const PRACTICE = [
-  ['octave.find', 1, 1, 'find'], ['far.high', 1, 4, 'high'], ['far.say', 1, 4, 'say'], ['far.time', 1, 4, 'time'],
-  ['bass.meet', 1, 5, 'meet'], ['bass.line', 1, 5, 'line'], ['keys.line', 1, 6, 'line'], ['sight.time', 1, 7, 'time'],
-  ['sixteenths.hear', 2, 5, 'hear'], ['sixteenths.tap', 2, 5, 'tap'], ['off.gap', 2, 6, 'gap'], ['triplets.value', 2, 7, 'value'], ['triplets.which', 2, 7, 'which'],
+  ['octave.find', 1, 1, 1, 'find'], ['far.high', 1, 2, 0, 'high'], ['far.say', 1, 2, 0, 'say'], ['far.time', 1, 2, 0, 'time'],
+  ['bass.meet', 1, 2, 1, 'meet'], ['bass.line', 1, 2, 1, 'line'], ['keys.line', 1, 2, 2, 'line'], ['sight.time', 1, 2, 3, 'time'],
+  ['sixteenths.hear', 2, 2, 0, 'hear'], ['sixteenths.tap', 2, 2, 0, 'tap'], ['off.gap', 2, 2, 1, 'gap'], ['triplets.value', 2, 2, 2, 'value'], ['triplets.which', 2, 2, 2, 'which'],
+  ['three.echo', 3, 1, 0, 'echo'], ['steps.shapes', 3, 1, 1, 'shapes'], ['mood.chord', 3, 1, 3, 'chord'], ['intervals.both', 3, 2, 1, 'both'], ['chords.third', 3, 2, 2, 'third'], ['write.tune', 3, 2, 3, 'tune'],
+  ['one.back', 4, 1, 0, 'back'], ['three.along', 4, 1, 1, 'along'], ['five.say', 4, 1, 2, 'say'], ['minor.read', 4, 2, 2, 'read'], ['sing.tune', 4, 2, 3, 'tune'],
 ];
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
 /** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
@@ -70,7 +72,8 @@ const screens = (instrument, course) => {
     // Home always fits one screen.
     { name: 'home', url: '/', ready: '.ft-climb', saved: { ...app, ...front } },
     { name: 'path', url: '/', ready: '.ft-climb', act: 'course', scrolls: true, saved: { ...app, ...front } },
-    ...['read', 'rhythm'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: '.ft-climb', act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
+    { name: 'path.2', url: '/', ready: '.ft-climb', act: 'course', at: [2], scrolls: true, saved: { ...app, ...front } },
+    ...['read', 'rhythm', 'ear', 'sing'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: '.ft-climb', act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
     ...PRACTICE.map(([name, ...at]) => ({ name, url: '/', ready: '.ft-climb', act: 'practice', at, saved: { ...app, ...front } })),
     // Half-way through the course, the lesson last opened well down the map.
     { name: 'map', url: '/', ready: '.ft-climb', act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },

@@ -14,13 +14,13 @@ import { showSong, songPlayed, useFront } from './front';
 import { SONGS, whole, type Song } from './tunes';
 import './front.css';
 
-const levelOf = ({ id }: Song) => LEVELS.findIndex((l) => l.lessons.some((x) => x.open === EARNED[id])) + 1;
+const levelOf = ({ id }: Song) => LEVELS.find((l) => l.lessons.some((x) => x.open === EARNED[id]))!;
 const useTitle = () => {
   const { w } = useWords();
   return ({ name }: Song) => (typeof name === 'string' ? name : w(...name));
 };
 
-/** Every song of the course: those earned open, the others say after which level they come. */
+/** Every song of the course: those earned open, the others say in which grade and level they come. */
 function List() {
   const { w } = useWords();
   const title = useTitle();
@@ -66,7 +66,10 @@ function List() {
                     <b aria-hidden="true">♪</b>
                     <span>
                       <cite>{title(song)}</cite>
-                      <small>{w('Level ', 'Nível ', 'Nivel ') + levelOf(song)}</small>
+                      <small>
+                        {w('Grade ', 'Grau ', 'Grado ')}
+                        {levelOf(song).grade} · {w(...levelOf(song).name)}
+                      </small>
                     </span>
                   </p>
                 )}

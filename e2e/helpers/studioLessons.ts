@@ -25,12 +25,16 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
   await page.goto(url);
   await expect(page.locator('.ft-frame').first()).toBeVisible();
   const look = async (name: string) => {
+    // The browser itself has been seen to stop pretending to be a phone half-way: said, or its small buttons look like the app's fault.
+    if (w < 1000) expect.soft(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), `${name}: the browser still has a finger for a pointer`).toBe(true);
     const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
     expect.soft(audit.fontViolations, name).toEqual([]);
     expect.soft(audit.contrastViolations, name).toEqual([]);
     expect.soft(audit.clipViolations, name).toEqual([]);
     expect.soft(audit.tapViolations, name).toEqual([]);
     expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
+    // The page itself does not grow when a column runs off it: this does.
+    expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth), `${name}: nothing past the right edge`).toBeLessThanOrEqual(1);
     // What to press is on screen before any scrolling.
     const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
     for (const button of await page.locator('.ft-scroll button[data-call]').all()) {

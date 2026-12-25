@@ -151,6 +151,7 @@ export default function GuideLesson() {
             hear={({ notes }) => player.line('card', [octave.tone(notes[0].n)], { ring: 1 })}
             more={w('Another note', 'Outra nota', 'Otra nota')}
             named
+            help
           />
         ),
         play: (props) => (

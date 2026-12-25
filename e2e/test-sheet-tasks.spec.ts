@@ -131,11 +131,12 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await expect(page.getByRole('dialog')).toContainText(idea);
     expect(sheet[lang].guide.sections[4].items[3]).toContain(idea);
     await page.keyboard.press('Escape');
-    // p7: level 6, its first note.
-    says('player', 'p7', app('nav.learn'), label('lessons'));
+    // p7: grade 2, the first note of its chords.
+    says('player', 'p7', app('nav.learn'), label('lessons'), label('chords'));
     await home(page);
     await lessons(page);
-    await page.locator('.ft-map section', { hasText: /^6/ }).locator('.ft-climb button').first().click();
+    await page.locator('.ft-grades button').nth(1).click();
+    await page.locator('.ft-map section', { hasText: label('chords') }).locator('.ft-climb button').first().click();
     await expect(page.locator('h1.ft-question')).toHaveText(label('threeAtOnce'));
     await page.locator('.ft-go').click();
     await expect(page.locator('.ft-lesson[data-step="path"]')).toHaveCount(0);

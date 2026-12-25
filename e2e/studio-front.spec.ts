@@ -56,7 +56,7 @@ async function playTune(page: Page) {
 const SCREENS = [
   ['en', 390, 664], ['pt', 390, 664], ['es', 390, 664], ['es', 320, 568], ['pt', 320, 568],
   ['pt', 844, 390], ['es', 667, 375], ['en', 1440, 900], ['en', 390, 664, 'guitar'], ['pt', 320, 568, 'guitar'],
-  ['en', 390, 664, 'night'], ['pt', 1440, 900, 'guitar'],
+  ['en', 390, 664, 'night'], ['pt', 1440, 900, 'guitar'], ['pt', 768, 720], ['es', 691, 600],
 ] as const;
 for (const [lang, w, h, how] of SCREENS) {
   test(`the way in fits and reads well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
@@ -71,17 +71,26 @@ for (const [lang, w, h, how] of SCREENS) {
       expect.soft(audit.clipViolations, name).toEqual([]);
       expect.soft(audit.tapViolations, name).toEqual([]);
       expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
+      // The page itself does not grow when a column runs off it: this does.
+      expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth), `${name}: nothing past the right edge`).toBeLessThanOrEqual(1);
       // What to press is on screen before any scrolling.
       const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
       for (const box of await page.locator('.ft-scroll button[data-call]').all()) {
         const b = (await box.boundingBox())!;
         expect.soft(b.y + b.height, name).toBeLessThanOrEqual(floor + 0.5);
       }
-      if (w === 390 && !scrolls)
+      if ((w === 390 && !scrolls) || name === 'home')
         expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name).toBeLessThanOrEqual(1);
     };
     await step(page, 'first');
     await look('first');
+    // An open string is there to be played: each has its ring beside the neck.
+    if (how === 'guitar') {
+      const rings = await page.locator('.ft-fret[data-open]').evaluateAll((all) =>
+        all.map((e) => { const s = getComputedStyle(e, '::before'); return s.content === 'none' ? 0 : parseFloat(s.width); }));
+      expect(rings).toHaveLength(6);
+      expect(rings.filter((r) => r >= 14).length).toBeGreaterThanOrEqual(5);
+    }
     await tapLit(page);
     await page.locator(`.ft-board [data-midi="${how === 'guitar' ? 59 : 71}"]`).first().click();
     await expect(page.locator('.ft-board [data-mark="wrong"]').first()).toBeVisible();
@@ -93,12 +102,16 @@ for (const [lang, w, h, how] of SCREENS) {
     await step(page, 'home');
     await look('home');
     // The lessons, each skill, and everything else there is to do.
-    await expect(page.locator('.ft-line')).toHaveCount(3);
+    await expect(page.locator('.ft-line')).toHaveCount(5);
     await expect(page.locator('.ft-more button')).toHaveCount(6);
     await course(page);
     await look('the map', true);
-    // All 36 lessons are there, each with room for a finger.
-    await expect(page.locator('.ft-climb button')).toHaveCount(36);
+    // Every lesson of the grade is there, each with room for a finger; the other grade is a tap away.
+    await expect(page.locator('.ft-climb button')).toHaveCount(24);
+    await page.locator('.ft-grades button').nth(1).click();
+    await expect(page.locator('.ft-climb button')).toHaveCount(12);
+    await look('the map of grade 2', true);
+    await page.locator('.ft-grades button').first().click();
     await page.locator('.ft-climb button').last().click();
     await expect(page.locator('.ft-go')).toBeEnabled();
     // Wherever the map has been moved to, the lesson's name and its button are in sight.
@@ -148,7 +161,7 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   // Every screen gone past: the way on is the next lesson, and this one's note is still empty.
   await expect(title(page)).toHaveText('The beat');
   await course(page);
-  await expect(page.locator('.ft-tally')).toHaveText('1 of 36 played');
+  await expect(page.locator('.ft-tally')).toHaveText('1 of 24 played');
   await page.getByRole('button', { name: 'Low and high' }).click();
   await page.locator('.ft-go').click();
   // One screen played, the others gone past: it is filled.
@@ -159,7 +172,7 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await expect(title(page)).toHaveText('The beat');
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);
   await course(page);
-  await expect(page.locator('.ft-tally')).toHaveText('2 of 36 played');
+  await expect(page.locator('.ft-tally')).toHaveText('2 of 24 played');
   // The tune again, and Back: to the map it was opened from, and from there home.
   await page.locator('.ft-climb button').first().click();
   await page.locator('.ft-go').click();
@@ -319,6 +332,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   await step(page, 'home');
   // A lesson far ahead, left half-way: home says that is where they are, after a reload too.
   await course(page);
+  await page.locator('.ft-grades button').nth(1).click();
   await page.getByRole('button', { name: 'Wide jumps' }).click();
   await expect(page.locator('.ft-overline')).toHaveText('Later');
   await page.locator('.ft-go').click();
@@ -326,7 +340,8 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   await home.click();
   for (const again of [false, true]) {
     if (again) await page.reload();
-    await expect(page.locator('.ft-overline')).toHaveText('You are here');
+    await expect(page.locator('.ft-overline')).toHaveText('Intervals');
+    await expect(page.locator('.ft-grades [aria-pressed="true"]')).toHaveText('2');
     await expect(title(page)).toHaveText('Wide jumps');
     await expect(page.locator('.ft-go')).toHaveText('Carry on · 2 / 4');
   }

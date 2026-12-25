@@ -97,11 +97,11 @@ test('a song is earned by its lesson, played, played in time, and wears its mark
   await v.context.close();
 });
 
-test('with no song earned yet, the list says what is to come, and after which level', async ({ browser }) => {
+test('with no song earned yet, the list says what is to come, and in which grade', async ({ browser }) => {
   const v = await open(browser, ['staff', 'guide']);
   await v.page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(v.page.locator('h1.ft-question')).toHaveText('Songs you will play');
   await expect(v.page.locator('.ft-levels button')).toHaveCount(0);
-  await expect(v.page.locator('.ft-levels p').first()).toContainText('Level 2');
+  await expect(v.page.locator('.ft-levels p').first()).toContainText('Grade 1 · First notes');
   await v.context.close();
 });

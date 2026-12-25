@@ -8,9 +8,9 @@ import { visit } from './helpers/studioLessons';
  * one, which has never been used.
  */
 const WORDS = {
-  en: { more: 'More', settings: 'Settings', out: 'Export backup', in: 'Import backup', done: 'Backup downloaded', part: 'course progress', songs: 'Songs', tally: '12 of 36 played', played: ', played' },
-  pt: { more: 'Mais', settings: 'Definições', out: 'Exportar dados', in: 'Importar dados', done: 'Backup transferido', part: 'progresso no curso', songs: 'Canções', tally: '12 de 36 tocadas', played: ', já tocada' },
-  es: { more: 'Más', settings: 'Ajustes', out: 'Exportar datos', in: 'Importar datos', done: 'Backup descargado', part: 'progreso en el curso', songs: 'Canciones', tally: '12 de 36 tocadas', played: ', ya tocada' },
+  en: { more: 'More', settings: 'Settings', out: 'Export backup', in: 'Import backup', done: 'Backup downloaded', part: 'course progress', songs: 'Songs', tally: '12 of 24 played', played: ', played' },
+  pt: { more: 'Mais', settings: 'Definições', out: 'Exportar dados', in: 'Importar dados', done: 'Backup transferido', part: 'progresso no curso', songs: 'Canções', tally: '12 de 24 tocadas', played: ', já tocada' },
+  es: { more: 'Más', settings: 'Ajustes', out: 'Exportar datos', in: 'Importar datos', done: 'Backup descargado', part: 'progreso en el curso', songs: 'Canciones', tally: '12 de 24 tocadas', played: ', ya tocada' },
 } as const;
 const LEVEL_ONE = ['high', 'beat', 'long', 'names', 'ear'];
 const LEVEL_TWO = ['staff', 'guide', 'five', 'skip', 'time', 'page'];

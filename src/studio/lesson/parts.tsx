@@ -84,6 +84,7 @@ export function Instrument({
   target,
   mark,
   flats,
+  guides,
   onTap,
 }: {
   player: Player;
@@ -100,6 +101,8 @@ export function Instrument({
   mark?: Mark;
   /** The black keys, from C, that are named after the note above. */
   flats?: readonly number[];
+  /** Notes to find one's way from. */
+  guides?: Voicing;
   /** A key or fret was played. */
   onTap?: (n: number) => void;
 }) {
@@ -130,6 +133,7 @@ export function Instrument({
       mark={mark}
       named={spelled(flats)}
       canReveal={!blank}
+      guides={guides}
       tap={(n, asked) => {
         onTap?.(n);
         // A finger sounds the note by itself; the keyboard asks for it here.
@@ -142,8 +146,9 @@ export interface Action {
   id: string;
   label: string;
   run: () => void;
-  /** A switch that is on. */
+  /** A switch, on or off, and the sign on it. */
   on?: boolean;
+  sign?: ReactNode;
   off?: boolean;
 }
 /** Buttons that play. The first is filled while it is the thing to press, and only then. */
@@ -151,7 +156,7 @@ export function Actions({ player, items, call }: { player: Player; items: Action
   const { w } = useWords();
   return (
     <div className="ft-actions" data-single={items.length === 1 || undefined}>
-      {items.map(({ id, label, run, on, off }, i) => {
+      {items.map(({ id, label, run, on, sign, off }, i) => {
         const playing = player.now.id === id;
         return (
           <button
@@ -167,7 +172,7 @@ export function Actions({ player, items, call }: { player: Player; items: Action
               run();
             }}
           >
-            {on === undefined && <span aria-hidden="true">{playing ? '■' : '▶'}</span>}
+            {on === undefined ? <span aria-hidden="true">{playing ? '■' : '▶'}</span> : sign}
             {playing ? w('Stop', 'Parar', 'Parar') : label}
           </button>
         );

@@ -31,7 +31,11 @@ export interface HuntProps extends StepProps {
   /** Which of several rounds this is, told instead of how many notes are found. */
   tally?: string;
   /** What is found is written down, in this key, and a second miss tells how far the jump is. */
-  staff?: { flats?: readonly number[]; signature?: number };
+  staff?: {
+    flats?: readonly number[];
+    signature?: number;
+    /** With their lengths, as they are heard. */ timed?: boolean;
+  };
 }
 /** Notes to hear and then find on the instrument, the first of them marked. */
 export function Hunt(props: HuntProps) {
@@ -109,8 +113,8 @@ export function Hunt(props: HuntProps) {
     >
       {staff ? (
         <Score
-          notes={write({ notes: props.notes, ...staff }).map((x, i) =>
-            i < found ? x : { ...x, hidden: true },
+          notes={write({ notes: props.notes, ...staff, beats: staff.timed ? beats : undefined }).map(
+            (x, i) => (i < found ? x : { ...x, hidden: true }),
           )}
           look={(i) => (i === at ? 'on' : i < found ? 'have' : i === found ? 'next' : undefined)}
           follow={at ?? (finished ? undefined : found)}
@@ -163,6 +167,8 @@ export function Hunt(props: HuntProps) {
 interface EchoesProps extends StepProps {
   label: string;
   rounds: readonly (readonly number[])[];
+  /** How long each note of them lasts. */
+  lengths?: readonly (readonly number[])[];
   /** After the last of them. */
   won: string;
   /** What there is to say about each. */
@@ -171,7 +177,7 @@ interface EchoesProps extends StepProps {
   staff?: HuntProps['staff'];
 }
 /** A few notes at a time to hear and play back, one round after another. */
-export function Echoes({ rounds, won, after, ...props }: EchoesProps) {
+export function Echoes({ rounds, lengths, won, after, ...props }: EchoesProps) {
   const { w } = useWords();
   const [round, setRound] = useState(0);
   const last = round === rounds.length - 1;
@@ -181,6 +187,7 @@ export function Echoes({ rounds, won, after, ...props }: EchoesProps) {
       {...props}
       done={() => last && props.done()}
       notes={rounds[round]}
+      beats={lengths?.[round]}
       tally={`${round + 1} / ${rounds.length}`}
       won={last ? won : w('Yes!', 'Sim!', '¡Sí!')}
       after={after?.(round)}

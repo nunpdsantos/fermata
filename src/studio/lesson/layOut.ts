@@ -28,6 +28,8 @@ export interface Head {
 /** One staff space, in the drawing's own units. */
 export const S = 10;
 export const CLEF_ROOM = 4;
+/** Beside the clef: the names of the notes to count from. */
+const GUIDE_ROOM = 2.9;
 /** What a key signature adds for each sign, and a time signature takes. */
 const SIGN_ROOM = 1.05;
 const METER_ROOM = 2.3;
@@ -76,6 +78,8 @@ interface More {
   unit?: number;
   /** The bass clef, instead of the treble. */
   bass?: boolean;
+  /** Notes to count from, named beside the clef. */
+  guides?: readonly number[];
 }
 /** One beam, or a part of one: from stem to stem, `level` 1 for the second. */
 export interface Beam {
@@ -83,6 +87,8 @@ export interface Beam {
   from: readonly [x: number, at: number];
   to: readonly [x: number, at: number];
 }
+/** A count with something in brackets, held or silent, "1 (2 3)": smaller letters, and room for all of it. */
+export const held = (name = '') => name.includes('(');
 /** A sign stands before one of its notes. */
 export const signed = ({ sign, over }: Written) => !!sign || !!over?.some((x) => x.sign);
 /** The middle of a note's head, in the drawing's units: a sign before it moves it on. */
@@ -95,7 +101,7 @@ export function layOut(
   notes: readonly Written[],
   under: keyof typeof BOTTOM,
   size: Size = 'line',
-  { bar = BAR, up = 0, meter, key = 0, unit = 1, bass }: More = {},
+  { bar = BAR, up = 0, meter, key = 0, unit = 1, bass, guides = [] }: More = {},
 ) {
   const timed = notes.some((n) => n.beats);
   const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
@@ -114,19 +120,23 @@ export function layOut(
   const groupOf = (i: number) => groups.find((g) => g.length > 1 && g.includes(i));
   const wide = notes.map(
     (n, i) =>
-      WIDE[n.beats ?? 1] +
+      Math.max(WIDE[n.beats ?? 1], held(n.name) ? n.name!.length * 0.65 + 0.4 : 0) +
       (timed ? 0 : 0.1) +
       (signed(n) ? 1 : 0) +
       // A short note by itself: its flag stands out towards the next one.
       (tails(n.beats) && n.n !== null && !groupOf(i) ? 1 : 0),
   );
-  const clef = CLEF_ROOM + Math.abs(key) * SIGN_ROOM;
+  const before = CLEF_ROOM + (guides.length ? GUIDE_ROOM : 0);
+  const clef = before + Math.abs(key) * SIGN_ROOM;
   const begin = clef + (meter ? METER_ROOM : 0);
   const total = sum(wide) + sum(lead);
   const place = (n: number, flat?: boolean) => (stepOf(n, flat) + (bass ? BASS : 0) - 2) / 2;
   const at = notes.map(({ n, flat }) => (n === null ? 2 : place(n, flat)));
   // Notes far above or below the staff make the line taller; everything else keeps the height it always had.
-  const every = notes.flatMap(({ over = [] }, i) => [at[i], ...over.map((h) => place(h.n, h.flat))]);
+  const every = [
+    ...notes.flatMap(({ over = [] }, i) => [at[i], ...over.map((h) => place(h.n, h.flat))]),
+    ...guides.map((n) => place(n)),
+  ];
   const [lowest, highest] = [Math.min(...every), Math.max(...every)];
   const triplet = notes.some((n) => n.beats === THIRD);
   const top = Math.max(TOP, highest + 0.9) + (triplet ? 1.4 : 0);
@@ -195,11 +205,13 @@ export function layOut(
     timed,
     placed,
     clef,
+    /** Where the notes to count from stand. */
+    guides: guides.map((n) => place(n)),
     foot,
     /** The signs of the key, after the clef. */
     signs: (key < 0 ? FLATS : SHARPS).slice(0, Math.abs(key)).map((at, i) => ({
       at: at - (bass ? 1 : 0),
-      x: CLEF_ROOM - 0.35 + i * SIGN_ROOM,
+      x: before - 0.35 + i * SIGN_ROOM,
       sign: (key < 0 ? '♭' : '♯') as Sign,
     })),
     width: begin + total * spread + END,

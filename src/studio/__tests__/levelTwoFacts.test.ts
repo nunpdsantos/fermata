@@ -12,6 +12,7 @@ import {
   FOLLOW,
   GUIDED,
   GUIDES,
+  guidesFor,
   HANS,
   HEARD,
   HIGHER,
@@ -63,6 +64,19 @@ describe('the staff', () => {
   it('has G on the second line, where the clef curls', () => {
     expect(stepOf(7)).toBe(4);
     expect(layOut([{ n: 7 }], 'plain').placed[0].at).toBe(1);
+  });
+  it('offers notes to count from as far up as the music goes, and in the bass clef the one between the dots', () => {
+    expect(guidesFor(FIVE)).toEqual([0, 7]);
+    expect(guidesFor([0, null, 12])).toEqual([0, 7, 12]);
+    expect(guidesFor([17, 24])).toEqual([0, 7, 12, 24]);
+    expect(guidesFor([5], true)).toEqual([0, 5]);
+    // F stands on the fourth line of the bass clef.
+    expect(layOut([{ n: 5 }], 'plain', 'line', { bass: true, guides: [5] }).guides).toEqual([3]);
+    // Named beside the clef, they move the music along, not up or down.
+    const [plain, helped] = [[], [0, 7]].map((guides) => layOut([{ n: 4 }], 'plain', 'line', { guides }));
+    expect(helped.guides).toEqual([-1, 1]);
+    expect(helped.height).toBe(plain.height);
+    expect(helped.clef).toBeGreaterThan(plain.clef);
   });
   it('higher in sound is higher on the staff, one place at a time', () => {
     expect(FIVE.map((n) => stepOf(n))).toEqual([0, 1, 2, 3, 4]);

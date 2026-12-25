@@ -73,10 +73,16 @@
       document.querySelector('.ft-foot button').click();
       await shown('.ft-climb');
     },
-    /** From home to the map of the course. */
+    async grade(n) {
+      const button = all('.ft-grades button')[n - 1];
+      button.click();
+      await until(() => button.getAttribute('aria-pressed') === 'true', `grade ${n}`);
+    },
+    /** From home to the map of the course, in the grade they are in or the one asked for. */
     async course() {
       document.querySelector('.ft-line').click();
       await shown('.ft-front[data-step="path"]');
+      if (JOB.at) await ACTS.grade(JOB.at[0]);
     },
     /** The steps of a skill; and one of its steps, at one of its screens. */
     async skill() {
@@ -84,14 +90,16 @@
       await shown('.ft-front[data-step="skill"]');
     },
     async practice() {
+      const [, grade, step, last] = JOB.at;
       await ACTS.skill();
-      all('.ft-steps button')[JOB.at[1]].click();
+      await ACTS.grade(grade);
+      all('.ft-steps button')[step].click();
       await shown('.ft-dots');
-      while (document.querySelector('.ft-lesson').dataset.step !== JOB.at[2]) {
+      while (document.querySelector('.ft-lesson').dataset.step !== last) {
         const was = document.querySelector('.ft-lesson').dataset.step;
         all('.ft-foot button').at(-1).click();
         await until(() => document.querySelector('.ft-lesson').dataset.step !== was, `the screen after ${was}`);
-        if (!document.querySelector('.ft-dots')) throw new Error(`no screen called ${JOB.at[2]}`);
+        if (!document.querySelector('.ft-dots')) throw new Error(`no screen called ${last}`);
       }
     },
     /** The last lesson of all is picked at the foot of the map: its name and its button stay in sight. */

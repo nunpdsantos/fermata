@@ -47,6 +47,57 @@
   border-color: var(--ft-rule);
   color: var(--ft-dim);
 }
+/* The five grades: a ring each, as full as the grade has been done, the one the learner is in filled. */
+.ft-grades {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin-inline-end: -4px;
+}
+.ft-grades > span {
+  margin-right: auto;
+  color: var(--ft-dim);
+  font-size: 16px;
+  font-weight: 620;
+}
+.ft-grades button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+}
+.ft-grades button::before {
+  content: '';
+  position: absolute;
+  inset: 4px 5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ft-green) calc(var(--part) * 360deg), var(--ft-rule) 0);
+}
+.ft-grades b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 17px/1 var(--ft-serif);
+}
+.ft-grades [aria-pressed='true'] b {
+  background: var(--ft-green);
+  color: var(--bg);
+}
+/* Not ready yet. */
+.ft-grades button:disabled::before {
+  content: none;
+}
+.ft-grades button:disabled b {
+  color: var(--ft-dim);
+  opacity: 0.6;
+}
 /* Home and the map of the course: a line of music for each skill or level, a
    note for each step of it one place higher than the one before, filled once
    it has been done. */
@@ -58,20 +109,23 @@
     min(18px, (min(100cqw, 660px) - 40px) * 0.029)
   );
 }
+.ft-front[data-step='path'] .ft-map {
+  /* The review under them. */
+  --rest: 52px;
+}
 .ft-front[data-step='home'] .ft-map {
   /* The doors under them. */
-  --rest: 145px;
+  --rest: 147px;
 }
 .ft-front[data-step='home']:has(.ft-more [data-wide]) .ft-map {
   /* And the offer to install. */
-  --rest: 200px;
+  --rest: 202px;
 }
 .ft-map section {
   padding-top: 2px;
 }
 .ft-map h2,
-.ft-line-name,
-.ft-more h2 {
+.ft-line-name {
   display: flex;
   align-items: baseline;
   gap: 9px;
@@ -80,8 +134,7 @@
   font-weight: 620;
   line-height: 1.2;
 }
-.ft-map h2 b,
-.ft-line-name b {
+.ft-map h2 b {
   font: 560 17px/1 var(--ft-serif);
 }
 .ft-map h2 span,
@@ -98,12 +151,10 @@
   font-weight: 800;
 }
 .ft-map section[data-now] h2,
-.ft-line-name,
-.ft-more h2 {
+.ft-line-name {
   color: var(--text);
 }
-.ft-map section[data-now] h2 b,
-.ft-line-name b {
+.ft-map section[data-now] h2 b {
   color: var(--ft-fire);
 }
 .ft-climb {
@@ -117,6 +168,17 @@
       transparent 1px var(--gap)
     )
     0 var(--edge) / 100% calc(var(--gap) * 4 + 1px) no-repeat;
+}
+.ft-skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 26px;
+}
+/* Four or five notes in half the width: never into one another. */
+.ft-skills .ft-climb i {
+  width: min(var(--gap) * 3.2, 82%);
+  height: auto;
+  aspect-ratio: 1.49;
 }
 .ft-line {
   display: block;
@@ -172,22 +234,21 @@
   position: absolute;
   left: 50%;
   top: calc(50% + var(--gap) * (2 - var(--up) / 2) + 0.5px);
-  width: calc(var(--gap) * 5.2);
-  height: calc(var(--gap) * 5.2);
+  width: min(var(--gap) * 5.2, 100%);
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid var(--ft-fire);
 }
 .ft-more {
-  margin-top: 4px;
-  padding-top: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--ft-rule);
 }
 .ft-more div {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 7px;
-  margin-top: 6px;
 }
 .ft-more button {
   min-height: 44px;
@@ -305,17 +366,48 @@
   font-size: 16px;
   font-weight: 680;
 }
-.ft-names h2 b {
-  color: var(--ft-fire);
-  font: 560 19px/1 var(--ft-serif);
+.ft-names h2 span {
+  margin-left: auto;
+  color: var(--ft-dim);
+  font-size: 14px;
+  font-weight: 450;
 }
 .ft-names button.ft-level {
   min-height: 48px;
 }
-/* The steps of a skill: the figures each is about beside its name. */
+/* Under the lessons, the review of the grade. */
+.ft-review {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  border-top: 1px solid var(--ft-rule);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 620;
+}
+.ft-review i {
+  width: 20px;
+  height: 14px;
+  transform: rotate(-18deg);
+  border-radius: 50%;
+  border: 2px solid var(--ft-dim);
+}
+.ft-review[data-done] i {
+  border-color: var(--ft-green);
+  background: var(--ft-green);
+}
+.ft-review span {
+  margin-left: auto;
+  color: var(--ft-green);
+}
+/* The steps of a skill, four or five in a grade: big, with the figures each is about beside its name. */
 .ft-steps button.ft-level {
-  grid-template-columns: 34px 1fr auto auto;
-  min-height: 48px;
+  grid-template-columns: 40px 1fr auto auto;
+  min-height: clamp(52px, (100cqh - 220px) / 5, 76px);
+  font-size: 18px;
 }
 .ft-steps .ft-rhythm-sign {
   height: 30px;
@@ -329,6 +421,10 @@
   transform: rotate(-18deg);
   border-radius: 50%;
   border: 2px solid var(--ft-dim);
+}
+.ft-steps .ft-level > i {
+  width: 24px;
+  height: 16px;
 }
 :is(.ft-names, .ft-steps) .ft-level > i[data-done] {
   background: var(--ft-green);
@@ -456,18 +552,24 @@
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
   /* The smallest phones: home is still one screen. */
   .ft-front[data-step='home'] {
-    --least: 5px;
+    --least: 4.4px;
+  }
+  .ft-front[data-step='home'] .ft-page {
+    padding-bottom: 4px;
+  }
+  .ft-front[data-step='home'] :is(.ft-context, .ft-overline) {
+    min-height: 20px;
   }
   .ft-front[data-step='home'] .ft-question {
     font-size: min(27px, 7.3vw);
   }
   .ft-front[data-step='home'] .ft-go {
     min-height: 44px;
-    margin-top: 9px;
+    margin-top: 8px;
   }
   .ft-front[data-step='home'] .ft-more {
     margin-top: 0;
-    padding-top: 4px;
+    padding-top: 6px;
   }
   .ft-front .ft-song {
     margin-top: 6px;
@@ -477,6 +579,15 @@
   }
   .ft-front .ft-mine {
     margin-top: 6px;
+  }
+}
+/* An open folding phone with the browser's bars showing. */
+@media (min-height: 526px) and (max-height: 640px) and (min-width: 641px) and (max-width: 735px) {
+  .ft-front[data-step='home'] :is(.ft-context, .ft-overline) {
+    min-height: 22px;
+  }
+  .ft-front[data-step='home'] .ft-more {
+    padding-top: 6px;
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {
@@ -493,6 +604,14 @@
   }
   .ft-front .ft-context {
     min-height: 30px;
+  }
+  /* A phone held sideways: home is one screen here too. */
+  .ft-front[data-step='home'] :is(.ft-context, .ft-overline) {
+    min-height: 20px;
+  }
+  .ft-front[data-step='home'] .ft-more {
+    margin-top: 4px;
+    padding-top: 6px;
   }
   .ft-go {
     min-height: 48px;

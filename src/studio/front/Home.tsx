@@ -4,10 +4,10 @@ import { useAppStore } from '../../state/store';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
-import { nextIn, SKILLS } from '../practice/skills';
+import { nextIn, SKILLS, stepsIn } from '../practice/skills';
 import { exploreFromMap } from '../session';
 import { useWords } from '../words';
-import { COURSE, LEVELS } from './course';
+import { COURSE, lessonsIn, LEVELS } from './course';
 import {
   offerChords,
   play,
@@ -24,7 +24,6 @@ import { Here } from './Here';
 import './front.css';
 
 interface LineProps {
-  n: number;
   name: string;
   done: number;
   all: number;
@@ -35,7 +34,7 @@ interface LineProps {
   open: () => void;
 }
 /** One line of music for each thing to learn, a note for each step, filled once it has been done. It opens its own map. */
-function Line({ n, name, done, all, notes, here, open }: LineProps) {
+function Line({ name, done, all, notes, here, open }: LineProps) {
   const { w } = useWords();
   return (
     <button
@@ -45,7 +44,7 @@ function Line({ n, name, done, all, notes, here, open }: LineProps) {
       data-now={here || undefined}
     >
       <span className="ft-line-name">
-        <b>{n}</b> {name}
+        {name}
         <span>
           {done === all ? <i>✓</i> : `${done} / ${all}`} <i>›</i>
         </span>
@@ -69,9 +68,9 @@ function Line({ n, name, done, all, notes, here, open }: LineProps) {
 }
 
 /**
- * Home, Learn's first screen and the way back from everything: one button to go
- * on from, how far the learner is in the lessons and in each skill, and the
- * doors to the rest. It always fits one phone screen.
+ * Home, Learn's first screen and the way back from everything: the grade the
+ * learner is in, one button to go on from, how far they are in its lessons and
+ * in each skill, and the doors to the rest. It always fits one phone screen.
  */
 export default function Home() {
   const { w } = useWords();
@@ -79,7 +78,7 @@ export default function Home() {
   const frame = useFresh<HTMLDivElement>('home');
   // It stands where a lesson's "Done" was: a hurried second tap there is not meant for it.
   const list = useFresh<HTMLButtonElement>('home', 800);
-  const { level, done, next } = useCourse();
+  const { level, grade, done, next, practice } = useCourse();
   const steps = useFront((s) => s.steps);
   const filled = useFront((s) => s.filled);
   const players = useForPlayers();
@@ -98,40 +97,47 @@ export default function Home() {
       <div className="ft-scroll">
         <div className="ft-page">
           <Here />
-          <div className="ft-map" style={{ '--lines': SKILLS.length + 1 } as CSSProperties}>
+          <div className="ft-map" style={{ '--lines': 3 } as CSSProperties}>
             <Line
-              n={1}
               name={w('Lessons', 'Aulas', 'Lecciones')}
-              done={COURSE.filter(done).length}
-              all={COURSE.length}
+              done={lessonsIn(grade).filter(done).length}
+              all={lessonsIn(grade).length}
               notes={LEVELS[level].lessons.map((x) => ({
                 id: x.id,
                 done: done(x),
                 next: next !== undefined && COURSE[next].id === x.id,
                 filled: x.open === filled,
               }))}
-              here={!players}
+              here={!players && !practice}
               open={() => showCourse(true)}
             />
-            {SKILLS.map((skill, i) => (
-              <Line
-                key={skill.id}
-                n={i + 2}
-                name={w(...skill.name)}
-                done={skill.steps.filter((x) => steps[x.id]).length}
-                all={skill.steps.length}
-                notes={skill.steps.map(({ id }) => ({
-                  id,
-                  done: !!steps[id],
-                  next: nextIn(skill, steps)?.id === id,
-                  filled: id === filled,
-                }))}
-                open={() => showSkill(skill.id)}
-              />
-            ))}
+            <div className="ft-skills">
+              {SKILLS.map((skill) => {
+                const own = stepsIn(skill, grade);
+                const here = !players && own.some((x) => x.id === practice?.id);
+                return (
+                  <Line
+                    key={skill.id}
+                    name={w(...skill.name)}
+                    done={own.filter((x) => steps[x.id]).length}
+                    all={own.length}
+                    notes={own.map(({ id }) => ({
+                      id,
+                      done: !!steps[id],
+                      next: (here ? practice!.id : nextIn(own, steps)?.id) === id,
+                      filled: id === filled,
+                    }))}
+                    here={here}
+                    open={() => showSkill(skill.id)}
+                  />
+                );
+              })}
+            </div>
           </div>
-          <section className="ft-more">
-            <h2>{w('More to explore', 'Mais para explorar', 'Más para explorar')}</h2>
+          <section
+            className="ft-more"
+            aria-label={w('More to explore', 'Mais para explorar', 'Más para explorar')}
+          >
             <div>
               {doors.map(([label, go]) => (
                 <button key={label} onClick={go}>

@@ -83,6 +83,7 @@ export default function SignLesson() {
             hear={({ notes, right }) => player.line('card', [octave.tone(notes[right].n)], { ring: 1 })}
             more={say.other}
             named
+            help
           />
         ),
         moon: (props) => (

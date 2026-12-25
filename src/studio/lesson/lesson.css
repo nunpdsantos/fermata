@@ -146,6 +146,7 @@
 }
 .ft-lesson .ft-copy {
   color: var(--text);
+  text-wrap: balance;
   min-height: 3em;
 }
 .ft-lesson .ft-copy cite {
@@ -186,6 +187,16 @@
 }
 .ft-lesson .ft-actions button::after {
   content: none;
+}
+/* "Help": a question mark in a ring. */
+.ft-lesson .ft-actions button b {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 700 13px/1 var(--ft-sans);
 }
 .ft-lesson .ft-actions button[data-call] {
   background: var(--ft-green);
@@ -290,7 +301,7 @@
   padding-inline: 2px;
 }
 /* Three words to choose from, not three chords. */
-.ft-lesson[data-step='tune'] .ft-choices button {
+.ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
   min-height: 50px;
   padding: 4px;
   font: 600 16px/1.2 var(--ft-sans);
@@ -508,6 +519,87 @@
 }
 .ft-lesson .ft-drum[data-call] {
   animation: none;
+}
+/* A voice: the note to sing is a line across, and the voice a ball that goes up
+   and down with it, green and filling while it is on the line. */
+.ft-lane {
+  position: relative;
+  overflow: hidden;
+  height: clamp(150px, 100cqh - 330px, 340px);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ft-green) 7%, var(--bg));
+  color: var(--ft-green);
+}
+.ft-lane::before,
+.ft-lane::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* The room there is to be right in, and the note itself. */
+.ft-lane::before {
+  height: 33%;
+  background: color-mix(in srgb, var(--ft-green) 14%, transparent);
+}
+.ft-lane::after {
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.ft-lane span {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  top: 50%;
+  min-width: 58px;
+  padding: 4px 12px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font: 600 24px/1.35 var(--ft-serif);
+  text-align: center;
+}
+.ft-lane i {
+  --ball: 58px;
+  position: absolute;
+  z-index: 1;
+  left: calc(58% - var(--ball) / 2);
+  top: calc(50% - var(--ball) / 2 - var(--at) * (50% - var(--ball) / 2));
+  width: var(--ball);
+  height: var(--ball);
+  border-radius: 50%;
+  background: conic-gradient(var(--ft-green) calc(var(--held) * 360deg), transparent 0), var(--ball-color);
+  --ball-color: var(--ft-fire);
+  box-shadow: 0 0 0 5px var(--bg);
+  transition:
+    top 0.09s linear,
+    opacity 0.25s;
+}
+.ft-lane[data-voice='near'] i {
+  --ball-color: color-mix(in srgb, var(--ft-green) 45%, var(--bg));
+}
+.ft-lane[data-voice='quiet'] i {
+  --ball-color: var(--ft-rule);
+}
+.ft-lane:not([data-live]) i {
+  opacity: 0.35;
+}
+.ft-lane[data-done] i {
+  --ball-color: var(--ft-green);
+  top: calc(50% - var(--ball) / 2);
+  opacity: 1;
+}
+/* The shape of a few notes, on a button. */
+.ft-lesson .ft-choices button .ft-contour {
+  width: min(100%, 150px);
+  height: 62px;
+}
+.ft-actions .mic-switch-icon {
+  display: inline-block;
+  vertical-align: -3px;
 }
 /* The beats in a row, and each tap where it fell. */
 .ft-beats {
@@ -734,15 +826,34 @@
 .ft-lines .ft-thick {
   stroke-width: 3.5;
 }
+.ft-lines .ft-guide {
+  stroke: var(--ft-green);
+  stroke-width: 2.4;
+}
+.ft-lines .ft-guide[data-off] {
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
 .ft-clef {
   fill: var(--text);
+}
+.ft-guide-name {
+  fill: var(--ft-green);
 }
 .ft-score text {
   font: 600 17px/1 var(--ft-serif);
   text-anchor: middle;
 }
+/* A count that is held, or silent. */
+.ft-score text[data-tight] {
+  font-size: 15.2px;
+}
 .ft-score .ft-clef text {
   font-size: 14px;
+}
+.ft-score .ft-clef .ft-guide-name text {
+  font: 650 13.6px/1 var(--ft-sans);
+  fill: var(--bg);
 }
 .ft-score .ft-unknown {
   font: 700 26px/1 var(--ft-sans);
@@ -1004,7 +1115,7 @@
   .ft-lesson .ft-page > * {
     flex: none;
   }
-  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum)) {
+  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum, .ft-lane)) {
     display: contents;
   }
   .ft-lesson .ft-board {
@@ -1017,6 +1128,13 @@
     height: auto;
     min-height: 0;
     margin-top: 0;
+  }
+  .ft-lesson .ft-lane {
+    flex: 1 1 300px;
+    min-height: 130px;
+    max-height: 420px;
+    height: auto;
+    margin-top: 16px;
   }
   .ft-lesson .ft-drum {
     flex: 0 1 min(330px, 100cqw - 40px);
@@ -1036,6 +1154,9 @@
     max-height: clamp(228px, 52dvh, 440px);
   }
   .ft-lesson .ft-guitar {
+    height: clamp(228px, 48dvh, 380px);
+  }
+  .ft-lane {
     height: clamp(228px, 48dvh, 380px);
   }
 }
@@ -1133,6 +1254,9 @@
   .ft-choices button {
     min-height: 58px;
   }
+  .ft-lesson .ft-choices button .ft-contour {
+    height: 46px;
+  }
   .ft-controls > .ft-paper {
     margin-top: 6px;
   }
@@ -1157,7 +1281,7 @@
   .ft-wave svg {
     height: 38px;
   }
-  .ft-lesson[data-step='tune'] .ft-choices button {
+  .ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
     min-height: 44px;
   }
   .ft-lesson .ft-copy {
@@ -1201,6 +1325,9 @@
     --tall: calc((100dvh - 130px) / 4);
     padding-block: 0;
   }
+  .ft-lane {
+    height: clamp(150px, 100dvh - 150px, 300px);
+  }
   .ft-drum {
     --skin: clamp(150px, 100dvh - 150px, 300px);
   }
@@ -1221,7 +1348,7 @@
   .ft-wave svg {
     height: 38px;
   }
-  .ft-lesson[data-step='tune'] .ft-choices button {
+  .ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
     min-height: 44px;
     font-size: 16px;
   }

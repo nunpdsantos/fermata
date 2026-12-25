@@ -62,6 +62,7 @@ export default function BlackLesson() {
             hear={({ notes }) => player.line('card', [octave.tone(notes[0].n)], { ring: 1 })}
             more={say.other}
             named
+            help
           />
         ),
         play: (props) => (
