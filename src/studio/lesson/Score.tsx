@@ -213,13 +213,14 @@ export function Score({
           {
             '--ratio': width / height,
             '--clef': room / height,
-            '--floor': grand
-              ? undefined
-              : guides?.length
-                ? height * GUIDED + 'px'
-                : named && (size ?? 'line') === 'line'
-                  ? height * READABLE + 'px'
-                  : undefined,
+            // Two staves grow no taller than their room: on the smallest phones the names are drawn larger instead.
+            '--floor': guides?.length
+              ? grand
+                ? `min(${height * GUIDED}px, var(--tall))`
+                : height * GUIDED + 'px'
+              : named && (size ?? 'line') === 'line' && !grand
+                ? height * READABLE + 'px'
+                : undefined,
           } as CSSProperties
         }
         role={pick ? 'group' : 'img'}
