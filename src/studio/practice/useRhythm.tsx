@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { Card } from '../lesson/cards';
 import { counts, countsOf } from '../lesson/keeping';
-import { exact, GAP, starts } from '../lesson/pulse';
+import { figuresOf } from '../lesson/layOut';
+import { countedIn, exact, GAP, heardAt, starts } from '../lesson/pulse';
 import { InTime, Quiz, Watch } from '../lesson/reading';
 import { Rhythm } from '../lesson/Rhythm';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
-import { sizeOf, type Sound, type Tune } from '../lesson/staff';
+import { leadIn, sizeOf, type Sound, type Tune } from '../lesson/staff';
 import { useWords } from '../words';
 import { gaps, HEAR, pairs, seeded, taps, twoHands, values, type Cell } from './make';
 import type { Screens } from './Practice';
@@ -18,8 +19,11 @@ import { TwoHands } from './TwoHands';
 const SLOW = [60 / 60, 60 / 50, 60 / 42];
 const PACES = [60 / 72, 60 / 60, 60 / 50];
 const QUICK: readonly RhythmStep[] = ['sixteenths', 'off', 'triplets', 'mixed'];
+/** One rhythm for each hand. */
+type Hands = 'hands' | 'both';
+const forHands = (step: RhythmStep): step is Hands => step === 'hands' || step === 'both';
 /** Counted by eighth notes, or halves of a beat, as it is written. */
-const SLOWER: readonly RhythmStep[] = [...QUICK, 'silent'];
+const SLOWER: readonly RhythmStep[] = [...QUICK, 'silent', 'quick'];
 const E = 4;
 const tuneOf = (cell: Cell, unit?: number): Tune<Sound> => ({
   notes: cell.map((b) => (b < 0 ? null : E)),
@@ -35,8 +39,8 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
   const { which, hear, written } = useRhythms(player);
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
-    if (step === 'hands')
-      return { hands: twoHands(rnd), values: [], gaps: [], pairs: [], taps: taps(step, rnd) };
+    if (forHands(step))
+      return { hands: twoHands(rnd, 3, step), values: [], gaps: [], pairs: [], taps: taps(step, rnd) };
     return {
       hands: [],
       values: values(step, rnd),
@@ -94,7 +98,20 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
       w('Hear three long beats', 'Ouve três tempos longos', 'Oye tres tiempos largos'),
       w('Nine eighth notes in a bar', 'Nove colcheias por compasso', 'Nueve corcheas por compás'),
     ],
+    quick: [
+      w('Hear the short pairs', 'Ouve os pares curtos', 'Oye las parejas cortas'),
+      w('Two sixteenths, one eighth', 'Duas semicolcheias, uma colcheia', 'Dos semicorcheas, una corchea'),
+    ],
+    halves: [
+      w('Count the half notes', 'Conta as mínimas', 'Cuenta las blancas'),
+      w('Here a half note is one beat', 'Aqui a mínima vale um tempo', 'Aquí la blanca vale un tiempo'),
+    ],
+    meters: [
+      w('Count three eighth notes', 'Conta três colcheias', 'Cuenta tres corcheas'),
+      w('Here an eighth note is one beat', 'Aqui a colcheia vale um tempo', 'Aquí la corchea vale un tiempo'),
+    ],
     hands: ['', ''],
+    both: ['', ''],
   };
   const [ask, won] = about[step];
   const [heard] = HEAR[step];
@@ -111,10 +128,11 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
     (n === 1 ? w('eighth note', 'colcheia', 'corchea') : w('eighth notes', 'colcheias', 'corcheas'));
   const another = w('Another one', 'Outra', 'Otra');
   const first = made.taps[0];
-  const eighthsIn = (tune: Tune<Sound>) => (tune.unit ? tune.bar! * 2 : tune.bar!);
+  /** What is counted before one of them. */
+  const lead = (tune: Tune<Sound>) => say.lead(leadIn(tune) / countedIn(tune.unit));
   const spoken = (cell: Cell) =>
     cell.map((b) => (b < 0 ? w('rest ', 'pausa ', 'silencio ') : '') + sizeOf(Math.abs(b))).join(', ');
-  if (step === 'hands') {
+  if (forHands(step)) {
     const two = { more: w('Another rhythm', 'Outro ritmo', 'Otro ritmo'), paces: SLOW };
     const right = w('Right hand', 'Mão direita', 'Mano derecha');
     const left = w('Left hand', 'Mão esquerda', 'Mano izquierda');
@@ -172,7 +190,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
           {...two}
           label={w('Both hands', 'As duas mãos', 'Las dos manos')}
           ask={w('Now both hands', 'Agora as duas mãos', 'Ahora las dos manos')}
-          copy={say.lead(first.bar!)}
+          copy={lead(made.hands[0].high)}
           won={w('Two rhythms, one you', 'Dois ritmos ao mesmo tempo!', '¡Dos ritmos a la vez!')}
           duets={made.hands}
           taps={['low', 'high']}
@@ -190,7 +208,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
         tune={heard}
         names={names}
         beat
-        gap={GAP * 1.3}
+        gap={GAP * 1.3 * heardAt(heard.unit)}
         meter
       />
     ),
@@ -198,16 +216,20 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
       <Quiz
         {...props}
         label={w('How long', 'Quanto dura', 'Cuánto dura')}
-        cards={made.values.map(({ show, unit, inEighths, options, right }): Card => {
+        cards={made.values.map(({ show, unit, bar, inEighths, options, right }): Card => {
           const size = inEighths ? eighths : beats;
           return {
             ask: inEighths
               ? w('How many eighth notes long?', 'Dura quantas colcheias?', '¿Cuántas corcheas dura?')
-              : show.length > 1
-                ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
-                : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),
+              : bar
+                ? w('In ', 'Em ', 'En ') +
+                  figuresOf(bar, unit).join('/') +
+                  w(', how many beats?', ', quantos tempos dura?', ', ¿cuántos tiempos dura?')
+                : show.length > 1
+                  ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
+                  : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),
             notes: written(tuneOf(show)),
-            rhythm: { ...tuneOf(show, unit), bar: unit ? 6 : Infinity },
+            rhythm: { ...tuneOf(show, unit), bar: unit === 1.5 ? 6 : Infinity },
             options: options.map((n) => ({ label: inEighths ? n : sizeOf(n), said: size(n) })),
             right: options.indexOf(right),
             yes: say.yes + size(right),
@@ -216,6 +238,12 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
             unit,
           };
         })}
+        copy={
+          step === 'halves'
+            ? w('The half note is the beat.', 'A mínima é o tempo.', 'La blanca es el tiempo.')
+            : step === 'meters' &&
+              w('The lower number says.', 'O número de baixo diz.', 'Lo dice el número de abajo.')
+        }
         hear={hear}
         more={another}
         help
@@ -300,7 +328,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
       <InTime
         {...props}
         {...say.tap}
-        copy={say.lead(eighthsIn(first))}
+        copy={lead(first)}
         tunes={made.taps}
         more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
         paces={SLOWER.includes(step) ? SLOW : PACES}

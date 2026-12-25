@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Card } from '../lesson/cards';
+import { strummed } from '../lesson/chords';
 import { Meet } from '../lesson/Meet';
+import { GAP } from '../lesson/pulse';
 import { InTime, Quiz, ReadLine } from '../lesson/reading';
 import { spell, write } from '../lesson/spelling';
 import { GUIDES, type Clef } from '../lesson/staff';
@@ -8,18 +10,45 @@ import { usePhrases } from '../lesson/usePhrases';
 import { useOctave } from '../lesson/useOctave';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
-import { line, names, OCTAVE, seeded, tunes, ways, type Named } from './make';
+import {
+  both,
+  ends,
+  isDark,
+  line,
+  names,
+  OCTAVE,
+  periods,
+  seeded,
+  tunes,
+  voices,
+  ways,
+  type Named,
+} from './make';
 import type { Screens } from './Practice';
 import type { ReadStep } from './skills';
 
 /** Seconds to a beat: reading and finding the keys at once is slow at first, and slower after a miss. */
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** Where the note is asked for on the staff, not only its name. */
-const FOUND: readonly ReadStep[] = ['five', 'octave', 'black', 'bass', 'grand', 'tenor', 'turn'];
+const FOUND: readonly ReadStep[] = [
+  'five',
+  'octave',
+  'black',
+  'bass',
+  'grand',
+  'tenor',
+  'turn',
+  'signs',
+  'alto',
+];
+/** What is read is longer than a line, or two lines at once. */
+const OWN: readonly ReadStep[] = ['voices', 'long'];
 /** Two lines to play one by one: there is more than one kind of them. */
-const TWO: readonly ReadStep[] = ['far', 'keys', 'sight', 'dark', 'tenor', 'turn'];
+const TWO: readonly ReadStep[] = ['far', 'keys', 'sight', 'dark', 'tenor', 'turn', 'signs', 'alto'];
 const HIGH = { under: -12, over: 24 };
 const LOW = { under: 5, over: 7 };
+/** Two voices on one staff. */
+const AROUND = { over: 14 };
 
 /** A step of "Reading": its notes are named, found, played one by one, and played as they go by. */
 export function useReading(step: ReadStep, player: Player): Screens {
@@ -28,12 +57,17 @@ export function useReading(step: ReadStep, player: Player): Screens {
   const bass = step === 'bass';
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
+    const own = OWN.includes(step);
     return {
+      both: both(rnd),
+      voices: Array.from({ length: 4 }, (_, i) => voices(rnd, i < 2 ? 3 : 4)),
+      periods: periods(rnd, 3),
+      ends: ends(rnd),
       say: names(step, rnd, 6, true),
       find: names(step, rnd, 4, false),
       ways: ways(rnd),
-      lines: [line(step, rnd), line(step, rnd, 1)],
-      tunes: tunes(step, rnd, step === 'sight' ? 3 : 2),
+      lines: own ? [] : [line(step, rnd), line(step, rnd, 1)],
+      tunes: own ? [] : tunes(step, rnd, step === 'sight' ? 3 : 2),
     };
   });
   const name = (n: number, { flats }: Pick<Named, 'flats'>) => noteName(spell(n, flats));
@@ -56,13 +90,198 @@ export function useReading(step: ReadStep, player: Player): Screens {
     label: say.read,
     won: w('You read all eight', 'Leste as oito', 'Has leído las ocho'),
   };
-  /** A line to find note by note. In minor it says its key: it ends on the home note. */
+  /** A line to find note by note. Where keys are new it says its own: it ends on the home note. */
   const lineAt = (i: number) => {
     const line = made.lines[i];
     const home = name(line.notes.at(-1)!, line);
-    return step === 'dark' ? { ...line, copy: home + w(' minor', ' menor', ' menor') } : line;
+    if (step !== 'dark' && step !== 'signs') return line;
+    return {
+      ...line,
+      copy: home + (isDark(line) ? w(' minor', ' menor', ' menor') : w(' major', ' maior', ' mayor')),
+    };
   };
   const meet = { label: say.meet, hear: say.hear };
+  if (step === 'voices') {
+    const [first, second, third, last] = made.voices;
+    const upper = w('Upper voice', 'Voz de cima', 'Voz de arriba');
+    const lower = w('Lower voice', 'Voz de baixo', 'Voz de abajo');
+    const up = w(
+      'Its stems point up.',
+      'As hastes dela apontam para cima.',
+      'Sus plicas apuntan hacia arriba.',
+    );
+    const down = w(
+      'Its stems point down.',
+      'As hastes dela apontam para baixo.',
+      'Sus plicas apuntan hacia abajo.',
+    );
+    const high = w('Play the upper voice', 'Toca a voz de cima', 'Toca la voz de arriba');
+    const deep = w('Play the lower voice', 'Toca a voz de baixo', 'Toca la voz de abajo');
+    const written = (n: number): Card['notes'] => [{ ...write({ notes: [n] })[0], beats: 2 }];
+    return {
+      say: (props) => (
+        <Quiz
+          {...props}
+          label={say.name}
+          cards={made.both.map(({ high, low, upper, from }): Card => {
+            const [note, other] = upper ? [high, low] : [low, high];
+            return {
+              ask: upper
+                ? w('What is the upper note?', 'Que nota é a de cima?', '¿Qué nota es la de arriba?')
+                : w('What is the lower note?', 'Que nota é a de baixo?', '¿Qué nota es la de abajo?'),
+              notes: written(note),
+              other: { notes: written(other), low: upper },
+              options: from.map((n) => ({ label: name(n, {}) })),
+              right: from.indexOf(note),
+              yes: say.yes + name(note, {}),
+              no: say.no + name(note, {}),
+              span: AROUND,
+              bar: Infinity,
+            };
+          })}
+          hear={({ notes, other }, finished) =>
+            player.phrase(
+              'card',
+              strummed([[notes[0], other!.notes[0]].map(({ n }) => usual.tone(n)!)], [1], 1.6, {
+                guitar: !player.piano,
+              }),
+              finished,
+            )
+          }
+          more={w('Two more notes', 'Outras duas notas', 'Otras dos notas')}
+          help
+        />
+      ),
+      high: (props) => (
+        <ReadLine
+          {...props}
+          label={upper}
+          ask={high}
+          copy={up}
+          {...first.high}
+          other={{ ...first.low, low: true }}
+          span={AROUND}
+          won={w('That is the upper one', 'É essa a de cima', 'Esa es la de arriba')}
+          wonCopy={w('Hear it with the other.', 'Ouve-a com a outra.', 'Óyela con la otra.')}
+        />
+      ),
+      low: (props) => (
+        <ReadLine
+          {...props}
+          label={lower}
+          ask={deep}
+          copy={down}
+          {...second.low}
+          other={second.high}
+          span={AROUND}
+          won={w('That is the lower one', 'É essa a de baixo', 'Esa es la de abajo')}
+          wonCopy={w('Hear it with the other.', 'Ouve-a com a outra.', 'Óyela con la otra.')}
+        />
+      ),
+      above: (props) => (
+        <InTime
+          {...props}
+          label={upper}
+          ask={high}
+          copy={w('The other plays by itself.', 'A outra toca sozinha.', 'La otra suena sola.')}
+          won={say.time.won}
+          tunes={[{ ...third.high, other: { ...third.low, low: true }, span: AROUND }]}
+          paces={PACES}
+          meter
+          end
+        />
+      ),
+      time: (props) => (
+        <InTime
+          {...props}
+          label={lower}
+          ask={deep}
+          copy={w('The other plays by itself.', 'A outra toca sozinha.', 'La otra suena sola.')}
+          won={w('One staff, two tunes', 'Uma pauta, duas melodias', 'Un pentagrama, dos melodías')}
+          tunes={[{ ...last.low, other: last.high, span: AROUND }]}
+          paces={PACES}
+          meter
+          end
+        />
+      ),
+    };
+  }
+  if (step === 'long') {
+    const [page, ...others] = made.periods;
+    return {
+      ends: (props) => (
+        <Quiz
+          {...props}
+          label={say.look}
+          ask={w('Does it come home?', 'Volta a casa?', '¿Vuelve a casa?')}
+          copy={w('Look at the last note.', 'Olha para a última nota.', 'Mira la última nota.')}
+          cards={made.ends.map(({ tune, home, notes, beats }): Card => {
+            const right = home ? 0 : 1;
+            const last = name(notes.at(-1)!, tune);
+            const its = name(tune.notes.at(-1)!, tune);
+            return {
+              notes: write({ ...tune, notes, beats }),
+              signature: tune.signature,
+              bar: 4,
+              options: [
+                { label: w('Home', 'Em casa', 'En casa') },
+                { label: w('Not yet', 'Ainda não', 'Aún no') },
+              ],
+              right,
+              yes: home
+                ? w('Yes, it ends on ', 'Sim, acaba em ', 'Sí, acaba en ') + last
+                : w('Right, home is ', 'Certo, a casa é ', 'Eso, la casa es ') + its,
+              no: home
+                ? w('No, this is home: ', 'Não, a casa é esta: ', 'No, la casa es esta: ') + its
+                : w('No, home is ', 'Não, a casa é ', 'No, la casa es ') + its,
+              span: tune.span,
+            };
+          })}
+          hear={({ notes }) =>
+            player.line(
+              'card',
+              notes.map((x) => usual.tone(x.n)),
+              {
+                gap: GAP,
+                beats: notes.map((x) => x.beats!),
+              },
+            )
+          }
+          more={w('Another one', 'Outra', 'Otra')}
+        />
+      ),
+      page: (props) => (
+        <ReadLine
+          {...props}
+          {...page}
+          label={say.read}
+          ask={w('Play it to the end', 'Toca até ao fim', 'Tócala hasta el final')}
+          copy={w(
+            'The first line asks, the second answers.',
+            'A primeira linha pergunta, a segunda responde.',
+            'La primera línea pregunta, la segunda responde.',
+          )}
+          lines={[page.half, page.notes.length - page.half]}
+          won={w('A question, and its answer', 'Uma pergunta e a resposta', 'Una pregunta y su respuesta')}
+          meter
+          end
+        />
+      ),
+      time: (props) => (
+        <InTime
+          {...props}
+          {...say.time}
+          ask={w('Eight bars, in time', 'Oito compassos, a tempo', 'Ocho compases, a tiempo')}
+          copy={say.lead(4)}
+          tunes={others.slice(0, 2)}
+          paces={PACES}
+          more={w('Another tune', 'Outra melodia', 'Otra melodía')}
+          meter
+          end
+        />
+      ),
+    };
+  }
   return {
     high:
       step === 'far' &&
@@ -220,6 +439,35 @@ export function useReading(step: ReadStep, player: Player): Screens {
             'Cellos use it for their high notes.',
             'O violoncelo usa-a nas notas agudas.',
             'El violonchelo la usa en los agudos.',
+          )}
+        />
+      )),
+    alto:
+      step === 'alto' &&
+      ((props) => (
+        <Meet
+          {...props}
+          {...meet}
+          clef="alto"
+          span={{ under: -5, over: 17 }}
+          notes={[12, 16, 9]}
+          hints={[
+            w(
+              'On the middle line, where the clef points.',
+              'Na linha do meio, para onde a clave aponta.',
+              'En la línea del medio, donde señala la clave.',
+            ),
+            w('Up to the next line.', 'Na linha logo acima.', 'En la línea de encima.'),
+            w('One line below the middle.', 'Uma linha abaixo do meio.', 'Una línea por debajo del medio.'),
+          ]}
+          won={
+            w('Here the middle line is ', 'Aqui a linha do meio é ', 'Aquí la línea del medio es ') +
+            noteName(spell(0))
+          }
+          wonCopy={w(
+            'It is the clef of the viola.',
+            'É a clave da viola de arco.',
+            'Es la clave de la viola.',
           )}
         />
       )),

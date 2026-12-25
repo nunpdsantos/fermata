@@ -8,6 +8,7 @@ import { Quiz } from './reading';
 import { HOW_WIDE, OUTWARDS, SEVENTHS, TRITONES, WHITE_SEVENTHS, WIDTHS } from './sounds';
 import { write } from './spelling';
 import { Stack } from './Stack';
+import { useIntervals } from './useIntervals';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -28,19 +29,7 @@ export default function SeventhLesson() {
   const octave = useOctave(player, AROUND);
   const note = useNames();
   const flat = useNames(FLATS);
-  const word: Record<number, string> = {
-    6: w('Tritone', 'Trítono', 'Tritono'),
-    10: w('Minor 7th', '7.ª menor', '7.ª menor'),
-    11: w('Major 7th', '7.ª maior', '7.ª mayor'),
-  };
-  const lower = (n: number) => word[n].replace(/^\p{L}/u, (c) => c.toLowerCase());
-  const answer = (from: readonly number[], n: number) => ({
-    options: from.map((x) => ({ label: word[x] })),
-    right: from.indexOf(n),
-    yes: say.yes + lower(n),
-    no: w('No, ', 'Não, ', 'No, ') + lower(n),
-    span: AROUND,
-  });
+  const { wide, widths } = useIntervals(player);
   /** One note, the other, and both together. */
   const hear = (card: Card, finished?: () => void) => {
     const two = (card.shown ?? card.notes).map(({ n }) => tone(octave.at(n!)));
@@ -64,7 +53,7 @@ export default function SeventhLesson() {
             copy={w('Almost an octave.', 'Quase uma oitava.', 'Casi una octava.')}
             two={[
               {
-                name: word[10],
+                name: wide[10],
                 tune: { ...SEVENTHS.minor, flats: FLATS },
                 copy: w(
                   'A whole step short of the octave.',
@@ -74,7 +63,7 @@ export default function SeventhLesson() {
                 spot: [0, 10],
               },
               {
-                name: word[11],
+                name: wide[11],
                 tune: SEVENTHS.major,
                 copy: w(
                   'A half step short of the octave.',
@@ -116,8 +105,10 @@ export default function SeventhLesson() {
             )}
             cards={deal(HOW_WIDE, runs, ([low, high]) => ({
               notes: [{ n: low, hidden: true }],
-              shown: write({ notes: [low, high], flats: high - low === 10 ? FLATS : undefined }),
-              ...answer(WIDTHS, high - low),
+              // A seventh over seven letters: C with B flat, D flat with C.
+              shown: write({ notes: [low, high], flats: high - low === 6 ? undefined : [1, 10] }),
+              ...widths(WIDTHS, high - low),
+              span: AROUND,
             }))}
             hear={hear}
             byEar
@@ -136,7 +127,8 @@ export default function SeventhLesson() {
             )}
             cards={deal(WHITE_SEVENTHS, runs, ([low, high]) => ({
               notes: write({ notes: [low, high] }).map((x) => ({ ...x, name: note(x.n!) })),
-              ...answer([10, 11], high - low),
+              ...widths([10, 11], high - low),
+              span: AROUND,
             }))}
             hear={hear}
             more={w('Two more', 'Outras duas', 'Otras dos')}

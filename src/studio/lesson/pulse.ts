@@ -98,6 +98,8 @@ export const FEELS: Record<number, { counts: number; pace: number }> = {
   0.5: { counts: 0.5, pace: 1.5 },
 };
 export const countedIn = (unit = 1) => FEELS[unit].counts;
+/** How much faster or slower a rhythm is heard: by its own beat, where that is not a quarter note, dotted or not. */
+export const heardAt = (unit = 1) => (unit === 1.5 ? 1 : FEELS[unit].pace);
 /** The parts of a beat that tick softly between two beats. */
 const PARTS: Record<number, number> = { 1.5: 0.5, 2: 1, 3: 1, 0.5: 0.5 };
 /** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Other bars the same way, by their own `unit`. */

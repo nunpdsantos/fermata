@@ -1,33 +1,40 @@
 import { useState } from 'react';
 import type { Card } from '../lesson/cards';
-import { FLATTED, pile, strummed, triad, type Place } from '../lesson/chords';
+import { FLATTED, later, pile, strummed, triad, type Place } from '../lesson/chords';
 import { Echoes } from '../lesson/Hunt';
 import { sizeOf, type Pair } from '../lesson/intervals';
-import { chordOf, KINDS, turned, type Kind } from '../lesson/minors';
+import { KINDS, turned } from '../lesson/minors';
 import type { StepProps } from '../lesson/parts';
-import { GAP } from '../lesson/pulse';
+import { GAP, sung, together } from '../lesson/pulse';
 import { Quiz } from '../lesson/reading';
-import { write } from '../lesson/spelling';
+import { chordOf, KINDS as FOUR, type Kind } from '../lesson/sounds';
+import { spell, write } from '../lesson/spelling';
 import { useChords } from '../lesson/useChords';
 import { useIntervals } from '../lesson/useIntervals';
+import { useNames } from '../lesson/useNames';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
 import { useWords } from '../words';
 import { Contour } from './Contour';
-import { OCTAVE, pairs, seeded, ways } from './make';
+import { OCTAVE, pairs, seeded, voices, ways } from './make';
 import {
   after,
   apart,
   bottoms,
+  cadences,
   changed,
   colours,
   endings,
+  ENDINGS,
+  fours,
+  foursBack,
   heard,
   kinds,
   kindsBack,
   melody,
   moods,
+  motions,
   others,
   phrases,
   POOLS,
@@ -37,6 +44,10 @@ import {
   sixths,
   thirds,
   turnedBack,
+  WIDE_VIEW,
+  widely,
+  type Wide,
+  type Cadence,
   type Pool,
 } from './makeHeard';
 import type { Screens } from './Practice';
@@ -46,13 +57,17 @@ const HIDDEN = [{ n: 0, hidden: true }];
 const NEAR = [2, 3, 4, 5];
 const FAR = [3, 4, 5, 8];
 const WIDE = [3, 5, 6, 8];
+const CADENCES: readonly Cadence[] = ['authentic', 'plagal', 'half', 'deceptive'];
+/** Chords as they are written: an augmented one with a sharp, for its top note is raised. */
+const flatsIn = (kind: Kind) => (kind === 'aug' ? [] : FLATTED);
 
 /** A step of "Ear": notes, lines and chords to tell by listening alone, and to play back. */
 export function useEar(step: EarStep, player: Player): Screens {
-  const { w } = useWords();
+  const { w, noteName } = useWords();
   const say = usePhrases();
   const { octave, note, name, mood, major, minor, dim, hear: ring, shape, piano } = useChords(player);
   const gaps = useIntervals(player);
+  const sharp = useNames();
   const rhythms = useRhythms(player);
   const pool: Pool = step === 'three' || step === 'octave' ? step : 'five';
   const [made] = useState(() => {
@@ -82,6 +97,16 @@ export function useEar(step: EarStep, player: Player): Screens {
       others: others(rnd),
       turnedBack: turnedBack(rnd),
       sixths: sixths(rnd),
+      fours: [fours(rnd), fours(rnd)],
+      foursBack: foursBack(rnd),
+      wides: [widely([10, 11, 12], rnd), widely([5, 6, 7], rnd), widely([6, 10, 11], rnd)],
+      wideBack: widely([6, 10, 11], rnd, 4),
+      close: cadences(['authentic', 'plagal'], rnd),
+      open: cadences(['half', 'deceptive'], rnd),
+      cadences: cadences(CADENCES, rnd, 5),
+      motions: motions(rnd),
+      voices: [voices(rnd, 3), voices(rnd, 3)],
+      voices2: [voices(rnd, 3), voices(rnd, 3)],
       wide: [apart(WIDE, 1, rnd), apart(WIDE, -1, rnd), apart(WIDE, 1, rnd), apart([6, 5, 6], -1, rnd, 4)],
       heardIn: tunesOf(rnd),
       dark: [melody(POOLS.minor, rnd, { bars: 2 }), melody(POOLS.harmonic, rnd, { bars: 2 })],
@@ -151,29 +176,39 @@ export function useEar(step: EarStep, player: Player): Screens {
       byEar
     />
   );
-  /** Major, minor or diminished. */
-  const word: Record<Kind, string> = { major, minor, dim };
-  const kind = (props: StepProps, all: (typeof made.kinds)[number], broken?: boolean) => (
+  /** Major, minor or diminished; in the end, augmented too. */
+  const aug = w('augmented', 'aumentado', 'aumentado');
+  const word: Record<Kind, string> = { major, minor, dim, aug };
+  const kind = (
+    props: StepProps,
+    all: readonly { root: number; kind: Kind }[],
+    broken?: boolean,
+    from: readonly Kind[] = KINDS,
+  ) => (
     <Quiz
       {...props}
       {...ears}
       ask={w('Which kind is it?', 'De que tipo é?', '¿De qué tipo es?')}
-      copy={w('Diminished sounds tense.', 'O diminuto soa tenso.', 'El disminuido suena tenso.')}
+      copy={
+        from === FOUR
+          ? w('Augmented floats.', 'O aumentado flutua.', 'El aumentado flota.')
+          : w('Diminished sounds tense.', 'O diminuto soa tenso.', 'El disminuido suena tenso.')
+      }
       cards={all.map(({ root, kind: k }): Card => {
         const notes = chordOf(root, k);
         return {
           notes: HIDDEN,
           shown: broken
-            ? write({ notes: [...notes, notes[1], root], flats: FLATTED }).map((x) => ({
+            ? write({ notes: [...notes, notes[1], root], flats: flatsIn(k) }).map((x) => ({
                 ...x,
-                name: note(x.n!),
+                name: (k === 'aug' ? sharp : note)(x.n!),
               }))
-            : [pile(notes)],
-          options: options(KINDS.map((x) => capital(word[x]))),
-          right: KINDS.indexOf(k),
+            : [pile(notes, flatsIn(k))],
+          options: options(from.map((x) => capital(word[x]))),
+          right: from.indexOf(k),
           yes: say.yes + word[k],
           no: w('No, ', 'Não, ', 'No, ') + word[k],
-          span: { under: 1, over: 14 },
+          span: { under: 1, over: from === FOUR ? 15 : 14 },
         };
       })}
       hear={broken ? hear : ring}
@@ -234,6 +269,36 @@ export function useEar(step: EarStep, player: Player): Screens {
       more={w('Another chord', 'Outro acorde', 'Otro acorde')}
     />
   );
+  /** Two notes so many half steps apart, one after the other or at once. */
+  const wide = (
+    props: StepProps,
+    label: string,
+    all: readonly Wide[],
+    from: readonly number[],
+    at?: boolean,
+    copy?: string,
+  ) => (
+    <Quiz
+      {...props}
+      {...ears}
+      label={label}
+      ask={gaps.ask}
+      first={w('Listen to two notes', 'Ouve duas notas', 'Escucha dos notas')}
+      copy={copy}
+      cards={all.map(({ pair, flats }): Card => {
+        const both = write({ notes: pair, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }));
+        return {
+          notes: at ? HIDDEN : [both[0], { ...both[1], name: undefined, hidden: true }],
+          shown: at ? [pile(pair, flats)] : both,
+          ...gaps.widths(from, Math.abs(pair[1] - pair[0])),
+          span: { over: WIDE_VIEW },
+        };
+      })}
+      hear={at ? ring : hear}
+      more={say.two}
+      named
+    />
+  );
   const row = (chords: readonly Place[], hidden: readonly number[]) => ({
     notes: [],
     chart: { chords, names: chords.map(name), hidden },
@@ -260,6 +325,67 @@ export function useEar(step: EarStep, player: Player): Screens {
     yes: say.yes + name(place),
     no: was + name(place),
   });
+  /** What each way to end a line of chords is called. */
+  const cadence: Record<Cadence, string> = {
+    authentic: w('Authentic', 'Perfeita', 'Auténtica'),
+    plagal: w('Plagal', 'Plagal', 'Plagal'),
+    half: w('Half', 'Meia cadência', 'Semicadencia'),
+    deceptive: w('Deceptive', 'Interrompida', 'Rota'),
+  };
+  const ending = (props: StepProps, all: typeof made.close, from: readonly Cadence[], copy: string) => (
+    <Quiz
+      {...props}
+      {...chords}
+      ask={w('How does it end?', 'Como acaba?', '¿Cómo acaba?')}
+      first={w('Listen to four chords', 'Ouve quatro acordes', 'Escucha cuatro acordes')}
+      copy={copy}
+      cards={all.map(({ kind: k, chords: line }) => ({
+        ...row(line, [2, 3]),
+        options: from.map((x) => {
+          const last = ENDINGS[x].map(name).join(' → ');
+          return {
+            label: (
+              <>
+                {cadence[x]}
+                <small>{last}</small>
+              </>
+            ),
+            said: `${cadence[x]}: ${last}`,
+          };
+        }),
+        right: from.indexOf(k),
+        yes: say.yes + cadence[k].toLowerCase(),
+        no: w('No, ', 'Não, ', 'No, ') + cadence[k].toLowerCase(),
+      }))}
+      four={from.length > 3}
+    />
+  );
+  /** Two voices to write down, the one or the other: that which is not asked for is there. */
+  const voice = (props: StepProps, all: typeof made.voices, upper: boolean) => {
+    const [mine, other] = upper ? (['high', 'low'] as const) : (['low', 'high'] as const);
+    return (
+      <Echoes
+        {...props}
+        label={
+          upper
+            ? w('Upper voice', 'Voz de cima', 'Voz de arriba')
+            : w('Lower voice', 'Voz de baixo', 'Voz de abajo')
+        }
+        first={w('Listen to two voices', 'Ouve duas vozes', 'Escucha dos voces')}
+        ask={
+          upper
+            ? w('Now play the upper voice', 'Agora toca a voz de cima', 'Ahora toca la voz de arriba')
+            : w('Now play the lower voice', 'Agora toca a voz de baixo', 'Ahora toca la voz de abajo')
+        }
+        rounds={all.map((x) => x[mine].notes)}
+        lengths={all.map((x) => x[mine].beats)}
+        others={all.map((x) => ({ ...x[other], low: upper }))}
+        staff={{ timed: true, bar: 4 }}
+        span={{ over: WIDE_VIEW }}
+        won={w('You heard them apart', 'Ouviste cada uma', 'Has oído cada una')}
+      />
+    );
+  };
   const names: Screens[string] = (props) => (
     <Quiz
       {...props}
@@ -604,7 +730,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           label={w('In minor', 'Em menor', 'En menor')}
           rounds={made.dark.map((t) => t.notes)}
           lengths={made.dark.map((t) => t.beats)}
-          bars={made.dark.map((t) => t.bar!)}
+          staves={made.dark.map(({ bar }) => ({ bar }))}
           staff={{ timed: true }}
           span={{ under: 5, over: 9 }}
           won={w('You wrote two tunes', 'Escreveste duas melodias', 'Has escrito dos melodías')}
@@ -616,11 +742,139 @@ export function useEar(step: EarStep, player: Player): Screens {
           label={w('Four bars', 'Quatro compassos', 'Cuatro compases')}
           rounds={made.long.map((t) => t.notes)}
           lengths={made.long.map((t) => t.beats)}
-          bars={made.long.map((t) => t.bar!)}
+          staves={made.long.map(({ bar }) => ({ bar }))}
           staff={{ timed: true }}
           won={w('Two whole tunes, by ear', 'Duas melodias, de ouvido', 'Dos melodías, de oído')}
         />
       ),
+    },
+    augmented: {
+      broken: (props) => kind(props, made.fours[0], true, FOUR),
+      chord: (props) => kind(props, made.fours[1], false, FOUR),
+      echo: (props) => (
+        <Echoes
+          {...props}
+          label={w('Play it back', 'Repete', 'Repítela')}
+          rounds={made.foursBack.map((x) => x.notes)}
+          staves={made.foursBack.map((x) => ({ flats: flatsIn(x.kind) }))}
+          staff={{}}
+          won={w('All four kinds', 'Os quatro tipos', 'Los cuatro tipos')}
+          after={(i) => capital(word[made.foursBack[i].kind]) + '.'}
+        />
+      ),
+    },
+    sevenths: {
+      up: (props) =>
+        wide(
+          props,
+          w('Almost an octave', 'Quase uma oitava', 'Casi una octava'),
+          made.wides[0],
+          [10, 11, 12],
+          false,
+          w(
+            'A major 7th is a half step short.',
+            'À 7.ª maior falta meio-tom.',
+            'A la 7.ª mayor le falta un semitono.',
+          ),
+        ),
+      tritone: (props) =>
+        wide(
+          props,
+          w('In the middle', 'No meio', 'En medio'),
+          made.wides[1],
+          [5, 6, 7],
+          false,
+          w('A tritone wants to move.', 'O trítono quer andar.', 'El tritono quiere moverse.'),
+        ),
+      both: (props) =>
+        wide(props, w('Both at once', 'As duas juntas', 'Las dos juntas'), made.wides[2], [6, 10, 11], true),
+      find: (props) => (
+        <Echoes
+          {...props}
+          label={say.find}
+          rounds={made.wideBack.map((x) => x.pair)}
+          staves={made.wideBack.map(({ flats }) => ({ flats }))}
+          staff={{}}
+          span={{ over: WIDE_VIEW }}
+          won={w('All four, by ear', 'As quatro, de ouvido', 'Las cuatro, de oído')}
+          after={(i) => {
+            const { pair, flats } = made.wideBack[i];
+            const two = pair.map((n) => noteName(spell(n, flats))).join('–');
+            return `${two}: ${gaps.wide[pair[1] - pair[0]]}.`;
+          }}
+        />
+      ),
+    },
+    cadences: {
+      close: (props) =>
+        ending(
+          props,
+          made.close,
+          ['authentic', 'plagal'],
+          w('Both come home.', 'As duas voltam a casa.', 'Las dos vuelven a casa.'),
+        ),
+      open: (props) =>
+        ending(
+          props,
+          made.open,
+          ['half', 'deceptive'],
+          w(
+            'One stops on the way, one goes elsewhere.',
+            'Uma para a meio, a outra vai a outro lado.',
+            'Una se para a medias, la otra va a otro sitio.',
+          ),
+        ),
+      all: (props) =>
+        ending(
+          props,
+          made.cadences,
+          CADENCES,
+          w('Is it home, or not?', 'Está em casa, ou não?', '¿Está en casa, o no?'),
+        ),
+    },
+    voices: {
+      ways: (props) => (
+        <Quiz
+          {...props}
+          {...ears}
+          ask={w('Which way do they go?', 'Para onde vão?', '¿Hacia dónde van?')}
+          first={w('Listen to two voices', 'Ouve duas vozes', 'Escucha dos voces')}
+          copy={w('One is high, one is low.', 'Uma é aguda, outra é grave.', 'Una es aguda, otra es grave.')}
+          cards={made.motions.map(({ same, voices: { high, low } }): Card => {
+            const lines = (tune: typeof high) => tune.notes.map((n, i) => ({ n, beats: tune.beats[i] }));
+            const together = w('The same way', 'No mesmo sentido', 'En el mismo sentido');
+            const against = w('Opposite ways', 'Em sentidos contrários', 'En sentidos contrarios');
+            return {
+              notes: [{ n: 9, hidden: true }],
+              shown: lines(high),
+              other: { notes: lines(low), low: true },
+              options: options([together, against]),
+              right: same ? 0 : 1,
+              yes: say.yes + (same ? together : against).toLowerCase(),
+              no: w('No, ', 'Não, ', 'No, ') + (same ? together : against).toLowerCase(),
+              span: { over: WIDE_VIEW },
+            };
+          })}
+          hear={({ shown, other }, finished) => {
+            const tune = (notes: Card['notes']) => ({
+              notes: notes.map((x) => x.n),
+              beats: notes.map((x) => x.beats!),
+            });
+            player.phrase(
+              'card',
+              together(
+                sung(tune(shown!), octave.low, 0.8),
+                later(sung(tune(other!.notes), octave.low, 0.8, 0.6), 0),
+              ),
+              finished,
+            );
+          }}
+          rows
+          more={w('Two more voices', 'Outras duas vozes', 'Otras dos voces')}
+        />
+      ),
+      low: (props) => voice(props, made.voices, false),
+      high: (props) => voice(props, made.voices2, true),
     },
   };
   return screens[step];
