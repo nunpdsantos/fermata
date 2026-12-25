@@ -74,7 +74,7 @@ export const POOLS: Record<Pool, Notes> = {
   sharps3: key(3, -3, -3),
   flats3: key(-3, 3, -2),
   minor3: { pool: major(3, 0, 12), fresh: [], signature: -3, home: 0, leap: 2, dark: true },
-  jumps: { pool: OCTAVE, fresh: OCTAVE, home: 0, leap: 6 },
+  jumps: { pool: OCTAVE, fresh: OCTAVE, home: 0, leap: 2 },
   bass: { pool: OCTAVE, fresh: OCTAVE, clef: 'bass', home: 0, leap: 2 },
   tenor: { pool: OCTAVE, fresh: OCTAVE, clef: 'tenor', home: 0, leap: 2 },
   alto: { pool: major(0, 5, 17), fresh: [], span: { under: -5, over: 17 }, clef: 'alto', home: 12, leap: 2 },
@@ -91,30 +91,29 @@ const topped = (notes: readonly number[], { home }: Notes) => {
   const at = notes.map((n) => pc(n - home)).join(' ');
   return at.includes('9 11 0') || at.includes('0 10 8');
 };
-/** Leaps as wide as a seventh, or of a tritone. */
-const HUGE = [6, 10, 11];
-/** One such leap, no more, that goes on by a step to where it wants to go; the rest of it easy. */
+/** Leaps as wide as a seventh, or of a tritone, and where each wants to go: B up to C, F down to E, and after a minor seventh back the way it came. */
+const HUGE = [
+  [5, 11, 12],
+  [11, 5, 4],
+  [0, 11, 12],
+  [2, 12, 11],
+  [12, 2, 4],
+] as const;
+/** One such leap, no more; the rest goes by steps and skips, and home. */
 const jumps = (count: number, rnd: Random) =>
   until(
-    () => walk(count, POOLS.jumps, 0.45, rnd),
-    (all) => {
-      const by = steps(all);
-      const at = by.findIndex((d) => HUGE.includes(Math.abs(d)));
-      const [from, to, then] = all.slice(at);
-      return (
-        at >= 0 &&
-        by.every((d, i) => i === at || (d !== 0 && Math.abs(d) <= 4)) &&
-        // B goes up to C, F down to E; after a minor seventh, back the way it came.
-        (to !== 11 || then === 12) &&
-        (to !== 5 || then === 4) &&
-        then !== to &&
-        Math.abs(then - to) <= 2 &&
-        (Math.abs(to - from) !== 10 || (then - to) * (to - from) < 0) &&
-        !(from === 11 && to === 0) &&
-        all.every((n, i) => n !== all[i + 2] || all[i + 1] !== all[i + 3]) &&
-        (count < 4 || pc(all.at(-1)!) === 0)
-      );
+    () => {
+      const leap = one(HUGE, rnd);
+      const before = Math.floor(rnd() * (count - 2));
+      const go = (n: number, from: number) =>
+        walk(n + 1, POOLS.octave, 0.35, rnd, OCTAVE.indexOf(from)).slice(1);
+      return [...go(before, leap[0]).reverse(), ...leap, ...go(count - 3 - before, leap[2])];
     },
+    (all) =>
+      steps(all).every((d, i) => d !== 0 && (Math.abs(d) !== 6 || Math.abs(all[i + 2] - all[i + 1]) === 1)) &&
+      steps(all).filter((d) => Math.abs(d) > 4).length === 1 &&
+      all.every((n, i) => n !== all[i + 2] || all[i + 1] !== all[i + 3]) &&
+      (count < 4 || pc(all.at(-1)!) === 0),
   );
 
 /**

@@ -64,9 +64,10 @@ interface QuizProps extends StepProps {
   /** "Another note", "Two more". */
   more: string;
   named?: boolean;
-  /** Answers that need the whole width stand one under another; four long ones two by two. */
+  /** Answers that need the whole width stand one under another. */
   rows?: boolean;
-  four?: boolean;
+  /** Answers of a word and something under it: smaller letters. */
+  wordy?: boolean;
   /** "Help" is there for whoever wants it: notes to count from, or how the lengths are counted. */
   help?: boolean;
 }
@@ -83,7 +84,7 @@ export function Quiz({
   more,
   named,
   rows,
-  four,
+  wordy,
   help: helps,
 }: QuizProps) {
   const { w } = useWords();
@@ -112,8 +113,8 @@ export function Quiz({
   /** A long word among three, or four of anything, with a ✓ before it: smaller letters. */
   const tight =
     !!options &&
-    (options.length > 3 || (options.length > 2 && options.some((o) => String(o.label).length > 5)));
-  const long = tight && (four || options.some((o) => String(o.label).length > 7));
+    (wordy || options.length > 3 || (options.length > 2 && options.some((o) => String(o.label).length > 5)));
+  const long = tight && (wordy || options.some((o) => String(o.label).length > 7));
   function pick(i: number) {
     if (!open) return;
     setAnswer(i);

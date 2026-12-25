@@ -57,17 +57,28 @@ export function useReading(step: ReadStep, player: Player): Screens {
   const bass = step === 'bass';
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
-    const own = OWN.includes(step);
+    if (OWN.includes(step))
+      return {
+        both: step === 'voices' ? both(rnd) : [],
+        voices: step === 'voices' ? [3, 3, 4, 4].map((bars) => voices(rnd, bars)) : [],
+        periods: step === 'long' ? periods(rnd, 3) : [],
+        ends: step === 'long' ? ends(rnd) : [],
+        say: [],
+        find: [],
+        ways: [],
+        lines: [],
+        tunes: [],
+      };
     return {
-      both: both(rnd),
-      voices: Array.from({ length: 4 }, (_, i) => voices(rnd, i < 2 ? 3 : 4)),
-      periods: periods(rnd, 3),
-      ends: ends(rnd),
+      both: [],
+      voices: [],
+      periods: [],
+      ends: [],
       say: names(step, rnd, 6, true),
       find: names(step, rnd, 4, false),
       ways: ways(rnd),
-      lines: own ? [] : [line(step, rnd), line(step, rnd, 1)],
-      tunes: own ? [] : tunes(step, rnd, step === 'sight' ? 3 : 2),
+      lines: [line(step, rnd), line(step, rnd, 1)],
+      tunes: tunes(step, rnd, step === 'sight' ? 3 : 2),
     };
   });
   const name = (n: number, { flats }: Pick<Named, 'flats'>) => noteName(spell(n, flats));

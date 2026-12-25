@@ -222,9 +222,9 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
             ask: inEighths
               ? w('How many eighth notes long?', 'Dura quantas colcheias?', '¿Cuántas corcheas dura?')
               : bar
-                ? w('In ', 'Em ', 'En ') +
+                ? w('How many beats in ', 'Quantos tempos em ', '¿Cuántos tiempos en ') +
                   figuresOf(bar, unit).join('/') +
-                  w(', how many beats?', ', quantos tempos dura?', ', ¿cuántos tiempos dura?')
+                  '?'
                 : show.length > 1
                   ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
                   : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),

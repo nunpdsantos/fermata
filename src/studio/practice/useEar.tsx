@@ -208,7 +208,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           right: from.indexOf(k),
           yes: say.yes + word[k],
           no: w('No, ', 'Não, ', 'No, ') + word[k],
-          span: { under: 1, over: from === FOUR ? 15 : 14 },
+          span: { under: 1, over: from === FOUR ? 16 : 14 },
         };
       })}
       hear={broken ? hear : ring}
@@ -357,7 +357,7 @@ export function useEar(step: EarStep, player: Player): Screens {
         yes: say.yes + cadence[k].toLowerCase(),
         no: w('No, ', 'Não, ', 'No, ') + cadence[k].toLowerCase(),
       }))}
-      four={from.length > 3}
+      wordy
     />
   );
   /** Two voices to write down, the one or the other: that which is not asked for is there. */

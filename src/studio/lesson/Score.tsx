@@ -1,17 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
 import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Sign } from './glyphs';
-import {
-  columnsOf,
-  figuresOf,
-  held,
-  layOut,
-  LOWER,
-  S,
-  type Look,
-  type Size,
-  type Written,
-} from './layOut';
+import { columnsOf, figuresOf, held, layOut, LOWER, S, type Look, type Size, type Written } from './layOut';
 import { NoteShape } from './NoteShape';
 import { sizeOf, type Clef, type OneClef } from './staff';
 import { usePlaces } from './usePlaces';
@@ -193,6 +183,8 @@ export function Score({
       el.scrollTo({ left: to });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the note to follow is another
   }, [follow]);
+  /** Where the question mark stands for what is hidden: clear of another voice, on its own side of the staff. */
+  const unknown = !other ? 1.2 : other.low ? 2.7 : -1.9;
   const every = staves.flatMap((base) => [0, 1, 2, 3, 4].map((line) => base + line));
   const lines = (from: number, to: number) => (
     <>
@@ -235,9 +227,7 @@ export function Score({
               (other.low
                 ? w('Lower voice: ', 'Voz de baixo: ', 'Voz de abajo: ')
                 : w('Upper voice: ', 'Voz de cima: ', 'Voz de arriba: ')) +
-              beside.placed
-                .map((n) => (n.hidden ? '?' : where(n.at, n.sign) + lasts(n.beats)))
-                .join(', ')
+              beside.placed.map((n) => (n.hidden ? '?' : where(n.at, n.sign) + lasts(n.beats))).join(', ')
             : '') +
           (guides ? '. ' + guides.map((g, i) => `${g.name}: ${where(found.guides[i])}`).join(', ') : '')
         }
@@ -310,7 +300,7 @@ export function Score({
             {placed.map((note, i) =>
               note.hidden ? (
                 <g key={i}>
-                  <text className="ft-unknown" x={(note.left + note.wide / 2) * S} y={y(1.2)}>
+                  <text className="ft-unknown" x={(note.left + note.wide / 2) * S} y={y(unknown)}>
                     ?
                   </text>
                   {note.name && (

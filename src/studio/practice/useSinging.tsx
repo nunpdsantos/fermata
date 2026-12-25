@@ -59,7 +59,7 @@ export function useSinging(step: SingStep): Screens {
       read: lines(pools, read, rnd),
       // One in each of the clefs.
       say: aloud ? tunes(step === 'clefs' ? kinds.length : 2, step === 'sight') : [],
-      tunes: step === 'sight' ? tunes(3, true) : [],
+      tunes: step === 'sight' || step === 'clefs' ? tunes(3, step === 'sight') : [],
       duets:
         step === 'two'
           ? Array.from({ length: 6 }, () => ({
@@ -188,7 +188,7 @@ export function useSinging(step: SingStep): Screens {
       )),
     read: (props) => <Sing {...props} label={looking} lines={made.read} more={more} read />,
     tune:
-      step === 'sight' &&
+      made.tunes.length > 0 &&
       ((props) => (
         <Sing
           {...props}

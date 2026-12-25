@@ -218,16 +218,23 @@ export interface Reading extends Judged {
  * right, or the lesson would praise what it is there to teach being left out.
  */
 function skipped(tune: Tune<Sound>, at: readonly number[], right: ReadonlySet<number>, how: Asked) {
-  const kinds = new Map<Sound | 'between', number[]>();
+  const kinds = new Map<Sound | 'between' | 'finer', number[]>();
+  // Between two beats, as they are felt; and between two of what is counted: in 6/8 the sixteenths.
+  const { unit: felt = 1 } = tune;
+  const each = countedIn(felt);
   at.forEach((beat, i) => {
     const n = tune.notes[i];
     if (n === null) return;
-    for (const kind of [...(how === 'rhythm' ? [] : [n]), ...(beat % 1 ? ['between' as const] : [])])
+    for (const kind of [
+      ...(how === 'rhythm' ? [] : [n]),
+      ...(beat % felt ? ['between' as const] : []),
+      ...(beat % each ? ['finer' as const] : []),
+    ])
       kinds.set(kind, [...(kinds.get(kind) ?? []), beat]);
   });
   return [...kinds].some(
     ([kind, beats]) =>
-      (beats.length > 1 || how === 'chords' || kind === 'between') &&
+      (beats.length > 1 || how === 'chords' || kind === 'between' || kind === 'finer') &&
       beats.filter((b) => right.has(b)).length < beats.length / 2,
   );
 }

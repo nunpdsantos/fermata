@@ -6,7 +6,7 @@ vi.mock('../../core/services/audio', async (original) =>
 );
 
 import { openPractice, useFront } from '../front/front';
-import { starts } from '../lesson/pulse';
+import { FEELS, starts } from '../lesson/pulse';
 import { lengthOf } from '../lesson/staff';
 import { midi } from '../music';
 import { seeded, twoHands, type Hands } from '../practice/make';
@@ -23,9 +23,14 @@ beforeEach(() => {
   useFront.setState(useFront.getInitialState(), true);
   vi.spyOn(Math, 'random').mockReturnValue(SEED);
 });
-const open = (id: 'rhythm.hands' | 'sing.two') => {
+const SCREENS = {
+  'rhythm.hands': <RhythmPractice step="hands" />,
+  'rhythm.both': <RhythmPractice step="both" />,
+  'sing.two': <SingPractice step="two" />,
+};
+const open = (id: keyof typeof SCREENS) => {
   act(() => openPractice(id));
-  render(id === 'sing.two' ? <SingPractice step="two" /> : <RhythmPractice step="hands" />);
+  render(SCREENS[id]);
 };
 const rhythms = () => twoHands(seeded(SEED * 2 ** 32));
 const drum = (hand: Hand) => all(`.ft-drums [data-hand="${hand}"] button`)[0];
@@ -50,6 +55,7 @@ const play = async (
   await click(button);
   const { on } = audio;
   const lead = duet.high.bar!;
+  const pace = PACE * FEELS[duet.high.unit ?? 1].pace;
   const due = hands
     .flatMap((hand) =>
       starts(duet[hand].beats).flatMap((b, i) => (duet[hand].notes[i] === null ? [] : [{ hand, b }])),
@@ -57,11 +63,11 @@ const play = async (
     .sort((a, b) => a.b - b.b);
   for (const { hand, b } of due) {
     if (miss(hand)) continue;
-    audio.now = from + (lead + b) * PACE * 1000;
+    audio.now = from + (lead + b) * pace * 1000;
     await act(async () => hit(hand));
   }
   await act(async () => {
-    audio.now = from + (lead + lengthOf(duet.high)) * PACE * 1000;
+    audio.now = from + (lead + lengthOf(duet.high)) * pace * 1000;
     on!.onComplete();
   });
 };
@@ -112,6 +118,21 @@ describe('two hands', () => {
     expect(copy()).toBe('Look at the left hand.');
     expect(ready()).toBe(false);
     expect(all('.ft-actions [data-main]')[0].textContent).toContain('Again, slower');
+  });
+});
+
+describe('two hands that both have more to do', () => {
+  it('are tapped in 4/4 and then in 6/8, and the step has been done', async () => {
+    open('rhythm.both');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(all('.ft-drums button')).toHaveLength(2);
+    const made = twoHands(seeded(SEED * 2 ** 32), 3, 'both');
+    for (const [i, duet] of made.entries()) {
+      expect(useFront.getState().steps).toEqual({});
+      await play(i ? 'Another rhythm' : 'Start', duet, { hit: i % 2 ? byKey : byFinger });
+      expect(heading(), String(i)).toMatch(/^✓/);
+    }
+    expect(useFront.getState().steps).toEqual({ 'rhythm.both': 1 });
   });
 });
 

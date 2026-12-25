@@ -1,24 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { layOut } from '../lesson/layOut';
-import { sizeOf } from '../lesson/intervals';
+import { sizeIn, sizeOf } from '../lesson/intervals';
 import { turned } from '../lesson/minors';
+import { chordOf } from '../lesson/sounds';
 import { starts } from '../lesson/pulse';
 import { write } from '../lesson/spelling';
 import { lengthOf } from '../lesson/staff';
-import { seeded } from '../practice/make';
+import { seeded, voices } from '../practice/make';
 import {
   after,
   apart,
   bottoms,
+  cadences,
   changed,
   colours,
   endings,
+  ENDINGS,
+  fours,
+  foursBack,
   heard,
   keysOf,
   kinds,
   kindsBack,
   melody,
   moods,
+  motions,
   others,
   phrases,
   POOLS,
@@ -29,6 +35,10 @@ import {
   SUNG,
   thirds,
   turnedBack,
+  WIDE_VIEW,
+  widely,
+  wides,
+  type Cadence,
   type Pool,
 } from '../practice/makeHeard';
 import type { SingStep } from '../practice/skills';
@@ -38,8 +48,32 @@ const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 3);
 const POOL = Object.keys(POOLS) as Pool[];
 const by = (notes: readonly number[]) => notes.slice(1).map((n, i) => n - notes[i]);
 const pc = (n: number) => ((n % 12) + 12) % 12;
+/** Of the notes of its pool; in some minor keys the seventh is raised, and the sixth with it, on the way up to the home note. */
+const inKey = (notes: readonly number[], pool: Pool) => {
+  const { pool: all, home, dark } = POOLS[pool];
+  notes.forEach((n, i) => {
+    const place = pc(n - home);
+    if (dark && place === 11) expect(notes[i + 1], notes.join()).toBe(n + 1);
+    else if (dark === 'melodic' && place === 9) expect(notes[i + 1], notes.join()).toBe(n + 2);
+    else expect(all, notes.join()).toContain(n);
+    // And as they are on the way down.
+    if (dark === 'melodic' && place === 10) expect(notes[i + 1], notes.join()).not.toBe(n + 2);
+  });
+};
+/** One leap of a seventh or a tritone, and on by a step to where it wants to go. */
+const jumpy = (notes: readonly number[]) => {
+  const wide = by(notes).flatMap((d, i) => (Math.abs(d) > 5 ? [i] : []));
+  expect(wide, notes.join()).toHaveLength(1);
+  const [from, to, then] = notes.slice(wide[0]);
+  expect([6, 10, 11]).toContain(Math.abs(to - from));
+  expect(Math.abs(then - to)).toBeLessThanOrEqual(2);
+  expect(then).not.toBe(to);
+  if (to === 11) expect(then).toBe(12);
+  if (to === 5) expect(then).toBe(4);
+};
 const singable = (notes: readonly number[], pool: Pool) => {
-  for (const n of notes) expect(POOLS[pool].pool).toContain(n);
+  inKey(notes, pool);
+  if (pool === 'jumps') return jumpy(notes);
   for (const d of by(notes)) {
     expect(d, notes.join()).not.toBe(0);
     expect(Math.abs(d), notes.join()).not.toBe(6);
@@ -71,26 +105,44 @@ describe('a few notes to give back', () => {
         }
       }
   });
-  it.each(['minor', 'octave', 'three', 'five', 'harmonic', 'sharps', 'flats'] as const)(
-    '%s: tunes that fill their bars and come home',
-    (pool) => {
-      for (const seed of SEEDS)
-        for (const kind of pool === 'octave' ? keysOf('sight') : [POOLS[pool]])
-          for (const bars of [2, 4]) {
-            const tune = melody(kind, seeded(seed), { bars, full: pool === 'octave' });
-            expect(lengthOf(tune)).toBe(bars * tune.bar!);
-            for (const [i, from] of starts(tune.beats).entries())
-              expect(Math.floor(from / tune.bar!)).toBe(
-                Math.floor((from + tune.beats[i] - 0.01) / tune.bar!),
-              );
-            for (const n of tune.notes) expect(kind.pool).toContain(n);
-            expect(pc(tune.notes.at(-1)! - kind.home)).toBe(0);
-            if (pool === 'harmonic')
-              tune.notes.forEach((n, i) => n === -4 && expect(tune.notes[i + 1]).toBe(-3));
-            expect(() => layOut(write(tune), 'plain', undefined, { bar: tune.bar })).not.toThrow();
-          }
-    },
-  );
+  it.each([
+    'minor',
+    'octave',
+    'three',
+    'five',
+    'harmonic',
+    'sharps',
+    'flats',
+    'melodic',
+    'melodicD',
+    'sharps3',
+    'flats3',
+    'minor3',
+    'bass',
+    'alto',
+    'tenor',
+  ] as const)('%s: tunes that fill their bars and come home', (pool) => {
+    for (const seed of SEEDS)
+      for (const kind of pool === 'octave' ? keysOf('sight') : [POOLS[pool]])
+        for (const bars of [2, 4]) {
+          const tune = melody(kind, seeded(seed), {
+            bars,
+            full: pool === 'octave',
+          });
+          expect(lengthOf(tune)).toBe(bars * tune.bar!);
+          for (const [i, from] of starts(tune.beats).entries())
+            expect(Math.floor(from / tune.bar!)).toBe(Math.floor((from + tune.beats[i] - 0.01) / tune.bar!));
+          if (pool === 'octave') for (const n of tune.notes) expect(kind.pool).toContain(n);
+          else inKey(tune.notes, pool);
+          // In melodic minor the top of the scale is there, one way or the other.
+          if (kind.dark === 'melodic')
+            expect(tune.notes.map((n) => pc(n - kind.home)).join(' ')).toMatch(/9 11 0|0 10 8/);
+          expect(pc(tune.notes.at(-1)! - kind.home)).toBe(0);
+          if (pool === 'harmonic')
+            tune.notes.forEach((n, i) => n === -4 && expect(tune.notes[i + 1]).toBe(-3));
+          expect(() => layOut(write(tune), 'plain', undefined, { bar: tune.bar })).not.toThrow();
+        }
+  });
 });
 
 describe('what the ear is asked', () => {
@@ -211,6 +263,82 @@ describe('what the ear is asked', () => {
         expect(sizeOf(pair)).toBe(6);
         expect(pair[1] - pair[0]).toBe(minor ? 8 : 9);
       }
+    }
+  });
+  it('four kinds of chord: each at least once, none twice the same, and an augmented one has its own signs', () => {
+    for (const seed of SEEDS) {
+      const all = fours(seeded(seed));
+      expect(all).toHaveLength(5);
+      expect(new Set(all.map((c) => c.kind)).size).toBe(4);
+      expect(new Set(all.map((c) => `${c.root} ${c.kind}`)).size).toBe(5);
+      for (const { root, kind } of all)
+        for (const n of chordOf(root, kind)) expect(n).toBeLessThanOrEqual(16);
+      const back = foursBack(seeded(seed));
+      expect(back.map((c) => by(c.notes).join()).sort()).toEqual(['3,3', '3,4', '4,3', '4,4']);
+      for (const n of back.flatMap((c) => c.notes)) {
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(12);
+      }
+    }
+  });
+  it('sevenths and the tritone: each size before any again, spelt over as many letters as its name says', () => {
+    const letters = {
+      5: [4],
+      6: [4, 5],
+      7: [5],
+      10: [7],
+      11: [7],
+      12: [8],
+    } as Record<number, number[]>;
+    for (const [half, count] of Object.entries(letters)) {
+      const all = wides(Number(half));
+      expect(all.length, half).toBeGreaterThan(1);
+      for (const { pair, flats } of all) {
+        expect(pair[1] - pair[0]).toBe(Number(half));
+        expect(pair[0]).toBeGreaterThanOrEqual(0);
+        expect(pair[1]).toBeLessThanOrEqual(WIDE_VIEW);
+        expect(count, pair.join()).toContain(sizeIn(pair, flats));
+      }
+    }
+    for (const seed of SEEDS)
+      for (const sizes of [
+        [10, 11, 12],
+        [5, 6, 7],
+        [6, 10, 11],
+      ]) {
+        const all = widely(sizes, seeded(seed)).map(({ pair }) => pair[1] - pair[0]);
+        expect([...all.slice(0, 3)].sort((a, b) => a - b)).toEqual(sizes);
+        expect(all.every((x) => sizes.includes(x))).toBe(true);
+      }
+  });
+  it('cadences: each as often as it can be, ending as it is called, and no chord twice running', () => {
+    const kinds: readonly Cadence[] = ['authentic', 'plagal', 'half', 'deceptive'];
+    for (const seed of SEEDS)
+      for (const from of [kinds.slice(0, 2), kinds.slice(2), kinds]) {
+        const all = cadences(from, seeded(seed));
+        expect(new Set(all.map((x) => x.kind))).toEqual(new Set(from));
+        expect(new Set(all.map((x) => x.chords.join())).size).toBe(4);
+        for (const { kind, chords } of all) {
+          expect(chords.slice(2)).toEqual(ENDINGS[kind]);
+          expect(chords.every((c, i) => c !== chords[i + 1])).toBe(true);
+        }
+      }
+    expect(ENDINGS).toEqual({
+      authentic: [5, 1],
+      plagal: [4, 1],
+      half: [1, 5],
+      deceptive: [5, 6],
+    });
+  });
+  it('two voices: always the same way or always opposite ways, as many of one as of the other', () => {
+    for (const seed of SEEDS) {
+      const all = motions(seeded(seed));
+      expect(all.filter((x) => x.same)).toHaveLength(2);
+      for (const { same, voices: v } of all) {
+        const [high, low] = [by(v.high.notes), by(v.low.notes)];
+        expect(high.every((d, i) => d * low[i] !== 0 && d * low[i] > 0 === same)).toBe(true);
+      }
+      expect(voices(seeded(seed), 1, 'same').high.notes).toHaveLength(4);
     }
   });
   it('the rhythm of a tune: two that sound the same notes at other times', () => {

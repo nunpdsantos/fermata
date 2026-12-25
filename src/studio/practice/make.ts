@@ -32,21 +32,19 @@ export function shuffled<T>(list: readonly T[], rnd: Random): T[] {
   }
   return all;
 }
-/** Drawn again until it keeps the rules. */
+/** Drawn again until it keeps the rules: the hardest to find takes some hundreds of times, now and then three thousand. */
 export function until<T>(make: () => T, good: (x: T) => boolean): T {
   let x = make();
-  for (let i = 0; i < 3000 && !good(x); i++) x = make();
+  for (let i = 0; i < 30000 && !good(x); i++) x = make();
   return x;
 }
-/** So many of them, no two alike; `make` is told which one it is. */
+/** So many of them, no two alike unless there are no more; `make` is told which one it is. */
 export function several<X>(count: number, make: (i: number) => X): X[] {
   const all: X[] = [];
   const said = new Set<string>();
   for (let i = 0; i < count; i++) {
-    const x = until(
-      () => make(i),
-      (y) => !said.has(JSON.stringify(y)),
-    );
+    let x = make(i);
+    for (let k = 0; k < 400 && said.has(JSON.stringify(x)); k++) x = make(i);
     said.add(JSON.stringify(x));
     all.push(x);
   }

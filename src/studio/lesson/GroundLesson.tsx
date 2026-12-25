@@ -93,11 +93,7 @@ export default function GroundLesson() {
             {...props}
             label={say.ears}
             ask={w('How does the bass go?', 'Como anda o baixo?', '¿Cómo va el bajo?')}
-            first={w(
-              'Listen to the lowest notes',
-              'Ouve as notas mais graves',
-              'Escucha las notas más graves',
-            )}
+            first={w('Listen to the lowest notes', 'Ouve as notas mais graves', 'Escucha las notas graves')}
             cards={deal(HOW_IT_GOES, runs, ({ tune }) => ({
               notes: [{ n: tune.notes[0], hidden: true }],
               shown: write({ notes: tune.notes }),

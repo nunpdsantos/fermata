@@ -271,12 +271,13 @@ export interface Ground {
   tune: Tune;
 }
 const LOW: Span = { under: 5, over: 7 };
-const ground = (roots: readonly Root[], notes: readonly number[], beats = 2, span = LOW): Ground => ({
+const HALVED: readonly number[] = [2, 2, 2, 2, 2, 2, 4];
+const ground = (roots: readonly Root[], notes: readonly number[], beats = HALVED): Ground => ({
   roots,
-  tune: { notes, beats: notes.map((_, i) => (i < notes.length - 1 ? beats : 4)), clef: 'bass', span },
+  tune: { notes, beats, clef: 'bass', span: LOW },
 });
 /** The same chords over a bass that leaps, and over one that goes by step. */
-export const LEAPS = ground([0, 7, 0, 5, 7, 0], [0, -5, 0, 5, 7, 0]);
+export const LEAPS = ground([0, 7, 0, 0, 5, 7, 0], [0, -5, 0, 0, 5, 7, 0]);
 export const STEPS = ground([0, 7, 0, 0, 5, 7, 0], [0, -1, 0, 4, 5, 7, 0]);
 const GOING: readonly { notes: readonly number[]; roots: readonly Root[] }[] = [
   { notes: [0, -5, 0, 5], roots: [0, 7, 0, 5] },
@@ -305,7 +306,11 @@ export const CARRIES: readonly { bass: number; root: Root }[] = [
   { bass: 9, root: 5 },
 ];
 export const ROOTS: readonly Root[] = [0, 5, 7];
-export const LINE: Ground = ground([0, 7, 0, 0, 5, 7, 7, 0], [0, -1, 0, 4, 5, 7, -5, 0]);
+export const LINE: Ground = ground(
+  [0, 7, 0, 0, 5, 7, 7, 0],
+  [0, -1, 0, 4, 5, 7, -5, 0],
+  [2, 2, 2, 2, 2, 1, 1, 4],
+);
 /** Pachelbel's bass, eight notes that go round, twice and home. */
 export const ROUND: readonly number[] = [12, 7, 9, 4, 5, 0, 5, 7];
 const canon = (notes: readonly number[]): Line => ({ notes, beats: notes.map(() => 1) });

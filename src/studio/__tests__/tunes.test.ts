@@ -53,8 +53,8 @@ describe('the songs of the course', () => {
   it.each(SONGS.map((s) => [s.id, s] as const))('%s: its lines are whole bars, within its reach', (_, s) => {
     const bar = s.bar ?? 4;
     // The song begins before its first bar, and so does each of its lines.
-    // Two of them have lines that begin now earlier in the bar, now later.
-    if (s.id !== 'merry' && s.id !== 'green')
+    // Three of them have lines that begin now earlier in the bar, now later.
+    if (!['merry', 'green', 'elise'].includes(s.id))
       for (const line of s.lines) expect(lengthOf(line) % (s.loose ? 3 : bar)).toBe(0);
     // Whole bars in all, or those after what comes before the first.
     if (!s.loose) expect([0, s.up ?? 0]).toContain(lengthOf(whole(s)) % bar);
@@ -65,8 +65,14 @@ describe('the songs of the course', () => {
     // No more of the instrument than it needs.
     expect(!s.span || Math.max(...notes) === over || Math.min(...notes) === -under).toBe(true);
     // The key signature says every black key there is.
-    // In minor, all but the notes raised on the way home: C and D sharp in E minor.
-    const raised = s.id === 'green' ? [1, 3] : [];
-    if (!s.band) expect(write(whole(s)).filter((x) => x.sign && !raised.includes(x.n! % 12))).toEqual([]);
+    // In minor, all but the notes raised on the way home, and the same ones as they were: in E minor C and D
+    // sharp, in A minor F and G sharp; and the D sharp "Für Elise" begins with.
+    const raised: Partial<Record<SongId, number[]>> = {
+      green: [1, 3],
+      bourree: [5, 6, 7, 8],
+      elise: [2, 3, 8],
+    };
+    if (!s.band)
+      expect(write(whole(s)).filter((x) => x.sign && !raised[s.id]?.includes(x.n! % 12))).toEqual([]);
   });
 });
