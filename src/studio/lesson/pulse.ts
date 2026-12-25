@@ -81,13 +81,30 @@ export function ticks(beats: number, lead: number, gap = GAP, bar = 4): Score {
   });
   return { ...score, notes };
 }
-/** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Counted in quarter notes, as every rhythm here. */
-export function sixes(beats: number, lead: number, gap = GAP, bar = 3): Score {
-  const all = Array.from({ length: (beats + lead) * 2 }, (_, i) => i / 2);
+/**
+ * What a bar is felt in when that is not a quarter note, always counted in
+ * quarter notes, as every rhythm here: 1.5 in 6/8, 3 in 6/4, 2 in 2/2, ½ in 3/8.
+ * `counts`: what is counted aloud; `pace`: how long a quarter note then lasts,
+ * of a beat, so that what is felt goes along at about a beat's pace.
+ */
+export const FEELS: Record<number, { counts: number; pace: number }> = {
+  1: { counts: 1, pace: 1 },
+  1.5: { counts: 0.5, pace: 0.8 },
+  2: { counts: 2, pace: 0.62 },
+  3: { counts: 1, pace: 0.55 },
+  0.5: { counts: 0.5, pace: 1.5 },
+};
+export const countedIn = (unit = 1) => FEELS[unit].counts;
+/** The parts of a beat that tick softly between two beats. */
+const PARTS: Record<number, number> = { 1.5: 0.5, 2: 1, 3: 1, 0.5: 0.5 };
+/** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Other bars the same way, by their own `unit`. */
+export function sixes(beats: number, lead: number, gap = GAP, bar = 3, unit = 1.5): Score {
+  const part = PARTS[unit];
+  const all = Array.from({ length: Math.round((beats + lead) / part) }, (_, i) => i * part);
   return {
     notes: [
       ...all.map((b) => {
-        const [first, strong] = [b % bar === 0, b % 1.5 === 0];
+        const [first, strong] = [b % bar === 0, b % unit === 0];
         return {
           note: tone(first ? 84 : 79),
           at: b * gap,
@@ -101,15 +118,13 @@ export function sixes(beats: number, lead: number, gap = GAP, bar = 3): Score {
     length: (beats + lead) * gap,
   };
 }
-/** In 6/8 the dotted quarter note goes along at about a beat's pace: a quarter note lasts this much of one. */
-export const PACE_OF_SIXES = 0.8;
 /** What is heard under a rhythm while it goes by: a tick on every beat, or in 6/8 on every eighth note. */
 export const under = (
   beats: number,
   lead: number,
   gap: number,
   { bar, unit }: { bar?: number; unit?: number },
-) => (unit === 1.5 ? sixes(beats, lead, gap, bar) : ticks(beats, lead, gap, bar));
+) => (unit && unit !== 1 ? sixes(beats, lead, gap, bar, unit) : ticks(beats, lead, gap, bar));
 /** Several things at once, in the order they come. */
 export function together(...scores: readonly Score[]): Score {
   const events = scores.flatMap((s) => s.notes.map((note, i) => ({ note, at: s.at[i] })));
@@ -120,16 +135,28 @@ export function together(...scores: readonly Score[]): Score {
     length: Math.max(...scores.map((s) => s.length)),
   };
 }
-/** Nothing to hear between two beats, but the screen is told: for notes shorter than one, `grid` the shortest. */
-export const between = (beats: number, lead: number, gap = GAP, grid = 0.5): Score => {
+/** Nothing to hear between two beats, but the screen is told: for notes shorter than one, `grid` the shortest; `told`: how often it is told already. */
+export const between = (beats: number, lead: number, gap = GAP, grid = 0.5, told = 1): Score => {
   const all = Array.from({ length: Math.round((beats + lead) / grid) }, (_, i) => exact(i * grid)).filter(
-    (b) => b % 1,
+    (b) => b % told,
   );
   return {
     notes: all.map((b) => ({ note: tone(MIDDLE_C), at: b * gap, duration: 0.01, volume: 0 })),
     at: all.map((b) => exact(b - lead)),
     length: (beats + lead) * gap,
   };
+};
+/** What is heard under a rhythm, with all its notes told: the shortest too. */
+export const beatUnder = (
+  beats: number,
+  lead: number,
+  gap: number,
+  tune: { bar?: number; unit?: number },
+  grid: number,
+): Score => {
+  const told = PARTS[tune.unit ?? 1] ?? 1;
+  const beat = under(beats, lead, gap, tune);
+  return grid < told ? together(beat, between(beats, lead, gap, grid, told)) : beat;
 };
 /** A tune by itself, from half steps above `low`; each note's `at` is its place in the tune, and a rest is told and not heard. */
 export function sung(

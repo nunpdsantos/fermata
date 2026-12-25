@@ -4,6 +4,7 @@ import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
 import { useLesson } from '../lesson/place';
 import { InTime, ReadLine } from '../lesson/reading';
+import { countedIn } from '../lesson/pulse';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
@@ -127,7 +128,7 @@ function Whole({ song }: { song: Song }) {
             {...both}
             label={say.time.label}
             ask={say.time.ask}
-            copy={say.lead(tune.unit ? 6 : (tune.bar ?? 4))}
+            copy={say.lead((tune.bar ?? 4) / countedIn(tune.unit))}
             tunes={[tune]}
             band={song.band && ((gap, lead) => band(MARCH, home, gap, lead))}
             won={won}

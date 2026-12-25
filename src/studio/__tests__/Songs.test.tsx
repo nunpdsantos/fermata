@@ -7,7 +7,7 @@ import { useFront } from '../front/front';
 import Songs from '../front/Songs';
 import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
-import { PACE_OF_SIXES } from '../lesson/pulse';
+import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
 import { openLearn, useStudio } from '../session';
 import { midi } from '../music';
@@ -92,7 +92,7 @@ describe('a song', () => {
       open(id);
       await click(/With the beat/);
       expect(heading()).toBe('Play it in time');
-      await perform('Start', song(id), PACES[0] * (song(id).unit ? PACE_OF_SIXES : 1));
+      await perform('Start', song(id), PACES[0] * FEELS[song(id).unit ?? 1].pace);
       expect(heading()).toBe('✓You played it!');
       expect(new Set(looks().filter((_, i) => song(id).notes[i] !== null))).toEqual(new Set(['right']));
       expect(JSON.parse(localStorage.getItem(SAVED)!).known).toEqual([id]);

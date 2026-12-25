@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { columnsOf, layOut, type Beam } from '../lesson/layOut';
-import { exact, PACE_OF_SIXES, starts, under } from '../lesson/pulse';
+import { exact, FEELS, starts, under } from '../lesson/pulse';
 import { spell, write } from '../lesson/spelling';
 import { gridOf, judgeTune, lengthOf, PACES, THIRD, type Sound, type Tune } from '../lesson/staff';
 import {
@@ -113,7 +113,7 @@ describe.each(LINES)('rhythm: %s', (step) => {
   it('can be tapped a little off and still be right, and beats alone are not enough where there is more to it', () => {
     for (const seed of SEEDS.slice(0, 80))
       for (const t of taps(step, seeded(seed))) {
-        const gap = PACES[0] * (t.unit ? PACE_OF_SIXES : 1);
+        const gap = PACES[0] * FEELS[t.unit ?? 1].pace;
         const from = t.bar! * gap;
         for (const late of [0, 0.07]) {
           const hits = onsets(t).map((b, i) => ({
@@ -196,7 +196,7 @@ describe('two hands', () => {
     for (const seed of SEEDS)
       for (const { high, low } of twoHands(seeded(seed))) {
         const lines = [write(high), write(low)];
-        const columns = columnsOf(lines, { bar: high.bar, meter: true, least: 26 });
+        const columns = columnsOf(lines, { bar: high.bar, meter: true });
         const [up, down] = lines.map((l) =>
           layOut(l, 'plain', 'line', { bar: high.bar, meter: true, columns }),
         );

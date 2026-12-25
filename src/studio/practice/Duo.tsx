@@ -1,7 +1,7 @@
 import { NoteShape } from '../lesson/NoteShape';
 import { CLEF } from '../lesson/glyphs';
 import { columnsOf, figuresOf, layOut, S, type Look } from '../lesson/layOut';
-import { exact, starts } from '../lesson/pulse';
+import { countedIn, exact, starts } from '../lesson/pulse';
 import { Figure } from '../lesson/Score';
 import { write } from '../lesson/spelling';
 import type { Sound, Tune } from '../lesson/staff';
@@ -24,7 +24,7 @@ export function Duo({ duet, staff, look, names }: Props) {
   const { bar = 4, unit = 1 } = high;
   const written = { high: write(high), low: write(low) };
   const more = { bar, unit, meter: true, key: high.signature };
-  const columns = columnsOf([written.high, written.low], { ...more, least: 26 });
+  const columns = columnsOf([written.high, written.low], more);
   const upper = layOut(written.high, 'plain', 'line', { ...more, columns, ...(!staff && { voice: 'up' }) });
   const lower = layOut(written.low, 'plain', 'line', { ...more, columns, voice: 'down' });
   const width = columns.width * S;
@@ -34,7 +34,7 @@ export function Duo({ duet, staff, look, names }: Props) {
   const ends = width - 6.5;
   const figures = figuresOf(bar, unit);
   const counted = [...columns.at].flatMap(([beat, { left, wide }]) => {
-    const n = exact((beat % bar) / (unit === 1.5 ? 0.5 : 1));
+    const n = exact((beat % bar) / countedIn(unit));
     const said = n % 1 === 0 ? String(n + 1) : n % 1 === 0.5 ? w('&', 'e', 'y') : '';
     return said ? [{ beat, said, x: left * S + Math.min(wide, 2.05) * 4.4 }] : [];
   });

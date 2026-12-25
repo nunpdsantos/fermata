@@ -19,27 +19,28 @@ export const stepOf = (n: number, flat = false): number =>
   WHITE.includes(mod(n)) ? Math.floor(n / 12) * 7 + WHITE.indexOf(mod(n)) : stepOf(flat ? n + 1 : n - 1);
 /**
  * What a line is written in, when that is not the treble clef: the bass clef,
- * the tenor clef, or the piano's two staves, treble over bass.
+ * the tenor or the alto clef, or the piano's two staves, treble over bass.
  */
-export type Clef = 'bass' | 'tenor' | 'grand';
+export type Clef = 'bass' | 'tenor' | 'alto' | 'grand';
 /** The clefs that can stand on one staff. */
-export type OneClef = 'treble' | 'bass' | 'tenor';
-/** The two low clefs are read an octave below middle C: there the lesson's C is the C below. */
-export const isLow = (clef?: Clef) => clef === 'bass' || clef === 'tenor';
+export type OneClef = 'treble' | 'bass' | 'tenor' | 'alto';
+/** The low clefs are read an octave below middle C: there the lesson's C is the C below. */
+export const isLow = (clef?: Clef) => !!clef && clef !== 'grand';
 /** How many steps higher than in the treble clef the same note stands. */
-const UP: Record<OneClef, number> = { treble: 0, bass: 12, tenor: 8 };
+const UP: Record<OneClef, number> = { treble: 0, bass: 12, tenor: 8, alto: 6 };
 /** Where a note stands on the staff it is on, as steps up from where the treble clef has C; `main`: the clef its line begins with. */
 export const standsOn = (n: number, flat?: boolean, on: OneClef = 'treble', main?: Clef) =>
   stepOf(n, flat) + UP[on] - (isLow(main) ? 7 : 0);
 /**
  * The notes to count from, as far up as a line of music goes: C, on its short
  * line, and G, which the treble clef curls round; the bass clef's dots stand on
- * either side of F; the tenor clef points at C. Between two staves, C stands in
- * the middle, with the F and the G nearest to it.
+ * either side of F; the tenor and the alto clef point at C. Between two staves,
+ * C stands in the middle, with the F and the G nearest to it.
  */
 export const guidesFor = (notes: readonly Sound[], clef?: Clef) => {
   const top = Math.max(7, ...notes.map((n) => n ?? 0));
   if (clef === 'tenor') return [0, 12];
+  if (clef === 'alto') return [12];
   if (clef === 'grand') return [-7, 0, 7];
   return (clef === 'bass' ? [0, 5, 12] : [0, 7, 12, 24]).filter((n) => n <= top + 2);
 };
@@ -66,7 +67,7 @@ export interface Tune<N extends Sound = number> {
   flats?: readonly number[];
   /** The key signature: so many sharps, or below nought so many flats. */
   signature?: number;
-  /** What the notes of a bar are felt in, when it is not one beat: 1.5 for 6/8, whose bar is three quarter notes long. */
+  /** What the notes of a bar are felt in, when it is not one beat: 1.5 for 6/8, whose bar is three quarter notes long; 2 for 2/2, ½ for 3/8, 3 for 6/4. */
   unit?: number;
   /** What it is written in, when that is not the treble clef. */
   clef?: Clef;
@@ -74,6 +75,8 @@ export interface Tune<N extends Sound = number> {
   turns?: readonly { at: number; clef: OneClef }[];
   /** What it needs in view of the instrument, when that is not the lesson's octave. */
   span?: Span;
+  /** Another voice on the same staff, as long as this one: its stems go the other way. `low`: it is the lower one. */
+  other?: { notes: readonly Sound[]; beats: readonly number[]; low?: boolean };
 }
 export const lengthOf = ({ beats }: Tune<Sound>) => exact(beats.reduce((a, b) => a + b, 0));
 /** A third of a beat: one note of a triplet. */

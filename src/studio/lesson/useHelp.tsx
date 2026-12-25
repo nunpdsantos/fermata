@@ -70,7 +70,7 @@ export function useHelp(octave: ReturnType<typeof useOctave>, { notes, clef, tur
         )
       );
     if (clef === 'bass') return dots + count;
-    if (clef === 'tenor')
+    if (clef === 'tenor' || clef === 'alto')
       return w('The clef points at ', 'A clave aponta para o ', 'La clave señala el ') + name(0) + count;
     if (clef === 'grand')
       return (

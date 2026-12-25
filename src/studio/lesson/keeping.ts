@@ -11,7 +11,7 @@
  */
 import { tone } from '../music';
 import { ODE, ODE_BEATS } from '../front/ode';
-import { MIDDLE_C, starts, type Score } from './pulse';
+import { countedIn, exact, MIDDLE_C, starts, type Score } from './pulse';
 import type { Sound, Tune } from './staff';
 
 /** One bar on one note; below nought, a rest as long. */
@@ -173,10 +173,12 @@ export function counts({ notes, beats, bar: n = 4 }: Tune<Sound>, and: string): 
     return on.length ? `${said} (${on.join(' ')})` : said;
   });
 }
-/** The same for any rhythm: 6/8 is counted in eighth notes; among very short notes, only where a beat begins. */
+/** The same for any rhythm: 6/8 and 3/8 are counted in eighth notes, 2/2 in half notes; among very short notes, only where a beat begins. */
 export function countsOf(tune: Tune<Sound>, and: string): string[] {
   const { beats, bar: n = 4, unit } = tune;
-  if (unit === 1.5) return counts({ ...tune, beats: beats.map((b) => b * 2), bar: n * 2 }, and);
+  const each = countedIn(unit);
+  if (each !== 1)
+    return countsOf({ ...tune, beats: beats.map((b) => exact(b / each)), bar: n / each, unit: undefined }, and);
   if (beats.every((b) => b % 0.5 === 0)) return counts(tune, and);
   return starts(beats).map((b) => (b % 1 ? '' : String((b % n) + 1)));
 }

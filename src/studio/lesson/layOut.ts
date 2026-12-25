@@ -1,4 +1,4 @@
-import { exact, starts } from './pulse';
+import { countedIn, exact, starts } from './pulse';
 import { BAR, standsOn, THIRD, type Clef, type OneClef, type Sound } from './staff';
 import type { Sign } from './glyphs';
 
@@ -54,12 +54,15 @@ const WIDE: Record<number, number> = {
   2: 2.7,
   3: 3.2,
   4: 3.4,
+  6: 4,
 };
 /** Beams, or flags, on a note's stem. */
 export const tails = (beats = 1) => (beats >= 1 ? 0 : beats === 0.25 ? 2 : 1);
 /** A line of fewer notes than fill this many times its height spreads out; a sign on a button always does, a little. */
 const LEAST = { big: 2, line: 2.7, whole: 4.7, sign: 0 };
 export type Size = keyof typeof LEAST;
+/** How tall two lines that go together are taken to be, for that. */
+const ALIKE = 9.6;
 /** After the last note. */
 const END = 1;
 /** Heights above the bottom line: over a stem from G, and under what hangs below the staff. */
@@ -78,6 +81,8 @@ const SHARPS = [4, 2.5, 4.5, 3, 1.5, 3.5, 2];
 const FLATS = [2, 3.5, 1.5, 3, 1, 2.5, 0.5];
 /** The tenor clef has its own way up and down for the sharps, to stay on the staff. */
 const TENOR = { '♯': [1, 3, 1.5, 3.5, 2, 4, 2.5], '♭': [2.5, 4, 2, 3.5, 1.5, 3, 1] };
+/** How far below their places in the treble clef the signs stand in another, in staff spaces. */
+const SIGNS_DOWN: Partial<Record<Clef, number>> = { bass: 1, alto: 0.5 };
 /** Where things stand along a line that goes with another one: each note by the beat it begins on. */
 export interface Columns {
   begin: number;
@@ -105,6 +110,9 @@ interface More {
   columns?: Columns;
   /** A rhythm on a line of its own, and which way its stems point. */
   voice?: 'up' | 'down';
+  /** One of two voices on the same staff: the way all its stems point, and the notes of the other, which need room too. */
+  stems?: 'up' | 'down';
+  beside?: readonly Written[];
 }
 /** One beam, or a part of one: from stem to stem, `level` 1 for the second. */
 export interface Beam {
@@ -121,9 +129,13 @@ export const middle = (note: Written & { left: number; wide: number }) =>
   (note.left + (note.wide + (signed(note) ? 1 : 0)) / 2) * S;
 const clamp = (x: number, by: number) => Math.max(-by, Math.min(by, x));
 
-/** The figures of the time signature: a bar felt in dotted quarter notes is counted in eighth notes. */
-export const figuresOf = (bar: number, unit = 1): readonly [number, number] =>
-  unit === 1.5 ? [bar * 2, 8] : [bar, 4];
+/** The figures of the time signature: a bar felt in dotted quarter notes, or in eighth notes, is counted in eighth notes; one felt in half notes, in those. */
+export const figuresOf = (bar: number, unit = 1): readonly [number, number] => {
+  const each = countedIn(unit);
+  return [bar / each, 4 / each];
+};
+/** Short notes share a beam as far as this, in quarter notes: in 3/8 the whole bar, in 6/4 one quarter note. */
+const beamOf = (bar: number, unit: number) => (unit === 0.5 ? Math.min(bar, 1.5) : unit === 3 ? 1 : unit);
 /** How far in the first note stands. */
 const headOf = (key: number, meter: boolean | undefined, bar: number, unit: number, guided: boolean) => {
   const before = CLEF_ROOM + (guided ? GUIDE_ROOM : 0);
@@ -142,10 +154,12 @@ export function columnsOf(
     unit = 1,
     meter,
     key = 0,
-    least,
-  }: Pick<More, 'bar' | 'unit' | 'meter' | 'key'> & { least: number },
+    guides = [],
+    size = 'line',
+  }: Pick<More, 'bar' | 'unit' | 'meter' | 'key' | 'guides'> & { size?: Size },
 ): Columns {
-  const { begin } = headOf(key, meter, bar, unit, false);
+  const { begin } = headOf(key, meter, bar, unit, !!guides.length);
+  const least = LEAST[size] * ALIKE;
   const all = lines.map((notes) => ({ notes, from: starts(notes.map((n) => n.beats ?? 0)) }));
   const beats = [...new Set(all.flatMap((l) => l.from))].sort((a, b) => a - b);
   const end = Math.max(...all.map(({ notes, from }) => exact(from.at(-1)! + (notes.at(-1)!.beats ?? 0))));
@@ -175,7 +189,19 @@ export function layOut(
   notes: readonly Written[],
   under: keyof typeof BOTTOM,
   size: Size = 'line',
-  { bar = BAR, up = 0, meter, key = 0, unit = 1, clef, guides = [], columns, voice }: More = {},
+  {
+    bar = BAR,
+    up = 0,
+    meter,
+    key = 0,
+    unit = 1,
+    clef,
+    guides = [],
+    columns,
+    voice,
+    stems,
+    beside = [],
+  }: More = {},
 ) {
   const timed = notes.some((n) => n.beats);
   const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
@@ -184,7 +210,7 @@ export function layOut(
   const lead = notes.map((_, i) => (timed && i > 0 && (from[i] - up) % bar === 0 ? BAR_ROOM : 0));
   /** The clef each note is read in, and how far below the upper staff its own is. */
   // A clef at the first note is the one the line begins with.
-  let now: OneClef = clef === 'bass' || clef === 'tenor' ? clef : 'treble';
+  let now: OneClef = clef && clef !== 'grand' ? clef : 'treble';
   const on = notes.map(({ n, turn, low }) => {
     if (clef === 'grand') return low || (n !== null && n < 0) ? 'bass' : 'treble';
     now = turn ?? now;
@@ -192,7 +218,7 @@ export function layOut(
   });
   const base = on.map((c) => (clef === 'grand' && c === 'bass' ? LOWER : 0));
   /** Short notes that share a beat share a beam. */
-  const beatOf = (i: number) => Math.floor(exact((from[i] - up) / unit));
+  const beatOf = (i: number) => Math.floor(exact((from[i] - up) / beamOf(bar, unit)));
   const groups: number[][] = [];
   notes.forEach(({ beats, n, hidden }, i) => {
     if (!tails(beats) || n === null || hidden) return;
@@ -226,6 +252,7 @@ export function layOut(
   const every = [
     ...notes.flatMap(({ over = [] }, i) => [at[i], ...over.map((h) => place(h.n, h.flat, i))]),
     ...guides.map((n) => place(n)),
+    ...beside.flatMap(({ n, flat }) => (n === null ? [] : [place(n, flat)])),
   ];
   const [lowest, highest] = [Math.min(...every), Math.max(...every)];
   const triplet = notes.some((n) => n.beats === THIRD);
@@ -235,12 +262,17 @@ export function layOut(
     const down = clef === 'grand' ? LOWER : 0;
     // Clear of the lowest note, and of the sign before it.
     const signs = every.some((x) => x === lowest) && notes.some((n, i) => at[i] === lowest && signed(n));
-    const foot = Math.min(-3.8 + down, lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0));
+    // Of two voices every stem points outwards, whatever the note.
+    const foot = Math.min(
+      -3.8 + down,
+      lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0),
+      stems ? lowest - STEM - 1.5 : 0,
+    );
     return [
-      Math.max(TOP, highest + 0.9) + (triplet ? 1.4 : 0),
+      Math.max(TOP, highest + 0.9, stems ? highest + STEM + 0.6 : 0) + (triplet ? 1.4 : 0),
       /** Where names stand. */
       foot,
-      Math.min(BOTTOM[under] + down, under === 'named' ? foot - 0.8 : lowest - 0.8),
+      Math.min(BOTTOM[under] + down, under === 'named' ? foot - 0.8 : lowest - (stems ? STEM + 0.6 : 0.8)),
     ];
   })();
   const height = top - bottom;
@@ -260,7 +292,10 @@ export function layOut(
   const stemAt = (i: number, up: boolean) =>
     middle({ ...notes[i], left: lefts[i], wide: room[i] }) + (up ? STEM_X : -STEM_X);
   /** Of a head, or of several on average: is it below the middle line of its own staff? */
-  const isUp = (space: number, i: number) => (voice ? voice === 'up' : space - base[i] < 2);
+  const isUp = (space: number, i: number) => {
+    const way = voice ?? stems;
+    return way ? way === 'up' : space - base[i] < 2;
+  };
   const stem = notes.map((_, i) => {
     const group = groupOf(i);
     if (!group) {
@@ -344,7 +379,7 @@ export function layOut(
     /** The signs of the key, after the clef. */
     signs: staves.flatMap((staff) =>
       ordered.slice(0, Math.abs(key)).map((at, i) => ({
-        at: at + staff - (clef === 'bass' || staff ? 1 : 0),
+        at: at + staff - (staff ? 1 : ((clef && SIGNS_DOWN[clef]) ?? 0)),
         x: before - 0.35 + i * SIGN_ROOM,
         sign: (key < 0 ? '♭' : '♯') as Sign,
       })),

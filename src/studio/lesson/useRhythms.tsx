@@ -1,6 +1,6 @@
 import { useWords } from '../words';
 import { deal, type Card } from './cards';
-import { GAP, sung, together, under } from './pulse';
+import { FEELS, GAP, sung, together, under } from './pulse';
 import { Rhythm } from './Rhythm';
 import type { Which } from './keeping';
 import { lengthOf, type Sound, type Tune } from './staff';
@@ -13,7 +13,12 @@ export function useRhythms(player: Player) {
   const octave = useOctave(player);
   const hidden = { n: 4, hidden: true };
   /** A bar as it sounds, over its beat. */
-  const play = (tune: Tune<Sound>, finished?: () => void, gap = GAP * 1.15) => {
+  const play = (
+    tune: Tune<Sound>,
+    finished?: () => void,
+    // Where the beat is a quarter note, or a dotted one, its own pace; the longer and the shorter ones by theirs.
+    gap = GAP * 1.15 * (tune.unit === 1.5 ? 1 : FEELS[tune.unit ?? 1].pace),
+  ) => {
     const beats = under(lengthOf(tune), 0, gap, tune);
     player.phrase(
       'card',

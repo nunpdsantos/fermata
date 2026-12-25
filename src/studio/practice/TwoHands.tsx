@@ -4,7 +4,7 @@ import { useWords } from '../words';
 import { Drum } from '../lesson/Drum';
 import type { Look } from '../lesson/layOut';
 import { Actions, Page, type StepProps } from '../lesson/parts';
-import { between, starts, sung, together, under, type Score } from '../lesson/pulse';
+import { beatUnder, countedIn, FEELS, starts, sung, together, type Score } from '../lesson/pulse';
 import { gridOf, judgeTune, lengthOf, PACES, type Played, type Reading } from '../lesson/staff';
 import { useOctave } from '../lesson/useOctave';
 import { Duo, type Duet, type Hand } from './Duo';
@@ -94,7 +94,7 @@ export function TwoHands({
   });
   function start(to: number, tried: number) {
     const d = duets[to];
-    const pace = paces[Math.min(tried, paces.length - 1)];
+    const pace = paces[Math.min(tried, paces.length - 1)] * FEELS[d.high.unit ?? 1].pace;
     played.current = { high: [], low: [] };
     setRound(to);
     setMisses(tried);
@@ -107,8 +107,7 @@ export function TwoHands({
     player.phrase(
       'round',
       together(
-        under(beats, leadOf(d), pace, d.high),
-        ...(grid < 1 ? [between(beats, leadOf(d), pace, grid)] : []),
+        beatUnder(beats, leadOf(d), pace, d.high, grid),
         ...others.map((h) => sound(h, d, pace)),
         ...(give ? [first(d, pace)] : []),
       ),
@@ -163,7 +162,10 @@ export function TwoHands({
     }
     return sounds ? 'on' : undefined;
   }
-  const count = at === null ? undefined : Math.floor(((at + leadOf(duet)) % barOf(duet)) + 1);
+  const count =
+    at === null
+      ? undefined
+      : Math.floor(((at + leadOf(duet)) % barOf(duet)) / countedIn(duet.high.unit)) + 1;
   /** The hand to look at again, when it is only one of the two. */
   const off = over && two ? taps.filter((h) => !read[h]?.good) : [];
   const drum = (hand: Hand) => (
