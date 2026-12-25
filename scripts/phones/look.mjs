@@ -11,7 +11,8 @@
  *   node scripts/phones/look.mjs iphone "iPhone SE (3rd generation)" ...
  *   node scripts/phones/look.mjs android         (a running emulator, or a phone on USB: --as-is)
  *   node scripts/phones/look.mjs here webkit 1133x650 412x778 [--app]   (a browser on this computer at these
- *                                                sizes; --app leaves most lessons out)
+ *                                                sizes; --app leaves most lessons out,
+ *                                                --only=circle,hands.both looks at those alone)
  *
  * Writes phones/<phone>/*.png, phones/<phone>.json and a summary; exits 1 when
  * something does not fit.
@@ -28,6 +29,7 @@ const out = path.join(root, 'phones');
 // Not 4190: Safari refuses that port (the Fetch standard's list of blocked ones).
 const PORT = Number(process.env.PHONES_PORT ?? 4517);
 const [kind, ...names] = process.argv.slice(2);
+const only = names.find((n) => n.startsWith('--only='))?.slice(7).split(',');
 
 // ---- The screens: every step of every lesson, and the way in. ----
 const source = readFileSync(path.join(root, 'src/studio/lesson/place.ts'), 'utf8').split('export const LESSONS = {')[1].split('} as const')[0];
@@ -91,7 +93,7 @@ const screens = (instrument, course) => {
         saved: { ...app, [LESSON_KEY]: { open: id, at: { [id]: { step: i, runs: 0 } } } },
       })),
     ),
-  ].map((s, n) => ({ ...s, n, photo: s.photo || PHOTOGRAPHED.has(s.name) }));
+  ].filter((s) => !only || only.some((x) => s.name.startsWith(x))).map((s, n) => ({ ...s, n, photo: s.photo || PHOTOGRAPHED.has(s.name) }));
 };
 
 // ---- The server. ----
