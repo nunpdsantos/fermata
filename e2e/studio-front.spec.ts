@@ -297,6 +297,27 @@ for (const [w, h, lang] of [
     await context.close();
   });
 
+test('the first screen is there even where no animation ever starts', async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 402, height: 714 }, serviceWorkers: 'block' });
+  await context.addInitScript(() => {
+    window.requestAnimationFrame = () => 0;
+    Element.prototype.animate = () => ({ cancel() {}, finish() {}, play() {}, pause() {}, finished: new Promise(() => {}) }) as unknown as Animation;
+  });
+  const page = await context.newPage();
+  for (const [url, view] of [
+    ['/', 'explore'],
+    ['/?view=drill', 'drill'],
+    ['/?view=learn', 'learn'],
+  ]) {
+    await page.goto(url);
+    const panel = page.locator(`#${view}-panel`);
+    await expect(panel.locator('h1').first()).toBeAttached();
+    await expect(panel).toHaveCSS('opacity', '1');
+    expect(await panel.evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+  }
+  await context.close();
+});
+
 test('"Map" from Explore shows the map to a newcomer too', async ({ browser }) => {
   const { context, page } = await visit(browser);
   await step(page, 'first');

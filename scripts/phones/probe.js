@@ -112,6 +112,8 @@
     const wrong = [];
     const scroll = document.querySelector('.ft-scroll');
     const page = document.documentElement;
+    const panel = document.querySelector('[role="tabpanel"]');
+    if (panel && getComputedStyle(panel).opacity !== '1') wrong.push('the page has not faded in: nothing is to be seen');
     const floor = Math.min(scroll?.getBoundingClientRect().bottom ?? innerHeight, visualViewport?.height ?? innerHeight);
     const over = scroll ? scroll.scrollHeight - scroll.clientHeight : 0;
     if (over > 1 && !JOB.scrolls) wrong.push(`${over} px too tall`);
