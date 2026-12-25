@@ -37,7 +37,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone', 'voices.high', 'long.page', 'both.both', 'cadences.all', 'voices.low', 'aug.look', 'pulse.lower', 'ground.carry']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 /** Of the steps to practise, those with the most on screen: the line at home, the grade, the step in it, its screen. */
 const PRACTICE = [
@@ -48,6 +48,10 @@ const PRACTICE = [
   ['one.back', 4, 1, 0, 'back'], ['three.along', 4, 1, 1, 'along'], ['five.say', 4, 1, 2, 'say'], ['minor.read', 4, 2, 2, 'read'], ['sing.tune', 4, 2, 3, 'tune'],
   ['grand.line', 1, 3, 0, 'line'], ['tenor.first', 1, 3, 2, 'tenor'], ['turn.line', 1, 3, 3, 'line'],
   ['silent.gap', 2, 3, 1, 'gap'], ['compound.tap', 2, 3, 2, 'tap'], ['hands.both', 2, 3, 3, 'both'],
+  ['signs.line', 1, 4, 0, 'line'], ['alto.alto', 1, 4, 1, 'alto'], ['voices.say', 1, 4, 2, 'say'], ['voices.high', 1, 4, 2, 'high'], ['long.page', 1, 4, 3, 'page'],
+  ['quick.gap', 2, 4, 0, 'gap'], ['halves.value', 2, 4, 1, 'value'], ['both.both', 2, 4, 3, 'both'],
+  ['augmented.chord', 3, 4, 0, 'chord'], ['augmented.echo', 3, 4, 0, 'echo'], ['cadences.all', 3, 4, 2, 'all'], ['voices.ways', 3, 4, 3, 'ways'], ['voices.low', 3, 4, 3, 'low'],
+  ['jumps.read', 4, 4, 2, 'read'], ['clefs.say', 4, 4, 3, 'say'],
   ['bottom.chord', 3, 3, 1, 'chord'], ['dictation.rhythm', 3, 3, 3, 'rhythm'], ['others.along', 4, 3, 2, 'along'], ['two.alone', 4, 3, 3, 'alone'],
 ];
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];

@@ -45,6 +45,17 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
         return b.height > 0 && (middle > box.bottom - b.height * 0.2 || middle < box.top + b.height * 0.2);
       }).map((t) => t.textContent);
     })), `${name}: every word on the staff is inside it`).toEqual([]);
+    // The dots at the foot stand clear of the buttons beside them.
+    expect.soft(await page.locator('.ft-foot').evaluateAll((all) => all.flatMap((foot) => {
+      const dots = Array.from(foot.querySelectorAll('.ft-dots i')).map((i) => i.getBoundingClientRect());
+      if (!dots.length) return [];
+      return Array.from(foot.querySelectorAll('button')).filter((button) => {
+        const words = document.createRange();
+        words.selectNodeContents(button);
+        const { left, right } = words.getBoundingClientRect();
+        return right > dots[0].left - 3 && left < dots[dots.length - 1].right + 3;
+      }).map((button) => button.textContent);
+    })), `${name}: the dots touch no button`).toEqual([]);
     // What to press is on screen before any scrolling.
     const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
     for (const button of await page.locator('.ft-scroll button[data-call]').all()) {
