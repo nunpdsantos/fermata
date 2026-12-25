@@ -1472,6 +1472,10 @@
   .ft-lesson .ft-drums .ft-drum {
     min-height: 116px;
   }
+  /* Four answers take two rows. */
+  .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
+    --tall: clamp(130px, 100cqh - 356px, 300px);
+  }
 }
 /* All seven notes are in: their row says it, and on a small screen the room goes
    to hearing them. Once the last answer is in, that row has done its work too. */

@@ -68,6 +68,9 @@ const END = 1;
 /** Notes to tap are at least as wide as a finger, on the narrowest paper there is, in pixels. */
 const FINGER = 44;
 const PAPER = 280;
+/** The least height such paper has, but on the lowest screens; and a staff space on it, where names stand beside the clef (`GUIDED` in `Score.tsx`). */
+const PAPER_HIGH = 100;
+const GUIDED_SPACE = 8.85;
 /** Heights above the bottom line: over a stem from G, and under what hangs below the staff. */
 const TOP = 5.9;
 const BOTTOM = { plain: -2.1, eight: -3.1, named: -4.6 };
@@ -289,13 +292,17 @@ export function layOut(
   const height = top - bottom;
   // Two staves are twice as tall, and not twice as wide for it.
   const across = clef === 'grand' ? height * (size === 'line' ? 0.67 : 0.8) : height;
-  const tight = tap ? Math.min(...wide) * PAPER - FINGER * total : 0;
+  const least = Math.min(...wide);
+  const tight = tap ? least * PAPER - FINGER * total : 0;
+  /** Where the paper's height says how large a line is drawn, and not its width. */
+  const space = Math.max(PAPER_HIGH / height, guides.length ? GUIDED_SPACE : 0);
   const spread =
     columns?.spread ??
     Math.max(
       size === 'sign' ? 1.2 : 1,
       (across * LEAST[size] - begin - END) / total,
       tight > 0 ? (FINGER * (begin + END)) / tight : 0,
+      tap ? FINGER / (least * space) : 0,
     );
   const lefts = notes.map((_, i) =>
     columns

@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { layOut } from '../lesson/layOut';
 import { Score } from '../lesson/Score';
 import { write } from '../lesson/spelling';
 
@@ -46,5 +47,27 @@ describe('the names beside the clef', () => {
     const { floor, spaces } = floorOfHelp(true);
     const [, px] = /^min\(([\d.]+)px, var\(--tall\)\)$/.exec(floor)!;
     expect((Number(px) / (spaces * 10)) * 13.6).toBeGreaterThanOrEqual(12);
+  });
+});
+describe('a note to tap', () => {
+  // Paper at least 280 px wide and 100 high; the line is as large as both let it be.
+  const narrowest = (
+    notes: readonly number[],
+    more: Parameters<typeof layOut>[3],
+    names?: readonly string[],
+  ) => {
+    const line = write({ notes, beats: notes.map(() => 1) }).map((n, i) => ({ ...n, name: names?.[i] }));
+    const { width, height, placed } = layOut(line, names ? 'named' : 'plain', 'line', { ...more, tap: true });
+    const space = Math.min(280 / width, 100 / height);
+    return Math.min(...placed.map((p) => p.wide)) * space;
+  };
+  it('is as wide as a finger, with names under the notes or far below the staff', () => {
+    expect(narrowest([0, 4, 7], {})).toBeGreaterThanOrEqual(43.9);
+    expect(narrowest([-8, -7, 0, -5], {})).toBeGreaterThanOrEqual(43.9);
+    expect(narrowest([0, 2, 4, 5], {}, ['Dó', 'Ré', 'Mi', 'Sol♯'])).toBeGreaterThanOrEqual(43.9);
+  });
+  it('and with signs of the key and the names of Help before it', () => {
+    expect(narrowest([0, 4, 7], { key: 3 })).toBeGreaterThanOrEqual(43.9);
+    expect(narrowest([4, 5, 9], { key: -3, guides: [7] })).toBeGreaterThanOrEqual(43.9);
   });
 });
