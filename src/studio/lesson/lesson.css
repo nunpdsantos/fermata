@@ -290,7 +290,7 @@
   padding-inline: 2px;
 }
 /* Three words to choose from, not three chords. */
-.ft-lesson[data-step='tune'] .ft-choices button {
+.ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
   min-height: 50px;
   padding: 4px;
   font: 600 16px/1.2 var(--ft-sans);
@@ -588,7 +588,6 @@
 }
 .ft-actions .mic-switch-icon {
   display: inline-block;
-  margin-right: 8px;
   vertical-align: -3px;
 }
 /* The beats in a row, and each tap where it fell. */
@@ -1246,7 +1245,7 @@
   .ft-wave svg {
     height: 38px;
   }
-  .ft-lesson[data-step='tune'] .ft-choices button {
+  .ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
     min-height: 44px;
   }
   .ft-lesson .ft-copy {
@@ -1310,7 +1309,7 @@
   .ft-wave svg {
     height: 38px;
   }
-  .ft-lesson[data-step='tune'] .ft-choices button {
+  .ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
     min-height: 44px;
     font-size: 16px;
   }

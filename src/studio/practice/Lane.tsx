@@ -67,7 +67,8 @@ export function Lane(props: Props) {
       }
       const go = way(voice);
       if (go !== told) now.onWay((told = go));
-      if (held < HELD) return;
+      // Sung once: it is still held for a moment after.
+      if (held < HELD || target === sang) return;
       sang = target;
       now.onSung(sung(voice));
     };

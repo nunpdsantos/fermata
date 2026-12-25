@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { confirmMic } from '../../components/tuner/micAsk';
 import { micOff, useMic } from '../../services/microphone/micSwitch';
 import { microphoneSupported } from '../../services/microphone/support';
-import { Actions, Instrument, Page, type StepProps } from '../lesson/parts';
+import { Actions, Page, type StepProps } from '../lesson/parts';
 import { GAP } from '../lesson/pulse';
 import { Score } from '../lesson/Score';
 import { write } from '../lesson/spelling';
@@ -95,6 +95,33 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
           : compare
             ? w('Now sing it all', 'Agora canta tudo', 'Ahora cántalo todo')
             : w('Sing. Was it the same?', 'Canta. Ficou igual?', 'Canta. ¿Ha salido igual?');
+  const staff = (
+    <Score
+      key={round}
+      notes={write({ notes, beats, ...line }).map((x) => ({
+        ...x,
+        name: read && !finished ? undefined : name(x.n!),
+      }))}
+      look={(i) =>
+        i === at
+          ? 'on'
+          : finished
+            ? 'right'
+            : i < sung.length
+              ? 'have'
+              : listening && heard && i === next
+                ? 'next'
+                : undefined
+      }
+      follow={at ?? (listening ? next : undefined)}
+      eight={eight}
+      named
+      size={listening || beats ? undefined : 'big'}
+      bar={line.bar}
+      meter={!!beats}
+      signature={line.signature}
+    />
+  );
   return (
     <Page
       label={`${label} · ${round + 1} / ${lines.length}`}
@@ -114,7 +141,9 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
       }
       call={listening && !!heard && !finished && !sounding}
       stage={
-        listening ? (
+        !listening ? (
+          staff
+        ) : (
           <Lane
             name={read ? '?' : name(notes[next])}
             target={target}
@@ -127,41 +156,10 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
               if (sung.length + 1 === notes.length) finish();
             }}
           />
-        ) : (
-          <Instrument
-            player={player}
-            flats={line.flats}
-            hold={octave.hold}
-            grip={octave.show(at === null ? [] : [octave.at(notes[at])], line.flats)}
-            lit={at === null ? [] : [octave.at(notes[at])]}
-          />
         )
       }
     >
-      <Score
-        key={round}
-        notes={write({ notes, beats, ...line }).map((x) => ({
-          ...x,
-          name: read && !finished ? undefined : name(x.n!),
-        }))}
-        look={(i) =>
-          i === at
-            ? 'on'
-            : finished
-              ? 'right'
-              : i < sung.length
-                ? 'have'
-                : listening && heard && i === next
-                  ? 'next'
-                  : undefined
-        }
-        follow={at ?? (listening ? next : undefined)}
-        eight={eight}
-        named
-        bar={line.bar}
-        meter={!!beats}
-        signature={line.signature}
-      />
+      {listening && staff}
       {!listening && (
         <div
           className="ft-choices"
