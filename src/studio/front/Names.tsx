@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { useWords } from '../words';
 import { COURSE, LEVELS } from './course';
-import { begin, showNames, useCourse } from './front';
+import { begin, showNames, useCourse, useFront } from './front';
 import './front.css';
 
 /** The map in words: every lesson by its name, for whoever looks for one. A name opens it. */
@@ -10,6 +10,7 @@ export default function Names() {
   const { w } = useWords();
   const frame = useFresh<HTMLDivElement>('names');
   const { done, next } = useCourse();
+  const course = useFront((s) => s.course);
   const here = next === undefined ? undefined : COURSE[next].id;
   // The list opens at the learner's level, with the lesson they are at in sight.
   const row = useRef<HTMLButtonElement>(null);
@@ -72,7 +73,8 @@ export default function Names() {
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
         <button onClick={() => showNames(false)}>
-          <span aria-hidden="true">‹</span> {w('Map', 'Mapa', 'Mapa')}
+          <span aria-hidden="true">‹</span>{' '}
+          {course ? w('Map', 'Mapa', 'Mapa') : w('Home', 'Início', 'Inicio')}
         </button>
       </nav>
     </div>

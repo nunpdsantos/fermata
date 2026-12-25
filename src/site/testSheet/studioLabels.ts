@@ -14,6 +14,7 @@ export const STUDIO_LABELS = {
   start: label('Start', 'Começar', 'Empezar'),
   iPlay: label('I already play', 'Já sei tocar', 'Ya sé tocar'),
   firstTune: label('Your first tune', 'A tua primeira melodia', 'Tu primera melodía'),
+  lessons: label('Lessons', 'Aulas', 'Lecciones'),
   firstNotes: label('First notes', 'Primeiras notas', 'Primeras notas'),
   threeAtOnce: label('Three at once', 'Três de uma vez', 'Tres a la vez'),
   playAlong: label('Play along', 'Com a banda', 'Con la banda'),

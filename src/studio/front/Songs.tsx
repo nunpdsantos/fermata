@@ -77,7 +77,7 @@ function List() {
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
         <button onClick={() => showSong(null)}>
-          <span aria-hidden="true">‹</span> {w('Map', 'Mapa', 'Mapa')}
+          <span aria-hidden="true">‹</span> {w('Home', 'Início', 'Inicio')}
         </button>
       </nav>
     </div>

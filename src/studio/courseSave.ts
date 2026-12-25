@@ -5,7 +5,7 @@
  */
 /** Where the learner is in each lesson (lesson/place.ts). */
 export const LESSON_KEY = 'fermatina.studio.lesson.v1';
-/** The first tune, the level and the lesson the learner is at, the songs played whole (front/front.ts). */
+/** The first tune, the level and the lesson the learner is at, the songs played whole, the steps practised (front/front.ts). */
 export const FRONT_KEY = 'fermatina.studio.front.v1';
 export type CourseKey = typeof LESSON_KEY | typeof FRONT_KEY;
 
@@ -35,6 +35,10 @@ export function readPlace(v: unknown): Place {
   };
 }
 
+/** How many times each step of a skill was practised (practice/skills.ts); added in release 27. */
+export const readSteps = (v: unknown): Record<string, number> =>
+  Object.fromEntries(Object.entries(isObj(v) ? v : {}).map(([id, n]) => [id, count(n)]));
+
 const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }> = {
   [LESSON_KEY]: (saved) => {
     const at = Object.entries(isObj(saved.at) ? saved.at : {}).map(
@@ -52,8 +56,10 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       level: count(saved.level),
       last: typeof saved.last === 'string' ? saved.last : null,
       known: Array.isArray(saved.known) ? saved.known.filter((id) => typeof id === 'string') : [],
+      steps: readSteps(saved.steps),
     };
-    return { read, begun: read.played || read.past || read.level > 0 || read.known.length > 0 };
+    const begun = read.played || read.past || read.level > 0 || read.known.length > 0;
+    return { read, begun: begun || Object.values(read.steps).some((n) => n > 0) };
   },
 };
 export const isCourseKey = (key: string): key is CourseKey => key === LESSON_KEY || key === FRONT_KEY;

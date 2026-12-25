@@ -164,7 +164,8 @@ export function oompah(gap: number, lead: number): Score {
 /** "1, 2, 3 and": how each note of a tune is counted; in brackets the beats that no note begins on. */
 export function counts({ notes, beats, bar: n = 4 }: Tune<Sound>, and: string): string[] {
   return starts(beats).map((b, i) => {
-    const said = b % 1 ? and : String((b % n) + 1);
+    // Between a beat and its half nothing is said.
+    const said = b % 1 === 0 ? String((b % n) + 1) : b % 1 === 0.5 ? and : '';
     const on = Array.from({ length: Math.ceil(b + beats[i]) - Math.floor(b) - 1 }, (_, k) => {
       return String(((Math.floor(b) + k + 1) % n) + 1);
     });

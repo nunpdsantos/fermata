@@ -70,6 +70,10 @@ describe('English is spelt the British way (the owner\'s ruling, 18 November 202
     expect(signs).toContain('Whole note');
     expect(signs).not.toContain('Semibreve');
     expect(signs).not.toContain('Redonda');
+    const names = corpus.filter(([w]) => w.startsWith('src/studio/practice/skills.ts')).map(([, t]) => t);
+    expect(names).toContain('Quarter, half, whole');
+    expect(names).not.toContain('Da semínima à semibreve');
+    expect(names).not.toContain('Negra, blanca, redonda');
   });
 
   it('no American form in any English text a learner reads', () => {

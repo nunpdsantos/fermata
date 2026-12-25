@@ -2,7 +2,7 @@ import { test, expect, type Browser } from '@playwright/test';
 import { main, next, on, perform, press, visit, type Opts } from './helpers/studioLessons';
 
 /**
- * "Songs", on the map (23 December 2026): the songs of the course, whole, each from the lesson that
+ * "Songs", at home (23 December 2026): the songs of the course, whole, each from the lesson that
  * teaches the last of what it needs. Their notes are checked in
  * src/studio/__tests__/tunes.test.ts.
  */
@@ -20,7 +20,7 @@ async function open(browser: Browser, done: readonly string[], size: Opts = {}) 
     }));
   }, done);
   await v.page.reload();
-  await on(v.page, 'path');
+  await on(v.page, 'home');
   return v;
 }
 const SIZES: readonly Opts[] = [
@@ -78,22 +78,22 @@ test('a song is earned by its lesson, played, played in time, and wears its mark
   await look('played in time');
   await page.locator('.ft-foot button').first().click();
   await expect(page.getByRole('button', { name: /Hot Cross Buns/ }).getByLabel(/played whole/)).toBeVisible();
-  // Back, as a phone does it: from the list to the map, and it is all still there after a reload.
+  // Back, as a phone does it: from the list home, and it is all still there after a reload.
   await page.goBack();
-  await on(page, 'path');
+  await on(page, 'home');
   await page.reload();
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(page.getByLabel(/played whole/)).toHaveCount(1);
   await page.getByRole('button', { name: /Ode to Joy/ }).click();
   await page.goBack();
   await on(page, 'songs');
-  // "Map" goes there from a song at once, and so does the Learn tab.
+  // "Home" goes there from a song at once, and so does the Learn tab.
   await page.getByRole('button', { name: /Ode to Joy/ }).click();
-  await page.getByRole('button', { name: 'Map', exact: true }).click();
-  await on(page, 'path');
+  await page.locator('.ft-tomap').click();
+  await on(page, 'home');
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await page.getByRole('tab', { name: 'Learn' }).or(page.getByRole('button', { name: 'Learn', exact: true })).first().click();
-  await on(page, 'path');
+  await on(page, 'home');
   await v.context.close();
 });
 

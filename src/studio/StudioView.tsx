@@ -2,8 +2,18 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { receiveSelection } from './actions';
-import { openMap, showNames, showSong, showTune, useFront } from './front/front';
+import {
+  closePractice,
+  openHome,
+  showCourse,
+  showNames,
+  showSkill,
+  showSong,
+  showTune,
+  useFront,
+} from './front/front';
 import { closeLesson, Leave, useLesson, type LessonId } from './lesson/place';
+import type { ReadStep, RhythmStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 
@@ -48,7 +58,22 @@ const SCREENS = {
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Songs = lazy(() => import('./front/Songs'));
 const Names = lazy(() => import('./front/Names'));
+const Home = lazy(() => import('./front/Home'));
 const Path = lazy(() => import('./front/Path'));
+const Skill = lazy(() => import('./front/Skill'));
+const ReadPractice = lazy(() => import('./practice/ReadPractice'));
+const RhythmPractice = lazy(() => import('./practice/RhythmPractice'));
+/** One step of a skill. */
+function Practising() {
+  const id = useFront((s) => s.practice);
+  if (!id) return null;
+  const [skill, step] = id.split('.');
+  return skill === 'read' ? (
+    <ReadPractice key={id} step={step as ReadStep} />
+  ) : (
+    <RhythmPractice key={id} step={step as RhythmStep} />
+  );
+}
 const Playground = lazy(() => import('./front/Playground'));
 
 /** The button that led here is gone: the keyboard, and a screen reader, go on from the new screen's title. */
@@ -60,27 +85,33 @@ function Arrived() {
   return null;
 }
 
-/** Studio's screen: in Learn the course (its map, a lesson, a song), in Explore something to play, or every tool. */
+/** Studio's screen: in Learn home and what it opens (the course, a skill, a lesson, a song), in Explore something to play, or every tool. */
 export default function StudioView() {
   const open = useLesson((s) => s.open);
   const tune = useFront((s) => s.tune);
   const past = useFront((s) => s.past);
   const song = useFront((s) => s.song);
+  const course = useFront((s) => s.course);
   const names = useFront((s) => s.names);
+  const skill = useFront((s) => s.skill);
+  const practice = useFront((s) => s.practice);
   const path = useStudio((s) => s.path);
   const tools = useStudio((s) => s.tools);
   const kept = useStudio((s) => s.kept);
   const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
-  // The lessons by name: Back goes to the map, and from a lesson opened there to the list.
+  // A phone's Back: the map of the course and the steps of a skill lie over home, the lessons by name over either.
+  useBackLayer(path === 'learn' && course, () => showCourse(false));
+  useBackLayer(path === 'learn' && !!skill, () => showSkill(null));
   useBackLayer(path === 'learn' && names, () => showNames(false));
-  // A phone's Back: from a lesson to the map, from every tool to the simple Explore, or to the map that opened it.
+  // What was opened from there goes back there; every tool to the simple Explore, or to home if that opened it.
   useBackLayer(path === 'learn' && !!open, closeLesson);
+  useBackLayer(path === 'learn' && !open && !!practice, closePractice);
   useBackLayer(path === 'learn' && !open && tune && past, () => showTune(false));
-  // From a song to the list of them, and from the list to the map.
+  // From a song to the list of them, and from the list home.
   useBackLayer(path === 'learn' && !open && !!song, () => showSong(null));
   useBackLayer(path === 'learn' && !open && !!song && song !== 'list', () => showSong('list'));
-  useBackLayer(path !== 'learn' && map, openMap);
+  useBackLayer(path !== 'learn' && map, openHome);
   useBackLayer(path !== 'learn' && tools && !kept, () => setStudio({ tools: false, path: 'explore' }));
   useEffect(() => {
     if (kept && !tools) setStudio({ kept: false });
@@ -89,13 +120,19 @@ export default function StudioView() {
     path === 'learn'
       ? open
         ? SCREENS[open]
-        : tune
-          ? FirstTune
-          : song
-            ? Songs
-            : names
-              ? Names
-              : Path
+        : practice
+          ? Practising
+          : tune
+            ? FirstTune
+            : song
+              ? Songs
+              : names
+                ? Names
+                : skill
+                  ? Skill
+                  : course
+                    ? Path
+                    : Home
       : path === 'explore' && !tools
         ? Playground
         : null;
@@ -106,10 +143,10 @@ export default function StudioView() {
   }, [asked]);
   return Screen ? (
     <Suspense fallback={null}>
-      <Leave value={openMap}>
+      <Leave value={openHome}>
         <Screen />
       </Leave>
-      <Arrived key={[path, open, tune, song, names].join()} />
+      <Arrived key={[path, open, practice, tune, song, names, skill, course].join()} />
     </Suspense>
   ) : (
     <Studio />

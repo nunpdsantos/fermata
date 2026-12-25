@@ -116,7 +116,7 @@ test.describe('the course, after the review', () => {
     await context.close();
   });
 
-  test('Done twice, on the smallest phone, stays on the path', async ({ browser }) => {
+  test('Done twice, on the smallest phone, stays at home', async ({ browser }) => {
     const { context, page } = await visit(browser, '/?try=start', { w: 320, h: 568 });
     await page.evaluate(
       (key) => {
@@ -126,6 +126,7 @@ test.describe('the course, after the review', () => {
       KEY,
     );
     await page.reload();
+    await page.locator('.ft-line').first().click();
     await page.locator('.ft-climb button').nth(2).click();
     await page.locator('.ft-go').click();
     await on(page, 'under');
@@ -135,7 +136,7 @@ test.describe('the course, after the review', () => {
     await page.waitForTimeout(150);
     await page.touchscreen.tap(...at);
     await page.waitForTimeout(600);
-    await expect(page.locator('.ft-lesson')).toHaveAttribute('data-step', 'path');
+    await expect(page.locator('.ft-lesson')).toHaveAttribute('data-step', 'home');
     expect((await saved(page)).at.beat).toMatchObject({ done: true, runs: 1 });
     await context.close();
   });

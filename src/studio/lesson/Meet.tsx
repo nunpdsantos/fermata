@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
+import type { Span } from './highLow';
 import { Score } from './Score';
 import { write } from './spelling';
 import { useNames } from './useNames';
@@ -14,15 +15,17 @@ interface Props extends StepProps {
   /** What helps to find each of them. */
   hints: readonly string[];
   flats?: readonly number[];
+  span?: Span;
+  bass?: boolean;
   won: string;
   wonCopy: string;
   /** "Hear all three". */
   hear: string;
 }
 /** New notes, one at a time: where each is written, its name, and where it is played. */
-export function Meet({ player, done, label, notes, hints, flats, won, wonCopy, hear }: Props) {
+export function Meet({ player, done, label, notes, hints, flats, span, bass, won, wonCopy, hear }: Props) {
   const { w } = useWords();
-  const octave = useOctave(player);
+  const octave = useOctave(player, span, bass);
   const eight = useEight(player);
   const name = useNames(flats);
   const say = useSlip(flats);
@@ -82,6 +85,7 @@ export function Meet({ player, done, label, notes, hints, flats, won, wonCopy, h
         }))}
         look={(i) => (i === at ? 'on' : i < found ? 'have' : i === found ? 'next' : undefined)}
         eight={eight}
+        bass={bass}
         named
       />
       <Actions

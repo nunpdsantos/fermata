@@ -51,12 +51,14 @@ for (const lang of ['en', 'pt', 'es'] as const)
     const chooser = fresh.page.waitForEvent('filechooser');
     await fresh.page.getByRole('button', { name: w.in }).click();
     await (await chooser).setFiles(path);
-    // It opens on the map, at the level and the lesson they had reached.
+    // It opens at home, on the lesson they had reached, and the map of the course is as they left it.
     await expect(fresh.page.locator('.ft-go')).toContainText('3 / 5', { timeout: 15_000 });
     expect(asked.split(w.part)).toHaveLength(2);
+    await fresh.page.locator('.ft-line').first().click();
     await expect(fresh.page.locator('.ft-tally')).toHaveText(w.tally);
     await expect(fresh.page.locator('.ft-map h2 [role="img"]')).toHaveCount(2);
     await expect(fresh.page.locator(`.ft-climb [aria-label$="${w.played}"]`)).toHaveCount(12);
+    await fresh.page.locator('.ft-foot button').first().click();
     await fresh.page.getByRole('button', { name: w.songs, exact: true }).click();
     await expect(fresh.page.locator('.ft-tally')).toHaveText('1 / 9');
     const [lessons, front] = await saves(fresh.page);

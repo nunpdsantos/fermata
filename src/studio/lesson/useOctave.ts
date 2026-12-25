@@ -8,12 +8,13 @@ import type { Player } from './usePlayer';
 /**
  * The octave the lesson uses on the learner's own instrument, and how to show
  * it. `span`: what it needs in view, when that is not exactly the octave.
+ * `bass`: the octave below middle C, where the bass clef is read.
  */
-export function useOctave(player: Player, span: Span = {}) {
+export function useOctave(player: Player, span: Span = {}, bass = false) {
   const { under = 0, over = OCTAVE } = span;
   const capo = useAppStore((s) => s.capoFret);
   const { piano, opens } = player;
-  const low = lowestC(piano, opens, capo, under);
+  const low = bass && piano ? 48 : lowestC(piano, opens, capo, under);
   const frets = fretsFor(low, opens, capo, span);
   return {
     low,

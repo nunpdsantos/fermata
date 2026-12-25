@@ -73,8 +73,30 @@
       document.querySelector('.ft-foot button').click();
       await shown('.ft-climb');
     },
+    /** From home to the map of the course. */
+    async course() {
+      document.querySelector('.ft-line').click();
+      await shown('.ft-front[data-step="path"]');
+    },
+    /** The steps of a skill; and one of its steps, at one of its screens. */
+    async skill() {
+      all('.ft-line')[JOB.at[0]].click();
+      await shown('.ft-front[data-step="skill"]');
+    },
+    async practice() {
+      await ACTS.skill();
+      all('.ft-steps button')[JOB.at[1]].click();
+      await shown('.ft-dots');
+      while (document.querySelector('.ft-lesson').dataset.step !== JOB.at[2]) {
+        const was = document.querySelector('.ft-lesson').dataset.step;
+        all('.ft-foot button').at(-1).click();
+        await until(() => document.querySelector('.ft-lesson').dataset.step !== was, `the screen after ${was}`);
+        if (!document.querySelector('.ft-dots')) throw new Error(`no screen called ${JOB.at[2]}`);
+      }
+    },
     /** The last lesson of all is picked at the foot of the map: its name and its button stay in sight. */
     async later() {
+      await ACTS.course();
       const last = all('.ft-climb button').at(-1);
       last.scrollIntoView({ block: 'center' });
       await wait(100);

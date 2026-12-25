@@ -29,12 +29,13 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
   const app = (key: string) => key.split('.').reduce((node, part) => node[part], words) as unknown as string;
   const tab = (page: Page, key: string) => page.locator('.ft-paths').getByRole('button', { name: app(key), exact: true }).click();
   /** Learn's first screen: once more when it brings back a lesson left half done, as the hints say. */
-  const path = async (page: Page) => {
+  const home = async (page: Page) => {
     await tab(page, 'nav.learn');
     await expect(page.locator('.ft-topics')).toHaveCount(0);
-    if ((await page.locator('.ft-lesson').getAttribute('data-step')) !== 'path') await tab(page, 'nav.learn');
-    await on(page, 'path');
+    if ((await page.locator('.ft-lesson').getAttribute('data-step')) !== 'home') await tab(page, 'nav.learn');
+    await on(page, 'home');
   };
+  const lessons = (page: Page) => page.locator('.ft-line', { hasText: label('lessons') }).click();
   const foot = (page: Page, id: StudioLabel) => page.locator('.ft-topics').getByRole('button', { name: label(id) }).click();
   /** The hint names what is about to be pressed. */
   const says = (which: 'new' | 'player', id: string, ...names: string[]) => {
@@ -51,17 +52,18 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await press(v, ...ODE);
     says('new', 'n2', label('next'), label('start'));
     await page.locator('.ft-foot').getByRole('button', { name: label('next') }).click();
-    await on(page, 'path');
+    await on(page, 'home');
     await page.getByRole('button', { name: label('start'), exact: true }).click();
-    await expect(page.locator('.ft-lesson[data-step="path"]')).toHaveCount(0);
+    await expect(page.locator('.ft-lesson[data-step="home"]')).toHaveCount(0);
     // n4: the picture of the instrument.
     await page.locator('.app-topbar .ft-voice').click();
     await page.getByRole('dialog').getByRole('button', { name: /Guitar/ }).click();
     await expect(page.locator('.ft-guitar').first()).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    // n5: the levels, under the next lesson.
-    says('new', 'n5', app('nav.learn'), label('firstNotes'));
-    await path(page);
+    // n5: the levels, behind the first line at home.
+    says('new', 'n5', app('nav.learn'), label('lessons'), label('firstNotes'));
+    await home(page);
+    await lessons(page);
     await expect(page.locator('.ft-map h2', { hasText: label('firstNotes') })).toContainText('2');
     // n6: the band.
     says('new', 'n6', app('nav.explore'), label('playAlong'));
@@ -74,7 +76,7 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await expect(page.getByRole('menuitem', { name: app('report.menuItem') })).toBeVisible();
     // n7: opened again from the sheet, the next lesson is waiting.
     await page.goto(openAppHref(lang));
-    await on(page, 'path');
+    await on(page, 'home');
     await expect(page.locator('.ft-go')).toBeVisible();
     expect(v.errors).toEqual([]);
     await v.context.close();
@@ -130,7 +132,9 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     expect(sheet[lang].guide.sections[4].items[3]).toContain(idea);
     await page.keyboard.press('Escape');
     // p7: level 6, its first note.
-    await path(page);
+    says('player', 'p7', app('nav.learn'), label('lessons'));
+    await home(page);
+    await lessons(page);
     await page.locator('.ft-map section', { hasText: /^6/ }).locator('.ft-climb button').first().click();
     await expect(page.locator('h1.ft-question')).toHaveText(label('threeAtOnce'));
     await page.locator('.ft-go').click();

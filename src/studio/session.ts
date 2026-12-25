@@ -176,7 +176,7 @@ export function openLearn() {
   showPath('learn');
   setStudio({ lesson: false });
 }
-/** Explore from the map, simple or with every tool: a phone's Back returns to the map from either. */
+/** Explore from home, simple or with every tool: a phone's Back returns there from either. */
 export function exploreFromMap(tools: boolean) {
   showPath('explore');
   setStudio({ tools, kept: tools, map: true });

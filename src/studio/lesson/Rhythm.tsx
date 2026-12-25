@@ -1,14 +1,15 @@
 import { CLEF_ROOM, layOut, S } from './layOut';
 import { NoteShape } from './NoteShape';
-import type { Sound, Tune } from './staff';
+import { THIRD, type Sound, type Tune } from './staff';
 
 /** A rhythm by itself, without a staff: what an answer looks like. */
 export function Rhythm({ tune }: { tune: Tune<Sound> }) {
   const notes = tune.notes.map((n, i) => ({ n: n && 4, beats: tune.beats[i] }));
-  const { placed, width, y } = layOut(notes, 'plain', 'sign', { bar: Infinity });
+  const { placed, width, y } = layOut(notes, 'plain', 'sign', { bar: Infinity, unit: tune.unit });
   // A rest by itself has no stem over it: it can be larger.
   const rest = tune.notes.every((n) => n === null);
-  const [left, top, foot] = [CLEF_ROOM * S, y(rest ? 3.7 : 3.8), y(rest ? 0.3 : -0.8)];
+  const over = tune.beats.includes(THIRD) ? 5.1 : 3.8;
+  const [left, top, foot] = [CLEF_ROOM * S, y(rest ? 3.7 : over), y(rest ? 0.3 : -0.8)];
   return (
     <svg
       className="ft-rhythm-sign"
@@ -16,7 +17,7 @@ export function Rhythm({ tune }: { tune: Tune<Sound> }) {
       aria-hidden="true"
     >
       {placed.map((note, i) => (
-        <NoteShape key={i} note={note} next={placed[i + 1]} y={y} bare />
+        <NoteShape key={i} note={note} y={y} bare />
       ))}
     </svg>
   );

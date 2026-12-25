@@ -47,16 +47,30 @@
   border-color: var(--ft-rule);
   color: var(--ft-dim);
 }
-/* The map: a line of music for each level, a note for each lesson one step
-   higher than the one before, filled once it has been played. */
+/* Home and the map of the course: a line of music for each skill or level, a
+   note for each step of it one place higher than the one before, filled once
+   it has been done. */
 .ft-map {
-  /* Between two lines of a staff: a phone just takes six staves, a tablet has room for bigger ones. */
-  --gap: clamp(6.5px, (100cqh - 395px) / 40, 13px);
+  /* Between two lines of a staff: what the screen leaves for so many staves, each with its name over it. */
+  --gap: clamp(
+    var(--least, 6px),
+    (100cqh - 165px - var(--lines) * 21px - var(--rest, 0px)) / (var(--lines) * 6.7),
+    min(18px, (min(100cqw, 660px) - 40px) * 0.029)
+  );
+}
+.ft-front[data-step='home'] .ft-map {
+  /* The doors under them. */
+  --rest: 145px;
+}
+.ft-front[data-step='home']:has(.ft-more [data-wide]) .ft-map {
+  /* And the offer to install. */
+  --rest: 200px;
 }
 .ft-map section {
   padding-top: 2px;
 }
 .ft-map h2,
+.ft-line-name,
 .ft-more h2 {
   display: flex;
   align-items: baseline;
@@ -66,31 +80,36 @@
   font-weight: 620;
   line-height: 1.2;
 }
-.ft-map h2 b {
+.ft-map h2 b,
+.ft-line-name b {
   font: 560 17px/1 var(--ft-serif);
 }
-.ft-map h2 span {
+.ft-map h2 span,
+.ft-line-name span {
   margin-left: auto;
   font-size: 14px;
   font-weight: 450;
   font-variant-numeric: tabular-nums;
 }
-.ft-map h2 i {
+.ft-map h2 i,
+.ft-line-name i {
   color: var(--ft-green);
   font-style: normal;
   font-weight: 800;
 }
 .ft-map section[data-now] h2,
+.ft-line-name,
 .ft-more h2 {
   color: var(--text);
 }
-.ft-map section[data-now] h2 b {
+.ft-map section[data-now] h2 b,
+.ft-line-name b {
   color: var(--ft-fire);
 }
 .ft-climb {
   --edge: max(7.5px, var(--gap) * 1.3 - 1px);
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(var(--notes, 6), 1fr);
   height: calc(var(--gap) * 4 + var(--edge) * 2);
   background: repeating-linear-gradient(
       to bottom,
@@ -99,7 +118,13 @@
     )
     0 var(--edge) / 100% calc(var(--gap) * 4 + 1px) no-repeat;
 }
-.ft-climb button {
+.ft-line {
+  display: block;
+  width: 100%;
+  padding-top: 2px;
+  text-align: left;
+}
+.ft-climb > * {
   position: relative;
   /* Never lower than a finger needs, whatever the staff. */
   height: max(100%, 44px);
@@ -133,17 +158,23 @@
   animation: ft-filled 0.7s ease-out 0.25s backwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ft-climb [data-filled] i {
+  .ft-climb [data-filled] i,
+  .ft-steps [data-filled] {
     animation: none;
   }
 }
 .ft-climb [data-next] i {
   border-color: var(--ft-green);
 }
-.ft-climb [aria-pressed='true'] i::after {
+/* The ring is not drawn on the tilted note: the corners of its box would stand out of the button. */
+.ft-climb [data-here]::after {
   content: '';
   position: absolute;
-  inset: calc(var(--gap) * -1.55) calc(var(--gap) * -1.05);
+  left: 50%;
+  top: calc(50% + var(--gap) * (2 - var(--up) / 2) + 0.5px);
+  width: calc(var(--gap) * 5.2);
+  height: calc(var(--gap) * 5.2);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid var(--ft-fire);
 }
@@ -176,23 +207,23 @@
   font-weight: 450;
 }
 /* What a note is called, and the button that opens it, stay in sight wherever the map has been moved to. */
-.ft-front[data-step='path'] .ft-controls {
+.ft-front:is([data-step='path'], [data-step='skill']) .ft-controls {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--bg);
 }
 /* Beside the map on a wide screen, the two together in the middle. */
-.ft-front[data-step='path'] .ft-scroll {
+.ft-front:is([data-step='home'], [data-step='path'], [data-step='skill']) .ft-scroll {
   display: grid;
 }
-.ft-front[data-step='path'] .ft-page {
+.ft-front:is([data-step='home'], [data-step='path'], [data-step='skill']) .ft-page {
   grid-template-rows: auto 1fr;
   align-items: start;
   row-gap: 14px;
   min-height: 0;
 }
-.ft-front[data-step='path'] .ft-map {
+.ft-front :is(.ft-map, .ft-steps) {
   grid-column: 2;
   grid-row: 1 / 3;
 }
@@ -281,18 +312,29 @@
 .ft-names button.ft-level {
   min-height: 48px;
 }
-.ft-names .ft-level > i {
+/* The steps of a skill: the figures each is about beside its name. */
+.ft-steps button.ft-level {
+  grid-template-columns: 34px 1fr auto auto;
+  min-height: 48px;
+}
+.ft-steps .ft-rhythm-sign {
+  height: 30px;
+}
+.ft-steps [data-filled] {
+  animation: ft-filled 0.7s ease-out 0.25s backwards;
+}
+:is(.ft-names, .ft-steps) .ft-level > i {
   width: 18px;
   height: 12px;
   transform: rotate(-18deg);
   border-radius: 50%;
   border: 2px solid var(--ft-dim);
 }
-.ft-names .ft-level > i[data-done] {
+:is(.ft-names, .ft-steps) .ft-level > i[data-done] {
   background: var(--ft-green);
   border-color: var(--ft-green);
 }
-.ft-names [data-here] > i {
+:is(.ft-names, .ft-steps) [data-here] > i {
   border-color: var(--ft-green);
   outline: 2px solid var(--ft-fire);
   outline-offset: 4px;
@@ -373,8 +415,15 @@
   .ft-front .ft-copy {
     min-height: 1.6em;
   }
+  /* What a tall phone has to spare goes between the lines. */
+  .ft-front .ft-map {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
   /* The map takes the phone from top to bottom. */
-  .ft-front[data-step='path'] .ft-page {
+  .ft-front:is([data-step='home'], [data-step='path'], [data-step='skill']) .ft-page {
     display: flex;
     height: auto;
     min-height: 100%;
@@ -382,13 +431,13 @@
     padding-block: 0 8px;
     gap: 0;
   }
-  .ft-front[data-step='path'] .ft-controls {
+  .ft-front:is([data-step='home'], [data-step='path'], [data-step='skill']) .ft-controls {
     padding-bottom: 6px;
   }
-  .ft-front[data-step='path'] :is(.ft-context, .ft-overline) {
+  .ft-front:is([data-step='home'], [data-step='path'], [data-step='skill']) :is(.ft-context, .ft-overline) {
     min-height: 30px;
   }
-  .ft-front[data-step='path'] .ft-go {
+  .ft-front:is([data-step='home'], [data-step='path'], [data-step='skill']) .ft-go {
     min-height: 52px;
     margin-top: 8px;
   }
@@ -398,7 +447,28 @@
   height: calc(60px + env(safe-area-inset-bottom));
   font-size: 16px;
 }
+/* A low screen: the title and the button say it, and home stays one screen. */
+@media (max-height: 760px) {
+  .ft-front[data-step='home'] .ft-copy {
+    display: none;
+  }
+}
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  /* The smallest phones: home is still one screen. */
+  .ft-front[data-step='home'] {
+    --least: 5px;
+  }
+  .ft-front[data-step='home'] .ft-question {
+    font-size: min(27px, 7.3vw);
+  }
+  .ft-front[data-step='home'] .ft-go {
+    min-height: 44px;
+    margin-top: 9px;
+  }
+  .ft-front[data-step='home'] .ft-more {
+    margin-top: 0;
+    padding-top: 4px;
+  }
   .ft-front .ft-song {
     margin-top: 6px;
   }

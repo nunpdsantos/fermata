@@ -10,7 +10,7 @@ import { onLearnTab, useStudio } from '../session';
  * own: a lesson opens again where it was left, and nothing else in the app
  * reads or counts it but the backup file (courseSave.ts).
  *
- * They are opened by the map, Learn's first screen (front/Path.tsx), and by
+ * They are opened by home, Learn's first screen (front/Home.tsx), by the map of the course (front/Path.tsx), and by
  * `/?try=<id>`. The older lessons of the same names are as they were.
  */
 export const LESSONS = {
@@ -113,7 +113,7 @@ export const goToStep = (step: number) => move((p) => ({ ...p, step }));
 export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }));
 export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
-/** What a screen's "Map" does: StudioView gives it the map; on its own, a lesson closes. */
+/** What a screen's "Home" does: StudioView gives it the way there; on its own, a lesson closes. */
 export const Leave = createContext(closeLesson);
 onLearnTab(closeLesson);
 /** Its last screen has been played, however it is left from here. */

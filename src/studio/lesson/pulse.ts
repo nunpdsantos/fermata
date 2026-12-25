@@ -14,8 +14,10 @@ export const LINE: readonly number[] = [1, 1, 1, 1, 1, 1, 2];
 export const MIDDLE_C = 60;
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
+/** Thirds and quarters of a beat add up to whole ones, whatever the computer's own rounding. */
+export const exact = (beat: number) => Math.round(beat * 48) / 48;
 /** The beat each note of a rhythm begins on. */
-export const starts = (beats: readonly number[]) => beats.map((_, i) => sum(beats.slice(0, i)));
+export const starts = (beats: readonly number[]) => beats.map((_, i) => exact(sum(beats.slice(0, i))));
 
 export interface Score {
   notes: TimedNote[];
@@ -79,6 +81,35 @@ export function ticks(beats: number, lead: number, gap = GAP, bar = 4): Score {
   });
   return { ...score, notes };
 }
+/** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Counted in quarter notes, as every rhythm here. */
+export function sixes(beats: number, lead: number, gap = GAP, bar = 3): Score {
+  const all = Array.from({ length: (beats + lead) * 2 }, (_, i) => i / 2);
+  return {
+    notes: [
+      ...all.map((b) => {
+        const [first, strong] = [b % bar === 0, b % 1.5 === 0];
+        return {
+          note: tone(first ? 84 : 79),
+          at: b * gap,
+          duration: 0.12,
+          volume: first ? 0.42 : strong ? 0.32 : 0.12,
+        };
+      }),
+      { note: tone(79), at: (beats + lead) * gap, duration: 0.01, volume: 0 },
+    ],
+    at: [...all.map((b) => b - lead), beats],
+    length: (beats + lead) * gap,
+  };
+}
+/** In 6/8 the dotted quarter note goes along at about a beat's pace: a quarter note lasts this much of one. */
+export const PACE_OF_SIXES = 0.8;
+/** What is heard under a rhythm while it goes by: a tick on every beat, or in 6/8 on every eighth note. */
+export const under = (
+  beats: number,
+  lead: number,
+  gap: number,
+  { bar, unit }: { bar?: number; unit?: number },
+) => (unit === 1.5 ? sixes(beats, lead, gap, bar) : ticks(beats, lead, gap, bar));
 /** Several things at once, in the order they come. */
 export function together(...scores: readonly Score[]): Score {
   const events = scores.flatMap((s) => s.notes.map((note, i) => ({ note, at: s.at[i] })));
@@ -89,12 +120,14 @@ export function together(...scores: readonly Score[]): Score {
     length: Math.max(...scores.map((s) => s.length)),
   };
 }
-/** Nothing to hear between two beats, but the screen is told: for notes shorter than one. */
-export const between = (beats: number, lead: number, gap = GAP): Score => {
-  const all = Array.from({ length: beats + lead }, (_, i) => i + 0.5);
+/** Nothing to hear between two beats, but the screen is told: for notes shorter than one, `grid` the shortest. */
+export const between = (beats: number, lead: number, gap = GAP, grid = 0.5): Score => {
+  const all = Array.from({ length: Math.round((beats + lead) / grid) }, (_, i) => exact(i * grid)).filter(
+    (b) => b % 1,
+  );
   return {
     notes: all.map((b) => ({ note: tone(MIDDLE_C), at: b * gap, duration: 0.01, volume: 0 })),
-    at: all.map((b) => b - lead),
+    at: all.map((b) => exact(b - lead)),
     length: (beats + lead) * gap,
   };
 };
