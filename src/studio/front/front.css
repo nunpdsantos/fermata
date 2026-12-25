@@ -226,10 +226,15 @@
 .ft-climb [data-next] i {
   border-color: var(--ft-green);
 }
-.ft-climb [data-here] i::after {
+/* The ring is not drawn on the tilted note: the corners of its box would stand out of the button. */
+.ft-climb [data-here]::after {
   content: '';
   position: absolute;
-  inset: calc(var(--gap) * -1.55) calc(var(--gap) * -1.05);
+  left: 50%;
+  top: calc(50% + var(--gap) * (2 - var(--up) / 2) + 0.5px);
+  width: calc(var(--gap) * 5.2);
+  height: calc(var(--gap) * 5.2);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid var(--ft-fire);
 }
@@ -508,6 +513,12 @@
   height: calc(60px + env(safe-area-inset-bottom));
   font-size: 16px;
 }
+/* A low screen: the title and the button say it, and home stays one screen. */
+@media (max-height: 760px) {
+  .ft-front[data-step='home'] .ft-copy {
+    display: none;
+  }
+}
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
   /* The smallest phones: home is still one screen. */
   .ft-front[data-step='home'] {
@@ -519,12 +530,15 @@
   .ft-front[data-step='home'] :is(.ft-context, .ft-overline) {
     min-height: 20px;
   }
+  .ft-front[data-step='home'] .ft-question {
+    font-size: min(27px, 7.3vw);
+  }
   .ft-front[data-step='home'] .ft-go {
-    min-height: 46px;
-    margin-top: 4px;
+    min-height: 44px;
+    margin-top: 8px;
   }
   .ft-front[data-step='home'] .ft-more {
-    margin-top: 2px;
+    margin-top: 0;
     padding-top: 6px;
   }
   .ft-front .ft-song {
