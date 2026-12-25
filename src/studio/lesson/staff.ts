@@ -19,6 +19,15 @@ export const stepOf = (n: number, flat = false): number =>
   WHITE.includes(mod(n)) ? Math.floor(n / 12) * 7 + WHITE.indexOf(mod(n)) : stepOf(flat ? n + 1 : n - 1);
 /** In the bass clef the C below middle C stands this many steps higher than middle C does in the treble. */
 export const BASS = 5;
+/**
+ * The notes to count from, as far up as a line of music goes: C, on its short
+ * line, and G, which the treble clef curls round; the bass clef's dots stand on
+ * either side of F.
+ */
+export const guidesFor = (notes: readonly Sound[], bass = false) => {
+  const top = Math.max(7, ...notes.map((n) => n ?? 0));
+  return (bass ? [0, 5, 12] : [0, 7, 12, 24]).filter((n) => n <= top + 2);
+};
 /** C stands on a short line of its own, and from there lines and spaces take turns. */
 export const onLine = (n: number) => stepOf(n) % 2 === 0;
 export type Way = 'same' | 'step' | 'skip';

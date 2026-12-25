@@ -35,6 +35,7 @@ import {
   choose,
   click,
   column,
+  copy,
   finish,
   heading,
   looks,
@@ -218,6 +219,12 @@ describe('practising', () => {
     ways(rnd);
     const lines = [line(step, rnd), line(step, rnd, 1)];
     const played = tunes(step, rnd, 2);
+    // The clef first: the note it curls round, lit on the keys, and the other to count from.
+    expect(heading()).toBe('This is G. Play it');
+    expect(document.querySelector('.ft-board [data-target]')!.getAttribute('data-midi')).toBe('67');
+    await press(67, 60);
+    expect(heading()).toBe('✓Your two guides');
+    await click('Next');
     for (const [i, x] of say.entries()) {
       if (i) await click(/^Another/);
       await choose(x.from.indexOf(x.note));
@@ -240,6 +247,62 @@ describe('practising', () => {
       expect(heading()).toMatch(/^✓/);
     }
     expect(steps()).toEqual({ 'read.five': 1 });
+  });
+  it('"Help" lights the notes to count from, on the staff and on the instrument, for as long as it is wanted', async () => {
+    const guides = () => all('.ft-score .ft-guide-name').map((x) => x.textContent);
+    const board = () => all('.ft-board em').map((x) => x.textContent);
+    open('read.five');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(heading()).toBe('Play these 8 notes');
+    const page = () =>
+      all('.ft-ask, .ft-paper, .ft-stage')
+        .map((x) => x.innerHTML)
+        .join();
+    const before = page();
+    await click('Help');
+    expect(heading()).toBe('Play these 8 notes');
+    expect(copy()).toBe('The clef curls round G. Count from there.');
+    expect(guides()).toEqual(['C', 'G']);
+    expect(all('.ft-board em').map((x) => x.parentElement!.dataset.midi)).toEqual(['60', '67']);
+    expect(document.querySelector('.ft-score')!.getAttribute('aria-label')).toMatch(/C: .*, G: on line 2$/);
+    await click('Help');
+    expect(page() === before).toBe(true);
+    cleanup();
+    // On the guitar every open string says its name too.
+    act(() => useAppStore.setState({ instrument: 'guitar' }));
+    open('read.five');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(board()).toEqual([]);
+    await click('Help');
+    expect(board().sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'E', 'G']);
+    cleanup();
+    act(() => useAppStore.setState({ instrument: 'piano' }));
+    // The bass clef has its own.
+    open('read.bass');
+    await click('Skip this');
+    await click('Help');
+    expect(copy()).toBe('F is between the two dots. Count from there.');
+    expect(guides().slice(0, 2)).toEqual(['C', 'F']);
+  });
+  it('"Help" with a rhythm shows how it is counted, the missing one too, and never the answer to what is heard', async () => {
+    const names = () =>
+      all('.ft-score text')
+        .map((x) => x.textContent)
+        .filter((x) => /\d/.test(x!));
+    open('rhythm.long');
+    await click('Skip this');
+    expect(names()).toEqual([]);
+    await click('Help');
+    expect(copy()).toBe('Count aloud as you go.');
+    expect(names()[0]).toMatch(/^1/);
+    await click('Skip this');
+    await click('Help');
+    const bar = names().join(' ').replace(/[()]/g, '');
+    expect(bar).toBe('1 2 3 4');
+    await click('Skip this');
+    expect(screen.queryByRole('button', { name: 'Help' })).toBeNull();
+    await click('Skip this');
+    expect(screen.getByRole('button', { name: 'Help' }).getAttribute('aria-pressed')).toBe('false');
   });
   it('"Home" leaves it, from any screen, for home', async () => {
     useFront.setState({ skill: 'read' });

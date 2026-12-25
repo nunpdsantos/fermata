@@ -121,6 +121,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
                 ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
                 : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),
             notes: written(tuneOf(show)),
+            rhythm: { ...tuneOf(show, unit), bar: unit ? 3 : Infinity },
             options: options.map((n) => ({ label: inEighths ? n : sizeOf(n), said: size(n) })),
             right: options.indexOf(right),
             yes: say.yes + size(right),
@@ -131,6 +132,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
         })}
         hear={hear}
         more={another}
+        help
       />
     ),
     gap: (props) => {
@@ -166,6 +168,14 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
               i === gap ? [{ n: E, beats: long(c), hidden: true }] : written(tuneOf(c)),
             ),
             shown: written(tuneOf(cells.flat())),
+            // The hidden one is counted too: so many beats are missing.
+            rhythm: {
+              ...tuneOf(
+                cells.flatMap((c, i) => (i === gap ? [long(c)] : c)),
+                unit,
+              ),
+              bar,
+            },
             options: options.map((c) => ({ label: <Rhythm tune={tuneOf(c, unit)} />, said: spoken(c) })),
             right: options.findIndex((c) => c.join() === cells[gap].join()),
             yes: byEar
@@ -184,6 +194,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
           hear={hear}
           byEar={byEar}
           more={say.another}
+          help={!byEar}
         />
       );
     },

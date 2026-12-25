@@ -3,6 +3,7 @@ import type { Card } from '../lesson/cards';
 import { Meet } from '../lesson/Meet';
 import { InTime, Quiz, ReadLine } from '../lesson/reading';
 import { spell, write } from '../lesson/spelling';
+import { GUIDES } from '../lesson/staff';
 import { usePhrases } from '../lesson/usePhrases';
 import { useOctave } from '../lesson/useOctave';
 import type { Player } from '../lesson/usePlayer';
@@ -99,6 +100,36 @@ export function useReading(step: ReadStep, player: Player): Screens {
           wonCopy={w('A line, a space, a line.', 'Linha, espaço, linha.', 'Línea, espacio, línea.')}
         />
       )),
+    // The first of all: nobody can name a note before having one or two to count from.
+    guides:
+      step === 'five' &&
+      ((props) => (
+        <Meet
+          {...props}
+          {...meet}
+          notes={[...GUIDES].reverse()}
+          point
+          hints={[
+            w(
+              'The clef curls round its line.',
+              'A clave enrola-se na linha dele.',
+              'La clave se enrosca en su línea.',
+            ),
+            w(
+              'It has a short line of its own.',
+              'Tem uma linha curta só para ele.',
+              'Tiene una línea corta para él.',
+            ),
+          ]}
+          won={w('Your two guides', 'As tuas duas guias', 'Tus dos guías')}
+          wonCopy={w(
+            'From these two you can find the rest.',
+            'A partir destas duas encontras as outras.',
+            'A partir de estas dos encuentras las demás.',
+          )}
+          hear={w('Hear both', 'Ouvir as duas', 'Oír las dos')}
+        />
+      )),
     meet:
       bass &&
       ((props) => (
@@ -151,6 +182,7 @@ export function useReading(step: ReadStep, player: Player): Screens {
           hear={({ notes }) => hear([notes[0].n])}
           more={say.other}
           named
+          help
         />
       )),
     ways:
@@ -207,6 +239,7 @@ export function useReading(step: ReadStep, player: Player): Screens {
           hear={({ notes, right }) => hear([notes[right].n])}
           more={say.other}
           named
+          help
         />
       )),
     line: (props) => <ReadLine {...props} {...read} {...made.lines[0]} />,

@@ -21,9 +21,24 @@ interface Props extends StepProps {
   wonCopy: string;
   /** "Hear all three". */
   hear: string;
+  /** For whoever has never seen them: the key or fret is lit from the start. */
+  point?: boolean;
 }
 /** New notes, one at a time: where each is written, its name, and where it is played. */
-export function Meet({ player, done, label, notes, hints, flats, span, bass, won, wonCopy, hear }: Props) {
+export function Meet({
+  player,
+  done,
+  label,
+  notes,
+  hints,
+  flats,
+  span,
+  bass,
+  won,
+  wonCopy,
+  hear,
+  point,
+}: Props) {
   const { w } = useWords();
   const octave = useOctave(player, span, bass);
   const eight = useEight(player);
@@ -34,7 +49,7 @@ export function Meet({ player, done, label, notes, hints, flats, span, bass, won
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
   const finished = found === notes.length;
   const want = finished ? undefined : octave.at(notes[found]);
-  const shown = misses > 2;
+  const shown = point || misses > 2;
   const { now } = player;
   const at = now.id === 'all' ? now.at : null;
   function tap(n: number) {

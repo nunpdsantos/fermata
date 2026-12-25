@@ -146,6 +146,7 @@
 }
 .ft-lesson .ft-copy {
   color: var(--text);
+  text-wrap: balance;
   min-height: 3em;
 }
 .ft-lesson .ft-copy cite {
@@ -186,6 +187,16 @@
 }
 .ft-lesson .ft-actions button::after {
   content: none;
+}
+/* "Help": a question mark in a ring. */
+.ft-lesson .ft-actions button b {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 700 13px/1 var(--ft-sans);
 }
 .ft-lesson .ft-actions button[data-call] {
   background: var(--ft-green);
@@ -815,15 +826,34 @@
 .ft-lines .ft-thick {
   stroke-width: 3.5;
 }
+.ft-lines .ft-guide {
+  stroke: var(--ft-green);
+  stroke-width: 2.4;
+}
+.ft-lines .ft-guide[data-off] {
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
 .ft-clef {
   fill: var(--text);
+}
+.ft-guide-name {
+  fill: var(--ft-green);
 }
 .ft-score text {
   font: 600 17px/1 var(--ft-serif);
   text-anchor: middle;
 }
+/* A longer count under a short note. */
+.ft-score text[data-tight] {
+  font-size: 14px;
+}
 .ft-score .ft-clef text {
   font-size: 14px;
+}
+.ft-score .ft-clef .ft-guide-name text {
+  font: 650 13.6px/1 var(--ft-sans);
+  fill: var(--bg);
 }
 .ft-score .ft-unknown {
   font: 700 26px/1 var(--ft-sans);

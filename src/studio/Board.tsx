@@ -42,6 +42,8 @@ interface Props {
   still?: boolean;
   /** What a key or fret is called that is not one of the notes shown; "F♯" and the like, unless a lesson writes flats. */
   named?: (n: number) => PitchedNote;
+  /** Notes to find one's way from: named where they are, and with them every open string. */
+  guides?: Voicing;
 }
 export interface Mark {
   n: number;
@@ -68,6 +70,7 @@ export function Board({
   mark,
   still,
   named = tone,
+  guides,
 }: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
@@ -159,6 +162,11 @@ export function Board({
       : w('fret ', 'traste ', 'traste ') + fret;
     const on = held.has(n) || sounding.includes(n);
     const marked = mark?.n === n;
+    const guide =
+      !!guides &&
+      (row === undefined
+        ? guides.notes.some((x) => midi(x) === n)
+        : open || guides.stops.some((s) => s.row === row && s.fret === fret));
     return (
       <button
         type="button"
@@ -198,6 +206,8 @@ export function Board({
       >
         {(selected && (canReveal || quiet)) || on || target === n || marked ? (
           <span>{marked ? mark.sign : canReveal || on || target === n ? text : ''}</span>
+        ) : guide ? (
+          <em>{text}</em>
         ) : open ? (
           <small>{text}</small>
         ) : piano && n % 12 === 0 && !quiet ? (

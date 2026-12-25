@@ -84,6 +84,7 @@ export function Instrument({
   target,
   mark,
   flats,
+  guides,
   onTap,
 }: {
   player: Player;
@@ -100,6 +101,8 @@ export function Instrument({
   mark?: Mark;
   /** The black keys, from C, that are named after the note above. */
   flats?: readonly number[];
+  /** Notes to find one's way from. */
+  guides?: Voicing;
   /** A key or fret was played. */
   onTap?: (n: number) => void;
 }) {
@@ -130,6 +133,7 @@ export function Instrument({
       mark={mark}
       named={spelled(flats)}
       canReveal={!blank}
+      guides={guides}
       tap={(n, asked) => {
         onTap?.(n);
         // A finger sounds the note by itself; the keyboard asks for it here.

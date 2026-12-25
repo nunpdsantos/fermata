@@ -33,6 +33,8 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
     expect.soft(audit.clipViolations, name).toEqual([]);
     expect.soft(audit.tapViolations, name).toEqual([]);
     expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
+    // The page itself does not grow when a column runs off it: this does.
+    expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth), `${name}: nothing past the right edge`).toBeLessThanOrEqual(1);
     // What to press is on screen before any scrolling.
     const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
     for (const button of await page.locator('.ft-scroll button[data-call]').all()) {

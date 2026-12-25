@@ -34,7 +34,12 @@ interface Props {
   unit?: number;
   /** The bass clef. */
   bass?: boolean;
+  /** Notes to count from: their lines are lit, with their names beside the clef. */
+  guides?: readonly { n: number; name: string }[];
 }
+
+/** The middle of the names beside the clef, in the drawing's units. */
+const GUIDE_X = 52;
 
 /** One line of music: the staff, its clef, and notes with lengths or without. */
 export function Score({
@@ -53,14 +58,15 @@ export function Score({
   signature,
   unit,
   bass,
+  guides,
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
-  const { timed, width, height, y, placed, clef, signs, foot } = layOut(
+  const { timed, width, height, y, placed, clef, signs, foot, ...found } = layOut(
     notes,
     named ? 'named' : eight && !bass ? 'eight' : 'plain',
     size,
-    { bar, up, meter, key: signature, unit, bass },
+    { bar, up, meter, key: signature, unit, bass, guides: guides?.map((g) => g.n) },
   );
   /** The time signature: a bar of three quarter notes felt in two is 6/8. */
   const figures = unit === 1.5 ? [bar * 2, 8] : [bar, 4];
@@ -106,8 +112,22 @@ export function Score({
       el.scrollTo({ left: first });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the note to follow is another
   }, [follow]);
-  const lines = (from: number, to: number) =>
-    [0, 1, 2, 3, 4].map((line) => <path key={line} d={`M${from} ${y(line)}H${to}`} />);
+  const lines = (from: number, to: number) => (
+    <>
+      {[0, 1, 2, 3, 4].map((line) => (
+        <path key={line} d={`M${from} ${y(line)}H${to}`} />
+      ))}
+      {found.guides.map((at) => (
+        // Where the staff has no line of its own, it is a broken one.
+        <path
+          key={'guide' + at}
+          className="ft-guide"
+          data-off={![0, 1, 2, 3, 4].includes(at) || undefined}
+          d={`M${from} ${y(at)}H${to}`}
+        />
+      ))}
+    </>
+  );
   return (
     <div className="ft-paper" data-size={size}>
       <div
@@ -121,7 +141,10 @@ export function Score({
           (bass ? w('bass clef. ', 'clave de Fá. ', 'clave de Fa. ') : '') +
           (key || '') +
           (meter ? figures.join('/') + '. ' : '') +
-          said.join(', ')
+          said.join(', ') +
+          (guides
+            ? '. ' + guides.map((g) => `${g.name}: ${place(g.n, false, undefined, bass)}`).join(', ')
+            : '')
         }
       >
         <div>
@@ -160,9 +183,16 @@ export function Score({
               ))}
             {placed.map((note, i) =>
               note.hidden ? (
-                <text key={i} className="ft-unknown" x={(note.left + note.wide / 2) * S} y={y(1.2)}>
-                  ?
-                </text>
+                <g key={i}>
+                  <text className="ft-unknown" x={(note.left + note.wide / 2) * S} y={y(1.2)}>
+                    ?
+                  </text>
+                  {note.name && (
+                    <text fill="currentColor" x={(note.left + note.wide / 2) * S} y={y(foot)}>
+                      {note.name}
+                    </text>
+                  )}
+                </g>
               ) : (
                 <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} />
               ),
@@ -173,6 +203,14 @@ export function Score({
             <path d={bass ? BASS_CLEF : CLEF} transform={`translate(8 ${y(bass ? 3 : 1)})`} />
             {signs.map(({ at, x, sign }) => (
               <path key={at} d={SIGN[sign]} transform={`translate(${x * S} ${y(at)})`} />
+            ))}
+            {guides?.map(({ name }, i) => (
+              <g key={name + i} className="ft-guide-name">
+                <rect x={GUIDE_X - 13} y={y(found.guides[i]) - 7} width={26} height={14} rx={7} />
+                <text x={GUIDE_X} y={y(found.guides[i]) + 4.5}>
+                  {name}
+                </text>
+              </g>
             ))}
             {eight && !bass && (
               <text x={20} y={y(-2.75)}>

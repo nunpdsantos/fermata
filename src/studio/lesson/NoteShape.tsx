@@ -25,7 +25,7 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
   const x = cx + (up ? STEM_X : -STEM_X);
   const open = (beats ?? 1) >= 2;
   const under = name && (
-    <text x={cx} y={y(foot)}>
+    <text data-tight={(name.includes('(') && !!beats && beats < 2) || undefined} x={cx} y={y(foot)}>
       {name}
     </text>
   );

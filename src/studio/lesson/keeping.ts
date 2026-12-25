@@ -173,3 +173,10 @@ export function counts({ notes, beats, bar: n = 4 }: Tune<Sound>, and: string): 
     return on.length ? `${said} (${on.join(' ')})` : said;
   });
 }
+/** The same for any rhythm: 6/8 is counted in eighth notes; among very short notes, only where a beat begins. */
+export function countsOf(tune: Tune<Sound>, and: string): string[] {
+  const { beats, bar: n = 4, unit } = tune;
+  if (unit === 1.5) return counts({ ...tune, beats: beats.map((b) => b * 2), bar: n * 2 }, and);
+  if (beats.every((b) => b % 0.5 === 0)) return counts(tune, and);
+  return starts(beats).map((b) => (b % 1 ? '' : String((b % n) + 1)));
+}

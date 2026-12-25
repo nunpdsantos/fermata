@@ -25,12 +25,13 @@ const skill = async (page: Page, i: number) => {
 for (const size of SIZES)
   for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing']] as const)
     test(`${name}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(180_000);
       const v = await open(browser, size);
       const { page, look } = v;
       await look('home');
       await skill(page, i);
       let steps = 0;
+      let helped = 0;
       for (const grade of [1, 2]) {
         await page.locator('.ft-grades button').nth(grade - 1).click();
         await look(`the steps of grade ${grade}`);
@@ -41,7 +42,17 @@ for (const size of SIZES)
           await expect(page.locator('.ft-dots')).toBeVisible();
           const screens = await page.locator('.ft-dots i').count();
           for (let k = 0; k < screens; k++) {
-            await look(`grade ${grade}, step ${s + 1}, ${await page.locator('.ft-lesson').getAttribute('data-step')}`);
+            const name = `grade ${grade}, step ${s + 1}, ${await page.locator('.ft-lesson').getAttribute('data-step')}`;
+            await look(name);
+            // "Help" fits on the same screen.
+            const help = page.locator('.ft-actions button[aria-pressed]').filter({ has: page.locator('b') });
+            if (await help.count()) {
+              await help.click();
+              await expect(help).toHaveAttribute('aria-pressed', 'true');
+              await expect(page.locator('.ft-copy')).not.toBeEmpty();
+              await look(name + ', helped');
+              helped++;
+            }
             await next(page).click();
           }
           await on(page, 'skill');
@@ -50,6 +61,7 @@ for (const size of SIZES)
         await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
       expect(steps).toBe(8);
+      expect(helped > 0).toBe(i < 3);
       expect(v.errors).toEqual([]);
       await v.context.close();
     });

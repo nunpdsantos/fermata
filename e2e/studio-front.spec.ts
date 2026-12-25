@@ -56,7 +56,7 @@ async function playTune(page: Page) {
 const SCREENS = [
   ['en', 390, 664], ['pt', 390, 664], ['es', 390, 664], ['es', 320, 568], ['pt', 320, 568],
   ['pt', 844, 390], ['es', 667, 375], ['en', 1440, 900], ['en', 390, 664, 'guitar'], ['pt', 320, 568, 'guitar'],
-  ['en', 390, 664, 'night'], ['pt', 1440, 900, 'guitar'],
+  ['en', 390, 664, 'night'], ['pt', 1440, 900, 'guitar'], ['pt', 768, 720], ['es', 691, 600],
 ] as const;
 for (const [lang, w, h, how] of SCREENS) {
   test(`the way in fits and reads well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
@@ -71,17 +71,26 @@ for (const [lang, w, h, how] of SCREENS) {
       expect.soft(audit.clipViolations, name).toEqual([]);
       expect.soft(audit.tapViolations, name).toEqual([]);
       expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
+      // The page itself does not grow when a column runs off it: this does.
+      expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth), `${name}: nothing past the right edge`).toBeLessThanOrEqual(1);
       // What to press is on screen before any scrolling.
       const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
       for (const box of await page.locator('.ft-scroll button[data-call]').all()) {
         const b = (await box.boundingBox())!;
         expect.soft(b.y + b.height, name).toBeLessThanOrEqual(floor + 0.5);
       }
-      if (w === 390 && !scrolls)
+      if ((w === 390 && !scrolls) || name === 'home')
         expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name).toBeLessThanOrEqual(1);
     };
     await step(page, 'first');
     await look('first');
+    // An open string is there to be played: each has its ring beside the neck.
+    if (how === 'guitar') {
+      const rings = await page.locator('.ft-fret[data-open]').evaluateAll((all) =>
+        all.map((e) => { const s = getComputedStyle(e, '::before'); return s.content === 'none' ? 0 : parseFloat(s.width); }));
+      expect(rings).toHaveLength(6);
+      expect(rings.filter((r) => r >= 14).length).toBeGreaterThanOrEqual(5);
+    }
     await tapLit(page);
     await page.locator(`.ft-board [data-midi="${how === 'guitar' ? 59 : 71}"]`).first().click();
     await expect(page.locator('.ft-board [data-mark="wrong"]').first()).toBeVisible();

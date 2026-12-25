@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Place } from './chords';
 import type { Written } from './layOut';
-import { turn, ASK } from './staff';
+import { turn, ASK, type Sound, type Tune } from './staff';
 
 /** One question about the staff. */
 export interface Card {
@@ -21,6 +21,8 @@ export interface Card {
   bass?: boolean;
   /** Chords instead of notes: which ones, what they are called, and those not named until the answer is in. */
   chart?: { chords: readonly Place[]; names: readonly string[]; hidden: readonly number[] };
+  /** About lengths: help is how these are counted. */
+  rhythm?: Tune<Sound>;
   /** The chord that sounds under the notes. */
   under?: Place;
   right: number;
