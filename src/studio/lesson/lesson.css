@@ -1241,6 +1241,19 @@
     max-width: 100%;
   }
 }
+/* A circle of keys alone over its answers does the same, but on a short phone, where it has the button beside it. */
+@media (max-width: 1100px) and (min-height: 601px) and (orientation: portrait),
+  (max-width: 735px) and (min-height: 601px) {
+  .ft-lesson .ft-page > .ft-stage:has(> .ft-fifths) {
+    flex: 0 1 min(380px, 100cqw - 40px);
+    min-height: 150px;
+    margin-block: auto;
+  }
+  .ft-lesson .ft-stage > .ft-fifths[data-big] {
+    height: 100%;
+    margin-block: 0;
+  }
+}
 /* Beside the words, on a tablet held sideways or a computer: as big as its column
    lets it be in its own proportions, up to half the screen's height. */
 @media (min-width: 736px) and (min-height: 526px) and (orientation: landscape),
@@ -1391,8 +1404,18 @@
   .ft-seven li {
     font-size: 16px;
   }
+  /* "Passar à frente" and six dots: each takes the width it needs. */
   .ft-foot {
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 8px;
     padding-inline: 14px;
+  }
+  .ft-foot button:last-child {
+    min-width: 0;
+  }
+  .ft-foot button[data-skip] {
+    padding-inline: 4px;
   }
 }
 /* The second kind is a folding phone, open: almost square once its browser has taken its bars. */
@@ -1415,6 +1438,23 @@
   .ft-rhythm,
   .ft-lesson[data-step='tune'] .ft-choices {
     margin-top: 8px;
+  }
+}
+/* The folding phone alone: a wide keyboard needs height too, or its keys are square. */
+@media (min-width: 641px) and (max-width: 735px) and (min-height: 526px) and (max-height: 770px) {
+  .ft-paper[data-grand]:not([data-size='big']) {
+    --tall: clamp(120px, 100cqh - 366px, 230px);
+  }
+  .ft-fifths:not([data-big]) {
+    height: 154px;
+    margin-top: 0;
+  }
+  .ft-fifths text {
+    font-size: 16.4px;
+  }
+  .ft-lesson .ft-drums,
+  .ft-lesson .ft-drums .ft-drum {
+    min-height: 116px;
   }
 }
 /* All seven notes are in: their row says it, and on a small screen the room goes
