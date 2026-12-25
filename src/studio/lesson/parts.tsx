@@ -8,7 +8,7 @@ import { Panels } from '../Panels';
 import { setStudio, useStudio } from '../session';
 import { useWords } from '../words';
 import { freshen, useFresh } from './fresh';
-import { finishLesson, goToStep, Leave, LESSONS, played, usePlace, type LessonId } from './place';
+import { finishLesson, goToStep, Leave, LESSONS, played, tried, usePlace, type LessonId } from './place';
 import { spelled } from './spelling';
 import type { Player } from './usePlayer';
 import './lesson.css';
@@ -242,6 +242,7 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
     done: () => {
       setDone(here);
       if (last) played();
+      else tried();
     },
   };
   return (

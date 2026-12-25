@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 26,
+      "date": "2026-12-25",
+      "critical": false,
+      "notes": {
+        "en": "Find any lesson by its name: tap “List” at the foot of the map. A lesson you skip right through no longer counts as played.",
+        "pt": "Encontra qualquer aula pelo nome: carrega em «Lista» no fundo do mapa. Uma aula que passas toda à frente já não conta como tocada.",
+        "es": "Encuentra cualquier lección por su nombre: pulsa «Lista» al pie del mapa. Una lección que saltas entera ya no cuenta como tocada."
+      }
+    },
+    {
       "release": 25,
       "date": "2026-12-25",
       "critical": false,

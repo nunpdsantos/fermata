@@ -15,6 +15,8 @@ export interface Place {
   runs: number;
   /** Finished at least once. */
   done?: boolean;
+  /** One of its screens has been done since it was last begun. */
+  did?: boolean;
 }
 type Saved = Record<string, unknown>;
 const isObj = (v: unknown): v is Saved => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -23,7 +25,14 @@ const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as
 /** One lesson's place, each part on its own: what cannot be read counts as not begun. */
 export function readPlace(v: unknown): Place {
   const p = isObj(v) ? v : {};
-  return { step: count(p.step), runs: count(p.runs), ...(p.done === true && { done: true }) };
+  // Before release 26 nothing was written about it: a lesson left half-way then counts as played in.
+  const did = p.did === true || (p.did === undefined && count(p.step) > 0);
+  return {
+    step: count(p.step),
+    runs: count(p.runs),
+    ...(p.done === true && { done: true }),
+    ...(did && { did }),
+  };
 }
 
 const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }> = {

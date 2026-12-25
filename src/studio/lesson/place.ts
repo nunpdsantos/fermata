@@ -94,7 +94,8 @@ const save = ({ open, at }: Lessons) => {
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
       const done = at[id].done || other.done;
-      return [id, { step: at[id].step, runs, ...(done && { done }) }];
+      const { step, did } = at[id];
+      return [id, { step, runs, ...(done && { done }), ...((step || did) && { did: !!did }) }];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
@@ -117,7 +118,15 @@ export const Leave = createContext(closeLesson);
 onLearnTab(closeLesson);
 /** Its last screen has been played, however it is left from here. */
 export const played = () => move((p) => ({ ...p, done: true }));
-export const finishLesson = () => {
-  move((p) => ({ step: 0, runs: p.runs + 1, done: true }));
-  closeLesson();
-};
+/** One of its screens has been done: whoever goes past the others has still played some of it. */
+export const tried = () => move((p) => (p.did ? p : { ...p, did: true }));
+/** Left by its last screen. Played, unless every screen of it was gone past. */
+export const finishLesson = () =>
+  useLesson.setState(({ open, at }) => {
+    if (!open) return { open };
+    const { runs, done, did } = at[open];
+    return {
+      open: null,
+      at: { ...at, [open]: { step: 0, runs: runs + 1, ...((done || did) && { done: true }) } },
+    };
+  });

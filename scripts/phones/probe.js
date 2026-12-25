@@ -85,6 +85,13 @@
       if (go.top < room.top || go.bottom > room.bottom) throw new Error('the button is out of sight at the foot of the map');
       document.querySelector('.ft-scroll').scrollTop = 0;
     },
+    async names() {
+      document.querySelector('.ft-tonames').click();
+      const here = await shown('.ft-names [data-here]');
+      const { top, bottom } = here.getBoundingClientRect();
+      if (top < document.querySelector('.ft-controls').getBoundingClientRect().bottom || bottom > document.querySelector('.ft-foot').getBoundingClientRect().top)
+        throw new Error('the lesson they are at is out of sight in the list');
+    },
     async songs() {
       all('.ft-more button')[2].click();
       await shown('.ft-front[data-step="songs"]');

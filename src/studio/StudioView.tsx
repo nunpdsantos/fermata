@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { receiveSelection } from './actions';
-import { openMap, showSong, showTune, useFront } from './front/front';
+import { openMap, showNames, showSong, showTune, useFront } from './front/front';
 import { closeLesson, Leave, useLesson, type LessonId } from './lesson/place';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
@@ -47,6 +47,7 @@ const SCREENS = {
 } satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Songs = lazy(() => import('./front/Songs'));
+const Names = lazy(() => import('./front/Names'));
 const Path = lazy(() => import('./front/Path'));
 const Playground = lazy(() => import('./front/Playground'));
 
@@ -65,11 +66,14 @@ export default function StudioView() {
   const tune = useFront((s) => s.tune);
   const past = useFront((s) => s.past);
   const song = useFront((s) => s.song);
+  const names = useFront((s) => s.names);
   const path = useStudio((s) => s.path);
   const tools = useStudio((s) => s.tools);
   const kept = useStudio((s) => s.kept);
   const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
+  // The lessons by name: Back goes to the map, and from a lesson opened there to the list.
+  useBackLayer(path === 'learn' && names, () => showNames(false));
   // A phone's Back: from a lesson to the map, from every tool to the simple Explore, or to the map that opened it.
   useBackLayer(path === 'learn' && !!open, closeLesson);
   useBackLayer(path === 'learn' && !open && tune && past, () => showTune(false));
@@ -89,7 +93,9 @@ export default function StudioView() {
           ? FirstTune
           : song
             ? Songs
-            : Path
+            : names
+              ? Names
+              : Path
       : path === 'explore' && !tools
         ? Playground
         : null;
@@ -103,7 +109,7 @@ export default function StudioView() {
       <Leave value={openMap}>
         <Screen />
       </Leave>
-      <Arrived key={[path, open, tune, song].join()} />
+      <Arrived key={[path, open, tune, song, names].join()} />
     </Suspense>
   ) : (
     <Studio />

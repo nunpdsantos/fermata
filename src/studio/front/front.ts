@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { FRONT_KEY } from '../courseSave';
-import { closeLesson, useLesson } from '../lesson/place';
+import { closeLesson, openLesson, useLesson } from '../lesson/place';
 import { onLearnTab, setStudio, showPath, useStudio } from '../session';
-import { COURSE, EARNED, LEVELS, type Lesson, type SongId } from './course';
+import { COURSE, EARNED, LEVELS, placeIn, type Lesson, type SongId } from './course';
 
 /**
  * Studio's way in, for everybody since release 24 (24 December 2026): a first
@@ -24,6 +24,8 @@ interface Front {
   last: Lesson['open'] | null;
   /** The list of songs, or one of them, is on screen. */
   song: SongId | 'list' | null;
+  /** The lessons by name are on screen, or under the one opened from there. */
+  names: boolean;
   /**
    * The map offers the lesson for people who already play, because that was
    * asked for: how many times it had been finished then, so that finishing it
@@ -45,6 +47,7 @@ function initial(): Front {
     level: 0,
     last: null,
     song: null,
+    names: false,
     chords: null,
     filled: null,
     free: 'along',
@@ -106,6 +109,7 @@ export const skipTune = () => {
 };
 export const showTune = (tune: boolean) => useFront.setState({ tune });
 export const showSong = (song: Front['song']) => useFront.setState({ song });
+export const showNames = (names: boolean) => useFront.setState({ names });
 export const showFree = (free: Front['free']) => useFront.setState({ free });
 /** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
 function arrive() {
@@ -115,15 +119,28 @@ function arrive() {
   keep({ level: lesson.level, last: open });
 }
 arrive();
+/** Every screen of it was gone past: its note stays empty, and the learner goes on from the next lesson. */
+function pass(id: Lesson['open']) {
+  const next = COURSE[COURSE.findIndex((l) => l.open === id) + 1];
+  if (next) keep({ level: next.level, last: next.open });
+}
 useLesson.subscribe((s, was) => {
   arrive();
-  if (was.open && !s.open && was.open === useFront.getState().last && s.at[was.open].done)
-    useFront.setState({ filled: was.open });
+  const id = was.open;
+  if (!id || s.open) return;
+  const { done, runs } = s.at[id];
+  const finished = runs > was.at[id].runs;
+  // Finished, the way on is the map, wherever the lesson was opened from.
+  if (finished) showNames(false);
+  if (id !== useFront.getState().last) return;
+  if (done) useFront.setState({ filled: id });
+  else if (finished) pass(id);
 });
 /** The map, from wherever the learner is. Whoever asks for it is not sent back to the first tune. */
 export const openMap = () => {
   closeLesson();
   showSong(null);
+  showNames(false);
   keep({ past: true, tune: false });
   showPath('learn');
   setStudio({ lesson: false });
@@ -132,9 +149,21 @@ export const openMap = () => {
 onLearnTab(() => {
   closeLesson();
   showSong(null);
+  showNames(false);
   offerChords(false);
   if (useFront.getState().past) showTune(false);
 });
+/** Where the learner is on the map: what has been played of it, and what comes next. */
+export function useCourse() {
+  const level = useFront((s) => s.level);
+  const last = useFront((s) => s.last);
+  const tunePlayed = useFront((s) => s.played);
+  const places = useLesson((s) => s.at);
+  const done = ({ open }: Lesson) => (open === 'tune' ? tunePlayed : !!places[open].done);
+  return { level, places, done, next: placeIn(level, last, done) };
+}
+/** Opens a lesson, or the first tune, which is one of them. */
+export const begin = ({ open }: Lesson) => (open === 'tune' ? showTune(true) : openLesson(open));
 export const songPlayed = (id: SongId) => {
   const { known } = useFront.getState();
   if (!known.includes(id)) keep({ known: [...known, id] });
