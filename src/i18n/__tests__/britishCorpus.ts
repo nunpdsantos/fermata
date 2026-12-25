@@ -295,6 +295,8 @@ export function codeTexts(file: string): [string, string][] {
     }
     // Studio writes a sentence as `w(English, Portuguese, Spanish)`: only the first is English.
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'w' && node.arguments.length === 3) visit(node.arguments[0]);
+    // And the name of a lesson or a step as `name: [English, Portuguese, Spanish]` (Said, src/studio/front/course.ts).
+    else if (file.startsWith('src/studio/') && ts.isPropertyAssignment(node) && node.name.getText(sf) === 'name' && ts.isArrayLiteralExpression(node.initializer) && node.initializer.elements.length === 3 && node.initializer.elements.every(ts.isStringLiteral)) visit(node.initializer.elements[0]);
     else ts.forEachChild(node, visit);
   };
   visit(sf);

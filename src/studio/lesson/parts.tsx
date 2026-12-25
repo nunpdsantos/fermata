@@ -48,7 +48,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
             // "Home" is also what a lesson calls the note a tune comes back to: by ear the two are told apart.
             <button
               className="ft-link ft-tomap"
-              aria-label={w('Back to Home', 'Voltar ao Início', 'Volver a Inicio')}
+              aria-label={w('Home screen', 'Ecrã de Início', 'Pantalla de Inicio')}
               onClick={leave}
             >
               <MapSign />
