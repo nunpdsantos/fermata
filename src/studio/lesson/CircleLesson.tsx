@@ -153,7 +153,7 @@ export default function CircleLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(6)}
+            copy={say.lead(5)}
             tunes={[SLEEVES]}
             paces={SLOW}
             wonCopy={<cite>Greensleeves</cite>}

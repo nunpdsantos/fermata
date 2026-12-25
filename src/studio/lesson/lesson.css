@@ -821,7 +821,8 @@
   overscroll-behavior-x: contain;
 }
 .ft-score > div {
-  --h: clamp(var(--least), 100cqw / var(--ratio), var(--tall));
+  /* `--floor`: a line that goes far down is taller, and the count under it must not shrink for that. */
+  --h: clamp(max(var(--least), var(--floor, 0px)), 100cqw / var(--ratio), var(--tall));
   position: relative;
   display: grid;
   width: calc(var(--h) * var(--ratio));

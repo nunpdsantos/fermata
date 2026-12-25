@@ -44,6 +44,8 @@ const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
   bass: [BASS_CLEF, 3],
   tenor: [C_CLEF, 3],
 };
+/** The least height of a staff space, in pixels, at which the smallest count under the notes (15.2 of ten to a space) is 12 pixels high. */
+const READABLE = 7.95;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
 
@@ -192,7 +194,13 @@ export function Score({
       <div
         ref={window}
         className="ft-score"
-        style={{ '--ratio': width / height, '--clef': room / height } as CSSProperties}
+        style={
+          {
+            '--ratio': width / height,
+            '--clef': room / height,
+            '--floor': named && (size ?? 'line') === 'line' && !grand ? height * READABLE + 'px' : undefined,
+          } as CSSProperties
+        }
         role={pick ? 'group' : 'img'}
         tabIndex={long ? 0 : undefined}
         aria-label={

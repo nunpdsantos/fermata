@@ -72,22 +72,26 @@ export function pulse({
   events.sort((a, b) => a.note.at - b.note.at);
   return { notes: events.map((e) => e.note), at: events.map((e) => e.at), length: (beats + lead) * gap };
 }
+/** Does a bar begin here, `b` beats after the first tick? A tune may begin `up` beats before its first whole bar. */
+const barsAt = (lead: number, up: number, bar: number) => (b: number) => exact(b - lead - up) % bar === 0;
 /** A dry tick on every beat, the first of each bar stronger: it leaves the notes to the learner. */
-export function ticks(beats: number, lead: number, gap = GAP, bar = 4): Score {
+export function ticks(beats: number, lead: number, gap = GAP, bar = 4, up = 0): Score {
   const score = pulse({ beats, lead, gap });
+  const first = barsAt(lead, up, bar);
   const notes = score.notes.map((n, i) => {
-    const strong = i % bar === 0;
+    const strong = first(i);
     return { ...n, note: tone(strong ? 84 : 79), duration: 0.12, volume: n.volume && (strong ? 0.42 : 0.28) };
   });
   return { ...score, notes };
 }
 /** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Counted in quarter notes, as every rhythm here. */
-export function sixes(beats: number, lead: number, gap = GAP, bar = 3): Score {
+export function sixes(beats: number, lead: number, gap = GAP, bar = 3, up = 0): Score {
   const all = Array.from({ length: (beats + lead) * 2 }, (_, i) => i / 2);
+  const [bars, felt] = [barsAt(lead, up, bar), barsAt(lead, up, 1.5)];
   return {
     notes: [
       ...all.map((b) => {
-        const [first, strong] = [b % bar === 0, b % 1.5 === 0];
+        const [first, strong] = [bars(b), felt(b)];
         return {
           note: tone(first ? 84 : 79),
           at: b * gap,
@@ -108,8 +112,8 @@ export const under = (
   beats: number,
   lead: number,
   gap: number,
-  { bar, unit }: { bar?: number; unit?: number },
-) => (unit === 1.5 ? sixes(beats, lead, gap, bar) : ticks(beats, lead, gap, bar));
+  { bar, unit, up }: { bar?: number; unit?: number; up?: number },
+) => (unit === 1.5 ? sixes(beats, lead, gap, bar, up) : ticks(beats, lead, gap, bar, up));
 /** Several things at once, in the order they come. */
 export function together(...scores: readonly Score[]): Score {
   const events = scores.flatMap((s) => s.notes.map((note, i) => ({ note, at: s.at[i] })));
