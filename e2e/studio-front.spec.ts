@@ -119,7 +119,7 @@ for (const [lang, w, h, how] of SCREENS) {
     await look('the map, a later lesson', true);
     await page.locator('.ft-tonames').click();
     await step(page, 'names');
-    await expect(page.locator('.ft-names button')).toHaveCount(36);
+    await expect(page.locator('.ft-names button')).toHaveCount(42);
     await look('the list', true);
     await page.locator('#tab-explore').click();
     await step(page, 'along');

@@ -1308,6 +1308,9 @@
   .ft-circle text {
     font-size: 16.4px;
   }
+  .ft-score text[data-tight] {
+    font-size: 16px;
+  }
   /* The 8 under the guitar's clef. */
   .ft-score .ft-clef text {
     font-size: 17.6px;
@@ -1320,7 +1323,7 @@
     font-size: 18px;
   }
   .ft-paper[data-grand] .ft-clef .ft-guide-name {
-    transform: scale(1.34);
+    transform: scale(1.4);
     transform-box: fill-box;
     transform-origin: 15% 50%;
   }

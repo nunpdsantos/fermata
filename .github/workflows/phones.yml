@@ -47,7 +47,8 @@ jobs:
     needs: build
     runs-on: macos-26
     # Two jobs, not one for each size: GitHub gives up on a job that waits some 20 minutes for a Mac.
-    timeout-minutes: 75
+    # Four phones took 58 minutes when the course had two grades.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

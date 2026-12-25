@@ -35,7 +35,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 /** Of the steps to practise, those with the most on screen: the line at home, the grade, the step in it, its screen. */
 const PRACTICE = [
@@ -44,6 +44,9 @@ const PRACTICE = [
   ['sixteenths.hear', 2, 2, 0, 'hear'], ['sixteenths.tap', 2, 2, 0, 'tap'], ['off.gap', 2, 2, 1, 'gap'], ['triplets.value', 2, 2, 2, 'value'], ['triplets.which', 2, 2, 2, 'which'],
   ['three.echo', 3, 1, 0, 'echo'], ['steps.shapes', 3, 1, 1, 'shapes'], ['mood.chord', 3, 1, 3, 'chord'], ['intervals.both', 3, 2, 1, 'both'], ['chords.third', 3, 2, 2, 'third'], ['write.tune', 3, 2, 3, 'tune'],
   ['one.back', 4, 1, 0, 'back'], ['three.along', 4, 1, 1, 'along'], ['five.say', 4, 1, 2, 'say'], ['minor.read', 4, 2, 2, 'read'], ['sing.tune', 4, 2, 3, 'tune'],
+  ['grand.line', 1, 3, 0, 'line'], ['tenor.meet', 1, 3, 2, 'meet'], ['turn.line', 1, 3, 3, 'line'],
+  ['silent.gap', 2, 3, 1, 'gap'], ['compound.tap', 2, 3, 2, 'tap'], ['hands.both', 2, 3, 3, 'both'],
+  ['bottom.chord', 3, 3, 1, 'chord'], ['dictation.rhythm', 3, 3, 3, 'rhythm'], ['others.along', 4, 3, 2, 'along'], ['two.alone', 4, 3, 3, 'alone'],
 ];
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
 /** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
