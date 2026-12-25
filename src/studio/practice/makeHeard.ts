@@ -31,6 +31,7 @@ import {
   type Notes,
   type Random,
 } from './make';
+import type { Cadence } from '../lesson/pieces';
 import type { Tune } from '../lesson/staff';
 import type { SingStep } from './skills';
 
@@ -281,7 +282,7 @@ export function widely(sizes: readonly number[], rnd: Random, count = 5, way: 1 
 }
 
 /** How a line of chords ends. */
-export type Cadence = 'authentic' | 'plagal' | 'half' | 'deceptive';
+export type { Cadence };
 /** The last two chords of each. */
 export const ENDINGS: Record<Cadence, readonly [Place, Place]> = {
   authentic: [5, 1],

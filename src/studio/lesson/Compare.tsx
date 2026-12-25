@@ -3,7 +3,8 @@ import { Instrument, Page, type StepProps } from './parts';
 import { GAP, sung, together, type Score as Sounds } from './pulse';
 import { Score } from './Score';
 import { write } from './spelling';
-import type { Tune } from './staff';
+import type { Written } from './layOut';
+import type { Sound, Tune } from './staff';
 import { useNames } from './useNames';
 import { useEight, useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -19,7 +20,9 @@ interface Props extends StepProps {
    */
   two: readonly {
     name: string;
-    tune: Tune;
+    tune: Tune<Sound>;
+    /** What stands on the staff, where that is not how it sounds: an ornament's sign. */
+    written?: readonly Written[];
     copy: string;
     spot: readonly number[];
     gap?: number;
@@ -44,9 +47,9 @@ export function Compare({ player, done, label, copy, two, won, wonCopy, meter }:
   const both = heard.length === two.length;
   /** The first not heard yet: one thing to press at a time. */
   const next = two.findIndex((_, i) => !heard.includes(i));
-  const { tune, spot } = two[shown];
+  const { tune, spot, written } = two[shown];
   const name = useNames(tune.flats);
-  const lit = at === null ? [] : [octave.at(tune.notes[at])];
+  const lit = at === null || tune.notes[at] === null ? [] : [octave.at(tune.notes[at])];
   function play(i: number) {
     if (on === i) return player.stop();
     setShown(i);
@@ -66,8 +69,14 @@ export function Compare({ player, done, label, copy, two, won, wonCopy, meter }:
     >
       <Score
         key={shown}
-        notes={write(tune).map((x) => ({ ...x, name: spot.includes(x.n!) ? name(x.n!) : undefined }))}
-        look={(i) => (i === at ? 'on' : undefined)}
+        notes={
+          written ??
+          write(tune).map((x) => ({
+            ...x,
+            name: x.n !== null && spot.includes(x.n) ? name(x.n) : undefined,
+          }))
+        }
+        look={(i) => (i === at || (written && at !== null) ? 'on' : undefined)}
         follow={at ?? undefined}
         eight={eight}
         bar={tune.bar}
@@ -76,7 +85,8 @@ export function Compare({ player, done, label, copy, two, won, wonCopy, meter }:
         clef={tune.clef}
         signature={tune.signature}
         up={tune.up}
-        named
+        changes={tune.changes}
+        named={!written}
       />
       <div
         className="ft-choices"

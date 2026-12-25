@@ -73,8 +73,10 @@ export const CHOICES = ['F', 'Em', 'E'] as const;
 export const FITS = 'Em';
 export const NEW_SONG = ['G', 'D', FITS, 'C'] as const;
 
-/** Every chord the lesson plays. */
-export const ALL_CHORDS = [...new Set<string>([...SONG, ...EAR.flat().flatMap((r) => r.chords), ...CHOICES])];
+/** Every chord the lesson plays, and the seventh chord the course adds to them. */
+export const ALL_CHORDS = [
+  ...new Set<string>([...SONG, ...EAR.flat().flatMap((r) => r.chords), ...CHOICES, 'D7']),
+];
 
 /** The piano keeps to one octave, so the hand and the picture hardly move. */
 export const HAND: readonly [number, number] = [55, 67];

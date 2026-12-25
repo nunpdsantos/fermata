@@ -16,6 +16,7 @@ import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
 import { useWords } from '../words';
+import { useCadences } from '../lesson/useCadences';
 import { Contour } from './Contour';
 import { OCTAVE, pairs, seeded, voices, ways } from './make';
 import {
@@ -325,13 +326,7 @@ export function useEar(step: EarStep, player: Player): Screens {
     yes: say.yes + name(place),
     no: was + name(place),
   });
-  /** What each way to end a line of chords is called. */
-  const cadence: Record<Cadence, string> = {
-    authentic: w('Authentic', 'Perfeita', 'Auténtica'),
-    plagal: w('Plagal', 'Plagal', 'Plagal'),
-    half: w('Half', 'Meia cadência', 'Semicadencia'),
-    deceptive: w('Deceptive', 'Interrompida', 'Rota'),
-  };
+  const cadence = useCadences();
   const ending = (props: StepProps, all: typeof made.close, from: readonly Cadence[], copy: string) => (
     <Quiz
       {...props}

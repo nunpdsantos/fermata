@@ -4,6 +4,7 @@ import {
   FLAG_UP,
   FLAGS_DOWN,
   FLAGS_UP,
+  MARK,
   QUARTER_REST,
   SIGN,
   SIXTEENTH_REST,
@@ -26,10 +27,34 @@ const ledgers = (at: number) => [
   ...Array.from({ length: Math.max(0, Math.floor(at) - 4) }, (_, i) => 5 + i),
 ];
 
+/** The curve from a note to the same one going on, on the side away from the stems. */
+export function Tie({ from, to, y }: { from: Placed; to: Placed; y: (space: number) => number }) {
+  const [a, b] = [middle(from) + 2, middle(to) - 2];
+  const way = from.up && to.up ? 1 : -1;
+  const at = y(from.at) + way * 7;
+  const deep = way * Math.min(9, 4 + (b - a) / 12);
+  const mid = (a + b) / 2;
+  return (
+    <path
+      className="ft-solid"
+      d={`M${a} ${at}Q${mid} ${at + deep} ${b} ${at}Q${mid} ${at + deep - way * 3.2} ${a} ${at}Z`}
+    />
+  );
+}
+/** All of them on a line. */
+export const Ties = ({ placed, y }: { placed: readonly Placed[]; y: (space: number) => number }) =>
+  placed.map(
+    (note, i) =>
+      i > 0 &&
+      note.tie &&
+      !note.hidden &&
+      !placed[i - 1].hidden && <Tie key={i} from={placed[i - 1]} to={note} y={y} />,
+  );
+
 const DOTTED = [0.75, 1.5, 3, 6];
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
 export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
-  const { n, beats, name, heads, at, base, up, tip, beam } = note;
+  const { n, beats, name, heads, at, base, up, tip, beam, mark, markAt, grace, graceAt } = note;
   const { beams = [], three } = 'beams' in note ? note : {};
   const cx = middle(note);
   const cy = y(at);
@@ -60,7 +85,7 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
     );
   return (
     <g className="ft-head" data-look={look}>
-      {heads.map(({ at, sign }) => (
+      {heads.map(({ at, sign, base }) => (
         <g key={at} transform={`translate(${cx} ${y(at)})`}>
           {ledgers(at - base).map((line) => (
             <path key={line} className="ft-ledger" d={`M-10 ${(at - base - line) * S}h20`} />
@@ -75,9 +100,7 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
         </g>
       ))}
       {/* Half as long again: the dot stands in a space, never on a line. */}
-      {DOTTED.includes(beats!) && (
-        <circle cx={cx + 11.5} cy={at % 1 === 0 ? cy - 5 : cy} r={2} />
-      )}
+      {DOTTED.includes(beats!) && <circle cx={cx + 11.5} cy={at % 1 === 0 ? cy - 5 : cy} r={2} />}
       {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${cy + (up ? -1.6 : 1.6)}V${y(tip)}`} />}
       {tails(beats) > 0 && !beam && (
         <path
@@ -98,6 +121,24 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
           />
         );
       })}
+      {mark && (
+        <path
+          className="ft-solid"
+          d={MARK[mark].path}
+          transform={`translate(${cx - MARK[mark].wide * 0.425} ${y(markAt!)}) scale(0.85)`}
+        />
+      )}
+      {grace && (
+        <g transform={`translate(${cx - 16 - (heads[0].sign ? 10 : 0)} ${y(graceAt!)}) scale(0.62)`}>
+          {ledgers(graceAt! - base).map((line) => (
+            <path key={line} className="ft-ledger" d={`M-10 ${((graceAt! - base - line) * S) / 0.62}h20`} />
+          ))}
+          {grace.sign && <path className="ft-solid" d={SIGN[grace.sign]} transform="translate(-18 0)" />}
+          <ellipse rx={6.4} ry={4.5} transform="rotate(-20)" />
+          <path className="ft-stem" d="M5.9 -1.6V-33" />
+          <path className="ft-solid" d={FLAG_UP} transform="translate(5.3 -33)" />
+        </g>
+      )}
       {three && (
         <path
           className="ft-solid"

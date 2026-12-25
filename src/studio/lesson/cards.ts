@@ -20,6 +20,7 @@ export interface Card {
   /** 6/8, and another clef: as in a tune (staff.ts). */
   unit?: number;
   clef?: Clef;
+  changes?: Tune['changes'];
   /** Another voice on the same staff, there from the start. */
   other?: { notes: readonly Written[]; low?: boolean };
   /** What it needs in view of the instrument. */

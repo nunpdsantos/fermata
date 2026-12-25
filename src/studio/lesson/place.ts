@@ -62,6 +62,12 @@ export const LESSONS = {
   seventh: ['two', 'tritone', 'ear', 'look', 'home'],
   pulse: ['ways', 'lower', 'sign', 'tap', 'bach', 'elise'],
   ground: ['two', 'ear', 'carry', 'play', 'time', 'canon'],
+  dominant: ['add', 'look', 'ear', 'home', 'party'],
+  close: ['two', 'bass', 'ear', 'play', 'time'],
+  modes: ['dorian', 'mixo', 'look', 'ear', 'play', 'time'],
+  travel: ['spain', 'hungary', 'look', 'ear', 'play', 'time'],
+  ornament: ['two', 'more', 'look', 'ear', 'play', 'time'],
+  whole: ['look', 'one', 'two', 'time', 'whole'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Lessons {

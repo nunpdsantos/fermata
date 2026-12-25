@@ -27,6 +27,20 @@ import {
   ELISE,
   ELISE_SPAN,
 } from '../lesson/sounds';
+import {
+  HAVA,
+  joined,
+  MARCH_LINE,
+  MINUET,
+  MINUET_BASS,
+  MINUET_SPAN,
+  SAILOR,
+  SAILOR_SPAN,
+  THEME,
+  THEME_BASSES,
+  THEME_LOW,
+  TURCA,
+} from '../lesson/pieces';
 import { CLAIR, HANS, type Sound, type Tune } from '../lesson/staff';
 import type { Said, SongId } from './course';
 import { ODE, ODE_BEATS } from './ode';
@@ -50,7 +64,7 @@ export interface Song {
   up?: number;
   unit?: number;
   /** A bass that plays along; `low`: the key its nought is, for an instrument whose C is this one. */
-  bass?: { line: Pick<Tune, 'notes' | 'beats'>; low: (c: number) => number };
+  bass?: { line: Line; low: (c: number) => number };
 }
 const up = ({ notes, beats }: Line, by: number): Line => ({
   notes: notes.map((n) => (n === null ? null : n + by)),
@@ -136,6 +150,36 @@ export const SONGS: readonly Song[] = [
     lines: CANON,
     span: { over: 16 },
     bass: { line: CANON_BASS, low: (c) => c - 12 },
+  },
+  {
+    id: 'mozart',
+    name: ['Sonata in A, theme (Mozart)', 'Sonata em Lá, tema (Mozart)', 'Sonata en la, tema (Mozart)'],
+    lines: THEME,
+    bar: 3,
+    unit: 1.5,
+    bass: { line: joined(THEME_BASSES), low: () => THEME_LOW },
+  },
+  { id: 'sailor', name: 'Drunken Sailor', lines: SAILOR, bar: 2, span: SAILOR_SPAN },
+  { id: 'hava', name: 'Hava Nagila', lines: HAVA },
+  {
+    id: 'turca',
+    name: ['Turkish March (Mozart)', 'Marcha Turca (Mozart)', 'Marcha turca (Mozart)'],
+    lines: [
+      { notes: TURCA.notes.slice(0, 12), beats: TURCA.beats.slice(0, 12) },
+      { notes: TURCA.notes.slice(12), beats: TURCA.beats.slice(12) },
+    ],
+    up: TURCA.up,
+    span: TURCA.span,
+    bass: { line: MARCH_LINE, low: (c) => c },
+  },
+  {
+    id: 'minuet',
+    name: ['Minuet in G (Petzold)', 'Minueto em Sol (Petzold)', 'Minueto en sol (Petzold)'],
+    lines: MINUET,
+    bar: 3,
+    signature: 1,
+    span: MINUET_SPAN,
+    bass: { line: joined(MINUET_BASS), low: (c) => c },
   },
 ];
 /** All its lines as one tune. */

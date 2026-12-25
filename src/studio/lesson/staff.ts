@@ -9,8 +9,8 @@
  * the second in C and with its note values doubled.
  */
 import { mod } from '../music';
-import type { Hit, Judged } from './pulse';
-import { countedIn, exact, judge, LAGS, starts } from './pulse';
+import type { Change, Hit, Judged } from './pulse';
+import { barAt, countedIn, exact, judge, LAGS, starts } from './pulse';
 import type { Span } from './highLow';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -69,6 +69,10 @@ export interface Tune<N extends Sound = number> {
   signature?: number;
   /** What the notes of a bar are felt in, when it is not one beat: 1.5 for 6/8, whose bar is three quarter notes long; 2 for 2/2, ½ for 3/8, 3 for 6/4. */
   unit?: number;
+  /** Another bar on the way, from a beat counted from the first note: its time signature is written there. */
+  changes?: readonly Change[];
+  /** The notes, by their place, that are tied to the one before: the same note, which goes on. */
+  ties?: readonly number[];
   /** What it is written in, when that is not the treble clef. */
   clef?: Clef;
   /** Another clef from one of its notes on, and perhaps back again. */
@@ -219,16 +223,16 @@ export interface Reading extends Judged {
  */
 function skipped(tune: Tune<Sound>, at: readonly number[], right: ReadonlySet<number>, how: Asked) {
   const kinds = new Map<Sound | 'between' | 'finer', number[]>();
-  // Between two beats, as they are felt; and between two of what is counted: in 6/8 the sixteenths.
-  const { unit: felt = 1 } = tune;
-  const each = countedIn(felt);
   at.forEach((beat, i) => {
     const n = tune.notes[i];
-    if (n === null) return;
+    if (n === null || tune.ties?.includes(i)) return;
+    // Between two beats, as they are felt; and between two of what is counted: in 6/8 the sixteenths.
+    const { from, unit: felt } = barAt(beat, tune);
+    const in_ = exact(beat - from);
     for (const kind of [
       ...(how === 'rhythm' ? [] : [n]),
-      ...(beat % felt ? ['between' as const] : []),
-      ...(beat % each ? ['finer' as const] : []),
+      ...(in_ % felt ? ['between' as const] : []),
+      ...(in_ % countedIn(felt) ? ['finer' as const] : []),
     ])
       kinds.set(kind, [...(kinds.get(kind) ?? []), beat]);
   });
@@ -251,7 +255,8 @@ export function judgeTune(
   const grid = gridOf(tune);
   const slots = Array.from({ length: Math.round(lengthOf(tune) / grid) }, (_, i) => from + i * grid * gap);
   const at = starts(tune.beats);
-  const asked = at.filter((_, i) => tune.notes[i] !== null);
+  const struck = (i: number) => tune.notes[i] !== null && !tune.ties?.includes(i);
+  const asked = at.filter((_, i) => struck(i));
   const taps = played.map((p) => p.t);
   // Among shorter notes the next one is nearer: never closer to it than to its own.
   const near = Math.min(LOOSE / grid, 0.45);
@@ -274,19 +279,23 @@ export function judgeTune(
   const astray = hits.filter((h) => !asked.includes(h.beat)).length;
   // One in four may go wrong, but not in a bar or two: there one tap makes it another rhythm.
   const spare = all.asked < SHORT ? 0 : all.asked / 4;
+  const went: (Hit['ok'] | undefined)[] = [];
+  at.forEach((b, i) => {
+    const until = b + tune.beats[i];
+    const on = hits.filter((h) => h.beat === b && struck(i));
+    // Something played while it should have gone on, or in a silence.
+    if (hits.some((h) => h.beat >= b && h.beat < until && !on.includes(h))) went.push(false);
+    // What is tied goes as the note it is tied to went.
+    else if (tune.ties?.includes(i)) went.push(went[i - 1]);
+    else went.push(on.length ? on.some((h) => h.ok) : undefined);
+  });
   return {
     ...all,
     drift: all.drift * grid,
     hits,
     kept,
     good: all.asked - kept + astray <= spare && hits.length - kept <= spare && !skipped(tune, at, right, how),
-    notes: at.map((b, i) => {
-      const until = b + tune.beats[i];
-      const on = hits.filter((h) => h.beat === b && tune.notes[i] !== null);
-      // Something played while it should have gone on, or in a silence.
-      if (hits.some((h) => h.beat >= b && h.beat < until && !on.includes(h))) return false;
-      return on.length ? on.some((h) => h.ok) : undefined;
-    }),
-    order: played.map((p) => p.n).join() === tune.notes.filter((n) => n !== null).join(),
+    notes: went,
+    order: played.map((p) => p.n).join() === tune.notes.filter((_, i) => struck(i)).join(),
   };
 }
