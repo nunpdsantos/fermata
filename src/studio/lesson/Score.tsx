@@ -46,6 +46,8 @@ const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
 };
 /** The least height of a staff space, in pixels, at which the smallest count under the notes (15.2 of ten to a space) is 12 pixels high. */
 const READABLE = 7.95;
+/** The same for the names beside the clef (13.6). */
+const GUIDED = 8.85;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
 
@@ -198,7 +200,14 @@ export function Score({
           {
             '--ratio': width / height,
             '--clef': room / height,
-            '--floor': named && (size ?? 'line') === 'line' && !grand ? height * READABLE + 'px' : undefined,
+            // Two staves grow no taller than their room: on the smallest phones the names are drawn larger instead.
+            '--floor': guides?.length
+              ? grand
+                ? `min(${height * GUIDED}px, var(--tall))`
+                : height * GUIDED + 'px'
+              : named && (size ?? 'line') === 'line' && !grand
+                ? height * READABLE + 'px'
+                : undefined,
           } as CSSProperties
         }
         role={pick ? 'group' : 'img'}
