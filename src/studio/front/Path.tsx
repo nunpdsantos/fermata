@@ -21,6 +21,8 @@ export default function Path() {
   const { w } = useWords();
   const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('path');
+  // It stands where a lesson's "Done" was: a hurried second tap there is not meant for it.
+  const list = useFresh<HTMLButtonElement>('path', 800);
   const { level, places, done, next } = useCourse();
   const [picked, pick] = useState<number | null>(null);
   const install = useInstall();
@@ -197,6 +199,7 @@ export default function Path() {
         </button>
         <button
           className="ft-tonames"
+          ref={list}
           aria-label={w('List of lessons', 'Lista de aulas', 'Lista de lecciones')}
           onClick={() => showNames(true)}
         >

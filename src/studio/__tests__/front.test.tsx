@@ -353,10 +353,8 @@ describe('the map', () => {
     expect(heading()).toBe('Pick a lesson');
     expect(screen.getByText('1 of 36 played')).toBeTruthy();
     expect(
-      [...document.querySelectorAll('.ft-names button > span:nth-child(2)')].map((x) => x.textContent),
-    ).toEqual(
-      COURSE.map((l, i) => l.name[0] + ['', 'You are here'][+(i === 1)] + ['', ', played'][+(i === 0)]),
-    );
+      [...document.querySelectorAll('.ft-names button')].map((x) => x.getAttribute('aria-label')),
+    ).toEqual(COURSE.map((l, i) => l.name[0] + ([', played', ', you are here'][i] ?? '')));
     await click(/^Two kinds of third/);
     expect(useLesson.getState().open).toBe('third');
     // A phone's Back: the list is still there.

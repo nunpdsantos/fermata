@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { useWords } from '../words';
 import { COURSE, LEVELS } from './course';
@@ -13,7 +13,7 @@ export default function Names() {
   const here = next === undefined ? undefined : COURSE[next].id;
   // The list opens at the learner's level, with the lesson they are at in sight.
   const row = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     row.current?.closest('section')?.scrollIntoView?.();
     row.current?.scrollIntoView?.({ block: 'nearest' });
   }, []);
@@ -48,15 +48,17 @@ export default function Names() {
                         className="ft-level"
                         ref={x.id === here ? row : undefined}
                         data-here={x.id === here || undefined}
+                        aria-label={
+                          w(...x.name) +
+                          (done(x) ? w(', played', ', já tocada', ', ya tocada') : '') +
+                          (x.id === here ? w(', you are here', ', estás aqui', ', estás aquí') : '')
+                        }
                         onClick={() => begin(x)}
                       >
                         <i data-done={done(x) || undefined} aria-hidden="true" />
                         <span>
                           {w(...x.name)}
                           {x.id === here && <small>{w('You are here', 'Estás aqui', 'Estás aquí')}</small>}
-                          {done(x) && (
-                            <span className="sr-only">{w(', played', ', já tocada', ', ya tocada')}</span>
-                          )}
                         </span>
                         <span aria-hidden="true">›</span>
                       </button>
