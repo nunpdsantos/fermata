@@ -8,11 +8,27 @@ vi.mock('../../core/services/audio', async (original) =>
 );
 
 import { openHome, openPractice, useFront } from '../front/front';
+import { LEVELS } from '../front/course';
 import Skill from '../front/Skill';
 import { gaps, line, names, pairs, seeded, taps, tunes, values } from '../practice/make';
+import EarPractice from '../practice/EarPractice';
 import ReadPractice from '../practice/ReadPractice';
 import RhythmPractice from '../practice/RhythmPractice';
-import { SKILLS, STEPS, type PracticeId, type ReadStep, type RhythmStep } from '../practice/skills';
+import Review from '../practice/Review';
+import SingPractice from '../practice/SingPractice';
+import {
+  PRACTICES,
+  READY,
+  SKILLS,
+  STEPS,
+  stepsIn,
+  type EarStep,
+  type Grade,
+  type PracticeId,
+  type ReadStep,
+  type RhythmStep,
+  type SingStep,
+} from '../practice/skills';
 import { useStudio } from '../session';
 import {
   all,
@@ -36,11 +52,13 @@ const open = (id: PracticeId) => {
   const [skill, step] = id.split('.');
   act(() => openPractice(id));
   return render(
-    skill === 'read' ? (
-      <ReadPractice step={step as ReadStep} />
-    ) : (
-      <RhythmPractice step={step as RhythmStep} />
-    ),
+    {
+      read: <ReadPractice step={step as ReadStep} />,
+      rhythm: <RhythmPractice step={step as RhythmStep} />,
+      ear: <EarPractice step={step as EarStep} />,
+      sing: <SingPractice step={step as SingStep} />,
+      review: <Review grade={Number(step) as Grade} />,
+    }[skill]!,
   );
 };
 const steps = () => useFront.getState().steps;
@@ -52,6 +70,9 @@ beforeEach(() => {
   useStudio.setState({ path: 'learn', tools: false, map: false });
   useFront.setState({
     steps: {},
+    passed: [],
+    level: 0,
+    last: null,
     skill: null,
     practice: null,
     filled: null,
@@ -62,23 +83,31 @@ beforeEach(() => {
 });
 
 describe('the steps of a skill', () => {
-  it('are eight, the next one on the button and every one a tap away', async () => {
-    for (const { id, steps: list } of SKILLS) {
-      useFront.setState({ skill: id, steps: { [list[0].id]: 1 }, practice: null });
-      const { unmount } = render(<Skill />);
-      expect(list).toHaveLength(8);
-      expect(all('.ft-steps button')).toHaveLength(8);
-      expect(screen.getByText('1 / 8')).toBeTruthy();
-      expect(all('.ft-steps [data-done]')).toHaveLength(1);
-      expect(all('.ft-steps button')[0].getAttribute('aria-label')).toMatch(/, done$/);
-      expect(all('.ft-steps button')[1].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
-      await click('Start');
-      expect(useFront.getState().practice).toBe(list[1].id);
-      await act(async () => all('.ft-steps button')[6].click());
-      expect(useFront.getState().practice).toBe(list[6].id);
-      unmount();
-    }
-  });
+  it.each(READY)(
+    'are those of grade %s, the next one on the button and every one a tap away',
+    async (grade) => {
+      for (const skill of SKILLS) {
+        const list = stepsIn(skill, grade);
+        useFront.setState({
+          skill: skill.id,
+          steps: { [list[0].id]: 1 },
+          practice: null,
+          level: LEVELS.findIndex((l) => l.grade === grade),
+        });
+        const { unmount } = render(<Skill />);
+        expect(all('.ft-steps button')).toHaveLength(list.length);
+        expect(screen.getByText(`1 / ${list.length}`)).toBeTruthy();
+        expect(all('.ft-steps [data-done]')).toHaveLength(1);
+        expect(all('.ft-steps button')[0].getAttribute('aria-label')).toMatch(/, done$/);
+        expect(all('.ft-steps button')[1].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
+        await click('Start');
+        expect(useFront.getState().practice).toBe(list[1].id);
+        await act(async () => all('.ft-steps button').at(-1)!.click());
+        expect(useFront.getState().practice).toBe(list.at(-1)!.id);
+        unmount();
+      }
+    },
+  );
   it('once all are done, offers the one practised least', () => {
     const often = Object.fromEntries(STEPS.map((s) => [s.id, 3]));
     useFront.setState({ skill: 'rhythm', steps: { ...often, 'rhythm.dot': 1 } });
@@ -102,7 +131,7 @@ describe.each(LANGUAGES)('in %s', (lang) => {
   afterEach(async () => {
     await i18n.changeLanguage('en');
   });
-  it.each(STEPS.map((s) => s.id))(
+  it.each(PRACTICES.map((s) => s.id))(
     '%s: every screen says one thing to do; gone past, it is not done',
     async (id) => {
       open(id);
@@ -122,7 +151,8 @@ describe.each(LANGUAGES)('in %s', (lang) => {
         await click(SKIP[lang]);
       }
       expect(seen.size).toBe(dots);
-      expect(useFront.getState()).toMatchObject({ practice: null, steps: {}, filled: null });
+      // Gone past, it is not done, and home does not offer it again at once.
+      expect(useFront.getState()).toMatchObject({ practice: null, steps: {}, filled: null, passed: [id] });
     },
   );
 });

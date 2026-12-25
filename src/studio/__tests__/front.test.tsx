@@ -22,7 +22,7 @@ import { readPlace } from '../courseSave';
 import { BAND, FIVE } from '../front/band';
 import { CLIMB, COURSE, levelAfter, LEVELS, placeIn, type Lesson } from '../front/course';
 import FirstTune from '../front/FirstTune';
-import { openHome, useFront } from '../front/front';
+import { openHome, passPractice, useFront } from '../front/front';
 import { ODE, ODE_BEATS } from '../front/ode';
 import Names from '../front/Names';
 import Home from '../front/Home';
@@ -40,7 +40,7 @@ import {
   unplayed,
   type LessonId,
 } from '../lesson/place';
-import { STEPS } from '../practice/skills';
+import { PRACTICES, STEPS } from '../practice/skills';
 import { openLearn, useStudio } from '../session';
 
 class Still {
@@ -92,6 +92,7 @@ beforeEach(() => {
     skill: null,
     practice: null,
     steps: {},
+    passed: [],
   });
   useLesson.setState({ open: null, at: unplayed() });
   useStudio.setState({ path: 'learn', tools: false, kept: false, map: false });
@@ -183,18 +184,23 @@ describe('home', () => {
     });
     render(<Home />);
     expect(heading()).toBe('Low and high');
-    expect(screen.getByText('You are here')).toBeTruthy();
+    // Which level it is of, under the grade.
+    expect(document.querySelector('.ft-overline')!.textContent).toBe('Hear and play');
     expect(calls()).toBe(1);
     const lines = [...document.querySelectorAll('.ft-line')];
     expect(lines.map((x) => x.getAttribute('aria-label'))).toEqual([
-      'Lessons, 1 of 36',
-      'Reading, 1 of 8',
-      'Rhythm, 2 of 8',
+      'Lessons, 1 of 24',
+      'Reading, 1 of 4',
+      'Rhythm, 2 of 5',
+      'Ear, 0 of 4',
+      'Singing, 0 of 4',
     ]);
     const notes = (i: number, look: string) => lines[i].querySelectorAll(`.ft-climb [data-${look}]`).length;
-    expect([0, 1, 2].map((i) => lines[i].querySelectorAll('.ft-climb > *').length)).toEqual([6, 8, 8]);
-    expect([0, 1, 2].map((i) => notes(i, 'done'))).toEqual([1, 1, 2]);
-    expect([0, 1, 2].map((i) => notes(i, 'next'))).toEqual([1, 1, 1]);
+    expect([0, 1, 2, 3, 4].map((i) => lines[i].querySelectorAll('.ft-climb > *').length)).toEqual([
+      6, 4, 5, 4, 4,
+    ]);
+    expect([0, 1, 2, 3, 4].map((i) => notes(i, 'done'))).toEqual([1, 1, 2, 0, 0]);
+    expect([0, 1, 2, 3, 4].map((i) => notes(i, 'next'))).toEqual([1, 1, 1, 1, 1]);
     // One place is where the learner is, not three.
     expect(document.querySelectorAll('.ft-climb [data-here]')).toHaveLength(1);
     await click(/^Lessons/);
@@ -203,6 +209,8 @@ describe('home', () => {
     expect(useFront.getState().skill).toBe('read');
     await click(/^Rhythm/);
     expect(useFront.getState().skill).toBe('rhythm');
+    await click(/^Singing/);
+    expect(useFront.getState().skill).toBe('sing');
     act(() => openHome());
     expect(useFront.getState()).toMatchObject({ course: false, skill: null });
   });
@@ -227,19 +235,57 @@ describe('home', () => {
     await click(/^I already play/);
     expect(screen.getByRole('button', { name: 'Play it again' })).toBeTruthy();
   });
-  it('after the last lesson, goes on to what is still to be practised, then to the band', async () => {
-    useFront.setState({ played: true, tune: false, steps: { 'read.five': 1 } });
-    act(() => LEVELS.forEach((_, i) => finish(i)));
-    const first = render(<Home />);
-    expect(heading()).toBe('A whole octave');
-    expect(document.querySelector('.ft-overline')!.textContent).toBe('Reading');
-    expect(calls()).toBe(1);
-    await click('Start');
-    expect(useFront.getState().practice).toBe('read.octave');
-    first.unmount();
-    useFront.setState({ practice: null, steps: Object.fromEntries(STEPS.map((s) => [s.id, 1])) });
+  it('after a lesson, offers the exercises that go with it, once', async () => {
+    useFront.setState({ played: true, tune: false, last: 'high' });
+    const at = (id: LessonId) => {
+      useFront.setState({ last: id });
+      useLesson.setState((s) => ({ at: { ...s.at, [id]: { step: 0, runs: 1, done: true } } }));
+    };
+    at('ear');
     render(<Home />);
-    expect(heading()).toBe('✓You played them all');
+    expect(document.querySelector('.ft-overline')!.textContent).toBe('Ear');
+    expect(heading()).toBe('C D E');
+    // Its line is where the learner is.
+    expect(document.querySelector('[data-here]')!.closest('.ft-line')!.getAttribute('aria-label')).toMatch(
+      /^Ear/,
+    );
+    await click('Start');
+    expect(useFront.getState().practice).toBe('ear.three');
+    // Gone past: the lessons go on, and home does not insist.
+    act(() => {
+      passPractice('ear.three');
+      openHome();
+    });
+    expect(heading()).toBe('Low and high');
+    expect(JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!).passed).toEqual(['ear.three']);
+    // Done, it is not offered either.
+    act(() => useFront.setState({ passed: [], steps: { 'ear.three': 1 } }));
+    expect(heading()).toBe('Low and high');
+  });
+  it('after the last lesson of a grade: what is left to practise, the review, and the next grade; at the end the band', async () => {
+    const own = PRACTICES.filter((s) => s.grade === 1);
+    const left = ['read.octave', 'sing.chord', 'review.1'];
+    const but = (n: number) =>
+      Object.fromEntries(own.filter((s) => !left.slice(n).includes(s.id)).map((s) => [s.id, 1]));
+    useFront.setState({ played: true, tune: false, steps: but(0), passed: ['read.octave'] });
+    act(() => [0, 1, 2, 3].forEach(finish));
+    render(<Home />);
+    for (const [i, [over, name]] of [
+      ['Reading', 'A whole octave'],
+      ['Singing', 'C E G'],
+      ['To finish', 'Grade 1 review'],
+    ].entries()) {
+      expect([document.querySelector('.ft-overline')!.textContent, heading()]).toEqual([over, name]);
+      expect(calls()).toBe(1);
+      act(() => useFront.setState({ steps: but(i + 1) }));
+    }
+    expect(heading()).toBe('✓Grade done!');
+    await click('Go on to grade 2');
+    expect(heading()).toBe(LEVELS[4].lessons[0].name[0]);
+    expect(screen.getByRole('button', { name: /^Grade 2, / }).getAttribute('aria-pressed')).toBe('true');
+    act(() => [4, 5].forEach(finish));
+    act(() => useFront.setState({ steps: Object.fromEntries(PRACTICES.map((s) => [s.id, 1])) }));
+    expect(heading()).toBe('✓Grade done!');
     await click('Now play with a band');
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
   });
@@ -289,7 +335,7 @@ describe('the map of the course', () => {
     expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at.high.done).toBe(true);
     render(<Path />);
     expect(screen.getByText('2 / 6')).toBeTruthy();
-    expect(screen.getByText('2 of 36 played')).toBeTruthy();
+    expect(screen.getByText('2 of 24 played')).toBeTruthy();
     // Its note has just been filled; the one after it is where the learner is now.
     expect(document.querySelector('[data-filled]')!.getAttribute('aria-label')).toBe('Low and high, played');
     expect(heading()).toBe('The beat');
@@ -308,36 +354,46 @@ describe('the map of the course', () => {
     render(<Path />);
     expect(screen.getByRole('button', { name: 'Carry on · 3 / 6' })).toBeTruthy();
   });
-  it('when a level is done, says so and leads to the next one; the last leads to the band', async () => {
+  it('when a level is done, says so and leads to the next one of the grade; the last to the review and the next grade', async () => {
     const steps = Object.fromEntries(STEPS.map((s) => [s.id, 1]));
     for (const [i, { name }] of LEVELS.entries()) {
       useFront.setState({ played: true, tune: false, steps });
       finish(i);
       const { unmount } = render(<Path />);
-      const after = LEVELS[i + 1];
+      const all = LEVELS.filter((l) => l.grade === LEVELS[i].grade);
+      const [mine, after] = [all.indexOf(LEVELS[i]), all[all.indexOf(LEVELS[i]) + 1]];
       expect(heading()).toBe(after ? '✓You did all six' : '✓You played them all');
       expect(calls()).toBe(1);
       // A tick stands where the count was.
-      expect(screen.getAllByRole('img', { name: 'done' })).toHaveLength(i + 1);
-      await click(after ? `Level ${i + 2}: ${after.name[0]}` : 'Now play with a band');
+      expect(screen.getAllByRole('img', { name: 'done' })).toHaveLength(mine + 1);
+      await click(after ? `Next: ${after.name[0]}` : 'Start the review');
       if (after) {
         expect(heading()).toBe(after.lessons[0].name[0]);
-        expect(screen.getAllByText('0 / 6')).toHaveLength(5 - i);
+        expect(screen.getAllByText('0 / 6')).toHaveLength(all.length - 1 - mine);
         const saved = JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!);
-        expect(saved, name[0]).toEqual({ played: true, level: i + 1, steps });
+        expect(saved, name[0]).toMatchObject({ played: true, level: i + 1 });
+      } else {
+        expect(useFront.getState().practice).toBe(`review.${LEVELS[i].grade}`);
+        act(() => useFront.setState({ practice: null, steps: { ...steps, 'review.1': 1 } }));
+        if (i === 3) await click('Go on to grade 2');
       }
       unmount();
     }
-    expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
   });
-  it('shows all of the course, every lesson one tap away, and stays where the learner went', async () => {
+  it('shows all of a grade, every lesson one tap away, and stays where the learner went', async () => {
     useFront.setState({ played: true, tune: false });
     const first = render(<Path />);
-    for (const { name, lessons } of LEVELS) {
+    for (const { name, lessons, grade } of LEVELS) {
+      if (grade === 2) await click(/^Grade 2, /);
       expect(screen.getByRole('heading', { level: 2, name: new RegExp(name[0]) })).toBeTruthy();
       for (const l of lessons)
         expect(screen.getByRole('button', { name: new RegExp(`^${l.name[0]}(, played)?$`) })).toBeTruthy();
     }
+    expect(screen.queryByRole('heading', { level: 2, name: /Hear and play/ })).toBeNull();
+    await click('Grade 2 review');
+    expect(useFront.getState().practice).toBe('review.2');
+    act(() => useFront.setState({ practice: null }));
+    await click(/^Grade 1, /);
     await click('Counting in three');
     expect(screen.getByText('Later')).toBeTruthy();
     await click('Start');
@@ -386,7 +442,7 @@ describe('the map of the course', () => {
     past('beat');
     expect(useLesson.getState().at.beat).toEqual({ step: 0, runs: 1 });
     const first = render(<Path />);
-    expect(screen.getByText('1 of 36 played')).toBeTruthy();
+    expect(screen.getByText('1 of 24 played')).toBeTruthy();
     expect(heading()).toBe('Long and short');
     expect(document.querySelector('[data-filled]')).toBeNull();
     first.unmount();
@@ -476,8 +532,12 @@ describe('the map of the course', () => {
     expect(at(2, 'dot', but('rest'))).toBe('rest');
     expect(at(2, 'staff', but('rest', 'dot'))).toBe('rest');
     expect(at(2, 'dot', but('beat'))).toBeUndefined();
-    expect(levelAfter(2, but('beat', 'mood'))).toBe(5);
-    expect(levelAfter(5, but('beat', 'mood'))).toBe(0);
+    // The next one of the same grade, never of another.
+    expect(levelAfter(2, but('beat', 'mood'))).toBe(0);
+    expect(levelAfter(4, but('beat', 'mood'))).toBe(
+      LEVELS.findIndex((l) => l.lessons.some((x) => x.id === 'mood')) === 5 ? 5 : undefined,
+    );
+    expect(levelAfter(5, but('beat'))).toBeUndefined();
     expect(levelAfter(2, but())).toBeUndefined();
   });
   it('has six levels, and one white key to climb for each lesson', () => {

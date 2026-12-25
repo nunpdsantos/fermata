@@ -1,18 +1,18 @@
 import { LESSONS } from '../lesson/place';
-import { READY, skillOf } from '../practice/skills';
+import { READY, REVIEWS, skillOf } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
-import { COURSE, FOR_PLAYERS, levelAfter, LEVELS } from './course';
+import { COURSE, FOR_PLAYERS, lessonsIn, levelAfter, LEVELS } from './course';
 import {
   begin,
   openPractice,
   play,
-  showCourse,
   showGrade,
   showLevel,
   toTitle,
   useCourse,
   useForPlayers,
+  useFront,
 } from './front';
 import { Grades } from './Grades';
 
@@ -20,11 +20,13 @@ import { Grades } from './Grades';
  * Where the learner is, with one button to go on from. Home: the next lesson,
  * or the exercises that go with the one just finished; after a level the next
  * one, and at the end of the grade what is left of it, its review and the grade
- * after. The map: the next lesson, or `picked`, the one touched there.
+ * after. The map: the next lesson, or `picked`, the one touched there; all of
+ * them played, the review.
  */
 export function Here({ picked, tally }: { picked?: number | null; tally?: boolean }) {
   const { w } = useWords();
   const stepName = useStepName();
+  const steps = useFront((s) => s.steps);
   const { level, grade, places, done, next, practice } = useCourse();
   const asked = useForPlayers();
   const home = picked === undefined;
@@ -34,13 +36,15 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
   const lesson = players ? FOR_PLAYERS : step || at === undefined ? undefined : COURSE[at];
   const begun = !lesson || lesson.open === 'tune' ? 0 : places[lesson.open].step;
   const further = levelAfter(level, done);
+  /** On the map, once all of its lessons have been played. */
+  const review = home ? undefined : REVIEWS.find((x) => x.grade === grade && !steps[x.id]);
   /** The grade after this one. */
   const up = READY.find((g) => g > grade);
   const start = () => {
     if (step) return openPractice(step.id);
     if (lesson) return begin(lesson);
     if (further !== undefined) showLevel(further);
-    else if (!home) return showCourse(false);
+    else if (review) return openPractice(review.id);
     else if (up) showGrade(up);
     else return play('along');
     toTitle();
@@ -68,9 +72,9 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
         </p>
         {tally && (
           <span className="ft-tally">
-            {COURSE.filter(done).length}
+            {lessonsIn(grade).filter(done).length}
             {w(' of ', ' de ', ' de ')}
-            {COURSE.length}
+            {lessonsIn(grade).length}
             {w(' played', ' tocadas', ' tocadas')}
           </span>
         )}
@@ -102,8 +106,8 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
           : !lesson
             ? further !== undefined
               ? w('Next: ', 'A seguir: ', 'Siguiente: ') + w(...LEVELS[further].name)
-              : !home
-                ? w('Home', 'Início', 'Inicio')
+              : review
+                ? w('Start the review', 'Fazer a revisão', 'Hacer el repaso')
                 : up
                   ? w('Go on to grade ', 'Seguir para o grau ', 'Pasar al grado ') + up
                   : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')

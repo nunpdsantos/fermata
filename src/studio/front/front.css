@@ -111,6 +111,10 @@
     min(18px, (min(100cqw, 660px) - 40px) * 0.029)
   );
 }
+.ft-front[data-step='path'] .ft-map {
+  /* The review under them. */
+  --rest: 52px;
+}
 .ft-front[data-step='home'] .ft-map {
   /* The doors under them. */
   --rest: 147px;
@@ -372,6 +376,34 @@
 }
 .ft-names button.ft-level {
   min-height: 48px;
+}
+/* Under the lessons, the review of the grade. */
+.ft-review {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  border-top: 1px solid var(--ft-rule);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 620;
+}
+.ft-review i {
+  width: 20px;
+  height: 14px;
+  transform: rotate(-18deg);
+  border-radius: 50%;
+  border: 2px solid var(--ft-dim);
+}
+.ft-review[data-done] i {
+  border-color: var(--ft-green);
+  background: var(--ft-green);
+}
+.ft-review span {
+  margin-left: auto;
+  color: var(--ft-green);
 }
 /* The steps of a skill, four or five in a grade: big, with the figures each is about beside its name. */
 .ft-steps button.ft-level {

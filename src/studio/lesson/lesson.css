@@ -1126,6 +1126,9 @@
   .ft-lesson .ft-guitar {
     height: clamp(228px, 48dvh, 380px);
   }
+  .ft-lane {
+    height: clamp(228px, 48dvh, 380px);
+  }
 }
 /* A small tablet held sideways, or a low window: the edges give way before the music does. */
 @media (min-width: 736px) and (min-height: 526px) and (max-height: 700px) and (orientation: landscape) {
@@ -1288,6 +1291,9 @@
   .ft-whole .ft-paper {
     --tall: calc((100dvh - 130px) / 4);
     padding-block: 0;
+  }
+  .ft-lane {
+    height: clamp(150px, 100dvh - 150px, 300px);
   }
   .ft-drum {
     --skin: clamp(150px, 100dvh - 150px, 300px);

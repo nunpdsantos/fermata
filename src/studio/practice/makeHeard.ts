@@ -25,7 +25,7 @@ import {
   type Random,
 } from './make';
 import type { Tune } from '../lesson/staff';
-import type { EarStep, SingStep } from './skills';
+import type { SingStep } from './skills';
 
 /** Where the notes of a step are. */
 type Pool = 'one' | 'three' | 'five' | 'chord' | 'octave' | 'wide' | 'minor';
@@ -223,13 +223,6 @@ export function melody(kind: Notes, rnd: Random, { bars = 4, full = false } = {}
   };
 }
 
-/** Which notes each step of "Ear" that asks for notes is made of. */
-export const EARS: Partial<Record<EarStep, Pool>> = {
-  three: 'three',
-  steps: 'five',
-  five: 'five',
-  octave: 'octave',
-};
 /** What is sung in each step of "Singing": by ear first, so many notes at a time, then from the staff. */
 export const SUNG: Record<
   SingStep,

@@ -18,7 +18,19 @@ import {
   values,
   ways,
 } from '../practice/make';
-import { nextIn, SKILLS, skillOf, STEPS, type ReadStep, type RhythmStep } from '../practice/skills';
+import { SUNG } from '../practice/makeHeard';
+import {
+  GRADES,
+  nextIn,
+  PRACTICES,
+  READY,
+  SKILLS,
+  skillOf,
+  STEPS,
+  stepsIn,
+  type ReadStep,
+  type RhythmStep,
+} from '../practice/skills';
 
 /** Every exercise a learner can be given is made from a number: these are hundreds of them, for every step. */
 const SEEDS = Array.from({ length: 250 }, (_, i) => i * 7919 + 3);
@@ -29,19 +41,45 @@ const said = ({ notes, beats }: Tune<Sound>) => beats.map((b, i) => (notes[i] ==
 const sum = (xs: readonly number[]) => exact(xs.reduce((a, b) => a + Math.abs(b), 0));
 
 describe('the steps', () => {
-  it('are eight for each skill, each with a maker of its own and three names', () => {
-    expect(SKILLS.map((s) => s.steps.length)).toEqual([8, 8]);
-    expect(SKILLS[0].steps.map((s) => s.id)).toEqual(READ.map((id) => `read.${id}`));
-    expect(SKILLS[1].steps.map((s) => s.id)).toEqual(RHYTHM.map((id) => `rhythm.${id}`));
+  it('are eight for each skill, each with a maker of its own, three names and a grade', () => {
+    const makers = { read: READ, rhythm: RHYTHM, sing: Object.keys(SUNG) };
+    expect(SKILLS.map((s) => [s.id, s.steps.length])).toEqual(
+      ['read', 'rhythm', 'ear', 'sing'].map((id) => [id, 8]),
+    );
+    for (const { id, steps } of SKILLS) {
+      if (id !== 'ear')
+        expect(new Set(steps.map((s) => s.id))).toEqual(new Set(makers[id].map((x) => `${id}.${x}`)));
+      // In order: never back to an easier grade.
+      expect(steps.map((s) => s.grade)).toEqual(steps.map((s) => s.grade).sort());
+    }
     for (const { name, id } of STEPS) {
-      expect(new Set(name.map((n) => n.trim())).size, id).toBeGreaterThan(0);
-      expect(skillOf(id).steps.some((s) => s.id === id)).toBe(true);
+      expect(
+        name.every((n) => n.trim()),
+        id,
+      ).toBe(true);
+      expect(skillOf(id)!.steps.some((s) => s.id === id)).toBe(true);
     }
   });
+  it('are there in every grade that is ready, for every skill, with a review at the end; the names saved are for good', () => {
+    expect(GRADES).toEqual([1, 2, 3, 4, 5]);
+    for (const grade of READY) {
+      for (const skill of SKILLS) expect(stepsIn(skill, grade).length).toBeGreaterThanOrEqual(3);
+      expect(PRACTICES.filter((s) => s.grade === grade).at(-1)!.id).toBe(`review.${grade}`);
+    }
+    expect(PRACTICES.filter((s) => !READY.includes(s.grade))).toEqual([]);
+    // Saved on learners' devices: one that goes missing here is work of theirs lost.
+    expect(
+      PRACTICES.map((s) => s.id)
+        .sort()
+        .join(' '),
+    ).toMatchInlineSnapshot(
+      `"ear.chords ear.five ear.intervals ear.mood ear.octave ear.steps ear.three ear.write read.bass read.black read.far read.five read.keys read.octave read.sight read.skips review.1 review.2 rhythm.dot rhythm.eighths rhythm.long rhythm.off rhythm.rests rhythm.sixteenths rhythm.three rhythm.triplets sing.chord sing.five sing.minor sing.octave sing.one sing.sight sing.three sing.wide"`,
+    );
+  });
   it('go on from the first one still to do, whichever were done', () => {
-    expect(nextIn(SKILLS[0], {})?.id).toBe('read.five');
-    expect(nextIn(SKILLS[0], { 'read.five': 2, 'read.skips': 1 })?.id).toBe('read.octave');
-    expect(nextIn(SKILLS[1], Object.fromEntries(STEPS.map((s) => [s.id, 1])))).toBeUndefined();
+    expect(nextIn(SKILLS[0].steps, {})?.id).toBe('read.five');
+    expect(nextIn(SKILLS[0].steps, { 'read.five': 2, 'read.skips': 1 })?.id).toBe('read.octave');
+    expect(nextIn(SKILLS[1].steps, Object.fromEntries(STEPS.map((s) => [s.id, 1])))).toBeUndefined();
   });
 });
 

@@ -384,7 +384,7 @@ export function useEar(step: EarStep, player: Player): Screens {
         <Quiz
           {...props}
           {...ears}
-          ask={w('Which rhythm was it?', 'Que ritmo foi?', '¿Qué ritmo era?')}
+          ask={w('What rhythm was it?', 'Que ritmo foi?', '¿Qué ritmo era?')}
           cards={rhythms.which(made.rhythms, 0)}
           hear={rhythms.hear}
           more={w('Another one', 'Outro', 'Otro')}

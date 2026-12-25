@@ -4,15 +4,16 @@ import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { useWords } from '../words';
+import { REVIEWS } from '../practice/skills';
 import { CLIMB, COURSE, LEVELS } from './course';
-import { showCourse, showNames, useCourse, useFront } from './front';
+import { openPractice, showCourse, showNames, useCourse, useFront } from './front';
 import { Here } from './Here';
 import './front.css';
 
 /**
  * The lessons of a grade, one tap from home: its levels as lines of music with
  * a note for each lesson, filled once it has been played. A note touched
- * says its lesson's name, and the button opens it.
+ * says its lesson's name, and the button opens it. Under them, the review.
  */
 export default function Path() {
   const { w } = useWords();
@@ -24,6 +25,8 @@ export default function Path() {
   /** One touched in another grade is not here. */
   const picked = touched !== null && LEVELS[COURSE[touched].level].grade === grade ? touched : null;
   const filled = useFront((s) => s.filled);
+  const steps = useFront((s) => s.steps);
+  const review = REVIEWS.find((x) => x.grade === grade)!;
   useEffect(() => () => useFront.setState({ filled: null }), []);
   const at = picked ?? next;
   return (
@@ -81,6 +84,16 @@ export default function Path() {
                 </section>
               );
             })}
+            <button
+              className="ft-review"
+              data-done={!!steps[review.id] || undefined}
+              data-filled={review.id === filled || undefined}
+              onClick={() => openPractice(review.id)}
+            >
+              <i aria-hidden="true" />
+              {w(...review.name)}
+              <span aria-hidden="true">›</span>
+            </button>
           </div>
         </div>
       </div>
