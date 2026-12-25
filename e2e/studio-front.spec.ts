@@ -93,12 +93,16 @@ for (const [lang, w, h, how] of SCREENS) {
     await step(page, 'home');
     await look('home');
     // The lessons, each skill, and everything else there is to do.
-    await expect(page.locator('.ft-line')).toHaveCount(3);
+    await expect(page.locator('.ft-line')).toHaveCount(5);
     await expect(page.locator('.ft-more button')).toHaveCount(6);
     await course(page);
     await look('the map', true);
-    // All 36 lessons are there, each with room for a finger.
-    await expect(page.locator('.ft-climb button')).toHaveCount(36);
+    // Every lesson of the grade is there, each with room for a finger; the other grade is a tap away.
+    await expect(page.locator('.ft-climb button')).toHaveCount(24);
+    await page.locator('.ft-grades button').nth(1).click();
+    await expect(page.locator('.ft-climb button')).toHaveCount(12);
+    await look('the map of grade 2', true);
+    await page.locator('.ft-grades button').first().click();
     await page.locator('.ft-climb button').last().click();
     await expect(page.locator('.ft-go')).toBeEnabled();
     // Wherever the map has been moved to, the lesson's name and its button are in sight.
@@ -148,7 +152,7 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   // Every screen gone past: the way on is the next lesson, and this one's note is still empty.
   await expect(title(page)).toHaveText('The beat');
   await course(page);
-  await expect(page.locator('.ft-tally')).toHaveText('1 of 36 played');
+  await expect(page.locator('.ft-tally')).toHaveText('1 of 24 played');
   await page.getByRole('button', { name: 'Low and high' }).click();
   await page.locator('.ft-go').click();
   // One screen played, the others gone past: it is filled.
@@ -159,7 +163,7 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await expect(title(page)).toHaveText('The beat');
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);
   await course(page);
-  await expect(page.locator('.ft-tally')).toHaveText('2 of 36 played');
+  await expect(page.locator('.ft-tally')).toHaveText('2 of 24 played');
   // The tune again, and Back: to the map it was opened from, and from there home.
   await page.locator('.ft-climb button').first().click();
   await page.locator('.ft-go').click();
@@ -319,6 +323,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   await step(page, 'home');
   // A lesson far ahead, left half-way: home says that is where they are, after a reload too.
   await course(page);
+  await page.locator('.ft-grades button').nth(1).click();
   await page.getByRole('button', { name: 'Wide jumps' }).click();
   await expect(page.locator('.ft-overline')).toHaveText('Later');
   await page.locator('.ft-go').click();
@@ -326,7 +331,8 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   await home.click();
   for (const again of [false, true]) {
     if (again) await page.reload();
-    await expect(page.locator('.ft-overline')).toHaveText('You are here');
+    await expect(page.locator('.ft-overline')).toHaveText('Intervals');
+    await expect(page.locator('.ft-grades [aria-pressed="true"]')).toHaveText('2');
     await expect(title(page)).toHaveText('Wide jumps');
     await expect(page.locator('.ft-go')).toHaveText('Carry on · 2 / 4');
   }

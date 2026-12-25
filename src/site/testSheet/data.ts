@@ -282,9 +282,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Busca dónde aprenderías a leer notas escritas. No hace falta que lo hagas ahora.',
         },
         hint: {
-          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap “{{studio:lessons}}” to see the levels. “{{studio:firstNotes}}” is level 2.',
-          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega em «{{studio:lessons}}» para veres os níveis. «{{studio:firstNotes}}» é o nível 2.',
-          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa «{{studio:lessons}}» para ver los niveles. «{{studio:firstNotes}}» es el nivel 2.',
+          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap “{{studio:lessons}}”. Each line of music is a group of lessons: “{{studio:firstNotes}}” is the second one.',
+          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega em «{{studio:lessons}}». Cada linha de música é um grupo de aulas: «{{studio:firstNotes}}» é o segundo.',
+          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa «{{studio:lessons}}». Cada línea de música es un grupo de lecciones: «{{studio:firstNotes}}» es el segundo.',
         },
       },
       {
@@ -406,14 +406,14 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
       {
         id: 'p7',
         goal: {
-          en: 'Skip ahead: open “{{studio:threeAtOnce}}”, the first lesson of level 6.',
-          pt: 'Salta em frente: abre «{{studio:threeAtOnce}}», a primeira lição do nível 6.',
-          es: 'Salta hacia adelante: abre «{{studio:threeAtOnce}}», la primera lección del nivel 6.',
+          en: 'Skip ahead: open “{{studio:threeAtOnce}}”, the first lesson of “{{studio:chords}}” in grade 2.',
+          pt: 'Salta em frente: abre «{{studio:threeAtOnce}}», a primeira aula de «{{studio:chords}}», no grau 2.',
+          es: 'Salta hacia adelante: abre «{{studio:threeAtOnce}}», la primera lección de «{{studio:chords}}», en el grado 2.',
         },
         hint: {
-          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap “{{studio:lessons}}”. There, each line of music is a level and each note is a lesson. Tap the first note of level 6. You can do any lesson.',
-          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega em «{{studio:lessons}}». Aí, cada linha de música é um nível e cada nota é uma lição. Carrega na primeira nota do nível 6. Podes fazer qualquer lição.',
-          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa «{{studio:lessons}}». Ahí, cada línea de música es un nivel y cada nota es una lección. Pulsa la primera nota del nivel 6. Puedes hacer cualquier lección.',
+          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap “{{studio:lessons}}”, then the 2 at the top. Each line of music is a group of lessons and each note is a lesson. Tap the first note of “{{studio:chords}}”. You can do any lesson.',
+          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega em «{{studio:lessons}}» e depois no 2, em cima. Cada linha de música é um grupo de aulas e cada nota é uma aula. Carrega na primeira nota de «{{studio:chords}}». Podes fazer qualquer aula.',
+          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa «{{studio:lessons}}» y después el 2, arriba. Cada línea de música es un grupo de lecciones y cada nota es una lección. Pulsa la primera nota de «{{studio:chords}}». Puedes hacer cualquier lección.',
         },
       },
       { id: 'p8', goal: TELL_GOAL, hint: TELL_HINT },
