@@ -1,4 +1,5 @@
 import type { LessonId } from '../lesson/place';
+import { nextIn, PRACTICES, STEPS, type Grade, type PracticeId, type Practised } from '../practice/skills';
 
 /** The course as the map shows it. */
 export type Said = readonly [en: string, pt: string, es: string];
@@ -8,6 +9,7 @@ export interface Lesson {
   open: 'tune' | LessonId;
 }
 export interface Level {
+  grade: Grade;
   name: Said;
   /** What you can do at the end of it. */
   end: Said;
@@ -71,21 +73,25 @@ const SIXTH: readonly Lesson[] = [
 ];
 export const LEVELS: readonly Level[] = [
   {
+    grade: 1,
     name: ['Hear and play', 'Ouvir e tocar', 'Escuchar y tocar'],
     end: ['Play a tune by ear', 'Tocar uma melodia de ouvido', 'Tocar una melodía de oído'],
     lessons: FIRST,
   },
   {
+    grade: 1,
     name: ['First notes', 'Primeiras notas', 'Primeras notas'],
     end: ['Read your first tune', 'Ler a tua primeira melodia', 'Leer tu primera melodía'],
     lessons: SECOND,
   },
   {
+    grade: 1,
     name: ['Keeping time', 'Ritmo', 'Ritmo'],
     end: ['Play a tune in time', 'Tocar uma melodia a tempo', 'Tocar una melodía a tiempo'],
     lessons: THIRD,
   },
   {
+    grade: 1,
     name: ['Scales and keys', 'Escalas e tonalidades', 'Escalas y tonalidades'],
     end: [
       'Play one tune in two keys',
@@ -95,11 +101,13 @@ export const LEVELS: readonly Level[] = [
     lessons: FOURTH,
   },
   {
+    grade: 2,
     name: ['Intervals', 'Intervalos', 'Intervalos'],
     end: ['Work out a tune you know', 'Descobrir uma melodia que conheces', 'Sacar una melodía que conoces'],
     lessons: FIFTH,
   },
   {
+    grade: 2,
     name: ['Chords', 'Acordes', 'Acordes'],
     end: ['Play a whole song', 'Tocar uma canção inteira', 'Tocar una canción entera'],
     lessons: SIXTH,
@@ -120,9 +128,34 @@ export function placeIn(level: number, last: Lesson['open'] | null, done: (l: Le
   );
   return [...all.slice(from), ...all.slice(0, from)].find((i) => !done(COURSE[i]));
 }
-/** The next level with something still to play, round to the first; undefined when all of them are done. */
-export const levelAfter = (level: number, done: (l: Lesson) => boolean) =>
-  LEVELS.map((_, i) => (level + 1 + i) % LEVELS.length).find((i) => !LEVELS[i].lessons.every(done));
+/** The next level of the same grade with something still to play, round to the first; undefined when all of it has been. */
+export function levelAfter(level: number, done: (l: Lesson) => boolean) {
+  const all = LEVELS.map((_, i) => i).filter((i) => LEVELS[i].grade === LEVELS[level].grade);
+  const from = all.indexOf(level) + 1;
+  return [...all.slice(from), ...all.slice(0, from)].find((i) => !LEVELS[i].lessons.every(done));
+}
+/** The lessons of a grade. */
+export const lessonsIn = (grade: Grade) => COURSE.filter((l) => LEVELS[l.level].grade === grade);
+/**
+ * What to practise now. The lesson just finished has its own exercises, offered
+ * once: gone past, they wait for the end of the grade, where whatever is left
+ * comes in the order of the lessons, and then the review of it all.
+ */
+export function practiceNow(
+  grade: Grade,
+  last: Lesson['open'] | null,
+  steps: Practised,
+  passed: readonly PracticeId[],
+  done: (l: Lesson) => boolean,
+) {
+  const lesson = COURSE.find((l) => l.open === last);
+  const own = lesson && done(lesson) ? STEPS.filter((s) => s.after === last && !passed.includes(s.id)) : [];
+  const now = nextIn(own, steps);
+  if (now || !lessonsIn(grade).every(done)) return now;
+  const place = (after: string) => COURSE.findIndex((l) => l.open === after);
+  const rest = PRACTICES.filter((s) => s.grade === grade).sort((a, b) => place(a.after) - place(b.after));
+  return nextIn(rest, steps);
+}
 /** Not on the map: what "I already play" offers. */
 export const FOR_PLAYERS: Lesson = {
   id: 'key',

@@ -509,6 +509,88 @@
 .ft-lesson .ft-drum[data-call] {
   animation: none;
 }
+/* A voice: the note to sing is a line across, and the voice a ball that goes up
+   and down with it, green and filling while it is on the line. */
+.ft-lane {
+  position: relative;
+  overflow: hidden;
+  height: clamp(150px, 100cqh - 330px, 340px);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ft-green) 7%, var(--bg));
+  color: var(--ft-green);
+}
+.ft-lane::before,
+.ft-lane::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* The room there is to be right in, and the note itself. */
+.ft-lane::before {
+  height: 33%;
+  background: color-mix(in srgb, var(--ft-green) 14%, transparent);
+}
+.ft-lane::after {
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.ft-lane span {
+  position: absolute;
+  z-index: 2;
+  left: 16px;
+  top: 50%;
+  min-width: 58px;
+  padding: 4px 12px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font: 600 24px/1.35 var(--ft-serif);
+  text-align: center;
+}
+.ft-lane i {
+  --ball: 58px;
+  position: absolute;
+  z-index: 1;
+  left: calc(58% - var(--ball) / 2);
+  top: calc(50% - var(--ball) / 2 - var(--at) * (50% - var(--ball) / 2));
+  width: var(--ball);
+  height: var(--ball);
+  border-radius: 50%;
+  background: conic-gradient(var(--ft-green) calc(var(--held) * 360deg), transparent 0), var(--ball-color);
+  --ball-color: var(--ft-fire);
+  box-shadow: 0 0 0 5px var(--bg);
+  transition:
+    top 0.09s linear,
+    opacity 0.25s;
+}
+.ft-lane[data-voice='near'] i {
+  --ball-color: color-mix(in srgb, var(--ft-green) 45%, var(--bg));
+}
+.ft-lane[data-voice='quiet'] i {
+  --ball-color: var(--ft-rule);
+}
+.ft-lane:not([data-live]) i {
+  opacity: 0.35;
+}
+.ft-lane[data-done] i {
+  --ball-color: var(--ft-green);
+  top: calc(50% - var(--ball) / 2);
+  opacity: 1;
+}
+/* The shape of a few notes, on a button. */
+.ft-lesson .ft-choices button .ft-contour {
+  width: min(100%, 150px);
+  height: 62px;
+}
+.ft-actions .mic-switch-icon {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: -3px;
+}
 /* The beats in a row, and each tap where it fell. */
 .ft-beats {
   display: flex;
@@ -1004,7 +1086,7 @@
   .ft-lesson .ft-page > * {
     flex: none;
   }
-  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum)) {
+  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum, .ft-lane)) {
     display: contents;
   }
   .ft-lesson .ft-board {
@@ -1017,6 +1099,13 @@
     height: auto;
     min-height: 0;
     margin-top: 0;
+  }
+  .ft-lesson .ft-lane {
+    flex: 1 1 300px;
+    min-height: 130px;
+    max-height: 420px;
+    height: auto;
+    margin-top: 16px;
   }
   .ft-lesson .ft-drum {
     flex: 0 1 min(330px, 100cqw - 40px);

@@ -47,31 +47,83 @@
   border-color: var(--ft-rule);
   color: var(--ft-dim);
 }
+/* The five grades: a ring each, as full as the grade has been done, the one the learner is in filled. */
+.ft-grades {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin-inline-end: -4px;
+}
+.ft-grades > span {
+  margin-right: auto;
+  color: var(--ft-dim);
+  font-size: 16px;
+  font-weight: 620;
+}
+.ft-grades button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+}
+.ft-grades b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ft-green) calc(var(--part) * 360deg), var(--ft-rule) 0);
+  font: 600 17px/1 var(--ft-serif);
+  color: var(--text);
+}
+.ft-grades b::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.ft-grades b {
+  isolation: isolate;
+}
+.ft-grades [aria-pressed='true'] b::before {
+  background: var(--ft-green);
+}
+.ft-grades [aria-pressed='true'] b {
+  color: var(--bg);
+}
+.ft-grades button:disabled b {
+  background: none;
+  color: var(--ft-dim);
+  opacity: 0.6;
+}
 /* Home and the map of the course: a line of music for each skill or level, a
    note for each step of it one place higher than the one before, filled once
    it has been done. */
 .ft-map {
   /* Between two lines of a staff: what the screen leaves for so many staves, each with its name over it. */
   --gap: clamp(
-    6px,
+    var(--least, 6px),
     (100cqh - 165px - var(--lines) * 21px - var(--rest, 0px)) / (var(--lines) * 6.7),
     min(18px, (min(100cqw, 660px) - 40px) * 0.029)
   );
 }
 .ft-front[data-step='home'] .ft-map {
   /* The doors under them. */
-  --rest: 145px;
+  --rest: 147px;
 }
 .ft-front[data-step='home']:has(.ft-more [data-wide]) .ft-map {
   /* And the offer to install. */
-  --rest: 200px;
+  --rest: 202px;
 }
 .ft-map section {
   padding-top: 2px;
 }
 .ft-map h2,
-.ft-line-name,
-.ft-more h2 {
+.ft-line-name {
   display: flex;
   align-items: baseline;
   gap: 9px;
@@ -80,8 +132,7 @@
   font-weight: 620;
   line-height: 1.2;
 }
-.ft-map h2 b,
-.ft-line-name b {
+.ft-map h2 b {
   font: 560 17px/1 var(--ft-serif);
 }
 .ft-map h2 span,
@@ -98,12 +149,10 @@
   font-weight: 800;
 }
 .ft-map section[data-now] h2,
-.ft-line-name,
-.ft-more h2 {
+.ft-line-name {
   color: var(--text);
 }
-.ft-map section[data-now] h2 b,
-.ft-line-name b {
+.ft-map section[data-now] h2 b {
   color: var(--ft-fire);
 }
 .ft-climb {
@@ -117,6 +166,17 @@
       transparent 1px var(--gap)
     )
     0 var(--edge) / 100% calc(var(--gap) * 4 + 1px) no-repeat;
+}
+.ft-skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 26px;
+}
+/* Four or five notes in half the width: never into one another. */
+.ft-skills .ft-climb i {
+  width: min(var(--gap) * 3.2, 82%);
+  height: auto;
+  aspect-ratio: 1.49;
 }
 .ft-line {
   display: block;
@@ -174,15 +234,14 @@
   border: 2px solid var(--ft-fire);
 }
 .ft-more {
-  margin-top: 4px;
-  padding-top: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--ft-rule);
 }
 .ft-more div {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 7px;
-  margin-top: 6px;
 }
 .ft-more button {
   min-height: 44px;
@@ -300,17 +359,20 @@
   font-size: 16px;
   font-weight: 680;
 }
-.ft-names h2 b {
-  color: var(--ft-fire);
-  font: 560 19px/1 var(--ft-serif);
+.ft-names h2 span {
+  margin-left: auto;
+  color: var(--ft-dim);
+  font-size: 14px;
+  font-weight: 450;
 }
 .ft-names button.ft-level {
   min-height: 48px;
 }
-/* The steps of a skill: the figures each is about beside its name. */
+/* The steps of a skill, four or five in a grade: big, with the figures each is about beside its name. */
 .ft-steps button.ft-level {
-  grid-template-columns: 34px 1fr auto auto;
-  min-height: 48px;
+  grid-template-columns: 40px 1fr auto auto;
+  min-height: clamp(52px, (100cqh - 220px) / 5, 76px);
+  font-size: 18px;
 }
 .ft-steps .ft-rhythm-sign {
   height: 30px;
@@ -324,6 +386,10 @@
   transform: rotate(-18deg);
   border-radius: 50%;
   border: 2px solid var(--ft-dim);
+}
+.ft-steps .ft-level > i {
+  width: 24px;
+  height: 16px;
 }
 :is(.ft-names, .ft-steps) .ft-level > i[data-done] {
   background: var(--ft-green);
@@ -443,6 +509,24 @@
   font-size: 16px;
 }
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  /* The smallest phones: home is still one screen. */
+  .ft-front[data-step='home'] {
+    --least: 4.4px;
+  }
+  .ft-front[data-step='home'] .ft-page {
+    padding-bottom: 4px;
+  }
+  .ft-front[data-step='home'] :is(.ft-context, .ft-overline) {
+    min-height: 20px;
+  }
+  .ft-front[data-step='home'] .ft-go {
+    min-height: 46px;
+    margin-top: 4px;
+  }
+  .ft-front[data-step='home'] .ft-more {
+    margin-top: 2px;
+    padding-top: 6px;
+  }
   .ft-front .ft-song {
     margin-top: 6px;
   }

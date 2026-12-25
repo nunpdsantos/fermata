@@ -142,8 +142,9 @@ export interface Action {
   id: string;
   label: string;
   run: () => void;
-  /** A switch that is on. */
+  /** A switch, on or off, and the sign on it. */
   on?: boolean;
+  sign?: ReactNode;
   off?: boolean;
 }
 /** Buttons that play. The first is filled while it is the thing to press, and only then. */
@@ -151,7 +152,7 @@ export function Actions({ player, items, call }: { player: Player; items: Action
   const { w } = useWords();
   return (
     <div className="ft-actions" data-single={items.length === 1 || undefined}>
-      {items.map(({ id, label, run, on, off }, i) => {
+      {items.map(({ id, label, run, on, sign, off }, i) => {
         const playing = player.now.id === id;
         return (
           <button
@@ -167,7 +168,7 @@ export function Actions({ player, items, call }: { player: Player; items: Action
               run();
             }}
           >
-            {on === undefined && <span aria-hidden="true">{playing ? '■' : '▶'}</span>}
+            {on === undefined ? <span aria-hidden="true">{playing ? '■' : '▶'}</span> : sign}
             {playing ? w('Stop', 'Parar', 'Parar') : label}
           </button>
         );

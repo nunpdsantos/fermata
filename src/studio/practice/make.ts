@@ -22,8 +22,8 @@ export function seeded(seed: number): Random {
   };
 }
 /** The same note in any octave. */
-const pc = (n: number) => ((n % 12) + 12) % 12;
-const one = <T>(list: readonly T[], rnd: Random): T => list[Math.floor(rnd() * list.length)];
+export const pc = (n: number) => ((n % 12) + 12) % 12;
+export const one = <T>(list: readonly T[], rnd: Random): T => list[Math.floor(rnd() * list.length)];
 export function shuffled<T>(list: readonly T[], rnd: Random): T[] {
   const all = [...list];
   for (let i = all.length - 1; i > 0; i--) {
@@ -33,13 +33,13 @@ export function shuffled<T>(list: readonly T[], rnd: Random): T[] {
   return all;
 }
 /** Drawn again until it keeps the rules. */
-function until<T>(make: () => T, good: (x: T) => boolean): T {
+export function until<T>(make: () => T, good: (x: T) => boolean): T {
   let x = make();
   for (let i = 0; i < 3000 && !good(x); i++) x = make();
   return x;
 }
 /** So many of them, no two alike; `make` is told which one it is. */
-function several<X>(count: number, make: (i: number) => X): X[] {
+export function several<X>(count: number, make: (i: number) => X): X[] {
   const all: X[] = [];
   const said = new Set<string>();
   for (let i = 0; i < count; i++) {
@@ -336,7 +336,7 @@ export const HEAR: Record<RhythmStep, readonly Tune<Sound>[]> = {
 // ---- Reading. ----
 
 /** Where a step's notes are: what there is, what is new in it, and what of the instrument has to be in view. */
-interface Notes {
+export interface Notes {
   pool: readonly number[];
   fresh: readonly number[];
   span?: Span;
@@ -348,7 +348,7 @@ interface Notes {
   leap: number;
 }
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
-const major = (home: number, from: number, to: number) =>
+export const major = (home: number, from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((n) => WHITE.includes(pc(n - home)));
 const key = (signature: number, home: number, from: number): Notes => {
   const pool = major(home, from, from + 12);
@@ -399,17 +399,17 @@ const kindsOf = (step: ReadStep, rnd: Random) => {
 
 /** A line as the learner is given it. */
 export type Line = Pick<Tune, 'notes' | 'flats' | 'signature' | 'bass' | 'span'>;
-const dress = ({ signature, bass, span }: Notes) => ({
+export const dress = ({ signature, bass, span }: Notes) => ({
   ...(signature && { signature }),
   ...(bass && { bass }),
   ...(span && { span }),
 });
 /** What a black key is called in a key: the flats of its signature. */
-const flatsOf = (signature = 0) => (signature < 0 ? signed(signature) : undefined);
+export const flatsOf = (signature = 0) => (signature < 0 ? signed(signature) : undefined);
 
 const chord = ({ home }: Notes) => [0, 4, 7].map((n) => pc(home + n));
 /** From one note to the next: mostly a step, now and then the same or a skip. */
-function walk(count: number, { pool, leap }: Notes, skips: number, rnd: Random): number[] {
+export function walk(count: number, { pool, leap }: Notes, skips: number, rnd: Random): number[] {
   let at = Math.floor(rnd() * pool.length);
   return Array.from({ length: count }, (_, i) => {
     if (i) {
@@ -488,11 +488,11 @@ function withBlack(rnd: Random, count = 8): Line {
 }
 
 /** Bars a tune is written in, and how it ends. */
-const EASY: Record<number, { bars: readonly Cell[]; ends: readonly Cell[] }> = {
+export const EASY: Record<number, { bars: readonly Cell[]; ends: readonly Cell[] }> = {
   4: { bars: [[1, 1, 1, 1], [1, 1, 2], [2, 1, 1], [2, 2]], ends: [[4], [1, 1, 2]] },
   3: { bars: [[1, 1, 1], [2, 1]], ends: [[3]] },
 }; // prettier-ignore
-const FULL: typeof EASY = {
+export const FULL: typeof EASY = {
   4: {
     bars: [
       [1, 1, 1, 1], [1, 1, 2], [0.5, 0.5, 1, 1, 1], [1, 1, 0.5, 0.5, 1], [1.5, 0.5, 1, 1], [1.5, 0.5, 2], [1, 0.5, 0.5, 2],

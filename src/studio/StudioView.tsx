@@ -13,7 +13,7 @@ import {
   useFront,
 } from './front/front';
 import { closeLesson, Leave, useLesson, type LessonId } from './lesson/place';
-import type { ReadStep, RhythmStep } from './practice/skills';
+import type { EarStep, Grade, ReadStep, RhythmStep, SingStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 
@@ -63,11 +63,17 @@ const Path = lazy(() => import('./front/Path'));
 const Skill = lazy(() => import('./front/Skill'));
 const ReadPractice = lazy(() => import('./practice/ReadPractice'));
 const RhythmPractice = lazy(() => import('./practice/RhythmPractice'));
+const EarPractice = lazy(() => import('./practice/EarPractice'));
+const SingPractice = lazy(() => import('./practice/SingPractice'));
+const Review = lazy(() => import('./practice/Review'));
 /** One step of a skill. */
 function Practising() {
   const id = useFront((s) => s.practice);
   if (!id) return null;
   const [skill, step] = id.split('.');
+  if (skill === 'review') return <Review key={id} grade={Number(step) as Grade} />;
+  if (skill === 'ear') return <EarPractice key={id} step={step as EarStep} />;
+  if (skill === 'sing') return <SingPractice key={id} step={step as SingStep} />;
   return skill === 'read' ? (
     <ReadPractice key={id} step={step as ReadStep} />
   ) : (

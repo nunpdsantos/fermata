@@ -3,8 +3,8 @@ import { frontIn } from '../../state/bootView';
 import { FRONT_KEY, readSteps } from '../courseSave';
 import { closeLesson, openLesson, useLesson } from '../lesson/place';
 import { exploreFromMap, onLearnTab, setStudio, showPath, useStudio } from '../session';
-import { STEPS, type PracticeId, type Practised, type SkillId } from '../practice/skills';
-import { COURSE, EARNED, LEVELS, placeIn, type Lesson, type SongId } from './course';
+import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
+import { COURSE, EARNED, LEVELS, placeIn, practiceNow, type Lesson, type SongId } from './course';
 
 /**
  * Studio's way in, for everybody since release 24 (24 December 2026): a first
@@ -35,6 +35,8 @@ interface Front {
   practice: PracticeId | null;
   /** How many times each step was practised to its end. */
   steps: Practised;
+  /** Steps gone past without being done: home does not offer them again at once. */
+  passed: readonly PracticeId[];
   /**
    * Home offers the lesson for people who already play, because that was
    * asked for: how many times it had been finished then, so that finishing it
@@ -51,7 +53,7 @@ interface Front {
 /** What was practised, as it was saved. */
 const practised = (saved: unknown): Practised => {
   const read = readSteps(saved);
-  return Object.fromEntries(STEPS.flatMap(({ id }) => (read[id] ? [[id, read[id]]] : [])));
+  return Object.fromEntries(PRACTICES.flatMap(({ id }) => (read[id] ? [[id, read[id]]] : [])));
 };
 function initial(): Front {
   const front: Front = {
@@ -66,6 +68,7 @@ function initial(): Front {
     skill: null,
     practice: null,
     steps: {},
+    passed: [],
     chords: null,
     filled: null,
     free: 'along',
@@ -81,6 +84,8 @@ function initial(): Front {
     if (Array.isArray(saved.known))
       front.known = (Object.keys(EARNED) as SongId[]).filter((id) => saved.known.includes(id));
     front.steps = practised(saved.steps);
+    if (Array.isArray(saved.passed))
+      front.passed = PRACTICES.map((s) => s.id).filter((id) => saved.passed.includes(id));
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
@@ -97,7 +102,7 @@ function initial(): Front {
 export const useFront = create<Front>(() => initial());
 const keep = (change: Partial<Front>) => {
   useFront.setState(change);
-  const { played, past, level, last, known } = useFront.getState();
+  const { played, past, level, last, known, passed } = useFront.getState();
   try {
     // Another tab may have practised since this one was opened.
     const kept = practised(JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}')?.steps);
@@ -113,6 +118,7 @@ const keep = (change: Partial<Front>) => {
         ...(last && { last }),
         ...(known.length && { known }),
         ...(Object.keys(steps).length && { steps }),
+        ...(passed.length && { passed }),
       }),
     );
   } catch {
@@ -124,6 +130,14 @@ export const finishTune = () => {
   keep({ played: true, past: true });
 };
 export const showLevel = (level: number) => keep({ level });
+/** To another grade: to the first of its levels with something still to play. */
+export function showGrade(grade: Grade) {
+  const { played } = useFront.getState();
+  const { at } = useLesson.getState();
+  const levels = LEVELS.map((_, i) => i).filter((i) => LEVELS[i].grade === grade);
+  const open = ({ open }: Lesson) => (open === 'tune' ? !played : !at[open].done);
+  keep({ level: levels.find((i) => LEVELS[i].lessons.some(open)) ?? levels[0] });
+}
 /** Home says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
 export const offerChords = (offer: boolean) =>
   useFront.setState({ chords: offer ? useLesson.getState().at.key.runs : null });
@@ -139,6 +153,12 @@ export const showNames = (names: boolean) => useFront.setState({ names });
 export const showSkill = (skill: SkillId | null) => useFront.setState({ skill });
 export const openPractice = (practice: PracticeId) => useFront.setState({ practice });
 export const closePractice = () => useFront.setState({ practice: null });
+/** Every screen of it was gone past. */
+export const passPractice = (id: PracticeId) => {
+  const { passed } = useFront.getState();
+  if (!passed.includes(id)) keep({ passed: [...passed, id] });
+  closePractice();
+};
 /** A step was practised to its end: its note fills in. */
 export const practise = (id: PracticeId) => {
   const { steps } = useFront.getState();
@@ -195,7 +215,18 @@ export function useCourse() {
   const tunePlayed = useFront((s) => s.played);
   const places = useLesson((s) => s.at);
   const done = ({ open }: Lesson) => (open === 'tune' ? tunePlayed : !!places[open].done);
-  return { level, places, done, next: placeIn(level, last, done) };
+  const steps = useFront((s) => s.steps);
+  const passed = useFront((s) => s.passed);
+  const { grade } = LEVELS[level];
+  return {
+    level,
+    grade,
+    places,
+    done,
+    next: placeIn(level, last, done),
+    /** What to practise first, if anything. */
+    practice: practiceNow(grade, last, steps, passed, done),
+  };
 }
 /** Opens a lesson, or the first tune, which is one of them. */
 export const begin = ({ open }: Lesson) => (open === 'tune' ? showTune(true) : openLesson(open));
