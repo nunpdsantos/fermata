@@ -79,7 +79,7 @@ const SEVENTH: readonly Lesson[] = [
   { id: 'swing', name: ['Beats of three', 'Tempos de três', 'Tiempos de tres'], open: 'swing' },
   {
     id: 'circle',
-    name: ['The circle of fifths', 'O círculo de quintas', 'El círculo de quintas'],
+    name: ['The circle of fifths', 'O círculo das quintas', 'El círculo de quintas'],
     open: 'circle',
   },
 ];

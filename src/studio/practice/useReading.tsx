@@ -56,6 +56,12 @@ export function useReading(step: ReadStep, player: Player): Screens {
     label: say.read,
     won: w('You read all eight', 'Leste as oito', 'Has leído las ocho'),
   };
+  /** A line to find note by note. In minor it says its key: it ends on the home note. */
+  const lineAt = (i: number) => {
+    const line = made.lines[i];
+    const home = name(line.notes.at(-1)!, line);
+    return step === 'dark' ? { ...line, copy: home + w(' minor', ' menor', ' menor') } : line;
+  };
   const meet = { label: say.meet, hear: say.hear };
   return {
     high:
@@ -302,8 +308,8 @@ export function useReading(step: ReadStep, player: Player): Screens {
           help
         />
       )),
-    line: (props) => <ReadLine {...props} {...read} {...made.lines[0]} />,
-    line2: TWO.includes(step) && ((props) => <ReadLine {...props} {...read} {...made.lines[1]} />),
+    line: (props) => <ReadLine {...props} {...read} {...lineAt(0)} />,
+    line2: TWO.includes(step) && ((props) => <ReadLine {...props} {...read} {...lineAt(1)} />),
     time: (props) => (
       <InTime
         {...props}

@@ -86,6 +86,7 @@ export default function LeadLesson() {
             {...props}
             label={say.ears}
             ask={w('Natural or harmonic?', 'Natural ou harmónica?', '¿Natural o armónica?')}
+            first={w('Listen to how it ends', 'Ouve como acaba a escala', 'Escucha cómo acaba')}
             copy={w('Harmonic has ', 'A harmónica tem ', 'La armónica tiene ') + name(G_SHARP) + '.'}
             cards={deal(HEARD, runs, ({ notes, raised }) => {
               const it = (raised ? harmonic : natural).toLowerCase();

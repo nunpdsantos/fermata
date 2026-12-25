@@ -2,7 +2,7 @@ import { tone } from '../music';
 import { useWords } from '../words';
 import { deal, type Card } from './cards';
 import { pile, strummed } from './chords';
-import { BOTTOMS, BROKEN, GAPS, TURNING, turned, type Position } from './minors';
+import { BOTTOMS, BROKEN, GAPS, GAPS_SPAN, TURNING, turned, type Position } from './minors';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { InTime, Quiz, ReadLine } from './reading';
@@ -82,7 +82,7 @@ export default function TurnLesson() {
               right: ROOTS.indexOf(mod(root)),
               yes: say.yes + note(root),
               no: say.no + note(root),
-              span: AROUND,
+              span: GAPS_SPAN,
             }))}
             hear={hear}
             more={more}

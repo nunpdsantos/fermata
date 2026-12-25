@@ -126,6 +126,7 @@ export const GAPS: readonly { root: number; position: Position }[] = [
   { root: -7, position: 1 },
   { root: 0, position: 2 },
 ];
+export const GAPS_SPAN: Span = { under: 3, over: 16 };
 export const BOTTOMS: readonly Position[] = [0, 2, 1, 1, 0, 2];
 /** C, F and G broken, the hand hardly moving: from the lowest note, to the highest and back. */
 export const BROKEN: Tune = {
@@ -207,9 +208,9 @@ export const WHICH_KEY: readonly { signature: number; from: readonly number[] }[
   { signature: 2, from: [1, 2, 3] },
   { signature: -2, from: [-1, -2, -3] },
   { signature: 1, from: [1, -1, 2] },
-  { signature: 3, from: [2, 3, 1] },
+  { signature: 3, from: [1, 2, 3] },
   { signature: -1, from: [1, -1, -2] },
-  { signature: -3, from: [-2, -3, -1] },
+  { signature: -3, from: [-3, -2, -1] },
 ];
 /** Major keys whose minor is asked for. */
 export const RELATIVES: readonly { signature: number; from: readonly number[] }[] = [
@@ -231,11 +232,11 @@ export const GREEN: readonly Pick<Tune, 'notes' | 'beats'>[] = [
     beats: [...JIG, ...JIG, 0.75, 0.25, 0.5, 0.75, 0.25, 0.5, 1, 0.5, 1.5],
   },
   {
-    notes: [14, 14, 12, 11, 9, 6, 2, 4, 6, 7, 4, 4, 3, 4, 6, 3, -1],
+    notes: [14, 14, 13, 11, 9, 6, 2, 4, 6, 7, 4, 4, 3, 4, 6, 3, -1],
     beats: [1.5, 0.75, 0.25, 0.5, ...JIG, ...JIG, 1, 0.5, 1.5],
   },
   {
-    notes: [14, 14, 12, 11, 9, 6, 2, 4, 6, 7, 4, 3, 1, 3, 4, 4],
+    notes: [14, 14, 13, 11, 9, 6, 2, 4, 6, 7, 4, 3, 1, 3, 4, 4],
     beats: [1.5, 0.75, 0.25, 0.5, ...JIG, ...JIG, 1.5, 1.5],
   },
 ];

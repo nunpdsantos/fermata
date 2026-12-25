@@ -44,7 +44,7 @@ export default function DuskLesson() {
           <Journey
             {...props}
             label={say.watch}
-            ask={w('Hear a darker way home', 'Ouve um caminho mais escuro', 'Escucha un camino más oscuro')}
+            ask={w('Hear a darker way home', 'Ouve um caminho mais escuro', 'Oye un camino más oscuro')}
             copy={w(
               'Two of the three are minor.',
               'Dois dos três são menores.',

@@ -115,7 +115,7 @@ export default function CircleLesson() {
             copy={w('Three half steps down.', 'Três meios-tons abaixo.', 'Tres semitonos abajo.')}
             cards={deal(RELATIVES, runs, ({ signature, from }) => ({
               ask:
-                w('Which minor goes with ', 'Qual é a relativa menor de ', '¿Cuál es la relativa menor de ') +
+                w('Which minor goes with ', 'A relativa menor de ', '¿La relativa menor de ') +
                 major(signature) +
                 '?',
               notes: [],

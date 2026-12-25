@@ -32,6 +32,7 @@ interface Props extends StepProps {
 const PITCH: Record<Hand, number> = { high: 72, low: 48 };
 /** On a computer, a key for each hand, under the two first fingers. */
 const KEYS: Record<string, Hand> = { KeyF: 'low', KeyJ: 'high' };
+const barOf = ({ high }: Duet) => high.bar ?? 4;
 const fine = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false;
 
 /** Two lines at the same time: one tapped while the other sounds, both at once, or one sung over the other. */
@@ -61,13 +62,13 @@ export function TwoHands({
   const [keys] = useState(fine);
   const played = useRef<Record<Hand, Played[]>>({ high: [], low: [] });
   const duet = duets[round];
-  const { bar = 4 } = duet.high;
   const { now } = player;
   const on = now.id === 'round';
   const at = on ? now.at : null;
   /** Nothing to do but listen. */
   const only = !taps.length;
-  const lead = only ? 0 : bar;
+  /** What is counted before it: a bar of its own, which the round before may not have had. */
+  const leadOf = (d: Duet) => (only ? 0 : barOf(d));
   const listening = on && !only && (at === null || at < 0);
   const good = over && (only || taps.every((h) => read[h]?.good));
   const last = round === duets.length - 1;
@@ -76,14 +77,14 @@ export function TwoHands({
     low: w('L', 'E', 'I'),
   };
   const judge = (hand: Hand, d: Duet, g: number) =>
-    judgeTune(played.current[hand], d[hand], lead * g, g, 'rhythm');
+    judgeTune(played.current[hand], d[hand], leadOf(d) * g, g, 'rhythm');
   const sound = (hand: Hand, d: Duet, g: number): Score => {
     const tune = staff && hand === 'high' ? d.high : { ...d[hand], notes: d[hand].notes.map((n) => n && 0) };
     const line = sung(tune, staff && hand === 'high' ? octave.low : PITCH[hand], g, 0.6);
     return {
-      notes: line.notes.map((n) => ({ ...n, at: n.at + lead * g })),
+      notes: line.notes.map((n) => ({ ...n, at: n.at + leadOf(d) * g })),
       at: line.at.map(() => undefined),
-      length: line.length + lead * g,
+      length: line.length + leadOf(d) * g,
     };
   };
   const first = (d: Duet, g: number): Score => ({
@@ -106,8 +107,8 @@ export function TwoHands({
     player.phrase(
       'round',
       together(
-        under(beats, lead, pace, d.high),
-        ...(grid < 1 ? [between(beats, lead, pace, grid)] : []),
+        under(beats, leadOf(d), pace, d.high),
+        ...(grid < 1 ? [between(beats, leadOf(d), pace, grid)] : []),
         ...others.map((h) => sound(h, d, pace)),
         ...(give ? [first(d, pace)] : []),
       ),
@@ -123,7 +124,7 @@ export function TwoHands({
   function hit(hand: Hand, when: number) {
     player.strike(tone(PITCH[hand]), 0.25, 0.7);
     const t = (when - player.began()) / 1000;
-    if (!on || t < (lead - 0.5 * gridOf(duet[hand])) * gap) return;
+    if (!on || t < (leadOf(duet) - 0.5 * gridOf(duet[hand])) * gap) return;
     played.current[hand] = [...played.current[hand], { t, n: 0 }];
     setRead({ ...read, [hand]: judge(hand, duet, gap) });
   }
@@ -162,7 +163,7 @@ export function TwoHands({
     }
     return sounds ? 'on' : undefined;
   }
-  const count = at === null ? undefined : Math.floor(((at + lead) % bar) + 1);
+  const count = at === null ? undefined : Math.floor(((at + leadOf(duet)) % barOf(duet)) + 1);
   /** The hand to look at again, when it is only one of the two. */
   const off = over && two ? taps.filter((h) => !read[h]?.good) : [];
   const drum = (hand: Hand) => (

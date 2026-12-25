@@ -304,6 +304,31 @@ describe('practising', () => {
     await click('Skip this');
     expect(screen.getByRole('button', { name: 'Help' }).getAttribute('aria-pressed')).toBe('false');
   });
+  it('a minor line says its key: the note it ends on', async () => {
+    open('read.dark');
+    while (screenNow() !== 'line') await click('Skip this');
+    const { notes } = line('dark', seeded(SEED * 2 ** 32));
+    expect(notes).toHaveLength(8);
+    expect(copy()).toMatch(/^(A|E|D) minor$/);
+    await click('Skip this');
+    expect(copy()).toMatch(/^(A|E|D) minor$/);
+  });
+  it('an interval by ear shows its first note, and never what the second is called', async () => {
+    open('ear.sixths');
+    let seen = 0;
+    for (let i = 0; i < all('.ft-dots i').length; i++) {
+      if (
+        all('.ft-score .ft-head').length === 1 &&
+        all('.ft-score text').some((x) => x.textContent === '?')
+      ) {
+        // The clef's own sign and the question mark apart, one name.
+        expect(all('.ft-score .ft-name').length).toBeLessThanOrEqual(1);
+        seen++;
+      }
+      if (i < all('.ft-dots i').length - 1) await click('Skip this');
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
   it('"Home" leaves it, from any screen, for home', async () => {
     useFront.setState({ skill: 'read' });
     open('read.bass');

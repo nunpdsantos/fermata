@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 29,
+      "date": "2026-12-25",
+      "critical": false,
+      "notes": {
+        "en": "Grade 3 is here: minor keys, the circle of fifths and three new songs, plus two staves, both hands at once, 9/8 and 12/8, by eye, ear and voice.",
+        "pt": "Chegou o 3.º grau: tons menores, o círculo das quintas e três canções, e ainda duas pautas, as duas mãos ao mesmo tempo, 9/8 e 12/8.",
+        "es": "Llega el 3.er grado: tonos menores, el círculo de quintas y tres canciones, y además dos pentagramas, las dos manos a la vez, 9/8 y 12/8."
+      }
+    },
+    {
       "release": 28,
       "date": "2026-12-25",
       "critical": false,

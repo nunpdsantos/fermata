@@ -53,6 +53,7 @@ export default function SwingLesson() {
               'Quantas partes tem o tempo?',
               '¿Cuántas partes tiene el tiempo?',
             )}
+            first={w('Listen to the beat', 'Ouve o tempo', 'Escucha el tiempo')}
             copy={w(
               'Tap your foot, then count.',
               'Bate o pé e depois conta.',
