@@ -53,12 +53,20 @@ describe('the songs of the course', () => {
   it.each(SONGS.map((s) => [s.id, s] as const))('%s: its lines are whole bars, within its reach', (_, s) => {
     const bar = s.bar ?? 4;
     // The song begins before its first bar, and so does each of its lines.
-    for (const line of s.lines) expect(lengthOf(line) % (s.loose ? 3 : bar)).toBe(0);
+    // Two of them have lines that begin now earlier in the bar, now later.
+    if (s.id !== 'merry' && s.id !== 'green')
+      for (const line of s.lines) expect(lengthOf(line) % (s.loose ? 3 : bar)).toBe(0);
+    // Whole bars in all, or those after what comes before the first.
+    if (!s.loose) expect([0, s.up ?? 0]).toContain(lengthOf(whole(s)) % bar);
     const notes = whole(s).notes.filter((n) => n !== null);
-    expect(Math.min(...notes)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...notes)).toBeLessThanOrEqual(s.over ?? 12);
-    expect(s.over === undefined || Math.max(...notes) === s.over).toBe(true);
+    const { under = 0, over = 12 } = s.span ?? {};
+    expect(Math.min(...notes)).toBeGreaterThanOrEqual(-under);
+    expect(Math.max(...notes)).toBeLessThanOrEqual(over);
+    // No more of the instrument than it needs.
+    expect(!s.span || Math.max(...notes) === over || Math.min(...notes) === -under).toBe(true);
     // The key signature says every black key there is.
-    if (!s.band) expect(write(whole(s)).filter((n) => n.sign)).toEqual([]);
+    // In minor, all but the notes raised on the way home: C and D sharp in E minor.
+    const raised = s.id === 'green' ? [1, 3] : [];
+    if (!s.band) expect(write(whole(s)).filter((x) => x.sign && !raised.includes(x.n! % 12))).toEqual([]);
   });
 });

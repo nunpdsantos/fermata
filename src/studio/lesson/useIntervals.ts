@@ -43,9 +43,9 @@ export function useIntervals(player: Player) {
       name(pair[0])
     );
   };
-  /** The two notes with their names, and without the second. */
+  /** The two notes with their names; and without the second, whose name would be the answer. */
   const notes = (pair: Pair) => write({ notes: pair, flats: FLATS }).map((x) => ({ ...x, name: name(x.n!) }));
-  const second = (pair: Pair) => notes(pair).map((x, i) => (i ? { ...x, hidden: true } : x));
+  const second = (pair: Pair) => notes(pair).map((x, i) => (i ? { ...x, name: undefined, hidden: true } : x));
   /** How far is it, to the eye or to the ear? */
   const card = (pair: Pair, sizes: readonly number[], byEar = false): Card => ({
     notes: byEar ? second(pair) : pair.map((n) => ({ n })),

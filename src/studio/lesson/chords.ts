@@ -37,6 +37,8 @@ export const KEYS: Record<'piano' | 'guitar', Key> = {
   piano: { home: 0, signature: 0, at: { 1: 'C', 4: 'F', 5: 'G', 6: 'Am' } },
   guitar: { home: 7, signature: 1, at: { 1: 'G', 4: 'C', 5: 'D', 6: 'Em' } },
 };
+/** Home in minor is A, on both instruments. */
+export const MINOR_KEY: Key = { home: -3, signature: 0, at: { 1: 'Am', 4: 'Dm', 5: 'E', 6: 'F' } };
 /** The notes of each chord, from the home note up. */
 export const OF: Record<Place, readonly number[]> = {
   1: [0, 4, 7],
@@ -46,9 +48,18 @@ export const OF: Record<Place, readonly number[]> = {
 };
 /** The keys between which the piano plays all four, each with its own note lowest: F below middle C to the G above it. */
 export const REACH = [53, 67] as const;
-export const onKeys = (place: Place): number[] => {
-  const [low, ...others] = OF[place];
-  const from = REACH[0] + mod(low - REACH[0]);
+export const OF_MINOR: Record<Place, readonly number[]> = {
+  1: [0, 3, 7],
+  4: [5, 8, 12],
+  5: [7, 11, 14],
+  6: [8, 12, 15],
+};
+/** The keys for the three of A minor: from the A below middle C to the B above it. */
+export const REACH_MINOR = [57, 71] as const;
+export const onKeys = (place: Place, minor = false): number[] => {
+  const [low, ...others] = (minor ? OF_MINOR : OF)[place];
+  const [bottom] = minor ? REACH_MINOR : REACH;
+  const from = bottom + mod(low + (minor ? MINOR_KEY.home : 0) - bottom);
   return [from, ...others.map((n) => from + n - low)];
 };
 /** Written as flats in this level. */

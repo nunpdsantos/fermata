@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layOut } from '../lesson/layOut';
 import { sizeOf } from '../lesson/intervals';
+import { turned } from '../lesson/minors';
 import { starts } from '../lesson/pulse';
 import { write } from '../lesson/spelling';
 import { lengthOf } from '../lesson/staff';
@@ -8,19 +9,26 @@ import { seeded } from '../practice/make';
 import {
   after,
   apart,
+  bottoms,
   changed,
   colours,
   endings,
   heard,
   keysOf,
+  kinds,
+  kindsBack,
   melody,
   moods,
+  others,
   phrases,
   POOLS,
+  rhythms,
   shapes,
   sides,
+  sixths,
   SUNG,
   thirds,
+  turnedBack,
   type Pool,
 } from '../practice/makeHeard';
 import type { SingStep } from '../practice/skills';
@@ -35,15 +43,15 @@ const singable = (notes: readonly number[], pool: Pool) => {
   for (const d of by(notes)) {
     expect(d, notes.join()).not.toBe(0);
     expect(Math.abs(d), notes.join()).not.toBe(6);
-    expect(Math.abs(d), notes.join()).toBeLessThanOrEqual(7);
+    expect(Math.abs(d), notes.join()).toBeLessThanOrEqual(pool === 'sixths' ? 9 : 7);
   }
 };
 
 describe('a few notes to give back', () => {
   it.each(Object.keys(SUNG) as SingStep[])('%s: singable, different, and home at the end', (step) => {
-    const { pool, back, read } = SUNG[step];
+    const { pools, back, read } = SUNG[step];
     for (const seed of SEEDS)
-      for (const how of [back, read]) {
+      for (const [pool, how] of pools.flatMap((p) => [[p, back] as const, [p, read] as const])) {
         const all = phrases(pool, how, seeded(seed));
         expect(all.map((x) => x.length)).toEqual(how);
         expect(new Set(all.map(String)).size, all.join(' / ')).toBe(all.length);
@@ -54,10 +62,16 @@ describe('a few notes to give back', () => {
           if (pool === 'octave' && notes.length > 4)
             expect(Math.max(...notes) - Math.min(...notes)).toBeGreaterThanOrEqual(9);
           if (pool === 'minor' && notes.length > 4) expect(notes.some((n) => n < 0)).toBe(true);
+          if (pool === 'sixths') expect(by(notes).some((d) => [8, 9].includes(Math.abs(d)))).toBe(true);
+          if (pool === 'harmonic') {
+            // The raised seventh is there, and goes home by a half step.
+            expect(notes).toContain(-4);
+            notes.forEach((n, i) => n === -4 && expect(notes[i + 1], notes.join()).toBe(-3));
+          }
         }
       }
   });
-  it.each(['minor', 'octave', 'three', 'five'] as const)(
+  it.each(['minor', 'octave', 'three', 'five', 'harmonic', 'sharps', 'flats'] as const)(
     '%s: tunes that fill their bars and come home',
     (pool) => {
       for (const seed of SEEDS)
@@ -71,6 +85,8 @@ describe('a few notes to give back', () => {
               );
             for (const n of tune.notes) expect(kind.pool).toContain(n);
             expect(pc(tune.notes.at(-1)! - kind.home)).toBe(0);
+            if (pool === 'harmonic')
+              tune.notes.forEach((n, i) => n === -4 && expect(tune.notes[i + 1]).toBe(-3));
             expect(() => layOut(write(tune), 'plain', undefined, { bar: tune.bar })).not.toThrow();
           }
     },
@@ -148,6 +164,62 @@ describe('what the ear is asked', () => {
       expect([...after(seeded(seed))].sort()).toEqual([4, 4, 5, 5]);
       expect(sides(4, seeded(seed)).sort()).toEqual([0, 0, 1, 1]);
     }
+  });
+  it('three kinds of chord: each of them at least once, none twice the same', () => {
+    for (const seed of SEEDS) {
+      const all = kinds(seeded(seed));
+      expect(all).toHaveLength(5);
+      expect(new Set(all.map((c) => c.kind)).size).toBe(3);
+      expect(new Set(all.map((c) => `${c.root} ${c.kind}`)).size).toBe(5);
+      const back = kindsBack(seeded(seed));
+      expect(back.map((c) => by(c).join()).sort()).toEqual(['3,3', '3,4', '4,3']);
+      for (const n of back.flat()) {
+        expect(n).toBeGreaterThanOrEqual(0);
+        expect(n).toBeLessThanOrEqual(12);
+      }
+    }
+  });
+  it('chords turned over: each note at the bottom in turn, near middle C', () => {
+    for (const seed of SEEDS) {
+      const all = bottoms(seeded(seed));
+      expect(all).toHaveLength(5);
+      expect(new Set(all).size).toBe(3);
+      expect(all.every((p, i) => p !== all[i + 1])).toBe(true);
+      const other = others(seeded(seed));
+      expect(new Set(other.map((c) => `${pc(c.root)} ${c.position}`)).size).toBe(4);
+      const back = turnedBack(seeded(seed));
+      for (const chord of [...other.map((c) => turned(c.root, c.position)), ...back]) {
+        // The same three notes, whichever is lowest, and none of them far away.
+        expect([...chord].sort((a, b) => a - b)).toEqual(chord);
+        expect(['4,3', '3,5', '5,4']).toContain(by(chord).join());
+        // To play them back, one octave is enough.
+        const [under, over] = back.includes(chord) ? [0, 12] : [3, 14];
+        for (const n of chord) {
+          expect(n).toBeGreaterThanOrEqual(-under);
+          expect(n).toBeLessThanOrEqual(over);
+        }
+      }
+      expect(new Set(back.map((c) => by(c).join())).size).toBe(3);
+    }
+  });
+  it('sixths: as many major as minor, and none twice', () => {
+    for (const seed of SEEDS) {
+      const all = sixths(seeded(seed));
+      expect(all.filter((s) => s.minor)).toHaveLength(2);
+      expect(new Set(all.map((s) => s.pair.join())).size).toBe(4);
+      for (const { minor, pair } of all) {
+        expect(sizeOf(pair)).toBe(6);
+        expect(pair[1] - pair[0]).toBe(minor ? 8 : 9);
+      }
+    }
+  });
+  it('the rhythm of a tune: two that sound the same notes at other times', () => {
+    for (const seed of SEEDS)
+      for (const { from } of rhythms(seeded(seed))) {
+        expect(from[0].notes).toEqual(from[1].notes);
+        expect(from[0].beats).not.toEqual(from[1].beats);
+        expect(lengthOf(from[0])).toBe(lengthOf(from[1]));
+      }
   });
   it.each(POOL)('%s has its home note', (pool) => expect(POOLS[pool].pool).toContain(POOLS[pool].home));
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import type { Span } from './highLow';
@@ -27,6 +27,8 @@ interface Props extends StepProps {
   span?: Span;
   /** Found by counting keys, or frets along one string: those on the way are counted out loud. */
   counted?: boolean;
+  /** Something else to look at than the staff, by how many are found. */
+  picture?: (found: number) => ReactNode;
   /** "Hear the scale". */
   hear: string;
 }
@@ -43,6 +45,7 @@ export function Reach({
   staff,
   span,
   counted,
+  picture,
   hear,
 }: Props) {
   const { w } = useWords();
@@ -122,6 +125,7 @@ export function Reach({
         />
       }
     >
+      {picture?.(found)}
       {staff && (
         <Score
           notes={write({ notes: line, flats }).map((x, i) => ({

@@ -1,5 +1,5 @@
 import { exact, starts } from './pulse';
-import { BAR, BASS, stepOf, THIRD, type Sound } from './staff';
+import { BAR, standsOn, THIRD, type Clef, type OneClef, type Sound } from './staff';
 import type { Sign } from './glyphs';
 
 export type Look = 'have' | 'on' | 'next' | 'right' | 'wrong';
@@ -18,6 +18,10 @@ export interface Written {
   sign?: Sign;
   /** Other notes that sound with it, on the same place in the line. */
   over?: readonly Head[];
+  /** Another clef is written before it, and read from there on. */
+  turn?: OneClef;
+  /** Of the piano's two staves the lower one, for a rest: a note says so by itself. */
+  low?: boolean;
 }
 /** One more note of a chord. */
 export interface Head {
@@ -28,11 +32,18 @@ export interface Head {
 /** One staff space, in the drawing's own units. */
 export const S = 10;
 export const CLEF_ROOM = 4;
+/** Two staves: from the bottom line of the upper to that of the lower, in staff spaces. */
+export const LOWER = -8.5;
+/** Another clef in the middle of a line. */
+const TURN_ROOM = 2.7;
 /** Beside the clef: the names of the notes to count from. */
 const GUIDE_ROOM = 2.9;
 /** What a key signature adds for each sign, and a time signature takes. */
 const SIGN_ROOM = 1.05;
 const METER_ROOM = 2.3;
+const WIDE_METER = 3.4;
+/** A bar line, before the note after it. */
+const BAR_ROOM = 0.7;
 const WIDE: Record<number, number> = {
   0.25: 1.5,
   [THIRD]: 1.6,
@@ -65,6 +76,16 @@ const STUB = 9;
 /** Where a key signature's signs stand, in staff spaces above the bottom line. */
 const SHARPS = [4, 2.5, 4.5, 3, 1.5, 3.5, 2];
 const FLATS = [2, 3.5, 1.5, 3, 1, 2.5, 0.5];
+/** The tenor clef has its own way up and down for the sharps, to stay on the staff. */
+const TENOR = { '♯': [1, 3, 1.5, 3.5, 2, 4, 2.5], '♭': [2.5, 4, 2, 3.5, 1.5, 3, 1] };
+/** Where things stand along a line that goes with another one: each note by the beat it begins on. */
+export interface Columns {
+  begin: number;
+  width: number;
+  spread: number;
+  /** Where the column of a beat begins, how wide it is, and the bar line before it. */
+  at: ReadonlyMap<number, { left: number; wide: number; bar?: number }>;
+}
 interface More {
   /** Beats in a bar. */
   bar?: number;
@@ -76,10 +97,14 @@ interface More {
   key?: number;
   /** The beats that short notes share a beam in: 1.5 in 6/8. */
   unit?: number;
-  /** The bass clef, instead of the treble. */
-  bass?: boolean;
+  /** The bass or the tenor clef, or two staves, instead of the treble. */
+  clef?: Clef;
   /** Notes to count from, named beside the clef. */
   guides?: readonly number[];
+  /** It goes with another line: what sounds together stands together. */
+  columns?: Columns;
+  /** A rhythm on a line of its own, and which way its stems point. */
+  voice?: 'up' | 'down';
 }
 /** One beam, or a part of one: from stem to stem, `level` 1 for the second. */
 export interface Beam {
@@ -96,25 +121,84 @@ export const middle = (note: Written & { left: number; wide: number }) =>
   (note.left + (note.wide + (signed(note) ? 1 : 0)) / 2) * S;
 const clamp = (x: number, by: number) => Math.max(-by, Math.min(by, x));
 
+/** The figures of the time signature: a bar felt in dotted quarter notes is counted in eighth notes. */
+export const figuresOf = (bar: number, unit = 1): readonly [number, number] =>
+  unit === 1.5 ? [bar * 2, 8] : [bar, 4];
+/** How far in the first note stands. */
+const headOf = (key: number, meter: boolean | undefined, bar: number, unit: number, guided: boolean) => {
+  const before = CLEF_ROOM + (guided ? GUIDE_ROOM : 0);
+  const clef = before + Math.abs(key) * SIGN_ROOM;
+  return {
+    before,
+    clef,
+    begin: clef + (meter ? (figuresOf(bar, unit)[0] > 9 ? WIDE_METER : METER_ROOM) : 0),
+  };
+};
+/** Two lines that go together: a place for every beat on which either has something. */
+export function columnsOf(
+  lines: readonly (readonly Written[])[],
+  {
+    bar = BAR,
+    unit = 1,
+    meter,
+    key = 0,
+    least,
+  }: Pick<More, 'bar' | 'unit' | 'meter' | 'key'> & { least: number },
+): Columns {
+  const { begin } = headOf(key, meter, bar, unit, false);
+  const all = lines.map((notes) => ({ notes, from: starts(notes.map((n) => n.beats ?? 0)) }));
+  const beats = [...new Set(all.flatMap((l) => l.from))].sort((a, b) => a - b);
+  const end = Math.max(...all.map(({ notes, from }) => exact(from.at(-1)! + (notes.at(-1)!.beats ?? 0))));
+  const columns = beats.map((beat, i) => {
+    const here = all.flatMap(({ notes, from }) => notes.filter((_, k) => from[k] === beat));
+    const lasts = exact((beats[i + 1] ?? end) - beat);
+    return {
+      beat,
+      lead: i > 0 && beat % bar === 0 ? BAR_ROOM : 0,
+      wide: (WIDE[lasts] ?? 2.05) + (here.some(signed) ? 1 : 0) + (here.some((n) => n.beats! < 1) ? 0.35 : 0),
+    };
+  });
+  const total = columns.reduce((sum, c) => sum + c.lead + c.wide, 0);
+  const spread = Math.max(1, (least - begin - END) / total);
+  const at = new Map<number, { left: number; wide: number; bar?: number }>();
+  let x = begin;
+  for (const { beat, lead, wide } of columns) {
+    x += lead * spread;
+    at.set(beat, { left: x, wide: wide * spread, bar: lead ? x - (lead - 0.25) * spread : undefined });
+    x += wide * spread;
+  }
+  return { begin, spread, at, width: x + END };
+}
+
 /** Where everything on one line of music goes, in staff spaces; `y` in the drawing's units. */
 export function layOut(
   notes: readonly Written[],
   under: keyof typeof BOTTOM,
   size: Size = 'line',
-  { bar = BAR, up = 0, meter, key = 0, unit = 1, bass, guides = [] }: More = {},
+  { bar = BAR, up = 0, meter, key = 0, unit = 1, clef, guides = [], columns, voice }: More = {},
 ) {
   const timed = notes.some((n) => n.beats);
   const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
   const from = starts(notes.map((n) => n.beats ?? 0));
   /** A bar begins here: room for its line first. */
-  const lead = notes.map((_, i) => (timed && i > 0 && (from[i] - up) % bar === 0 ? 0.7 : 0));
+  const lead = notes.map((_, i) => (timed && i > 0 && (from[i] - up) % bar === 0 ? BAR_ROOM : 0));
+  /** The clef each note is read in, and how far below the upper staff its own is. */
+  // A clef at the first note is the one the line begins with.
+  let now: OneClef = clef === 'bass' || clef === 'tenor' ? clef : 'treble';
+  const on = notes.map(({ n, turn, low }) => {
+    if (clef === 'grand') return low || (n !== null && n < 0) ? 'bass' : 'treble';
+    now = turn ?? now;
+    return now;
+  });
+  const base = on.map((c) => (clef === 'grand' && c === 'bass' ? LOWER : 0));
   /** Short notes that share a beat share a beam. */
   const beatOf = (i: number) => Math.floor(exact((from[i] - up) / unit));
   const groups: number[][] = [];
   notes.forEach(({ beats, n, hidden }, i) => {
     if (!tails(beats) || n === null || hidden) return;
     const group = groups.at(-1);
-    if (group?.at(-1) === i - 1 && beatOf(group[0]) === beatOf(i)) group.push(i);
+    if (group?.at(-1) === i - 1 && beatOf(group[0]) === beatOf(i) && base[group[0]] === base[i])
+      group.push(i);
     else groups.push([i]);
   });
   const groupOf = (i: number) => groups.find((g) => g.length > 1 && g.includes(i));
@@ -126,39 +210,67 @@ export function layOut(
       // A short note by itself: its flag stands out towards the next one.
       (tails(n.beats) && n.n !== null && !groupOf(i) ? 1 : 0),
   );
-  const before = CLEF_ROOM + (guides.length ? GUIDE_ROOM : 0);
-  const clef = before + Math.abs(key) * SIGN_ROOM;
-  const begin = clef + (meter ? METER_ROOM : 0);
-  const total = sum(wide) + sum(lead);
-  const place = (n: number, flat?: boolean) => (stepOf(n, flat) + (bass ? BASS : 0) - 2) / 2;
-  const at = notes.map(({ n, flat }) => (n === null ? 2 : place(n, flat)));
+  /** What stands before a note, besides the space it takes: a new clef, then the bar line. */
+  const gap = notes.map((n, i) => lead[i] + (i && n.turn ? TURN_ROOM : 0));
+  const { before, clef: signs, begin } = headOf(key, meter, bar, unit, !!guides.length);
+  const total = sum(wide) + sum(gap);
+  const place = (n: number, flat?: boolean, i?: number) => {
+    if (voice) return 2;
+    const lower = clef === 'grand' && n < 0;
+    const staff =
+      i !== undefined ? on[i] : clef === 'grand' ? (lower ? 'bass' : 'treble') : (clef ?? 'treble');
+    return (standsOn(n, flat, staff, clef) - 2) / 2 + (lower ? LOWER : 0);
+  };
+  const at = notes.map(({ n, flat }, i) => (n === null ? 2 + base[i] : place(n, flat, i)));
   // Notes far above or below the staff make the line taller; everything else keeps the height it always had.
   const every = [
-    ...notes.flatMap(({ over = [] }, i) => [at[i], ...over.map((h) => place(h.n, h.flat))]),
+    ...notes.flatMap(({ over = [] }, i) => [at[i], ...over.map((h) => place(h.n, h.flat, i))]),
     ...guides.map((n) => place(n)),
   ];
   const [lowest, highest] = [Math.min(...every), Math.max(...every)];
   const triplet = notes.some((n) => n.beats === THIRD);
-  const top = Math.max(TOP, highest + 0.9) + (triplet ? 1.4 : 0);
-  /** Where names stand. */
-  const foot = Math.min(-3.8, lowest - 1.9);
-  const bottom = Math.min(BOTTOM[under], under === 'named' ? foot - 0.8 : lowest - 0.8);
+  const [top, foot, bottom] = (() => {
+    if (voice)
+      return voice === 'up' ? [6.1 + (triplet ? 1.4 : 0), 0, 0.9] : [3.1, 0, -2.1 - (triplet ? 1.4 : 0)];
+    const down = clef === 'grand' ? LOWER : 0;
+    // Clear of the lowest note, and of the sign before it.
+    const signs = every.some((x) => x === lowest) && notes.some((n, i) => at[i] === lowest && signed(n));
+    const foot = Math.min(-3.8 + down, lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0));
+    return [
+      Math.max(TOP, highest + 0.9) + (triplet ? 1.4 : 0),
+      /** Where names stand. */
+      foot,
+      Math.min(BOTTOM[under] + down, under === 'named' ? foot - 0.8 : lowest - 0.8),
+    ];
+  })();
   const height = top - bottom;
-  const spread = Math.max(size === 'sign' ? 1.2 : 1, (height * LEAST[size] - begin - END) / total);
-  const lefts = notes.map(
-    (_, i) => begin + (sum(wide.slice(0, i)) + sum(lead.slice(0, i)) + lead[i]) * spread,
+  // Two staves are twice as tall, and not twice as wide for it.
+  const across = clef === 'grand' ? height * (size === 'line' ? 0.67 : 0.8) : height;
+  const spread =
+    columns?.spread ?? Math.max(size === 'sign' ? 1.2 : 1, (across * LEAST[size] - begin - END) / total);
+  const lefts = notes.map((_, i) =>
+    columns
+      ? columns.at.get(from[i])!.left
+      : begin + (sum(wide.slice(0, i)) + sum(gap.slice(0, i)) + gap[i]) * spread,
   );
+  /** The room a note takes: in columns, what its own beat has. */
+  const room = notes.map((_, i) => (columns ? columns.at.get(from[i])!.wide : wide[i] * spread));
+  const barAt = (i: number) =>
+    columns ? columns.at.get(from[i])!.bar : lead[i] ? lefts[i] - (BAR_ROOM - 0.25) * spread : undefined;
   const stemAt = (i: number, up: boolean) =>
-    middle({ ...notes[i], left: lefts[i], wide: wide[i] * spread }) + (up ? STEM_X : -STEM_X);
+    middle({ ...notes[i], left: lefts[i], wide: room[i] }) + (up ? STEM_X : -STEM_X);
+  /** Of a head, or of several on average: is it below the middle line of its own staff? */
+  const isUp = (space: number, i: number) => (voice ? voice === 'up' : space - base[i] < 2);
   const stem = notes.map((_, i) => {
     const group = groupOf(i);
     if (!group) {
-      const up = at[i] < 2;
+      const up = isUp(at[i], i);
+      const line = 2 + base[i];
       // A stem from a ledger line reaches the middle of the staff.
-      return { up, tip: up ? Math.max(at[i] + STEM, 2) : Math.min(at[i] - STEM, 2) };
+      return { up, tip: up ? Math.max(at[i] + STEM, line) : Math.min(at[i] - STEM, line) };
     }
     const [first, last] = [group[0], group.at(-1)!];
-    const up = group.reduce((s, k) => s + at[k], 0) / group.length < 2;
+    const up = isUp(group.reduce((s, k) => s + at[k], 0) / group.length, first);
     const slope = clamp(at[last] - at[first], SLOPE);
     const x = (k: number) => stemAt(k, up);
     const along = (k: number) => (x(k) - x(first)) / (x(last) - x(first));
@@ -192,29 +304,52 @@ export function layOut(
   const placed = notes.map((note, i) => ({
     ...note,
     ...stem[i],
-    bar: lead[i] ? lefts[i] - (lead[i] - 0.25) * spread : undefined,
+    bar: barAt(i),
     left: lefts[i],
-    wide: wide[i] * spread,
+    wide: room[i],
     at: at[i],
+    /** The bottom line of its staff. */
+    base: base[i],
+    /** A new clef stands before the bar line. */
+    turned: i && note.turn ? { clef: note.turn, x: lefts[i] - gap[i] * spread + 0.1 } : undefined,
     heads: [
       { at: at[i], sign: note.sign },
-      ...(note.over ?? []).map((h) => ({ at: place(h.n, h.flat), sign: h.sign })),
+      ...(note.over ?? []).map((h) => ({ at: place(h.n, h.flat, i), sign: h.sign })),
     ],
   }));
+  const ordered = clef === 'tenor' ? TENOR[key < 0 ? '♭' : '♯'] : key < 0 ? FLATS : SHARPS;
+  const staves = clef === 'grand' ? [0, LOWER] : [0];
+  /** While one hand plays, the other rests: a bar with nothing on one of the two staves. */
+  const silent = !(clef === 'grand' && timed)
+    ? []
+    : staves.flatMap((staff) => {
+        const barOf = (i: number) => Math.floor(exact((from[i] - up) / bar));
+        return [...new Set(notes.map((_, i) => barOf(i)))].flatMap((b) => {
+          const here = notes.flatMap((_, i) => (barOf(i) === b ? [i] : []));
+          if (here.some((i) => base[i] === staff)) return [];
+          const end = lefts[here.at(-1)!] + room[here.at(-1)!];
+          return [{ x: (lefts[here[0]] + end) / 2, base: staff }];
+        });
+      });
   return {
     timed,
     placed,
-    clef,
+    clef: signs,
+    /** The bottom line of each staff. */
+    staves,
+    silent,
     /** Where the notes to count from stand. */
     guides: guides.map((n) => place(n)),
     foot,
     /** The signs of the key, after the clef. */
-    signs: (key < 0 ? FLATS : SHARPS).slice(0, Math.abs(key)).map((at, i) => ({
-      at: at - (bass ? 1 : 0),
-      x: before - 0.35 + i * SIGN_ROOM,
-      sign: (key < 0 ? '♭' : '♯') as Sign,
-    })),
-    width: begin + total * spread + END,
+    signs: staves.flatMap((staff) =>
+      ordered.slice(0, Math.abs(key)).map((at, i) => ({
+        at: at + staff - (clef === 'bass' || staff ? 1 : 0),
+        x: before - 0.35 + i * SIGN_ROOM,
+        sign: (key < 0 ? '♭' : '♯') as Sign,
+      })),
+    ),
+    width: columns?.width ?? begin + total * spread + END,
     height,
     y: (space: number) => (top - space) * S,
   };

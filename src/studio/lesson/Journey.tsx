@@ -14,13 +14,15 @@ interface Props extends StepProps {
   chords: readonly Place[];
   /** What each of them feels like, said while it sounds. */
   feels: readonly string[];
+  /** The chords of A minor. */
+  dark?: boolean;
   won: string;
   wonCopy?: string;
 }
 /** Chords to listen to, one after another, with a word for each. */
-export function Journey({ player, done, label, ask, copy, chords, feels, won, wonCopy }: Props) {
+export function Journey({ player, done, label, ask, copy, chords, feels, won, wonCopy, dark }: Props) {
   const { w } = useWords();
-  const { name, shape, hold, piano } = useChords(player);
+  const { name, shape, hold, piano } = useChords(player, dark);
   const [heard, setHeard] = useState(false);
   const { now } = player;
   const at = now.id === 'way' ? now.at : null;

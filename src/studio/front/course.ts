@@ -71,6 +71,18 @@ const SIXTH: readonly Lesson[] = [
   },
   { id: 'song', name: ['A whole song', 'Uma canção inteira', 'Una canción entera'], open: 'song' },
 ];
+const SEVENTH: readonly Lesson[] = [
+  { id: 'lead', name: ['The minor scale', 'A escala menor', 'La escala menor'], open: 'lead' },
+  { id: 'dim', name: ['Three kinds of chord', 'Três tipos de acorde', 'Tres tipos de acorde'], open: 'dim' },
+  { id: 'turn', name: ['Chords turned over', 'Acordes invertidos', 'Acordes invertidos'], open: 'turn' },
+  { id: 'dusk', name: ['Home in minor', 'A casa em menor', 'La casa en menor'], open: 'dusk' },
+  { id: 'swing', name: ['Beats of three', 'Tempos de três', 'Tiempos de tres'], open: 'swing' },
+  {
+    id: 'circle',
+    name: ['The circle of fifths', 'O círculo de quintas', 'El círculo de quintas'],
+    open: 'circle',
+  },
+];
 export const LEVELS: readonly Level[] = [
   {
     grade: 1,
@@ -111,6 +123,16 @@ export const LEVELS: readonly Level[] = [
     name: ['Chords', 'Acordes', 'Acordes'],
     end: ['Play a whole song', 'Tocar uma canção inteira', 'Tocar una canción entera'],
     lessons: SIXTH,
+  },
+  {
+    grade: 3,
+    name: ['Minor keys', 'Tonalidades menores', 'Tonalidades menores'],
+    end: [
+      'Read an old tune in minor',
+      'Ler uma melodia antiga em menor',
+      'Leer una melodía antigua en menor',
+    ],
+    lessons: SEVENTH,
   },
 ];
 /** Every lesson in order, and the level it is in. */
@@ -178,5 +200,8 @@ export const EARNED = {
   jacques: 'sign',
   birthday: 'work',
   saints: 'song',
+  merry: 'lead',
+  row: 'swing',
+  green: 'circle',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;

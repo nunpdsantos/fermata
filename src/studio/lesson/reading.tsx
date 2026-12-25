@@ -1,10 +1,21 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useWords } from '../words';
 import { Chart } from './Chart';
+import { Circle } from './Circle';
 import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
 import { Actions, Instrument, Page, type StepProps } from './parts';
-import { between, GAP, PACE_OF_SIXES, starts, sung, together, under, type Score as Sounds } from './pulse';
+import {
+  between,
+  exact,
+  GAP,
+  PACE_OF_SIXES,
+  starts,
+  sung,
+  together,
+  under,
+  type Score as Sounds,
+} from './pulse';
 import type { Card } from './cards';
 import type { Look } from './layOut';
 import { Score } from './Score';
@@ -17,6 +28,7 @@ import {
   PACES,
   type Played,
   type Reading,
+  type Clef,
   type Sound,
   type Tune,
 } from './staff';
@@ -74,10 +86,10 @@ export function Quiz({
   const right = answer === card.right;
   const { now } = player;
   const open = heard && !answered;
-  const octave = useOctave(player, {}, card.bass);
+  const octave = useOctave(player, card.span, card.clef);
   const help = useHelp(octave, {
     notes: card.notes.flatMap(({ n, over = [] }) => [n, ...over.map((x) => x.n)]),
-    bass: card.bass,
+    clef: card.clef,
     rhythm: card.rhythm,
   });
   /** How the lengths are counted, under what is still being asked; the answer comes without. */
@@ -120,7 +132,9 @@ export function Quiz({
       }
       copy={!answered && (help.copy ?? copy)}
       stage={
-        card.chart ? (
+        card.circle ? (
+          <Circle at={card.circle.at} center={answered ? card.circle.center : '?'} big />
+        ) : card.chart ? (
           <Chart
             names={card.chart.names.map((name, i) =>
               answered || !card.chart!.hidden.includes(i) ? name : '?',
@@ -141,7 +155,7 @@ export function Quiz({
             meter={card.meter && (answered || !byEar)}
             signature={card.signature}
             unit={card.unit}
-            bass={card.bass}
+            clef={card.clef}
             pick={options ? undefined : pick}
             call={() => open}
           />
@@ -152,7 +166,9 @@ export function Quiz({
         <div
           className="ft-choices"
           data-rows={rows || undefined}
-          data-tight={tight || undefined}
+          data-tight={
+            (tight && (options.some((o) => String(o.label).length > 7) ? 'long' : true)) || undefined
+          }
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
           style={rows ? undefined : { gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
@@ -228,8 +244,13 @@ interface LineProps extends StepProps {
   signature?: number;
   /** How far it goes beyond an octave. */
   span?: Span;
-  /** Written in the bass clef. */
-  bass?: boolean;
+  /** Written in another clef, or in one more from some note on. */
+  clef?: Clef;
+  turns?: Tune['turns'];
+  /** Beats before the first whole bar. */
+  up?: number;
+  /** 6/8 and its like: as in a tune (staff.ts). */
+  unit?: number;
   /** Heard whenever one likes, not only once it has been read. */
   known?: boolean;
 }
@@ -255,16 +276,19 @@ export function ReadLine({
   flats,
   signature,
   span,
-  bass,
+  clef,
+  turns,
+  up = 0,
+  unit,
   known,
 }: LineProps) {
   const { w } = useWords();
   const called = useNames(flats);
   const say = useSlip(flats);
-  const written = write({ notes, beats, bar, flats, signature });
-  const octave = useOctave(player, span, bass);
+  const written = write({ notes, beats, bar, flats, signature, turns, up });
+  const octave = useOctave(player, span, clef);
   const eight = useEight(player);
-  const help = useHelp(octave, { notes, bass });
+  const help = useHelp(octave, { notes, clef, turns });
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
@@ -281,6 +305,11 @@ export function ReadLine({
   const here = at ?? Math.min(next, notes.length - 1);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((a, b) => a + b, 0));
   const line = begins.filter((b) => b <= here).length - 1;
+  /** What comes before the first whole bar of a line: every line of a song may begin with an upbeat. */
+  const upTo = (first: number) => {
+    const from = beats?.slice(0, first).reduce((a, b) => a + b, 0) ?? 0;
+    return beats && exact(((up - from) % (bar ?? BAR)) + (bar ?? BAR)) % (bar ?? BAR);
+  };
   /** One line of it; a page read to its end is shown whole. */
   const score = (i: number, size?: 'whole') => {
     const from = begins[i];
@@ -299,7 +328,9 @@ export function ReadLine({
         bar={bar}
         meter={meter && (!i || size !== 'whole')}
         signature={signature}
-        bass={bass}
+        clef={clef}
+        up={upTo(begins[i])}
+        unit={unit}
         guides={size ? undefined : help.guides}
       />
     );
@@ -430,7 +461,7 @@ export function InTime({
   const { w } = useWords();
   const [round, setRound] = useState(0);
   const tune = tunes[round];
-  const octave = useOctave(player, tune.span ?? span, tune.bass);
+  const octave = useOctave(player, tune.span ?? span, tune.clef);
   const eight = useEight(player);
   const help = useHelp(octave, { ...tune, rhythm: drum ? tune : undefined });
   const played = useRef<Played[]>([]);
@@ -579,7 +610,8 @@ export function InTime({
         meter={meter}
         signature={tune.signature}
         unit={unit}
-        bass={tune.bass}
+        clef={tune.clef}
+        up={tune.up}
         named={!!help.counts}
         guides={help.guides}
       />
@@ -637,7 +669,7 @@ export function Watch({
   meter,
 }: WatchProps) {
   const { w } = useWords();
-  const octave = useOctave(player, tune.span, tune.bass);
+  const octave = useOctave(player, tune.span, tune.clef);
   const eight = useEight(player);
   const [heard, setHeard] = useState(false);
   const { now } = player;
@@ -666,7 +698,7 @@ export function Watch({
         meter={meter}
         signature={tune.signature}
         unit={tune.unit}
-        bass={tune.bass}
+        clef={tune.clef}
       />
       <Actions
         player={player}

@@ -18,7 +18,7 @@ const ledgers = (at: number) => [
 
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
 export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
-  const { n, beats, name, heads, at, up, tip, beam } = note;
+  const { n, beats, name, heads, at, base, up, tip, beam } = note;
   const { beams = [], three } = 'beams' in note ? note : {};
   const cx = middle(note);
   const cy = y(at);
@@ -32,14 +32,16 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
   if (n === null)
     return (
       <g className="ft-head ft-rest" data-look={look}>
-        {bare && beats! >= 2 && <path className="ft-ledger" d={`M${cx - 12} ${y(beats === 2 ? 2 : 3)}h24`} />}
+        {bare && beats! >= 2 && (
+          <path className="ft-ledger" d={`M${cx - 12} ${y(base + (beats === 2 ? 2 : 3))}h24`} />
+        )}
         {beats! >= 2 ? (
           // A half rest sits on its line, a whole one hangs from the line above.
-          <rect x={cx - 6.5} y={beats === 2 ? y(2) - 5 : y(3)} width={13} height={5} />
+          <rect x={cx - 6.5} y={beats === 2 ? y(base + 2) - 5 : y(base + 3)} width={13} height={5} />
         ) : (
           <path
             d={beats === 1 ? QUARTER_REST : EIGHTH_REST}
-            transform={`translate(${cx - (beats === 1 ? 5.4 : 5)} ${y(2)})`}
+            transform={`translate(${cx - (beats === 1 ? 5.4 : 5)} ${y(base + 2)})`}
           />
         )}
         {under}
@@ -49,8 +51,8 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
     <g className="ft-head" data-look={look}>
       {heads.map(({ at, sign }) => (
         <g key={at} transform={`translate(${cx} ${y(at)})`}>
-          {ledgers(at).map((line) => (
-            <path key={line} className="ft-ledger" d={`M-10 ${(at - line) * S}h20`} />
+          {ledgers(at - base).map((line) => (
+            <path key={line} className="ft-ledger" d={`M-10 ${(at - base - line) * S}h20`} />
           ))}
           {sign && <path className="ft-solid" d={SIGN[sign]} transform="translate(-18 0)" />}
           <ellipse

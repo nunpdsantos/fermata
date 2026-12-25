@@ -19,7 +19,7 @@ interface Props extends StepProps {
 /** Two ways of playing one thing, one after the other, as often as one likes. */
 export function Compare({ player, done, label, copy, two, won, wonCopy }: Props) {
   const say = usePhrases();
-  const octave = useOctave(player);
+  const octave = useOctave(player, two[0].tune.span, two[0].tune.clef);
   const eight = useEight(player);
   /** Which were heard to the end, and which is written on the staff. */
   const [heard, setHeard] = useState<readonly number[]>([]);

@@ -35,6 +35,7 @@ export interface HuntProps extends StepProps {
     flats?: readonly number[];
     signature?: number;
     /** With their lengths, as they are heard. */ timed?: boolean;
+    /** Beats in a bar, once they are to be seen. */ bar?: number;
   };
 }
 /** Notes to hear and then find on the instrument, the first of them marked. */
@@ -120,6 +121,8 @@ export function Hunt(props: HuntProps) {
           follow={at ?? (finished ? undefined : found)}
           eight={eight}
           signature={staff.signature}
+          bar={staff.bar}
+          meter={!!staff.bar}
         />
       ) : (
         <Shape
@@ -169,6 +172,8 @@ interface EchoesProps extends StepProps {
   rounds: readonly (readonly number[])[];
   /** How long each note of them lasts. */
   lengths?: readonly (readonly number[])[];
+  /** Beats in a bar of each. */
+  bars?: readonly number[];
   /** After the last of them. */
   won: string;
   /** What there is to say about each. */
@@ -177,7 +182,7 @@ interface EchoesProps extends StepProps {
   staff?: HuntProps['staff'];
 }
 /** A few notes at a time to hear and play back, one round after another. */
-export function Echoes({ rounds, lengths, won, after, ...props }: EchoesProps) {
+export function Echoes({ rounds, lengths, bars, won, after, ...props }: EchoesProps) {
   const { w } = useWords();
   const [round, setRound] = useState(0);
   const last = round === rounds.length - 1;
@@ -188,6 +193,7 @@ export function Echoes({ rounds, lengths, won, after, ...props }: EchoesProps) {
       done={() => last && props.done()}
       notes={rounds[round]}
       beats={lengths?.[round]}
+      {...(bars && { staff: { ...props.staff, bar: bars[round] } })}
       tally={`${round + 1} / ${rounds.length}`}
       won={last ? won : w('Yes!', 'Sim!', '¡Sí!')}
       after={after?.(round)}

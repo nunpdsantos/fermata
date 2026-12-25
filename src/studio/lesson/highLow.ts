@@ -54,8 +54,11 @@ export const fretsFor = (
   opens: readonly number[],
   capo: number,
   { under = 0, over = OCTAVE, count = [] }: Span = {},
+  /** Only what the span says, even if it is less than the octave. */
+  only = false,
 ): [number, number] => {
-  const needed = Array.from({ length: under + Math.max(over, OCTAVE) + 1 }, (_, i) => low - under + i);
+  const top = only ? over : Math.max(over, OCTAVE);
+  const needed = Array.from({ length: under + top + 1 }, (_, i) => low - under + i);
   return [
     capo,
     Math.max(

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { GAP } from '../lesson/pulse';
 import { InTime, Watch } from '../lesson/reading';
-import type { Tune } from '../lesson/staff';
+import type { Sound, Tune } from '../lesson/staff';
 import { useNames } from '../lesson/useNames';
 import { usePhrases } from '../lesson/usePhrases';
 import { useWords } from '../words';
-import { dress, seeded } from './make';
-import { keysOf, melody, phrases, POOLS, SUNG } from './makeHeard';
+import { beneath, dress, flatsOf, seeded, type Random } from './make';
+import { keysOf, melody, phrases, POOLS, SUNG, type Pool } from './makeHeard';
 import type { Screens } from './Practice';
 import { Sing } from './Sing';
 import type { SingStep } from './skills';
+import { TwoHands } from './TwoHands';
 
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** Sung along with first: the notes of the step, up and down. */
@@ -22,6 +23,20 @@ const ALONG: Record<SingStep, readonly number[]> = {
   wide: [0, 5, 0, 7, 0],
   minor: [-3, -1, 0, 2, 4, 2, 0, -1, -3],
   sight: [],
+  harmonic: [-3, -1, 0, 2, 0, -1, -3, -4, -3],
+  sixths: [0, 9, 0, 4, 12, 4, 0],
+  keys: [2, 4, 6, 7, 9, 11, 13, 14],
+  two: [],
+};
+
+/** So many notes at a time, from one pool and then the other. */
+const lines = (pools: readonly Pool[], how: readonly number[], rnd: Random) => {
+  const made = pools.map((p) => phrases(p, how, rnd));
+  return how.map((_, i) => {
+    const k = i % pools.length;
+    const { signature } = POOLS[pools[k]];
+    return { notes: made[k][i], flats: flatsOf(signature), ...dress(POOLS[pools[k]]) };
+  });
 };
 
 /** A step of "Singing": along with the instrument, by ear, by name with the beat, and from the staff. */
@@ -29,28 +44,106 @@ export function useSinging(step: SingStep): Screens {
   const { w } = useWords();
   const say = usePhrases();
   const name = useNames();
-  const { pool, back, read, say: aloud } = SUNG[step];
+  const { pools, back, read, say: aloud } = SUNG[step];
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
     const kinds = keysOf(step);
     const tunes = (count: number, full: boolean) =>
       Array.from({ length: count }, (_, i) => melody(kinds[i % kinds.length], rnd, { full }));
     return {
-      back: phrases(pool, back, rnd),
-      read: phrases(pool, read, rnd),
+      back: lines(pools, back, rnd),
+      read: lines(pools, read, rnd),
       say: aloud ? tunes(2, step === 'sight') : [],
       tunes: step === 'sight' ? tunes(3, true) : [],
+      duets:
+        step === 'two'
+          ? Array.from({ length: 6 }, () => ({
+              high: melody(kinds[0], rnd, { bars: 2 }) as Tune<Sound>,
+              low: beneath(rnd),
+            }))
+          : [],
     };
   });
-  const lines = (all: readonly (readonly number[])[]) =>
-    all.map((notes) => ({ notes, ...dress(POOLS[pool]) }));
   const more = w('Another one', 'Outra', 'Otra');
   const notes = ALONG[step];
   const along: Tune = {
     notes,
-    beats: notes.map((_, i) => (i === notes.length - 1 ? 4 : step === 'one' ? 2 : 1)),
-    ...dress(POOLS[pool]),
+    beats:
+      step === 'keys'
+        ? [1, 1, 2, 2, 1, 1, 2, 2]
+        : notes.map((_, i) => (i === notes.length - 1 ? 4 : step === 'one' ? 2 : 1)),
+    ...dress(POOLS[pools[0]]),
   };
+  if (step === 'two') {
+    const two = {
+      staff: true,
+      paces: PACES,
+      more: w('Another tune', 'Outra melodia', 'Otra melodía'),
+    };
+    const tapping = w('Sing and tap', 'Canta e bate', 'Canta y marca');
+    return {
+      hear: (props) => (
+        <TwoHands
+          {...props}
+          {...two}
+          label={say.watch}
+          ask={w('Hear a tune and a rhythm', 'Ouve melodia e ritmo', 'Oye melodía y ritmo')}
+          won={w('Now the rhythm is yours', 'Agora o ritmo é teu', 'Ahora el ritmo es tuyo')}
+          duets={made.duets.slice(0, 1)}
+          taps={[]}
+          heard
+        />
+      ),
+      tap: (props) => (
+        <TwoHands
+          {...props}
+          {...two}
+          label={w('The lower line', 'A linha de baixo', 'La línea de abajo')}
+          ask={w('Tap the lower line', 'Bate a linha de baixo', 'Toca la línea de abajo')}
+          copy={w('The tune plays by itself.', 'A melodia toca sozinha.', 'La melodía suena sola.')}
+          won={w('In time!', 'A tempo!', '¡A tiempo!')}
+          duets={made.duets.slice(0, 2)}
+          taps={['low']}
+          heard
+        />
+      ),
+      along: (props) => (
+        <TwoHands
+          {...props}
+          {...two}
+          label={tapping}
+          ask={w('Sing along and tap', 'Canta com ela e bate', 'Canta con ella y marca')}
+          copy={w(
+            'Sing the tune, tap the line below.',
+            'Canta a melodia, bate a linha de baixo.',
+            'Canta la melodía, marca la línea de abajo.',
+          )}
+          won={w('Two things at once!', 'Duas coisas ao mesmo tempo!', '¡Dos cosas a la vez!')}
+          duets={made.duets.slice(2, 4)}
+          taps={['low']}
+          heard
+        />
+      ),
+      alone: (props) => (
+        <TwoHands
+          {...props}
+          {...two}
+          label={tapping}
+          ask={w('Now sing it alone', 'Agora canta sem ajuda', 'Ahora canta sin ayuda')}
+          copy={w('Only the first note is given.', 'Só ouves a primeira nota.', 'Solo oyes la primera nota.')}
+          won={w('The rhythm held', 'O ritmo não falhou', 'El ritmo no ha fallado')}
+          wonCopy={w(
+            'And the tune? Only you heard it.',
+            'E a melodia? Só tu a ouviste.',
+            '¿Y la melodía? Solo tú la has oído.',
+          )}
+          duets={made.duets.slice(4)}
+          taps={['low']}
+          give
+        />
+      ),
+    };
+  }
   const looking = w('From the staff', 'Pela pauta', 'Desde el pentagrama');
   return {
     along:
@@ -71,9 +164,7 @@ export function useSinging(step: SingStep): Screens {
           gap={GAP * 1.4}
         />
       )),
-    back:
-      back.length > 0 &&
-      ((props) => <Sing {...props} label={say.ears} lines={lines(made.back)} more={more} />),
+    back: back.length > 0 && ((props) => <Sing {...props} label={say.ears} lines={made.back} more={more} />),
     say:
       aloud &&
       ((props) => (
@@ -90,7 +181,7 @@ export function useSinging(step: SingStep): Screens {
           meter
         />
       )),
-    read: (props) => <Sing {...props} label={looking} lines={lines(made.read)} more={more} read />,
+    read: (props) => <Sing {...props} label={looking} lines={made.read} more={more} read />,
     tune:
       step === 'sight' &&
       ((props) => (

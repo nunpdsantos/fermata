@@ -14,6 +14,8 @@ import { PHRASES } from '../lesson/earTune';
 import { BIRTHDAY } from '../lesson/intervals';
 import { BUNS, CUCKOO } from '../lesson/keeping';
 import { LINE, TWINKLE } from '../lesson/pulse';
+import type { Span } from '../lesson/highLow';
+import { GREEN, MERRY, MERRY_SPAN, ROW } from '../lesson/minors';
 import { MOON } from '../lesson/scales';
 import { CLAIR, HANS, type Sound, type Tune } from '../lesson/staff';
 import type { Said, SongId } from './course';
@@ -32,8 +34,11 @@ export interface Song {
   band?: true;
   /** Shorter notes than the course writes: read without lengths, and heard with them. */
   loose?: true;
-  /** The highest note, if that is more than an octave up. */
-  over?: number;
+  /** What it needs in view, if that is more than the lesson's octave. */
+  span?: Span;
+  /** Beats before its first whole bar, and what its beats are when they are not quarter notes (staff.ts). */
+  up?: number;
+  unit?: number;
 }
 const up = ({ notes, beats }: Line, by: number): Line => ({
   notes: notes.map((n) => (n === null ? null : n + by)),
@@ -72,7 +77,7 @@ export const SONGS: readonly Song[] = [
     lines: PHRASES.map((p) => up({ notes: twice(p.notes).flat(), beats: twice(p.beats).flat() }, F)),
     flats: B_FLAT,
     signature: -1,
-    over: 14,
+    span: { over: 14 },
   },
   {
     id: 'birthday',
@@ -83,12 +88,27 @@ export const SONGS: readonly Song[] = [
     loose: true,
   },
   { id: 'saints', name: 'When the Saints Go Marching In', lines: SAINTS, band: true },
+  { id: 'merry', name: 'God Rest Ye Merry, Gentlemen', lines: MERRY, up: 1, span: MERRY_SPAN },
+  { id: 'row', name: 'Row, Row, Row Your Boat', lines: ROW, bar: 3, unit: 1.5 },
+  {
+    id: 'green',
+    name: 'Greensleeves',
+    lines: GREEN,
+    bar: 3,
+    unit: 1.5,
+    up: 0.5,
+    signature: 1,
+    span: { under: 1, over: 14 },
+  },
 ];
 /** All its lines as one tune. */
-export const whole = ({ lines, bar, flats, signature }: Song): Tune<Sound> => ({
+export const whole = ({ lines, bar, flats, signature, span, up, unit }: Song): Tune<Sound> => ({
   notes: lines.flatMap((l) => l.notes),
   beats: lines.flatMap((l) => l.beats),
   ...(bar && { bar }),
   ...(flats && { flats }),
   ...(signature && { signature }),
+  ...(span && { span }),
+  ...(up && { up }),
+  ...(unit && { unit }),
 });

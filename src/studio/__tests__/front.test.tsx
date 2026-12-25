@@ -286,6 +286,10 @@ describe('home', () => {
     act(() => [4, 5].forEach(finish));
     act(() => useFront.setState({ steps: Object.fromEntries(PRACTICES.map((s) => [s.id, 1])) }));
     expect(heading()).toBe('✓Grade done!');
+    await click('Go on to grade 3');
+    expect(heading()).toBe('The minor scale');
+    act(() => finish(6));
+    expect(heading()).toBe('✓Grade done!');
     await click('Now play with a band');
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
   });
@@ -374,8 +378,11 @@ describe('the map of the course', () => {
         expect(saved, name[0]).toMatchObject({ played: true, level: i + 1 });
       } else {
         expect(useFront.getState().practice).toBe(`review.${LEVELS[i].grade}`);
-        act(() => useFront.setState({ practice: null, steps: { ...steps, 'review.1': 1 } }));
-        if (i === 3) await click('Go on to grade 2');
+        act(() =>
+          useFront.setState({ practice: null, steps: { ...steps, [`review.${LEVELS[i].grade}`]: 1 } }),
+        );
+        // On to the next grade, where there is one.
+        if (LEVELS[i + 1]) await click(`Go on to grade ${LEVELS[i + 1].grade}`);
       }
       unmount();
     }
@@ -383,15 +390,17 @@ describe('the map of the course', () => {
   it('shows all of a grade, every lesson one tap away, and stays where the learner went', async () => {
     useFront.setState({ played: true, tune: false });
     const first = render(<Path />);
+    let shown = 1;
     for (const { name, lessons, grade } of LEVELS) {
-      if (grade === 2) await click(/^Grade 2, /);
+      if (grade !== shown) await click(new RegExp(`^Grade ${grade}, `));
+      shown = grade;
       expect(screen.getByRole('heading', { level: 2, name: new RegExp(name[0]) })).toBeTruthy();
       for (const l of lessons)
         expect(screen.getByRole('button', { name: new RegExp(`^${l.name[0]}(, played)?$`) })).toBeTruthy();
     }
     expect(screen.queryByRole('heading', { level: 2, name: /Hear and play/ })).toBeNull();
-    await click('Grade 2 review');
-    expect(useFront.getState().practice).toBe('review.2');
+    await click('Grade 3 review');
+    expect(useFront.getState().practice).toBe('review.3');
     act(() => useFront.setState({ practice: null }));
     await click(/^Grade 1, /);
     await click('Counting in three');
@@ -475,9 +484,9 @@ describe('the map of the course', () => {
     expect(readPlace({ step: 2, runs: 0 })).toEqual({ step: 2, runs: 0, did: true });
     expect(readPlace({ step: 0, runs: 0 })).toEqual({ step: 0, runs: 0 });
     // The very last one has nothing after it.
-    past('song');
+    past('circle');
     render(<Path />);
-    expect(heading()).toBe('A whole song');
+    expect(heading()).toBe('The circle of fifths');
   });
   it('has a list of the same lessons by name: each opens at once, and finished it leads home', async () => {
     useFront.setState({ played: true, tune: false });
@@ -487,7 +496,7 @@ describe('the map of the course', () => {
     path.unmount();
     const list = render(<Names />);
     expect(heading()).toBe('Pick a lesson');
-    expect(screen.getByText('1 of 36 played')).toBeTruthy();
+    expect(screen.getByText('1 of 42 played')).toBeTruthy();
     expect(
       [...document.querySelectorAll('.ft-names button')].map((x) => x.getAttribute('aria-label')),
     ).toEqual(COURSE.map((l, i) => l.name[0] + ([', played', ', you are here'][i] ?? '')));
@@ -513,7 +522,7 @@ describe('the map of the course', () => {
     await click(/Map/);
     expect(useFront.getState()).toMatchObject({ names: false, course: true });
     act(() => useFront.setState({ names: true, course: false }));
-    await click(/Home/);
+    await click('Home');
     expect(useFront.getState().names).toBe(false);
     act(() => useFront.setState({ names: true }));
     act(() => openLearn());
@@ -540,8 +549,8 @@ describe('the map of the course', () => {
     expect(levelAfter(5, but('beat'))).toBeUndefined();
     expect(levelAfter(2, but())).toBeUndefined();
   });
-  it('has six levels, and one white key to climb for each lesson', () => {
-    expect(LEVELS).toHaveLength(6);
+  it('has seven levels, and one white key to climb for each lesson', () => {
+    expect(LEVELS).toHaveLength(7);
     const ids = COURSE.map((l) => l.open);
     for (const { lessons } of LEVELS) expect(lessons).toHaveLength(CLIMB.length);
     // Every lesson has its place on the map; the one for players has a way in of its own.

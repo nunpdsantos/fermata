@@ -14,13 +14,15 @@ interface Props extends StepProps {
   /** With a tune, each right chord takes it on by a bar. */
   line: Changes;
   pads: readonly Place[];
+  /** The chords of A minor. */
+  dark?: boolean;
   won: string;
   wonCopy?: string;
 }
 /** Chords to play from a chart, one press each, at the learner's own pace. */
-export function PadLine({ player, done, label, copy, line, pads, won, wonCopy }: Props) {
+export function PadLine({ player, done, label, copy, line, pads, won, wonCopy, dark }: Props) {
   const { w } = useWords();
-  const { name, shape, hold, ring, octave, home, piano } = useChords(player);
+  const { name, shape, hold, ring, octave, home, piano } = useChords(player, dark);
   const [found, setFound] = useState(0);
   const [wrong, setWrong] = useState<Place | null>(null);
   const { chords, beats, bar, row } = line;
@@ -61,6 +63,7 @@ export function PadLine({ player, done, label, copy, line, pads, won, wonCopy }:
           <Instrument player={player} hold={hold} grip={grip} lit={at === null ? [] : grip.notes.map(midi)} />
           <Pads
             player={player}
+            dark={dark}
             chords={pads}
             hit={hit}
             call={() => !finished}

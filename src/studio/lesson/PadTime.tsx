@@ -15,15 +15,17 @@ interface Props extends StepProps {
   copy?: string;
   line: Changes;
   pads: readonly Place[];
+  /** The chords of A minor. */
+  dark?: boolean;
   won: string;
   wonCopy?: string;
   /** The pad whose turn it is lights up, also at the first go. */
   guide?: boolean;
 }
 /** Chords to play from a chart as it goes by: a bar to get ready, then one press for each. */
-export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCopy, guide }: Props) {
+export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCopy, guide, dark }: Props) {
   const { w } = useWords();
-  const { name, shape, octave, home } = useChords(player);
+  const { name, shape, octave, home } = useChords(player, dark);
   const played = useRef<Played[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
   const [over, setOver] = useState(false);
@@ -116,6 +118,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
       stage={
         <Pads
           player={player}
+          dark={dark}
           chords={pads}
           hit={hit}
           call={(chord) => (helped ? chords[turn] === chord : on && !listening && !guide && !misses)}

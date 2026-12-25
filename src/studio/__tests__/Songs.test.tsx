@@ -7,6 +7,7 @@ import { useFront } from '../front/front';
 import Songs from '../front/Songs';
 import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
+import { PACE_OF_SIXES } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
 import { openLearn, useStudio } from '../session';
 import { midi } from '../music';
@@ -39,7 +40,7 @@ describe('the list', () => {
   it('opens what has been earned, and says at which level the others come', async () => {
     learned('hans', 'buns');
     render(<Songs />);
-    expect(screen.getByText('2 / 9')).toBeTruthy();
+    expect(screen.getByText('2 / 12')).toBeTruthy();
     expect(all('.ft-levels button').map((b) => b.textContent)).toEqual([
       '♪Hänschen klein›',
       '♪Hot Cross Buns›',
@@ -49,6 +50,7 @@ describe('the list', () => {
       ...Array(3).fill('Grade 1 · Scales and keys'),
       'Grade 2 · Intervals',
       'Grade 2 · Chords',
+      ...Array(3).fill('Grade 3 · Minor keys'),
     ]);
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
@@ -90,7 +92,7 @@ describe('a song', () => {
       open(id);
       await click(/With the beat/);
       expect(heading()).toBe('Play it in time');
-      await perform('Start', song(id), PACES[0]);
+      await perform('Start', song(id), PACES[0] * (song(id).unit ? PACE_OF_SIXES : 1));
       expect(heading()).toBe('✓You played it!');
       expect(new Set(looks().filter((_, i) => song(id).notes[i] !== null))).toEqual(new Set(['right']));
       expect(JSON.parse(localStorage.getItem(SAVED)!).known).toEqual([id]);

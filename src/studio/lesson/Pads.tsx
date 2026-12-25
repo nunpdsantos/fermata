@@ -15,13 +15,14 @@ interface Props {
   wrong?: Place;
   /** The one that sounds. */
   on?: Place;
+  dark?: boolean;
   /** They answer as the finger comes down, for playing in time. */
   timed?: boolean;
 }
 /** A chord under each button. */
-export function Pads({ player, chords, hit, call, wrong, on, timed }: Props) {
+export function Pads({ player, chords, hit, call, wrong, on, dark, timed }: Props) {
   const { w } = useWords();
-  const { name, letters } = useChords(player);
+  const { name, letters } = useChords(player, dark);
   const keyed = (e: KeyboardEvent, chord: Place) => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
     e.preventDefault();
