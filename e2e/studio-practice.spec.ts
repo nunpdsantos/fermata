@@ -61,7 +61,8 @@ for (const size of SIZES)
         await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
       expect(steps).toBe(8);
-      expect(helped > 0).toBe(i < 3);
+      // Where the ear answers there is none.
+      expect(helped > 0).toBe(name !== 'ear');
       expect(v.errors).toEqual([]);
       await v.context.close();
     });

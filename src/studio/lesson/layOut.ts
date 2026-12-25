@@ -120,7 +120,7 @@ export function layOut(
   const groupOf = (i: number) => groups.find((g) => g.length > 1 && g.includes(i));
   const wide = notes.map(
     (n, i) =>
-      Math.max(WIDE[n.beats ?? 1], held(n.name) ? n.name!.length * 0.6 + 0.4 : 0) +
+      Math.max(WIDE[n.beats ?? 1], held(n.name) ? n.name!.length * 0.65 + 0.4 : 0) +
       (timed ? 0 : 0.1) +
       (signed(n) ? 1 : 0) +
       // A short note by itself: its flag stands out towards the next one.
