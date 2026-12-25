@@ -111,6 +111,7 @@ export function Quiz({
   const tight =
     !!options &&
     (options.length > 3 || (options.length > 2 && options.some((o) => String(o.label).length > 5)));
+  const long = tight && options.some((o) => String(o.label).length > 7);
   function pick(i: number) {
     if (!open) return;
     setAnswer(i);
@@ -177,12 +178,16 @@ export function Quiz({
         <div
           className="ft-choices"
           data-rows={rows || undefined}
-          data-tight={
-            (tight && (options.some((o) => String(o.label).length > 7) ? 'long' : true)) || undefined
-          }
+          data-tight={(long ? 'long' : tight) || undefined}
+          // Four long words stand two by two where the screen is narrow.
+          data-four={(long && options.length > 3) || undefined}
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
-          style={rows ? undefined : { gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+          style={
+            rows || (long && options.length > 3)
+              ? undefined
+              : { gridTemplateColumns: `repeat(${options.length}, 1fr)` }
+          }
         >
           {options.map((o, i) => (
             <button

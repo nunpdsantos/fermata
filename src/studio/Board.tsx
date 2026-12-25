@@ -13,6 +13,16 @@ import { solfegeName } from '../i18n/solfege';
 const white = (n: number) => [0, 2, 4, 5, 7, 9, 11].includes(n % 12);
 const whites = Array.from({ length: 88 }, (_, i) => i + 21).filter(white);
 const STAFF_HEIGHT = 104;
+/** On a black key a long name may stand in two lines, its sign underneath (studio.css): "Sol", "♯". */
+const fitted = (name: string, narrow: boolean) =>
+  narrow && /..[♯♭]$/.test(name) ? (
+    <>
+      <b>{name.slice(0, -1)}</b>
+      <b>{name.slice(-1)}</b>
+    </>
+  ) : (
+    name
+  );
 const clip = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b));
 interface Props {
   free: PitchedNote | null;
@@ -205,7 +215,7 @@ export function Board({
         }}
       >
         {(selected && (canReveal || quiet)) || on || target === n || marked ? (
-          <span>{marked ? mark.sign : canReveal || on || target === n ? text : ''}</span>
+          <span>{fitted(marked ? mark.sign : canReveal || on || target === n ? text : '', piano && !white(n))}</span>
         ) : guide ? (
           <em>{text}</em>
         ) : open ? (

@@ -25,7 +25,7 @@ interface Props extends StepProps {
   staff?: boolean;
   /** What of the instrument is needed, from the lesson's C. */
   span?: Span;
-  /** Found by counting keys, or frets along one string: those on the way are counted out loud. */
+  /** Found by counting keys, or frets along one string, up or down: those on the way are counted out loud. */
   counted?: boolean;
   /** Something else to look at than the staff, by how many are found. */
   picture?: (found: number) => ReactNode;
@@ -51,7 +51,9 @@ export function Reach({
   const { w } = useWords();
   const octave = useOctave(player, {
     ...span,
-    count: counted ? asks.map(({ from, to }) => [from, to - from] as const) : undefined,
+    count: counted
+      ? asks.map(({ from, to }) => [Math.min(from, to), Math.abs(to - from)] as const)
+      : undefined,
   });
   const eight = useEight(player);
   const name = useNames(flats);
@@ -71,8 +73,8 @@ export function Reach({
     if (!ask) return;
     // The note to start from may be heard again.
     if (n === octave.at(ask.from)) return setLast(null);
-    const step = n - octave.at(ask.from);
-    if (counted && step > 0 && step < ask.to - ask.from) return setLast({ n, ok: true, step });
+    const step = (n - octave.at(ask.from)) * Math.sign(ask.to - ask.from);
+    if (counted && step > 0 && step < Math.abs(ask.to - ask.from)) return setLast({ n, ok: true, step });
     const ok = n === octave.at(ask.to);
     setLast({ n, ok });
     setMisses(ok ? 0 : misses + 1);

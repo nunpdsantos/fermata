@@ -453,10 +453,20 @@ html[data-metro-room] .ft-frame {
   box-shadow: 0 0 0 2px #fffaf1;
   z-index: 2;
 }
+/* A long name on a narrow key has its sign underneath: a disc grows into a pill. */
 .ft-piano .ft-black span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
   font-size: 13px;
+  line-height: 1;
   width: 98%;
+  border-radius: 99px;
   box-shadow: 0 0 0 1px #fffaf1;
+}
+.ft-piano .ft-black span b {
+  font-weight: inherit;
 }
 .ft-piano [data-on] span,
 .ft-fret[data-on] span {

@@ -10,7 +10,7 @@
  */
 import { mod } from '../music';
 import type { Hit, Judged } from './pulse';
-import { exact, judge, LAGS, starts } from './pulse';
+import { countedIn, exact, judge, LAGS, starts } from './pulse';
 import type { Span } from './highLow';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -81,9 +81,11 @@ export interface Tune<N extends Sound = number> {
 export const lengthOf = ({ beats }: Tune<Sound>) => exact(beats.reduce((a, b) => a + b, 0));
 /**
  * Beats to count before a tune: a bar, less what the tune itself has before its
- * first whole one, so that the last beat of the bar is where it begins.
+ * first whole one, so that the last beat of the bar is where it begins; and one
+ * bar more where that would leave nothing to count, as in 2/2 with an upbeat.
  */
-export const leadIn = ({ bar = BAR, up = 0 }: Pick<Tune<Sound>, 'bar' | 'up'>) => bar - up;
+export const leadIn = ({ bar = BAR, up = 0, unit }: Pick<Tune<Sound>, 'bar' | 'up' | 'unit'>) =>
+  bar - up + ((bar - up) / countedIn(unit) < 2 ? bar : 0);
 /** A third of a beat: one note of a triplet. */
 export const THIRD = 1 / 3;
 const PARTS: Record<number, string> = { 0.25: '¼', [THIRD]: '⅓', 0.5: '½', 0.75: '¾', 1.5: '1½' };

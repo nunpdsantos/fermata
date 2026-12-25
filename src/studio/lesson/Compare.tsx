@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Instrument, Page, type StepProps } from './parts';
-import { GAP, sung } from './pulse';
+import { GAP, sung, together, type Score as Sounds } from './pulse';
 import { Score } from './Score';
 import { write } from './spelling';
 import type { Tune } from './staff';
@@ -11,13 +11,27 @@ import { usePhrases } from './usePhrases';
 interface Props extends StepProps {
   label: string;
   copy?: string;
-  /** The same thing twice, with one difference; `name` is on its button, and only the notes in `spot` are named. */
-  two: readonly { name: string; tune: Tune; copy: string; spot: readonly number[] }[];
+  /**
+   * The same thing twice, or three times, with one difference; `name` is on its
+   * button, and only the notes in `spot` are named. `gap`: seconds to a quarter
+   * note, when they are not to be written and heard at the same pace; `under`:
+   * what sounds with it.
+   */
+  two: readonly {
+    name: string;
+    tune: Tune;
+    copy: string;
+    spot: readonly number[];
+    gap?: number;
+    under?: (gap: number) => Sounds;
+  }[];
   won: string;
   wonCopy?: string;
+  /** The time signature is written. */
+  meter?: boolean;
 }
 /** Two ways of playing one thing, one after the other, as often as one likes. */
-export function Compare({ player, done, label, copy, two, won, wonCopy }: Props) {
+export function Compare({ player, done, label, copy, two, won, wonCopy, meter }: Props) {
   const say = usePhrases();
   const octave = useOctave(player, two[0].tune.span, two[0].tune.clef);
   const eight = useEight(player);
@@ -36,7 +50,8 @@ export function Compare({ player, done, label, copy, two, won, wonCopy }: Props)
   function play(i: number) {
     if (on === i) return player.stop();
     setShown(i);
-    player.phrase(`way${i}`, sung(two[i].tune, octave.low, GAP * 0.85), () => {
+    const { tune, gap = GAP * 0.85, under } = two[i];
+    player.phrase(`way${i}`, together(sung(tune, octave.low, gap), ...(under ? [under(gap)] : [])), () => {
       if (heard.includes(i)) return;
       setHeard([...heard, i]);
       if (heard.length + 1 === two.length) done();
@@ -55,11 +70,21 @@ export function Compare({ player, done, label, copy, two, won, wonCopy }: Props)
         look={(i) => (i === at ? 'on' : undefined)}
         follow={at ?? undefined}
         eight={eight}
+        bar={tune.bar}
+        meter={meter}
+        unit={tune.unit}
+        clef={tune.clef}
         signature={tune.signature}
         up={tune.up}
         named
       />
-      <div className="ft-choices" role="group" aria-label={label} style={{ gridTemplateColumns: '1fr 1fr' }}>
+      <div
+        className="ft-choices"
+        data-tight={two.length > 2 || undefined}
+        role="group"
+        aria-label={label}
+        style={{ gridTemplateColumns: `repeat(${two.length}, 1fr)` }}
+      >
         {two.map(({ name }, i) => (
           <button
             key={name}

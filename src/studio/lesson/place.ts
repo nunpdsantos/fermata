@@ -56,6 +56,12 @@ export const LESSONS = {
   dusk: ['hear', 'five', 'press', 'time', 'kings'],
   swing: ['watch', 'ear', 'sign', 'tap', 'row'],
   circle: ['round', 'back', 'key', 'minor', 'line', 'tune'],
+  melodic: ['up', 'down', 'two', 'ear', 'play', 'bach'],
+  tones: ['half', 'whole', 'ear', 'carmen'],
+  aug: ['raise', 'look', 'ear', 'home'],
+  seventh: ['two', 'tritone', 'ear', 'look', 'home'],
+  pulse: ['ways', 'lower', 'sign', 'tap', 'bach', 'elise'],
+  ground: ['two', 'ear', 'carry', 'play', 'time', 'canon'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Lessons {
