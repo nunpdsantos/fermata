@@ -75,7 +75,7 @@ const SEVENTH: readonly Lesson[] = [
   { id: 'lead', name: ['The minor scale', 'A escala menor', 'La escala menor'], open: 'lead' },
   { id: 'dim', name: ['Three kinds of chord', 'Três tipos de acorde', 'Tres tipos de acorde'], open: 'dim' },
   { id: 'turn', name: ['Chords turned over', 'Acordes invertidos', 'Acordes invertidos'], open: 'turn' },
-  { id: 'dusk', name: ['Home in minor', 'A casa em menor', 'La casa en menor'], open: 'dusk' },
+  { id: 'dusk', name: ['Home in minor', 'De volta a casa, em menor', 'De vuelta a casa, en menor'], open: 'dusk' },
   { id: 'swing', name: ['Beats of three', 'Tempos de três', 'Tiempos de tres'], open: 'swing' },
   {
     id: 'circle',

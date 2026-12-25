@@ -61,7 +61,7 @@ test('a song is earned by its lesson, played, played in time, and wears its mark
   const { page, look, low } = v;
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(page.locator('h1.ft-question')).toHaveText('Songs you can play');
-  await expect(page.locator('.ft-tally')).toHaveText('3 / 9');
+  await expect(page.locator('.ft-tally')).toHaveText('3 / 12');
   await expect(page.locator('.ft-levels p')).toHaveCount(6);
   await page.getByRole('button', { name: /Hot Cross Buns/ }).click();
   // It may be heard before it is played, and playing stops it.

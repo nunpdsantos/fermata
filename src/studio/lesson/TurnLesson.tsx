@@ -124,7 +124,7 @@ export default function TurnLesson() {
         play: (props) => (
           <ReadLine
             {...props}
-            label={w('Broken chords', 'Acordes partidos', 'Acordes rotos')}
+            label={w('Broken chords', 'Acordes arpejados', 'Acordes arpegiados')}
             ask={w('Play them note by note', 'Toca-os nota a nota', 'Tócalos nota a nota')}
             {...BROKEN}
             won={w('Your hand hardly moved', 'A mão quase não saiu do sítio', 'La mano casi no se ha movido')}
