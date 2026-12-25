@@ -51,7 +51,7 @@ export function useEar(step: EarStep, player: Player): Screens {
     const tunes = [melody(POOLS.five, rnd, { bars: 2 }), melody(POOLS.octave, rnd, { bars: 2 })];
     return {
       names: heard(pool, rnd),
-      changed: changed(pool, step === 'three' ? 4 : 5, rnd),
+      changed: changed(pool, 4, rnd),
       side: sides(4, rnd),
       echo: phrases(pool, step === 'three' || step === 'steps' ? [3, 3, 4] : [4, 5, 5], rnd),
       ways: ways(rnd),

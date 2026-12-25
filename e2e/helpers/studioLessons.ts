@@ -25,6 +25,8 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
   await page.goto(url);
   await expect(page.locator('.ft-frame').first()).toBeVisible();
   const look = async (name: string) => {
+    // The browser itself has been seen to stop pretending to be a phone half-way: said, or its small buttons look like the app's fault.
+    if (w < 1000) expect.soft(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), `${name}: the browser still has a finger for a pointer`).toBe(true);
     const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
     expect.soft(audit.fontViolations, name).toEqual([]);
     expect.soft(audit.contrastViolations, name).toEqual([]);

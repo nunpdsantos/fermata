@@ -42,6 +42,7 @@ async function open(browser: Browser, opts = {}) {
 }
 const sing = (page: Page, midi: number | null) => page.evaluate((m) => (window as unknown as { sing: (m: number | null) => void }).sing(m), midi);
 const NOTE: Record<string, number> = { C: 60, D: 62, E: 64, F: 65, G: 67 };
+const title = (page: Page) => page.locator('h1.ft-question');
 const lane = (page: Page) => page.locator('.ft-lane');
 
 for (const size of [{}, { w: 844, h: 390 }, { w: 1440, h: 900, how: 'night' }])
@@ -66,7 +67,7 @@ for (const size of [{}, { w: 844, h: 390 }, { w: 1440, h: 900, how: 'night' }])
       if (!i) {
         // A tone below: it says which way to go.
         await sing(page, note - 2);
-        await expect(page.locator('h1')).toContainText('Higher', { timeout: 5000 });
+        await expect(title(page)).toContainText('Higher', { timeout: 5000 });
         await expect(lane(page)).toHaveAttribute('data-voice', 'off');
         await look('too low');
       }
@@ -76,7 +77,7 @@ for (const size of [{}, { w: 844, h: 390 }, { w: 1440, h: 900, how: 'night' }])
       await sing(page, null);
       await page.waitForTimeout(250);
     }
-    await expect(page.locator('h1')).toHaveText('✓You sang it!');
+    await expect(title(page)).toHaveText('✓You sang it!');
     await expect(lane(page)).toHaveAttribute('data-done', 'true');
     await look('sung');
     await page.locator('.ft-tomap').click();
@@ -98,11 +99,11 @@ test('alone, without a microphone: heard, sung, "Yes", and the last line ends th
   for (let i = 0; i < lines; i++) {
     if (i) await main(page).click();
     await main(page).click();
-    await expect(page.locator('h1')).toHaveText('Now sing it all', { timeout: 10_000 });
+    await expect(title(page)).toHaveText('Now sing it all', { timeout: 10_000 });
     await main(page).click();
     await expect(page.locator('.ft-choices [data-call]').first()).toBeVisible({ timeout: 10_000 });
     await page.locator('.ft-choices button').first().click();
-    await expect(page.locator('h1')).toHaveText('✓You sang it!');
+    await expect(title(page)).toHaveText('✓You sang it!');
   }
   await next(page).click();
   await on(page, 'skill');

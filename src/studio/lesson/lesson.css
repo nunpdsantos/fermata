@@ -1224,6 +1224,9 @@
   .ft-choices button {
     min-height: 58px;
   }
+  .ft-lesson .ft-choices button .ft-contour {
+    height: 46px;
+  }
   .ft-controls > .ft-paper {
     margin-top: 6px;
   }

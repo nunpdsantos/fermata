@@ -62,41 +62,39 @@
   font-weight: 620;
 }
 .ft-grades button {
+  position: relative;
   display: grid;
   place-items: center;
   width: 46px;
   height: 44px;
 }
+.ft-grades button::before {
+  content: '';
+  position: absolute;
+  inset: 4px 5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ft-green) calc(var(--part) * 360deg), var(--ft-rule) 0);
+}
 .ft-grades b {
   position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: conic-gradient(var(--ft-green) calc(var(--part) * 360deg), var(--ft-rule) 0);
-  font: 600 17px/1 var(--ft-serif);
-  color: var(--text);
-}
-.ft-grades b::before {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  z-index: -1;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--bg);
-}
-.ft-grades b {
-  isolation: isolate;
-}
-.ft-grades [aria-pressed='true'] b::before {
-  background: var(--ft-green);
+  color: var(--text);
+  font: 600 17px/1 var(--ft-serif);
 }
 .ft-grades [aria-pressed='true'] b {
+  background: var(--ft-green);
   color: var(--bg);
 }
+/* Not ready yet. */
+.ft-grades button:disabled::before {
+  content: none;
+}
 .ft-grades button:disabled b {
-  background: none;
   color: var(--ft-dim);
   opacity: 0.6;
 }
@@ -597,6 +595,14 @@
   }
   .ft-front .ft-context {
     min-height: 30px;
+  }
+  /* A phone held sideways: home is one screen here too. */
+  .ft-front[data-step='home'] :is(.ft-context, .ft-overline) {
+    min-height: 20px;
+  }
+  .ft-front[data-step='home'] .ft-more {
+    margin-top: 4px;
+    padding-top: 6px;
   }
   .ft-go {
     min-height: 48px;
