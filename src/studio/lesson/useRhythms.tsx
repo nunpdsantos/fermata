@@ -1,6 +1,6 @@
 import { useWords } from '../words';
 import { deal, type Card } from './cards';
-import { GAP, sung, ticks, together } from './pulse';
+import { GAP, sung, together, under } from './pulse';
 import { Rhythm } from './Rhythm';
 import type { Which } from './keeping';
 import { lengthOf, type Sound, type Tune } from './staff';
@@ -14,7 +14,7 @@ export function useRhythms(player: Player) {
   const hidden = { n: 4, hidden: true };
   /** A bar as it sounds, over its beat. */
   const play = (tune: Tune<Sound>, finished?: () => void, gap = GAP * 1.15) => {
-    const beats = ticks(lengthOf(tune), 0, gap, tune.bar);
+    const beats = under(lengthOf(tune), 0, gap, tune);
     player.phrase(
       'card',
       together(sung(tune, octave.low, gap), { ...beats, at: beats.at.map(() => undefined) }),
@@ -24,7 +24,12 @@ export function useRhythms(player: Player) {
   const written = ({ notes, beats }: Tune<Sound>) => notes.map((n, i) => ({ n, beats: beats[i] }));
   const tuneOf = (card: Card): Tune<Sound> => {
     const notes = card.shown ?? card.notes;
-    return { notes: notes.map((x) => x.n), beats: notes.map((x) => x.beats!), bar: card.bar };
+    return {
+      notes: notes.map((x) => x.n),
+      beats: notes.map((x) => x.beats!),
+      bar: card.bar,
+      unit: card.unit,
+    };
   };
   return {
     written,
@@ -46,6 +51,8 @@ export function useRhythms(player: Player) {
               .join(', '),
         })),
         right,
+        bar: from[0].bar,
+        unit: from[0].unit,
         yes: w('Yes, that one', 'Sim, foi esse', 'Sí, era ese'),
         no: w('No, the other one', 'Não, foi o outro', 'No, era el otro'),
       })),

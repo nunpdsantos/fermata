@@ -3,7 +3,7 @@ import { auditPage } from './helpers/designAudit';
 
 /**
  * Studio's way in (for everybody since 24 December 2026, release 24): a first
- * tune, the map of the course, and an Explore with two things in it. What it says about
+ * tune, home, the map of the course, and an Explore with two things in it. What it says about
  * music is checked in src/studio/__tests__/front.test.tsx.
  */
 const LOCALE = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' } as const;
@@ -37,7 +37,12 @@ const step = (page: Page, name: string) => expect(page.locator('.ft-front')).toH
 const title = (page: Page) => page.locator('.ft-frame h1');
 const main = (page: Page) => page.locator('.ft-actions [data-main]');
 const topic = (page: Page, i: number) => page.locator('.ft-topics button').nth(i);
-/** What the map offers besides the lessons. */
+/** From home to the map of the course. */
+const course = async (page: Page) => {
+  await page.locator('.ft-line').first().click();
+  await step(page, 'path');
+};
+/** What home offers besides the lessons and the skills. */
 const more = (page: Page, name: string) => page.locator('.ft-more').getByRole('button', { name, exact: true });
 /** The lit key or fret, whichever it is. */
 const tapLit = (page: Page) => page.locator('.ft-board [data-target]').first().click();
@@ -85,11 +90,15 @@ for (const [lang, w, h, how] of SCREENS) {
     await expect(title(page)).toHaveAttribute('data-verdict', 'right');
     await look('played');
     await page.locator('.ft-foot [data-ready]').click();
-    await step(page, 'path');
-    await look('the map', true);
-    // All 36 lessons are there, each with room for a finger, and so is everything else there is to do.
-    await expect(page.locator('.ft-climb button')).toHaveCount(36);
+    await step(page, 'home');
+    await look('home');
+    // The lessons, each skill, and everything else there is to do.
+    await expect(page.locator('.ft-line')).toHaveCount(3);
     await expect(page.locator('.ft-more button')).toHaveCount(6);
+    await course(page);
+    await look('the map', true);
+    // All 36 lessons are there, each with room for a finger.
+    await expect(page.locator('.ft-climb button')).toHaveCount(36);
     await page.locator('.ft-climb button').last().click();
     await expect(page.locator('.ft-go')).toBeEnabled();
     // Wherever the map has been moved to, the lesson's name and its button are in sight.
@@ -124,9 +133,9 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await playTune(page);
   await page.locator('.ft-foot [data-ready]').click();
   await expect(title(page)).toHaveText('Low and high');
-  // The map remembers, in this tab and after a reload.
+  // Home remembers, in this tab and after a reload.
   await page.reload();
-  await step(page, 'path');
+  await step(page, 'home');
   await page.locator('.ft-go').click();
   await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'high');
   await page.locator('.ft-foot button').last().click();
@@ -135,9 +144,10 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await expect(page.locator('.ft-go')).toHaveText('Carry on · 2 / 6');
   await page.locator('.ft-go').click();
   for (let i = 0; i < 5; i++) await page.locator('.ft-foot button').last().click();
-  await step(page, 'path');
+  await step(page, 'home');
   // Every screen gone past: the way on is the next lesson, and this one's note is still empty.
   await expect(title(page)).toHaveText('The beat');
+  await course(page);
   await expect(page.locator('.ft-tally')).toHaveText('1 of 36 played');
   await page.getByRole('button', { name: 'Low and high' }).click();
   await page.locator('.ft-go').click();
@@ -145,16 +155,19 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   for (const i of [0, 1]) await page.locator('.ft-ear button').nth(i).click();
   await expect(page.locator('.ft-foot [data-ready]')).toBeVisible();
   for (let i = 0; i < 6; i++) await page.locator('.ft-foot button').last().click();
-  await step(page, 'path');
-  await expect(page.locator('.ft-tally')).toHaveText('2 of 36 played');
+  await step(page, 'home');
   await expect(title(page)).toHaveText('The beat');
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);
-  // The tune again, and Back.
+  await course(page);
+  await expect(page.locator('.ft-tally')).toHaveText('2 of 36 played');
+  // The tune again, and Back: to the map it was opened from, and from there home.
   await page.locator('.ft-climb button').first().click();
   await page.locator('.ft-go').click();
   await step(page, 'first');
   await page.goBack();
   await step(page, 'path');
+  await page.goBack();
+  await step(page, 'home');
   await context.close();
 });
 
@@ -209,13 +222,13 @@ test('someone who has used the app is not greeted as new, and keeps every tool i
   const nav = { 'fermatina.studio.navigation.v1': JSON.stringify({ topic: 'chords', path: 'learn', symbol: 'Em', index: 0 }) };
   for (const saved of [USED, { ...USED, ...nav }]) {
     const { context, page } = await returning(browser, saved);
-    await step(page, 'path');
+    await step(page, 'home');
     await expect(title(page)).toHaveText('Your first tune');
     await page.locator('#tab-explore').click();
     await expect(page.getByTestId('studio-title')).toBeVisible();
     // Learn and back: Explore is as it was left. The tab again: its simple screen, remembered after a reload.
     await page.locator('#tab-learn').click();
-    await step(page, 'path');
+    await step(page, 'home');
     await page.locator('#tab-explore').click();
     await expect(page.getByTestId('studio-title')).toBeVisible();
     await page.locator('#tab-explore').click();
@@ -226,7 +239,7 @@ test('someone who has used the app is not greeted as new, and keeps every tool i
   }
 });
 
-test('a lesson is found by its name: Back goes to the list, then to the map', async ({ browser }) => {
+test('a lesson is found by its name: Back goes to the list, then home', async ({ browser }) => {
   const at = Object.fromEntries(['high', 'beat', 'long', 'names', 'ear', 'staff', 'guide', 'five', 'skip', 'time', 'page', 'eighth'].map((id) => [id, { step: 0, runs: 1, done: true }]));
   const { context, page } = await returning(browser, {
     ...USED, 'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}', 'fermatina.studio.front.v1': '{"played":true,"level":2}',
@@ -243,50 +256,58 @@ test('a lesson is found by its name: Back goes to the list, then to the map', as
   await page.goBack();
   await step(page, 'names');
   await page.goBack();
-  await step(page, 'path');
-  // "Map" in a lesson opened from the list is the map.
+  await step(page, 'home');
+  // From the map of the course the list leads back there, on screen and with a phone's Back.
+  await course(page);
+  for (const back of [() => page.goBack(), () => page.locator('.ft-foot button').first().click()]) {
+    await page.locator('.ft-tonames').click();
+    await step(page, 'names');
+    await back();
+    await step(page, 'path');
+  }
+  // "Home" in a lesson opened from the list is home.
   await page.locator('.ft-tonames').click();
   await page.getByRole('button', { name: 'Silences' }).click();
   await page.locator('.ft-tomap').click();
-  await step(page, 'path');
+  await step(page, 'home');
   await context.close();
 });
 
-test('the older lessons are one tap from the map, at the one left open', async ({ browser }) => {
+test('the older lessons are one tap from home, at the one left open', async ({ browser }) => {
   const { context, page } = await returning(browser, USED, '/?lesson=l1u1m1');
   const name = (await page.locator('#learn-panel h1').first().textContent())!;
   await page.locator('#tab-learn').click();
-  await step(page, 'path');
+  await step(page, 'home');
   await more(page, 'Theory').click();
   await expect(page.locator('#learn-panel h1').first()).toHaveText(name);
   await context.close();
 });
 
-test('the map opens everything, and Back or "Map" returns to it from everywhere', async ({ browser }) => {
+test('home opens everything, and Back or "Home" returns to it from everywhere', async ({ browser }) => {
   test.setTimeout(60_000);
   const { context, page } = await returning(browser, { ...USED, 'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}' });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const map = page.locator('.ft-tomap');
-  await step(page, 'path');
+  const home = page.locator('.ft-tomap, .ft-backtomap');
+  await step(page, 'home');
   for (const [name, there, corner] of [
     ['Band', '.ft-front[data-step="along"]', true],
     ['Chords', '.ft-front[data-step="chords"]', true],
     ['Songs', '.ft-front[data-step="songs"]', false],
-    ['Practise', '#drill-panel', true],
+    ['Questions', '#drill-panel', true],
     ['Theory', '#learn-panel', true],
     ['All tools', '[data-testid="studio-title"]', false],
   ] as const) {
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
     await page.goBack();
-    await step(page, 'path');
+    await step(page, 'home');
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
-    // On screen the way back is "Map", in the page's corner or in the header, or the Learn tab.
-    if (corner) await page.getByRole('button', { name: 'Map', exact: true }).click();
+    // On screen the way back is "Home", in the page's corner or in the header, or the Learn tab.
+    if (corner) await home.click();
     else await page.locator('.ft-paths').getByRole('button', { name: 'Learn' }).click();
-    await step(page, 'path');
+    await step(page, 'home');
   }
   // From the band to every tool and back, one screen at a time.
   await more(page, 'Band').click();
@@ -295,13 +316,14 @@ test('the map opens everything, and Back or "Map" returns to it from everywhere'
   await page.goBack();
   await step(page, 'along');
   await page.goBack();
-  await step(page, 'path');
-  // A lesson far ahead, left half-way: the map says that is where they are, after a reload too.
+  await step(page, 'home');
+  // A lesson far ahead, left half-way: home says that is where they are, after a reload too.
+  await course(page);
   await page.getByRole('button', { name: 'Wide jumps' }).click();
   await expect(page.locator('.ft-overline')).toHaveText('Later');
   await page.locator('.ft-go').click();
   await page.locator('.ft-foot button').last().click();
-  await map.click();
+  await home.click();
   for (const again of [false, true]) {
     if (again) await page.reload();
     await expect(page.locator('.ft-overline')).toHaveText('You are here');
@@ -318,14 +340,14 @@ for (const [w, h, lang] of [
   [390, 664, 'en'],
   [1366, 660, 'es'],
 ] as const)
-  test(`the way back to the map has room in the header: ${lang} ${w}×${h}`, async ({ browser }) => {
-    // A newcomer who asked for the map: the same header, in each language.
+  test(`the way home has room in the header: ${lang} ${w}×${h}`, async ({ browser }) => {
+    // A newcomer who asked for home: the same header, in each language.
     const { context, page } = await visit(browser, { lang, w, h });
     await page.locator('#tab-explore').click();
     await page.locator('.ft-tomap').click();
     await page.locator('.ft-more button').nth(3).click();
     const back = page.locator('.ft-backtomap');
-    await expect(back).toHaveText(lang === 'en' ? 'Map' : 'Mapa');
+    await expect(back).toHaveText({ en: 'Home', pt: 'Início', es: 'Inicio' }[lang]);
     const boxes = await page.locator('.app-topbar button:visible, .app-topbar .app-mark:visible').evaluateAll((all) =>
       all.map((x) => x.getBoundingClientRect()).map(({ left, right, height }) => ({ left, right, height })).sort((a, b) => a.left - b.left),
     );
@@ -333,7 +355,7 @@ for (const [w, h, lang] of [
     expect(boxes.at(-1)!.right).toBeLessThanOrEqual(w);
     expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
     await back.click();
-    await step(page, 'path');
+    await step(page, 'home');
     await context.close();
   });
 
@@ -358,22 +380,22 @@ test('the first screen is there even where no animation ever starts', async ({ b
   await context.close();
 });
 
-test('"Map" from Explore shows the map to a newcomer too', async ({ browser }) => {
+test('"Home" from Explore shows home to a newcomer too', async ({ browser }) => {
   const { context, page } = await visit(browser);
   await step(page, 'first');
   await expect(page.locator('.ft-tomap')).toHaveCount(0);
   await page.locator('#tab-explore').click();
   await page.locator('.ft-tomap').click();
-  await step(page, 'path');
+  await step(page, 'home');
   await expect(title(page)).toHaveText('Your first tune');
   await page.locator('.ft-go').click();
   await step(page, 'first');
   await page.locator('.ft-tomap').click();
-  await step(page, 'path');
+  await step(page, 'home');
   await context.close();
 });
 
-test('a newcomer finds the older lessons, and no offer to install over the tune: it is on the map', async ({ browser }) => {
+test('a newcomer finds the older lessons, and no offer to install over the tune: it is at home', async ({ browser }) => {
   const { context, page } = await visit(browser);
   await page.evaluate(() => {
     const offer = Object.assign(new Event('beforeinstallprompt'), {
@@ -389,6 +411,9 @@ test('a newcomer finds the older lessons, and no offer to install over the tune:
   await expect(page.getByTestId('pwa-toast-stack')).toHaveCount(0);
   await expect(more(page, 'Theory')).toBeVisible();
   const install = page.locator('.ft-more button', { hasText: 'Install Fermatina' });
+  // With one more thing to offer, home still fits the phone.
+  await expect(install).toBeInViewport({ ratio: 1 });
+  expect(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   await install.click();
   await expect(install).toHaveCount(0);
   expect(await page.evaluate(() => (window as never as { asked: boolean }).asked)).toBe(true);
@@ -409,7 +434,7 @@ test('somebody who already plays is told what the chords are before they open', 
   const { context, page } = await visit(browser);
   const foot = page.locator('.ft-foot button');
   await foot.first().click();
-  await step(page, 'path');
+  await step(page, 'home');
   await expect(title(page)).toHaveText('Why chords fit together');
   await expect(page.locator('.ft-front .ft-copy')).toContainText('On piano or guitar');
   await foot.first().click();
@@ -441,7 +466,7 @@ test('the keyboard alone can play it', async ({ browser }) => {
   await expect(title(page)).toHaveText('✓You played it!');
   // The button pressed is gone each time: the keyboard goes on from the new screen's title.
   await page.locator('.ft-foot [data-ready]').press('Enter');
-  await step(page, 'path');
+  await step(page, 'home');
   await expect(title(page)).toBeFocused();
   await page.locator('.ft-go').press('Enter');
   await expect(title(page)).toHaveText('Tap “Low”');

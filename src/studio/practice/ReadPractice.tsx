@@ -1,0 +1,245 @@
+import { useState } from 'react';
+import type { Card } from '../lesson/cards';
+import { Meet } from '../lesson/Meet';
+import { InTime, Quiz, ReadLine } from '../lesson/reading';
+import { spell, write } from '../lesson/spelling';
+import { usePhrases } from '../lesson/usePhrases';
+import { useOctave } from '../lesson/useOctave';
+import { usePlayer } from '../lesson/usePlayer';
+import { useWords } from '../words';
+import { line, names, OCTAVE, seeded, tunes, ways, type Named } from './make';
+import { Practice } from './Practice';
+import type { ReadStep } from './skills';
+
+/** Seconds to a beat: reading and finding the keys at once is slow at first, and slower after a miss. */
+const PACES = [60 / 60, 60 / 50, 60 / 42];
+/** Where the note is asked for on the staff, not only its name. */
+const FOUND: readonly ReadStep[] = ['five', 'octave', 'black', 'bass'];
+const HIGH = { under: -12, over: 24 };
+const LOW = { under: 5, over: 7 };
+
+/** A step of "Reading": its notes are named, found, played one by one, and played as they go by. */
+export default function ReadPractice({ step }: { step: ReadStep }) {
+  const player = usePlayer();
+  const { w, noteName } = useWords();
+  const say = usePhrases();
+  const bass = step === 'bass';
+  const octave = useOctave(player, {}, bass);
+  const [made] = useState(() => {
+    const rnd = seeded(Math.random() * 2 ** 32);
+    return {
+      say: names(step, rnd, 6, true),
+      find: names(step, rnd, 4, false),
+      ways: ways(rnd),
+      lines: [line(step, rnd), line(step, rnd, 1)],
+      tunes: tunes(step, rnd, step === 'sight' ? 3 : 2),
+    };
+  });
+  const name = (n: number, { flats }: Pick<Named, 'flats'>) => noteName(spell(n, flats));
+  const hear = (notes: readonly (number | null)[], finished?: () => void) =>
+    player.line(
+      'card',
+      notes.map(octave.tone),
+      notes.length > 1 ? { gap: 0.7, ring: 0.8 } : { ring: 1 },
+      finished,
+    );
+  const how = [
+    w('The same note', 'A mesma nota', 'La misma nota'),
+    w('A step', 'Um passo', 'Un paso'),
+    w('A skip', 'Um salto', 'Un salto'),
+  ];
+  const read = {
+    label: say.read,
+    won: w('You read all eight', 'Leste as oito', 'Has leído las ocho'),
+  };
+  const meet = { label: say.meet, hear: say.hear };
+  return (
+    <Practice
+      id={`read.${step}`}
+      player={player}
+      screens={{
+        high:
+          step === 'far' &&
+          ((props) => (
+            <Meet
+              {...props}
+              {...meet}
+              notes={[17, 21, 24]}
+              span={HIGH}
+              hints={[
+                w('On the top line.', 'Na linha de cima.', 'En la línea de arriba.'),
+                w(
+                  'On a short line of its own.',
+                  'Numa linha pequena, só dele.',
+                  'En una línea pequeña, solo suya.',
+                ),
+                w('One short line more.', 'Mais uma linha pequena.', 'Una línea pequeña más.'),
+              ]}
+              won={w(
+                'Short lines go on up',
+                'As linhas pequenas continuam para cima',
+                'Las líneas pequeñas siguen hacia arriba',
+              )}
+              wonCopy={w(
+                'Count from the last one you know.',
+                'Conta a partir da última que conheces.',
+                'Cuenta desde la última que conoces.',
+              )}
+            />
+          )),
+        low:
+          step === 'far' &&
+          ((props) => (
+            <Meet
+              {...props}
+              {...meet}
+              notes={[0, -1, -3]}
+              span={LOW}
+              hints={[
+                w('The one you know.', 'O que já conheces.', 'El que ya conoces.'),
+                w('Just below it.', 'Logo abaixo.', 'Justo debajo.'),
+                w('One short line more.', 'Mais uma linha pequena.', 'Una línea pequeña más.'),
+              ]}
+              won={w('And they go on down', 'E continuam para baixo', 'Y siguen hacia abajo')}
+              wonCopy={w('A line, a space, a line.', 'Linha, espaço, linha.', 'Línea, espacio, línea.')}
+            />
+          )),
+        meet:
+          bass &&
+          ((props) => (
+            <Meet
+              {...props}
+              {...meet}
+              bass
+              notes={[5, 0, 12]}
+              hints={[
+                w(
+                  'On the line between the two dots of the clef.',
+                  'Na linha entre os dois pontos da clave.',
+                  'En la línea entre los dos puntos de la clave.',
+                ),
+                w('Lower, in a space.', 'Mais abaixo, num espaço.', 'Más abajo, en un espacio.'),
+                w(
+                  'Above, on a line of its own.',
+                  'Em cima, numa linha só dele.',
+                  'Arriba, en una línea solo suya.',
+                ),
+              ]}
+              won={w(
+                'Three notes to start from',
+                'Três notas de onde partir',
+                'Tres notas de las que partir',
+              )}
+              wonCopy={w(
+                'This clef is for low notes.',
+                'Esta clave é para as notas graves.',
+                'Esta clave es para las notas graves.',
+              )}
+            />
+          )),
+        say:
+          step !== 'skips' &&
+          ((props) => (
+            <Quiz
+              {...props}
+              label={say.name}
+              ask={say.what}
+              cards={made.say.map((x): Card => {
+                const [note] = write({ notes: [x.note], flats: x.flats, signature: x.signature });
+                return {
+                  notes: [note],
+                  shown: [{ ...note, name: name(x.note, x) }],
+                  options: x.from.map((n) => ({ label: name(n, x) })),
+                  right: x.from.indexOf(x.note),
+                  yes: say.yes + name(x.note, x),
+                  no: say.no + name(x.note, x),
+                  signature: x.signature,
+                  bass: x.bass,
+                };
+              })}
+              hear={({ notes }) => hear([notes[0].n])}
+              more={say.other}
+              named
+            />
+          )),
+        ways:
+          step === 'skips' &&
+          ((props) => (
+            <Quiz
+              {...props}
+              label={say.look}
+              ask={w('Step, skip or the same?', 'Passo, salto ou a mesma?', '¿Paso, salto o la misma?')}
+              copy={w(
+                'A step goes next door. A skip jumps over.',
+                'O passo vai para o lado. O salto passa por cima.',
+                'El paso va al lado. El salto pasa por encima.',
+              )}
+              cards={made.ways.map(([a, b]): Card => {
+                const right = Math.min(2, Math.abs(OCTAVE.indexOf(a) - OCTAVE.indexOf(b)));
+                return {
+                  notes: [{ n: a }, { n: b }],
+                  options: [
+                    { label: w('Same', 'Mesma', 'Misma') },
+                    { label: w('Step', 'Passo', 'Paso') },
+                    { label: w('Skip', 'Salto', 'Salto') },
+                  ],
+                  right,
+                  yes: how[right],
+                  no: how[right],
+                };
+              })}
+              hear={({ notes }) => hear(notes.map((x) => x.n))}
+              more={say.two}
+            />
+          )),
+        find:
+          FOUND.includes(step) &&
+          ((props) => (
+            <Quiz
+              {...props}
+              label={say.find}
+              cards={made.find.map((x): Card => {
+                const shown = x.from.map((n) => ({
+                  ...write({ notes: [n], flats: x.flats })[0],
+                  name: name(n, x),
+                }));
+                return {
+                  ask: say.tapOn + name(x.note, x),
+                  notes: shown.map(({ name: _, ...note }) => note),
+                  shown,
+                  right: x.from.indexOf(x.note),
+                  yes: say.yes + name(x.note, x),
+                  no: say.here(name(x.note, x)),
+                  bass: x.bass,
+                };
+              })}
+              hear={({ notes, right }) => hear([notes[right].n])}
+              more={say.other}
+              named
+            />
+          )),
+        line: (props) => <ReadLine {...props} {...read} {...made.lines[0]} />,
+        line2:
+          (step === 'far' || step === 'keys' || step === 'sight') &&
+          ((props) => <ReadLine {...props} {...read} {...made.lines[1]} />),
+        time: (props) => (
+          <InTime
+            {...props}
+            {...say.time}
+            ask={
+              step === 'sight'
+                ? w('Play it the first time', 'Toca à primeira', 'Tócala a la primera')
+                : say.time.ask
+            }
+            copy={say.lead(made.tunes[0].bar!)}
+            tunes={made.tunes}
+            paces={PACES}
+            more={w('Another tune', 'Outra melodia', 'Otra melodía')}
+            meter
+            end
+          />
+        ),
+      }}
+    />
+  );
+}

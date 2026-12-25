@@ -116,7 +116,7 @@ test('a song is played on a real keyboard', async ({ browser }) => {
   });
   const page = await context.newPage();
   await page.goto('/?try=start');
-  await on(page, 'path');
+  await on(page, 'home');
   await page.locator('.ft-more').getByRole('button', { name: 'Songs' }).click();
   await on(page, 'songs');
   await page.getByRole('button', { name: /Hot Cross Buns/ }).click();

@@ -16,6 +16,9 @@ export interface Card {
   bar?: number;
   meter?: boolean;
   signature?: number;
+  /** 6/8, and the bass clef: as in a tune (staff.ts). */
+  unit?: number;
+  bass?: boolean;
   /** Chords instead of notes: which ones, what they are called, and those not named until the answer is in. */
   chart?: { chords: readonly Place[]; names: readonly string[]; hidden: readonly number[] };
   /** The chord that sounds under the notes. */

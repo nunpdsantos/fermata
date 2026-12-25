@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 27,
+      "date": "2026-12-25",
+      "critical": false,
+      "notes": {
+        "en": "Learn opens on a new home: your next lesson, plus reading and rhythm exercises that are new every time, in eight steps each.",
+        "pt": "Aprender abre num novo início: a tua próxima aula, e exercícios de leitura e de ritmo sempre diferentes, em oito passos cada.",
+        "es": "Aprender se abre en un nuevo inicio: tu próxima lección, y ejercicios de lectura y de ritmo siempre distintos, en ocho pasos cada uno."
+      }
+    },
+    {
       "release": 26,
       "date": "2026-12-25",
       "critical": false,

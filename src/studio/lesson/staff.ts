@@ -10,12 +10,15 @@
  */
 import { mod } from '../music';
 import type { Hit, Judged } from './pulse';
-import { judge, LAGS, starts } from './pulse';
+import { exact, judge, LAGS, starts } from './pulse';
+import type { Span } from './highLow';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 /** Steps on the staff up from C: one for every line and every space. A black key borrows the place of the white one it is named after. */
 export const stepOf = (n: number, flat = false): number =>
   WHITE.includes(mod(n)) ? Math.floor(n / 12) * 7 + WHITE.indexOf(mod(n)) : stepOf(flat ? n + 1 : n - 1);
+/** In the bass clef the C below middle C stands this many steps higher than middle C does in the treble. */
+export const BASS = 5;
 /** C stands on a short line of its own, and from there lines and spaces take turns. */
 export const onLine = (n: number) => stepOf(n) % 2 === 0;
 export type Way = 'same' | 'step' | 'skip';
@@ -39,10 +42,22 @@ export interface Tune<N extends Sound = number> {
   flats?: readonly number[];
   /** The key signature: so many sharps, or below nought so many flats. */
   signature?: number;
+  /** What the notes of a bar are felt in, when it is not one beat: 1.5 for 6/8, whose bar is three quarter notes long. */
+  unit?: number;
+  /** Written in the bass clef, an octave below the lesson's own C. */
+  bass?: boolean;
+  /** What it needs in view of the instrument, when that is not the lesson's octave. */
+  span?: Span;
 }
-export const lengthOf = ({ beats }: Tune<Sound>) => beats.reduce((a, b) => a + b, 0);
+export const lengthOf = ({ beats }: Tune<Sound>) => exact(beats.reduce((a, b) => a + b, 0));
+/** A third of a beat: one note of a triplet. */
+export const THIRD = 1 / 3;
+const PARTS: Record<number, string> = { 0.25: '¼', [THIRD]: '⅓', 0.5: '½', 0.75: '¾', 1.5: '1½' };
+/** How many beats, as it is written: 1½. */
+export const sizeOf = (beats: number) => PARTS[beats] ?? String(beats);
 /** The finest step a tune takes, in beats. */
-export const gridOf = ({ beats }: Tune<Sound>) => (beats.every(Number.isInteger) ? 1 : 0.5);
+export const gridOf = ({ beats }: Tune<Sound>) =>
+  beats.includes(THIRD) ? THIRD : ([1, 0.5].find((g) => beats.every((b) => b % g === 0)) ?? 0.25);
 
 export const FIVE: readonly number[] = [0, 2, 4, 5, 7];
 export const C = 0;
@@ -191,20 +206,20 @@ export function judgeTune(
   how: Asked = 'notes',
 ): Reading {
   const grid = gridOf(tune);
-  const slots = Array.from({ length: lengthOf(tune) / grid }, (_, i) => from + i * grid * gap);
+  const slots = Array.from({ length: Math.round(lengthOf(tune) / grid) }, (_, i) => from + i * grid * gap);
   const at = starts(tune.beats);
   const asked = at.filter((_, i) => tune.notes[i] !== null);
   const taps = played.map((p) => p.t);
   // Among shorter notes the next one is nearer: never closer to it than to its own.
   const near = Math.min(LOOSE / grid, 0.45);
-  const wanted = (slot: number) => asked.includes(slot * grid);
+  const wanted = (slot: number) => asked.includes(exact(slot * grid));
   const off = (r: Judged) => r.hits.reduce((sum, h) => sum + Math.abs(h.off), 0);
   // The delay that explains most of the taps, and of those the one that leaves them closest.
   const all = LAGS.map((lag) => judge(taps, slots, { gap: gap * grid, near, wanted, lag })).reduce((a, b) =>
     b.kept > a.kept || (b.kept === a.kept && off(b) < off(a)) ? b : a,
   );
   const hits = all.hits.map((h, i) => {
-    const beat = h.beat * grid;
+    const beat = exact(h.beat * grid);
     return {
       beat,
       off: h.off * grid,

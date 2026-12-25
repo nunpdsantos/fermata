@@ -45,9 +45,14 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
         <div className="ft-context">
           <p className="ft-overline">{label}</p>
           {corner === undefined ? (
-            <button className="ft-link ft-tomap" onClick={leave}>
+            // "Home" is also what a lesson calls the note a tune comes back to: by ear the two are told apart.
+            <button
+              className="ft-link ft-tomap"
+              aria-label={w('Back to Home', 'Voltar ao Início', 'Volver a Inicio')}
+              onClick={leave}
+            >
               <MapSign />
-              {w('Map', 'Mapa', 'Mapa')}
+              {w('Home', 'Início', 'Inicio')}
             </button>
           ) : (
             corner
@@ -203,17 +208,28 @@ export function Voice({ player }: { player: Player }) {
   );
 }
 
-interface FrameProps {
-  id: LessonId;
+type Screens = Record<string, (props: StepProps) => ReactNode>;
+interface StepsProps {
+  /** What it is a lesson of, for the styles and the tests. */
+  lesson: string;
+  /** Its screens in order, and the one that is on. */
+  steps: readonly string[];
+  step: number;
+  /** Another time through is another go at every screen. */
+  runs?: number;
   player: Player;
-  /** One screen per step of the lesson, by the step's name. */
-  screens: Record<string, (props: StepProps) => ReactNode>;
+  /** One screen per step, by the step's name. */
+  screens: Screens;
+  /** What its row of dots is called. */
+  label: string;
+  /** To a screen of it, or past the last one. */
+  go: (to: number) => void;
+  /** A screen has been done. */
+  done: (last: boolean) => void;
 }
-/** A lesson: one screen at a time, the way back and on, and how far along it is. */
-export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
+/** One screen at a time, the way back and on, and how far along it is: a lesson, or something to practise. */
+export function Steps({ lesson, steps, step, runs = 0, player, screens, label, go, done: did }: StepsProps) {
   const { w } = useWords();
-  const { step, runs } = usePlace(lesson);
-  const steps = LESSONS[lesson];
   const [done, setDone] = useState('');
   const page = useRef<HTMLDivElement>(null);
   const id = steps[step];
@@ -232,17 +248,15 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
     page.current?.querySelector('h1')?.focus({ preventScroll: true });
   }, [here]);
   const { stop } = player;
-  const go = (to: number) => {
+  const move = (to: number) => {
     stop();
-    if (to === steps.length) finishLesson();
-    else goToStep(to);
+    go(to);
   };
   const props = {
     player,
     done: () => {
       setDone(here);
-      if (last) played();
-      else tried();
+      did(last);
     },
   };
   return (
@@ -250,8 +264,8 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
       <div className="ft-scroll" ref={page} key={here}>
         {screens[id](props)}
       </div>
-      <nav className="ft-foot" aria-label={w('Lesson steps', 'Passos da aula', 'Pasos de la lección')}>
-        <button disabled={!step} onClick={() => go(step - 1)}>
+      <nav className="ft-foot" aria-label={label}>
+        <button disabled={!step} onClick={() => move(step - 1)}>
           <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
         <span
@@ -263,7 +277,11 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
             <i key={s} data-on={i <= step || undefined} />
           ))}
         </span>
-        <button data-ready={ready || undefined} data-skip={!ready || undefined} onClick={() => go(step + 1)}>
+        <button
+          data-ready={ready || undefined}
+          data-skip={!ready || undefined}
+          onClick={() => move(step + 1)}
+        >
           {ready ? (
             <>
               {last ? w('Done', 'Concluir', 'Terminar') : w('Next', 'Seguinte', 'Siguiente')}{' '}
@@ -276,5 +294,24 @@ export function LessonFrame({ id: lesson, player, screens }: FrameProps) {
       </nav>
       <Voice player={player} />
     </div>
+  );
+}
+/** A lesson of the course: where the learner is in it is kept (place.ts). */
+export function LessonFrame({ id, player, screens }: { id: LessonId; player: Player; screens: Screens }) {
+  const { w } = useWords();
+  const { step, runs } = usePlace(id);
+  const steps = LESSONS[id];
+  return (
+    <Steps
+      lesson={id}
+      steps={steps}
+      step={step}
+      runs={runs}
+      player={player}
+      screens={screens}
+      label={w('Lesson steps', 'Passos da aula', 'Pasos de la lección')}
+      go={(to) => (to === steps.length ? finishLesson() : goToStep(to))}
+      done={(last) => (last ? played() : tried())}
+    />
   );
 }

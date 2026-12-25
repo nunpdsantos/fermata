@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { CLEF, FIGURE, SIGN } from './glyphs';
+import { BASS_CLEF, CLEF, FIGURE, SIGN } from './glyphs';
 import { layOut, S, type Look, type Size, type Written } from './layOut';
 import { NoteShape } from './NoteShape';
+import { sizeOf } from './staff';
 import { usePlaces } from './usePlaces';
 
 interface Props {
@@ -29,6 +30,10 @@ interface Props {
   meter?: boolean;
   /** The key signature: so many sharps, or below nought so many flats. */
   signature?: number;
+  /** What a bar is felt in, when it is not one beat: 1.5 for 6/8. */
+  unit?: number;
+  /** The bass clef. */
+  bass?: boolean;
 }
 
 /** One line of music: the staff, its clef, and notes with lengths or without. */
@@ -46,20 +51,24 @@ export function Score({
   up,
   meter,
   signature,
+  unit,
+  bass,
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
-  const { timed, width, height, y, placed, clef, signs } = layOut(
+  const { timed, width, height, y, placed, clef, signs, foot } = layOut(
     notes,
-    named ? 'named' : eight ? 'eight' : 'plain',
+    named ? 'named' : eight && !bass ? 'eight' : 'plain',
     size,
-    { bar, up, meter, key: signature },
+    { bar, up, meter, key: signature, unit, bass },
   );
+  /** The time signature: a bar of three quarter notes felt in two is 6/8. */
+  const figures = unit === 1.5 ? [bar * 2, 8] : [bar, 4];
   const lasts = (beats?: number) =>
     beats === undefined
       ? ''
       : ' · ' +
-        (beats === 0.5 ? '½' : beats === 1.5 ? '1½' : beats) +
+        sizeOf(beats) +
         ' ' +
         (beats <= 1 ? w('beat', 'tempo', 'tiempo') : w('beats', 'tempos', 'tiempos'));
   const key =
@@ -76,7 +85,7 @@ export function Score({
       ? '?'
       : (n.n === null
           ? w('rest', 'pausa', 'silencio')
-          : [{ ...n, n: n.n }, ...(n.over ?? [])].map((x) => place(x.n, x.flat, x.sign)).join(' + ')) +
+          : [{ ...n, n: n.n }, ...(n.over ?? [])].map((x) => place(x.n, x.flat, x.sign, bass)).join(' + ')) +
         (n.name ? ' (' + n.name + ')' : '') +
         lasts(n.beats),
   );
@@ -109,8 +118,9 @@ export function Score({
         tabIndex={long ? 0 : undefined}
         aria-label={
           w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
+          (bass ? w('bass clef. ', 'clave de Fá. ', 'clave de Fa. ') : '') +
           (key || '') +
-          (meter ? bar + '/4. ' : '') +
+          (meter ? figures.join('/') + '. ' : '') +
           said.join(', ')
         }
       >
@@ -140,7 +150,7 @@ export function Score({
               {timed && end && <path className="ft-thick" d={`M${width * S - 7.5} ${y(4)}V${y(0)}`} />}
             </g>
             {meter &&
-              [bar, 4].map((n, i) => (
+              figures.map((n, i) => (
                 <path
                   key={i}
                   className="ft-figure"
@@ -154,17 +164,17 @@ export function Score({
                   ?
                 </text>
               ) : (
-                <NoteShape key={i} note={note} next={placed[i + 1]} y={y} look={look(i)} />
+                <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} />
               ),
             )}
           </svg>
           <svg className="ft-clef" viewBox={`0 0 ${clef * S} ${height * S}`} aria-hidden="true">
             <g className="ft-lines">{lines(6, clef * S + 1)}</g>
-            <path d={CLEF} transform={`translate(8 ${y(1)})`} />
+            <path d={bass ? BASS_CLEF : CLEF} transform={`translate(8 ${y(bass ? 3 : 1)})`} />
             {signs.map(({ at, x, sign }) => (
               <path key={at} d={SIGN[sign]} transform={`translate(${x * S} ${y(at)})`} />
             ))}
-            {eight && (
+            {eight && !bass && (
               <text x={20} y={y(-2.75)}>
                 8
               </text>

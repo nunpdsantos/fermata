@@ -19,7 +19,7 @@ export default function FirstTune() {
   const [found, setFound] = useState(0);
   const [miss, setMiss] = useState<number | null>(null);
   useNewcomerSolfege();
-  /** Opened from the map, which a newcomer has not seen yet. */
+  /** Opened from home or the map of the course, which a newcomer has not seen yet. */
   const [again] = useState(() => useFront.getState().past);
   const tune = ODE.map(octave.at);
   const finished = found === tune.length;

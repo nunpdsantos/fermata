@@ -1,44 +1,58 @@
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
-import { FRONT_KEY } from '../courseSave';
+import { FRONT_KEY, readSteps } from '../courseSave';
 import { closeLesson, openLesson, useLesson } from '../lesson/place';
-import { onLearnTab, setStudio, showPath, useStudio } from '../session';
+import { exploreFromMap, onLearnTab, setStudio, showPath, useStudio } from '../session';
+import { STEPS, type PracticeId, type Practised, type SkillId } from '../practice/skills';
 import { COURSE, EARNED, LEVELS, placeIn, type Lesson, type SongId } from './course';
 
 /**
  * Studio's way in, for everybody since release 24 (24 December 2026): a first
- * tune instead of a question, then a map of the whole course that always shows
- * the next lesson, and an Explore with two things in it. The full Explore stays behind "All
- * tools". `/?try=start`, the testers' link from before that, opens Learn.
+ * tune instead of a question; then, since release 27, home: the next lesson,
+ * how far each skill is, and the doors to everything else; and an Explore with
+ * two things in it. The full Explore stays behind "All tools". `/?try=start`,
+ * the testers' link from before that, opens Learn.
  */
 interface Front {
   /** The first tune has been played. */
   played: boolean;
-  /** It has been, or whoever is here has used the app before, or said they already play: Learn opens on the map. */
+  /** It has been, or whoever is here has used the app before, or said they already play: Learn opens at home. */
   past: boolean;
   /** The first tune is on screen, whether it is the first time or not. */
   tune: boolean;
   /** The level the learner is in, counted from nought. */
   level: number;
-  /** The last lesson they began: where the map says they are, or, once it is finished, goes on from. */
+  /** The last lesson they began: where home says they are, or, once it is finished, goes on from. */
   last: Lesson['open'] | null;
   /** The list of songs, or one of them, is on screen. */
   song: SongId | 'list' | null;
-  /** The lessons by name are on screen, or under the one opened from there. */
+  /** The map of the whole course is on screen, or under what was opened from there. */
+  course: boolean;
+  /** The lessons by name, the same way. */
   names: boolean;
+  /** The steps of a skill, the same way; and the one being practised. */
+  skill: SkillId | null;
+  practice: PracticeId | null;
+  /** How many times each step was practised to its end. */
+  steps: Practised;
   /**
-   * The map offers the lesson for people who already play, because that was
+   * Home offers the lesson for people who already play, because that was
    * asked for: how many times it had been finished then, so that finishing it
-   * brings the map back to the next lesson.
+   * brings home back to the next lesson.
    */
   chords: number | null;
-  /** The lesson just played for the first time: its note fills in as the map comes back. */
-  filled: Lesson['open'] | null;
+  /** The lesson or the step just done: its note fills in as the learner comes back. */
+  filled: Lesson['open'] | PracticeId | null;
   /** What the simple Explore shows. */
   free: 'along' | 'chords';
   /** Songs played whole. */
   known: readonly SongId[];
 }
+/** What was practised, as it was saved. */
+const practised = (saved: unknown): Practised => {
+  const read = readSteps(saved);
+  return Object.fromEntries(STEPS.flatMap(({ id }) => (read[id] ? [[id, read[id]]] : [])));
+};
 function initial(): Front {
   const front: Front = {
     played: false,
@@ -47,7 +61,11 @@ function initial(): Front {
     level: 0,
     last: null,
     song: null,
+    course: false,
     names: false,
+    skill: null,
+    practice: null,
+    steps: {},
     chords: null,
     filled: null,
     free: 'along',
@@ -62,6 +80,7 @@ function initial(): Front {
     front.past = front.played || saved.past === true;
     if (Array.isArray(saved.known))
       front.known = (Object.keys(EARNED) as SongId[]).filter((id) => saved.known.includes(id));
+    front.steps = practised(saved.steps);
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
@@ -80,6 +99,11 @@ const keep = (change: Partial<Front>) => {
   useFront.setState(change);
   const { played, past, level, last, known } = useFront.getState();
   try {
+    // Another tab may have practised since this one was opened.
+    const kept = practised(JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}')?.steps);
+    const steps: Practised = { ...kept };
+    for (const [id, times] of Object.entries(useFront.getState().steps) as [PracticeId, number][])
+      steps[id] = Math.max(times, kept[id] ?? 0);
     localStorage.setItem(
       FRONT_KEY,
       JSON.stringify({
@@ -88,6 +112,7 @@ const keep = (change: Partial<Front>) => {
         ...(level && { level }),
         ...(last && { last }),
         ...(known.length && { known }),
+        ...(Object.keys(steps).length && { steps }),
       }),
     );
   } catch {
@@ -99,17 +124,29 @@ export const finishTune = () => {
   keep({ played: true, past: true });
 };
 export const showLevel = (level: number) => keep({ level });
-/** The map says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
+/** Home says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
 export const offerChords = (offer: boolean) =>
   useFront.setState({ chords: offer ? useLesson.getState().at.key.runs : null });
-/** "I already play": Learn opens on the map from now on, with the first tune still to play. */
+/** "I already play": Learn opens at home from now on, with the first tune still to play. */
 export const skipTune = () => {
   keep({ past: true, tune: false });
   offerChords(true);
 };
 export const showTune = (tune: boolean) => useFront.setState({ tune });
 export const showSong = (song: Front['song']) => useFront.setState({ song });
+export const showCourse = (course: boolean) => useFront.setState({ course });
 export const showNames = (names: boolean) => useFront.setState({ names });
+export const showSkill = (skill: SkillId | null) => useFront.setState({ skill });
+export const openPractice = (practice: PracticeId) => useFront.setState({ practice });
+export const closePractice = () => useFront.setState({ practice: null });
+/** A step was practised to its end: its note fills in. */
+export const practise = (id: PracticeId) => {
+  const { steps } = useFront.getState();
+  if (!steps[id]) useFront.setState({ filled: id });
+  keep({ steps: { ...steps, [id]: (steps[id] ?? 0) + 1 } });
+};
+/** Everything opened from home, closed. */
+const HOME = { song: null, course: false, names: false, skill: null, practice: null } as const;
 export const showFree = (free: Front['free']) => useFront.setState({ free });
 /** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
 function arrive() {
@@ -130,30 +167,28 @@ useLesson.subscribe((s, was) => {
   if (!id || s.open) return;
   const { done, runs } = s.at[id];
   const finished = runs > was.at[id].runs;
-  // Finished, the way on is the map, wherever the lesson was opened from.
-  if (finished) showNames(false);
+  // Finished, the way on is home, wherever the lesson was opened from.
+  if (finished) useFront.setState(HOME);
   if (id !== useFront.getState().last) return;
   if (done) useFront.setState({ filled: id });
   else if (finished) pass(id);
 });
-/** The map, from wherever the learner is. Whoever asks for it is not sent back to the first tune. */
-export const openMap = () => {
+/** Home, from wherever the learner is. Whoever asks for it is not sent back to the first tune. */
+export const openHome = () => {
   closeLesson();
-  showSong(null);
-  showNames(false);
+  useFront.setState(HOME);
   keep({ past: true, tune: false });
   showPath('learn');
   setStudio({ lesson: false });
 };
-// The Learn tab goes back to the map, from a lesson, from a song and from the first tune played again.
+// The Learn tab goes home, from a lesson, from a song and from the first tune played again.
 onLearnTab(() => {
   closeLesson();
-  showSong(null);
-  showNames(false);
+  useFront.setState(HOME);
   offerChords(false);
   if (useFront.getState().past) showTune(false);
 });
-/** Where the learner is on the map: what has been played of it, and what comes next. */
+/** Where the learner is in the course: what has been played of it, and what comes next. */
 export function useCourse() {
   const level = useFront((s) => s.level);
   const last = useFront((s) => s.last);
@@ -167,4 +202,15 @@ export const begin = ({ open }: Lesson) => (open === 'tune' ? showTune(true) : o
 export const songPlayed = (id: SongId) => {
   const { known } = useFront.getState();
   if (!known.includes(id)) keep({ known: [...known, id] });
+};
+/** The button pressed is gone, or says something else: the keyboard goes on from the title. */
+export const toTitle = () => document.querySelector<HTMLElement>('.ft-front h1')?.focus();
+export const play = (free: 'along' | 'chords') => {
+  showFree(free);
+  exploreFromMap(false);
+};
+/** Home offers the lesson for people who already play. */
+export const useForPlayers = () => {
+  const runs = useCourse().places.key.runs;
+  return useFront((s) => s.chords) === runs;
 };

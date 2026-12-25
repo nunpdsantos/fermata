@@ -42,13 +42,13 @@ export function usePhrases() {
       ask: w('Play it in time', 'Toca a tempo', 'Tócala a tiempo'),
       won: w('You read it in time', 'Leste a tempo', 'La has leído a tiempo'),
     },
+    /** The same, to any number. */
+    lead,
     four: lead(4),
     three: lead(3),
     /** A button to press, by what is written on it; "Now" once another has been. */
     press: (name: string, now?: boolean) =>
-      (now
-        ? w('Now tap “', 'Agora carrega em “', 'Ahora pulsa “')
-        : w('Tap “', 'Carrega em “', 'Pulsa “')) +
+      (now ? w('Now tap “', 'Agora carrega em “', 'Ahora pulsa “') : w('Tap “', 'Carrega em “', 'Pulsa “')) +
       name +
       '”',
     /** Written notes by how many beats they last. */
