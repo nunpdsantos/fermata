@@ -1505,7 +1505,7 @@
   }
   /* Four answers take two rows. */
   .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
-    --tall: clamp(130px, 100cqh - 356px, 300px);
+    --tall: clamp(130px, 100cqh - 362px, 300px);
   }
 }
 /* All seven notes are in: their row says it, and on a small screen the room goes
@@ -1754,6 +1754,10 @@
   }
   .ft-lesson[data-step] :is(.ft-piano, .ft-guitar) {
     height: clamp(150px, 100dvh - 130px, 260px);
+  }
+  /* Many keys in half the width are narrow: no longer than a real one here either. */
+  .ft-lesson[data-step] .ft-piano {
+    max-height: max(150px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
   }
   .ft-foot {
     height: calc(50px + env(safe-area-inset-bottom));
