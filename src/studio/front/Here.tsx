@@ -15,6 +15,7 @@ import {
   useFront,
 } from './front';
 import { Grades } from './Grades';
+import { ODE } from './ode';
 
 /**
  * Where the learner is, with one button to go on from. Home: the next lesson,
@@ -27,6 +28,8 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
   const { w } = useWords();
   const stepName = useStepName();
   const steps = useFront((s) => s.steps);
+  const left = useFront((s) => s.left);
+  const note = useFront((s) => s.note);
   const { level, grade, places, done, next, practice } = useCourse();
   const asked = useForPlayers();
   const home = picked === undefined;
@@ -34,7 +37,11 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
   const step = home && !players ? practice : undefined;
   const at = picked ?? next;
   const lesson = players ? FOR_PLAYERS : step || at === undefined ? undefined : COURSE[at];
-  const begun = !lesson || lesson.open === 'tune' ? 0 : places[lesson.open].step;
+  const [begun, whole] = !lesson
+    ? [0, 0]
+    : lesson.open === 'tune'
+      ? [note, ODE.length]
+      : [places[lesson.open].step, LESSONS[lesson.open].length];
   const further = levelAfter(level, done);
   /** On the map, once all of its lessons have been played. */
   const review = home ? undefined : REVIEWS.find((x) => x.grade === grade && !steps[x.id]);
@@ -115,7 +122,9 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
       )}
       <button className="ft-go" data-call={!lesson || !done(lesson) || undefined} onClick={start}>
         {step
-          ? w('Start', 'Começar', 'Empezar')
+          ? left[step.id]
+            ? w('Carry on', 'Continuar', 'Continuar')
+            : w('Start', 'Começar', 'Empezar')
           : !lesson
             ? further !== undefined
               ? w('Next: ', 'A seguir: ', 'Siguiente: ') + w(...LEVELS[further].name)
@@ -126,8 +135,8 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
                   : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
             : done(lesson)
               ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
-              : begun && lesson.open !== 'tune'
-                ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${LESSONS[lesson.open].length}`
+              : begun
+                ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${whole}`
                 : w('Start', 'Começar', 'Empezar')}
       </button>
     </section>

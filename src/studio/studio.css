@@ -1145,8 +1145,8 @@ html[data-metro-room] .ft-frame {
 }
 @media (max-width: 465px) {
   .ft-studio:is(:lang(pt), :lang(es)) .app-topbar .app-brand,
-  /* While the microphone listens its switch is in the bar, and takes the name's place. */
-  .ft-studio .app-topbar:has(> .ft-tools .mic-switch) .app-brand {
+  /* "Home", and the microphone's switch while it listens, take the name's place in the bar. */
+  .ft-studio .app-topbar:has(> .ft-tools :is(.mic-switch, .ft-backtomap)) .app-brand {
     display: none;
   }
   .ft-tools:has(.mic-switch) .ft-backtomap svg {

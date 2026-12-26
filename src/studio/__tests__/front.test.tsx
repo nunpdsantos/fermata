@@ -104,6 +104,10 @@ beforeEach(() => {
     practice: null,
     steps: {},
     passed: [],
+    left: {},
+    note: 0,
+    mine: [],
+    shown: null,
   });
   useLesson.setState({ open: null, at: unplayed() });
   useStudio.setState({ path: 'learn', tools: false, kept: false, map: false });
@@ -573,7 +577,7 @@ describe('the map of the course', () => {
     path.unmount();
     const list = render(<Names />);
     expect(heading()).toBe('Pick a lesson');
-    expect(screen.getByText('1 of 54 done')).toBeTruthy();
+    expect(screen.getByText('Grade 1 · 1 of 24 done')).toBeTruthy();
     expect(
       [...document.querySelectorAll('.ft-names button')].map((x) => x.getAttribute('aria-label')),
     ).toEqual(COURSE.map((l, i) => l.name[0] + ([', done', ', you are here'][i] ?? '')));
@@ -661,6 +665,11 @@ describe('Explore, first', () => {
         'Am',
       ]);
       expect(document.querySelector('.ft-mine [data-call]')).toBeTruthy();
+      // Another tool, and back: the song is still there.
+      cleanup();
+      render(<Playground />);
+      expect(heading()).toBe('A minor');
+      expect(document.querySelector('.ft-mine')!.textContent).toContain('EmCDAm');
     },
   );
   it('keeps every tool one tap away', async () => {

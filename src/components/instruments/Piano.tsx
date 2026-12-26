@@ -12,6 +12,7 @@ import { PIANO_DIMS } from './pianoDimensions';
 import { PianoKeyComponent } from './PianoKey.tsx';
 import { useAudio } from '../../hooks/useAudio.ts';
 import { useAppStore } from '../../state/store.ts';
+import { blankInstrument } from '../../state/slices/instrumentSlice.ts';
 import { useKeyContext } from '../../hooks/useKeyContext.ts';
 import { useIsMobile, useIsCompact, useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { ScrollStrip } from './ScrollStrip.tsx';
@@ -53,7 +54,7 @@ export function Piano() {
   const toolsSlot = useContext(DockToolsContext);
   const { noteOn, noteOff } = useAudio();
   const activeNotes = useAppStore((s) => s.activeNotes);
-  const exerciseInputActive = useAppStore((s) => s.exerciseInputActive);
+  const exerciseInputActive = useAppStore(blankInstrument);
   const baseOctave = useAppStore((s) => s.baseOctave);
   const setBaseOctave = useAppStore((s) => s.setBaseOctave);
   const { displayScale: scale, invertedNotes, scaleMidiNumbers, getNoteColor, spellPitchClass, chordVoicingMidi, hasSelectedChord } = useKeyContext();

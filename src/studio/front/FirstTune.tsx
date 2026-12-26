@@ -7,7 +7,7 @@ import { usePlayer } from '../lesson/usePlayer';
 import { tone } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
-import { finishTune, showTune, skipTune, useFront } from './front';
+import { finishTune, showTune, skipTune, tuneAt, useFront } from './front';
 import { ODE, ODE_BEATS } from './ode';
 import './front.css';
 
@@ -16,7 +16,8 @@ export default function FirstTune() {
   const { w } = useWords();
   const player = usePlayer();
   const octave = useOctave(player);
-  const [found, setFound] = useState(0);
+  /** Left half-way, it goes on from the same note. */
+  const [found, setFound] = useState(() => useFront.getState().note);
   const [miss, setMiss] = useState<number | null>(null);
   useNewcomerSolfege();
   /** Opened from home or the map of the course, which a newcomer has not seen yet. */
@@ -32,6 +33,7 @@ export default function FirstTune() {
     setMiss(right ? null : n);
     if (!right) return;
     setFound(found + 1);
+    tuneAt(found + 1);
     if (found + 1 === tune.length) finishTune();
   }
   const hear = () => player.line('tune', tune.map(tone), { gap: 0.48, beats: ODE_BEATS, ring: 1.4 });

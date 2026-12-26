@@ -1,0 +1,92 @@
+import { test, expect, type Page } from '@playwright/test';
+import { next, on, visit } from './helpers/studioLessons';
+
+/**
+ * What a second reviewer found on 26 December 2026 and was still true of
+ * release 33: things left half-way began again, four chords were lost to a look
+ * at another tool, and on a phone the name lay over "Learn".
+ */
+const been = (page: Page) =>
+  page.evaluate(() => localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true, past: true })));
+const box = async (page: Page, what: string) => (await page.locator(what).first().boundingBox())!;
+
+for (const [w, lang] of [[320, 'en'], [375, 'pt'], [390, 'en'], [412, 'en'], [430, 'es'], [465, 'en'], [466, 'en'], [540, 'pt']] as const)
+  test(`in the Quiz nothing in the bar lies over anything else: ${w} px, ${lang}`, async ({ browser }) => {
+    const { context, page } = await visit(browser, '/', { w, h: 760, lang });
+    await been(page);
+    await page.goto('/');
+    await page.locator('.ft-more').getByRole('button', { name: 'Quiz', exact: true }).click();
+    await expect(page.locator('.ft-backtomap')).toBeVisible();
+    const over = await page.locator('.app-topbar').evaluate((bar) => {
+      const parts = Array.from(bar.querySelectorAll('.app-mark, .app-brand, button'))
+        .map((e) => ({ what: e.textContent || e.getAttribute('aria-label') || 'mark', box: e.getBoundingClientRect() }))
+        .filter(({ box }) => box.width > 1)
+        .sort((a, b) => a.box.left - b.box.left);
+      return parts.flatMap((p, i) => (i && p.box.left < parts[i - 1].box.right - 0.5 ? [`${parts[i - 1].what} / ${p.what}`] : []));
+    });
+    expect(over).toEqual([]);
+    await context.close();
+  });
+
+test('the first tune and an exercise go on from where they were left, after a reload too', async ({ browser }) => {
+  const { context, page, errors } = await visit(browser, '/');
+  await on(page, 'first');
+  for (let i = 0; i < 6; i++) await page.locator('.ft-board [data-target]').first().tap();
+  await expect(page.locator('.ft-tally')).toHaveText('6 / 15');
+  await page.reload();
+  await expect(page.locator('.ft-tally')).toHaveText('6 / 15');
+
+  await been(page);
+  await page.goto('/');
+  await page.locator('.ft-line').nth(1).tap();
+  await page.locator('.ft-go').tap();
+  const lesson = page.locator('.ft-lesson');
+  const first = await lesson.getAttribute('data-step');
+  await next(page).tap();
+  await expect(lesson).not.toHaveAttribute('data-step', first!);
+  const second = (await lesson.getAttribute('data-step'))!;
+  await page.reload();
+  await on(page, second);
+  await page.locator('.ft-tomap').tap();
+  await on(page, 'home');
+  await page.reload();
+  await on(page, 'home');
+  await page.locator('.ft-line').nth(1).tap();
+  await page.locator('.ft-steps button').first().tap();
+  await on(page, second);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test('four chords of one\'s own are still there after a chord was looked up', async ({ browser }) => {
+  const { context, page } = await visit(browser, '/');
+  await been(page);
+  await page.goto('/');
+  await page.locator('.ft-more').getByRole('button', { name: 'Chords', exact: true }).tap();
+  for (const c of ['Am', 'C', 'Em', 'D']) await page.locator('.ft-song').getByRole('button', { name: c, exact: true }).tap();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog').locator('input').fill('Fmaj7');
+  await page.getByRole('option').first().tap();
+  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.ft-mine li')).toHaveText(['Am', 'C', 'Em', 'D']);
+  await context.close();
+});
+
+for (const [w, h] of [[320, 568], [375, 667], [667, 375], [1280, 720]] as const)
+  test(`the ring on the lowest note of the map stays off the next line's name: ${w}×${h}`, async ({ browser }) => {
+    const { context, page } = await visit(browser, '/', { w, h });
+    await been(page);
+    await page.goto('/');
+    await page.locator('.ft-line').first().click();
+    await on(page, 'path');
+    await page.locator('.ft-climb button').first().click();
+    const ring = await page.locator('.ft-climb [data-here]').evaluate((b) => {
+      const s = getComputedStyle(b, '::after');
+      return b.getBoundingClientRect().top + parseFloat(s.top) + parseFloat(s.height) / 2;
+    });
+    // The capitals begin about a quarter of a line below the top of it.
+    const name = await box(page, '.ft-map section:nth-of-type(2) h2');
+    expect(ring).toBeLessThanOrEqual(name.y + name.height * 0.3);
+    await context.close();
+  });

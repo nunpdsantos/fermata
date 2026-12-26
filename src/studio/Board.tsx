@@ -163,6 +163,16 @@ export function Board({
       if (![...touches.current.values()].includes(k)) noteOff(k);
     });
   }
+  const written = (note: PitchedNote) => (sol && solfegeName(note, lang)) || nameOf(note);
+  const openAt = openLabel + (capo ? ' · Capo ' + capo : '');
+  /** A key, or a place on the neck, in words. The name written on it comes first, when that is not the letter. */
+  const placeOf = (note: PitchedNote, row?: number, fret?: number) =>
+    (written(note) === nameOf(note) ? '' : written(note) + ' · ') +
+    position(note) +
+    (row === undefined
+      ? ''
+      : ` · ${w('string ', 'corda ', 'cuerda ')}${6 - row} · ` +
+        (fret === capo ? openAt : w('fret ', 'traste ', 'traste ') + fret));
   function key(n: number, row?: number, fret?: number) {
     const i = row === undefined ? ns.indexOf(n) : stops.findIndex((s) => s.row === row && s.fret === fret);
     const again = whole && extra && !piano ? notes.find((x) => (midi(x) - n) % 12 === 0) : undefined;
@@ -172,12 +182,8 @@ export function Board({
         : again
           ? { ...again, octave: again.octave + (n - midi(again)) / 12 }
           : named(n);
-    const text = (sol && solfegeName(note, lang)) || nameOf(note);
+    const text = written(note);
     const open = fret === capo;
-    const stringLabel = row === undefined ? '' : w('string ', 'corda ', 'cuerda ') + (6 - row);
-    const fretLabel = open
-      ? openLabel + (capo ? ' · Capo ' + capo : '')
-      : w('fret ', 'traste ', 'traste ') + fret;
     const on = held.has(n) || sounding.includes(n);
     const marked = mark?.n === n;
     const guide =
@@ -198,12 +204,7 @@ export function Board({
         data-target={(selected && n === target) || undefined}
         data-mark={marked ? (mark.wrong ? 'wrong' : mark.step ? 'step' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
-        aria-label={
-          // The name written on it comes first, when that is not the letter.
-          (text === nameOf(note) ? '' : text + ' · ') +
-          position(note) +
-          (row === undefined ? '' : ' · ' + stringLabel + ' · ' + fretLabel)
-        }
+        aria-label={placeOf(note, row, fret)}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -264,10 +265,17 @@ export function Board({
   }, [tight, score, clef, instrument, duration, signature, asChord]);
   const playNote = w('Hear', 'Ouvir', 'Escuchar');
   const sideways = !piano && flip ? -1 : 1;
+  /** The place to play next, for whoever does not see it lit. */
+  const asked = notes.findIndex((x) => midi(x) === target);
   const slide = (by: number) =>
     setStudio({ range: clip(start + by * Math.max(1, Math.floor(count / 2)), from, end) });
   return (
     <div className="ft-board" ref={ref}>
+      <p className="sr-only" aria-live="polite">
+        {asked >= 0 &&
+          canReveal &&
+          w('Next: ', 'A seguir: ', 'Ahora: ') + placeOf(notes[asked], stops[asked]?.row, stops[asked]?.fret)}
+      </p>
       {!bare && (
         <div className="ft-score-scroll">
           <div

@@ -1,11 +1,16 @@
 import type { StateCreator } from 'zustand';
 import type { AppState, InstrumentSlice } from '../storeTypes.ts';
 
+/** A question has the instruments: what Explore, or a lesson's "Show on the piano", left on them is not shown. */
+export const blankInstrument = (s: Pick<AppState, 'exerciseInputActive' | 'earQuestion'>) =>
+  s.exerciseInputActive || s.earQuestion;
+
 export const createInstrumentSlice: StateCreator<AppState, [], [], InstrumentSlice> = (set) => ({
   instrument: 'piano',
   activeNotes: new Set<number>(),
   highlightedNotes: [],
   exerciseInputActive: false,
+  earQuestion: false,
   guitarScalePosition: null,
   guitarTuningId: 'standard',
   // A browser with nothing saved (since 2026-11-14): the neck as you see it
@@ -34,6 +39,7 @@ export const createInstrumentSlice: StateCreator<AppState, [], [], InstrumentSli
   clearActiveNotes: () => set({ activeNotes: new Set<number>() }),
   setHighlightedNotes: (notes) => set({ highlightedNotes: notes }),
   setExerciseInputActive: (active) => set({ exerciseInputActive: active }),
+  setEarQuestion: (waiting) => set({ earQuestion: waiting }),
   setGuitarScalePosition: (position) => set({ guitarScalePosition: position }),
   // Positions are generated for any tuning, so the chosen one is kept.
   setGuitarTuningId: (id) =>

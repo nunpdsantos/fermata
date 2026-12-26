@@ -867,17 +867,13 @@ export default function Studio() {
                         answer({ id: '', i: 0, miss: '' });
                       },
                     )
-                  : secondary(w('Practise', 'Praticar', 'Practicar'), () =>
-                      useAppStore.getState().setView('drill'),
-                    )}
+                  : secondary('Quiz', () => useAppStore.getState().setView('drill'))}
               {explain
                 ? secondary(w('Try it', 'Experimentar', 'Practicar'), () => showPath('try'))
                 : exploring
                   ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
                   : canPlayBack
-                    ? secondary(w('Practise', 'Praticar', 'Practicar'), () =>
-                        useAppStore.getState().setView('drill'),
-                      )
+                    ? secondary('Quiz', () => useAppStore.getState().setView('drill'))
                     : secondary(w('Explore', 'Explorar', 'Explorar'), () => showPath('explore'))}
             </div>
           </div>

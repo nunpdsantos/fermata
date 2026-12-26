@@ -229,7 +229,7 @@ export function TopBar() {
       />}
 
       <div className="flex items-center gap-1 justify-end ft-tools">
-        {/* Practise and the theory lessons are opened from Studio's map, and have no way back to it of their own. */}
+        {/* The quiz and the theory lessons are opened from Studio's map, and have no way back to it of their own. */}
         {studio && view!=='explore' && <button className="ft-voice ft-backtomap" onClick={() => void import('../../studio/front/front').then((m) => m.openHome())}><MapSign />{text('Home','Início','Inicio')}</button>}
         {studio && view==='explore' && <button className="ft-voice" aria-label={`${text('Instrument','Instrumento','Instrumento')}: ${instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}`} onClick={()=>setStudio({panel:'instrument'})}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -265,7 +265,7 @@ export function TopBar() {
             ...(!tourPlaying && (!studio || usedClassic) ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Back to the new version','Voltar à versão nova','Volver a la versión nueva'),onSelect:()=>switchEdition(view)}] : []),
             ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [
               { id:'ft-course', label:text('Theory lessons','Aulas de teoria','Lecciones de teoría'), onSelect:()=>setView('learn') },
-              { id:'ft-practice', label:text('Practise','Praticar','Practicar'), onSelect:()=>setView('drill') },
+              { id:'ft-practice', label:'Quiz', onSelect:()=>setView('drill') },
             ]),
             ...(offerTuner ? [{ id: 'tuner', label: t('tunerEntry.menuItem'), onSelect: openTuner }] : []),
             ...(offerMetronome ? [{ id: 'metronome', label: t('metronomeToolEntry.menuItem'), onSelect: openMetronome }] : []),

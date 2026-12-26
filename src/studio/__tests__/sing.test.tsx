@@ -76,7 +76,8 @@ describe('singing alone', () => {
     expect(audio.phrases).toHaveLength(heard + 1);
     await finish();
     await choose(0);
-    expect(heading()).toBe('✓You sang it!');
+    // Nobody listened but the learner, and the title says so.
+    expect(heading()).toBe('✓The same, by your ear!');
     expect(looks()).toEqual(['right', 'right']);
     expect(done).not.toHaveBeenCalled();
     await click('Another one');

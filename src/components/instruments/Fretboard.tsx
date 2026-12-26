@@ -30,6 +30,7 @@ import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
 import { useKeyContext } from '../../hooks/useKeyContext.ts';
 import { useAudio } from '../../hooks/useAudio.ts';
 import { useAppStore } from '../../state/store.ts';
+import { blankInstrument } from '../../state/slices/instrumentSlice.ts';
 import { useFingeringStore } from '../../state/fingeringStore.ts';
 import { useDockContextStore } from '../../state/dockContextStore.ts';
 import { useGuitarShapeStore } from '../../state/guitarShapeStore.ts';
@@ -87,7 +88,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const quickSearchOpen = useAppStore((s) => s.quickSearchOpen);
   const guitarTuningId = useAppStore((s) => s.guitarTuningId);
   const setGuitarTuningId = useAppStore((s) => s.setGuitarTuningId);
-  const exerciseInputActive = useAppStore((s) => s.exerciseInputActive);
+  const exerciseInputActive = useAppStore(blankInstrument);
   const overrides = useFingeringStore((s) => s.overrides);
   const labelMode = useFingeringStore((s) => s.labelMode);
   const setLabelMode = useFingeringStore((s) => s.setLabelMode);
