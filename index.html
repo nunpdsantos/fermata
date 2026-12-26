@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- build 2026-11-11 (wave 3, the microphone): content change required so the
+<!-- build 2026-11-11 (wave 3, the microphone; again 2026-12-26): content change required so the
      service worker refetches this document — its precached copy carries the
      response HEADERS from fetch time, so header-only deploys (this one lets
      the page itself use the microphone: Permissions-Policy microphone=(self))
@@ -53,6 +53,65 @@
          — documentShell.test.ts and `npm run check:bundle` fail until it
          matches. -->
     <script>try{var s=JSON.parse(localStorage.getItem('music-theory-app')||'null'),t=s&&s.state&&s.state.themeMode;if(t==='auto')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'fermata-night':'';if(t==='fermata-night'||t==='dark'){document.documentElement.classList.add('fermata-night');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#181208')}}catch(e){}</script>
+    <!-- Starting again by itself (2026-12-26). In the seconds in which a new
+         version replaces the old one, the server can answer 404 for a file of
+         the app; browsers built on Chromium kept that answer, so the app did
+         not start for that visitor on any later visit either. When a file of
+         the app does not arrive, this asks for them again, past the browser's
+         cache (which puts a kept 404 right), waiting a little longer each
+         time, and starts the page again once they are all there, or once the
+         server has a newer page. At most three times in two minutes, and never
+         under somebody who has touched the app. Same CSP rule as the script
+         above. e2e/start-again.spec.ts acts it out. -->
+    <script>
+(function () {
+  var waits = [1, 2, 4, 8, 15, 30], touched = false, busy = false;
+  function mayReload() {
+    try {
+      var key = 'fermatina-start-again', was = (sessionStorage.getItem(key) || '0 0').split(' ');
+      var times = Date.now() - was[1] < 120000 ? +was[0] : 0;
+      if (times > 2) return false;
+      sessionStorage.setItem(key, times + 1 + ' ' + Date.now());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function done() {
+    busy = false;
+    if (!touched && mayReload()) location.reload();
+  }
+  function look() {
+    if (!waits.length) return;
+    setTimeout(function () {
+      var tags = document.querySelectorAll('script[src^="/assets/"],link[href^="/assets/"]');
+      Promise.all([].map.call(tags, function (tag) {
+        return fetch(tag.src || tag.href, { cache: 'no-cache' }).then(function (answer) {
+          if (!answer.ok) throw answer;
+          return answer.blob();
+        });
+      })).then(done, function () {
+        var app = document.querySelector('script[src^="/assets/"]');
+        return fetch('/', { cache: 'no-cache' }).then(function (answer) {
+          return answer.ok ? answer.text() : '';
+        }).then(function (page) {
+          if (app && page.indexOf('/assets/') > 0 && page.indexOf(app.getAttribute('src')) < 0) done();
+          else look();
+        });
+      }).catch(look);
+    }, waits.shift() * 1000);
+  }
+  ['pointerdown', 'keydown'].forEach(function (kind) {
+    addEventListener(kind, function () { touched = !!document.getElementById('root').firstChild; }, true);
+  });
+  addEventListener('error', function (event) {
+    var file = event.target && (event.target.src || event.target.href);
+    if (busy || typeof file !== 'string' || file.indexOf(location.origin + '/assets/')) return;
+    busy = true;
+    look();
+  }, true);
+})();
+    </script>
     <!-- A way on when the app does not start (2026-11-18, audit A18; its
          review 2026-11-19): plain links, right after #root, to the pages that
          read without JavaScript, the home and the lessons of each language.
