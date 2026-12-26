@@ -174,7 +174,6 @@ export default function TravelLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[HAVA[0]]}
             won={w('Everybody is dancing!', 'Toda a gente dança!', '¡Todo el mundo baila!')}
             wonCopy={song}

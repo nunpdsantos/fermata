@@ -106,7 +106,6 @@ export default function SwingLesson() {
           <InTime
             {...props}
             {...say.tap}
-            copy={say.lead(6)}
             tunes={TAPS}
             won={['6/8!', '9/8!', '12/8!']}
             more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
@@ -118,7 +117,6 @@ export default function SwingLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(6)}
             tunes={ROW}
             won={[say.time.won, w('The whole song!', 'A canção inteira!', '¡La canción entera!')]}
             wonCopy={<cite>Row, Row, Row Your Boat</cite>}

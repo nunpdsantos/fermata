@@ -44,8 +44,6 @@ interface Session {
   index: number;
   range: number | null;
   extra: boolean;
-  /** Explore was opened from a lesson: the Learn tab goes back to it. */
-  lesson: boolean;
   /** The example progression Studio made for the key: not the learner's, so it can give way. */
   made: string;
   /** Dó Ré Mi was switched on for this newcomer once; from then on it is theirs to change. */
@@ -63,8 +61,8 @@ interface Session {
   kept: boolean;
   /** Explore was opened from Learn's map: Back returns there. Never saved. */
   map: boolean;
-  /** Which of the three places in the bar is on screen, if either of the first two is. Never saved. */
-  at: 'home' | 'lessons' | null;
+  /** Which of the bar's places a screen of the course belongs to. Never saved. */
+  at: 'home' | 'lessons';
   /** A first visit: Learn opens on the first tune, and the notes get their Dó Ré Mi. Never saved. */
   welcome: boolean;
 }
@@ -81,7 +79,6 @@ function initial(): Session {
     index: 0,
     range: null,
     extra: false,
-    lesson: false,
     made: '',
     solfege: false,
     classic: true,
@@ -89,7 +86,7 @@ function initial(): Session {
     tools: false,
     kept: false,
     map: false,
-    at: null,
+    at: 'home',
     welcome: false,
   };
   if (!studio) return s;
@@ -109,7 +106,6 @@ function initial(): Session {
     s.neck = v.neck === true;
     if (subjects.includes(v.topic)) s.topic = v.topic;
     if (paths.includes(v.path)) s.path = v.path;
-    s.lesson = v.lesson === true;
     s.solfege = v.solfege === true;
     if (typeof v.made === 'string' && v.made.length <= 100) s.made = v.made;
     if (typeof v.symbol === 'string' && v.symbol.length <= 50) s.symbol = v.symbol;
@@ -156,7 +152,6 @@ if (studio) {
       interval,
       symbol,
       index,
-      lesson,
       made,
       solfege,
       classic,
@@ -171,7 +166,6 @@ if (studio) {
       interval,
       symbol,
       index,
-      lesson,
       made,
       solfege,
       classic,
@@ -182,11 +176,6 @@ if (studio) {
     } catch {
       /* Optional */
     }
-  });
-  // However a lesson is left for the instrument (a tab, "Open in Explore", Back),
-  // Learn remembers it. Leaving practice for Explore owes nothing.
-  useAppStore.subscribe((s, prev) => {
-    if (s.view === 'explore' && prev.view !== 'explore') setStudio({ lesson: prev.view === 'learn' });
   });
 }
 export function showTopic(topic: Subject) {
@@ -202,26 +191,6 @@ export function showTopic(topic: Subject) {
 export function showPath(path: Path) {
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
   setStudio({ path, panel: null, ...(path === 'learn' ? { map: false } : { welcome: false }) });
-}
-/** Closes the lesson of Studio's own that is open; lesson/place.ts says how, once it has loaded. */
-let leaveLesson = () => {};
-export const onLearnTab = (leave: () => void) => {
-  leaveLesson = leave;
-};
-/**
- * The Learn tab. From Explore it returns to the lesson Explore was opened
- * from; inside Learn it goes to Learn's first screen, as an app's tabs do.
- */
-export function openLearn() {
-  const app = useAppStore.getState();
-  const { path, lesson } = useStudio.getState();
-  if (lesson && app.view === 'explore' && path === 'explore') {
-    app.setView('learn');
-    return;
-  }
-  if (app.view === 'explore' && path === 'learn') leaveLesson();
-  showPath('learn');
-  setStudio({ lesson: false });
 }
 /** Explore from home, simple or with every tool: a phone's Back returns there from either. */
 export function exploreFromMap(tools: boolean) {

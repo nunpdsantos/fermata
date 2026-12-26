@@ -67,7 +67,8 @@ export default function FirstTune() {
                 <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>, Beethoven, 1824.
               </>
             ) : (
-              !found && !again && w('Free. No account.', 'Grátis. Sem conta.', 'Gratis. Sin cuenta.')
+              !found &&
+              !again && <small>{w('Free. No account.', 'Grátis. Sem conta.', 'Gratis. Sin cuenta.')}</small>
             )
           }
           call={!finished}

@@ -14,6 +14,7 @@ import { usePlayer } from './usePlayer';
 const AROUND = { under: 0, over: 16 };
 /** An augmented chord has its top note raised: a sharp. */
 const spelt = (kind: Kind) => (kind === 'aug' ? [] : undefined);
+const STEPS: Record<Kind, string> = { major: '4 + 3', minor: '3 + 4', dim: '3 + 3', aug: '4 + 4' };
 /** "Four kinds of chord": major, minor, diminished and augmented, and where an augmented one leads. */
 export default function AugLesson() {
   const player = usePlayer();
@@ -24,8 +25,21 @@ export default function AugLesson() {
   const note = useNames();
   const aug = w('augmented', 'aumentado', 'aumentado');
   const word: Record<Kind, string> = { major, minor, dim, aug };
-  const answer = (kind: Kind) => ({
-    options: KINDS.map((k) => ({ label: word[k][0].toUpperCase() + word[k].slice(1) })),
+  /** By eye, each kind says of how many half steps it is made. */
+  const answer = (kind: Kind, look?: boolean) => ({
+    options: KINDS.map((k) => {
+      const said = word[k][0].toUpperCase() + word[k].slice(1);
+      if (!look) return { label: said };
+      return {
+        label: (
+          <>
+            {said}
+            <small>{STEPS[k]}</small>
+          </>
+        ),
+        said: `${said}: ${STEPS[k]}`,
+      };
+    }),
     right: KINDS.indexOf(kind),
     yes: say.yes + word[kind],
     no: w('No, ', 'Não, ', 'No, ') + word[kind],
@@ -46,11 +60,12 @@ export default function AugLesson() {
             rounds={RAISING.map((root) => {
               const [given, chord] = [chordOf(root, 'major'), chordOf(root, 'aug')];
               return {
-                ask: w('Raise the top note', 'Sobe a nota de cima', 'Sube la nota de arriba'),
-                copy:
-                  w('From ', 'A partir do ', 'Desde ') +
-                  note(given[2]) +
-                  w(', a half step up.', ', meio-tom acima.', ', un semitono arriba.'),
+                ask: w(
+                  'Raise the top note a half step',
+                  'Sobe a nota de cima meio-tom',
+                  'Sube la nota de arriba un semitono',
+                ),
+
                 given,
                 want: [chord[2]],
                 chord,
@@ -72,10 +87,10 @@ export default function AugLesson() {
             {...props}
             label={say.look}
             ask={ask}
-            copy={`${major} 4+3 · ${minor} 3+4 · ${dim} 3+3 · ${aug} 4+4`}
+            copy={w('Count the half steps.', 'Conta os meios-tons.', 'Cuenta los semitonos.')}
             cards={deal(LOOKS, runs, ({ root, kind }) => ({
               notes: [pile(chordOf(root, kind), spelt(kind))],
-              ...answer(kind),
+              ...answer(kind, true),
             }))}
             hear={hear}
             more={more}
@@ -109,7 +124,7 @@ export default function AugLesson() {
               ask: w('Now play ', 'Agora toca ', 'Ahora toca ') + to.map(note).join(and),
               copy:
                 `${note(from[1])} → ${note(to[0])}, ${note(from[2])} → ${note(to[1])}: ` +
-                w('a half step each.', 'meio-tom cada.', 'un semitono cada una.'),
+                w('a half step each.', 'meio-tom cada.', 'un semitono.'),
               given: from,
               want: to,
               chord: [from[0], ...to],

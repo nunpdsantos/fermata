@@ -44,11 +44,6 @@ export default function HomeLesson() {
             {...props}
             label={say.watch}
             ask={w('Hear the music come home', 'Ouve a música voltar a casa', 'Escucha la vuelta a casa')}
-            copy={w(
-              'Three chords, four bars.',
-              'Três acordes, quatro compassos.',
-              'Tres acordes, cuatro compases.',
-            )}
             chords={JOURNEY}
             feels={[
               w('Home', 'Em casa', 'En casa'),
@@ -103,7 +98,6 @@ export default function HomeLesson() {
           <PadLine
             {...props}
             label={w('Read and play', 'Lê e toca', 'Lee y toca')}
-            copy={w('Two rows of four.', 'Duas filas de quatro.', 'Dos filas de cuatro.')}
             line={{ chords: THERE_AND_BACK, beats: THERE_AND_BACK.map(() => 4) }}
             pads={[1, 4, 5]}
             won={w('There and back', 'Ida e volta', 'Ida y vuelta')}

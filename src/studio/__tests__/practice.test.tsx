@@ -32,6 +32,7 @@ import {
 import { useStudio } from '../session';
 import {
   all,
+  asksOneThing,
   choose,
   click,
   column,
@@ -152,8 +153,7 @@ describe.each(LANGUAGES)('in %s', (lang) => {
       for (let i = 0; i < dots; i++) {
         const at = `${id} ${screenNow()}`;
         seen.add(screenNow()!);
-        expect(heading()!.length, at).toBeGreaterThan(3);
-        expect(heading()!.length, heading()!).toBeLessThan(28);
+        asksOneThing(at);
         expect(all('.ft-scroll [data-call]').length, at).toBeGreaterThan(0);
         expect(ready(), at).toBe(false);
         expect(all('.ft-foot button').at(-1)!.textContent, at).toBe(SKIP[lang]);

@@ -70,11 +70,6 @@ export default function CopyLesson() {
           <InTime
             {...props}
             {...echo}
-            copy={w(
-              'Now with rests and dots.',
-              'Agora com pausas e pontos.',
-              'Ahora con silencios y puntillos.',
-            )}
             tunes={around(HARD)}
           />
         ),

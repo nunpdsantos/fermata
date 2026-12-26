@@ -79,7 +79,7 @@ export default function ThreeLesson() {
           <Quiz
             {...props}
             label={say.fill}
-            ask={w('Which note is missing?', 'Que nota falta?', '¿Qué nota falta?')}
+            ask={w('Fill the bar: 3 beats', 'Completa os 3 tempos', 'Completa los 3 tiempos')}
             copy={w(
               'With a dot, a half note lasts three.',
               'Com um ponto, a mínima dura três.',
@@ -106,13 +106,12 @@ export default function ThreeLesson() {
           <InTime
             {...props}
             {...say.tap}
-            copy={w('Let the last one ring.', 'Deixa soar a última.', 'Deja sonar la última.')}
             tunes={[WALTZ]}
             drum
             meter
           />
         ),
-        play: (props) => <InTime {...props} {...say.time} copy={say.three} tunes={[WALTZ]} meter end />,
+        play: (props) => <InTime {...props} {...say.time} tunes={[WALTZ]} meter end />,
       }}
     />
   );

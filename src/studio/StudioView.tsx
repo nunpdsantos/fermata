@@ -168,7 +168,8 @@ export default function StudioView() {
     if (asked) setStudio({ tools: true, path: 'explore' });
   }, [asked]);
   const { w } = useWords();
-  const at = path !== 'learn' ? null : Screen === Home ? 'home' : open || Screen === Path || Screen === Names ? 'lessons' : null;
+  /** Songs, the exercises and their maps are reached from home; the first tune is the first lesson. */
+  const at = open || Screen === Path || Screen === Names || Screen === FirstTune ? 'lessons' : 'home';
   useEffect(() => setStudio({ at }), [at]);
   const grade = (g: Grade) => w('Grade ', 'Grau ', 'Grado ') + g;
   const level = LEVELS[COURSE.find((l) => l.open === open)?.level ?? -1];

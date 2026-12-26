@@ -87,7 +87,6 @@ export default function ModesLesson() {
           <Compare
             {...props}
             label={say.watch}
-            copy={w('Again, only one note.', 'Outra vez, só uma nota.', 'Otra vez, solo una nota.')}
             two={[
               {
                 name: word.major,
@@ -216,7 +215,6 @@ export default function ModesLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(2)}
             tunes={[{ ...TUNE, span: SAILOR_SPAN }]}
             won={w('All hands on deck!', 'Todos ao convés!', '¡Todos a cubierta!')}
             wonCopy={sailor}

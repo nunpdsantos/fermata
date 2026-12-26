@@ -11,6 +11,7 @@ import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
 const AROUND = { under: 1, over: 14 };
+const STEPS: Record<Kind, string> = { major: '4 + 3', minor: '3 + 4', dim: '3 + 3' };
 /** "Three kinds of chord": major, minor and diminished, and where a diminished one leads. */
 export default function DimLesson() {
   const player = usePlayer();
@@ -19,8 +20,21 @@ export default function DimLesson() {
   const { runs } = usePlace('dim');
   const { note, major, minor, dim, hear } = useChords(player);
   const word: Record<Kind, string> = { major, minor, dim };
-  const answer = (kind: Kind) => ({
-    options: KINDS.map((k) => ({ label: word[k][0].toUpperCase() + word[k].slice(1) })),
+  /** By eye, each kind says of how many half steps it is made. */
+  const answer = (kind: Kind, look?: boolean) => ({
+    options: KINDS.map((k) => {
+      const said = word[k][0].toUpperCase() + word[k].slice(1);
+      if (!look) return { label: said };
+      return {
+        label: (
+          <>
+            {said}
+            <small>{STEPS[k]}</small>
+          </>
+        ),
+        said: `${said}: ${STEPS[k]}`,
+      };
+    }),
     right: KINDS.indexOf(kind),
     yes: say.yes + word[kind],
     no: w('No, ', 'Não, ', 'No, ') + word[kind],
@@ -41,11 +55,12 @@ export default function DimLesson() {
             rounds={LOWERED.map((root) => {
               const [given, chord] = [chordOf(root, 'minor'), chordOf(root, 'dim')];
               return {
-                ask: w('Lower the top note', 'Desce a nota de cima', 'Baja la nota de arriba'),
-                copy:
-                  w('From ', 'A partir do ', 'Desde ') +
-                  note(given[2]) +
-                  w(', a half step down.', ', meio-tom abaixo.', ', un semitono abajo.'),
+                ask: w(
+                  'Lower the top note a half step',
+                  'Desce a nota de cima meio-tom',
+                  'Baja la nota de arriba un semitono',
+                ),
+
                 given,
                 want: [chord[2]],
                 chord,
@@ -66,10 +81,10 @@ export default function DimLesson() {
             {...props}
             label={say.look}
             ask={ask}
-            copy={`${major}: 4+3 · ${minor}: 3+4 · ${dim}: 3+3 ${w('half steps', 'meios-tons', 'semitonos')}`}
+            copy={w('Count the half steps.', 'Conta os meios-tons.', 'Cuenta los semitonos.')}
             cards={deal(LOOKS, runs, ({ root, kind }) => ({
               notes: [pile(chordOf(root, kind))],
-              ...answer(kind),
+              ...answer(kind, true),
             }))}
             hear={hear}
             more={more}
@@ -99,7 +114,7 @@ export default function DimLesson() {
               ask: w('Now play ', 'Agora toca ', 'Ahora toca ') + to.map(note).join(and),
               copy:
                 `${note(from[0])} → ${note(to[0])}, ${note(from[2])} → ${note(to[1])}: ` +
-                w('a half step each.', 'meio-tom cada.', 'un semitono cada una.'),
+                w('a half step each.', 'meio-tom cada.', 'un semitono.'),
               given: from,
               want: to,
               chord: home,

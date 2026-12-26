@@ -132,7 +132,7 @@ export function useSinging(step: SingStep): Screens {
           copy={w(
             'Sing the tune, tap the line below.',
             'Canta a melodia, bate a linha de baixo.',
-            'Canta la melodía, marca la línea de abajo.',
+            'Canta la de arriba, marca la de abajo.',
           )}
           won={w('Two things at once!', 'Duas coisas ao mesmo tempo!', '¡Dos cosas a la vez!')}
           duets={made.duets.slice(2, 4)}
@@ -170,9 +170,9 @@ export function useSinging(step: SingStep): Screens {
           label={say.watch}
           ask={w('Sing along', 'Canta ao mesmo tempo', 'Canta a la vez')}
           copy={w(
-            'Higher or lower than the instrument is fine.',
-            'Podes cantar mais agudo ou mais grave.',
-            'Puedes cantar más agudo o más grave.',
+            'Higher or lower is fine.',
+            'Mais agudo ou mais grave, tanto faz.',
+            'Más agudo o más grave, da igual.',
           )}
           won={w('Now on your own', 'Agora sem ajuda', 'Ahora sin ayuda')}
           tune={along}
@@ -188,7 +188,6 @@ export function useSinging(step: SingStep): Screens {
           {...props}
           label={w('Names in time', 'Nomes a tempo', 'Nombres a tiempo')}
           ask={w('Say the names and tap', 'Diz os nomes e bate', 'Di los nombres y toca')}
-          copy={say.lead(made.say[0].bar!, true)}
           won={w('In time!', 'A tempo!', '¡A tiempo!')}
           tunes={made.say}
           paces={PACES}

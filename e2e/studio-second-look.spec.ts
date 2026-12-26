@@ -16,7 +16,7 @@ for (const [w, lang] of [[320, 'en'], [375, 'pt'], [390, 'en'], [412, 'en'], [43
     await been(page);
     await page.goto('/');
     await page.locator('.ft-more').getByRole('button', { name: 'Quiz', exact: true }).click();
-    await expect(page.locator('.ft-backtomap')).toBeVisible();
+    await expect(page.locator('#drill-panel')).toBeVisible();
     const over = await page.locator('.app-topbar').evaluate((bar) => {
       const parts = Array.from(bar.querySelectorAll('.app-mark, .app-brand, button'))
         .map((e) => ({ what: e.textContent || e.getAttribute('aria-label') || 'mark', box: e.getBoundingClientRect() }))
@@ -47,7 +47,7 @@ test('the first tune and an exercise go on from where they were left, after a re
   const second = (await lesson.getAttribute('data-step'))!;
   await page.reload();
   await on(page, second);
-  await page.locator('.ft-tomap').tap();
+  await page.locator('#tab-home').tap();
   await on(page, 'home');
   await page.reload();
   await on(page, 'home');

@@ -176,7 +176,6 @@ export default function CloseLesson() {
             {...MOZART}
             label={say.read}
             ask={w('Play both endings', 'Toca os dois finais', 'Toca los dos finales')}
-            copy={w('They begin the same.', 'Começam da mesma maneira.', 'Empiezan igual.')}
             lines={THEME.map((l) => l.notes.length)}
             won={w(
               'A question, and its answer',
@@ -192,7 +191,6 @@ export default function CloseLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(6)}
             tunes={[MOZART]}
             band={(gap, lead) => beside(joined(THEME_BASSES), THEME_LOW, gap, lead)}
             won={w('With Mozart’s left hand', 'Com a mão esquerda de Mozart', 'Con la izquierda de Mozart')}

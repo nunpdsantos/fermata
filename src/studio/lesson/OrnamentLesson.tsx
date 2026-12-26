@@ -84,11 +84,6 @@ export default function OrnamentLesson() {
           <Compare
             {...props}
             label={say.watch}
-            copy={w(
-              'Small signs, many notes.',
-              'Sinais pequenos, muitas notas.',
-              'Signos pequeños, muchas notas.',
-            )}
             two={[one('trill'), one('mordent')]}
             won={w('One sign, many notes', 'Um sinal, muitas notas', 'Un signo, muchas notas')}
             wonCopy={w(
@@ -102,7 +97,6 @@ export default function OrnamentLesson() {
           <Compare
             {...props}
             label={say.watch}
-            copy={w('And two more.', 'E mais dois.', 'Y dos más.')}
             two={[one('turn'), one('grace')]}
             won={w(
               'Four ways to dress a note',
@@ -161,7 +155,6 @@ export default function OrnamentLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(2)}
             tunes={[TURNS, TURCA]}
             band={(gap, lead, tune) => marching(octave.low, gap, lead, lengthOf(tune) - tune.up!)}
             won={[w('And now all of it', 'E agora toda', 'Y ahora toda'), w('Bravo!', 'Bravo!', '¡Bravo!')]}

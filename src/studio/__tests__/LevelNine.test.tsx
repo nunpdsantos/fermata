@@ -74,7 +74,7 @@ const allRight = () =>
 describe('The dominant seventh', () => {
   it('is a major chord with one more note on top', async () => {
     open('dominant', 'add');
-    expect([heading(), copy()]).toEqual(['Add F on top', 'Skip one more note, as before.']);
+    expect([heading(), copy()]).toEqual(['Add F on top', '']);
     await press(64);
     expect(heading()).toMatch(/^✗/);
     await press(65);
@@ -110,7 +110,7 @@ describe('The dominant seventh', () => {
     expect(heading()).toBe('✓Home: C major');
     cleanup();
     open('dominant', 'party');
-    expect(copy()).toBe('G7 instead of G.');
+    expect(all('.ft-pads button').map((x) => x.textContent)).toContain('G7');
     await strum('Start', PARTY_7, PACES[0]);
     expect([heading(), copy()]).toEqual(['✓What a party!', 'Happy Birthday']);
   });

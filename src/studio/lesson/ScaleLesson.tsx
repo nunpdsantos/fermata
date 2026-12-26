@@ -58,7 +58,7 @@ export default function ScaleLesson() {
             counted
           />
         ),
-        play: (props) => <InTime {...props} {...say.time} copy={say.four} tunes={[UP]} />,
+        play: (props) => <InTime {...props} {...say.time} tunes={[UP]} />,
         home: (props) => (
           <Quiz
             {...props}

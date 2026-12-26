@@ -27,15 +27,13 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
   const words = JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, 'utf8'));
   /** The app's own word, by its key. */
   const app = (key: string) => key.split('.').reduce((node, part) => node[part], words) as unknown as string;
-  const tab = (page: Page, key: string) => page.locator('.ft-paths').getByRole('button', { name: app(key), exact: true }).click();
-  /** Learn's first screen: once more when it brings back a lesson left half done, as the hints say. */
-  const home = async (page: Page) => {
-    await tab(page, 'nav.learn');
-    await expect(page.locator('.ft-topics')).toHaveCount(0);
-    if ((await page.locator('.ft-lesson').getAttribute('data-step')) !== 'home') await tab(page, 'nav.learn');
-    await on(page, 'home');
+  /** One of the three places in the bar, by its name. */
+  const place = (page: Page, name: string) => page.locator('.ft-paths').getByRole('button', { name, exact: true }).click();
+  const explore = (page: Page) => place(page, app('nav.explore'));
+  const lessons = async (page: Page) => {
+    await place(page, label('lessons'));
+    await on(page, 'path');
   };
-  const lessons = (page: Page) => page.locator('.ft-line', { hasText: label('lessons') }).click();
   const foot = (page: Page, id: StudioLabel) => page.locator('.ft-topics').getByRole('button', { name: label(id) }).click();
   /** The hint names what is about to be pressed. */
   const says = (which: 'new' | 'player', id: string, ...names: string[]) => {
@@ -61,21 +59,24 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await page.getByRole('button', { name: label('neckFacing') }).click();
     await expect(page.locator('.ft-guitar').first()).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    // n5: the levels, behind the first line at home.
-    says('new', 'n5', app('nav.learn'), label('lessons'), label('firstNotes'));
-    await home(page);
+    // n5: the lessons, by the bar.
+    says('new', 'n5', label('lessons'), label('firstNotes'));
     await lessons(page);
     await expect(page.locator('.ft-map h2', { hasText: label('firstNotes') })).toContainText('2');
     // n6: the band.
     says('new', 'n6', app('nav.explore'), label('playAlong'));
-    await tab(page, 'nav.explore');
+    await explore(page);
     await expect(page.locator('.ft-topics button[aria-pressed="true"]')).toHaveText(label('playAlong'));
     await main(page).click();
     // n8: where to tell somebody.
     says('new', 'n8', app('report.menuItem'));
     await page.locator('[data-testid="app-menu"] button').first().click();
     await expect(page.getByRole('menuitem', { name: app('report.menuItem') })).toBeVisible();
-    // n7: opened again from the sheet, the next lesson is waiting.
+    // n7: opened again from the sheet, the next lesson is waiting; and "Home" shows it from anywhere.
+    says('new', 'n7', label('home'));
+    await page.keyboard.press('Escape');
+    await place(page, label('home'));
+    await on(page, 'home');
     await page.goto(openAppHref(lang));
     await on(page, 'home');
     await expect(page.locator('.ft-go')).toBeVisible();
@@ -92,7 +93,7 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await expect(page.locator('.ft-lesson[data-step="first"]')).toHaveCount(0);
     // p2: four chords, then the song.
     says('player', 'p2', app('nav.explore'), label('chords'), label('playSong'));
-    await tab(page, 'nav.explore');
+    await explore(page);
     await foot(page, 'chords');
     for (const i of [0, 1, 2, 3]) await page.locator('.ft-song button').nth(i).click();
     await page.getByRole('button', { name: label('playSong') }).click();
@@ -133,8 +134,7 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     expect(sheet[lang].guide.sections[4].items[3]).toContain(idea);
     await page.keyboard.press('Escape');
     // p7: grade 2, the first note of its chords.
-    says('player', 'p7', app('nav.learn'), label('lessons'), label('chords'));
-    await home(page);
+    says('player', 'p7', label('lessons'), label('chords'));
     await lessons(page);
     await page.locator('.ft-grades button').nth(1).click();
     await page.locator('.ft-map section', { hasText: label('chords') }).locator('.ft-climb button').first().click();

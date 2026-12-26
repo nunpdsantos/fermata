@@ -293,9 +293,9 @@ export function useReading(step: ReadStep, player: Player): Screens {
           label={say.read}
           ask={w('Play it to the end', 'Toca até ao fim', 'Tócala hasta el final')}
           copy={w(
-            'The first line asks, the second answers.',
-            'A primeira linha pergunta, a segunda responde.',
-            'La primera línea pregunta, la segunda responde.',
+            'One line asks, the other answers.',
+            'Uma linha pergunta, a outra responde.',
+            'Una línea pregunta, la otra responde.',
           )}
           lines={[page.half, page.notes.length - page.half]}
           won={w('A question, and its answer', 'Uma pergunta e a resposta', 'Una pregunta y su respuesta')}
@@ -308,7 +308,6 @@ export function useReading(step: ReadStep, player: Player): Screens {
           {...props}
           {...say.time}
           ask={w('Eight bars, in time', 'Oito compassos, a tempo', 'Ocho compases, a tiempo')}
-          copy={say.lead(4)}
           tunes={others.slice(0, 2)}
           paces={PACES}
           more={w('Another tune', 'Outra melodia', 'Otra melodía')}
@@ -397,7 +396,6 @@ export function useReading(step: ReadStep, player: Player): Screens {
         <InTime
           {...props}
           {...say.time}
-          copy={say.lead(4)}
           tunes={made.tunes}
           paces={PACES}
           more={w('Another one', 'Outros quatro', 'Otros cuatro')}
@@ -481,7 +479,6 @@ export function useReading(step: ReadStep, player: Player): Screens {
           {...props}
           {...say.time}
           ask={w('Play the first half', 'Toca a primeira metade', 'Toca la primera mitad')}
-          copy={say.lead(bar)}
           won={w('Half way there', 'Já vai a meio', 'Ya vas por la mitad')}
           tunes={[linesOf(seen, 0, 2)]}
           paces={PACES}
@@ -493,7 +490,6 @@ export function useReading(step: ReadStep, player: Player): Screens {
           {...props}
           {...say.time}
           ask={w('Play the whole page', 'Toca a página inteira', 'Toca la página entera')}
-          copy={say.lead(bar)}
           won={w('You read a whole page!', 'Leste uma página inteira!', '¡Has leído una página entera!')}
           tunes={[all(seen)]}
           paces={PACES}
@@ -506,7 +502,6 @@ export function useReading(step: ReadStep, player: Player): Screens {
           {...props}
           {...say.time}
           ask={w('A new page, first time', 'Uma página nova, à primeira', 'Página nueva, a la primera')}
-          copy={say.lead(fresh.bar!)}
           won={w('At first sight!', 'À primeira vista!', '¡A primera vista!')}
           tunes={[all(fresh)]}
           paces={PACES}
@@ -603,9 +598,9 @@ export function useReading(step: ReadStep, player: Player): Screens {
           notes={[5, 0, 12]}
           hints={[
             w(
-              'On the line between the two dots of the clef.',
-              'Na linha entre os dois pontos da clave.',
-              'En la línea entre los dos puntos de la clave.',
+              'Its line is between the two dots.',
+              'A linha dele está entre os dois pontos.',
+              'Su línea está entre los dos puntos.',
             ),
             w('Lower, in a space.', 'Mais abaixo, num espaço.', 'Más abajo, en un espacio.'),
             w(
@@ -687,9 +682,9 @@ export function useReading(step: ReadStep, player: Player): Screens {
           notes={[12, 16, 9]}
           hints={[
             w(
-              'On the middle line, where the clef points.',
-              'Na linha do meio, para onde a clave aponta.',
-              'En la línea del medio, donde señala la clave.',
+              'The clef points at its line.',
+              'A clave aponta para a linha dele.',
+              'La clave señala su línea.',
             ),
             w('Up to the next line.', 'Na linha logo acima.', 'En la línea de encima.'),
             w('One line below the middle.', 'Uma linha abaixo do meio.', 'Una línea por debajo del medio.'),
@@ -740,9 +735,9 @@ export function useReading(step: ReadStep, player: Player): Screens {
           label={say.look}
           ask={w('Step, skip or the same?', 'Passo, salto ou a mesma?', '¿Paso, salto o la misma?')}
           copy={w(
-            'A step goes next door. A skip jumps over.',
-            'O passo vai para o lado. O salto passa por cima.',
-            'El paso va al lado. El salto pasa por encima.',
+            'Step: next door. Skip: jumps one.',
+            'Passo: a do lado. Salto: salta uma.',
+            'Paso: la de al lado. Salto: salta una.',
           )}
           cards={made.ways.map(([a, b]): Card => {
             const right = Math.min(2, Math.abs(OCTAVE.indexOf(a) - OCTAVE.indexOf(b)));
@@ -797,11 +792,8 @@ export function useReading(step: ReadStep, player: Player): Screens {
         {...props}
         {...say.time}
         ask={
-          step === 'sight'
-            ? w('Play it the first time', 'Toca à primeira', 'Tócala a la primera')
-            : say.time.ask
+          step === 'sight' ? w('Play it the first time', 'Toca à primeira', 'Tócala a la primera') : undefined
         }
-        copy={say.lead(made.tunes[0].bar!)}
         tunes={made.tunes}
         paces={PACES}
         more={w('Another tune', 'Outra melodia', 'Otra melodía')}

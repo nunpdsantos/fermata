@@ -73,8 +73,8 @@ export default function TurnLesson() {
             ask={w('Which chord is this?', 'Que acorde é este?', '¿Qué acorde es este?')}
             copy={w(
               'The note above the wide gap names it.',
-              'A nota acima do espaço maior dá-lhe o nome.',
-              'La nota sobre el hueco más ancho le da nombre.',
+              'O nome está acima do espaço largo.',
+              'El nombre está sobre el hueco ancho.',
             )}
             cards={deal(GAPS, runs, ({ root, position }) => ({
               notes: [pile(turned(root, position))],
@@ -135,7 +135,6 @@ export default function TurnLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[BROKEN]}
             wonCopy={w(
               'Many songs are accompanied like this.',

@@ -282,9 +282,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Busca dónde aprenderías a leer notas escritas. No hace falta que lo hagas ahora.',
         },
         hint: {
-          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap “{{studio:lessons}}”. Each line of music is a group of lessons: “{{studio:firstNotes}}” is the second one.',
-          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega em «{{studio:lessons}}». Cada linha de música é um grupo de aulas: «{{studio:firstNotes}}» é o segundo.',
-          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa «{{studio:lessons}}». Cada línea de música es un grupo de lecciones: «{{studio:firstNotes}}» es el segundo.',
+          en: 'Tap “{{studio:lessons}}”, at the top of the screen. Each line of music is a group of lessons: “{{studio:firstNotes}}” is the second one.',
+          pt: 'Carrega em «{{studio:lessons}}», no topo do ecrã. Cada linha de música é um grupo de aulas: «{{studio:firstNotes}}» é o segundo.',
+          es: 'Pulsa «{{studio:lessons}}», arriba. Cada línea de música es un grupo de lecciones: «{{studio:firstNotes}}» es el segundo.',
         },
       },
       {
@@ -309,9 +309,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Cierra Fermatina del todo. Vuelve a abrirla con el botón de arriba y sigue donde lo dejaste.',
         },
         hint: {
-          en: '{{app:nav.learn}} always shows your next lesson, with one big button.',
-          pt: '{{app:nav.learn}} mostra sempre a tua próxima lição, com um só botão grande.',
-          es: '{{app:nav.learn}} muestra siempre tu próxima lección, con un solo botón grande.',
+          en: '“{{studio:home}}”, at the top of the screen, always shows your next lesson, with one big button.',
+          pt: '«{{studio:home}}», no topo do ecrã, mostra sempre a tua próxima lição, com um só botão grande.',
+          es: '«{{studio:home}}», arriba, muestra siempre tu próxima lección, con un solo botón grande.',
         },
       },
     ],
@@ -411,9 +411,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Salta hacia adelante: abre «{{studio:threeAtOnce}}», la primera lección de «{{studio:chords}}», en el grado 2.',
         },
         hint: {
-          en: 'On the first screen of {{app:nav.learn}} (tap {{app:nav.learn}} once more if a lesson is open), tap “{{studio:lessons}}”, then the 2 at the top. Each line of music is a group of lessons and each note is a lesson. Tap the first note of “{{studio:chords}}”. You can do any lesson.',
-          pt: 'No primeiro ecrã de {{app:nav.learn}} (carrega outra vez em {{app:nav.learn}} se houver uma lição aberta), carrega em «{{studio:lessons}}» e depois no 2, em cima. Cada linha de música é um grupo de aulas e cada nota é uma aula. Carrega na primeira nota de «{{studio:chords}}». Podes fazer qualquer aula.',
-          es: 'En la primera pantalla de {{app:nav.learn}} (pulsa {{app:nav.learn}} otra vez si hay una lección abierta), pulsa «{{studio:lessons}}» y después el 2, arriba. Cada línea de música es un grupo de lecciones y cada nota es una lección. Pulsa la primera nota de «{{studio:chords}}». Puedes hacer cualquier lección.',
+          en: 'Tap “{{studio:lessons}}”, at the top of the screen, then the 2. Each line of music is a group of lessons and each note is a lesson. Tap the first note of “{{studio:chords}}”. You can do any lesson.',
+          pt: 'Carrega em «{{studio:lessons}}», no topo do ecrã, e depois no 2. Cada linha de música é um grupo de aulas e cada nota é uma aula. Carrega na primeira nota de «{{studio:chords}}». Podes fazer qualquer aula.',
+          es: 'Pulsa «{{studio:lessons}}», arriba, y después el 2. Cada línea de música es un grupo de lecciones y cada nota es una lección. Pulsa la primera nota de «{{studio:chords}}». Puedes hacer cualquier lección.',
         },
       },
       { id: 'p8', goal: TELL_GOAL, hint: TELL_HINT },
@@ -490,9 +490,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'En un piano o una guitarra: toca la melodía de la primera lección en tu instrumento, con el micrófono activado.',
         },
         where: {
-          en: '{{app:nav.learn}} → “{{studio:firstTune}}”, the first note of level 1. At the top of the screen, choose the instrument you are holding.',
-          pt: '{{app:nav.learn}} → «{{studio:firstTune}}», a primeira nota do nível 1. No topo do ecrã, escolhe o instrumento que vais tocar.',
-          es: '{{app:nav.learn}} → «{{studio:firstTune}}», la primera nota del nivel 1. En la parte de arriba de la pantalla, elige el instrumento que vas a tocar.',
+          en: '“{{studio:lessons}}” → “{{studio:firstTune}}”, the first note of grade 1. At the top of the screen, choose the instrument you are holding.',
+          pt: '«{{studio:lessons}}» → «{{studio:firstTune}}», a primeira nota do grau 1. No topo do ecrã, escolhe o instrumento que vais tocar.',
+          es: '«{{studio:lessons}}» → «{{studio:firstTune}}», la primera nota del grado 1. En la parte de arriba de la pantalla, elige el instrumento que vas a tocar.',
         },
         expect: {
           en: 'Each right note moves the tune on, even when the same note comes twice. A wrong note is marked, and you try again.',

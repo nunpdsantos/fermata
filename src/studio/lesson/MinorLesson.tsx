@@ -39,7 +39,6 @@ export default function MinorLesson() {
           <Compare
             {...props}
             label={say.watch}
-            copy={w('The same tune, twice.', 'A mesma melodia, duas vezes.', 'La misma melodía, dos veces.')}
             two={[
               { name: major, tune: JACQUES, copy: w('With ', 'Com ', 'Con ') + name(4) + '.', spot: [4] },
               {
@@ -95,7 +94,6 @@ export default function MinorLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[DARKER]}
             wonCopy={
               <>

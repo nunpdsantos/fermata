@@ -69,7 +69,6 @@ export default function CircleLesson() {
             {...props}
             {...walk}
             label={w('Down in fifths', 'Descer por quintas', 'Bajar por quintas')}
-            copy={w('Now the other way round.', 'Agora no outro sentido.', 'Ahora en el otro sentido.')}
             asks={asks(BACK)}
             span={BACK_SPAN}
             flats={FLATS}
@@ -90,9 +89,9 @@ export default function CircleLesson() {
             label={say.look}
             ask={w('Which major key is this?', 'Que tonalidade maior é?', '¿Qué tonalidad mayor es?')}
             copy={
-              w('Each ♯: a fifth up from ', 'Cada ♯: uma quinta acima de ', 'Cada ♯: una quinta sobre ') +
+              w('♯: a fifth up from ', '♯: uma quinta acima de ', '♯: una quinta sobre ') +
               major(0) +
-              w('. Each ♭: a fifth down.', '. Cada ♭: abaixo.', '. Cada ♭: debajo.')
+              w('. ♭: a fifth down.', '. ♭: abaixo.', '. ♭: debajo.')
             }
             cards={deal(WHICH_KEY, runs, ({ signature, from }) => ({
               notes: [{ n: 0, hidden: true }],
@@ -153,7 +152,6 @@ export default function CircleLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(5)}
             tunes={[SLEEVES]}
             paces={SLOW}
             wonCopy={<cite>Greensleeves</cite>}

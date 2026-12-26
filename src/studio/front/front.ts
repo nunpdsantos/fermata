@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { FRONT_KEY, readSteps } from '../courseSave';
 import { closeLesson, openLesson, useLesson } from '../lesson/place';
-import { exploreFromMap, onLearnTab, setStudio, showPath, useStudio } from '../session';
+import { exploreFromMap, showPath, useStudio } from '../session';
 import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
 import { COURSE, EARNED, LEVELS, placeIn, practiceNow, type Lesson, type SongId } from './course';
 import { ODE } from './ode';
@@ -245,20 +245,12 @@ export const openHome = () => {
   useFront.setState(HOME);
   keep({ past: true, tune: false });
   showPath('learn');
-  setStudio({ lesson: false });
 };
 /** The map of the lessons, the same way. */
 export const openCourse = () => {
   openHome();
   showCourse(true);
 };
-// The Learn tab goes home, from a lesson, from a song and from the first tune played again.
-onLearnTab(() => {
-  closeLesson();
-  useFront.setState(HOME);
-  offerChords(false);
-  if (useFront.getState().past) showTune(false);
-});
 /** Where the learner is in the course: what has been played of it, and what comes next. */
 export function useCourse() {
   const level = useFront((s) => s.level);

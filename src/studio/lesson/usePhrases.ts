@@ -3,11 +3,13 @@ import { useWords } from '../words';
 /** What the lessons say more than once. */
 export function usePhrases() {
   const { w } = useWords();
-  /** Under "Play it in time", or "Tap": what the numbers after "Get ready" are for. */
-  const lead = (beats: number, tap?: boolean) =>
-    w('Press Start, count to ', 'Carrega em Começar, conta até ', 'Pulsa Empezar, cuenta hasta ') +
-    beats +
-    (tap ? w(' and tap.', ' e bate.', ' y toca.') : w(' and play.', ' e toca.', ' y toca.'));
+  /** What is said of a line to play or tap with the beat: people read only the title, so the count is in it. */
+  const count = (beats: number, tap?: boolean) =>
+    tap
+      ? w('Count to ', 'Conta até ', 'Cuenta ') +
+        beats +
+        w(', tap each note', ', bate cada nota', ' y toca cada nota')
+      : w('Count to ', 'Conta até ', 'Cuenta hasta ') + beats + w(', then play', ' e toca', ' y toca');
   return {
     watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
     follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),
@@ -30,22 +32,21 @@ export function usePhrases() {
     hear: w('Hear them', 'Ouvir', 'Oírlas'),
     two: w('Two more', 'Outras duas', 'Otras dos'),
     other: w('Another note', 'Outra nota', 'Otra nota'),
+    /** Where the title is not the count, because something else has to be known. */
+    each: w('Tap once for each note', 'Bate uma vez por nota', 'Da un toque por nota'),
     /** A line tapped on the drum as it goes by. */
     tap: {
       label: w('Tap it', 'Bate', 'Tócalo'),
-      ask: w('Tap once for each note', 'Bate uma vez por nota', 'Da un toque por nota'),
       won: w('You tapped it in time', 'Bateste a tempo', 'Lo has tocado a tiempo'),
     },
     /** A line played as it goes by. */
     time: {
       label: w('With the beat', 'Com a pulsação', 'Con el pulso'),
-      ask: w('Play it in time', 'Toca a tempo', 'Tócala a tiempo'),
       won: w('You read it in time', 'Leste a tempo', 'La has leído a tiempo'),
     },
-    /** The same, to any number. */
-    lead,
-    four: lead(4),
-    three: lead(3),
+    count,
+    /** The same, where one bar alone would leave next to nothing to count. */
+    bars: w('Count two bars, then play', 'Conta dois compassos e toca', 'Cuenta dos compases y toca'),
     /** A button to press, by what is written on it; "Now" once another has been. */
     press: (name: string, now?: boolean) =>
       (now ? w('Now tap “', 'Agora carrega em “', 'Ahora pulsa “') : w('Tap “', 'Carrega em “', 'Pulsa “')) +

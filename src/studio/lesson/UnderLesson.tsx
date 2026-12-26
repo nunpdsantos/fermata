@@ -94,7 +94,6 @@ export default function UnderLesson() {
             {...props}
             {...pads}
             ask={w('Play the chords in time', 'Toca os acordes a tempo', 'Toca los acordes a tiempo')}
-            copy={say.four}
             line={STAR}
             won={w('You played along', 'Acompanhaste a melodia', 'Has acompañado la melodía')}
             wonCopy={w(
@@ -109,7 +108,6 @@ export default function UnderLesson() {
             {...props}
             {...pads}
             ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
-            copy={say.three}
             line={PARTY}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}
             wonCopy={w('Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz')}

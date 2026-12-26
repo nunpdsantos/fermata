@@ -130,13 +130,8 @@ export default function HalfLesson() {
             ask={ask}
             copy={
               piano
-                ? w('Only ', 'Só ', 'Solo ') +
-                  gaps.join(w(' and ', ' e ', ' y ')) +
-                  w(
-                    ' have no black key between.',
-                    ' não têm tecla preta pelo meio.',
-                    ' no tienen tecla negra en medio.',
-                  )
+                ? gaps.join(w(' and ', ' e ', ' y ')) +
+                  w(': no black key.', ': sem tecla preta.', ': sin tecla negra.')
                 : gaps.join(w(' and ', ' e ', ' y ')) +
                   w(': neighbouring frets.', ': trastes vizinhos.', ': trastes vecinos.')
             }

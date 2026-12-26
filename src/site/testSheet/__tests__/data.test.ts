@@ -122,7 +122,7 @@ describe('app labels come from the app, by key', () => {
   it('the keys the sheet uses (the list in CLAUDE.md and the report)', () => {
     expect(usedAppKeys()).toEqual([
       'metronomeToolEntry.menuItem', 'micSwitchEntry.label', 'micSwitchEntry.off', 'midiInput.title', 'midiInput.toggle', 'nav.explore',
-      'nav.languageLabel', 'nav.learn', 'progression.capoIdea', 'progression.capoIdeas', 'progression.tempo', 'report.menuItem', 'report.offline',
+      'nav.languageLabel', 'progression.capoIdea', 'progression.capoIdeas', 'progression.tempo', 'report.menuItem', 'report.offline',
       'settings.title', 'tunerEntry.menuItem',
     ]);
   });

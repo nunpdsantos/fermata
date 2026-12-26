@@ -25,7 +25,6 @@ export default function ChangeLesson() {
             ask={
               w('Press ', 'Carrega no ', 'Pulsa ') + name(1) + w(' on every 1', ' em cada 1', ' en cada 1')
             }
-            copy={say.four}
             line={STEADY}
             pads={[1]}
             won={w('Right on the beat', 'Mesmo no tempo', 'Justo en el pulso')}
@@ -36,8 +35,11 @@ export default function ChangeLesson() {
           <PadTime
             {...props}
             label={label}
-            ask={w('Play the chords in time', 'Toca os acordes a tempo', 'Toca los acordes a tiempo')}
-            copy={w('One press for each box.', 'Um toque por caixa.', 'Un toque por casilla.')}
+            ask={w(
+              'One press for each box, in time',
+              'Um toque por caixa, a tempo',
+              'Un toque por casilla, a tiempo',
+            )}
             line={TO_FOUR}
             pads={[1, 4]}
             won={w('You changed in time', 'Mudaste a tempo', 'Has cambiado a tiempo')}
@@ -60,7 +62,6 @@ export default function ChangeLesson() {
             {...props}
             label={label}
             ask={w('Press on 1 and on 3', 'Carrega no 1 e no 3', 'Pulsa en el 1 y en el 3')}
-            copy={w('Two chords in each bar.', 'Dois acordes em cada compasso.', 'Dos acordes en cada compás.')}
             line={QUICK}
             pads={[1, 4, 5]}
             won={w('Quick hands', 'Mãos rápidas', 'Manos rápidas')}

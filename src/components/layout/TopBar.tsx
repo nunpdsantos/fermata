@@ -169,9 +169,9 @@ export function TopBar() {
   const tiny = useMediaQuery('(max-width: 359px)');
   const phone = useMediaQuery('(max-width: 639px)');
   const tablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
-  const narrow = !studio && (tiny || (micShown && phone));
-  const path = useStudio(s=>s.path);
-  const at = useStudio(s=>s.at);
+  const narrow = tiny || (!studio && micShown && phone);
+  // Always one of the three, on whatever screen: the Quiz and Theory are reached from home.
+  const at = useStudio(s=>view!=='explore'?'home':s.path==='learn'?s.at:'explore');
   const usedClassic = useStudio(s=>s.classic);
   const instrument = useAppStore(s=>s.instrument);
   const text = (en:string, pt:string, es:string) => i18n.language.startsWith('pt') ? pt : i18n.language.startsWith('es') ? es : en;
@@ -214,9 +214,9 @@ export function TopBar() {
 
       {studio ? (
         <nav className="ft-paths" aria-label={t('nav.appViews')}>
-          <button id="tab-home" aria-pressed={view==='explore'&&path==='learn'&&at==='home'} onClick={()=>void toPlace('home')}><FermatinaMark size={22} className="app-mark" />{text('Home','Início','Inicio')}</button>
-          <button id="tab-lessons" aria-pressed={view==='explore'&&path==='learn'&&at==='lessons'} onClick={()=>void toPlace('lessons')}>{text('Lessons','Aulas','Lecciones')}</button>
-          <button id="tab-explore" aria-pressed={view==='explore'&&path==='explore'} onClick={openExplore}>{t('nav.explore')}</button>
+          <button id="tab-home" aria-pressed={at==='home'} onClick={()=>void toPlace('home')}><FermatinaMark size={22} className="app-mark" />{text('Home','Início','Inicio')}</button>
+          <button id="tab-lessons" aria-pressed={at==='lessons'} onClick={()=>void toPlace('lessons')}>{text('Lessons','Aulas','Lecciones')}</button>
+          <button id="tab-explore" aria-pressed={at==='explore'} onClick={openExplore}>{t('nav.explore')}</button>
         </nav>
       ) : <Segment
         mode="tabs"

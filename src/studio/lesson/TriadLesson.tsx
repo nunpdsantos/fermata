@@ -73,7 +73,6 @@ export default function TriadLesson() {
             {...props}
             label={say.ears}
             ask={w('How many notes?', 'Quantas notas?', '¿Cuántas notas?')}
-            copy={w('They sound together.', 'Soam ao mesmo tempo.', 'Suenan a la vez.')}
             cards={deal(HOW_MANY, runs, (notes) => ({
               notes: [{ n: 0, hidden: true }],
               shown: [pile(notes)],
@@ -91,11 +90,6 @@ export default function TriadLesson() {
           <PadLine
             {...props}
             label={w('One press each', 'Um toque cada', 'Un toque cada uno')}
-            copy={w(
-              'One button, a whole chord.',
-              'Um botão, um acorde inteiro.',
-              'Un botón, un acorde entero.',
-            )}
             line={{ chords: FIRST_CHANGE, beats: FIRST_CHANGE.map(() => 4), row: FIRST_CHANGE.length }}
             pads={[1, 4]}
             won={w('You changed chords', 'Mudaste de acorde', 'Has cambiado de acorde')}

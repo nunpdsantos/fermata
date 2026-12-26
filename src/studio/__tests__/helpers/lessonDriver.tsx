@@ -90,6 +90,20 @@ export const looks = () => all('.ft-score .ft-head').map((x) => x.dataset.look);
 export const next = () => all('.ft-here[data-look="next"]').length;
 export const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
 export const copy = () => document.querySelector('.ft-copy')!.textContent;
+/**
+ * What a screen asks for. Its title is all that most people read (release 35):
+ * one line, or two where nothing follows it; and what cannot be done without,
+ * how far to count or how much a bar holds, is never only in the line below.
+ */
+export const asksOneThing = (at: string) => {
+  const [title, second] = [heading()!, copy()!];
+  expect(title.length, at).toBeGreaterThan(3);
+  expect(title.length, title).toBeLessThan(second ? 28 : 36);
+  if (!document.querySelector('.ft-copy small')) expect(second.length, second).toBeLessThan(46);
+  expect(second, at).not.toMatch(
+    /count to \d|conta até \d|cuenta (hasta )?\d|(four|three|quatro|três|cuatro|tres) (beats|tempos|tiempos)/i,
+  );
+};
 export const ready = () => document.querySelector('.ft-foot [data-ready]') !== null;
 export const heard = () => audio.phrases.at(-1)!.map((n) => midi(n.note));
 export const finish = async () => {
@@ -175,9 +189,7 @@ export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentTy
     for (const id of Object.keys(screens) as K[])
       for (const step of LESSONS[id]) {
         open(id, step as never);
-        const title = heading()!;
-        expect(title.length, id + step).toBeGreaterThan(3);
-        expect(title.length, title).toBeLessThan(28);
+        asksOneThing(id + step);
         expect(all('.ft-scroll [data-call]').length, id + step).toBeGreaterThan(0);
         expect(ready(), id + step).toBe(false);
         // Nothing looks like the way on until there is one.

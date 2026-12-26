@@ -27,7 +27,6 @@ export default function SongLesson() {
             {...props}
             {...chords}
             label={w('Its chords', 'Os acordes', 'Los acordes')}
-            copy={w('The tune waits for you.', 'A melodia espera por ti.', 'La melodía te espera.')}
             won={w('Those are its chords', 'São estes os acordes', 'Esos son sus acordes')}
             wonCopy={TITLE}
           />
@@ -38,7 +37,6 @@ export default function SongLesson() {
             {...chords}
             label={say.time.label}
             ask={w('Now play them in time', 'Agora toca-os a tempo', 'Ahora tócalos a tiempo')}
-            copy={say.four}
             won={w('You played the song', 'Tocaste a canção', 'Has tocado la canción')}
             wonCopy={TITLE}
           />
@@ -61,7 +59,6 @@ export default function SongLesson() {
             {...props}
             label={w('With a band', 'Com uma banda', 'Con una banda')}
             ask={w('Play it with the band', 'Toca com a banda', 'Toca con la banda')}
-            copy={say.four}
             tunes={[tune]}
             band={(gap, lead) => band(MARCH, home, gap, lead)}
             won={w('You can play a song', 'Já tocas uma canção', 'Ya tocas una canción')}

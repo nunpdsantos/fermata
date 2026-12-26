@@ -141,7 +141,7 @@ describe('Two strange scales', () => {
 describe('Four kinds of chord', () => {
   it('major turns augmented with its top note, spelt with a sharp', async () => {
     open('aug', 'raise');
-    expect([heading(), copy()]).toEqual(['Raise the top note', 'From G, a half step up.']);
+    expect([heading(), copy()]).toEqual(['Raise the top note a half step', '']);
     await press(68);
     expect(heading()).toBe('✓C augmented');
     await click('Another chord');
@@ -153,7 +153,7 @@ describe('Four kinds of chord', () => {
   });
   it('four answers, by sight and by ear', async () => {
     open('aug', 'look');
-    expect(choices()).toEqual(['Major', 'Minor', 'Diminished', 'Augmented']);
+    expect(choices()).toEqual(['Major4 + 3', 'Minor3 + 4', 'Diminished3 + 3', 'Augmented4 + 4']);
     await choose(3);
     expect(heading()).toBe('✓Yes, augmented');
     cleanup();
@@ -252,7 +252,7 @@ describe('Which note is the beat', () => {
     for (const n of BOURREE_BASS.notes) expect(bass).toContain(BASS_A + n);
     expect(copy()).toBe('Bourrée, Bach');
     await click(/Next/);
-    expect(copy()).toBe('Press Start, count to 2 and play.');
+    expect(heading()).toBe('Count to 2, then play');
     await perform('Start', ELISE_LINE, pace(0.5));
     expect(copy()).toBe('Für Elise, Beethoven');
     expect(ready()).toBe(true);

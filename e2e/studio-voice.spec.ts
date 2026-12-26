@@ -80,7 +80,7 @@ for (const size of [{}, { w: 844, h: 390 }, { w: 1440, h: 900, how: 'night' }])
     await expect(title(page)).toHaveText('✓You sang it!');
     await expect(lane(page)).toHaveAttribute('data-done', 'true');
     await look('sung');
-    await page.locator('.ft-tomap').click();
+    await page.locator('#tab-home').click();
     await on(page, 'home');
     await expect.poll(() => page.evaluate(() => (window as unknown as { streams: MediaStream[] }).streams.every((s) => s.getTracks().every((t) => t.readyState === 'ended')))).toBe(true);
     expect(v.errors).toEqual([]);

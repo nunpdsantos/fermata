@@ -122,9 +122,9 @@ export default function GroundLesson() {
             label={say.look}
             ask={w('Which chord fits on it?', 'Que acorde leva em cima?', '¿Qué acorde va encima?')}
             copy={w(
-              'The bass is its own note, or its third.',
-              'O baixo é a nota do acorde, ou a terceira.',
-              'El bajo es la nota del acorde, o su tercera.',
+              'The bass names it, or is its third.',
+              'O baixo dá-lhe o nome, ou é a terceira.',
+              'El bajo le da nombre, o es la tercera.',
             )}
             cards={deal(CARRIES, runs, ({ bass, root }) => ({
               notes: [{ ...write({ notes: [bass] })[0] }],
@@ -175,7 +175,6 @@ export default function GroundLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[LINE.tune]}
             band={(gap, lead) => over(LINE, octave.low, gap, lead)}
             wonCopy={w('You are the bass player.', 'O baixista és tu.', 'El bajista eres tú.')}
@@ -187,7 +186,6 @@ export default function GroundLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[CANON_BASS]}
             band={(gap, lead) => beside(VIOLIN, octave.low + 12, gap, lead)}
             won={w('You held it all up!', 'Aguentaste tudo!', '¡Lo has sostenido todo!')}

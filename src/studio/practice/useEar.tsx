@@ -928,9 +928,9 @@ export function useEar(step: EarStep, player: Player): Screens {
           made.open,
           ['half', 'deceptive'],
           w(
-            'One stops on the way, one goes elsewhere.',
-            'Uma para a meio, a outra vai a outro lado.',
-            'Una se para a medias, la otra va a otro sitio.',
+            'One stops halfway, one turns away.',
+            'Uma para a meio, a outra desvia-se.',
+            'Una se para a medias, otra se desvía.',
           ),
         ),
       all: (props) =>
@@ -948,7 +948,6 @@ export function useEar(step: EarStep, player: Player): Screens {
           {...ears}
           ask={w('Which way do they go?', 'Para onde vão?', '¿Hacia dónde van?')}
           first={w('Listen to two voices', 'Ouve duas vozes', 'Escucha dos voces')}
-          copy={w('One is high, one is low.', 'Uma é aguda, outra é grave.', 'Una es aguda, otra es grave.')}
           cards={made.motions.map(({ same, voices: { high, low } }): Card => {
             const lines = (tune: typeof high) => tune.notes.map((n, i) => ({ n, beats: tune.beats[i] }));
             const together = w('The same way', 'No mesmo sentido', 'En el mismo sentido');

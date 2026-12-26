@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emitExternalNote } from '../../services/externalNotes';
 import { useAppStore } from '../../state/store';
 import { EARNED, type SongId } from '../front/course';
-import { useFront } from '../front/front';
+import { openHome, useFront } from '../front/front';
 import Songs from '../front/Songs';
 import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
 import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
-import { openLearn, useStudio } from '../session';
+import { useStudio } from '../session';
 import { midi } from '../music';
 import { all, audio, click, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
 
@@ -70,10 +70,10 @@ describe('the list', () => {
     expect(heading()).toBe('✓You played it!');
     expect(useFront.getState().known).toEqual(['birthday']);
   });
-  it('is left by the Learn tab, for the path', () => {
-    useStudio.setState({ path: 'learn', lesson: false });
+  it('is left for home by the bar', () => {
+    useStudio.setState({ path: 'learn' });
     open('joy');
-    act(() => openLearn());
+    act(() => openHome());
     expect(useFront.getState().song).toBeNull();
   });
 });
@@ -104,7 +104,7 @@ describe('a song', () => {
     async (id) => {
       open(id);
       await click(/With the beat/);
-      expect(heading()).toBe('Play it in time');
+      expect(heading()).toMatch(/^Count (to \d|two bars), then play$/);
       await perform('Start', song(id), PACES[0] * FEELS[song(id).unit ?? 1].pace);
       expect(heading()).toBe('✓You played it!');
       expect(new Set(looks().filter((_, i) => song(id).notes[i] !== null))).toEqual(new Set(['right']));

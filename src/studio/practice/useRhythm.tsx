@@ -2,13 +2,13 @@ import { useState } from 'react';
 import type { Card } from '../lesson/cards';
 import { counts, countsOf } from '../lesson/keeping';
 import { figuresOf } from '../lesson/layOut';
-import { countedIn, exact, GAP, heardAt, starts } from '../lesson/pulse';
+import { exact, GAP, heardAt, starts } from '../lesson/pulse';
 import { InTime, Quiz, Watch } from '../lesson/reading';
 import { Rhythm } from '../lesson/Rhythm';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
-import { leadIn, sizeOf, type Sound, type Tune } from '../lesson/staff';
+import { sizeOf, type Sound, type Tune } from '../lesson/staff';
 import { useWords } from '../words';
 import {
   gaps,
@@ -163,9 +163,6 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
     ' ' +
     (n === 1 ? w('eighth note', 'colcheia', 'corchea') : w('eighth notes', 'colcheias', 'corcheas'));
   const another = w('Another one', 'Outra', 'Otra');
-  const first = made.taps[0];
-  /** What is counted before one of them. */
-  const lead = (tune: Tune<Sound>) => say.lead(leadIn(tune) / countedIn(tune.unit), true);
   const spoken = (cell: Cell) =>
     cell.map((b) => (b < 0 ? w('rest ', 'pausa ', 'silencio ') : '') + sizeOf(Math.abs(b))).join(', ');
   if (forHands(step)) {
@@ -226,7 +223,6 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
           {...two}
           label={w('Both hands', 'As duas mãos', 'Las dos manos')}
           ask={w('Now both hands', 'Agora as duas mãos', 'Ahora las dos manos')}
-          copy={lead(made.hands[0].high)}
           won={w('Two rhythms, one you', 'Dois ritmos ao mesmo tempo!', '¡Dos ritmos a la vez!')}
           duets={made.hands}
           taps={['low', 'high']}
@@ -336,24 +332,9 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
             ask={
               byEar
                 ? w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')
-                : step === 'rests'
-                  ? w('Which rest is missing?', 'Que pausa falta?', '¿Qué silencio falta?')
-                  : w('Which note is missing?', 'Que figura falta?', '¿Qué figura falta?')
-            }
-            copy={
-              byEar
-                ? undefined
                 : step === 'three'
-                  ? w(
-                      'Each bar holds three beats.',
-                      'Cada compasso tem três tempos.',
-                      'Cada compás tiene tres tiempos.',
-                    )
-                  : w(
-                      'Each bar holds four beats.',
-                      'Cada compasso tem quatro tempos.',
-                      'Cada compás tiene cuatro tiempos.',
-                    )
+                  ? w('Fill the bar: 3 beats', 'Completa os 3 tempos', 'Completa los 3 tiempos')
+                  : w('Fill the bar: 4 beats', 'Completa os 4 tempos', 'Completa los 4 tiempos')
             }
             cards={made.gaps.map(({ cells, gap, options, bar, unit }): Card => ({
               notes: cells.flatMap((c, i) =>
@@ -435,7 +416,6 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
       <InTime
         {...props}
         {...say.tap}
-        copy={lead(first)}
         tunes={made.taps}
         more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
         paces={SLOWER.includes(step) ? SLOW : PACES}

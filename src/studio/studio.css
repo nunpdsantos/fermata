@@ -53,10 +53,6 @@
   gap: 7px;
   font-weight: 600;
 }
-/* The way back to the course from Practise and the theory lessons. */
-.ft-backtomap {
-  color: var(--ft-green);
-}
 .ft-paths {
   height: 100%;
   gap: 32px;
@@ -110,6 +106,8 @@
 .ft-frame {
   /* How wide one column grows: a phone fills it, a big tablet held upright takes most of its width. */
   --page: clamp(680px, 84vw, 860px);
+  /* How big its title is. */
+  --q: clamp(40px, 4.4vw, 66px);
   height: 100%;
   box-sizing: border-box;
   display: flex;
@@ -183,7 +181,7 @@ html[data-metro-room] .ft-frame {
 }
 .ft-head h1,
 .ft-question {
-  font: 500 clamp(40px, 4.4vw, 66px)/1.06 var(--ft-serif);
+  font: 500 var(--q)/1.06 var(--ft-serif);
   letter-spacing: -0.055em;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -953,9 +951,8 @@ html[data-metro-room] .ft-frame {
   .ft-controls {
     padding: 0;
   }
-  .ft-head h1,
-  .ft-question {
-    font-size: clamp(35px, 9.35vw, 54px);
+  .ft-frame {
+    --q: clamp(35px, 9.35vw, 54px);
   }
   .ft-context {
     margin-bottom: 0;
@@ -1080,10 +1077,6 @@ html[data-metro-room] .ft-frame {
     min-width: 44px;
     padding-inline: 0;
   }
-  .ft-studio .app-topbar > div.flex:last-of-type > .ft-backtomap {
-    width: auto;
-    padding-inline: 6px;
-  }
   .ft-paths {
     font-size: 14px;
     gap: 14px;
@@ -1111,9 +1104,6 @@ html[data-metro-room] .ft-frame {
   }
 }
 @media (max-width: 380px) {
-  .ft-backtomap svg {
-    display: none;
-  }
   .ft-studio .app-topbar .app-brand {
     display: none;
   }
@@ -1138,18 +1128,14 @@ html[data-metro-room] .ft-frame {
   .ft-actions button {
     font-size: 15px;
   }
-  .ft-head h1,
-  .ft-question {
-    font-size: 32px;
+  .ft-frame {
+    --q: 32px;
   }
 }
 @media (max-width: 465px) {
   .ft-studio:is(:lang(pt), :lang(es)) .app-topbar .app-brand,
-  /* "Home", and the microphone's switch while it listens, take the name's place in the bar. */
-  .ft-studio .app-topbar:has(> .ft-tools :is(.mic-switch, .ft-backtomap)) .app-brand {
-    display: none;
-  }
-  .ft-tools:has(.mic-switch) .ft-backtomap svg {
+  /* The microphone's switch, while it listens, takes the name's place in the bar. */
+  .ft-studio .app-topbar:has(> .ft-tools .mic-switch) .app-brand {
     display: none;
   }
   .ft-studio:is(:lang(pt), :lang(es)) .ft-topics {
@@ -1198,9 +1184,8 @@ html[data-metro-room] .ft-frame {
 }
 /* Open and almost square: a title as big as its width asks for would take the board's room. */
 @media (min-width: 641px) and (max-width: 735px) and (min-height: 526px) and (max-height: 770px) {
-  .ft-head h1,
-  .ft-question {
-    font-size: 38px;
+  .ft-frame {
+    --q: 38px;
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {
@@ -1224,9 +1209,8 @@ html[data-metro-room] .ft-frame {
     font-size: 14px;
     border-block: 0 1px solid var(--ft-rule);
   }
-  .ft-head h1,
-  .ft-question {
-    font-size: clamp(24px, 4vw, 37px);
+  .ft-frame {
+    --q: clamp(24px, 4vw, 37px);
   }
   .ft-frame .ft-context,
   .ft-frame .ft-variants,

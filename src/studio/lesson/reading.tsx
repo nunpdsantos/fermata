@@ -40,6 +40,7 @@ import {
 import { ARROW } from './useHunt';
 import { useNames } from './useNames';
 import { useNearly } from './useNearly';
+import { usePhrases } from './usePhrases';
 import { useHelp } from './useHelp';
 import { useEight, useOctave } from './useOctave';
 import { useSlip } from './useSlip';
@@ -469,7 +470,8 @@ export function ReadLine({
 
 interface TimeProps extends StepProps {
   label: string;
-  ask: string;
+  /** What to do; without it, how far to count and then play, or tap. */
+  ask?: string;
   copy?: ReactNode;
   /** What to play: one line, or several, one after another. */
   tunes: readonly Tune<Sound>[];
@@ -512,6 +514,7 @@ export function InTime({
 }: TimeProps) {
   const { w } = useWords();
   const nearly = useNearly();
+  const say = usePhrases();
   const [round, setRound] = useState(0);
   const tune = tunes[round];
   const octave = useOctave(player, tune.span ?? span, tune.clef);
@@ -636,7 +639,8 @@ export function InTime({
             w('Play!', 'Toca!', '¡Toca!')
           )
         ) : (
-          ask
+          (ask ??
+          (!drum && leadIn(tune) > bar ? say.bars : say.count(leadIn(tune) / countedIn(tune.unit), drum)))
         )
       }
       copy={good ? wonCopy : !on && (help.copy ?? (over ? nearly.say(read).why : copy))}

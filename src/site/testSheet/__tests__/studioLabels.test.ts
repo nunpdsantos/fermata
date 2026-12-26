@@ -8,9 +8,12 @@ import { SHEET_LANGS } from '../model';
 const STUDIO = join(__dirname, '../../../studio');
 const source = (readdirSync(STUDIO, { recursive: true }) as string[])
   .filter((f) => /\.tsx?$/.test(f) && !f.includes('__tests__'))
+  // The bar's three places are the shell's.
+  .concat('../components/layout/TopBar.tsx')
   .map((f) => readFileSync(join(STUDIO, f), 'utf8'))
   .join('\n')
-  .replace(/\s+/g, ' ');
+  .replace(/\s+/g, ' ')
+  .replace(/','/g, "', '");
 /** The three words side by side, as `w(…)` and the course's names are written. */
 const written = (words: readonly string[]) => source.includes(words.map((x) => `'${x}'`).join(', '));
 

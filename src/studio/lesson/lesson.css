@@ -144,13 +144,29 @@
 .ft-lesson .ft-question:focus {
   outline: none;
 }
+/* The title says what to do. A second line is there only when it is needed as well, and it is read as part of the title: the same letters, never a footnote. */
+.ft-lesson .ft-ask {
+  --second: max(17px, min(var(--q) * 0.55, 30px));
+  /* A title of one line and a second of two, or a title of two: whichever is there, what is under it stays where it is. */
+  min-height: calc(var(--q) * 1.06 + var(--second) * 2.4 + 4px);
+}
 .ft-lesson .ft-copy {
   color: var(--text);
+  font: 500 var(--second)/1.2 var(--ft-serif);
+  letter-spacing: -0.025em;
   text-wrap: balance;
-  min-height: 3em;
+  max-width: 34ch;
+  margin-top: 4px;
+  min-height: 0;
 }
 .ft-lesson .ft-copy cite {
-  font: italic 500 1.06em/1 var(--ft-serif);
+  font: italic 500 1em/1 var(--ft-serif);
+}
+/* Not about the exercise: what the microphone does, what it costs. */
+.ft-lesson .ft-copy small {
+  display: block;
+  font: 400 15px/1.35 var(--ft-sans);
+  letter-spacing: 0;
 }
 .ft-count b {
   color: var(--ft-fire);
@@ -1196,9 +1212,6 @@
     gap: 16px;
     padding-bottom: 14px;
   }
-  .ft-lesson .ft-copy {
-    min-height: 2.7em;
-  }
   .ft-lesson .ft-actions {
     margin-top: 12px;
   }
@@ -1217,8 +1230,8 @@
     order: 2;
     margin-top: 0;
   }
-  .ft-lesson:has(.ft-paper) .ft-copy {
-    min-height: 1.35em;
+  .ft-lesson:has(:is(.ft-paper, .ft-chart, .ft-pads)) .ft-ask {
+    min-height: calc(var(--q) * 1.06 + var(--second) * 1.2 + 4px);
   }
   .ft-controls > .ft-paper {
     margin-top: 12px;
@@ -1226,9 +1239,6 @@
   .ft-controls:has(> .ft-choices) > .ft-paper {
     --tall: 100px;
     --least: 100px;
-  }
-  .ft-lesson:has(:is(.ft-chart, .ft-pads)) .ft-copy {
-    min-height: 1.35em;
   }
 }
 /* A screen is as tall as the phone leaves it, whatever the phone, its text size
@@ -1274,7 +1284,7 @@
   /* A drum for each hand takes what one would, up to half the width. */
   .ft-lesson .ft-drums {
     flex: 0 1 min(300px, 100cqw - 40px);
-    min-height: 128px;
+    min-height: 120px;
     margin-block: auto;
   }
   .ft-lesson .ft-drums[data-two] {
@@ -1636,9 +1646,6 @@
   .ft-lesson[data-step='tune'] .ft-choices:has(:nth-child(3)) button {
     min-height: 44px;
   }
-  .ft-lesson .ft-copy {
-    min-height: 2.7em;
-  }
   .ft-lesson .ft-ear button {
     min-height: 60px;
   }
@@ -1777,9 +1784,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     align-items: start;
   }
-  .ft-lesson .ft-copy {
+  .ft-lesson .ft-ask {
     min-height: 0;
-    margin-top: 4px;
   }
   .ft-lesson .ft-context {
     margin: 0;
@@ -1836,12 +1842,11 @@
     height: 18px;
     min-height: 0;
   }
-  .ft-lesson .ft-question {
-    font-size: 23px;
+  .ft-lesson {
+    --q: 23px;
   }
   .ft-lesson .ft-copy {
     margin-top: 1px;
-    line-height: 1.25;
   }
   .ft-lesson .ft-shape {
     --room: 38px;

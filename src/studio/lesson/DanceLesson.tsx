@@ -50,7 +50,6 @@ export default function DanceLesson() {
             {...props}
             label={w('With a band', 'Com uma banda', 'Con una banda')}
             ask={w('Now play it to dance', 'Agora toca para dançar', 'Ahora toca para bailar')}
-            copy={say.three}
             tunes={[DANCE]}
             band={oompah}
             won={w('You kept the dance going', 'A dança não parou', 'El baile no ha parado')}

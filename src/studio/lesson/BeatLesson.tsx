@@ -44,7 +44,9 @@ function Make({ player, done }: StepProps) {
               ? w('A little faster', 'Um pouco mais depressa', 'Un poco más rápido')
               : is === 'uneven'
                 ? w('Keep going, evenly', 'Continua, sempre igual', 'Sigue, siempre igual')
-                : w('Tap ', 'Bate ', 'Toca ') + MAKE + w(' times', ' vezes', ' veces')
+                : w('Tap ', 'Bate ', 'Toca ') +
+                  MAKE +
+                  w(' times, evenly', ' vezes, sempre igual', ' veces, siempre igual')
       }
       copy={
         made !== null ? (
@@ -53,9 +55,7 @@ function Make({ player, done }: StepProps) {
           </span>
         ) : is === 'uneven' ? (
           w('Red came early or late.', 'As vermelhas: cedo ou tarde.', 'Las rojas: pronto o tarde.')
-        ) : (
-          w('Evenly, like footsteps.', 'Sempre igual, como passos.', 'Siempre igual, como pasos.')
-        )
+        ) : null
       }
       stage={
         <Drum call={made === null} hit={hit}>
@@ -212,12 +212,7 @@ function Keep(props: StepProps) {
     <Round
       {...props}
       label={w('On your own', 'Sem ajuda', 'Sin ayuda')}
-      ask={w('Keep tapping in silence', 'Continua sem o som', 'Sigue sin el sonido')}
-      hint={w(
-        'After 4 taps the sound stops. Tap 8 more.',
-        'Ao fim de 4 batidas o som para. Bate mais 8.',
-        'Tras 4 toques el sonido para. Da 8 más.',
-      )}
+      ask={w('Tap 4, then 8 more in silence', 'Bate 4, e mais 8 em silêncio', 'Toca 4, y 8 más en silencio')}
       tapping={w('Tap along', 'Acompanha', 'Acompaña')}
       alone={w('Keep going!', 'Continua!', '¡Sigue!')}
       won={w('You kept the beat', 'Mantiveste a pulsação', 'Has mantenido el pulso')}
@@ -241,8 +236,7 @@ function Strong(props: StepProps) {
     <Round
       {...props}
       label={w('The strong beat', 'A pulsação forte', 'El pulso fuerte')}
-      ask={w('Tap once every 4 beats', 'Bate uma vez em cada 4', 'Toca uno de cada 4 pulsos')}
-      hint={w('Only on the strong one, the 1.', 'Só na mais forte, a 1.', 'Solo en el más fuerte, el 1.')}
+      ask={w('Tap only the 1 of every 4', 'Bate só no 1 de cada 4', 'Toca solo el 1 de cada 4')}
       tapping={w('Tap on 1', 'Bate no 1', 'Toca en el 1')}
       won={w('That is the strong beat', 'É essa a forte', 'Ese es el fuerte')}
       after={() =>
@@ -262,11 +256,10 @@ function Under(props: StepProps) {
     <Round
       {...props}
       label={w('In a tune', 'Numa melodia', 'En una melodía')}
-      ask={w('Tap the beat of a tune', 'Marca a pulsação da melodia', 'Marca el pulso de la melodía')}
-      hint={w(
-        'Evenly, as before: not on every note.',
-        'Sempre igual, como antes: não em cada nota.',
-        'Siempre igual, como antes: no en cada nota.',
+      ask={w(
+        'Tap the beat, not every note',
+        'Bate a pulsação, não cada nota',
+        'Marca el pulso, no cada nota',
       )}
       tapping={w('Keep the beat', 'Mantém a pulsação', 'Mantén el pulso')}
       won={w('The beat never stopped', 'A pulsação nunca parou', 'El pulso no ha parado')}
