@@ -397,7 +397,7 @@ for (const [w, h, lang] of [
     await back.click();
     await step(page, 'home');
     await fits('home');
-    await page.locator('.ft-more button').nth(3).click();
+    await page.locator('.ft-more').getByRole('button', { name: 'Quiz', exact: true }).click();
     await expect(page.locator('#drill-panel')).toBeVisible();
     await fits('the Quiz');
     await page.goto('/?try=beat');

@@ -328,11 +328,11 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
         return (
           <Quiz
             {...props}
-            label={say.fill}
+            label={byEar ? say.ears : say.fill}
             ask={
               byEar
                 ? w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')
-                : step === 'three'
+                : made.gaps[0].bar === 3
                   ? w('Fill the bar: 3 beats', 'Completa os 3 tempos', 'Completa los 3 tiempos')
                   : w('Fill the bar: 4 beats', 'Completa os 4 tempos', 'Completa los 4 tiempos')
             }

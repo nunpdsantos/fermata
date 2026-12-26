@@ -1,7 +1,8 @@
 import { useWords } from '../words';
 import { deal } from './cards';
 import { FLATTED, pile } from './chords';
-import { chordOf, EARS, KINDS, LEADS, LOOKS, LOWERED, type Kind } from './minors';
+import { chordOf, EARS, KIND, KINDS, LEADS, LOOKS, LOWERED, type Kind } from './minors';
+import { kindOptions } from './kindOptions';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { Quiz } from './reading';
@@ -11,7 +12,6 @@ import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
 const AROUND = { under: 1, over: 14 };
-const STEPS: Record<Kind, string> = { major: '4 + 3', minor: '3 + 4', dim: '3 + 3' };
 /** "Three kinds of chord": major, minor and diminished, and where a diminished one leads. */
 export default function DimLesson() {
   const player = usePlayer();
@@ -20,21 +20,8 @@ export default function DimLesson() {
   const { runs } = usePlace('dim');
   const { note, major, minor, dim, hear } = useChords(player);
   const word: Record<Kind, string> = { major, minor, dim };
-  /** By eye, each kind says of how many half steps it is made. */
   const answer = (kind: Kind, look?: boolean) => ({
-    options: KINDS.map((k) => {
-      const said = word[k][0].toUpperCase() + word[k].slice(1);
-      if (!look) return { label: said };
-      return {
-        label: (
-          <>
-            {said}
-            <small>{STEPS[k]}</small>
-          </>
-        ),
-        said: `${said}: ${STEPS[k]}`,
-      };
-    }),
+    options: kindOptions(KIND, word, look),
     right: KINDS.indexOf(kind),
     yes: say.yes + word[kind],
     no: w('No, ', 'Não, ', 'No, ') + word[kind],
@@ -60,7 +47,6 @@ export default function DimLesson() {
                   'Desce a nota de cima meio-tom',
                   'Baja la nota de arriba un semitono',
                 ),
-
                 given,
                 want: [chord[2]],
                 chord,

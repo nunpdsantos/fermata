@@ -16,7 +16,7 @@ export function usePhrases() {
     ears: w('Use your ears', 'De ouvido', 'De oído'),
     which: w('Which one was it?', 'Qual foi?', '¿Cuál era?'),
     read: w('Read and play', 'Lê e toca', 'Lee y toca'),
-    fill: w('Fill the bar', 'Completa', 'Completa'),
+    fill: w('What is missing?', 'O que falta?', '¿Qué falta?'),
     another: w('Another bar', 'Outro compasso', 'Otro compás'),
     line: w('Line ', 'Linha ', 'Línea '),
     meet: w('Meet them', 'Conhece-as', 'Conócelas'),

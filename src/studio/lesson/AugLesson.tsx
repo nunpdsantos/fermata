@@ -1,10 +1,11 @@
 import { useWords } from '../words';
 import { deal } from './cards';
 import { pile } from './chords';
+import { kindOptions } from './kindOptions';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { Quiz } from './reading';
-import { chordOf, EARS, KINDS, LEADS, LOOKS, RAISING, type Kind } from './sounds';
+import { chordOf, EARS, KIND, KINDS, LEADS, LOOKS, RAISING, type Kind } from './sounds';
 import { Stack } from './Stack';
 import { useChords } from './useChords';
 import { useNames } from './useNames';
@@ -14,7 +15,6 @@ import { usePlayer } from './usePlayer';
 const AROUND = { under: 0, over: 16 };
 /** An augmented chord has its top note raised: a sharp. */
 const spelt = (kind: Kind) => (kind === 'aug' ? [] : undefined);
-const STEPS: Record<Kind, string> = { major: '4 + 3', minor: '3 + 4', dim: '3 + 3', aug: '4 + 4' };
 /** "Four kinds of chord": major, minor, diminished and augmented, and where an augmented one leads. */
 export default function AugLesson() {
   const player = usePlayer();
@@ -25,21 +25,8 @@ export default function AugLesson() {
   const note = useNames();
   const aug = w('augmented', 'aumentado', 'aumentado');
   const word: Record<Kind, string> = { major, minor, dim, aug };
-  /** By eye, each kind says of how many half steps it is made. */
   const answer = (kind: Kind, look?: boolean) => ({
-    options: KINDS.map((k) => {
-      const said = word[k][0].toUpperCase() + word[k].slice(1);
-      if (!look) return { label: said };
-      return {
-        label: (
-          <>
-            {said}
-            <small>{STEPS[k]}</small>
-          </>
-        ),
-        said: `${said}: ${STEPS[k]}`,
-      };
-    }),
+    options: kindOptions(KIND, word, look),
     right: KINDS.indexOf(kind),
     yes: say.yes + word[kind],
     no: w('No, ', 'Não, ', 'No, ') + word[kind],
@@ -65,7 +52,6 @@ export default function AugLesson() {
                   'Sobe a nota de cima meio-tom',
                   'Sube la nota de arriba un semitono',
                 ),
-
                 given,
                 want: [chord[2]],
                 chord,

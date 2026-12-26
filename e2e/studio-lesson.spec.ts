@@ -188,10 +188,12 @@ test('it opens again where it was left, until it is closed', async ({ browser })
   await next(page).click();
   await page.reload();
   await step(page, 'ear');
-  // Home from Explore, and the lesson again: it is where it was.
+  // Explore, and back to the lesson by its tab; the tab again is the map, and the lesson is still where it was.
   await allTools(page);
-  await page.locator('#tab-home').click();
-  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'home');
+  await page.locator('#tab-lessons').click();
+  await step(page, 'ear');
+  await page.locator('#tab-lessons').click();
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'path');
   await page.goto(LINK);
   await step(page, 'ear');
   // Nothing of the learner's was written: no lesson ticked, no answer counted.
@@ -253,10 +255,8 @@ test('stopped by leaving: no chord goes on sounding in Explore', async ({ browse
   await main(page).click();
   await expect(page.locator('.ft-count')).toBeVisible();
   await allTools(page);
-  await expect(async () => {
-    await page.goBack();
-    await expect(main(page)).toContainText('Play along', { timeout: 500 });
-  }).toPass();
+  await page.locator('#tab-lessons').click();
+  await expect(main(page)).toContainText('Play along');
   await context.close();
 });
 

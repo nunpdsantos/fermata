@@ -76,7 +76,7 @@ export default function CopyLesson() {
         gap: (props) => (
           <Quiz
             {...props}
-            label={say.fill}
+            label={say.ears}
             ask={w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')}
             cards={deal(MISSING, runs, ({ beats, gap }) => {
               const all = beats.map(cell);

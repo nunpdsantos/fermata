@@ -45,7 +45,7 @@ export default function TimeLesson() {
         bar: (props) => (
           <Quiz
             {...props}
-            label={w('Fill the bar', 'Completa', 'Completa')}
+            label={w('What is missing?', 'O que falta?', '¿Qué falta?')}
             ask={w('Fill the bar: 4 beats', 'Completa os 4 tempos', 'Completa los 4 tiempos')}
             cards={deal(FILL, runs, ({ bar, gap }) => ({
               notes: bar.map((beats, i) => ({ n: 4, beats, hidden: i === gap })),

@@ -52,7 +52,6 @@ export default function DominantLesson() {
               const top = at(chord[3], flats);
               return {
                 ask: w('Add ', 'Junta o ', 'Añade el ') + top + w(' on top', ' por cima', ' encima'),
-
                 given: chord.slice(0, 3),
                 want: [chord[3]],
                 chord,

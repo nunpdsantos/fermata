@@ -14,9 +14,9 @@ async function open(address = '/') {
   bootWelcome();
   const session = await import('../session');
   session.setStudio({ welcome: useWelcomeStore.getState().open });
-  const { openHome, useFront } = await import('../front/front');
+  const { openCourse, openHome, useFront } = await import('../front/front');
   const { useAppStore } = await import('../../state/store');
-  return { ...session, at: () => session.useStudio.getState(), openHome, front: useFront.getState(), app: useAppStore };
+  return { ...session, at: () => session.useStudio.getState(), openCourse, openHome, front: useFront.getState(), app: useAppStore };
 }
 const saved = () => JSON.parse(localStorage.getItem(NAV)!);
 const used = () => {
@@ -59,6 +59,27 @@ describe('what opens', () => {
       expect((await open(address)).at()).toMatchObject({ path: 'explore', tools: true, kept: true });
     },
   );
+});
+
+describe('Lessons', () => {
+  it('brings back the lesson left for Explore or the Quiz, and there goes to the map', async () => {
+    used();
+    const { at, app, openCourse, openExplore } = await open('/?try=beat');
+    const { useLesson } = await import('../lesson/place');
+    const { useFront } = await import('../front/front');
+    const now = () => [app.getState().view, at().path, useLesson.getState().open, useFront.getState().course];
+    openExplore();
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', 'beat', false]);
+    app.getState().setView('drill');
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', 'beat', false]);
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', null, true]);
+    openExplore();
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', null, true]);
+  });
 });
 
 describe('Explore', () => {

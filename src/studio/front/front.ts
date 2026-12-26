@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
+import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSteps } from '../courseSave';
 import { closeLesson, openLesson, useLesson } from '../lesson/place';
 import { exploreFromMap, showPath, useStudio } from '../session';
@@ -246,8 +247,10 @@ export const openHome = () => {
   keep({ past: true, tune: false });
   showPath('learn');
 };
-/** The map of the lessons, the same way. */
+/** The map of the lessons, the same way; but a lesson left open, for Explore or the Quiz, comes back first. */
 export const openCourse = () => {
+  const away = useAppStore.getState().view !== 'explore' || useStudio.getState().path !== 'learn';
+  if (away && useLesson.getState().open) return showPath('learn');
   openHome();
   showCourse(true);
 };

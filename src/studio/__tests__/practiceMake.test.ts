@@ -184,6 +184,11 @@ describe.each(LINES)('rhythm: %s', (step) => {
         expect(fill.length, what).toBe(byEar ? options.length : 1);
       }
   });
+  it('a bar to fill holds the beats its title names, in every question of a go', () => {
+    for (const seed of SEEDS)
+      for (const { cells, bar, byEar } of gaps(step, seeded(seed)))
+        if (!byEar) expect([bar, sum(cells.flat())]).toEqual(step === 'three' ? [3, 3] : [4, 4]);
+  });
   it('asks how long, with the answer among four in order', () => {
     for (const seed of SEEDS) {
       const all = values(step, seeded(seed));
