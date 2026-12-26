@@ -2,7 +2,9 @@
  * The document shell: index.html + vercel.json.
  *  W9-12  The unused Inter font is gone (no preload, no @font-face, no file);
  *         the font actually used for text (Source Serif 4) is preloaded.
- *  W9-13  Hashed /assets/* files are cached for a year (immutable).
+ *  W9-13  Hashed /assets/* files are kept by a browser for a minute at most:
+ *         the same rule covers a 404 (docs/guide/gotchas.md, "The seconds of a
+ *         switch-over"). The installed worker keeps the files themselves.
  *  W9-14  The saved night theme applies BEFORE first paint (no light flash),
  *         via an inline script the CSP allows by its sha256 hash; the browser
  *         bar colour (theme-color) matches the theme; the dead class="dark"
@@ -57,9 +59,9 @@ describe('W9-12 fonts', () => {
   });
 });
 
-describe('W9-13 long-term caching of hashed assets', () => {
-  it('/assets/* is public, one year, immutable — security headers still on every path', () => {
-    expect(headerFor('/assets/(.*)', 'Cache-Control')).toBe('public, max-age=31536000, immutable');
+describe('W9-13 caching of hashed assets', () => {
+  it('a browser keeps no answer for /assets/* longer than a minute, a 404 included — security headers still on every path', () => {
+    expect(headerFor('/assets/(.*)', 'Cache-Control')).toBe('public, max-age=60');
     expect(csp).toMatch(/font-src 'self' data:/); // VexFlow data: fonts (CLAUDE.md gotcha)
   });
 });
@@ -74,7 +76,7 @@ describe('W9-14 theme before first paint', () => {
 
   it('every inline script is allowed by the CSP through its exact sha256 hash', async () => {
     const scripts = inlineScripts(indexHtml);
-    expect(scripts).toHaveLength(1);
+    expect(scripts).toHaveLength(2);
     for (const s of scripts) {
       expect(csp).toContain(`'sha256-${await sha256Base64(s)}'`);
     }
