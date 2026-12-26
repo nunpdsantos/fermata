@@ -18,7 +18,7 @@ for (const [w, lang] of [[320, 'en'], [375, 'pt'], [390, 'en'], [412, 'en'], [43
     await page.locator('.ft-more').getByRole('button', { name: 'Quiz', exact: true }).click();
     await expect(page.locator('#drill-panel')).toBeVisible();
     const over = await page.locator('.app-topbar').evaluate((bar) => {
-      const parts = Array.from(bar.querySelectorAll('.app-mark, .app-brand, button'))
+      const parts = Array.from(bar.querySelectorAll(':scope > div > .app-mark, .app-brand, button'))
         .map((e) => ({ what: e.textContent || e.getAttribute('aria-label') || 'mark', box: e.getBoundingClientRect() }))
         .filter(({ box }) => box.width > 1)
         .sort((a, b) => a.box.left - b.box.left);

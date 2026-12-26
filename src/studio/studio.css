@@ -1336,3 +1336,9 @@ html[data-metro-room] .ft-frame {
     gap: 6px;
   }
 }
+@media (max-width: 359px) {
+  /* The microphone's switch, while it listens, takes the instrument's place. */
+  .ft-tools:has(.mic-switch) .ft-voice {
+    display: none;
+  }
+}

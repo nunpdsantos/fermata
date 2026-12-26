@@ -169,7 +169,9 @@ export function TopBar() {
   const tiny = useMediaQuery('(max-width: 359px)');
   const phone = useMediaQuery('(max-width: 639px)');
   const tablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
-  const narrow = tiny || (!studio && micShown && phone);
+  // Studio's phones show the switch only while it listens, or is being checked.
+  const micHere = micShown && (!studio || !phone || checkOpen || listening);
+  const narrow = tiny || (micHere && phone);
   // Always one of the three, on whatever screen: the Quiz and Theory are reached from home.
   const at = useStudio(s=>view!=='explore'?'home':s.path==='learn'?s.at:'explore');
   const usedClassic = useStudio(s=>s.classic);
@@ -239,7 +241,7 @@ export function TopBar() {
             {instrument==='piano'?<path d="M2 5h20v14H2zM7 5v8M9 13v6M15 13v6M17 5v8M6 5h2v8H6zM16 5h2v8h-2z"/>:<><path d="M11.5 7a3.5 3.5 0 0 0-4 2.5Q7 11 5 11.6c-4.8 1.1-4.5 6-.8 8.6 2.8 2.1 6.5 1.8 7.4-1.9q.3-1.5 2-2.6 3.6-1.7 1-5.6L22 4l-2-2-6.7 6.5z"/><circle cx="10" cy="13" r="1.7"/></>}
           </svg><span>{instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}</span>
         </button>}
-        {micShown && (!studio || !phone || checkOpen || listening) && <MicSwitch place="bar" note={!checkOpen && !tunerOpen} />}
+        {micHere && <MicSwitch place="bar" note={!checkOpen && !tunerOpen} />}
         {/* The switch's place, kept where it is not offered: empty, inert, unseen by screen readers. */}
         {!studio && micSlot && <span className="mic-slot" aria-hidden="true" data-testid="mic-slot" />}
         {/* One search button: icon only (a --tap square) on phones. */}
