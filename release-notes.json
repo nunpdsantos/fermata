@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 31,
+      "date": "2026-12-26",
+      "critical": false,
+      "notes": {
+        "en": "Grade 5 completes the course: modes, ornaments, the dominant seventh, ties, changing bars, every scale by ear, and Mozart and a whole minuet to play.",
+        "pt": "O 5.º grau completa o curso: modos, ornamentos, a 7.ª da dominante, ligaduras, compassos que mudam, escalas de ouvido, e Mozart e um minueto inteiro.",
+        "es": "El 5.º grado completa el curso: modos, adornos, la 7.ª de dominante, ligaduras, compases que cambian, escalas de oído, y Mozart y un minueto entero."
+      }
+    },
+    {
       "release": 30,
       "date": "2026-12-25",
       "critical": false,

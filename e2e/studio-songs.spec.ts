@@ -9,7 +9,7 @@ import { main, next, on, perform, press, visit, type Opts } from './helpers/stud
 const BUNS = [4, 2, 0, 4, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 4, 2, 0];
 const LESSONS = {
   some: ['page', 'eighth', 'dot'],
-  all: ['page', 'eighth', 'dot', 'dance', 'more', 'sign', 'work', 'song', 'lead', 'swing', 'circle', 'pulse', 'ground'],
+  all: ['page', 'eighth', 'dot', 'dance', 'more', 'sign', 'work', 'song', 'lead', 'swing', 'circle', 'pulse', 'ground', 'close', 'modes', 'travel', 'ornament', 'whole'],
 };
 async function open(browser: Browser, done: readonly string[], size: Opts = {}) {
   const v = await visit(browser, '/?try=start', size);
@@ -28,7 +28,7 @@ const SIZES: readonly Opts[] = [
   { lang: 'pt', w: 844, h: 390 }, { lang: 'en', w: 1440, h: 900, how: 'night' },
 ];
 const SONGS = { en: 'Songs', pt: 'Canções', es: 'Canciones' } as const;
-const NAMES = ['hans', 'buns', 'joy', 'cuckoo', 'star', 'moon', 'jacques', 'birthday', 'saints', 'merry', 'row', 'green', 'bourree', 'elise', 'canon'];
+const NAMES = ['hans', 'buns', 'joy', 'cuckoo', 'star', 'moon', 'jacques', 'birthday', 'saints', 'merry', 'row', 'green', 'bourree', 'elise', 'canon', 'mozart', 'sailor', 'hava', 'turca', 'minuet'];
 for (const size of SIZES) {
   const { lang = 'en', w = 390, h = 664, how } = size;
   test(`the list and each song fit and read well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
@@ -61,8 +61,8 @@ test('a song is earned by its lesson, played, played in time, and wears its mark
   const { page, look, low } = v;
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(page.locator('h1.ft-question')).toHaveText('Songs you can play');
-  await expect(page.locator('.ft-tally')).toHaveText('3 / 15');
-  await expect(page.locator('.ft-levels p')).toHaveCount(12);
+  await expect(page.locator('.ft-tally')).toHaveText('3 / 20');
+  await expect(page.locator('.ft-levels p')).toHaveCount(17);
   await page.getByRole('button', { name: /Hot Cross Buns/ }).click();
   // It may be heard before it is played, and playing stops it.
   await main(page).click();
