@@ -260,7 +260,7 @@ test.describe('5. the word "capo": listed on the board, in Settings and on the p
 test.describe('6. Drill: "Open the lesson" opens the track lesson; captions name it in every language', () => {
   const TITLES: Record<Lang, { m4: string; m5: string; follows: string; open: string }> = {
     en: { m4: 'A Scale Is a Ladder', m5: 'Three Notes Make a Chord', follows: 'It follows your lessons', open: 'Open the lesson' },
-    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'Segue as tuas lições', open: 'Abrir a lição' },
+    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'Segue as tuas aulas', open: 'Abrir a aula' },
     es: { m4: 'Una escala es una escalera', m5: 'Tres notas forman un acorde', follows: 'Sigue tus lecciones', open: 'Abrir la lección' },
   };
   const QUOTE: Record<Lang, (s: string) => string> = { en: (s) => `“${s}”`, pt: (s) => `«${s}»`, es: (s) => `«${s}»` };
@@ -581,7 +581,7 @@ for (const v of [PHONE, LAPTOP]) {
     expect(seen.level1).toEqual(main.level1);
     // Drill: as on main, no "follows" wording; and, first, its one top heading, for screen readers and not drawn (December 2026).
     expect(seen.drill).toEqual(['Treino', ...main.drill]);
-    expect(seen.drill.join(' ')).not.toMatch(/segue as tuas lições|Seguir as minhas lições|Follow my lessons/);
+    expect(seen.drill.join(' ')).not.toMatch(/segue as tuas aulas|Seguir as minhas aulas|Follow my lessons/);
     // His whole save, every store, byte for byte, after a session through every view.
     expect(after).toEqual(before);
     await context.close();
