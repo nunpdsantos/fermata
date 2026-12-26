@@ -18,6 +18,8 @@ test.afterEach(async () => {
   await proxy?.close();
 });
 
+/** What a shared link needs and nobody else. */
+const LINK_ONLY = /^\/assets\/shareLinkOpen-/;
 async function visitor(browser: Browser, serviceWorkers: 'allow' | 'block' = 'block') {
   const context = await browser.newContext({
     storageState: { cookies: [], origins: [] },
@@ -25,11 +27,11 @@ async function visitor(browser: Browser, serviceWorkers: 'allow' | 'block' = 'bl
     locale: 'en-GB',
     viewport: { width: 390, height: 700 },
   });
-  const open = async () => {
+  const open = async (address = '/?try=five') => {
     const page = await context.newPage();
     const seen = { loads: 0 };
     page.on('domcontentloaded', () => seen.loads++);
-    await page.goto(`${proxy.origin}/?try=five`);
+    await page.goto(proxy.origin + address);
     return { page, seen };
   };
   return { context, open };
@@ -111,6 +113,24 @@ test('nothing starts again under somebody who has touched the app', async ({ bro
   proxy.missing = null;
   await page.waitForTimeout(5_000);
   expect(seen.loads).toBe(1);
+  await context.close();
+});
+
+test('a part that is missing while the app has a screen is the app\'s own affair: it says so, and nothing starts again', async ({
+  browser,
+}) => {
+  const { context, open } = await visitor(browser);
+  proxy.missing = { files: LINK_ONLY, keep: 'public, max-age=60' };
+  let asked = 0;
+  context.on('request', (request) => (asked += +LINK_ONLY.test(new URL(request.url()).pathname)));
+  const { page, seen } = await open('/?key=G&scale=major');
+  const offer = page.getByTestId('toast-region').getByRole('button', { name: 'Try Again' });
+  await expect(offer).toBeVisible({ timeout: 15_000 });
+  proxy.missing = null;
+  await page.waitForTimeout(5_000);
+  await expect(offer).toBeVisible();
+  expect(seen.loads).toBe(1);
+  expect(asked).toBe(1);
   await context.close();
 });
 

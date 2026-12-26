@@ -61,11 +61,16 @@
          cache (which puts a kept 404 right), waiting a little longer each
          time, and starts the page again once they are all there, or once the
          server has a newer page. At most three times in two minutes, and never
-         under somebody who has touched the app. Same CSP rule as the script
-         above. e2e/start-again.spec.ts acts it out. -->
+         under somebody who has touched the app. Only while there is no screen:
+         once one is shown, the app says itself what did not arrive, and offers
+         to try again. Same CSP rule as the script above.
+         e2e/start-again.spec.ts acts it out. -->
     <script>
 (function () {
-  var waits = [1, 2, 4, 8, 15, 30], touched = false, busy = false;
+  var waits = [1, 2, 4, 8, 15, 30], turn = 0, touched = false, busy = false;
+  function noScreen() {
+    return !document.getElementById('root').firstChild || !!document.querySelector('[data-view-missing]');
+  }
   function mayReload() {
     try {
       var key = 'fermatina-start-again', was = (sessionStorage.getItem(key) || '0 0').split(' ');
@@ -79,11 +84,16 @@
   }
   function done() {
     busy = false;
-    if (!touched && mayReload()) location.reload();
+    if (!touched && noScreen() && mayReload()) location.reload();
   }
   function look() {
-    if (!waits.length) return;
+    if (turn === waits.length) return;
     setTimeout(function () {
+      if (touched || !noScreen()) {
+        turn = 0;
+        busy = false;
+        return;
+      }
       var tags = document.querySelectorAll('script[src^="/assets/"],link[href^="/assets/"]');
       Promise.all([].map.call(tags, function (tag) {
         return fetch(tag.src || tag.href, { cache: 'no-cache' }).then(function (answer) {
@@ -99,7 +109,7 @@
           else look();
         });
       }).catch(look);
-    }, waits.shift() * 1000);
+    }, waits[turn++] * 1000);
   }
   ['pointerdown', 'keydown'].forEach(function (kind) {
     addEventListener(kind, function () { touched = !!document.getElementById('root').firstChild; }, true);
