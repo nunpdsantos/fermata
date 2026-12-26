@@ -43,7 +43,7 @@ function Make({ player, done }: StepProps) {
             : is === 'slow'
               ? w('A little faster', 'Um pouco mais depressa', 'Un poco más rápido')
               : is === 'uneven'
-                ? w('All the same length', 'Todas iguais', 'Todos iguales')
+                ? w('Keep going, evenly', 'Continua, sempre igual', 'Sigue, siempre igual')
                 : w('Tap ', 'Bate ', 'Toca ') + MAKE + w(' times', ' vezes', ' veces')
       }
       copy={
@@ -51,13 +51,19 @@ function Make({ player, done }: StepProps) {
           <span className="ft-count">
             <b>{made}</b> {w('beats a minute', 'por minuto', 'por minuto')}
           </span>
+        ) : is === 'uneven' ? (
+          w('Red came early or late.', 'As vermelhas: cedo ou tarde.', 'Las rojas: pronto o tarde.')
         ) : (
           w('Evenly, like footsteps.', 'Sempre igual, como passos.', 'Siempre igual, como pasos.')
         )
       }
       stage={
         <Drum call={made === null} hit={hit}>
-          {now.id === 'mine' && now.at !== null ? now.at + 1 : count || w('Tap', 'Bate', 'Toca')}
+          {now.id === 'mine' && now.at !== null
+            ? now.at + 1
+            : (made === null && count === MAKE) || !count
+              ? w('Tap', 'Bate', 'Toca')
+              : count}
         </Drum>
       }
     >

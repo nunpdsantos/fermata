@@ -291,7 +291,7 @@ test('keyboard only: open from the menu, step with Enter, Escape or the end card
   const more = page.getByRole('button', { name: 'More', exact: true });
   await more.focus();
   await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowDown'); // Try Studio
+  await page.keyboard.press('ArrowDown'); // Back to the new version
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -318,7 +318,7 @@ test('keyboard only: open from the menu, step with Enter, Escape or the end card
   // Again, and Escape ends it at once.
   await more.focus();
   await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowDown'); // Try Studio
+  await page.keyboard.press('ArrowDown'); // Back to the new version
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeFocused();
   await page.keyboard.press('Enter');

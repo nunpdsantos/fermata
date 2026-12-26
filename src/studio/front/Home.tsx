@@ -89,7 +89,7 @@ export default function Home() {
     [w('Chords', 'Acordes', 'Acordes'), () => play('chords')],
     [w('Songs', 'Canções', 'Canciones'), () => showSong('list')],
     [w('Theory', 'Teoria', 'Teoría'), () => useAppStore.getState().setView('learn')],
-    [w('Questions', 'Perguntas', 'Preguntas'), () => useAppStore.getState().setView('drill')],
+    [w('Quiz', 'Quiz', 'Quiz'), () => useAppStore.getState().setView('drill')],
     [w('All tools', 'Ferramentas', 'Herramientas'), () => exploreFromMap(true)],
   ];
   return (
@@ -164,7 +164,7 @@ export default function Home() {
           }}
         >
           {players
-            ? w('Start from the beginning', 'Começar do princípio', 'Empezar desde el principio')
+            ? w('Back to the lessons', 'Voltar às aulas', 'Volver a las lecciones')
             : w('I already play', 'Já sei tocar', 'Ya sé tocar')}{' '}
           <span aria-hidden="true">›</span>
         </button>

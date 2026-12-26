@@ -261,7 +261,7 @@ export function TopBar() {
           items={[
             ...(narrow ? [{ id: 'search', label: t('nav.search'), onSelect: openSearch }] : []),
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
-            ...(!tourPlaying ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Try Studio','Experimentar Studio','Probar Studio'),onSelect:()=>switchEdition(view)}] : []),
+            ...(!tourPlaying ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Back to the new version','Voltar à versão nova','Volver a la versión nueva'),onSelect:()=>switchEdition(view)}] : []),
             ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [
               { id:'ft-course', label:text('Theory lessons','Aulas de teoria','Lecciones de teoría'), onSelect:()=>setView('learn') },
               { id:'ft-practice', label:text('Practise','Praticar','Practicar'), onSelect:()=>setView('drill') },

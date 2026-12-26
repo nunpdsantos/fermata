@@ -18,11 +18,11 @@ vi.mock('../../core/services/audio', async (original) => ({
   },
 }));
 
-import { readPlace } from '../courseSave';
+import { FRONT_KEY, readPlace } from '../courseSave';
 import { BAND, FIVE } from '../front/band';
 import { CLIMB, COURSE, levelAfter, LEVELS, placeIn, type Lesson } from '../front/course';
 import FirstTune from '../front/FirstTune';
-import { openHome, passPractice, useFront } from '../front/front';
+import { finishTune, openHome, passPractice, practise, showGrade, useFront } from '../front/front';
 import { ODE, ODE_BEATS } from '../front/ode';
 import Names from '../front/Names';
 import Home from '../front/Home';
@@ -219,7 +219,7 @@ describe('home', () => {
     render(<Home />);
     await click(/^I already play/);
     expect(heading()).toBe('Why chords fit together');
-    await click(/^Start from the beginning/);
+    await click(/^Back to the lessons/);
     expect(heading()).toBe('Low and high');
     await click(/^I already play/);
     await click('Start');
@@ -234,6 +234,43 @@ describe('home', () => {
     // Played once, it is still there for whoever asks.
     await click(/^I already play/);
     expect(screen.getByRole('button', { name: 'Play it again' })).toBeTruthy();
+  });
+  it('sends on to the chords whoever plays already and has done nothing else, and says what was finished', async () => {
+    useFront.setState({ past: true, tune: false });
+    render(<Home />);
+    await click(/^I already play/);
+    act(() => {
+      openLesson('key');
+      tried();
+      finishLesson();
+    });
+    expect(heading()).toBe('Three at once');
+    expect(document.querySelector('.ft-won')!.textContent).toContain('Why chords fit together');
+    expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).level).toBe(5);
+  });
+  it('another grade is only looked at once something has been played: the next visit opens where they are', async () => {
+    const saved = () => JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}').level;
+    useFront.setState({ past: true, tune: false });
+    act(() => showGrade(3));
+    expect(saved()).toBe(6);
+    useFront.setState({ played: true, level: 0 });
+    act(() => finishTune());
+    act(() => showGrade(5));
+    expect(useFront.getState().level).toBe(8);
+    expect(saved()).toBeUndefined();
+    // What is played there says that they are there.
+    act(() => practise('read.four'));
+    expect(saved()).toBe(8);
+  });
+  it('offers the exercises of the grade on screen, not those of a lesson of another', () => {
+    useLesson.setState((s) => ({ at: { ...s.at, home: { step: 0, runs: 1, done: true } } }));
+    useFront.setState({ played: true, tune: false, last: 'home', level: 5 });
+    const second = render(<Home />);
+    expect(heading()).toBe('Three chords');
+    second.unmount();
+    useFront.setState({ level: 0 });
+    render(<Home />);
+    expect(heading()).toBe('Low and high');
   });
   it('after a lesson, offers the exercises that go with it, once', async () => {
     useFront.setState({ played: true, tune: false, last: 'high' });
@@ -318,7 +355,7 @@ describe('home', () => {
     act(() => openHome());
     expect(useFront.getState().song).toBeNull();
     for (const [name, view] of [
-      ['Questions', 'drill'],
+      ['Quiz', 'drill'],
       ['Theory', 'learn'],
     ]) {
       act(() => useAppStore.setState({ view: 'explore' }));
@@ -347,12 +384,12 @@ describe('the map of the course', () => {
     expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at.high.done).toBe(true);
     render(<Path />);
     expect(screen.getByText('2 / 6')).toBeTruthy();
-    expect(screen.getByText('2 of 24 played')).toBeTruthy();
+    expect(screen.getByText('2 of 24 done')).toBeTruthy();
     // Its note has just been filled; the one after it is where the learner is now.
-    expect(document.querySelector('[data-filled]')!.getAttribute('aria-label')).toBe('Low and high, played');
+    expect(document.querySelector('[data-filled]')!.getAttribute('aria-label')).toBe('Low and high, done');
     expect(heading()).toBe('The beat');
     expect(screen.getByText('You are here')).toBeTruthy();
-    await click(/Low and high, played/);
+    await click(/Low and high, done/);
     expect(heading()).toBe('Low and high');
     // The note that is drawn: the first space of the staff.
     expect(played.phrases.at(-1)!.map((x) => midi(x.note))).toEqual([65]);
@@ -404,7 +441,7 @@ describe('the map of the course', () => {
       shown = grade;
       expect(screen.getByRole('heading', { level: 2, name: new RegExp(name[0]) })).toBeTruthy();
       for (const l of lessons)
-        expect(screen.getByRole('button', { name: new RegExp(`^${l.name[0]}(, played)?$`) })).toBeTruthy();
+        expect(screen.getByRole('button', { name: new RegExp(`^${l.name[0]}(, done)?$`) })).toBeTruthy();
     }
     expect(screen.queryByRole('heading', { level: 2, name: /Hear and play/ })).toBeNull();
     await click('Grade 5 review');
@@ -459,7 +496,7 @@ describe('the map of the course', () => {
     past('beat');
     expect(useLesson.getState().at.beat).toEqual({ step: 0, runs: 1 });
     const first = render(<Path />);
-    expect(screen.getByText('1 of 24 played')).toBeTruthy();
+    expect(screen.getByText('1 of 24 done')).toBeTruthy();
     expect(heading()).toBe('Long and short');
     expect(document.querySelector('[data-filled]')).toBeNull();
     first.unmount();
@@ -504,10 +541,10 @@ describe('the map of the course', () => {
     path.unmount();
     const list = render(<Names />);
     expect(heading()).toBe('Pick a lesson');
-    expect(screen.getByText('1 of 54 played')).toBeTruthy();
+    expect(screen.getByText('1 of 54 done')).toBeTruthy();
     expect(
       [...document.querySelectorAll('.ft-names button')].map((x) => x.getAttribute('aria-label')),
-    ).toEqual(COURSE.map((l, i) => l.name[0] + ([', played', ', you are here'][i] ?? '')));
+    ).toEqual(COURSE.map((l, i) => l.name[0] + ([', done', ', you are here'][i] ?? '')));
     await click(/^Two kinds of third/);
     expect(useLesson.getState().open).toBe('third');
     // A phone's Back: the list is still there.

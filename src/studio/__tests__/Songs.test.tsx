@@ -37,15 +37,16 @@ beforeEach(() => {
 });
 
 describe('the list', () => {
-  it('opens what has been earned, and says at which level the others come', async () => {
+  it('has every song open, and says where the lessons for the others are', async () => {
     learned('hans', 'buns');
+    useFront.setState({ known: ['hans'] });
     render(<Songs />);
-    expect(screen.getByText('2 / 20')).toBeTruthy();
-    expect(all('.ft-levels button').map((b) => b.textContent)).toEqual([
-      '♪Hänschen klein›',
-      '♪Hot Cross Buns›',
-    ]);
-    expect(all('.ft-levels p').map((p) => p.querySelector('small')!.textContent)).toEqual([
+    expect(heading()).toBe('Pick a song');
+    expect(screen.getByText('1 / 20')).toBeTruthy();
+    const rows = all('.ft-levels button');
+    expect(rows).toHaveLength(SONGS.length);
+    expect(rows.map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
+      ...Array(2).fill(null),
       ...Array(2).fill('Grade 1 · Keeping time'),
       ...Array(3).fill('Grade 1 · Scales and keys'),
       'Grade 2 · Intervals',
@@ -57,6 +58,17 @@ describe('the list', () => {
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
     expect(screen.getByText('Hot Cross Buns')).toBeTruthy();
+  });
+  it('one that cannot be read yet is played by the green key, to its end', async () => {
+    learned();
+    open('birthday');
+    expect(heading()).toBe('Tap the green key');
+    for (const n of up(song('birthday').notes.filter((n) => n !== null))) {
+      expect(document.querySelector<HTMLElement>('[data-target]')!.dataset.midi).toBe(String(n));
+      await press(n);
+    }
+    expect(heading()).toBe('✓You played it!');
+    expect(useFront.getState().known).toEqual(['birthday']);
   });
   it('is left by the Learn tab, for the path', () => {
     useStudio.setState({ path: 'learn', lesson: false });
@@ -83,8 +95,7 @@ describe('a song', () => {
       ).toEqual(tune);
       await press(...tune);
       expect(heading()).toBe('✓You played it!');
-      // Heard and read; its mark is for playing it with the beat, where it has one.
-      expect(useFront.getState().known).toEqual(id === 'birthday' ? ['birthday'] : []);
+      expect(useFront.getState().known).toEqual([id]);
       expect(all('.ft-foot button').length).toBe(id === 'birthday' ? 1 : 2);
     },
   );

@@ -120,7 +120,8 @@ describe('W2-02 — numerals from the actual diatonic chords, on the matching ri
         const want: string[] = [];
         if (or && or.semis.length === 7 && !type.startsWith('diminished')) {
           stackedTriads(or.semis).forEach((q, i) => {
-            if (!q) return;
+            // The inner ring is of minor keys: a diminished chord has no place there.
+            if (!q || q === 'd') return;
             const alt = /^(b|#)?/.exec(or.degrees[i])![1];
             const prefix = CHURCH.has(parentType) && alt ? (alt === 'b' ? '♭' : '♯') : '';
             const ring = q === 'M' || q === 'A' ? 'major' : 'minor';
@@ -135,11 +136,11 @@ describe('W2-02 — numerals from the actual diatonic chords, on the matching ri
     expect(bad).toEqual([]);
   }, 60_000);
 
-  it('A dorian: i ii ♭III IV v vi° ♭VII', () => {
+  it('A dorian: i ii ♭III IV v ♭VII, and no vi° among the minor keys', () => {
     select('A', 'dorian');
     const { container } = render(<CircleOfFifths />);
     const n = readCircle(container).segs.filter((s) => s.numeral).map((s) => s.numeral).sort();
-    expect(n).toEqual(['IV', 'i', 'ii', 'v', 'vi°', '♭III', '♭VII'].sort());
+    expect(n).toEqual(['IV', 'i', 'ii', 'v', '♭III', '♭VII'].sort());
   });
 });
 

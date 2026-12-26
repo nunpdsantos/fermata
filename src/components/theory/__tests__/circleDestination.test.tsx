@@ -1,4 +1,5 @@
 /**
+ * (The diminished chord is off the circle since 26 December 2026; C♯, its V, is the example now.)
  * Audit 2026-11-18, A8: in F♯ major the inner wedge labelled "E♯° (vii°)"
  * selects F natural minor: the label names a chord's function, the tap
  * chooses a key. Both are said, separately, and the destination is clear
@@ -53,23 +54,23 @@ function shortName(g: Element): string {
 const caption = (c: HTMLElement) => c.querySelector('.cof-caption')!.textContent ?? '';
 
 describe('A8: the audit\'s wedge, F♯ major', () => {
-  it('"E♯° (vii°)": the chord in F♯ major, then the key it selects; hovered, focused or pressed, the caption says so', () => {
+  it('"C♯ (V)": the chord in F♯ major, then the key it selects; hovered, focused or pressed, the caption says so', () => {
     select({ natural: 'F', accidental: '#' }, 'major');
     const { container } = render(<CircleOfFifths />);
-    const g = [...container.querySelectorAll('g[role="button"]')].find((x) => x.querySelector('[data-name]')!.textContent === 'E♯°')!;
-    expect(g.getAttribute('aria-label')).toBe('E♯° (vii°) in F♯ Major — select F minor');
+    const g = [...container.querySelectorAll('g[role="button"]')].find((x) => x.querySelector('[data-name]')!.textContent === 'C♯')!;
+    expect(g.getAttribute('aria-label')).toBe('C♯ (V) in F♯ Major — select D♭ major');
     expect(caption(container)).not.toContain('Opens');
     fireEvent.mouseEnter(g);
-    expect(caption(container)).toContain('Opens F minor');
+    expect(caption(container)).toContain('Opens D♭ major');
     fireEvent.mouseLeave(g);
     expect(caption(container)).not.toContain('Opens');
     fireEvent.focus(g);
-    expect(caption(container)).toContain('Opens F minor');
+    expect(caption(container)).toContain('Opens D♭ major');
     fireEvent.blur(g);
     // A finger on the wedge, before it lifts: the destination shows while it is pressed.
     fireEvent.pointerDown(g, { pointerType: 'touch' });
-    expect(caption(container)).toContain('Opens F minor');
-    expect(screen.getByTestId('cof-hover-name').textContent).toBe('Fm');
+    expect(caption(container)).toContain('Opens D♭ major');
+    expect(screen.getByTestId('cof-hover-name').textContent).toBe('D♭');
     // The same wedge, its own key: no "Opens" line where the label is the key.
     const am = [...container.querySelectorAll('g[role="button"]')].find((x) => x.querySelector('[data-name]')!.textContent === 'D♯m')!;
     fireEvent.pointerCancel(g);
@@ -179,14 +180,14 @@ describe('A8: a wedge selects exactly the key its name says (click and keyboard)
       const { bad, activations } = await sweep(lang, ['major', 'natural_minor'], 'click');
       expect(activations).toBe(2 * 12 * 24);
       expect(bad.slice(0, 10), `${bad.length} wedges`).toEqual([]);
-      // F♯ major's E♯° (vii°): focused, "Abre F menor".
+      // F♯ major's C♯ (V): focused, "Abre D♭ maior".
       select({ natural: 'F', accidental: '#' }, 'major');
       const { container } = render(<CircleOfFifths />);
-      const g = [...container.querySelectorAll('g[role="button"]')].find((x) => x.querySelector('[data-name]')!.textContent === 'E♯°')!;
+      const g = [...container.querySelectorAll('g[role="button"]')].find((x) => x.querySelector('[data-name]')!.textContent === 'C♯')!;
       fireEvent.focus(g);
-      expect(container.querySelector('.cof-caption')!.textContent).toContain(`${ACTION[lang].opens} F ${ACTION[lang].minor}`);
+      expect(container.querySelector('.cof-caption')!.textContent).toContain(`${ACTION[lang].opens} D♭ ${ACTION[lang].major}`);
       fireEvent.keyDown(g, { key: 'Enter' });
-      expect(state()).toEqual({ note: 'F', scale: 'natural_minor' });
+      expect(state()).toEqual({ note: 'Db', scale: 'major' });
     }, 300_000);
   }
 });

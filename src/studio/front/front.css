@@ -28,6 +28,14 @@
 .ft-front[data-step='first'] .ft-shape i[data-next]::before {
   inset: -3px -1px;
 }
+/* What was just finished, before what comes next. */
+.ft-won {
+  color: var(--ft-green);
+  margin-right: 0.8em;
+}
+.ft-won i {
+  font-style: normal;
+}
 .ft-go {
   display: block;
   width: 100%;

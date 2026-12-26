@@ -130,13 +130,19 @@ export const finishTune = () => {
   keep({ played: true, past: true });
 };
 export const showLevel = (level: number) => keep({ level });
-/** To another grade: to the first of its levels with something still to play. */
-export function showGrade(grade: Grade) {
-  const { played } = useFront.getState();
+/**
+ * To another grade: to the first of its levels with something still to play.
+ * Whoever has begun is only looking: what they play there says where they are,
+ * and the next visit opens at it (`arrive`, `practise`). `stay`: they go on to it.
+ */
+export function showGrade(grade: Grade, stay = false) {
+  const { played, last, steps } = useFront.getState();
   const { at } = useLesson.getState();
   const levels = LEVELS.map((_, i) => i).filter((i) => LEVELS[i].grade === grade);
   const open = ({ open }: Lesson) => (open === 'tune' ? !played : !at[open].done);
-  keep({ level: levels.find((i) => LEVELS[i].lessons.some(open)) ?? levels[0] });
+  const level = levels.find((i) => LEVELS[i].lessons.some(open)) ?? levels[0];
+  if (!stay && (last || played || Object.keys(steps).length)) useFront.setState({ level });
+  else keep({ level });
 }
 /** Home says what the lesson for players is, and offers it, before opening it; and the way back to the beginning. */
 export const offerChords = (offer: boolean) =>
@@ -181,6 +187,13 @@ function pass(id: Lesson['open']) {
   const next = COURSE[COURSE.findIndex((l) => l.open === id) + 1];
   if (next) keep({ level: next.level, last: next.open });
 }
+/** After the lesson for players, whoever has played nothing else yet goes on to the chords, not to the first tune. */
+function onwards() {
+  const { played, last, steps } = useFront.getState();
+  useFront.setState({ filled: 'key' });
+  if (!played && !last && !Object.keys(steps).length)
+    keep({ level: LEVELS.findIndex(({ lessons }) => lessons.some((l) => l.open === 'triad')) });
+}
 useLesson.subscribe((s, was) => {
   arrive();
   const id = was.open;
@@ -189,6 +202,7 @@ useLesson.subscribe((s, was) => {
   const finished = runs > was.at[id].runs;
   // Finished, the way on is home, wherever the lesson was opened from.
   if (finished) useFront.setState(HOME);
+  if (id === 'key' && finished && done) return onwards();
   if (id !== useFront.getState().last) return;
   if (done) useFront.setState({ filled: id });
   else if (finished) pass(id);

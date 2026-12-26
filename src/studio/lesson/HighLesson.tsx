@@ -38,9 +38,7 @@ function Hear({ player, done }: StepProps) {
     <Page
       label={w('Hear it', 'Ouve', 'Escucha')}
       title={
-        both
-          ? w('Low and high', 'Grave e agudo', 'Grave y agudo')
-          : say.press(names[next], !!heard.length)
+        both ? w('Low and high', 'Grave e agudo', 'Grave y agudo') : say.press(names[next], !!heard.length)
       }
       copy={
         both && w('Not louder: higher.', 'Não é mais forte: é mais agudo.', 'No es más fuerte: es más agudo.')
@@ -220,6 +218,12 @@ function Climb({ player, done }: StepProps) {
     if (down && next.length === CLIMB) done();
   }
   const slip = last?.slip;
+  /** Begun so near the end of the keyboard that there is no room for the rest of it. */
+  const tight =
+    player.piano &&
+    !full &&
+    notes.length === 1 &&
+    (down ? notes[0] - octave.low : octave.low + OCTAVE - notes[0]) < CLIMB - 1;
   const title = finished
     ? w('Up and down, by ear', 'Subiste e desceste', 'Has subido y bajado')
     : full
@@ -247,18 +251,30 @@ function Climb({ player, done }: StepProps) {
       )
     : full
       ? w('Start on a high one.', 'Começa numa aguda.', 'Empieza en una aguda.')
-      : slip === 'same'
+      : tight
         ? down
-          ? w('Go lower.', 'Mais grave.', 'Más grave.')
-          : w('Go higher.', 'Mais agudo.', 'Más agudo.')
-        : slip
+          ? w(
+              'Start higher up, for room.',
+              'Começa mais acima, para caber.',
+              'Empieza más arriba, para que quepa.',
+            )
+          : w(
+              'Start lower down, for room.',
+              'Começa mais abaixo, para caber.',
+              'Empieza más abajo, para que quepa.',
+            )
+        : slip === 'same'
           ? down
-            ? w('Go down from there.', 'Desce a partir daí.', 'Baja desde ahí.')
-            : w('Go up from there.', 'Sobe a partir daí.', 'Sube desde ahí.')
-          : !notes.length &&
-            (player.piano
-              ? w('Start on any key.', 'Começa em qualquer tecla.', 'Empieza en cualquier tecla.')
-              : w('Start on any string.', 'Começa em qualquer corda.', 'Empieza en cualquier cuerda.'));
+            ? w('Go lower.', 'Mais grave.', 'Más grave.')
+            : w('Go higher.', 'Mais agudo.', 'Más agudo.')
+          : slip
+            ? down
+              ? w('Go down from there.', 'Desce a partir daí.', 'Baja desde ahí.')
+              : w('Go up from there.', 'Sobe a partir daí.', 'Sube desde ahí.')
+            : !notes.length &&
+              (player.piano
+                ? w('Start on any key.', 'Começa em qualquer tecla.', 'Empieza en cualquier tecla.')
+                : w('Start on any string.', 'Começa em qualquer corda.', 'Empieza en cualquier cuerda.'));
   return (
     <Page
       label={`${w('Find it', 'Procura', 'Busca')} · ${finished ? CLIMB : full ? 0 : notes.length} / ${CLIMB}`}

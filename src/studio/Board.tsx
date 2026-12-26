@@ -54,6 +54,8 @@ interface Props {
   named?: (n: number) => PitchedNote;
   /** Notes to find one's way from: named where they are, and with them every open string. */
   guides?: Voicing;
+  /** A scale: with "More frets", every place on the neck where one of its notes is. */
+  whole?: boolean;
 }
 export interface Mark {
   n: number;
@@ -81,6 +83,7 @@ export function Board({
   still,
   named = tone,
   guides,
+  whole,
 }: Props) {
   const { w, lang } = useWords();
   const { notes, stops } = grip;
@@ -162,8 +165,13 @@ export function Board({
   }
   function key(n: number, row?: number, fret?: number) {
     const i = row === undefined ? ns.indexOf(n) : stops.findIndex((s) => s.row === row && s.fret === fret);
+    const again = whole && extra && !piano ? notes.find((x) => (midi(x) - n) % 12 === 0) : undefined;
     const selected = i >= 0,
-      note = selected ? notes[i] : named(n);
+      note = selected
+        ? notes[i]
+        : again
+          ? { ...again, octave: again.octave + (n - midi(again)) / 12 }
+          : named(n);
     const text = (sol && solfegeName(note, lang)) || nameOf(note);
     const open = fret === capo;
     const stringLabel = row === undefined ? '' : w('string ', 'corda ', 'cuerda ') + (6 - row);
@@ -173,10 +181,11 @@ export function Board({
     const on = held.has(n) || sounding.includes(n);
     const marked = mark?.n === n;
     const guide =
-      !!guides &&
-      (row === undefined
-        ? guides.notes.some((x) => midi(x) === n)
-        : open || guides.stops.some((s) => s.row === row && s.fret === fret));
+      !!again ||
+      (!!guides &&
+        (row === undefined
+          ? guides.notes.some((x) => midi(x) === n)
+          : open || guides.stops.some((s) => s.row === row && s.fret === fret)));
     return (
       <button
         type="button"
@@ -215,7 +224,9 @@ export function Board({
         }}
       >
         {(selected && (canReveal || quiet)) || on || target === n || marked ? (
-          <span>{fitted(marked ? mark.sign : canReveal || on || target === n ? text : '', piano && !white(n))}</span>
+          <span>
+            {fitted(marked ? mark.sign : canReveal || on || target === n ? text : '', piano && !white(n))}
+          </span>
         ) : guide ? (
           <em>{text}</em>
         ) : open ? (

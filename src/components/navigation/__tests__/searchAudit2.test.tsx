@@ -138,9 +138,10 @@ describe('1b — every kind of result opens Explore from Learn and from Drill (o
    * Every kind of result the builder can make: the `ResultSource` union, which
    * every result must name (`source` is required), so a new kind added later
    * must be declared there — and this test then makes it reachable and checks
-   * where choosing it lands.
+   * where choosing it lands. (Studio's own course is not the builder's: its rows
+   * are added by the search box, and `studio/__tests__/find.test.ts` opens them.)
    */
-  const KINDS = [...(/export type ResultSource =([^;]+);/.exec(SOURCE)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]).sort();
+  const KINDS = [...(/export type ResultSource =([^;]+);/.exec(SOURCE)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]).filter((k) => k !== 'course').sort();
   const QUERIES = ['key of G', 'D dorian', 'dorian', 'blues scale', 'Dm7', 'Cmaj', 'c sharp minor', 'Do7', 'Sol7', 'Half-Diminished', 'Dominant 7th', 'major', 'tuner', 'metronome', 'tritone', 'G D Em C', 'C/E'];
 
   it('the builder declares its kinds (the test is not vacuous)', () => {

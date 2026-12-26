@@ -281,7 +281,7 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
   await page.locator('.ft-line').first().click();
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(6);
-  await page.getByRole('button', { name: 'A tune by ear, played' }).click();
+  await page.getByRole('button', { name: 'A tune by ear, done' }).click();
   await expect(page.locator('.ft-frame h1')).toHaveText('A tune by ear');
   await expect(page.locator('.ft-go')).toHaveText('Play it again');
   await context.close();

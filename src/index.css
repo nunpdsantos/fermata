@@ -2419,6 +2419,9 @@ p.explore-prose {
 
 /* Search keeps its input and keyboard footer in the viewport too. */
 .quick-search-panel { display: flex; flex-direction: column; max-height: 72dvh; }
+/* The field fills the panel's top: the ring goes round the panel, not inside it. */
+.quick-search-panel input:focus-visible { outline: none; }
+.quick-search-panel:has(input:focus-visible) { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
 .quick-search-panel > :first-child { flex: none; }
 .quick-search-panel > .overflow-y-auto { min-height: 0; }
 

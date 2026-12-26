@@ -161,7 +161,7 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   // Every screen gone past: the way on is the next lesson, and this one's note is still empty.
   await expect(title(page)).toHaveText('The beat');
   await course(page);
-  await expect(page.locator('.ft-tally')).toHaveText('1 of 24 played');
+  await expect(page.locator('.ft-tally')).toHaveText('1 of 24 done');
   await page.getByRole('button', { name: 'Low and high' }).click();
   await page.locator('.ft-go').click();
   // One screen played, the others gone past: it is filled.
@@ -172,7 +172,7 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await expect(title(page)).toHaveText('The beat');
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);
   await course(page);
-  await expect(page.locator('.ft-tally')).toHaveText('2 of 24 played');
+  await expect(page.locator('.ft-tally')).toHaveText('2 of 24 done');
   // The tune again, and Back: to the map it was opened from, and from there home.
   await page.locator('.ft-climb button').first().click();
   await page.locator('.ft-go').click();
@@ -264,7 +264,7 @@ test('a lesson is found by its name: Back goes to the list, then home', async ({
   await expect(page.locator('[data-here]')).toContainText('Silences');
   await expect(page.locator('[data-here]')).toBeInViewport({ ratio: 1 });
   await expect(title(page)).toBeInViewport({ ratio: 1 });
-  await page.getByRole('button', { name: 'Two guide notes, played' }).click();
+  await page.getByRole('button', { name: 'Two guide notes, done' }).click();
   await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'guide');
   await page.goBack();
   await step(page, 'names');
@@ -307,7 +307,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
     ['Band', '.ft-front[data-step="along"]', true],
     ['Chords', '.ft-front[data-step="chords"]', true],
     ['Songs', '.ft-front[data-step="songs"]', false],
-    ['Questions', '#drill-panel', true],
+    ['Quiz', '#drill-panel', true],
     ['Theory', '#learn-panel', true],
     ['All tools', '[data-testid="studio-title"]', false],
   ] as const) {

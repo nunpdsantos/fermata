@@ -2,8 +2,8 @@ import { test, expect, type Browser } from '@playwright/test';
 import { main, next, on, perform, press, visit, type Opts } from './helpers/studioLessons';
 
 /**
- * "Songs", at home (23 December 2026): the songs of the course, whole, each from the lesson that
- * teaches the last of what it needs. Their notes are checked in
+ * "Songs", at home (23 December 2026): the songs of the course, whole. Every one opens (since
+ * 26 December 2026): the green key shows the way until the lesson that teaches it is done. Their notes are checked in
  * src/studio/__tests__/tunes.test.ts.
  */
 const BUNS = [4, 2, 0, 4, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 4, 2, 0];
@@ -55,14 +55,16 @@ for (const size of SIZES) {
   });
 }
 
-test('a song is earned by its lesson, played, played in time, and wears its mark', async ({ browser }) => {
+test('a song is read once its lesson is done, played, played in time, and wears its mark', async ({ browser }) => {
   test.setTimeout(90_000);
   const v = await open(browser, LESSONS.some);
   const { page, look, low } = v;
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
-  await expect(page.locator('h1.ft-question')).toHaveText('Songs you can play');
-  await expect(page.locator('.ft-tally')).toHaveText('3 / 20');
-  await expect(page.locator('.ft-levels p')).toHaveCount(17);
+  await expect(page.locator('h1.ft-question')).toHaveText('Pick a song');
+  await expect(page.locator('.ft-tally')).toHaveText('0 / 20');
+  await expect(page.locator('.ft-levels button')).toHaveCount(20);
+  // Those whose lesson is still to come say which grade it is in.
+  await expect(page.locator('.ft-levels button small')).toHaveCount(17);
   await page.getByRole('button', { name: /Hot Cross Buns/ }).click();
   // It may be heard before it is played, and playing stops it.
   await main(page).click();
@@ -97,11 +99,18 @@ test('a song is earned by its lesson, played, played in time, and wears its mark
   await v.context.close();
 });
 
-test('with no song earned yet, the list says what is to come, and in which grade', async ({ browser }) => {
-  const v = await open(browser, ['staff', 'guide']);
+test('whoever knows nothing yet opens any song and is led by the green key', async ({ browser }) => {
+  const v = await open(browser, []);
   await v.page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
-  await expect(v.page.locator('h1.ft-question')).toHaveText('Songs you will play');
-  await expect(v.page.locator('.ft-levels button')).toHaveCount(0);
-  await expect(v.page.locator('.ft-levels p').first()).toContainText('Grade 1 · First notes');
+  await expect(v.page.locator('h1.ft-question')).toHaveText('Pick a song');
+  await expect(v.page.locator('.ft-levels button').first()).toContainText('Grade 1 · First notes');
+  await v.page.getByRole('button', { name: /Hot Cross Buns/ }).click();
+  await expect(v.page.locator('h1.ft-question')).toHaveText('Tap the green key');
+  await v.look('guided');
+  for (const n of BUNS) {
+    await expect(v.page.locator('[data-target]')).toHaveAttribute('data-midi', String(v.low + n));
+    await press(v, n);
+  }
+  await expect(v.page.locator('h1[data-verdict="right"]')).toBeVisible();
   await v.context.close();
 });

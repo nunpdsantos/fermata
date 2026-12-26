@@ -92,7 +92,7 @@ test('keys and transposing a song, followed by a persistent and reversible editi
   await page.goto('/');
   await expect(page.locator('#tab-drill')).toBeVisible();
   await page.getByTestId('app-menu').tap();
-  await page.getByText('Try Studio', { exact: true }).tap();
+  await page.getByText('Back to the new version', { exact: true }).tap();
   await expect(page.locator('.ft-song')).toContainText('C♯m');
 });
 test('the Classic link works on a clean visit without locking a visitor into Classic', async ({ page }) => {

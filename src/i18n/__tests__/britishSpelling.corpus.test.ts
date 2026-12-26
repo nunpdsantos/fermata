@@ -121,7 +121,7 @@ describe('English is spelt the British way (the owner\'s ruling, 18 November 202
 
   it('every file left out of the code reading exists or is a whole class of files', () => {
     for (const f of ['src/core/utils/rhythm.ts', 'src/release/releaseNotes.ts', 'src/i18n/scaleSuggestionContext.ts', 'src/i18n/chordQualityNames.ts',
-      'src/i18n/content/musicTerms.ts', 'src/data/moduleIndexI18n.ts', 'src/components/theory/chordCategoryLabel.tsx']) {
+      'src/i18n/content/musicTerms.ts', 'src/data/moduleIndexI18n.ts', 'src/components/theory/chordCategoryLabel.tsx', 'src/studio/front/find.ts']) {
       expect(existsSync(f), f).toBe(true);
       expect(codeFiles()).not.toContain(f);
     }

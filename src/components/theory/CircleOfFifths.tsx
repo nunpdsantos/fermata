@@ -166,14 +166,17 @@ export const CircleOfFifths = memo(function CircleOfFifths({ signatureInFacts = 
   const focusKey = navKey ?? selectedSeg ?? { ring: 'major' as Ring, idx: refIdx };
 
   // The scale's real diatonic triads, on the ring matching their quality:
-  // major/augmented outer, minor/diminished inner (W2-02). Each carries its
+  // major/augmented outer, minor inner (W2-02). Each carries its
   // numeral and its root AS SPELLED in the selected key (C♯ major: F♯ IV,
-  // D♯m ii, B♯° vii° — not G♭, E♭m, Cm).
+  // D♯m ii — not G♭, E♭m). A diminished chord is not on it: no key has that
+  // name, and "B° vii°" stood where B minor belongs, among the relative minors
+  // (26 December 2026). The row of chords under the circle has it.
   const chordAt = useMemo(() => {
     const m = new Map<string, { numeral: string; root: Note; quality: string }>();
     for (const dc of diatonicChords) {
       const q = dc.chord.quality;
-      const ring: Ring = q === 'minor' || q === 'diminished' ? 'minor' : 'major';
+      if (q === 'diminished') continue;
+      const ring: Ring = q === 'minor' ? 'minor' : 'major';
       m.set(`${ring}-${getPitchClass(dc.chord.root)}`, { numeral: dc.numeral, root: dc.chord.root, quality: q });
     }
     return m;
@@ -297,9 +300,9 @@ export const CircleOfFifths = memo(function CircleOfFifths({ signatureInFacts = 
       const chord = chordAt.get(`minor-${pc}`);
       const numeral = chord?.numeral;
       const display = chord
-        ? `${noteToString(chord.root)}${chord.quality === 'diminished' ? '°' : 'm'}`
+        ? `${noteToString(chord.root)}m`
         : `${noteToString(note)}m`;
-      // The label names a chord (E♯° vii°) but the tap selects a minor key (F minor): A8.
+      // The label names a chord (D♯m, vi of F♯) but the tap selects the plain key (E♭ minor): A8.
       const differs = display !== `${noteToString(note)}m`;
       const mid = polarToCartesian(CENTER, CENTER, (MINOR_INNER + MINOR_OUTER) / 2, i * 30);
       const fill = neutral ? NEUTRAL_FILL_MINOR : DIST_FILL_MINOR[dist];
@@ -364,8 +367,8 @@ export const CircleOfFifths = memo(function CircleOfFifths({ signatureInFacts = 
   // Accessible name = the visible text (name and numeral) plus what a click
   // does (WCAG 2.5.3 label in name). A wedge that carries one of the scale's
   // chords names the chord and its key, then the key the tap selects — two
-  // things, said apart (audit 2026-11-18, A8): "E♯° (vii°) in F♯ Major —
-  // select F minor".
+  // things, said apart (audit 2026-11-18, A8): "C♯ (V) in F♯ Major —
+  // select D♭ major".
   const segmentLabel = (s: { display: string; numeral?: string; note: Note; i: number }, ring: Ring) => {
     const label = s.numeral
       ? t('exploreTools.circleChordLabel', {

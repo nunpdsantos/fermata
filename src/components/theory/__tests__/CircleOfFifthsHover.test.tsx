@@ -138,7 +138,7 @@ describe('item 2 — numerals are large enough and stacked under the name', () =
     select('C', 'major');
     const { container } = render(<CircleOfFifths />);
     const numerals = [...container.querySelectorAll('[data-numeral]')];
-    expect(numerals).toHaveLength(7);
+    expect(numerals).toHaveLength(6);
     for (const n of numerals) {
       expect(Number(n.getAttribute('font-size'))).toBeGreaterThanOrEqual(8);
       const name = n.parentElement!.querySelector('[data-name]')!;
@@ -156,22 +156,22 @@ describe('re-review nit — diatonic chord segments wear the selected key\'s spe
     ]),
   );
 
-  it('C# major: F# IV, G# V, D#m ii, E#m iii, A#m vi, B#° vii°', () => {
+  it('C# major: F# IV, G# V, D#m ii, E#m iii, A#m vi; C minor stays C minor, not B#°', () => {
     select('C#', 'major');
     const { container } = render(<CircleOfFifths />);
     const n = names(container);
-    expect(Object.fromEntries(['C#', 'F#', 'G#', 'D#m', 'E#m', 'A#m', 'B#°'].map((k) => [k, n.get(k)]))).toEqual({
-      'C#': 'I', 'F#': 'IV', 'G#': 'V', 'D#m': 'ii', 'E#m': 'iii', 'A#m': 'vi', 'B#°': 'vii°',
+    expect(Object.fromEntries(['C#', 'F#', 'G#', 'D#m', 'E#m', 'A#m', 'Cm'].map((k) => [k, n.get(k)]))).toEqual({
+      'C#': 'I', 'F#': 'IV', 'G#': 'V', 'D#m': 'ii', 'E#m': 'iii', 'A#m': 'vi', Cm: null,
     });
-    for (const flat of ['Gb', 'Ab', 'Ebm', 'Fm', 'Bbm', 'Cm']) expect(n.has(flat), flat).toBe(false);
+    for (const flat of ['Gb', 'Ab', 'Ebm', 'Fm', 'Bbm', 'B#°']) expect(n.has(flat), flat).toBe(false);
   });
 
-  it('Db major keeps its flats: Gb IV, Ab V, Ebm ii, Fm iii, Bbm vi, C° vii°', () => {
+  it('Db major keeps its flats: Gb IV, Ab V, Ebm ii, Fm iii, Bbm vi', () => {
     select('Db', 'major');
     const { container } = render(<CircleOfFifths />);
     const n = names(container);
-    expect(Object.fromEntries(['Db', 'Gb', 'Ab', 'Ebm', 'Fm', 'Bbm', 'C°'].map((k) => [k, n.get(k)]))).toEqual({
-      Db: 'I', Gb: 'IV', Ab: 'V', Ebm: 'ii', Fm: 'iii', Bbm: 'vi', 'C°': 'vii°',
+    expect(Object.fromEntries(['Db', 'Gb', 'Ab', 'Ebm', 'Fm', 'Bbm', 'Cm'].map((k) => [k, n.get(k)]))).toEqual({
+      Db: 'I', Gb: 'IV', Ab: 'V', Ebm: 'ii', Fm: 'iii', Bbm: 'vi', Cm: null,
     });
   });
 

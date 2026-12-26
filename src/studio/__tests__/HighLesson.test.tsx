@@ -127,6 +127,7 @@ describe.each([
     // The highest key first leaves nowhere to climb: a lower one starts again from there.
     await press(low + 12);
     expect(new Set(verdicts())).toEqual(new Set(['right ✓']));
+    if (instrument === 'piano') expect(copy()).toBe('Start lower down, for room.');
     await press(low + 2);
     expect(heading()).toBe('✗That was lower');
     expect(new Set(verdicts())).toEqual(new Set(['wrong ✗']));

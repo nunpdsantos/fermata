@@ -293,3 +293,20 @@ test.describe('nothing below a demonstration moves when its staff arrives (fix p
     });
   }
 });
+
+test('a rhythm longer than its place is drawn whole, smaller, with its last bar inside the staff', async ({ page }) => {
+  for (const [width, height] of [[320, 740], [390, 844], [1280, 760]] as const) {
+    await page.setViewportSize({ width, height });
+    // "Triplets and Duplets": four bars of 2/4, three of them full of eighths.
+    await openLesson(page, 'l2u6m2');
+    const staff = page.getByTestId('rhythm-staff').filter({ has: page.locator('svg g.vf-tuplet, svg g.vf-stavenote') }).last();
+    await staff.scrollIntoViewIfNeeded();
+    await expect(staff.locator('svg g.vf-stavenote').last()).toBeVisible();
+    const { svg, stave, last, box } = await staff.evaluate((el) => {
+      const right = (s: string) => Math.max(...Array.from(el.querySelectorAll(s)).map((x) => x.getBoundingClientRect().right));
+      return { svg: right('svg'), stave: right('svg .vf-stave'), last: right('svg g.vf-stavenote'), box: el.getBoundingClientRect().right };
+    });
+    expect(last, `${width}: the last note is on the staff`).toBeLessThanOrEqual(stave);
+    expect(svg, `${width}: the drawing is in its place`).toBeLessThanOrEqual(box + 0.5);
+  }
+});

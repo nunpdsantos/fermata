@@ -501,10 +501,10 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
     await page.keyboard.press('Escape');
     return list;
   };
-  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await page.getByRole('tab', { name: 'Drill' }).click();
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
-  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
   await page.getByRole('tab', { name: 'Explore' }).click();
   await page.getByRole('button', { name: /^More/ }).click();
   await page.getByRole('menuitem', { name: 'Show me around' }).click();
@@ -512,7 +512,7 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
   expect(await items()).toEqual(['Settings', 'Show me around']);
   await page.getByTestId('tour-close').click();
   await expect(page.getByTestId('tour')).toHaveCount(0);
-  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await context.close();
 });
 
@@ -660,7 +660,7 @@ const REPORT = (lang: 'en' | 'pt' | 'es') => (JSON.parse(fs.readFileSync(`src/i1
 /** Wave 3's additions for him, by what they say (PT); since 2026-11-12 also "Feedback or a problem" (its PT words). */
 const ADDED_MENU = ['Afinador', 'Metrónomo', REPORT('pt')];
 /** Since December 2026 the way to Studio stands right after Settings. */
-const withStudio = ([settings, ...rest]: string[]) => [settings, 'Experimentar Studio', ...rest];
+const withStudio = ([settings, ...rest]: string[]) => [settings, 'Voltar à versão nova', ...rest];
 const TUNE = 'Afinar';
 const MIDI_ROW = '[data-testid="midi-setting"]';
 

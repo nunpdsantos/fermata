@@ -4,7 +4,8 @@ import { AnimatePresence, m } from 'framer-motion';
 import {studio,setStudio,showTopic} from '../../studio/session';
 import { useAppStore } from '../../state/store.ts';
 import { useBackLayer } from '../../state/appHistory';
-import { getResults, searchNames, type SearchResultType } from './quickSearchResults.ts';
+import { getResults, searchNames, withCourse, type SearchResultType } from './quickSearchResults.ts';
+import { toContentLanguage } from '../drill/drillText';
 import { searchBadgeColors } from './searchBadge.ts';
 import { useDegreeColorsEnabled } from '../../hooks/useDegreeColors.ts';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex.ts';
@@ -17,6 +18,7 @@ const TYPE_KEYS: Record<SearchResultType, string> = {
   Key: 'search.typeKey',
   Lesson: 'search.typeLesson',
   Tool: 'search.typeTool',
+  Course: 'search.typeLesson',
 };
 
 /** Explore's key picker: the Root select on a laptop, the key button on a phone (as the start hint's ✕). In Studio, the name that opens the choices. */
@@ -103,10 +105,21 @@ export function QuickSearch() {
   // Named in the learner's language, as Explore names them (A13); "Do7" read
   // as C7 first in PT / ES or with Dó-Ré-Mi on (A3).
   const names = useMemo(() => searchNames(language, showSolfege), [language, showSolfege]);
-  const results = useMemo(
-    () => getResults(query, localizedIndex, learnerProfile, names),
-    [query, localizedIndex, learnerProfile, names],
-  );
+  // Studio's own lessons, exercises and songs come first there; fetched as search opens (offline, without them).
+  const [course, setCourse] = useState<{ rows: typeof import('../../studio/front/found').courseRows } | null>(null);
+  useEffect(() => {
+    if (!studio || !quickSearchOpen || course) return;
+    let gone = false;
+    import('../../studio/front/found').then(({ courseRows }) => { if (!gone) setCourse({ rows: courseRows }); }, () => {});
+    return () => { gone = true; };
+  }, [quickSearchOpen, course]);
+  const lang = toContentLanguage(language);
+  const w = (en: string, pt: string, es: string) => (lang === 'pt' ? pt : lang === 'es' ? es : en);
+  const theory = w('Theory', 'Teoria', 'Teoría');
+  const results = useMemo(() => {
+    const found = getResults(query, localizedIndex, learnerProfile, names);
+    return studio ? withCourse(query, course?.rows(query, lang) ?? [], found, theory) : found;
+  }, [query, localizedIndex, learnerProfile, names, course, lang, theory]);
 
   // Reset selection when results change
   useEffect(() => {
@@ -225,6 +238,15 @@ export function QuickSearch() {
         requestAnimationFrame(() => r.action());
         return;
       }
+      if (r.type === 'Course') {
+        // The screen it opens takes focus itself (lesson/fresh.ts).
+        setQuickSearchOpen(false);
+        setQuery('');
+        previousFocusRef.current = null;
+        inputRef.current?.blur();
+        r.action();
+        return;
+      }
       const before = useAppStore.getState().view;
       r.action();
       if(studio && (r.type==='Chord'||r.type==='Scale'||r.type==='Key')){
@@ -333,11 +355,11 @@ export function QuickSearch() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={t('search.placeholder')}
+                  placeholder={studio ? w('A lesson, a song, a chord…', 'Uma aula, uma canção, um acorde…', 'Una lección, una canción, un acorde…') : t('search.placeholder')}
                   className="flex-1 min-h-(--tap) bg-transparent text-sm outline-none"
                   style={{ color: 'var(--text)' }}
                 />
-                <kbd className="text-caption px-1.5 py-0.5 rounded" style={{ color: 'var(--text-dim)', backgroundColor: 'var(--card)' }}>
+                <kbd className="text-caption px-1.5 py-0.5 rounded" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--card)' }}>
                   ESC
                 </kbd>
               </div>
@@ -364,11 +386,12 @@ export function QuickSearch() {
                     >
                       <span className="text-sm" style={{ color: 'var(--text)' }}>{r.label}</span>
                       <span
-                        className="text-caption px-1.5 py-0.5 rounded font-medium"
+                        className="text-caption px-1.5 py-0.5 rounded font-medium shrink-0"
                         data-search-type={r.type}
-                        style={searchBadgeColors(r.type, degreeColorsOn)}
+                        // Studio's labels are plain: they say what a row is, and the names are what is read.
+                        style={searchBadgeColors(r.type, degreeColorsOn && !studio)}
                       >
-                        {t(TYPE_KEYS[r.type])}
+                        {r.badge ?? t(TYPE_KEYS[r.type])}
                       </span>
                     </div>
                   ))}
@@ -376,7 +399,9 @@ export function QuickSearch() {
               )}
               {query && results.length === 0 && (
                 <div className="px-4 py-3 text-sm" style={{ color: 'var(--text-dim)' }}>
-                  {t('search.noMatch')}
+                  {studio
+                    ? w('Nothing with that name. Try “rhythm” or “Am”.', 'Nada com esse nome. Tenta “ritmo” ou “Am”.', 'Nada con ese nombre. Prueba “ritmo” o “Am”.')
+                    : t('search.noMatch')}
                 </div>
               )}
             </div>

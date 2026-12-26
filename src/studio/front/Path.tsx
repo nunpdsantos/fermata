@@ -63,9 +63,7 @@ export default function Path() {
                         <button
                           key={x.id}
                           style={{ '--up': i } as CSSProperties}
-                          aria-label={
-                            w(...x.name) + (done(x) ? w(', played', ', já tocada', ', ya tocada') : '')
-                          }
+                          aria-label={w(...x.name) + (done(x) ? w(', done', ', feita', ', hecha') : '')}
                           aria-pressed={n === at}
                           data-here={n === at || undefined}
                           data-done={done(x) || undefined}

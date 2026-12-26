@@ -839,6 +839,7 @@ export default function Studio() {
               quiet={asking}
               stacked={chords || sequence}
               tight={sideways || small}
+              whole={(scales || keys) && !target && !asking}
               signature={keys ? (getKeySignatureForScale(key, scale) ?? undefined) : undefined}
             />
             {/* Under the board: nothing may move under the finger that has just answered. */}

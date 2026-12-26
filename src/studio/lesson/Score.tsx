@@ -54,6 +54,8 @@ const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
 const READABLE = 7.95;
 /** The same for the names beside the clef (13.6). */
 const GUIDED = 8.85;
+/** A line this many times longer than it is high wants the whole width of a wide screen (lesson.css, data-long). */
+const LONG = 3.4;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
 
@@ -229,7 +231,12 @@ export function Score({
     </>
   );
   return (
-    <div className="ft-paper" data-size={size} data-grand={grand || undefined}>
+    <div
+      className="ft-paper"
+      data-size={size}
+      data-grand={grand || undefined}
+      data-long={width / height > LONG || undefined}
+    >
       <div
         ref={window}
         className="ft-score"

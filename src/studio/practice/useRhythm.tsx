@@ -165,7 +165,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
   const another = w('Another one', 'Outra', 'Otra');
   const first = made.taps[0];
   /** What is counted before one of them. */
-  const lead = (tune: Tune<Sound>) => say.lead(leadIn(tune) / countedIn(tune.unit));
+  const lead = (tune: Tune<Sound>) => say.lead(leadIn(tune) / countedIn(tune.unit), true);
   const spoken = (cell: Cell) =>
     cell.map((b) => (b < 0 ? w('rest ', 'pausa ', 'silencio ') : '') + sizeOf(Math.abs(b))).join(', ');
   if (forHands(step)) {

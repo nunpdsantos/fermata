@@ -3,11 +3,11 @@ import { useWords } from '../words';
 /** What the lessons say more than once. */
 export function usePhrases() {
   const { w } = useWords();
-  /** Under "Play it in time": what the numbers after "Get ready" are for. */
-  const lead = (beats: number) =>
+  /** Under "Play it in time", or "Tap": what the numbers after "Get ready" are for. */
+  const lead = (beats: number, tap?: boolean) =>
     w('Press Start, count to ', 'Carrega em Começar, conta até ', 'Pulsa Empezar, cuenta hasta ') +
     beats +
-    w(' and play.', ' e toca.', ' y toca.');
+    (tap ? w(' and tap.', ' e bate.', ' y toca.') : w(' and play.', ' e toca.', ' y toca.'));
   return {
     watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
     follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),

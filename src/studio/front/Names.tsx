@@ -29,7 +29,7 @@ export default function Names() {
                 {COURSE.filter(done).length}
                 {w(' of ', ' de ', ' de ')}
                 {COURSE.length}
-                {w(' played', ' tocadas', ' tocadas')}
+                {w(' done', ' feitas', ' hechas')}
               </span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
@@ -55,7 +55,7 @@ export default function Names() {
                         data-here={x.id === here || undefined}
                         aria-label={
                           w(...x.name) +
-                          (done(x) ? w(', played', ', já tocada', ', ya tocada') : '') +
+                          (done(x) ? w(', done', ', feita', ', hecha') : '') +
                           (x.id === here ? w(', you are here', ', estás aqui', ', estás aquí') : '')
                         }
                         onClick={() => begin(x)}

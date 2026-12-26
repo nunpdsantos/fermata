@@ -35,7 +35,8 @@ import { getDemoRequest } from '../../state/demoRequest.ts';
 import { requestProgression } from '../../state/progressionRequest.ts';
 import { MAX_PROGRESSION_CHORDS } from '../../state/progressionSave.ts';
 
-export type SearchResultType = 'Scale' | 'Chord' | 'Progression' | 'Key' | 'Lesson' | 'Tool';
+/** `Course`: Studio's own lessons, exercises and songs (src/studio/front/found.ts). */
+export type SearchResultType = 'Scale' | 'Chord' | 'Progression' | 'Key' | 'Lesson' | 'Tool' | 'Course';
 
 /**
  * Where a result comes from — every place this file makes a result's action
@@ -45,13 +46,15 @@ export type SearchResultType = 'Scale' | 'Chord' | 'Progression' | 'Key' | 'Less
  */
 export type ResultSource =
   | 'reading-scale' | 'reading-rootless' | 'reading-key' | 'parsed-scale'
-  | 'chord' | 'chord-list' | 'solfege-chord' | 'fuzzy-scale' | 'fuzzy-chord' | 'lesson' | 'tool';
+  | 'chord' | 'chord-list' | 'solfege-chord' | 'fuzzy-scale' | 'fuzzy-chord' | 'lesson' | 'tool' | 'course';
 
 export interface SearchResult {
   type: SearchResultType;
   label: string;
   action: () => void;
   source: ResultSource;
+  /** What stands at the end of its row, when it is not the name of its type. */
+  badge?: string;
   /** A solfège chord ("Sol7", "Do7" as C7: A3), added to what search found before. */
   solfege?: true;
 }
@@ -430,4 +433,18 @@ export function getResults(
   // Names on display with real ♭ / ♯ (the query and every lookup stay ASCII);
   // lesson titles are prose and stay as written.
   return listed.slice(0, 10).map((r) => (r.type === 'Lesson' || r.type === 'Tool' ? r : { ...r, label: withGlyphs(r.label) }));
+}
+
+/** Found by the root and the name of what it is: whoever types it means it. */
+const NAMED: readonly ResultSource[] = ['reading-scale', 'reading-key', 'parsed-scale'];
+/**
+ * Studio's rows: the course's before Explore's, but after a chord, a scale or
+ * a key written as one ("Am", "C major scale", "G D Em C"). The older lessons
+ * say that they are theory, so that nobody takes the two sets for one.
+ */
+export function withCourse(query: string, course: readonly SearchResult[], rest: readonly SearchResult[], theory: string): SearchResult[] {
+  const q = query.trim();
+  const symbol = TYPED_CHORD.test(q) || chordsTyped(q) !== null || (rest[0] !== undefined && NAMED.includes(rest[0].source));
+  const others = rest.map((r) => (r.type === 'Lesson' ? { ...r, badge: theory } : r));
+  return (symbol ? [...others, ...course] : [...course, ...others]).slice(0, 12);
 }

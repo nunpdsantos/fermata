@@ -69,7 +69,7 @@ export default function PulseLesson() {
             wonCopy={w(
               'The lower number says which note is the beat.',
               'O número de baixo diz que figura é o tempo.',
-              'El número de abajo dice qué figura es el tiempo.',
+              'El número de abajo dice qué figura vale un tiempo.',
             )}
             meter
           />
@@ -78,7 +78,7 @@ export default function PulseLesson() {
           <Quiz
             {...props}
             label={say.look}
-            ask={w('Which note is the beat?', 'Que figura é o tempo?', '¿Qué figura es el tiempo?')}
+            ask={w('Which note is the beat?', 'Que figura vale um tempo?', '¿Qué figura vale un tiempo?')}
             copy={w('Look at the lower number.', 'Olha para o número de baixo.', 'Mira el número de abajo.')}
             cards={deal(LOWER, runs, (tune) => ({
               notes: written(tune),

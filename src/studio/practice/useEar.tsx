@@ -356,7 +356,11 @@ export function useEar(step: EarStep, player: Player): Screens {
       copy={
         broken
           ? w('Are there three notes, or four?', 'São três notas, ou quatro?', '¿Son tres notas, o cuatro?')
-          : w('The 7th wants to move on.', 'A 7.ª quer seguir caminho.', 'La 7.ª quiere seguir.')
+          : w(
+              'At rest, or wanting to move on?',
+              'Está em casa, ou quer seguir?',
+              '¿En reposo, o quiere seguir?',
+            )
       }
       cards={all.map(({ root, kind: k, from }): Card => {
         const notes = fiveOf(root, k);

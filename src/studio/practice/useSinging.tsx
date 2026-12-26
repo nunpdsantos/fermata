@@ -188,7 +188,7 @@ export function useSinging(step: SingStep): Screens {
           {...props}
           label={w('Names in time', 'Nomes a tempo', 'Nombres a tiempo')}
           ask={w('Say the names and tap', 'Diz os nomes e bate', 'Di los nombres y toca')}
-          copy={say.lead(made.say[0].bar!)}
+          copy={say.lead(made.say[0].bar!, true)}
           won={w('In time!', 'A tempo!', '¡A tiempo!')}
           tunes={made.say}
           paces={PACES}

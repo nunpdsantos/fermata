@@ -1,5 +1,5 @@
 import { LESSONS } from '../lesson/place';
-import { READY, REVIEWS, skillOf } from '../practice/skills';
+import { PRACTICES, READY, REVIEWS, skillOf } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
 import { COURSE, FOR_PLAYERS, lessonsIn, levelAfter, LEVELS } from './course';
@@ -45,17 +45,30 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
     if (lesson) return begin(lesson);
     if (further !== undefined) showLevel(further);
     else if (review) return openPractice(review.id);
-    else if (up) showGrade(up);
+    else if (up) showGrade(up, true);
     else return play('along');
     toTitle();
   };
   const of = LEVELS[lesson && !players ? COURSE.find((l) => l.id === lesson.id)!.level : level];
   const skill = step && skillOf(step.id);
+  /** What was just finished, said once: its name, over what comes next. */
+  const filled = useFront((s) => s.filled);
+  const over = [...COURSE, FOR_PLAYERS].find((l) => l.open === filled);
+  const drilled = PRACTICES.find((s) => s.id === filled);
+  const won = over ? w(...over.name) : drilled && stepName(drilled);
   return (
     <section className="ft-controls">
       <Grades />
       <div className="ft-context">
         <p className="ft-overline">
+          {won && (
+            <span className="ft-won">
+              <i aria-hidden="true">✓</i> {won}
+              <span className="sr-only">
+                {w(', done. Next: ', ', feito. A seguir: ', ', hecho. Ahora: ')}
+              </span>
+            </span>
+          )}
           {players
             ? w('For people who play', 'Para quem já toca', 'Para quien ya toca')
             : step
@@ -75,7 +88,7 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
             {lessonsIn(grade).filter(done).length}
             {w(' of ', ' de ', ' de ')}
             {lessonsIn(grade).length}
-            {w(' played', ' tocadas', ' tocadas')}
+            {w(' done', ' feitas', ' hechas')}
           </span>
         )}
       </div>

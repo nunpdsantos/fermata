@@ -18,6 +18,7 @@ import { Segment } from '../ui/Segment.tsx';
 import { ChipGroup, ChoiceChip } from '../ui/ChoiceChip.tsx';
 import { Button } from '../ui/Button.tsx';
 import { useLearnerProfile, setLearnerProfile, type LearnerProfile } from '../../state/learnerProfile.ts';
+import { studio } from '../../studio/session';
 import { dismissStartHint } from '../../state/startHint.ts';
 import { solfegeLanguage } from '../../i18n/solfege.ts';
 import { useCapoFret, setCapoFret } from '../../state/capo.ts';
@@ -159,14 +160,15 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           options={THEMES.map((o) => ({ value: o.value, label: t(o.key) }))}
         />
       </SettingRow>
-      <SettingRow label={t('start.settingsLabel')}>
-        <ChipGroup
-          label={t('start.settingsLabel')}
-          value={profile ?? 'theory'}
-          onChange={chooseProfile}
-          options={PROFILES.map((p) => ({ value: p, label: t(`start.profile.${p}`) }))}
-        />
-      </SettingRow>
+      {/* Asked at Classic's start; whoever was never asked is not told that they "know some theory". */}
+      {(!studio || profile) && <SettingRow label={t('start.settingsLabel')}>
+          <ChipGroup
+            label={t('start.settingsLabel')}
+            value={profile ?? 'theory'}
+            onChange={chooseProfile}
+            options={PROFILES.map((p) => ({ value: p, label: t(`start.profile.${p}`) }))}
+          />
+        </SettingRow>}
       {/* How the guitar neck is DRAWN on every guitar surface (never what is on it). */}
       <SettingRow label={t('neckView.heading')} meta={t('neckView.hint')} testId="neck-settings">
         <Segment
