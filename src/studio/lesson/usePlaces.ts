@@ -1,6 +1,5 @@
 import { useWords } from '../words';
 import type { Sign } from './glyphs';
-import { BASS, stepOf } from './staff';
 
 /** Where a note stands, for whoever hears the screen. */
 export function usePlaces() {
@@ -47,9 +46,8 @@ export function usePlaces() {
       ? w('on line ', 'na linha ', 'en la línea ') + step / 2
       : w('in space ', 'no espaço ', 'en el espacio ') + (step - 1) / 2;
   };
-  /** `bass`: written in the bass clef, where the lesson's C is the C below. */
-  return (n: number, flat?: boolean, sign?: Sign, bass?: boolean) => {
-    const step = stepOf(n, flat) + (bass ? BASS : 0);
+  /** `at`: staff spaces above the bottom line; `staff`: which of two it is on. */
+  return (at: number, sign?: Sign, staff?: 'upper' | 'lower') => {
     const before = !sign
       ? ''
       : (sign === '♯'
@@ -57,6 +55,11 @@ export function usePlaces() {
           : sign === '♭'
             ? w('flat', 'bemol', 'bemol')
             : w('natural', 'bequadro', 'becuadro')) + ' ';
-    return before + where(step);
+    const which =
+      staff &&
+      (staff === 'upper'
+        ? w(', upper staff', ', pauta de cima', ', pentagrama de arriba')
+        : w(', lower staff', ', pauta de baixo', ', pentagrama de abajo'));
+    return before + where(at * 2 + 2) + (which ?? '');
   };
 }

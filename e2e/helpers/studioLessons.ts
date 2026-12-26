@@ -113,6 +113,22 @@ export const perform = (page: Page, notes: readonly (number | null)[]) =>
   }, notes);
 
 
+/** The same by the clock, from the moment the first note lights, for lines with notes too short to be waited for one by one. */
+export const playByClock = (page: Page, notes: readonly number[], beats: readonly number[], gap: number) =>
+  page.evaluate(([notes, beats, gap]) => {
+    const watch = new MutationObserver(() => {
+      if (!document.querySelector('.ft-here[data-look="on"]')) return;
+      watch.disconnect();
+      const from = performance.now();
+      let at = 0;
+      for (const [i, note] of notes.entries()) {
+        setTimeout(() => document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click(), at * gap - (performance.now() - from));
+        at += beats[i];
+      }
+    });
+    watch.observe(document.querySelector('.ft-page')!, { subtree: true, attributes: true, childList: true });
+  }, [notes, beats, gap] as const);
+
 /** Presses each chord as its box lights. */
 export const strum = (page: Page, chords: readonly number[]) =>
   page.evaluate((chords) => {
@@ -164,6 +180,8 @@ export type Step =
   | ['hunt', ...(readonly number[])[]]
   /** A line that goes by, or several, one after another. */
   | ['time', ...(readonly (number | null)[])[]]
+  /** A line that goes by, with very short notes: how many beats each lasts, and how long a beat is in milliseconds. */
+  | ['clock', readonly number[], readonly number[], number]
   /** Rhythms to tap back. */
   | ['echo', readonly Beats[]]
   /** Notes one by one until they make a chord, one round after another. */
@@ -227,6 +245,14 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
         if (!done) break;
         await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 60_000 });
       }
+    } else if (step[0] === 'clock') {
+      const [, notes, beats, gap] = step;
+      await playByClock(page, notes.map((n) => low + n), beats, gap);
+      await main(page).click();
+      await expect(page.locator('.ft-score .ft-head[data-look="right"]').nth(1)).toBeVisible({ timeout: 20_000 });
+      await look(name + ', going by');
+      done = !brief;
+      if (done) await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 60_000 });
     } else if (step[0] === 'stack') {
       const [, ...rounds] = step;
       for (const [r, notes] of rounds.entries()) {

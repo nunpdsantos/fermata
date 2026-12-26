@@ -15,17 +15,53 @@ export function isViewMode(v: unknown): v is ViewMode {
 const TRIAL_LESSONS = [
   'key',
   // Level 1
-  'high', 'beat', 'long', 'names', 'ear',
+  'high',
+  'beat',
+  'long',
+  'names',
+  'ear',
   // Level 2
-  'staff', 'guide', 'five', 'skip', 'time', 'page',
+  'staff',
+  'guide',
+  'five',
+  'skip',
+  'time',
+  'page',
   // Level 3
-  'eighth', 'rest', 'three', 'dot', 'copy', 'dance',
+  'eighth',
+  'rest',
+  'three',
+  'dot',
+  'copy',
+  'dance',
   // Level 4
-  'more', 'half', 'black', 'scale', 'minor', 'sign',
+  'more',
+  'half',
+  'black',
+  'scale',
+  'minor',
+  'sign',
   // Level 5
-  'count', 'third', 'fifth', 'wide', 'guess', 'work',
+  'count',
+  'third',
+  'fifth',
+  'wide',
+  'guess',
+  'work',
   // Level 6
-  'triad', 'mood', 'home', 'change', 'under', 'song',
+  'triad',
+  'mood',
+  'home',
+  'change',
+  'under',
+  'song',
+  // Level 7
+  'lead',
+  'dim',
+  'turn',
+  'dusk',
+  'swing',
+  'circle',
 ] as const;
 export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>

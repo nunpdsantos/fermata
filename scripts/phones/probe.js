@@ -180,6 +180,20 @@
       while (row && row.scrollWidth <= row.clientWidth + 1) row = row.parentElement;
       if (!row || row === page || row === document.body) wrong.push(`past the side: ${(el.ariaLabel || el.textContent).trim().slice(0, 30)}`);
     }
+    // A drawing that has shrunk to nothing is a fault nobody would report.
+    for (const el of all('.ft-fifths, .ft-score, .ft-duo, .ft-chart')) {
+      const { width, height } = el.getBoundingClientRect();
+      if (Math.min(width, height) < (el.matches('.ft-fifths') ? 140 : 36)) wrong.push(`${el.getAttribute('class')} is only ${Math.round(width)} by ${Math.round(height)}`);
+    }
+    // The dots at the foot stand clear of the buttons beside them.
+    const dots = all('.ft-dots i').map((i) => i.getBoundingClientRect());
+    if (dots.length)
+      for (const el of all('.ft-foot button')) {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const { left, right } = text.getBoundingClientRect();
+        if (right > dots[0].left - 3 && left < dots.at(-1).right + 3) wrong.push(`the dots touch "${el.textContent}"`);
+      }
     const instrument = document.querySelector('.ft-piano, .ft-guitar')?.getBoundingClientRect();
     if (JOB.instrument && instrument && instrument.bottom > floor + 1.5) wrong.push(`${Math.round(instrument.bottom - floor)} px of the instrument is under the foot`);
     for (const el of all('h1, .ft-frame button, .ft-foot button, .app-topbar button, [role="dialog"] button'))

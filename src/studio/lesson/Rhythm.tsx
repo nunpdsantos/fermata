@@ -4,7 +4,8 @@ import { THIRD, type Sound, type Tune } from './staff';
 
 /** A rhythm by itself, without a staff: what an answer looks like. */
 export function Rhythm({ tune }: { tune: Tune<Sound> }) {
-  const notes = tune.notes.map((n, i) => ({ n: n && 4, beats: tune.beats[i] }));
+  // Of a tune, too, only its rhythm: every note as high.
+  const notes = tune.notes.map((n, i) => ({ n: n === null ? null : 4, beats: tune.beats[i] }));
   const { placed, width, y } = layOut(notes, 'plain', 'sign', { bar: Infinity, unit: tune.unit });
   // A rest by itself has no stem over it: it can be larger.
   const rest = tune.notes.every((n) => n === null);

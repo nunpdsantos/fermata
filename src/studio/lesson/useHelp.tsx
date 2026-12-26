@@ -3,14 +3,16 @@ import type { Voicing } from '../music';
 import { useWords } from '../words';
 import { countsOf } from './keeping';
 import type { Action } from './parts';
-import { guidesFor, type Sound, type Tune } from './staff';
+import { guidesFor, type Clef, type Sound, type Tune } from './staff';
 import { useNames } from './useNames';
 import type { useOctave } from './useOctave';
 
 /** What is on the staff now, and what about it may need help. */
 interface About {
   notes: readonly Sound[];
-  bass?: boolean;
+  clef?: Clef;
+  /** Another clef on the way: the names stand on the instrument only. */
+  turns?: Tune['turns'];
   /** Only the lengths matter: the help is how they are counted. */
   rhythm?: Tune<Sound>;
 }
@@ -31,7 +33,7 @@ export interface Help {
  * the course on the staff and on the instrument, or how a rhythm is counted.
  * The page stays as it was for everybody else.
  */
-export function useHelp(octave: ReturnType<typeof useOctave>, { notes, bass, rhythm }: About): Help {
+export function useHelp(octave: ReturnType<typeof useOctave>, { notes, clef, turns, rhythm }: About): Help {
   const { w } = useWords();
   const name = useNames();
   const [on, set] = useState(false);
@@ -49,21 +51,43 @@ export function useHelp(octave: ReturnType<typeof useOctave>, { notes, bass, rhy
       copy: w('Count aloud as you go.', 'Vai contando em voz alta.', 'Ve contando en voz alta.'),
       counts: countsOf(rhythm, w('&', 'e', 'y')),
     };
-  const from = guidesFor(notes, bass);
+  // Across two clefs: middle C, and the F and the G on either side of it.
+  const from = turns ? [5, 12, 19] : guidesFor(notes, clef);
+  const count = w('. Count from there.', '. Conta a partir daí.', '. Cuenta desde ahí.');
+  const curls = w('The clef curls round ', 'A clave enrola-se no ', 'La clave se enrosca en el ') + name(7);
+  const dots =
+    w('', 'O ', 'El ') +
+    name(5) +
+    w(' is between the two dots', ' está entre os dois pontos', ' está entre los dos puntos');
+  const says = () => {
+    if (turns)
+      return (
+        name(0) +
+        w(
+          ' is one line above the bass clef, one below the treble.',
+          ' fica uma linha acima da clave de Fá e uma abaixo da de Sol.',
+          ' está una línea sobre la clave de Fa y una bajo la de Sol.',
+        )
+      );
+    if (clef === 'bass') return dots + count;
+    if (clef === 'tenor')
+      return w('The clef points at ', 'A clave aponta para o ', 'La clave señala el ') + name(0) + count;
+    if (clef === 'grand')
+      return (
+        w('', 'O ', 'El ') +
+        name(0) +
+        w(
+          ' stands between the two staves.',
+          ' fica entre as duas pautas.',
+          ' está entre los dos pentagramas.',
+        )
+      );
+    return curls + count;
+  };
   return {
     action,
-    copy: bass
-      ? w('', 'O ', 'El ') +
-        name(5) +
-        w(
-          ' is between the two dots. Count from there.',
-          ' está entre os dois pontos. Conta a partir daí.',
-          ' está entre los dos puntos. Cuenta desde ahí.',
-        )
-      : w('The clef curls round ', 'A clave enrola-se no ', 'La clave se enrosca en el ') +
-        name(7) +
-        w('. Count from there.', '. Conta a partir daí.', '. Cuenta desde ahí.'),
-    guides: from.map((n) => ({ n, name: name(n) })),
+    copy: says(),
+    guides: turns ? undefined : from.map((n) => ({ n, name: name(n) })),
     board: octave.show(from.map(octave.at)),
   };
 }

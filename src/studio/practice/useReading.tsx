@@ -3,7 +3,7 @@ import type { Card } from '../lesson/cards';
 import { Meet } from '../lesson/Meet';
 import { InTime, Quiz, ReadLine } from '../lesson/reading';
 import { spell, write } from '../lesson/spelling';
-import { GUIDES } from '../lesson/staff';
+import { GUIDES, type Clef } from '../lesson/staff';
 import { usePhrases } from '../lesson/usePhrases';
 import { useOctave } from '../lesson/useOctave';
 import type { Player } from '../lesson/usePlayer';
@@ -15,7 +15,9 @@ import type { ReadStep } from './skills';
 /** Seconds to a beat: reading and finding the keys at once is slow at first, and slower after a miss. */
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** Where the note is asked for on the staff, not only its name. */
-const FOUND: readonly ReadStep[] = ['five', 'octave', 'black', 'bass'];
+const FOUND: readonly ReadStep[] = ['five', 'octave', 'black', 'bass', 'grand', 'tenor', 'turn'];
+/** Two lines to play one by one: there is more than one kind of them. */
+const TWO: readonly ReadStep[] = ['far', 'keys', 'sight', 'dark', 'tenor', 'turn'];
 const HIGH = { under: -12, over: 24 };
 const LOW = { under: 5, over: 7 };
 
@@ -24,7 +26,6 @@ export function useReading(step: ReadStep, player: Player): Screens {
   const { w, noteName } = useWords();
   const say = usePhrases();
   const bass = step === 'bass';
-  const octave = useOctave(player, {}, bass);
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
     return {
@@ -36,10 +37,13 @@ export function useReading(step: ReadStep, player: Player): Screens {
     };
   });
   const name = (n: number, { flats }: Pick<Named, 'flats'>) => noteName(spell(n, flats));
-  const hear = (notes: readonly (number | null)[], finished?: () => void) =>
+  const low = useOctave(player, {}, 'bass');
+  const middle = useOctave(player, {}, 'grand');
+  const usual = useOctave(player);
+  const hear = (notes: readonly (number | null)[], finished?: () => void, clef?: Clef) =>
     player.line(
       'card',
-      notes.map(octave.tone),
+      notes.map((clef === 'grand' ? middle : clef ? low : usual).tone),
       notes.length > 1 ? { gap: 0.7, ring: 0.8 } : { ring: 1 },
       finished,
     );
@@ -51,6 +55,12 @@ export function useReading(step: ReadStep, player: Player): Screens {
   const read = {
     label: say.read,
     won: w('You read all eight', 'Leste as oito', 'Has leído las ocho'),
+  };
+  /** A line to find note by note. In minor it says its key: it ends on the home note. */
+  const lineAt = (i: number) => {
+    const line = made.lines[i];
+    const home = name(line.notes.at(-1)!, line);
+    return step === 'dark' ? { ...line, copy: home + w(' minor', ' menor', ' menor') } : line;
   };
   const meet = { label: say.meet, hear: say.hear };
   return {
@@ -136,7 +146,7 @@ export function useReading(step: ReadStep, player: Player): Screens {
         <Meet
           {...props}
           {...meet}
-          bass
+          clef="bass"
           notes={[5, 0, 12]}
           hints={[
             w(
@@ -159,6 +169,60 @@ export function useReading(step: ReadStep, player: Player): Screens {
           )}
         />
       )),
+    staves:
+      step === 'grand' &&
+      ((props) => (
+        <Meet
+          {...props}
+          {...meet}
+          clef="grand"
+          span={{ under: 7, over: 7 }}
+          notes={[0, 7, -7]}
+          hints={[
+            w(
+              'In the middle, between the two staves.',
+              'No meio, entre as duas pautas.',
+              'En medio, entre los dos pentagramas.',
+            ),
+            w('Above: the right hand.', 'Em cima: a mão direita.', 'Arriba: la mano derecha.'),
+            w('Below: the left hand.', 'Em baixo: a mão esquerda.', 'Abajo: la mano izquierda.'),
+          ]}
+          won={w('Two staves, one keyboard', 'Duas pautas, um só teclado', 'Dos pentagramas, un teclado')}
+          wonCopy={w(
+            'Piano music is written like this.',
+            'A música para piano escreve-se assim.',
+            'La música de piano se escribe así.',
+          )}
+        />
+      )),
+    tenor:
+      step === 'tenor' &&
+      ((props) => (
+        <Meet
+          {...props}
+          {...meet}
+          clef="tenor"
+          notes={[12, 9, 5]}
+          hints={[
+            w(
+              'On the line the clef points at.',
+              'Na linha para onde a clave aponta.',
+              'En la línea que señala la clave.',
+            ),
+            w('Down to the next line.', 'Na linha logo abaixo.', 'En la línea de debajo.'),
+            w('One line more.', 'Mais uma linha abaixo.', 'Una línea más abajo.'),
+          ]}
+          won={
+            w('This clef points at ', 'Esta clave aponta para o ', 'Esta clave señala el ') +
+            noteName(spell(0))
+          }
+          wonCopy={w(
+            'Cellos use it for their high notes.',
+            'O violoncelo usa-a nas notas agudas.',
+            'El violonchelo la usa en los agudos.',
+          )}
+        />
+      )),
     say:
       step !== 'skips' &&
       ((props) => (
@@ -176,10 +240,11 @@ export function useReading(step: ReadStep, player: Player): Screens {
               yes: say.yes + name(x.note, x),
               no: say.no + name(x.note, x),
               signature: x.signature,
-              bass: x.bass,
+              clef: x.clef,
+              span: x.span,
             };
           })}
-          hear={({ notes }) => hear([notes[0].n])}
+          hear={({ notes, clef }) => hear([notes[0].n], undefined, clef)}
           more={say.other}
           named
           help
@@ -233,19 +298,18 @@ export function useReading(step: ReadStep, player: Player): Screens {
               right: x.from.indexOf(x.note),
               yes: say.yes + name(x.note, x),
               no: say.here(name(x.note, x)),
-              bass: x.bass,
+              clef: x.clef,
+              span: x.span,
             };
           })}
-          hear={({ notes, right }) => hear([notes[right].n])}
+          hear={({ notes, right, clef }) => hear([notes[right].n], undefined, clef)}
           more={say.other}
           named
           help
         />
       )),
-    line: (props) => <ReadLine {...props} {...read} {...made.lines[0]} />,
-    line2:
-      (step === 'far' || step === 'keys' || step === 'sight') &&
-      ((props) => <ReadLine {...props} {...read} {...made.lines[1]} />),
+    line: (props) => <ReadLine {...props} {...read} {...lineAt(0)} />,
+    line2: TWO.includes(step) && ((props) => <ReadLine {...props} {...read} {...lineAt(1)} />),
     time: (props) => (
       <InTime
         {...props}

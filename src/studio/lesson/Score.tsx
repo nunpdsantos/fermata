@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { BASS_CLEF, CLEF, FIGURE, SIGN } from './glyphs';
-import { held, layOut, S, type Look, type Size, type Written } from './layOut';
+import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Sign } from './glyphs';
+import { figuresOf, held, layOut, LOWER, S, type Look, type Size, type Written } from './layOut';
 import { NoteShape } from './NoteShape';
-import { sizeOf } from './staff';
+import { sizeOf, type Clef, type OneClef } from './staff';
 import { usePlaces } from './usePlaces';
 
 interface Props {
@@ -32,14 +32,43 @@ interface Props {
   signature?: number;
   /** What a bar is felt in, when it is not one beat: 1.5 for 6/8. */
   unit?: number;
-  /** The bass clef. */
-  bass?: boolean;
+  /** The bass or the tenor clef, or two staves. */
+  clef?: Clef;
   /** Notes to count from: their lines are lit, with their names beside the clef. */
   guides?: readonly { n: number; name: string }[];
 }
 
+/** Each clef's outline, and the staff space it names. */
+const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
+  treble: [CLEF, 1],
+  bass: [BASS_CLEF, 3],
+  tenor: [C_CLEF, 3],
+};
+/** The least height of a staff space, in pixels, at which the smallest count under the notes (15.2 of ten to a space) is 12 pixels high. */
+const READABLE = 7.95;
+/** The same for the names beside the clef (13.6). */
+const GUIDED = 8.85;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
+
+/** A number of the time signature; of two figures, or over them, in the middle of the room they take. */
+export function Figure({ n, x, y, wide }: { n: number; x: number; y: number; wide?: boolean }) {
+  const all = [...String(n)].map(Number);
+  const at = all.length > 1 ? x : wide ? x + 6.5 : x;
+  return all.map((f, i) => (
+    <path key={i} className="ft-figure" d={FIGURE[f]} transform={`translate(${at + i * 13} ${y})`} />
+  ));
+}
+/** What joins the two staves of one instrument. */
+function Brace({ top, bottom }: { top: number; bottom: number }) {
+  const middle = (top + bottom) / 2;
+  const half = (to: number) => {
+    const k = Math.sign(to - middle);
+    const by = Math.abs(to - middle);
+    return `M-1.6 ${middle}C3.4 ${middle + k * by * 0.22} -1.2 ${middle + k * by * 0.62} 4 ${to}C1.4 ${middle + k * by * 0.62} 5.4 ${middle + k * by * 0.24} -1.6 ${middle}Z`;
+  };
+  return <path d={half(top) + half(bottom)} />;
+}
 
 /** One line of music: the staff, its clef, and notes with lengths or without. */
 export function Score({
@@ -57,19 +86,38 @@ export function Score({
   meter,
   signature,
   unit,
-  bass,
+  clef,
   guides,
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
-  const { timed, width, height, y, placed, clef, signs, foot, ...found } = layOut(
-    notes,
-    named ? 'named' : eight && !bass ? 'eight' : 'plain',
-    size,
-    { bar, up, meter, key: signature, unit, bass, guides: guides?.map((g) => g.n) },
-  );
-  /** The time signature: a bar of three quarter notes felt in two is 6/8. */
-  const figures = unit === 1.5 ? [bar * 2, 8] : [bar, 4];
+  const {
+    timed,
+    width,
+    height,
+    y,
+    placed,
+    clef: room,
+    signs,
+    foot,
+    staves,
+    silent,
+    ...found
+  } = layOut(notes, named ? 'named' : eight && !clef ? 'eight' : 'plain', size, {
+    bar,
+    up,
+    meter,
+    key: signature,
+    unit,
+    clef,
+    guides: guides?.map((g) => g.n),
+  });
+  const figures = figuresOf(bar, unit);
+  const grand = clef === 'grand';
+  const first: readonly OneClef[] = grand ? ['treble', 'bass'] : [notes[0]?.turn ?? clef ?? 'treble'];
+  /** From the top line to the bottom one. */
+  const [high, deep] = [y(4), y(staves.at(-1)!)];
+  const sharps = signs.length / staves.length;
   const lasts = (beats?: number) =>
     beats === undefined
       ? ''
@@ -78,20 +126,34 @@ export function Score({
         ' ' +
         (beats <= 1 ? w('beat', 'tempo', 'tiempo') : w('beats', 'tempos', 'tiempos'));
   const key =
-    signs.length &&
+    sharps &&
     w('key signature: ', 'armação de clave: ', 'armadura: ') +
-      signs.length +
+      sharps +
       ' ' +
       (signature! < 0
-        ? w('flat', 'bemol', 'bemol') + (signs.length > 1 ? w('s', '', 'es') : '')
-        : w('sharp', 'sustenido', 'sostenido') + (signs.length > 1 ? 's' : '')) +
+        ? w('flat', 'bemol', 'bemol') + (sharps > 1 ? w('s', '', 'es') : '')
+        : w('sharp', 'sustenido', 'sostenido') + (sharps > 1 ? 's' : '')) +
       '. ';
-  const said = notes.map((n) =>
+  const clefs: Record<Clef | 'treble', string> = {
+    treble: w('treble clef', 'clave de Sol', 'clave de Sol'),
+    bass: w('bass clef', 'clave de Fá', 'clave de Fa'),
+    tenor: w('tenor clef', 'clave de Dó na quarta linha', 'clave de Do en cuarta'),
+    grand: w(
+      'two staves, treble and bass',
+      'duas pautas, clave de Sol e clave de Fá',
+      'dos pentagramas, clave de Sol y clave de Fa',
+    ),
+  };
+  /** Which of the two staves a place in the drawing is on, and where there. */
+  const where = (at: number, sign?: Sign, base = grand && at < LOWER / 2 + 2 ? LOWER : 0) =>
+    place(at - base, sign, grand ? (base ? 'lower' : 'upper') : undefined);
+  const said = placed.map((n) =>
     n.hidden
       ? '?'
-      : (n.n === null
+      : (n.turned ? clefs[n.turned.clef] + ', ' : '') +
+        (n.n === null
           ? w('rest', 'pausa', 'silencio')
-          : [{ ...n, n: n.n }, ...(n.over ?? [])].map((x) => place(x.n, x.flat, x.sign, bass)).join(' + ')) +
+          : n.heads.map((h, i) => where(h.at, h.sign, i ? undefined : n.base)).join(' + ')) +
         (n.name ? ' (' + n.name + ')' : '') +
         lasts(n.beats),
   );
@@ -107,14 +169,15 @@ export function Score({
     const space = el.clientHeight / height;
     const here = placed[follow];
     const ahead = placed[Math.min(follow + 2, placed.length - 1)];
-    const first = (here.left - clef) * space;
-    if ((ahead.left + ahead.wide) * space > el.scrollLeft + el.clientWidth || first < el.scrollLeft)
-      el.scrollTo({ left: first });
+    const to = (here.left - room) * space;
+    if ((ahead.left + ahead.wide) * space > el.scrollLeft + el.clientWidth || to < el.scrollLeft)
+      el.scrollTo({ left: to });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the note to follow is another
   }, [follow]);
+  const every = staves.flatMap((base) => [0, 1, 2, 3, 4].map((line) => base + line));
   const lines = (from: number, to: number) => (
     <>
-      {[0, 1, 2, 3, 4].map((line) => (
+      {every.map((line) => (
         <path key={line} d={`M${from} ${y(line)}H${to}`} />
       ))}
       {found.guides.map((at) => (
@@ -122,29 +185,40 @@ export function Score({
         <path
           key={'guide' + at}
           className="ft-guide"
-          data-off={![0, 1, 2, 3, 4].includes(at) || undefined}
+          data-off={!every.includes(at) || undefined}
           d={`M${from} ${y(at)}H${to}`}
         />
       ))}
     </>
   );
   return (
-    <div className="ft-paper" data-size={size}>
+    <div className="ft-paper" data-size={size} data-grand={grand || undefined}>
       <div
         ref={window}
         className="ft-score"
-        style={{ '--ratio': width / height, '--clef': clef / height } as CSSProperties}
+        style={
+          {
+            '--ratio': width / height,
+            '--clef': room / height,
+            // Two staves grow no taller than their room: on the smallest phones the names are drawn larger instead.
+            '--floor': guides?.length
+              ? grand
+                ? `min(${height * GUIDED}px, var(--tall))`
+                : height * GUIDED + 'px'
+              : named && (size ?? 'line') === 'line' && !grand
+                ? height * READABLE + 'px'
+                : undefined,
+          } as CSSProperties
+        }
         role={pick ? 'group' : 'img'}
         tabIndex={long ? 0 : undefined}
         aria-label={
           w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
-          (bass ? w('bass clef. ', 'clave de Fá. ', 'clave de Fa. ') : '') +
+          (clef ? clefs[grand ? clef : first[0]] + '. ' : '') +
           (key || '') +
           (meter ? figures.join('/') + '. ' : '') +
           said.join(', ') +
-          (guides
-            ? '. ' + guides.map((g) => `${g.name}: ${place(g.n, false, undefined, bass)}`).join(', ')
-            : '')
+          (guides ? '. ' + guides.map((g, i) => `${g.name}: ${where(found.guides[i])}`).join(', ') : '')
         }
       >
         <div>
@@ -167,20 +241,44 @@ export function Score({
               );
             })}
             <g className="ft-lines">
-              {lines(clef * S - 1, width * S - 6)}
-              {placed.map(({ bar }, i) => bar && <path key={i} d={`M${bar * S} ${y(4)}V${y(0)}`} />)}
-              {timed && <path d={`M${width * S - (end ? 11 : 6.5)} ${y(4)}V${y(0)}`} />}
-              {timed && end && <path className="ft-thick" d={`M${width * S - 7.5} ${y(4)}V${y(0)}`} />}
+              {lines(room * S - 1, width * S - 6)}
+              {placed.map(({ bar }, i) => bar && <path key={i} d={`M${bar * S} ${high}V${deep}`} />)}
+              {timed && <path d={`M${width * S - (end ? 11 : 6.5)} ${high}V${deep}`} />}
+              {timed && end && <path className="ft-thick" d={`M${width * S - 7.5} ${high}V${deep}`} />}
             </g>
             {meter &&
-              figures.map((n, i) => (
-                <path
-                  key={i}
-                  className="ft-figure"
-                  d={FIGURE[n]}
-                  transform={`translate(${clef * S + 1} ${y(i ? 1 : 3)})`}
-                />
-              ))}
+              staves.map((base) =>
+                figures.map((n, i) => (
+                  <Figure
+                    key={base + '/' + i}
+                    n={n}
+                    x={room * S + 1}
+                    y={y(base + (i ? 1 : 3))}
+                    wide={figures[0] > 9}
+                  />
+                )),
+              )}
+            {silent.map(({ x, base }) => (
+              <rect
+                key={x + '/' + base}
+                className="ft-figure"
+                x={x * S - 6.5}
+                y={y(base + 3)}
+                width={13}
+                height={5}
+              />
+            ))}
+            {placed.map(
+              ({ turned }, i) =>
+                turned && (
+                  <path
+                    key={'turn' + i}
+                    className="ft-figure"
+                    d={CLEFS[turned.clef][0]}
+                    transform={`translate(${turned.x * S} ${y(CLEFS[turned.clef][1])}) scale(0.76)`}
+                  />
+                ),
+            )}
             {placed.map((note, i) =>
               note.hidden ? (
                 <g key={i}>
@@ -203,9 +301,19 @@ export function Score({
               ),
             )}
           </svg>
-          <svg className="ft-clef" viewBox={`0 0 ${clef * S} ${height * S}`} aria-hidden="true">
-            <g className="ft-lines">{lines(6, clef * S + 1)}</g>
-            <path d={bass ? BASS_CLEF : CLEF} transform={`translate(8 ${y(bass ? 3 : 1)})`} />
+          <svg className="ft-clef" viewBox={`0 0 ${room * S} ${height * S}`} aria-hidden="true">
+            <g className="ft-lines">
+              {lines(6, room * S + 1)}
+              {grand && <path d={`M6 ${high}V${deep}`} />}
+            </g>
+            {grand && <Brace top={high} bottom={deep} />}
+            {first.map((c, i) => (
+              <path
+                key={c}
+                d={CLEFS[c][0]}
+                transform={`translate(${grand ? 9 : 8} ${y(staves[i] + CLEFS[c][1])})`}
+              />
+            ))}
             {signs.map(({ at, x, sign }) => (
               <path key={at} d={SIGN[sign]} transform={`translate(${x * S} ${y(at)})`} />
             ))}
@@ -217,7 +325,7 @@ export function Score({
                 </text>
               </g>
             ))}
-            {eight && !bass && (
+            {eight && !clef && (
               <text x={20} y={y(-2.75)}>
                 8
               </text>

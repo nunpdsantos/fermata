@@ -5,7 +5,9 @@ import { Actions, Instrument, Page, type StepProps } from './parts';
 import { Score } from './Score';
 import { useChords } from './useChords';
 import { useEight, useOctave } from './useOctave';
+import { useNames } from './useNames';
 import { useSlip } from './useSlip';
+import type { Span } from './highLow';
 import { usePhrases } from './usePhrases';
 
 export interface Round {
@@ -19,21 +21,28 @@ export interface Round {
   chord: readonly number[];
   won: string;
   wonCopy: string;
+  /** The black keys named after the note above, when they are not the usual ones. */
+  flats?: readonly number[];
 }
 interface Props extends StepProps {
   label: string;
   rounds: readonly Round[];
   /** "Another chord". */
   more: string;
+  /** What of the instrument is needed, from the lesson's C. */
+  span?: Span;
 }
+const UP_TO_D: Span = { over: 14 };
 /** Notes played one by one until they make a chord; then it sounds. */
-export function Stack({ player, done, label, rounds, more }: Props) {
+export function Stack({ player, done, label, rounds, more, span = UP_TO_D }: Props) {
   const say = usePhrases();
-  const wrong = useSlip(FLATTED);
-  const { ring, note } = useChords(player);
-  const octave = useOctave(player, { over: 14 });
   const eight = useEight(player);
   const [round, setRound] = useState(0);
+  const { flats = FLATTED } = rounds[round];
+  const wrong = useSlip(flats);
+  const note = useNames(flats);
+  const { ring } = useChords(player);
+  const octave = useOctave(player, span);
   const [found, setFound] = useState<readonly number[]>([]);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
@@ -76,9 +85,9 @@ export function Stack({ player, done, label, rounds, more }: Props) {
       stage={
         <Instrument
           player={player}
-          flats={FLATTED}
+          flats={flats}
           hold={octave.hold}
-          grip={octave.show([...here, ...(shown ? [missing!] : [])].map(octave.at), FLATTED)}
+          grip={octave.show([...here, ...(shown ? [missing!] : [])].map(octave.at), flats)}
           target={shown ? octave.at(missing!) : undefined}
           lit={lit}
           mark={last && !finished ? { n: octave.at(last.n), sign: note(last.n), wrong: !last.ok } : undefined}
@@ -88,7 +97,7 @@ export function Stack({ player, done, label, rounds, more }: Props) {
     >
       <Score
         key={round}
-        notes={[here.length ? pile(here) : { n: 0, hidden: true }]}
+        notes={[here.length ? pile(here, flats) : { n: 0, hidden: true }]}
         look={() => (lit.length ? 'on' : finished ? 'have' : 'next')}
         eight={eight}
       />

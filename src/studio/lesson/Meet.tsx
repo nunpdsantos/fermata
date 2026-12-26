@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import type { Span } from './highLow';
+import type { Clef } from './staff';
 import { Score } from './Score';
 import { write } from './spelling';
 import { useNames } from './useNames';
@@ -16,7 +17,7 @@ interface Props extends StepProps {
   hints: readonly string[];
   flats?: readonly number[];
   span?: Span;
-  bass?: boolean;
+  clef?: Clef;
   won: string;
   wonCopy: string;
   /** "Hear all three". */
@@ -33,14 +34,14 @@ export function Meet({
   hints,
   flats,
   span,
-  bass,
+  clef,
   won,
   wonCopy,
   hear,
   point,
 }: Props) {
   const { w } = useWords();
-  const octave = useOctave(player, span, bass);
+  const octave = useOctave(player, span, clef);
   const eight = useEight(player);
   const name = useNames(flats);
   const say = useSlip(flats);
@@ -100,7 +101,7 @@ export function Meet({
         }))}
         look={(i) => (i === at ? 'on' : i < found ? 'have' : i === found ? 'next' : undefined)}
         eight={eight}
-        bass={bass}
+        clef={clef}
         named
       />
       <Actions

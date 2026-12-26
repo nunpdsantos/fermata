@@ -6,7 +6,7 @@ import i18n from '../../../i18n';
 import { useAppStore } from '../../../state/store';
 import { goToStep, LESSONS, unplayed, useLesson, type LessonId } from '../../lesson/place';
 import { starts } from '../../lesson/pulse';
-import { lengthOf, type Sound, type Tune } from '../../lesson/staff';
+import { leadIn, lengthOf, type Sound, type Tune } from '../../lesson/staff';
 import { midi } from '../../music';
 
 /**
@@ -108,7 +108,7 @@ export const perform = async (
   button: string,
   tune: Tune<Sound>,
   gap: number,
-  { wrong = () => false, lead = tune.bar ?? 4 }: Going = {},
+  { wrong = () => false, lead = leadIn(tune) }: Going = {},
 ) => {
   audio.now += 1000;
   const from = audio.now;

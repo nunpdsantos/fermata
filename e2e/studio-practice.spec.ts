@@ -3,7 +3,7 @@ import { main, next, on, perform, ready, visit, type Opts } from './helpers/stud
 
 /**
  * Reading, rhythm, ear and singing, the four skills under the lessons at home:
- * the steps of each in two grades, made fresh every time. That what is made is
+ * the steps of each in three grades, made fresh every time. That what is made is
  * good to play is checked in src/studio/__tests__/practiceMake.test.ts and
  * makeHeard.test.ts; singing with a voice is in studio-voice.spec.ts.
  */
@@ -22,9 +22,12 @@ const skill = async (page: Page, i: number) => {
   await page.locator('.ft-line').nth(i).click();
   await on(page, 'skill');
 };
+/** The third grade by itself: the two together take a test as long as it may. */
+const GRADES = [[1, 2], [3]] as const;
 for (const size of SIZES)
   for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing']] as const)
-    test(`${name}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
+    for (const grades of GRADES)
+    test(`${name}, grade ${grades.join(' and ')}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
       test.setTimeout(180_000);
       const v = await open(browser, size);
       const { page, look } = v;
@@ -32,7 +35,7 @@ for (const size of SIZES)
       await skill(page, i);
       let steps = 0;
       let helped = 0;
-      for (const grade of [1, 2]) {
+      for (const grade of grades) {
         await page.locator('.ft-grades button').nth(grade - 1).click();
         await look(`the steps of grade ${grade}`);
         const count = await page.locator('.ft-steps button').count();
@@ -60,7 +63,7 @@ for (const size of SIZES)
         // Gone past, none of them is done.
         await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
-      expect(steps).toBe(8);
+      expect(steps).toBe(4 * grades.length);
       // Where the ear answers there is none.
       expect(helped > 0).toBe(name !== 'ear');
       expect(v.errors).toEqual([]);

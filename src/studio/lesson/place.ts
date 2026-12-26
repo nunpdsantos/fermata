@@ -50,6 +50,12 @@ export const LESSONS = {
   change: ['one', 'two', 'three', 'quick'],
   under: ['match', 'ear', 'star', 'party'],
   song: ['slow', 'chords', 'line', 'band'],
+  lead: ['climb', 'two', 'ear', 'top', 'play', 'tune'],
+  dim: ['lower', 'look', 'ear', 'home'],
+  turn: ['flip', 'look', 'ear', 'play', 'time'],
+  dusk: ['hear', 'five', 'press', 'time', 'kings'],
+  swing: ['watch', 'ear', 'sign', 'tap', 'row'],
+  circle: ['round', 'back', 'key', 'minor', 'line', 'tune'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Lessons {

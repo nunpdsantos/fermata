@@ -4,6 +4,7 @@ import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
 import { useLesson } from '../lesson/place';
 import { InTime, ReadLine } from '../lesson/reading';
+import { leadIn } from '../lesson/staff';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
@@ -110,7 +111,7 @@ function Whole({ song }: { song: Song }) {
       if (timed || song.loose) songPlayed(song.id);
     },
   };
-  const both = { meter: true, end: true, span: song.over ? { over: song.over } : undefined } as const;
+  const both = { meter: true, end: true } as const;
   const won = w('You played it!', 'Tocaste-a!', '¡La has tocado!');
   const turn = () => {
     player.stop();
@@ -127,7 +128,7 @@ function Whole({ song }: { song: Song }) {
             {...both}
             label={say.time.label}
             ask={say.time.ask}
-            copy={tune.bar === 3 ? say.three : say.four}
+            copy={say.lead(leadIn(tune) * (tune.unit ? 2 : 1))}
             tunes={[tune]}
             band={song.band && ((gap, lead) => band(MARCH, home, gap, lead))}
             won={won}

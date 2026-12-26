@@ -69,9 +69,9 @@ describe('the staff', () => {
     expect(guidesFor(FIVE)).toEqual([0, 7]);
     expect(guidesFor([0, null, 12])).toEqual([0, 7, 12]);
     expect(guidesFor([17, 24])).toEqual([0, 7, 12, 24]);
-    expect(guidesFor([5], true)).toEqual([0, 5]);
+    expect(guidesFor([5], 'bass')).toEqual([0, 5]);
     // F stands on the fourth line of the bass clef.
-    expect(layOut([{ n: 5 }], 'plain', 'line', { bass: true, guides: [5] }).guides).toEqual([3]);
+    expect(layOut([{ n: 5 }], 'plain', 'line', { clef: 'bass', guides: [5] }).guides).toEqual([3]);
     // Named beside the clef, they move the music along, not up or down.
     const [plain, helped] = [[], [0, 7]].map((guides) => layOut([{ n: 4 }], 'plain', 'line', { guides }));
     expect(helped.guides).toEqual([-1, 1]);

@@ -306,6 +306,13 @@
   padding: 4px;
   font: 600 16px/1.2 var(--ft-sans);
 }
+/* "Disminuido" beside two others: the ✓ goes over the word. */
+.ft-choices[data-tight='long'] button {
+  font-size: clamp(15px, 4.6vw, 24px);
+}
+.ft-lesson .ft-choices[data-tight='long'] button:is([data-verdict], [data-answer])::before {
+  display: block;
+}
 .ft-lesson .ft-actions button:disabled {
   opacity: 0.45;
 }
@@ -519,6 +526,32 @@
 }
 .ft-lesson .ft-drum[data-call] {
   animation: none;
+}
+/* Two lines that go together, whole on the screen; and a drum for each hand. */
+.ft-duo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: clamp(130px, 100cqh - 356px, 280px);
+}
+.ft-duo text {
+  fill: var(--text);
+  font: 600 15px/1 var(--ft-serif);
+  text-anchor: middle;
+}
+.ft-drums {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+.ft-drums .ft-drum {
+  --skin: clamp(150px, 100cqh - 356px, 280px);
+}
+.ft-drums .ft-drum span {
+  font-size: clamp(28px, 5.6cqh, 46px);
+}
+.ft-drums[data-two] {
+  grid-template-columns: 1fr 1fr;
 }
 /* A voice: the note to sing is a line across, and the voice a ball that goes up
    and down with it, green and filling while it is on the line. */
@@ -777,6 +810,10 @@
 .ft-stage .ft-paper {
   margin-top: 0;
 }
+/* Two staves, as large as one is wherever there is room for it. */
+.ft-paper[data-grand]:not([data-size='big']) {
+  --tall: clamp(128px, 100cqh - 350px, 230px);
+}
 .ft-score {
   overflow: auto hidden;
   scrollbar-width: none;
@@ -784,7 +821,8 @@
   overscroll-behavior-x: contain;
 }
 .ft-score > div {
-  --h: clamp(var(--least), 100cqw / var(--ratio), var(--tall));
+  /* `--floor`: a line that goes far down is taller, and the count under it must not shrink for that. */
+  --h: clamp(max(var(--least), var(--floor, 0px)), 100cqw / var(--ratio), var(--tall));
   position: relative;
   display: grid;
   width: calc(var(--h) * var(--ratio));
@@ -804,6 +842,45 @@
   z-index: 1;
   width: calc(var(--h) * var(--clef));
   background: var(--paper);
+}
+/* The keys round a circle, each a fifth from the next. */
+.ft-fifths {
+  display: block;
+  height: clamp(172px, 100cqh - 460px, 250px);
+  margin: 14px auto 0;
+}
+.ft-fifths[data-big] {
+  height: clamp(190px, 100cqh - 330px, 380px);
+  margin-top: 0;
+}
+.ft-ring {
+  fill: none;
+  stroke: var(--ft-rule);
+  stroke-width: 2;
+}
+.ft-fifths g circle {
+  fill: var(--bg);
+  stroke: var(--ft-dim);
+  stroke-width: 1.5;
+}
+.ft-fifths text {
+  fill: var(--text);
+  font: 600 15px/1 var(--ft-serif);
+  text-anchor: middle;
+}
+.ft-fifths g[data-look='have'] circle {
+  fill: color-mix(in srgb, var(--ft-green) 18%, var(--bg));
+  stroke: var(--ft-green);
+}
+.ft-fifths g[data-look='on'] circle {
+  fill: var(--ft-green);
+  stroke: var(--ft-green);
+}
+.ft-fifths g[data-look='on'] text {
+  fill: var(--bg);
+}
+.ft-fifths .ft-center {
+  font-size: 34px;
 }
 /* A page: its lines one under another. */
 .ft-whole {
@@ -1079,15 +1156,19 @@
     margin-top: 12px;
   }
   /* What a question is about stands over its answers. */
-  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart)) > .ft-controls {
+  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart, .ft-fifths)) > .ft-controls {
     display: contents;
   }
-  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart)) :is(.ft-choices, .ft-actions) {
+  .ft-page:has(> .ft-stage > :is(.ft-paper, .ft-chart, .ft-fifths)) :is(.ft-choices, .ft-actions) {
     order: 1;
     margin-top: 0;
   }
   .ft-page:has(.ft-choices[data-rows]) .ft-paper {
-    --tall: clamp(104px, 100cqh - 400px, 300px);
+    --tall: clamp(92px, 100cqh - 412px, 300px);
+  }
+  .ft-lesson .ft-drums {
+    order: 2;
+    margin-top: 0;
   }
   .ft-lesson:has(.ft-paper) .ft-copy {
     min-height: 1.35em;
@@ -1115,7 +1196,7 @@
   .ft-lesson .ft-page > * {
     flex: none;
   }
-  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum, .ft-lane)) {
+  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum, .ft-drums, .ft-lane)) {
     display: contents;
   }
   .ft-lesson .ft-board {
@@ -1143,6 +1224,35 @@
     align-self: center;
     margin-block: auto;
   }
+  /* A drum for each hand takes what one would, up to half the width. */
+  .ft-lesson .ft-drums {
+    flex: 0 1 min(300px, 100cqw - 40px);
+    min-height: 128px;
+    margin-block: auto;
+  }
+  .ft-lesson .ft-drums[data-two] {
+    flex-basis: calc((min(100cqw, 640px) - 58px) / 2);
+  }
+  .ft-lesson .ft-drums > div {
+    min-height: 0;
+  }
+  .ft-lesson .ft-drums .ft-drum {
+    height: 100%;
+    max-width: 100%;
+  }
+}
+/* A circle of keys alone over its answers does the same, but on a short phone, where it has the button beside it. */
+@media (max-width: 1100px) and (min-height: 601px) and (orientation: portrait),
+  (max-width: 735px) and (min-height: 601px) {
+  .ft-lesson .ft-page > .ft-stage:has(> .ft-fifths) {
+    flex: 0 1 min(380px, 100cqw - 40px);
+    min-height: 150px;
+    margin-block: auto;
+  }
+  .ft-lesson .ft-stage > .ft-fifths[data-big] {
+    height: 100%;
+    margin-block: 0;
+  }
 }
 /* Beside the words, on a tablet held sideways or a computer: as big as its column
    lets it be in its own proportions, up to half the screen's height. */
@@ -1159,6 +1269,19 @@
   .ft-lane {
     height: clamp(228px, 48dvh, 380px);
   }
+  .ft-paper[data-grand]:not([data-size='big']) {
+    --tall: clamp(116px, 100cqh - 450px, 230px);
+  }
+  .ft-fifths:not([data-big]) {
+    height: clamp(150px, 100cqh - 460px, 250px);
+    margin-top: 4px;
+  }
+  .ft-duo svg {
+    max-height: clamp(130px, 29cqh, 280px);
+  }
+  .ft-drums .ft-drum {
+    --skin: clamp(130px, 32cqh, 280px);
+  }
 }
 /* A small tablet held sideways, or a low window: the edges give way before the music does. */
 @media (min-width: 736px) and (min-height: 526px) and (max-height: 700px) and (orientation: landscape) {
@@ -1167,6 +1290,15 @@
   }
   .ft-lesson .ft-controls {
     padding-block: 0;
+  }
+  .ft-controls:has(> .ft-fifths) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .ft-controls:has(> .ft-fifths) > :not(.ft-fifths, .ft-actions) {
+    grid-column: 1 / -1;
   }
 }
 @media (min-width: 736px) and (min-height: 526px) and (max-height: 640px) and (orientation: landscape) {
@@ -1180,6 +1312,88 @@
     padding-block: 4px;
   }
 }
+/* A short phone: the circle has the button beside it instead of under it. */
+@media (max-height: 600px) and (orientation: portrait) {
+  .ft-fifths,
+  .ft-fifths[data-big] {
+    height: 150px;
+    margin: 0;
+  }
+  .ft-fifths text {
+    font-size: 16.4px;
+  }
+  .ft-score text[data-tight] {
+    font-size: 16px;
+  }
+  /* The 8 under the guitar's clef. */
+  .ft-score .ft-clef text {
+    font-size: 17.6px;
+  }
+  /* Two staves are drawn small here: what is written on them is not. */
+  .ft-paper[data-grand] text {
+    font-size: 21px;
+  }
+  .ft-paper[data-grand] .ft-clef text {
+    font-size: 18px;
+  }
+  .ft-paper[data-grand] .ft-clef .ft-guide-name {
+    transform: scale(1.4);
+    transform-box: fill-box;
+    transform-origin: 15% 50%;
+  }
+  .ft-paper[data-grand] .ft-clef .ft-guide-name text {
+    font-size: 13.6px;
+  }
+  .ft-controls:has(> .ft-fifths) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  .ft-lesson .ft-page:has(> .ft-stage > .ft-fifths) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    align-items: center;
+    gap: 12px 14px;
+  }
+  .ft-controls:has(> .ft-fifths) > :not(.ft-fifths, .ft-actions),
+  .ft-page:has(> .ft-stage > .ft-fifths) > .ft-controls > :not(.ft-actions) {
+    grid-column: 1 / -1;
+  }
+  .ft-page:has(> .ft-stage > .ft-fifths) > .ft-stage {
+    order: 1;
+  }
+  .ft-page:has(> .ft-stage > .ft-fifths) .ft-actions {
+    order: 2;
+  }
+  /* Two lines of music and a drum: each gives way a little, the counting no smaller than it may be. */
+  .ft-duo svg {
+    max-height: 112px;
+  }
+  .ft-duo[data-staff] svg {
+    max-height: 118px;
+  }
+  .ft-duo[data-staff] text {
+    font-size: 19.2px;
+  }
+  .ft-duo {
+    padding-block: 4px;
+  }
+  .ft-lesson .ft-drums,
+  .ft-lesson .ft-drums .ft-drum {
+    min-height: 86px;
+  }
+  .ft-paper[data-size='big'] {
+    --tall: clamp(130px, 100cqh - 354px, 300px);
+  }
+  .ft-paper[data-grand]:not([data-size='big']) {
+    --tall: 116px;
+  }
+  .ft-lesson:has(.ft-paper[data-grand]) .ft-board {
+    min-height: 100px;
+  }
+}
 @media (max-width: 380px) {
   .ft-choices[data-tight] button {
     font-size: 21px;
@@ -1190,8 +1404,18 @@
   .ft-seven li {
     font-size: 16px;
   }
+  /* "Passar à frente" and six dots: each takes the width it needs. */
   .ft-foot {
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 8px;
     padding-inline: 14px;
+  }
+  .ft-foot button:last-child {
+    min-width: 0;
+  }
+  .ft-foot button[data-skip] {
+    padding-inline: 4px;
   }
 }
 /* The second kind is a folding phone, open: almost square once its browser has taken its bars. */
@@ -1214,6 +1438,23 @@
   .ft-rhythm,
   .ft-lesson[data-step='tune'] .ft-choices {
     margin-top: 8px;
+  }
+}
+/* The folding phone alone: a wide keyboard needs height too, or its keys are square. */
+@media (min-width: 641px) and (max-width: 735px) and (min-height: 526px) and (max-height: 770px) {
+  .ft-paper[data-grand]:not([data-size='big']) {
+    --tall: clamp(120px, 100cqh - 366px, 230px);
+  }
+  .ft-fifths:not([data-big]) {
+    height: 154px;
+    margin-top: 0;
+  }
+  .ft-fifths text {
+    font-size: 16.4px;
+  }
+  .ft-lesson .ft-drums,
+  .ft-lesson .ft-drums .ft-drum {
+    min-height: 116px;
   }
 }
 /* All seven notes are in: their row says it, and on a small screen the room goes
@@ -1239,10 +1480,11 @@
   }
   .ft-paper[data-size='big'],
   .ft-lesson[data-step='row'] .ft-paper {
-    --tall: 132px;
+    --tall: 129px;
   }
   .ft-page:has(.ft-choices[data-rows]) .ft-paper {
-    --tall: 84px;
+    --tall: 74px;
+    --least: 74px;
   }
   .ft-whole .ft-paper {
     --tall: 54px;
@@ -1298,6 +1540,14 @@
     min-height: 46px;
   }
 }
+@media (max-width: 330px) and (max-height: 600px) {
+  .ft-choices button {
+    font-size: 27px;
+  }
+  .ft-paper[data-size='big'] {
+    --tall: 122px;
+  }
+}
 @media (max-height: 525px) and (min-width: 555px) {
   .ft-shape {
     --room: 52px;
@@ -1330,6 +1580,56 @@
   }
   .ft-drum {
     --skin: clamp(150px, 100dvh - 150px, 300px);
+  }
+  .ft-paper[data-grand]:not([data-size='big']) {
+    --tall: 110px;
+  }
+  .ft-fifths:not([data-big]) {
+    height: 150px;
+    margin: 0;
+  }
+  .ft-fifths text {
+    font-size: 16.4px;
+  }
+  /* The 8 under the guitar's clef. */
+  .ft-score .ft-clef text {
+    font-size: 17.6px;
+  }
+  /* Two staves are drawn small here: what is written on them is not. */
+  .ft-paper[data-grand]:not([data-size='big']) text {
+    font-size: 21px;
+  }
+  .ft-paper[data-grand]:not([data-size='big']) .ft-clef text {
+    font-size: 18px;
+  }
+  .ft-paper[data-grand]:not([data-size='big']) .ft-clef .ft-guide-name {
+    transform: scale(1.34);
+    transform-box: fill-box;
+    transform-origin: 15% 50%;
+  }
+  .ft-paper[data-grand]:not([data-size='big']) .ft-clef .ft-guide-name text {
+    font-size: 13.6px;
+  }
+  .ft-duo[data-staff] text {
+    font-size: 16.6px;
+  }
+  .ft-controls:has(> .ft-fifths) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  .ft-controls:has(> .ft-fifths) > :not(.ft-fifths, .ft-actions) {
+    grid-column: 1 / -1;
+  }
+  .ft-duo svg {
+    max-height: clamp(112px, 100dvh - 270px, 200px);
+  }
+  .ft-drums {
+    margin-top: 8px;
+  }
+  .ft-drums .ft-drum {
+    --skin: clamp(110px, 100dvh - 290px, 200px);
   }
   .ft-chart {
     --box: 40px;
