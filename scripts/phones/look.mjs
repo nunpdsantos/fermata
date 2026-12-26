@@ -301,7 +301,9 @@ if (kind === 'iphone') {
       ['Galaxy Tab S9, sideways', '2560x1600', 340],
       ['Galaxy Tab A9+', '1200x1920', 240],
     ];
-    const chosen = names.length ? SAMSUNGS.filter(([n]) => names.some((x) => n.startsWith(x))) : SAMSUNGS;
+    // A name brings every phone that begins with it; with "=" before it, only itself.
+    const chosen = names.length ? SAMSUNGS.filter(([n]) => names.some((x) => (x[0] === '=' ? n === x.slice(1) : n.startsWith(x)))) : SAMSUNGS;
+    if (!chosen.length) throw new Error(`no phone here is called ${names.join(' or ')}`);
     for (const [name, size, density, text = 1] of chosen) {
       dress(...(screen = [size, density, text]));
       failed += await visit(name, 'piano', phone);

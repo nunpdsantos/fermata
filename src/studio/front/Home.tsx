@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { useInstall } from '../../hooks/usePWA';
 import { useAppStore } from '../../state/store';
 import { useFresh } from '../lesson/fresh';
@@ -17,6 +17,7 @@ import {
   showSong,
   toTitle,
   useCourse,
+  useFilled,
   useForPlayers,
   useFront,
 } from './front';
@@ -80,10 +81,9 @@ export default function Home() {
   const list = useFresh<HTMLButtonElement>('home', 800);
   const { level, grade, done, next, practice } = useCourse();
   const steps = useFront((s) => s.steps);
-  const filled = useFront((s) => s.filled);
+  const filled = useFilled();
   const players = useForPlayers();
   const install = useInstall();
-  useEffect(() => () => useFront.setState({ filled: null }), []);
   const doors: readonly [string, () => void][] = [
     [w('Band', 'Banda', 'Banda'), () => play('along')],
     [w('Chords', 'Acordes', 'Acordes'), () => play('chords')],
