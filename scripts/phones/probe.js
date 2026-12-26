@@ -21,7 +21,8 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const all = (s) => [...document.querySelectorAll(s)];
   async function until(find, what) {
-    for (let i = 0; i < 200; i++) {
+    // Twenty seconds: a phone only just switched on once took more than ten to show home.
+    for (let i = 0; i < 400; i++) {
       const found = find();
       if (found) return found;
       await wait(50);
