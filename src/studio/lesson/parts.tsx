@@ -1,14 +1,13 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
 import { Board, type Mark } from '../Board';
-import { MapSign } from '../MapSign';
 import { fromSymbol, tone, type Voicing } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { Panels } from '../Panels';
 import { setStudio, useStudio } from '../session';
 import { useWords } from '../words';
 import { freshen, useFresh } from './fresh';
-import { finishLesson, goToStep, Leave, LESSONS, tried, usePlace, type LessonId } from './place';
+import { finishLesson, goToStep, LESSONS, tried, usePlace, type LessonId, Where } from './place';
 import { spelled } from './spelling';
 import type { Player } from './usePlayer';
 import './lesson.css';
@@ -37,23 +36,14 @@ interface PageProps {
   corner?: ReactNode;
 }
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
-  const { w } = useWords();
-  const leave = useContext(Leave);
+  const where = useContext(Where);
   return (
     <div className="ft-page">
       <section className="ft-controls">
         <div className="ft-context">
           <p className="ft-overline">{label}</p>
           {corner === undefined ? (
-            // "Home" is also what a lesson calls the note a tune comes back to: by ear the two are told apart.
-            <button
-              className="ft-link ft-tomap"
-              aria-label={w('Home screen', 'Ecrã de Início', 'Pantalla de Inicio')}
-              onClick={leave}
-            >
-              <MapSign />
-              {w('Home', 'Início', 'Inicio')}
-            </button>
+            where && <span className="ft-where">{where}</span>
           ) : (
             corner
           )}

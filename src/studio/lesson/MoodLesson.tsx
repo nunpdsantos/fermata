@@ -39,17 +39,20 @@ export default function MoodLesson() {
             {...props}
             label={w('One note', 'Uma nota', 'Una nota')}
             rounds={TURN.map(({ root, minor: dark }) => {
-              const [middle, moved] = [triad(root, dark)[1], triad(root, !dark)[1]];
+              const moved = triad(root, !dark)[1];
               return {
                 ask: dark
-                  ? w('Raise the middle note', 'Sobe a nota do meio', 'Sube la nota del medio')
-                  : w('Lower the middle note', 'Desce a nota do meio', 'Baja la nota del medio'),
-                copy:
-                  w('From ', 'A partir do ', 'Desde ') +
-                  note(middle) +
-                  (dark
-                    ? w(', a half step up.', ', meio-tom acima.', ', un semitono arriba.')
-                    : w(', a half step down.', ', meio-tom abaixo.', ', un semitono abajo.')),
+                  ? w(
+                      'Raise the middle note a half step',
+                      'Sobe a nota do meio meio-tom',
+                      'Sube la nota del medio un semitono',
+                    )
+                  : w(
+                      'Lower the middle note a half step',
+                      'Desce a nota do meio meio-tom',
+                      'Baja la nota del medio un semitono',
+                    ),
+
                 given: triad(root, dark),
                 want: [moved],
                 chord: triad(root, !dark),

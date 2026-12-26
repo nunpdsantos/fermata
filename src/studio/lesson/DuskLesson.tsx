@@ -44,7 +44,7 @@ export default function DuskLesson() {
           <Journey
             {...props}
             label={say.watch}
-            ask={w('Hear a darker way home', 'Ouve um caminho mais escuro', 'Oye un camino más oscuro')}
+            ask={w('Hear a darker way home', 'Ouve um caminho escuro', 'Oye un camino oscuro')}
             copy={w(
               'Two of the three are minor.',
               'Dois dos três são menores.',
@@ -109,7 +109,6 @@ export default function DuskLesson() {
             {...props}
             label={say.time.label}
             ask={w('Play the chords in time', 'Toca os acordes a tempo', 'Toca los acordes a tiempo')}
-            copy={say.four}
             line={DUSK}
             pads={PADS}
             won={w('You changed in time', 'Mudaste a tempo', 'Has cambiado a tiempo')}
@@ -121,7 +120,6 @@ export default function DuskLesson() {
             {...props}
             label={say.time.label}
             ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
-            copy={say.three}
             line={KINGS}
             pads={[1, 5]}
             won={w('You played along', 'Acompanhaste a melodia', 'Has acompañado la melodía')}

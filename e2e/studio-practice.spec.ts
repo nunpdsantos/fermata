@@ -134,7 +134,7 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   await page.goBack();
   await on(page, 'skill');
   await page.locator('.ft-steps button').nth(1).click();
-  await page.locator('.ft-tomap').click();
+  await page.locator('#tab-home').click();
   await on(page, 'home');
   await skill(page, 1);
   await page.locator('.ft-foot button').first().click();

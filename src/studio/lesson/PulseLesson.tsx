@@ -4,7 +4,7 @@ import { Compare } from './Compare';
 import { figuresOf } from './layOut';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
-import { countedIn, GAP } from './pulse';
+import { GAP } from './pulse';
 import { InTime, Quiz } from './reading';
 import { Rhythm } from './Rhythm';
 import {
@@ -19,7 +19,6 @@ import {
   UNITS,
   WRITTEN,
 } from './sounds';
-import { leadIn } from './staff';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 import { useRhythms } from './useRhythms';
@@ -124,7 +123,6 @@ export default function PulseLesson() {
           <InTime
             {...props}
             {...say.tap}
-            copy={w('Start, and count along.', 'Começa, e conta também.', 'Empieza, y cuenta también.')}
             tunes={TAPS}
             won={TAPS.map((t) => sign(t.bar!, t.unit) + '!')}
             more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
@@ -136,11 +134,6 @@ export default function PulseLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={w(
-              'Count two bars, then play.',
-              'Conta dois compassos e toca.',
-              'Cuenta dos compases y toca.',
-            )}
             tunes={[BOURREE_LINE]}
             band={(gap, lead) => beside(BOURREE_BASS, BASS_A, gap, lead)}
             wonCopy={
@@ -155,7 +148,6 @@ export default function PulseLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.lead(leadIn(ELISE_LINE) / countedIn(ELISE_LINE.unit))}
             tunes={[ELISE_LINE]}
             wonCopy={
               <>

@@ -139,7 +139,6 @@ export default function LeadLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.three}
             tunes={[MERRY_TUNE]}
             wonCopy={<cite>God Rest Ye Merry, Gentlemen</cite>}
             meter

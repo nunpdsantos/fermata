@@ -37,15 +37,10 @@ function Row({ player, done }: StepProps) {
         finished
           ? w('Five notes, five places', 'Cinco notas, cinco lugares', 'Cinco notas, cinco lugares')
           : shown === null
-            ? w('Tap the ', 'Carrega nas ', 'Pulsa las ') + FIVE.length + w(' notes', ' notas', ' notas')
+            ? w('Tap the ', 'Carrega nas ', 'Pulsa las ') +
+              FIVE.length +
+              w(' notes on the staff', ' notas na pauta', ' notas del pentagrama')
             : noteName(atMidi(FIVE[shown]))
-      }
-      copy={
-        !finished &&
-        shown === null &&
-        (player.piano
-          ? w('On the staff, not on the keys.', 'Na pauta, não nas teclas.', 'En el pentagrama, no en las teclas.')
-          : w('On the staff, not on the strings.', 'Na pauta, não nas cordas.', 'En el pentagrama, no en las cuerdas.'))
       }
       stage={
         <Instrument
@@ -131,7 +126,6 @@ export default function FiveLesson() {
           <ReadLine
             {...props}
             label={w('A tune', 'Uma melodia', 'Una melodía')}
-            copy={w('You have played it before.', 'Já a tocaste antes.', 'Ya la has tocado antes.')}
             notes={ODE}
             timing={ODE_BEATS}
             won={w('Your first tune, read', 'A tua primeira leitura', 'Tu primera lectura')}

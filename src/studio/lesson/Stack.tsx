@@ -13,7 +13,7 @@ import { usePhrases } from './usePhrases';
 
 export interface Round {
   ask: string;
-  copy: string;
+  copy?: string;
   /** There from the start. */
   given?: readonly number[];
   /** The notes to play, in any order. */

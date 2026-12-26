@@ -70,18 +70,13 @@ export default function CopyLesson() {
           <InTime
             {...props}
             {...echo}
-            copy={w(
-              'Now with rests and dots.',
-              'Agora com pausas e pontos.',
-              'Ahora con silencios y puntillos.',
-            )}
             tunes={around(HARD)}
           />
         ),
         gap: (props) => (
           <Quiz
             {...props}
-            label={say.fill}
+            label={say.ears}
             ask={w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')}
             cards={deal(MISSING, runs, ({ beats, gap }) => {
               const all = beats.map(cell);

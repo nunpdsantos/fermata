@@ -30,7 +30,7 @@ export default function DominantLesson() {
   const { w, noteName } = useWords();
   const say = usePhrases();
   const { runs } = usePlace('dominant');
-  const { major, minor, name, hear } = useChords(player);
+  const { major, minor, hear } = useChords(player);
   const at = (n: number, flats: readonly number[] = []) => noteName(spell(n, flats));
   const seventh = w('dominant 7th', '7.ª da dominante', '7.ª de dominante');
   const upper = (text: string) => text[0].toUpperCase() + text.slice(1);
@@ -52,11 +52,6 @@ export default function DominantLesson() {
               const top = at(chord[3], flats);
               return {
                 ask: w('Add ', 'Junta o ', 'Añade el ') + top + w(' on top', ' por cima', ' encima'),
-                copy: w(
-                  'Skip one more note, as before.',
-                  'Salta mais uma nota, como antes.',
-                  'Sáltate otra nota, como antes.',
-                ),
                 given: chord.slice(0, 3),
                 want: [chord[3]],
                 chord,
@@ -110,7 +105,7 @@ export default function DominantLesson() {
             first={w('Listen to a chord', 'Ouve um acorde', 'Escucha un acorde')}
             copy={w(
               'The dominant 7th wants to move on.',
-              'A 7.ª da dominante quer seguir caminho.',
+              'A 7.ª da dominante quer continuar.',
               'La 7.ª de dominante quiere seguir.',
             )}
             cards={deal(BY_EAR, runs, ({ root, kind }) => ({
@@ -148,7 +143,7 @@ export default function DominantLesson() {
                   to.find((n) => n === from[3] - 1)!,
                   flats,
                 )}` +
-                w(': a half step each.', ': meio-tom cada.', ': un semitono cada una.'),
+                w(': a half step each.', ': meio-tom cada.', ': un semitono.'),
               given: from,
               want: to,
               chord: home,
@@ -176,7 +171,6 @@ export default function DominantLesson() {
             {...props}
             label={say.time.label}
             ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
-            copy={name(7) + w(' instead of ', ' em vez de ', ' en lugar de ') + name(5) + '.'}
             line={PARTY_7}
             pads={[1, 4, 7]}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}

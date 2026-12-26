@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { trialIn, type TrialLesson } from '../../state/bootView';
 import { useAppStore } from '../../state/store';
 import { LESSON_KEY, readPlace, type Place } from '../courseSave';
-import { onLearnTab, useStudio } from '../session';
+import { useStudio } from '../session';
 
 /**
  * Studio's own lessons and where the learner is in each, kept in a key of its
@@ -140,9 +140,8 @@ export const goToStep = (step: number) => move((p) => ({ ...p, step }));
 export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }));
 export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
-/** What a screen's "Home" does: StudioView gives it the way there; on its own, a lesson closes. */
-export const Leave = createContext(closeLesson);
-onLearnTab(closeLesson);
+/** Where in the course a screen is, said in its corner: StudioView knows. */
+export const Where = createContext('');
 const bit = (screens: number, step: number) => (screens >> step) & 1;
 /** Most of a lesson, more than half of its screens, has been played: the rest may be gone past. */
 const mostOf = (id: LessonId, screens: number) =>

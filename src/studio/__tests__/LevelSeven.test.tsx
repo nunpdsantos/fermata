@@ -93,8 +93,7 @@ describe('The minor scale', () => {
 describe('Three kinds of chord', () => {
   it('minor turns diminished with its top note', async () => {
     open('dim', 'lower');
-    expect(heading()).toBe('Lower the top note');
-    expect(copy()).toBe('From A, a half step down.');
+    expect([heading(), copy()]).toEqual(['Lower the top note a half step', '']);
     await press(68);
     expect(heading()).toBe('✓D diminished');
     expect(together()).toEqual([62, 65, 68]);
@@ -106,7 +105,7 @@ describe('Three kinds of chord', () => {
   });
   it('are read and told by ear', async () => {
     open('dim', 'look');
-    expect(choices()).toEqual(['Major', 'Minor', 'Diminished']);
+    expect(choices()).toEqual(['Major4 + 3', 'Minor3 + 4', 'Diminished3 + 3']);
     await choose(0);
     expect(heading()).toBe('✓Yes, major');
     cleanup();

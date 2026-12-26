@@ -118,7 +118,6 @@ export default function WholeLesson() {
             {...LINE}
             label={w('Lines 3 and 4', 'Linhas 3 e 4', 'Líneas 3 y 4')}
             ask={w('Play the second half', 'Toca a segunda metade', 'Toca la segunda mitad')}
-            copy={w('Only the end is new.', 'Só o fim é novo.', 'Solo el final es nuevo.')}
             lines={MINUET.slice(2).map((l) => l.notes.length)}
             won={w('And now it is home', 'E agora chegou a casa', 'Y ahora sí llega a casa')}
             wonCopy={piece}
@@ -130,7 +129,6 @@ export default function WholeLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.three}
             tunes={[FIRST_HALF]}
             band={(gap, lead) => beside(joined(MINUET_BASS.slice(0, 2)), octave.low, gap, lead)}
             wonCopy={w(
@@ -146,7 +144,6 @@ export default function WholeLesson() {
             {...props}
             {...say.time}
             ask={w('Play the whole piece', 'Toca a peça inteira', 'Toca la pieza entera')}
-            copy={say.three}
             tunes={[ALL]}
             band={(gap, lead) => beside(bass, octave.low, gap, lead)}
             won={w('You played a whole piece!', 'Tocaste uma peça inteira!', '¡Has tocado una pieza entera!')}

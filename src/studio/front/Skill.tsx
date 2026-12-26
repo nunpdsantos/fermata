@@ -90,7 +90,7 @@ export default function Skill() {
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
         <button onClick={() => showSkill(null)}>
-          <span aria-hidden="true">‹</span> {w('Home', 'Início', 'Inicio')}
+          <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
       </nav>
     </div>

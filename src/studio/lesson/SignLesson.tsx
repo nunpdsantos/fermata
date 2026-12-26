@@ -63,9 +63,9 @@ export default function SignLesson() {
             {...props}
             label={say.find}
             copy={w(
-              'Its line or space. Higher or lower counts too.',
-              'O sinal vale também mais acima e mais abaixo.',
-              'El signo vale también más arriba y más abajo.',
+              'High or low, the sign counts.',
+              'Aguda ou grave, o sinal vale.',
+              'Aguda o grave, el signo vale.',
             )}
             cards={deal(CHANGED, runs, ({ signature, notes, right }) => {
               const sign = signature < 0 ? '♭' : '♯';
@@ -125,7 +125,6 @@ export default function SignLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[JOY_IN_C, JOY_IN_F]}
             won={[
               inKey(0) + w(', in time', ', a tempo', ', a tiempo'),

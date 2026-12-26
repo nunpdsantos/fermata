@@ -55,9 +55,10 @@ export default function EighthLesson() {
           <InTime
             {...props}
             {...say.tap}
+            ask={say.each}
             copy={w(
               'The joined ones go twice as fast.',
-              'As unidas vão duas vezes mais depressa.',
+              'Unidas: duas vezes mais depressa.',
               'Las unidas van el doble de rápido.',
             )}
             tunes={[BUNS]}
@@ -69,14 +70,11 @@ export default function EighthLesson() {
           <ReadLine
             {...props}
             label={say.read}
-            copy={w('Take your time.', 'Sem pressa.', 'Sin prisa.')}
             {...BUNS}
             won={w('You have the notes', 'Já tens as notas', 'Ya tienes las notas')}
           />
         ),
-        play: (props) => (
-          <InTime {...props} {...say.time} copy={say.four} tunes={[BUNS]} wonCopy={title} end />
-        ),
+        play: (props) => <InTime {...props} {...say.time} tunes={[BUNS]} wonCopy={title} end />,
       }}
     />
   );

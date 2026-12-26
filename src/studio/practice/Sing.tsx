@@ -132,21 +132,23 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
       sign={finished || !go ? undefined : ARROW[go]}
       title={title}
       copy={
-        !heard && !round && !listening && supported
-          ? w(
+        !heard && !round && !listening && supported ? (
+          <small>
+            {w(
               'With the microphone on you can see your voice. Nothing is recorded.',
               'Com o microfone ligado vês a tua voz. Nada é gravado.',
               'Con el micrófono encendido ves tu voz. No se graba nada.',
-            )
-          : compare
-            ? w('Then press Compare.', 'Depois carrega em Comparar.', 'Luego pulsa Comparar.')
-            : good && supported
-              ? w(
-                  'The microphone can check it too.',
-                  'O microfone também pode confirmar.',
-                  'El micrófono también puede comprobarlo.',
-                )
-              : undefined
+            )}
+          </small>
+        ) : compare ? (
+          w('Then press Compare.', 'Depois carrega em Comparar.', 'Luego pulsa Comparar.')
+        ) : good && supported ? (
+          w(
+            'The microphone can check it too.',
+            'O microfone também pode confirmar.',
+            'El micrófono también puede comprobarlo.',
+          )
+        ) : undefined
       }
       call={listening && !!heard && !finished && !sounding}
       stage={

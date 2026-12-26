@@ -52,7 +52,6 @@ export default function TonesLesson() {
           <Reach
             {...props}
             label={label}
-            copy={w('Always the same step.', 'Sempre o mesmo passo.', 'Siempre el mismo paso.')}
             asks={along(WHOLES).map((a) => ({
               ...a,
               ask: w('Go up a whole step', 'Sobe um tom', 'Sube un tono'),

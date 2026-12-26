@@ -89,12 +89,12 @@ test('a song is read once its lesson is done, played, played in time, and wears 
   await page.getByRole('button', { name: /Ode to Joy/ }).click();
   await page.goBack();
   await on(page, 'songs');
-  // "Home" goes there from a song at once, and so does the Learn tab.
+  // "Home" goes there from a song at once, and from the list.
   await page.getByRole('button', { name: /Ode to Joy/ }).click();
-  await page.locator('.ft-tomap').click();
+  await page.locator('#tab-home').click();
   await on(page, 'home');
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
-  await page.getByRole('tab', { name: 'Learn' }).or(page.getByRole('button', { name: 'Learn', exact: true })).first().click();
+  await page.locator('#tab-home').click();
   await on(page, 'home');
   await v.context.close();
 });

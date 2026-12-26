@@ -43,12 +43,7 @@ export default function RestLesson() {
           <Quiz
             {...props}
             label={say.fill}
-            ask={w('Which rest fits?', 'Que pausa falta?', '¿Qué silencio falta?')}
-            copy={w(
-              'Notes and rests make four together.',
-              'Notas e pausas somam quatro.',
-              'Notas y silencios suman cuatro.',
-            )}
+            ask={w('Fill the bar: 4 beats', 'Completa os 4 tempos', 'Completa los 4 tiempos')}
             cards={deal(FILL_REST, runs, ({ bar, gap }, i) => {
               const notes = bar.map((beats, k) => ({ n: k === gap ? null : 4, beats }));
               return {
@@ -77,12 +72,13 @@ export default function RestLesson() {
           <InTime
             {...props}
             {...say.tap}
+            ask={say.each}
             copy={w('Leave the silences empty.', 'Nas pausas, não batas.', 'En los silencios, no toques.')}
             tunes={[HOLES]}
             drum
           />
         ),
-        play: (props) => <InTime {...props} {...say.time} copy={say.four} tunes={[HOLES]} end />,
+        play: (props) => <InTime {...props} {...say.time} tunes={[HOLES]} end />,
       }}
     />
   );

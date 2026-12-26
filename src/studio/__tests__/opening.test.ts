@@ -14,9 +14,9 @@ async function open(address = '/') {
   bootWelcome();
   const session = await import('../session');
   session.setStudio({ welcome: useWelcomeStore.getState().open });
-  const { useFront } = await import('../front/front');
+  const { openCourse, openHome, useFront } = await import('../front/front');
   const { useAppStore } = await import('../../state/store');
-  return { ...session, at: () => session.useStudio.getState(), front: useFront.getState(), app: useAppStore };
+  return { ...session, at: () => session.useStudio.getState(), openCourse, openHome, front: useFront.getState(), app: useAppStore };
 }
 const saved = () => JSON.parse(localStorage.getItem(NAV)!);
 const used = () => {
@@ -61,13 +61,34 @@ describe('what opens', () => {
   );
 });
 
+describe('Lessons', () => {
+  it('brings back the lesson left for Explore or the Quiz, and there goes to the map', async () => {
+    used();
+    const { at, app, openCourse, openExplore } = await open('/?try=beat');
+    const { useLesson } = await import('../lesson/place');
+    const { useFront } = await import('../front/front');
+    const now = () => [app.getState().view, at().path, useLesson.getState().open, useFront.getState().course];
+    openExplore();
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', 'beat', false]);
+    app.getState().setView('drill');
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', 'beat', false]);
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', null, true]);
+    openExplore();
+    openCourse();
+    expect(now()).toEqual(['explore', 'learn', null, true]);
+  });
+});
+
 describe('Explore', () => {
   it('opens as it was left; its own tab, tapped there, goes to the simple one', async () => {
-    const { at, openExplore, openLearn, setStudio } = await open();
+    const { at, openHome, openExplore, setStudio } = await open();
     openExplore();
     expect(at()).toMatchObject({ path: 'explore', tools: false });
     setStudio({ tools: true });
-    openLearn();
+    openHome();
     openExplore();
     expect(at()).toMatchObject({ path: 'explore', tools: true });
     expect(saved().tools).toBe(true);
@@ -75,13 +96,13 @@ describe('Explore', () => {
     expect(at().tools).toBe(false);
     expect((await open()).at()).toMatchObject({ path: 'explore', tools: false });
   });
-  it('keeps "Try it" over a reload, and the Learn tab leaves it for the path', async () => {
+  it('keeps "Try it" over a reload, and home leaves it', async () => {
     used();
     const { showPath } = await open();
     showPath('try');
-    const { at, openLearn } = await open();
+    const { at, openHome } = await open();
     expect(at().path).toBe('try');
-    openLearn();
+    openHome();
     expect(at().path).toBe('learn');
   });
 });

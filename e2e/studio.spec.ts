@@ -31,17 +31,27 @@ async function checkNotes(page: Page, bass?: number) {
 }
 test('the fermata stays clear of the name and the navigation across phone and tablet widths', async ({ page }) => {
   await page.goto('/?lang=en');
-  await expect(page.locator('.app-mark path')).toHaveAttribute('d', small.arc);
-  for (const [width, gap] of [[375, 0], [381, 6], [390, 6], [820, 7], [1024, 8]]) {
+  for (const mark of await page.locator('.app-mark path').all()) await expect(mark).toHaveAttribute('d', small.arc);
+  // On a phone the mark stands on "Home", and the name gives way to the three places.
+  for (const [width, gap] of [[375, 0], [381, 0], [390, 0], [820, 7], [1024, 8]]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    const mark = (await page.locator('.app-mark').boundingBox())!;
+    const mark = (await page.locator('.app-mark:visible').boundingBox())!;
     const brand = await page.locator('.app-brand').boundingBox();
     const nav = (await page.locator('.ft-paths').boundingBox())!;
-    if (!gap) expect(brand).toBeNull();
-    else expect(brand!.x - mark.x - mark.width).toBeCloseTo(gap);
-    const end = brand ?? mark;
-    expect(end.x + end.width).toBeLessThan(nav.x);
+    if (!gap) {
+      expect(brand).toBeNull();
+      const word = await page.locator('#tab-home').evaluate((e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e.lastChild!);
+        return range.getBoundingClientRect().left;
+      });
+      expect(mark.x).toBeGreaterThanOrEqual(nav.x);
+      expect(word - mark.x - mark.width).toBeCloseTo(6);
+      continue;
+    }
+    expect(brand!.x - mark.x - mark.width).toBeCloseTo(gap);
+    expect(brand!.x + brand!.width).toBeLessThan(nav.x);
   }
 });
 

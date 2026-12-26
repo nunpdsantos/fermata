@@ -120,14 +120,13 @@ describe('Three at once', () => {
 describe('Bright or dark', () => {
   it('turns on the middle note', async () => {
     open('mood', 'turn');
-    expect(heading()).toBe('Lower the middle note');
-    expect(copy()).toBe('From E, a half step down.');
+    expect([heading(), copy()]).toEqual(['Lower the middle note a half step', '']);
     await press(63);
     expect(heading()).toBe('✓C minor');
     expect(together()).toEqual([60, 63, 67]);
     expect(staff()).toMatch(/flat/);
     await click('Another chord');
-    expect(copy()).toBe('From F, a half step up.');
+    expect(heading()).toBe('Raise the middle note a half step');
     await press(66);
     expect(heading()).toBe('✓D major');
     await click('Another chord');

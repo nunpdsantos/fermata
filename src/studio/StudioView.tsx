@@ -12,10 +12,12 @@ import {
   showTune,
   useFront,
 } from './front/front';
-import { closeLesson, Leave, useLesson, type LessonId } from './lesson/place';
-import type { EarStep, Grade, ReadStep, RhythmStep, SingStep } from './practice/skills';
+import { COURSE, LEVELS } from './front/course';
+import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
+import { PRACTICES, skillOf, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
+import { useWords } from './words';
 
 const SCREENS = {
   key: lazy(() => import('./lesson/KeyLesson')),
@@ -165,11 +167,23 @@ export default function StudioView() {
   useEffect(() => {
     if (asked) setStudio({ tools: true, path: 'explore' });
   }, [asked]);
+  const { w } = useWords();
+  /** Songs, the exercises and their maps are reached from home; the first tune is the first lesson. */
+  const at = open || Screen === Path || Screen === Names || Screen === FirstTune ? 'lessons' : 'home';
+  useEffect(() => setStudio({ at }), [at]);
+  const grade = (g: Grade) => w('Grade ', 'Grau ', 'Grado ') + g;
+  const level = LEVELS[COURSE.find((l) => l.open === open)?.level ?? -1];
+  const step = PRACTICES.find((p) => p.id === practice);
+  const skillName = step && skillOf(step.id)?.name;
+  /** Where in the course this screen is, said in its corner. */
+  const where = path !== 'learn' ? '' : open
+    ? level ? `${grade(level.grade)} · ${w(...level.name)}` : ''
+    : step ? grade(step.grade) + (skillName ? ` · ${w(...skillName)}` : '') : '';
   return Screen ? (
     <Suspense fallback={null}>
-      <Leave value={openHome}>
+      <Where value={where}>
         <Screen />
-      </Leave>
+      </Where>
       <Arrived key={[path, open, practice, tune, song, names, skill, course].join()} />
     </Suspense>
   ) : (

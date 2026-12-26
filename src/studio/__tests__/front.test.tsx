@@ -23,7 +23,7 @@ import { FRONT_KEY, readPlace } from '../courseSave';
 import { BAND, FIVE } from '../front/band';
 import { CLIMB, COURSE, levelAfter, LEVELS, placeIn, type Lesson } from '../front/course';
 import FirstTune from '../front/FirstTune';
-import { finishTune, openHome, passPractice, practise, showGrade, useFront } from '../front/front';
+import { finishTune, openHome, passPractice, practise, showGrade, showTune, useFront } from '../front/front';
 import { ODE, ODE_BEATS } from '../front/ode';
 import Names from '../front/Names';
 import Home from '../front/Home';
@@ -42,7 +42,7 @@ import {
   type LessonId,
 } from '../lesson/place';
 import { PRACTICES, STEPS } from '../practice/skills';
-import { openLearn, useStudio } from '../session';
+import { useStudio } from '../session';
 
 class Still {
   observe() {}
@@ -162,8 +162,6 @@ describe.each([
 describe('somebody who already plays', () => {
   it('is told what the chords are before they open, and is never sent back to the first tune', async () => {
     const { unmount } = render(<FirstTune />);
-    act(() => openLearn());
-    expect(useFront.getState().tune).toBe(true);
     await click('I already play');
     expect(useLesson.getState().open).toBeNull();
     expect(useFront.getState()).toMatchObject({ played: false, past: true, tune: false });
@@ -179,13 +177,12 @@ describe('somebody who already plays', () => {
     await click('Start');
     expect(useLesson.getState().open).toBe('key');
     home.unmount();
-    // Home has the tune as the first lesson, still to be played; the Learn tab closes it again.
-    act(() => openLearn());
+    // Left before its end, it is still what home offers; the first tune, looked at from the map, is left for home too.
+    act(() => openHome());
     render(<Home />);
-    expect(heading()).toBe('Your first tune');
-    await click('Start');
-    expect(useFront.getState().tune).toBe(true);
-    act(() => openLearn());
+    expect(heading()).toBe('Why chords fit together');
+    act(() => showTune(true));
+    act(() => openHome());
     expect(useFront.getState().tune).toBe(false);
   });
 });
@@ -601,7 +598,7 @@ describe('the map of the course', () => {
     await click('Home');
     expect(useFront.getState().names).toBe(false);
     act(() => useFront.setState({ names: true }));
-    act(() => openLearn());
+    act(() => openHome());
     expect(useFront.getState().names).toBe(false);
     list.unmount();
   });

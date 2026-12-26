@@ -50,8 +50,7 @@ function Write({ player, done }: StepProps) {
               'Estas cinco linhas são a pauta.',
               'Estas cinco líneas son el pentagrama.',
             )
-          : !found &&
-            w('What you play gets written.', 'O que tocas fica escrito.', 'Lo que tocas queda escrito.')
+          : null
       }
       call={!finished}
       stage={
@@ -130,7 +129,7 @@ export default function StaffLesson() {
             ask={w('Line or space?', 'Linha ou espaço?', '¿Línea o espacio?')}
             copy={w(
               'On a line, the line runs through it.',
-              'Numa linha, a linha passa-lhe pelo meio.',
+              'Na linha, a linha passa pelo meio.',
               'En una línea, la línea la atraviesa.',
             )}
             cards={deal(LINES, runs, (n) => ({

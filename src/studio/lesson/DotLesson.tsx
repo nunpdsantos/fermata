@@ -77,20 +77,13 @@ export default function DotLesson() {
           <InTime
             {...props}
             {...say.tap}
-            copy={w(
-              'You played this one before.',
-              'Já tocaste esta melodia.',
-              'Esta melodía ya la has tocado.',
-            )}
             tunes={[JOY]}
             drum
             meter
             wonCopy={title}
           />
         ),
-        play: (props) => (
-          <InTime {...props} {...say.time} copy={say.four} tunes={[JOY]} meter end wonCopy={title} />
-        ),
+        play: (props) => <InTime {...props} {...say.time} tunes={[JOY]} meter end wonCopy={title} />,
       }}
     />
   );

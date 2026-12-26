@@ -95,7 +95,6 @@ export default function MoreLesson() {
           <InTime
             {...props}
             {...say.time}
-            copy={say.four}
             tunes={[STAR]}
             wonCopy={
               <cite>

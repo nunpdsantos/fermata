@@ -81,7 +81,6 @@ export default function SeventhLesson() {
           <Reach
             {...props}
             label={w('Three whole steps', 'Três tons', 'Tres tonos')}
-            copy={w('Count every one.', 'Conta-os todos.', 'Cuéntalos todos.')}
             asks={TRITONES.map((a) => ({
               ...a,
               ask: w('Go up six half steps', 'Sobe seis meios-tons', 'Sube seis semitonos'),
@@ -121,9 +120,9 @@ export default function SeventhLesson() {
             label={say.look}
             ask={w('Which 7th is it?', 'Que 7.ª é?', '¿Qué 7.ª es?')}
             copy={w(
-              'Is the octave a half step away, or a whole one?',
-              'Para a oitava falta meio-tom, ou um tom?',
-              '¿Para la octava falta un semitono, o un tono?',
+              'To the octave: a half or a whole step?',
+              'Até à oitava: meio-tom ou tom?',
+              'Hasta la octava: ¿semitono o tono?',
             )}
             cards={deal(WHITE_SEVENTHS, runs, ([low, high]) => ({
               notes: write({ notes: [low, high] }).map((x) => ({ ...x, name: note(x.n!) })),
@@ -146,7 +145,7 @@ export default function SeventhLesson() {
                 ask: w('Now play ', 'Agora toca ', 'Ahora toca ') + to.map(note).join(and),
                 copy:
                   moves.map((m) => m.map(note).join(' → ')).join(', ') +
-                  w(': a half step each.', ': meio-tom cada.', ': un semitono cada una.'),
+                  w(': a half step each.', ': meio-tom cada.', ': un semitono.'),
                 given: from,
                 want: to,
                 chord: home,

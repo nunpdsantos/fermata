@@ -149,7 +149,7 @@ test.describe('the course, after the review', () => {
     expect(await saved(page)).toMatchObject({ open: null, at: { high: { done: true, step: 0, runs: 1 } } });
     await page.goto('/?try=beat');
     await on(page, 'make');
-    await page.locator('#tab-learn').click();
+    await page.locator('#tab-home').click();
     await expect(page.locator('[data-lesson]')).toHaveCount(0);
     await context.close();
   });

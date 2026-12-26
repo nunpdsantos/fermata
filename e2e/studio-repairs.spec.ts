@@ -21,15 +21,19 @@ async function visit(browser: Browser, opts: { lang?: Lang; w?: number; h?: numb
 const subject = (page: Page, i: number) => page.locator('.ft-topics button').nth(i);
 const heading = (page: Page) => page.locator('#learn-panel h1').first();
 
-test('Learn returns to the lesson Explore was opened from, then to the path', async ({ browser }) => {
+test('Back returns to the lesson Explore was opened from; "Home" is home, with the lesson one tap away', async ({ browser }) => {
   const { context, page } = await visit(browser, { url: '/?lesson=l1u35m1&inst=guitar' });
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await allTools(page);
   await expect(page.locator('.ft-guitar')).toBeVisible();
-  await page.locator('#tab-learn').tap();
+  // Through the simple Explore, as it was opened.
+  await page.goBack();
+  await page.goBack();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
-  await page.locator('#tab-learn').tap();
-  await expect(page.locator('.ft-front')).toBeVisible();
+  await page.locator('#tab-home').tap();
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'home');
+  await page.locator('.ft-more').getByRole('button', { name: 'Theory' }).tap();
+  await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await context.close();
 });
 test('Dó Ré Mi, once turned off, stays off', async ({ browser }) => {

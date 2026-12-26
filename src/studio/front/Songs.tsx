@@ -4,8 +4,6 @@ import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
 import { useLesson } from '../lesson/place';
 import { InTime, ReadLine } from '../lesson/reading';
-import { countedIn } from '../lesson/pulse';
-import { leadIn } from '../lesson/staff';
 import { beside } from '../lesson/sounds';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
@@ -77,7 +75,7 @@ function List() {
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
         <button onClick={() => showSong(null)}>
-          <span aria-hidden="true">‹</span> {w('Home', 'Início', 'Inicio')}
+          <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
       </nav>
     </div>
@@ -125,8 +123,6 @@ function Whole({ song }: { song: Song }) {
             {...props}
             {...both}
             label={say.time.label}
-            ask={say.time.ask}
-            copy={say.lead(leadIn(tune) / countedIn(tune.unit))}
             tunes={[tune]}
             band={
               song.band
