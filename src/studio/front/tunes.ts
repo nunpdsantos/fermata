@@ -7,7 +7,7 @@
  * lessons' own files; what is added here is note for note as the scores on
  * Wikipedia have it: the second line of "Ode to Joy" (the first again, with
  * another end), the middle of "Twinkle", the way "Au clair de la lune" comes
- * back to its first line after the third.
+ * back to its first line after the third. The other forty are in songbook.ts.
  */
 import { SAINTS } from '../lesson/chords';
 import { PHRASES } from '../lesson/earTune';
@@ -42,10 +42,11 @@ import {
   TURCA,
 } from '../lesson/pieces';
 import { CLAIR, HANS, type Sound, type Tune } from '../lesson/staff';
-import type { Said, SongId } from './course';
+import { EARNED, type Said, type SongId } from './course';
 import { ODE, ODE_BEATS } from './ode';
+import { abc, BOOK } from './songbook';
 
-type Line = Pick<Tune<Sound>, 'notes' | 'beats'>;
+type Line = Pick<Tune<Sound>, 'notes' | 'beats' | 'ties'>;
 export interface Song {
   id: SongId;
   name: string | Said;
@@ -58,6 +59,8 @@ export interface Song {
   band?: true;
   /** Shorter notes than the course writes: read without lengths, and heard with them. */
   loose?: true;
+  /** How many times slower than the course's own pace it goes. */
+  slow?: number;
   /** What it needs in view, if that is more than the lesson's octave. */
   span?: Span;
   /** Beats before its first whole bar, and what its beats are when they are not quarter notes (staff.ts). */
@@ -77,7 +80,7 @@ const B_FLAT = [10];
 
 const TWINKLES: Line = { notes: TWINKLE, beats: [...LINE, ...LINE] };
 const JOY: Line = { notes: ODE, beats: ODE_BEATS };
-export const SONGS: readonly Song[] = [
+const LEARNED: readonly Song[] = [
   { id: 'hans', name: 'Hänschen klein', lines: HANS },
   { id: 'buns', name: 'Hot Cross Buns', lines: [BUNS] },
   {
@@ -182,14 +185,31 @@ export const SONGS: readonly Song[] = [
     bass: { line: joined(MINUET_BASS), low: (c) => c },
   },
 ];
+/** A song of the book, its lines read; what is written as a flat there is one. */
+const read = ([id, { lines: typed, ...song }]: [string, (typeof BOOK)[string]]): Song => {
+  const lines = typed.map(abc);
+  const flats = [...new Set(lines.flatMap((l) => l.flats))];
+  return { id: id as SongId, ...song, lines, ...(flats.length && { flats }) };
+};
+const ORDER = Object.keys(EARNED);
+export const SONGS: readonly Song[] = [...LEARNED, ...Object.entries(BOOK).map(read)].sort(
+  (a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id),
+);
 /** All its lines as one tune. */
-export const whole = ({ lines, bar, flats, signature, span, up, unit }: Song): Tune<Sound> => ({
-  notes: lines.flatMap((l) => l.notes),
-  beats: lines.flatMap((l) => l.beats),
-  ...(bar && { bar }),
-  ...(flats && { flats }),
-  ...(signature && { signature }),
-  ...(span && { span }),
-  ...(up && { up }),
-  ...(unit && { unit }),
-});
+export const whole = ({ lines, bar, flats, signature, span, up, unit }: Song): Tune<Sound> => {
+  const ties = lines.flatMap((l, i) => {
+    const before = lines.slice(0, i).reduce((n, x) => n + x.notes.length, 0);
+    return l.ties?.map((k) => k + before) ?? [];
+  });
+  return {
+    notes: lines.flatMap((l) => l.notes),
+    beats: lines.flatMap((l) => l.beats),
+    ...(bar && { bar }),
+    ...(flats && { flats }),
+    ...(signature && { signature }),
+    ...(span && { span }),
+    ...(up && { up }),
+    ...(unit && { unit }),
+    ...(ties.length && { ties }),
+  };
+};
