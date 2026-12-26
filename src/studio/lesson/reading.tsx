@@ -16,8 +16,9 @@ import {
   starts,
   sung,
   together,
-  under,
+  told,
   type Score as Sounds,
+  under,
 } from './pulse';
 import { later } from './chords';
 import type { Card } from './cards';
@@ -574,11 +575,14 @@ export function InTime({
     setOver(false);
     setGap(pace);
     const model = echo && sung(t, octave.low, pace);
+    const others = band?.(pace, lead, t);
     const sounds = together(
       beatUnder(beats, lead, pace, t, gridOf(t)),
       ...besides(t, octave.low, pace, lead),
       ...(model ? [{ ...model, at: model.at.map(() => undefined) }] : []),
-      ...(band ? [band(pace, lead, t)] : []),
+      ...(others ? [others] : []),
+      // The band goes on by itself, as the last voice of a round does: the screen is told.
+      ...(others && others.length > (lead + beats + 2) * pace ? [told(beats, (lead + beats) * pace)] : []),
     );
     player.phrase('round', sounds, () => {
       setOver(true);
@@ -655,6 +659,8 @@ export function InTime({
               {count}
             </span>
           </>
+        ) : at !== null && at >= lengthOf(tune) ? (
+          w('Now listen to the end', 'Agora ouve até ao fim', 'Ahora escucha hasta el final')
         ) : on ? (
           echo ? (
             w('Your turn!', 'Agora tu!', '¡Te toca!')

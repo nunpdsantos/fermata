@@ -106,6 +106,17 @@ export const asksOneThing = (at: string) => {
 };
 export const ready = () => document.querySelector('.ft-foot [data-ready]') !== null;
 export const heard = () => audio.phrases.at(-1)!.map((n) => midi(n.note));
+/** Every note that sounded, whoever played it. */
+export const sounded = () => audio.phrases.flat().map((n) => midi(n.note));
+export const choices = () => all('.ft-choices button').map((x) => x.textContent);
+/** Whether every note that was judged was right, and some were. */
+export const allRight = () => {
+  const judged = looks().filter(Boolean);
+  return judged.length > 0 && judged.every((x) => x === 'right');
+};
+/** The keys a written line asks for: not its rests, nor a tied note, which only goes on. */
+export const toPress = ({ notes, ties = [] }: Pick<Tune<Sound>, 'notes' | 'ties'>, low = 60) =>
+  notes.flatMap((n, i) => (n === null || ties.includes(i) ? [] : [low + n]));
 export const finish = async () => {
   await act(async () => {
     audio.now += 60_000;
@@ -116,13 +127,17 @@ interface Going {
   wrong?: (i: number) => boolean;
   /** Beats before the first note is due. */
   lead?: number;
+  /** The key its C is on. */
+  low?: number;
+  /** Beats that go on without the learner, after the last note. */
+  rings?: number;
 }
 /** Starts a tune, plays each note at its beat, `wrong` ones a step off, and lets it go by. */
 export const perform = async (
   button: string,
   tune: Tune<Sound>,
   gap: number,
-  { wrong = () => false, lead = leadIn(tune) }: Going = {},
+  { wrong = () => false, lead = leadIn(tune), low = 60, rings = 0 }: Going = {},
 ) => {
   audio.now += 1000;
   const from = audio.now;
@@ -134,7 +149,7 @@ export const perform = async (
     if (n === null || tune.ties?.includes(i)) continue;
     audio.now = from + (lead + beat) * gap * 1000;
     const drum = document.querySelector('.ft-drum');
-    if (!drum) await press(60 + n + (wrong(i) ? 1 : 0));
+    if (!drum) await press(low + n + (wrong(i) ? 1 : 0));
     else if (!wrong(i))
       await act(async () => {
         fireEvent.keyDown(drum, { key: ' ' });
@@ -142,7 +157,7 @@ export const perform = async (
       });
   }
   await act(async () => {
-    audio.now = from + (lead + lengthOf(tune)) * gap * 1000;
+    audio.now = from + (lead + lengthOf(tune) + rings) * gap * 1000;
     on!.onComplete();
   });
 };

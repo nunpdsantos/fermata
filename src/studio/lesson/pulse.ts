@@ -208,6 +208,12 @@ export const between = (beats: number, lead: number, gap = GAP, grid = 0.5, told
     length: (beats + lead) * gap,
   };
 };
+/** Nothing to hear, but the screen is told that it is that beat. */
+export const told = (beat: number, at: number): Score => ({
+  notes: [{ note: tone(MIDDLE_C), at, duration: 0.01, volume: 0 }],
+  at: [beat],
+  length: at,
+});
 /** What is heard under a rhythm, with all its notes told: the shortest too. */
 export const beatUnder = (beats: number, lead: number, gap: number, tune: Bars, grid: number): Score => {
   const units = [tune, ...(tune.changes ?? [])].map((x) => PARTS[x.unit ?? 1] ?? 1);
