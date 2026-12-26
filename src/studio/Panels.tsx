@@ -393,6 +393,54 @@ function Song() {
     </>
   );
 }
+/** The two ways a neck is drawn: as on somebody who sits facing you, or as in tab and in books. */
+const NECKS = [
+  { nut: 'right', top: 'low', name: ['Facing you', 'De frente para ti', 'De frente a ti'] },
+  { nut: 'left', top: 'high', name: ['As in guitar books', 'Como nos livros', 'Como en los libros'] },
+] as const;
+/** The neck both ways round, to choose by looking: one press turns the frets and the strings. */
+function NeckWays() {
+  const { w } = useWords();
+  const nut = useAppStore((s) => s.neckNutSide),
+    top = useAppStore((s) => s.neckTopString);
+  const { setNeckNutSide, setNeckTopString } = useAppStore.getState();
+  return (
+    <>
+      <h3>{w('How do you see the neck?', 'Como vês o braço?', '¿Cómo ves el mástil?')}</h3>
+      <div className="ft-pairs ft-necks">
+        {NECKS.map((way) => (
+          <button
+            key={way.nut}
+            aria-pressed={nut === way.nut && top === way.top}
+            onClick={() => {
+              setNeckNutSide(way.nut);
+              setNeckTopString(way.top);
+              close();
+            }}
+          >
+            <svg viewBox="0 0 132 60" aria-hidden="true">
+              <g transform={way.nut === 'right' ? 'matrix(-1 0 0 1 132 0)' : undefined}>
+                <path className="ft-wood" d="M22 5H132V55H22L14 59H2Q5 30 2 1H14Z" />
+                <path className="ft-frets" d="M53 5V55M81 5V55M109 5V55" />
+                <circle className="ft-inlay" cx="95" cy="30" r="2.6" />
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <path
+                    key={i}
+                    className="ft-strings"
+                    strokeWidth={2.9 - 0.42 * (way.top === 'low' ? i : 5 - i)}
+                    d={`M22 ${10 + 8 * i}H132`}
+                  />
+                ))}
+                <path className="ft-nut" d="M22 4V56" />
+              </g>
+            </svg>
+            {w(way.name[0], way.name[1], way.name[2])}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
 export function Panels(props: PanelProps) {
   const { chord, actual, inv, voicings, vi, choose, play } = props;
   const { topic, panel } = useStudio();
@@ -405,6 +453,8 @@ export function Panels(props: PanelProps) {
   const key = useAppStore((s) => s.selectedKey),
     scale = useAppStore((s) => s.selectedScale);
   const app = useAppStore.getState();
+  /** The guitar was taken for the first time just now: only how to see its neck is asked. */
+  const [first, setFirst] = useState(false);
   if (!panel) return null;
   const titles = {
     choose: labels[topic],
@@ -443,14 +493,20 @@ export function Panels(props: PanelProps) {
                     aria-pressed={instrument === v}
                     onClick={() => {
                       app.setInstrument(v);
-                      close();
+                      // The first time somebody takes the guitar, which way round it is stays to be seen.
+                      if (v === 'piano' || instrument === v || useStudio.getState().neck) close();
+                      else {
+                        setFirst(true);
+                        setStudio({ neck: true });
+                      }
                     }}
                   >
                     {v === 'piano' ? 'Piano' : w('Guitar', 'Guitarra', 'Guitarra')}
                   </button>
                 ))}
               </div>
-              {instrument === 'guitar' && (
+              {instrument === 'guitar' && <NeckWays />}
+              {instrument === 'guitar' && !first && (
                 <>
                   <h3>{w('Nut position', 'Posição da pestana', 'Posición de la cejuela')}</h3>
                   <div className="ft-pairs">

@@ -8,6 +8,7 @@ import { NoteSign } from './NoteSign';
 import { Actions, LessonFrame, Page, type StepProps } from './parts';
 import { GAP, held, heldFor, judge, LINE, MIDDLE_C, pulse, starts, TWINKLE, type Judged } from './pulse';
 import { usePlace } from './place';
+import { useNearly } from './useNearly';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
@@ -293,7 +294,11 @@ function Signs({ player, done }: StepProps) {
   return (
     <Page
       label={w('On paper', 'No papel', 'En el papel')}
-      title={shown === null ? w('Tap the ', 'Carrega nos ', 'Pulsa los ') + SIZES.length + w(' signs', ' sinais', ' signos') : names[shown]}
+      title={
+        shown === null
+          ? w('Tap the ', 'Carrega nos ', 'Pulsa los ') + SIZES.length + w(' signs', ' sinais', ' signos')
+          : names[shown]
+      }
       copy={
         shown === null
           ? w(
@@ -338,6 +343,7 @@ function Signs({ player, done }: StepProps) {
 
 function Tap({ player, done }: StepProps) {
   const { w } = useWords();
+  const nearly = useNearly();
   const taps = useRef<number[]>([]);
   const [judged, setJudged] = useState<Judged | null>(null);
   const [over, setOver] = useState(false);
@@ -359,6 +365,7 @@ function Tap({ player, done }: StepProps) {
     return result;
   };
   function start(which: number) {
+    nearly.begin();
     taps.current = [];
     setJudged(null);
     setOver(false);
@@ -374,6 +381,7 @@ function Tap({ player, done }: StepProps) {
     const t = (when - player.began()) / 1000;
     if (!on || t < times[0] - GAP / 2) {
       player.strike(tone(MIDDLE_C + notes[0]), 0.4);
+      if (on) nearly.soon();
       return;
     }
     taps.current = [...taps.current, t];
@@ -393,7 +401,7 @@ function Tap({ player, done }: StepProps) {
             ? won === 2
               ? w('You tapped a tune', 'Tocaste uma melodia', 'Has tocado una melodía')
               : w('Yes! Now the next line', 'Sim! Agora a outra linha', '¡Sí! Ahora la otra línea')
-            : w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            : nearly.say(judged).title
           : !on
             ? w('Tap this rhythm', 'Bate este ritmo', 'Marca este ritmo')
             : listening
@@ -406,7 +414,8 @@ function Tap({ player, done }: StepProps) {
             {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
           </cite>
         ) : (
-          w('Six short, and one long.', 'Seis curtas e uma longa.', 'Seis cortas y una larga.')
+          ((over && nearly.say(judged).why) ??
+          w('Six short, and one long.', 'Seis curtas e uma longa.', 'Seis cortas y una larga.'))
         )
       }
       stage={

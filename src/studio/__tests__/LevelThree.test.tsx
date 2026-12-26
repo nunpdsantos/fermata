@@ -168,8 +168,12 @@ describe('Copy the rhythm', () => {
   it('a miss is tried again, slower, and is the same one', async () => {
     open('copy', 'two');
     await perform('Start', HARD[0], PACES[0], { lead: 4, wrong: () => true });
+    // Not one tap: nothing was nearly right.
+    expect(heading()).toBe('✗Nothing yet. Once more');
+    await perform('Again, slower', HARD[0], PACES[1], { lead: 4, wrong: (i) => !i });
     expect(heading()).toBe('✗Nearly. Once more');
-    await perform('Again, slower', HARD[0], PACES[1], { lead: 4 });
+    expect(screen.getByText('1 missing.')).toBeTruthy();
+    await perform('Again, slower', HARD[0], PACES[2], { lead: 4 });
     expect(heading()).toBe('✓Just like it');
   });
   it('is finished when all four are done, and begins with another the next time', async () => {

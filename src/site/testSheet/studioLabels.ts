@@ -24,7 +24,7 @@ export const STUDIO_LABELS = {
   progressions: label('Progressions', 'Progressões', 'Progresiones'),
   editChords: label('Edit chords', 'Editar acordes', 'Editar acordes'),
   loop: label('Loop chords', 'Repetir acordes', 'Repetir acordes'),
-  nut: label('Nut position', 'Posição da pestana', 'Posición de la cejuela'),
-  topString: label('Top string', 'Corda em cima', 'Cuerda superior'),
+  neckFacing: label('Facing you', 'De frente para ti', 'De frente a ti'),
+  neckBooks: label('As in guitar books', 'Como nos livros', 'Como en los libros'),
 } as const;
 export type StudioLabel = keyof typeof STUDIO_LABELS;

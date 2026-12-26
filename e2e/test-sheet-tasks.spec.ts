@@ -57,7 +57,8 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await expect(page.locator('.ft-lesson[data-step="home"]')).toHaveCount(0);
     // n4: the picture of the instrument.
     await page.locator('.app-topbar .ft-voice').click();
-    await page.getByRole('dialog').getByRole('button', { name: /Guitar/ }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /^Guitar/ }).click();
+    await page.getByRole('button', { name: label('neckFacing') }).click();
     await expect(page.locator('.ft-guitar').first()).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // n5: the levels, behind the first line at home.
@@ -116,14 +117,14 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     // p5: a capo; the guide names the same idea.
     says('player', 'p5', label('editChords'), app('progression.capoIdeas'));
     await page.locator('.app-topbar .ft-voice').click();
-    await page.getByRole('dialog').getByRole('button', { name: /Guitar/ }).click();
-    // Choosing it closes the panel. p6, on the way: the same picture, now a guitar, turns the neck round.
+    await page.getByRole('dialog').getByRole('button', { name: /^Guitar/ }).click();
+    // p6, on the way: the neck both ways round, there the first time by itself, then behind the same picture.
+    says('player', 'p6', label('neckFacing'), label('neckBooks'));
+    await page.getByRole('button', { name: label('neckBooks') }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    says('player', 'p6', label('nut'), label('topString'));
     await page.locator('.app-topbar .ft-voice').click();
-    await expect(page.getByRole('dialog')).toContainText(label('nut'));
-    await expect(page.getByRole('dialog')).toContainText(label('topString'));
-    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: label('neckFacing') }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await put('Bb F Gm Eb');
     await page.getByRole('button', { name: label('editChords') }).click();
     await expect(page.getByRole('dialog')).toContainText(app('progression.capoIdeas'));

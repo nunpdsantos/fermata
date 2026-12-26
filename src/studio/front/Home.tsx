@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { useInstall } from '../../hooks/usePWA';
 import { useAppStore } from '../../state/store';
 import { useFresh } from '../lesson/fresh';
@@ -17,6 +17,7 @@ import {
   showSong,
   toTitle,
   useCourse,
+  useFilled,
   useForPlayers,
   useFront,
 } from './front';
@@ -80,16 +81,15 @@ export default function Home() {
   const list = useFresh<HTMLButtonElement>('home', 800);
   const { level, grade, done, next, practice } = useCourse();
   const steps = useFront((s) => s.steps);
-  const filled = useFront((s) => s.filled);
+  const filled = useFilled();
   const players = useForPlayers();
   const install = useInstall();
-  useEffect(() => () => useFront.setState({ filled: null }), []);
   const doors: readonly [string, () => void][] = [
     [w('Band', 'Banda', 'Banda'), () => play('along')],
     [w('Chords', 'Acordes', 'Acordes'), () => play('chords')],
     [w('Songs', 'Canções', 'Canciones'), () => showSong('list')],
     [w('Theory', 'Teoria', 'Teoría'), () => useAppStore.getState().setView('learn')],
-    [w('Questions', 'Perguntas', 'Preguntas'), () => useAppStore.getState().setView('drill')],
+    [w('Quiz', 'Quiz', 'Quiz'), () => useAppStore.getState().setView('drill')],
     [w('All tools', 'Ferramentas', 'Herramientas'), () => exploreFromMap(true)],
   ];
   return (
@@ -164,7 +164,7 @@ export default function Home() {
           }}
         >
           {players
-            ? w('Start from the beginning', 'Começar do princípio', 'Empezar desde el principio')
+            ? w('Back to the lessons', 'Voltar às aulas', 'Volver a las lecciones')
             : w('I already play', 'Já sei tocar', 'Ya sé tocar')}{' '}
           <span aria-hidden="true">›</span>
         </button>

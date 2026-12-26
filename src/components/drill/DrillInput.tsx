@@ -13,6 +13,7 @@ import type { DrillItem } from '../../core/types/drill';
 import { isEnharmonicNoteChoice, type AnswerPayload } from './grading';
 import { choiceLabel, toContentLanguage } from './drillText';
 import '../../i18n/drillTerms'; // the Drill's terms load with the Drill (A12)
+import { useNoteNames } from './noteNames';
 import { ReadingInput } from './ReadingInput';
 import { ChoiceChips } from './ChoiceChips';
 import { NoteChips } from './NoteChips';
@@ -33,6 +34,7 @@ export function DrillInput({ item, phase, onAnswer }: DrillInputProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const { t, i18n } = useTranslation();
   const lang = toContentLanguage(i18n.language);
+  const names = useNoteNames();
 
   switch (item.input.format) {
     case 'fretboard':
@@ -49,7 +51,7 @@ export function DrillInput({ item, phase, onAnswer }: DrillInputProps) {
           selected={disabled ? picked : null}
           selectedNearMiss={disabled && picked !== null && isEnharmonicNoteChoice(picked, correct)}
           correctChoice={disabled ? correct : null}
-          labelFor={(choice) => choiceLabel(item, choice, t, lang)}
+          labelFor={(choice) => choiceLabel(item, choice, t, lang, names)}
           onSelect={(choice) => {
             setPicked(choice);
             onAnswer({ format: 'choice', choice });
@@ -62,6 +64,7 @@ export function DrillInput({ item, phase, onAnswer }: DrillInputProps) {
       return (
         <NoteChips
           chips={item.input.chips}
+          labelFor={names?.note}
           expectedCount={item.input.expectedCount}
           disabled={disabled}
           onAnswer={(notes) => onAnswer({ format: 'noteChips', notes })}
@@ -74,6 +77,7 @@ export function DrillInput({ item, phase, onAnswer }: DrillInputProps) {
       return (
         <AccidentalSlots
           letters={item.input.letters}
+          labelFor={names?.note}
           disabled={disabled}
           onAnswer={(spelled) => onAnswer({ format: 'accidentalSlots', spelled })}
           feedback={disabled ? { correctSpelled } : undefined}
@@ -85,6 +89,7 @@ export function DrillInput({ item, phase, onAnswer }: DrillInputProps) {
       return (
         <RootQualityChips
           roots={item.input.roots}
+          labelFor={names?.note}
           qualities={item.input.qualities}
           disabled={disabled}
           onAnswer={({ root, quality }) => onAnswer({ format: 'rootQuality', root, quality })}

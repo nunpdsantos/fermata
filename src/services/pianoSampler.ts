@@ -16,6 +16,7 @@
  */
 
 import { wakeContext } from '../core/services/wakeAudio.ts';
+import { fromTheMiddle } from './fromTheMiddle.ts';
 import { createAmbience, PIANO_AMBIENCE } from './ambience.ts';
 
 const SAMPLE_BASE_URL = '/samples/piano';
@@ -83,19 +84,17 @@ export function resolveSample(midi: number): { file: string; rate: number } {
 export function preload(): Promise<void> {
   if (!loadPromise) {
     const ctx = getContext();
-    loadPromise = Promise.all(
-      LADDER.map(async ({ file }) => {
-        try {
-          const resp = await fetch(`${SAMPLE_BASE_URL}/${file}.mp3`);
-          if (!resp.ok) return;
-          const data = await resp.arrayBuffer();
-          const buffer = await ctx.decodeAudioData(data);
-          buffers.set(file, buffer);
-        } catch {
-          // Offline before the samples were cached — the synth fallback covers it.
-        }
-      }),
-    ).then(() => undefined);
+    loadPromise = fromTheMiddle(LADDER, async ({ file }) => {
+      try {
+        const resp = await fetch(`${SAMPLE_BASE_URL}/${file}.mp3`);
+        if (!resp.ok) return;
+        const data = await resp.arrayBuffer();
+        const buffer = await ctx.decodeAudioData(data);
+        buffers.set(file, buffer);
+      } catch {
+        // Offline before the samples were cached — the synth fallback covers it.
+      }
+    });
   }
   return loadPromise;
 }

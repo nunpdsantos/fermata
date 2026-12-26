@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
@@ -6,7 +6,7 @@ import { tone } from '../music';
 import { useWords } from '../words';
 import { REVIEWS } from '../practice/skills';
 import { CLIMB, COURSE, LEVELS } from './course';
-import { openPractice, showCourse, showNames, useCourse, useFront } from './front';
+import { openPractice, showCourse, showNames, useCourse, useFilled, useFront } from './front';
 import { Here } from './Here';
 import './front.css';
 
@@ -24,10 +24,9 @@ export default function Path() {
   const [touched, pick] = useState<number | null>(null);
   /** One touched in another grade is not here. */
   const picked = touched !== null && LEVELS[COURSE[touched].level].grade === grade ? touched : null;
-  const filled = useFront((s) => s.filled);
+  const filled = useFilled();
   const steps = useFront((s) => s.steps);
   const review = REVIEWS.find((x) => x.grade === grade)!;
-  useEffect(() => () => useFront.setState({ filled: null }), []);
   const at = picked ?? next;
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="path">
@@ -63,9 +62,7 @@ export default function Path() {
                         <button
                           key={x.id}
                           style={{ '--up': i } as CSSProperties}
-                          aria-label={
-                            w(...x.name) + (done(x) ? w(', played', ', já tocada', ', ya tocada') : '')
-                          }
+                          aria-label={w(...x.name) + (done(x) ? w(', done', ', feita', ', hecha') : '')}
                           aria-pressed={n === at}
                           data-here={n === at || undefined}
                           data-done={done(x) || undefined}

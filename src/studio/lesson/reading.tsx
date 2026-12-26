@@ -21,7 +21,7 @@ import {
 } from './pulse';
 import { later } from './chords';
 import type { Card } from './cards';
-import type { Look } from './layOut';
+import { isLong, layOut, type Look } from './layOut';
 import { Score } from './Score';
 import { write } from './spelling';
 import {
@@ -39,6 +39,7 @@ import {
 } from './staff';
 import { ARROW } from './useHunt';
 import { useNames } from './useNames';
+import { useNearly } from './useNearly';
 import { useHelp } from './useHelp';
 import { useEight, useOctave } from './useOctave';
 import { useSlip } from './useSlip';
@@ -259,6 +260,8 @@ interface LineProps extends StepProps {
   way?: boolean;
   /** The first note is shown on the instrument. */
   first?: boolean;
+  /** Every note is, as in the first tune: for whoever cannot read it yet. */
+  guided?: boolean;
   end?: boolean;
   gap?: number;
   bar?: number;
@@ -297,6 +300,7 @@ export function ReadLine({
   wonCopy,
   way,
   first,
+  guided,
   end,
   gap = GAP * 0.8,
   bar,
@@ -330,7 +334,7 @@ export function ReadLine({
   /** The note to play, as the line counts them; past its end once all are played. */
   const next = finished ? notes.length : spots[found];
   const want = finished ? undefined : tune[found];
-  const shown = want !== undefined && (misses > 2 || (first && !found));
+  const shown = want !== undefined && (guided || misses > 2 || (first && !found));
   const { now } = player;
   const at = now.id === 'line' ? now.at : null;
   const here = at ?? Math.min(next, notes.length - 1);
@@ -341,6 +345,10 @@ export function ReadLine({
     const from = beats?.slice(0, first).reduce((a, b) => a + b, 0) ?? 0;
     return beats && exact(((up - from) % (bar ?? BAR)) + (bar ?? BAR)) % (bar ?? BAR);
   };
+  /** One long line among them, and all of them stand where it does: the screen does not turn over between two lines. */
+  const across = lines.some((_, i) =>
+    isLong(layOut(written.slice(begins[i], begins[i] + lines[i]), 'plain', 'line', { bar, unit, clef })),
+  );
   /** One line of it; a page read to its end is shown whole. */
   const score = (i: number, size?: 'whole') => {
     const from = begins[i];
@@ -366,6 +374,7 @@ export function ReadLine({
         unit={unit}
         guides={size ? undefined : help.guides}
         other={other && beats && beside({ notes, beats, bar, flats, signature, other })}
+        across={across}
       />
     );
   };
@@ -502,6 +511,7 @@ export function InTime({
   paces = PACES,
 }: TimeProps) {
   const { w } = useWords();
+  const nearly = useNearly();
   const [round, setRound] = useState(0);
   const tune = tunes[round];
   const octave = useOctave(player, tune.span ?? span, tune.clef);
@@ -530,6 +540,7 @@ export function InTime({
     const t = tunes[to];
     const pace = paces[Math.min(tried, paces.length - 1)] * FEELS[t.unit ?? 1].pace;
     const [beats, lead] = [lengthOf(t), leadOf(t)];
+    nearly.begin();
     played.current = [];
     setRound(to);
     setMisses(tried);
@@ -564,7 +575,10 @@ export function InTime({
       // In a rest the drum still answers, shortly.
       if (tune.notes[i] === null) strike(i - 1, 0.12);
       else strike(i, lasting(tune, i) * gap);
-    } else if (drum) strike(0, 0.4);
+    } else {
+      if (on) nearly.soon();
+      if (drum) strike(0, 0.4);
+    }
   }
   function look(i: number): Look | undefined {
     const how = read?.notes[i];
@@ -584,6 +598,9 @@ export function InTime({
   const here = at === null ? null : barAt(at, tune);
   const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
   const notes = write(tune).map((x, i) => (help.counts ? { ...x, name: help.counts[i] } : x));
+  const across = tunes.some((t) =>
+    isLong(layOut(write(t), 'plain', 'line', { ...t, key: t.signature, meter })),
+  );
   return (
     <Page
       label={tunes.length > 1 ? `${label} · ${round + 1} / ${tunes.length}` : label}
@@ -603,7 +620,7 @@ export function InTime({
               'Notas correctas. Ahora a tiempo',
             )
           ) : (
-            w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            nearly.say(read).title
           )
         ) : listening ? (
           <>
@@ -622,7 +639,7 @@ export function InTime({
           ask
         )
       }
-      copy={good ? wonCopy : !on && (help.copy ?? (!over && copy))}
+      copy={good ? wonCopy : !on && (help.copy ?? (over ? nearly.say(read).why : copy))}
       call={on && !drum}
       stage={
         drum ? (
@@ -659,6 +676,7 @@ export function InTime({
         named={!!help.counts}
         guides={help.guides}
         other={beside(tune)}
+        across={across}
       />
       <Actions
         player={player}

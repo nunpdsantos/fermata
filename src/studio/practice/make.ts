@@ -459,9 +459,12 @@ export function gaps(step: RhythmStep, rnd: Random, count = 4): Gap[] {
   if (options) {
     // Each answer comes round before any comes again.
     const asked = shuffled(options, rnd);
+    const turn = (i: number) => turnOf(step, step === 'dot' ? 0 : i);
+    // Nobody begins with an empty bar: the note that fills it alone comes later.
+    if (asked.length > 1 && long(asked[0]) === turn(0).bar) asked.push(asked.shift()!);
     return several(count, (i) => {
       const want = asked[i % asked.length];
-      const { bar, fresh, known } = turnOf(step, step === 'dot' ? 0 : i);
+      const { bar, fresh, known } = turn(i);
       const from = [...fresh, ...known].flat().map((b) => [b]);
       const cells = until(
         () => {

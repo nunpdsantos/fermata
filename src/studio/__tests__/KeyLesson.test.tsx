@@ -155,6 +155,8 @@ it('a wrong last answer says which note is not in the key; the right one ends th
   expect(heading()).toBe('✓Yes, Em fits');
   await click(/Hear G D Em C/);
   expect(chordsIn(played.phrases.at(-1)!)).toEqual(['G', 'D', 'Em', 'C', 'G'].map(pcs));
+  // The screens before this one were played too.
+  act(() => useLesson.setState((s) => ({ at: { ...s.at, key: { ...s.at.key, screens: 63 } } })));
   await click(/Done/);
   const { open: still, at } = useLesson.getState();
   expect(still).toBeNull();

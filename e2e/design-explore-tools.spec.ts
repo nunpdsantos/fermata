@@ -67,7 +67,7 @@ async function sweep(browser: Browser, v: View, theme: { name: string; mode: str
 
   // The circle, a chord wedge whose key has another name, hovered.
   if (circle && !v.touch) {
-    const wedge = page.locator('[data-testid="circle-card"] g[role="button"][data-key="F minor"]');
+    const wedge = page.locator('[data-testid="circle-card"] g[role="button"][data-key="Db major"]');
     await wedge.hover();
     await expect(page.getByTestId('cof-hover-opens')).toBeVisible();
     await check(page, v, `${combo}--circle-opens`);

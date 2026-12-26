@@ -106,7 +106,7 @@ const EIGHTH: readonly Lesson[] = [
   },
   {
     id: 'pulse',
-    name: ['Which note is the beat', 'Que figura é o tempo', 'Qué figura es el tiempo'],
+    name: ['Which note is the beat', 'Que figura vale um tempo', 'Qué figura vale un tiempo'],
     open: 'pulse',
   },
   { id: 'ground', name: ['The bass line', 'A linha do baixo', 'La línea del bajo'], open: 'ground' },
@@ -231,7 +231,10 @@ export function practiceNow(
   done: (l: Lesson) => boolean,
 ) {
   const lesson = COURSE.find((l) => l.open === last);
-  const own = lesson && done(lesson) ? STEPS.filter((s) => s.after === last && !passed.includes(s.id)) : [];
+  const own =
+    lesson && done(lesson)
+      ? STEPS.filter((s) => s.after === last && s.grade === grade && !passed.includes(s.id))
+      : [];
   const now = nextIn(own, steps);
   if (now || !lessonsIn(grade).every(done)) return now;
   const place = (after: string) => COURSE.findIndex((l) => l.open === after);

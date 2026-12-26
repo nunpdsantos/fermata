@@ -85,6 +85,9 @@ const BOTTOM = { plain: -2.1, eight: -3.1, named: -4.6 };
 const STEM = 3.46;
 const SHORT = 2.9;
 const SLOPE = 0.6;
+/** Room beyond a beam, and beyond one with a triplet's 3 under it. */
+const CLEAR = 0.45;
+const THREE_ROOM = 1.8;
 /** From the middle of a head to its stem, and a beam that reaches no other stem, in the drawing's units. */
 export const STEM_X = 5.9;
 const STUB = 9;
@@ -298,6 +301,60 @@ export function layOut(
   /** Where the sign over an ornamented note stands: clear of the staff, and of its stem. */
   const markAt = (i: number) => Math.max(5, at[i] + (at[i] < 2 ? STEM + 0.7 : 1.1));
   const marks = notes.flatMap((n, i) => (n.mark ? [markAt(i)] : []));
+  /** Of a head, or of several on average: is it below the middle line of its own staff? */
+  const isUp = (space: number, i: number) => {
+    const way = voice ?? stems;
+    return way ? way === 'up' : space - base[i] < 2;
+  };
+  const stemsAt = (lefts: readonly number[], room: readonly number[]) => {
+    const stemAt = (i: number, up: boolean) =>
+      middle({ ...notes[i], left: lefts[i], wide: room[i] }) + (up ? STEM_X : -STEM_X);
+    return notes.map((_, i) => {
+      const group = groupOf(i);
+      if (!group) {
+        const up = isUp(at[i], i);
+        const line = 2 + base[i];
+        // A stem from a ledger line reaches the middle of the staff.
+        return { up, tip: up ? Math.max(at[i] + STEM, line) : Math.min(at[i] - STEM, line) };
+      }
+      const [first, last] = [group[0], group.at(-1)!];
+      const up = isUp(group.reduce((s, k) => s + at[k], 0) / group.length, first);
+      const slope = clamp(at[last] - at[first], SLOPE);
+      const x = (k: number) => stemAt(k, up);
+      const along = (k: number) => (x(k) - x(first)) / (x(last) - x(first));
+      const least = SHORT + (group.some((k) => tails(notes[k].beats) > 1) ? 0.3 : 0);
+      const ends = group.map((k) => at[k] + (up ? least : -least) - slope * along(k));
+      const start = up ? Math.max(...ends) : Math.min(...ends);
+      const tip = (k: number) => start + slope * along(k);
+      if (i !== first) return { up, tip: tip(i), beam: i === last ? 'end' : 'in' } as const;
+      /** From one stem to another, or a short way from one towards its neighbour. */
+      const beam = (level: Beam['level'], a: number, b: number, whole = true): Beam => {
+        const far = whole ? x(b) : x(a) + Math.sign(b - a) * STUB;
+        const y = whole ? tip(b) : tip(a) + (tip(b) - tip(a)) * ((far - x(a)) / (x(b) - x(a)));
+        return { level, from: [x(a), tip(a)], to: [far, y] };
+      };
+      const quick = (k?: number) => k !== undefined && tails(notes[k]?.beats) > 1;
+      const second = group.flatMap((k, g) => {
+        if (!quick(k)) return [];
+        if (quick(group[g + 1])) return [beam(1, k, group[g + 1])];
+        return quick(group[g - 1]) ? [] : [beam(1, k, group[g - 1] ?? group[g + 1], false)];
+      });
+      return {
+        up,
+        tip: tip(first),
+        beam: 'start',
+        beams: [beam(0, first, last), ...second],
+        /** Where a triplet's 3 stands. */
+        three:
+          notes[first].beats === THIRD ? ([(x(first) + x(last)) / 2, start + slope / 2] as const) : undefined,
+      } as const;
+    });
+  };
+  /** How far the beams reach: a low note among high ones hangs from theirs, below everything else. */
+  const loose = notes.map((_, i) => sum(wide.slice(0, i)) + sum(gap.slice(0, i)) + gap[i]);
+  const reach = stemsAt(loose, wide).flatMap(({ up, tip }, i) =>
+    groupOf(i) ? [up ? tip + CLEAR : tip - (notes[i].beats === THIRD ? THREE_ROOM : CLEAR)] : [],
+  );
   const [top, foot, bottom] = (() => {
     if (voice)
       return voice === 'up' ? [6.1 + (triplet ? 1.4 : 0), 0, 0.9] : [3.1, 0, -2.1 - (triplet ? 1.4 : 0)];
@@ -311,11 +368,15 @@ export function layOut(
       stems ? lowest - STEM - 1.5 : 0,
     );
     return [
-      Math.max(TOP, highest + 0.9, stems ? highest + STEM + 0.6 : 0, ...marks.map((m) => m + 2)) +
+      Math.max(TOP, highest + 0.9, stems ? highest + STEM + 0.6 : 0, ...marks.map((m) => m + 2), ...reach) +
         (triplet ? 1.4 : 0),
       /** Where names stand. */
       foot,
-      Math.min(BOTTOM[under] + down, under === 'named' ? foot - 0.8 : lowest - (stems ? STEM + 0.6 : 0.8)),
+      Math.min(
+        BOTTOM[under] + down,
+        under === 'named' ? foot - 0.8 : lowest - (stems ? STEM + 0.6 : 0.8),
+        ...reach,
+      ),
     ];
   })();
   const height = top - bottom;
@@ -348,53 +409,7 @@ export function layOut(
       : lead[i]
         ? lefts[i] - (figures[i] + BAR_ROOM - 0.25) * spread
         : undefined;
-  const stemAt = (i: number, up: boolean) =>
-    middle({ ...notes[i], left: lefts[i], wide: room[i] }) + (up ? STEM_X : -STEM_X);
-  /** Of a head, or of several on average: is it below the middle line of its own staff? */
-  const isUp = (space: number, i: number) => {
-    const way = voice ?? stems;
-    return way ? way === 'up' : space - base[i] < 2;
-  };
-  const stem = notes.map((_, i) => {
-    const group = groupOf(i);
-    if (!group) {
-      const up = isUp(at[i], i);
-      const line = 2 + base[i];
-      // A stem from a ledger line reaches the middle of the staff.
-      return { up, tip: up ? Math.max(at[i] + STEM, line) : Math.min(at[i] - STEM, line) };
-    }
-    const [first, last] = [group[0], group.at(-1)!];
-    const up = isUp(group.reduce((s, k) => s + at[k], 0) / group.length, first);
-    const slope = clamp(at[last] - at[first], SLOPE);
-    const x = (k: number) => stemAt(k, up);
-    const along = (k: number) => (x(k) - x(first)) / (x(last) - x(first));
-    const least = SHORT + (group.some((k) => tails(notes[k].beats) > 1) ? 0.3 : 0);
-    const ends = group.map((k) => at[k] + (up ? least : -least) - slope * along(k));
-    const start = up ? Math.max(...ends) : Math.min(...ends);
-    const tip = (k: number) => start + slope * along(k);
-    if (i !== first) return { up, tip: tip(i), beam: i === last ? 'end' : 'in' } as const;
-    /** From one stem to another, or a short way from one towards its neighbour. */
-    const beam = (level: Beam['level'], a: number, b: number, whole = true): Beam => {
-      const far = whole ? x(b) : x(a) + Math.sign(b - a) * STUB;
-      const y = whole ? tip(b) : tip(a) + (tip(b) - tip(a)) * ((far - x(a)) / (x(b) - x(a)));
-      return { level, from: [x(a), tip(a)], to: [far, y] };
-    };
-    const quick = (k?: number) => k !== undefined && tails(notes[k]?.beats) > 1;
-    const second = group.flatMap((k, g) => {
-      if (!quick(k)) return [];
-      if (quick(group[g + 1])) return [beam(1, k, group[g + 1])];
-      return quick(group[g - 1]) ? [] : [beam(1, k, group[g - 1] ?? group[g + 1], false)];
-    });
-    return {
-      up,
-      tip: tip(first),
-      beam: 'start',
-      beams: [beam(0, first, last), ...second],
-      /** Where a triplet's 3 stands. */
-      three:
-        notes[first].beats === THIRD ? ([(x(first) + x(last)) / 2, start + slope / 2] as const) : undefined,
-    } as const;
-  });
+  const stem = stemsAt(lefts, room);
   const placed = notes.map((note, i) => ({
     ...note,
     ...stem[i],
@@ -457,3 +472,7 @@ export function layOut(
   };
 }
 export type Placed = ReturnType<typeof layOut>['placed'][number];
+
+/** A line this many times longer than it is high wants the whole width of a wide screen (lesson.css, data-long). */
+const LONG = 3.4;
+export const isLong = ({ width, height }: { width: number; height: number }) => width / height > LONG;

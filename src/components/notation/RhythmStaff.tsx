@@ -27,21 +27,6 @@ function draw(vf: VexFlow, container: HTMLDivElement, pattern: RhythmPattern, wi
   const { Renderer, Stave, StaveNote, Voice, Formatter, Beam, Dot, Tuplet, StaveTie, BarNote, Articulation } = vf;
   container.innerHTML = '';
   const parsed = parseRhythm(pattern);
-  const renderer = new Renderer(container, Renderer.Backends.SVG);
-  renderer.resize(width, HEIGHT);
-  const context = renderer.getContext();
-  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#e4e4e7';
-  const ctx = context as unknown as Record<string, ((v: string) => void) | undefined>;
-  ctx.setStrokeStyle?.(textColor);
-  ctx.setFillStyle?.(textColor);
-
-  // A percussion staff (the neutral clef: no pitch), every value on the
-  // middle line, stems up — the usual way to write a rhythm alone.
-  const stave = new Stave(8, 10, width - 16);
-  stave.addClef('percussion');
-  stave.addTimeSignature(pattern.time);
-  stave.setContext(context).draw();
-
   const tickables: InstanceType<typeof StaveNote | typeof BarNote>[] = [];
   const notes: InstanceType<typeof StaveNote>[] = [];
   parsed.bars.forEach((bar, b) => {
@@ -72,7 +57,27 @@ function draw(vf: VexFlow, container: HTMLDivElement, pattern: RhythmPattern, wi
     beams.push(new Beam(group));
     return new Tuplet(group, { numNotes: 3, notesOccupied: 2, bracketed: false });
   });
-  new Formatter().joinVoices([voice]).format([voice], Math.max(40, stave.getNoteEndX() - stave.getNoteStartX() - 8));
+  // A percussion staff (the neutral clef: no pitch), every value on the
+  // middle line, stems up — the usual way to write a rhythm alone.
+  const staveOf = (wide: number) => new Stave(8, 10, wide - 16).addClef('percussion').addTimeSignature(pattern.time);
+  const formatter = new Formatter().joinVoices([voice]);
+  // Notes cannot stand closer than this: with less room the last bar ran over
+  // the end of the staff, so the drawing is made as wide as it needs to be and
+  // then shown smaller, whole.
+  const empty = staveOf(width);
+  const least = Math.ceil(formatter.preCalculateMinTotalWidth([voice]) + width - (empty.getNoteEndX() - empty.getNoteStartX()) + 24);
+  const wide = Math.max(width, least);
+  const renderer = new Renderer(container, Renderer.Backends.SVG);
+  renderer.resize(wide, HEIGHT);
+  const context = renderer.getContext();
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#e4e4e7';
+  const ctx = context as unknown as Record<string, ((v: string) => void) | undefined>;
+  ctx.setStrokeStyle?.(textColor);
+  ctx.setFillStyle?.(textColor);
+
+  const stave = staveOf(wide);
+  stave.setContext(context).draw();
+  formatter.format([voice], Math.max(40, stave.getNoteEndX() - stave.getNoteStartX() - (wide > width ? 20 : 8)));
   voice.draw(context, stave);
   beams.forEach((beam) => beam.setContext(context).draw());
   tuplets.forEach((tuplet) => tuplet.setContext(context).draw());
@@ -94,6 +99,11 @@ function draw(vf: VexFlow, container: HTMLDivElement, pattern: RhythmPattern, wi
       if (!el.style.fill || el.style.fill === 'black' || el.style.fill === '#000000') el.style.fill = textColor;
     });
     svg.setAttribute('aria-hidden', 'true');
+    if (wide > width) {
+      svg.setAttribute('viewBox', `0 0 ${wide} ${HEIGHT}`);
+      svg.setAttribute('width', String(width));
+      svg.style.width = `${width}px`;
+    }
   }
 }
 

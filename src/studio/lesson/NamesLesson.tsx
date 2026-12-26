@@ -151,9 +151,9 @@ function Find({ player, done }: StepProps) {
             )
           : player.piano
             ? w(
-                'It is just left of two black keys.',
-                'Fica à esquerda de duas teclas pretas.',
-                'Está a la izquierda de dos teclas negras.',
+                'Each is just left of two black keys.',
+                'Cada um fica à esquerda de duas teclas pretas.',
+                'Cada uno está a la izquierda de dos teclas negras.',
               )
             : w('You just played both.', 'Acabaste de tocar os dois.', 'Acabas de tocar los dos.')
       }

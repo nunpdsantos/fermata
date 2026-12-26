@@ -229,6 +229,7 @@ test('a newcomer gets the guitar; someone who has used Fermatina keeps their ins
   }
   await page.locator('.ft-voice').click();
   await page.locator('.ft-sheet').getByRole('button', { name: 'Guitar', exact: true }).click();
+  await page.locator('.ft-necks button').first().click();
   await expect(page.locator('.ft-guitar')).toBeVisible();
   await context.close();
 });

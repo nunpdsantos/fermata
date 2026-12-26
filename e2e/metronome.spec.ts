@@ -261,7 +261,7 @@ test('not in Drill, not while the tour plays', async ({ browser }) => {
   await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Metronome' })).toHaveCount(0);
   // Wave 3 integration: the Drill menu, exactly (the tuner stays: it is a sheet, not tied to a view); since 2026-11-12 "Feedback or a problem" last.
-  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Try Studio', 'Show me around', 'Tuner', REPORT('en')]);
+  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Explore' }).click();
   await expect(bar(page)).toBeVisible();
@@ -328,7 +328,7 @@ test('the owner: nothing new on any screen but the menu item, and his save untou
     await expect(page.getByTestId('metronome')).toHaveCount(0);
   }
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await page.keyboard.press('Escape');
   // Opening it, starting and stopping it writes nothing; only a change of tempo or bar does.
   await openMetronome(page);

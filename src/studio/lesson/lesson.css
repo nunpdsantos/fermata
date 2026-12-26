@@ -1330,6 +1330,65 @@
     --skin: clamp(130px, 32cqh, 280px);
   }
 }
+/* A long line to read stands over the instrument, as on a music stand, with the
+   whole width to itself: in the column beside it two bars could be seen at a time.
+   The page is as tall as the screen, and the instrument takes what is left of it. */
+@media (min-width: 736px) and (min-height: 720px) and (orientation: landscape),
+  (min-width: 1101px) and (min-height: 720px) {
+  .ft-lesson .ft-page:has(> .ft-controls > .ft-paper[data-long]):not(:has(> .ft-controls > .ft-choices)) {
+    grid-template:
+      'context context' auto
+      'ask actions' auto
+      'paper paper' auto
+      'stage stage' minmax(210px, 1fr) / minmax(0, 1fr) minmax(320px, 420px);
+    align-content: stretch;
+    height: 100%;
+    min-height: 0;
+    padding-block: 10px 22px;
+    & > .ft-controls {
+      display: contents;
+    }
+    & > .ft-controls > .ft-context {
+      grid-area: context;
+    }
+    & > .ft-controls > .ft-ask {
+      grid-area: ask;
+    }
+    & > .ft-controls > .ft-actions {
+      grid-area: actions;
+      align-self: end;
+      margin: 0 0 4px;
+    }
+    & > .ft-controls > .ft-paper {
+      grid-area: paper;
+      --tall: clamp(128px, 100dvh - 620px, 220px);
+      margin-top: 12px;
+    }
+    & > .ft-controls > .ft-paper[data-grand] {
+      --tall: clamp(170px, 100dvh - 560px, 290px);
+    }
+    & > .ft-stage {
+      grid-area: stage;
+      align-self: stretch;
+      container-type: size;
+      display: grid;
+      place-items: center;
+      margin-top: 20px;
+    }
+    & > .ft-stage > .ft-board {
+      width: min(100cqw, max(560px, 210cqh), 860px);
+    }
+    & > .ft-stage > .ft-board:has(.ft-guitar) {
+      width: 100cqw;
+    }
+    & > .ft-stage .ft-piano {
+      max-height: calc(100cqh - 4px);
+    }
+    & > .ft-stage .ft-guitar {
+      height: min(100cqh - 4px, 330px);
+    }
+  }
+}
 /* A small tablet held sideways, or a low window: the edges give way before the music does. */
 @media (min-width: 736px) and (min-height: 526px) and (max-height: 700px) and (orientation: landscape) {
   .ft-lesson .ft-page {

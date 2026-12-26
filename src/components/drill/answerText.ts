@@ -12,13 +12,14 @@ import { stringToNote } from '../../core/types/music';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs';
 import { formatPlaces } from '../../core/utils/drillBank/genRead';
 import type { ContentLanguage } from '../../i18n/content/types';
-import { choiceLabel, chordName, type Translate } from './drillText';
+import { choiceLabel, chordName, type NoteNames, type Translate } from './drillText';
 
-export function answerLabel(item: DrillItem, t: Translate, lang: ContentLanguage): string {
-  const note = (ascii: string) => withGlyphs(stringToNote(ascii));
+export function answerLabel(item: DrillItem, t: Translate, lang: ContentLanguage, names?: NoteNames): string {
+  const letter = (ascii: string) => withGlyphs(stringToNote(ascii));
+  const note = (ascii: string) => names?.note(letter(ascii)) ?? letter(ascii);
   switch (item.answer.kind) {
     case 'choice':
-      return choiceLabel(item, item.answer.correct, t, lang);
+      return choiceLabel(item, item.answer.correct, t, lang, names);
     case 'notes':
       return item.answer.notes.map(note).join(' ');
     case 'accidentals':
@@ -26,6 +27,6 @@ export function answerLabel(item: DrillItem, t: Translate, lang: ContentLanguage
     case 'fretPitch':
       return formatPlaces(item.answer.accepted);
     case 'rootQuality':
-      return chordName(note(item.answer.root), item.answer.quality, lang);
+      return chordName(names?.key(letter(item.answer.root)) ?? letter(item.answer.root), item.answer.quality, lang);
   }
 }

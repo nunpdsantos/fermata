@@ -501,10 +501,10 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
     await page.keyboard.press('Escape');
     return list;
   };
-  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await page.getByRole('tab', { name: 'Drill' }).click();
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
-  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
   await page.getByRole('tab', { name: 'Explore' }).click();
   await page.getByRole('button', { name: /^More/ }).click();
   await page.getByRole('menuitem', { name: 'Show me around' }).click();
@@ -512,7 +512,7 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
   expect(await items()).toEqual(['Settings', 'Show me around']);
   await page.getByTestId('tour-close').click();
   await expect(page.getByTestId('tour')).toHaveCount(0);
-  expect(await items()).toEqual(['Settings', 'Try Studio', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
   await context.close();
 });
 
@@ -660,7 +660,7 @@ const REPORT = (lang: 'en' | 'pt' | 'es') => (JSON.parse(fs.readFileSync(`src/i1
 /** Wave 3's additions for him, by what they say (PT); since 2026-11-12 also "Feedback or a problem" (its PT words). */
 const ADDED_MENU = ['Afinador', 'Metrónomo', REPORT('pt')];
 /** Since December 2026 the way to Studio stands right after Settings. */
-const withStudio = ([settings, ...rest]: string[]) => [settings, 'Experimentar Studio', ...rest];
+const withStudio = ([settings, ...rest]: string[]) => [settings, 'Voltar à versão nova', ...rest];
 const TUNE = 'Afinar';
 const MIDI_ROW = '[data-testid="midi-setting"]';
 
@@ -749,7 +749,11 @@ for (const v of [PHONE, LAPTOP]) {
     // readers and not drawn (e2e/explore-tools-audit.spec.ts).
     expect(seen.learn).toEqual(base.learn);
     expect(seen.level1).toEqual(base.level1);
-    expect(seen.explore).toEqual(['Explorar', ...base.explore]);
+    // The circle's inner ring holds minor keys only (26 December 2026): Gm stands where the mode's G° (vi°) did.
+    const circle = base.explore.findIndex((x, k) => x === 'G°' && base.explore[k + 1] === 'vi°');
+    expect(circle >= 0, 'the circle is on the laptop\'s page').toBe(v === LAPTOP);
+    const explore = circle < 0 ? base.explore : [...base.explore.slice(0, circle), 'Gm', ...base.explore.slice(circle + 2)];
+    expect(seen.explore).toEqual(['Explorar', ...explore]);
     // Drill's one top heading, for screen readers and not drawn (December 2026).
     expect(seen.drill).toEqual(['Treino', ...base.drill]);
     // Explore's "⋯": the same items, then Afinador, Metrónomo and (2026-11-12) Comunicar problema — on his phone (390 px) with "Pesquisar" first:

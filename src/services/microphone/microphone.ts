@@ -11,6 +11,7 @@
  * are preferences, not requirements (MDN, MediaTrackConstraints): a browser
  * that cannot turn one off still opens the microphone.
  */
+import { soundWhileListening } from '../../core/services/audioSession.ts';
 import { useAppStore } from '../../state/store.ts';
 import { analysisFrameSize, detectPitch, type PitchEstimate } from './pitch.ts';
 import { makeAudioContext, microphoneSupported } from './support.ts';
@@ -94,6 +95,7 @@ function release(session: Live) {
   session.detach();
   session.stream?.getTracks().forEach((track) => track.stop());
   void session.ctx.close().catch(() => undefined);
+  soundWhileListening(false);
 }
 
 /** Stop whatever is listening. `reason` reaches its onStop (not for 'closed'). */
@@ -142,6 +144,8 @@ export async function startListening(options: ListenOptions, context?: AudioCont
     unsubscribeView();
   };
 
+  // Before asking: an iPhone gives a page that only plays no microphone.
+  soundWhileListening(true);
   let stream: MediaStream;
   try {
     stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);

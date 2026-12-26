@@ -23,6 +23,8 @@ export const SEARCH_BADGE_DEGREE: Record<SearchResultType, keyof typeof DEGREE_C
   Lesson: 2,
   // The app's tools (tuner, metronome: review of b94d761, item 8).
   Tool: 1,
+  // Studio's own course (in Studio every label is plain, so this hue shows nowhere).
+  Course: 2,
 };
 
 /** The tint's alpha, as the two hex digits appended to the hue. */

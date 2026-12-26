@@ -10,6 +10,8 @@ import { normalizeDisplay } from './grading';
 interface RootQualityChipsProps {
   /** Candidate roots as display strings (the chord tones — root ID is the skill). */
   roots: string[];
+  /** How a note reads on its button, where that is not its letter. */
+  labelFor?: (note: string) => string;
   /** Candidate qualities; labelled in the learner's language (qualityName). */
   qualities: ChordQuality[];
   disabled: boolean;
@@ -33,6 +35,7 @@ interface RootQualityChipsProps {
  */
 export function RootQualityChips({
   roots,
+  labelFor = (r) => r,
   qualities,
   disabled,
   onAnswer,
@@ -99,7 +102,7 @@ export function RootQualityChips({
                     : undefined
                 }
               >
-                {r}
+                {labelFor(r)}
               </m.button>
             );
           })}

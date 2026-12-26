@@ -7,9 +7,11 @@
  * the first note of a visit was asked for too early and never heard. An
  * iPhone also "interrupts" the sound when another app or a call takes over.
  */
+import { claimSound } from './audioSession';
 
-/** Awake, unless it is already (or is gone for good). */
+/** Awake, unless it is already (or is gone for good); and heard with an iPhone set to silent. */
 export async function wakeContext(ctx: AudioContext): Promise<void> {
+  claimSound();
   if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') await ctx.resume();
 }
 

@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { Rhythm } from '../lesson/Rhythm';
 import { nextIn, SKILLS, stepsIn, type Step } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
-import { openPractice, showSkill, useCourse, useFront } from './front';
+import { openPractice, showSkill, useCourse, useFilled, useFront } from './front';
 import { Grades } from './Grades';
 import './front.css';
 
@@ -15,8 +14,7 @@ export default function Skill() {
   const frame = useFresh<HTMLDivElement>('skill');
   const id = useFront((s) => s.skill);
   const steps = useFront((s) => s.steps);
-  const filled = useFront((s) => s.filled);
-  useEffect(() => () => useFront.setState({ filled: null }), []);
+  const filled = useFilled();
   const skill = SKILLS.find((s) => s.id === id) ?? SKILLS[0];
   const { grade, practice } = useCourse();
   const own = stepsIn(skill, grade);

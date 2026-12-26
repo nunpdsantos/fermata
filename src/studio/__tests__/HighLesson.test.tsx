@@ -127,6 +127,7 @@ describe.each([
     // The highest key first leaves nowhere to climb: a lower one starts again from there.
     await press(low + 12);
     expect(new Set(verdicts())).toEqual(new Set(['right ✓']));
+    if (instrument === 'piano') expect(copy()).toBe('Start lower down, for room.');
     await press(low + 2);
     expect(heading()).toBe('✗That was lower');
     expect(new Set(verdicts())).toEqual(new Set(['wrong ✗']));
@@ -199,6 +200,8 @@ describe.each([
     expect(marked()).toBe(String(low + 7));
     for (const n of TUNE.slice(2)) await press(low + n);
     expect(heading()).toBe('✓You played it by ear');
+    // The screens before this one were played too.
+    act(() => useLesson.setState((s) => ({ at: { ...s.at, high: { ...s.at.high, screens: 63 } } })));
     await click(/Done/);
     const { open: still, at } = useLesson.getState();
     expect(still).toBeNull();

@@ -8,6 +8,7 @@ import { Actions, Page, type StepProps } from './parts';
 import { starts, sung, ticks, together } from './pulse';
 import { BAR, judgeTune, lengthOf, PACES, type Played, type Reading } from './staff';
 import { useChords } from './useChords';
+import { useNearly } from './useNearly';
 
 interface Props extends StepProps {
   label: string;
@@ -25,6 +26,7 @@ interface Props extends StepProps {
 /** Chords to play from a chart as it goes by: a bar to get ready, then one press for each. */
 export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCopy, guide, dark }: Props) {
   const { w } = useWords();
+  const nearly = useNearly();
   const { name, shape, octave, home } = useChords(player, dark);
   const played = useRef<Played[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
@@ -51,6 +53,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
   function start() {
     const tried = good ? 0 : misses;
     const pace = PACES[Math.min(tried, PACES.length - 1)];
+    nearly.begin();
     played.current = [];
     setMisses(tried);
     setRead(null);
@@ -71,6 +74,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
     // The chord rings until the next one is due.
     const until = from.find((b) => b > beat + 0.5) ?? lengthOf(asked);
     const early = !on || beat < -0.5;
+    if (on && early) nearly.soon();
     player.strike(shape(chord).notes, early ? 0.6 : Math.max(0.3, (until - beat) * gap * 0.96), 0.55);
     if (early) return;
     played.current = [...played.current, { t, n: chord }];
@@ -94,7 +98,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           good ? (
             won
           ) : (
-            w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            nearly.say(read).title
           )
         ) : listening ? (
           <>
@@ -114,7 +118,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           ask
         )
       }
-      copy={good ? wonCopy : !on && !over && copy}
+      copy={good ? wonCopy : !on && (over ? nearly.say(read).why : copy)}
       stage={
         <Pads
           player={player}

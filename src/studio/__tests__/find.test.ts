@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { withCourse, type SearchResult } from '../../components/navigation/quickSearchResults';
+import { COURSE } from '../front/course';
+import { findInCourse, type Found } from '../front/find';
+import { PRACTICES } from '../practice/skills';
+import { SONGS } from '../front/tunes';
+
+const ids = (query: string, most?: number) =>
+  findInCourse(query, most).map((f: Found) =>
+    f.kind === 'lesson' ? 'lesson.' + f.lesson.id : f.kind === 'practice' ? f.id : f.kind + '.' + f.id,
+  );
+
+describe('what the search finds of the course', () => {
+  it('finds every lesson, exercise and song by its own name, in each language, first or among its namesakes', () => {
+    const all: [string, readonly string[]][] = [
+      ...COURSE.map((l) => ['lesson.' + l.id, l.name] as [string, readonly string[]]),
+      ...PRACTICES.map((s) => [s.id, s.name] as [string, readonly string[]]),
+      ...SONGS.map(
+        (s) =>
+          ['song.' + s.id, typeof s.name === 'string' ? [s.name] : s.name] as [string, readonly string[]],
+      ),
+    ];
+    const lost = all.flatMap(([id, names]) =>
+      names
+        .filter((name) => !name.includes('{') && !ids(name, 9).includes(id))
+        .map((name) => `${id}: ${name}`),
+    );
+    expect(lost).toEqual([]);
+  });
+
+  it.each([
+    ['notas no piano', 'lesson.names'],
+    ['dó', 'lesson.names'],
+    ['parabens', 'song.birthday'],
+    ['cumpleaños', 'song.birthday'],
+    ['canções', 'room.songs'],
+    ['menor', 'lesson.minor'],
+    ['cadencia', 'lesson.close'],
+    ['clave de fa', 'read.bass'],
+    ['tercina', 'rhythm.triplets'],
+    ['quavers', 'rhythm.eighths'],
+    ['ditado', 'ear.write'],
+    ['dorico', 'lesson.modes'],
+    ['circle of fifths', 'lesson.circle'],
+    ['solfejo', 'skill.sing'],
+    ['ritmo', 'skill.rhythm'],
+    ['teste', 'room.quiz'],
+    ['how to read music', 'skill.read'],
+    // No name has every word: what has most of them.
+    ['ler notas no piano', 'skill.read'],
+    ['ler notas no piano', 'lesson.names'],
+    ['aprender a tocar piano', 'lesson.tune'],
+  ])('"%s" finds %s', (query, id) => {
+    expect(ids(query)).toContain(id);
+  });
+
+  it('finds nothing for what the course does not have', () => {
+    for (const query of ['', '  ', 'lydian', 'xyz', 'Cmaj7#11']) expect(findInCourse(query)).toEqual([]);
+  });
+
+  it('comes before Explore, but after what is written as a chord, a scale or a key', () => {
+    const row = (
+      type: SearchResult['type'],
+      source: SearchResult['source'],
+      label: string,
+    ): SearchResult => ({
+      type,
+      source,
+      label,
+      action: () => {},
+    });
+    const course = [row('Course', 'course', 'Major and minor')];
+    const theory = row('Lesson', 'lesson', 'Natural Minor');
+    const labels = (query: string, rest: SearchResult[]) =>
+      withCourse(query, course, rest, 'Theory').map((r) => r.label);
+    expect(labels('menor', [row('Scale', 'fuzzy-scale', 'C minor'), theory])[0]).toBe('Major and minor');
+    expect(labels('Am', [row('Chord', 'chord', 'A minor')])[0]).toBe('A minor');
+    expect(labels('C major scale', [row('Scale', 'reading-scale', 'C major')])[0]).toBe('C major');
+    expect(withCourse('menor', course, [theory], 'Theory').map((r) => r.badge)).toEqual([
+      undefined,
+      'Theory',
+    ]);
+  });
+});

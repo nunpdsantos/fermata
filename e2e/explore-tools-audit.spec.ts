@@ -465,17 +465,17 @@ test('Q14: Explore has one h1, before every h2 (EN / PT / ES)', async ({ browser
   }
 });
 
-test('A8: F♯ major, hovering "E♯° (vii°)" says it opens F minor; tapping does', async ({ browser }) => {
+test('A8: F♯ major, hovering "C♯ (V)" says it opens D♭ major; tapping does', async ({ browser }) => {
   const v: View = { name: 'laptop', viewport: { width: 1440, height: 900 }, touch: false };
   const { context, page } = await seededBrowser(browser, v, {
     themeMode: 'fermata', language: 'en', lastView: 'explore', selectedKey: { natural: 'F', accidental: '#' }, selectedScale: 'major',
   });
   await page.goto('/');
-  const wedge = page.getByRole('button', { name: 'E♯° (vii°) in F♯ Major — select F minor' });
+  const wedge = page.getByRole('button', { name: 'C♯ (V) in F♯ Major — select D♭ major' });
   await expect(wedge).toBeVisible({ timeout: 15_000 });
   await wedge.hover();
-  await expect(page.getByTestId('cof-hover-opens')).toHaveText('Opens F minor');
+  await expect(page.getByTestId('cof-hover-opens')).toHaveText('Opens D♭ major');
   await wedge.click();
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state.selectedScale)).toBe('natural_minor');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state.selectedKey)).toEqual({ natural: 'D', accidental: 'b' });
   await context.close();
 });

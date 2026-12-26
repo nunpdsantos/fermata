@@ -47,8 +47,8 @@ jobs:
     needs: build
     runs-on: macos-26
     # Two jobs, not one for each size: GitHub gives up on a job that waits some 20 minutes for a Mac.
-    # Four phones took 58 minutes when the course had two grades.
-    timeout-minutes: 120
+    # Four phones took 58 minutes when the course had two grades, 93 with five.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -82,8 +82,12 @@ jobs:
         # Android 14 brings Chrome 113, 15 brings 124. The emulator used to die under all
         # of them, until look.mjs told Chrome not to paint with the graphics chip.
         include:
+          # The whole course on one phone takes 15 to 20 minutes: three phones in a job came to an hour with five grades.
           - title: S20 FE
-            phones: '"Galaxy S20"'
+            phones: '"=Galaxy S20 FE"'
+            android: 34
+          - title: S20 FE, larger text
+            phones: '"Galaxy S20 FE,"'
             android: 34
           - title: S25 and A16
             phones: '"Galaxy S25" "Galaxy A16"'
@@ -91,10 +95,14 @@ jobs:
           - title: folding
             phones: '"Galaxy Z"'
             android: 35
+          # A phone's screen made as large as a tablet's brings the emulator down.
           - title: tablets
-            phones: '"Galaxy Tab"'
+            phones: '"Galaxy Tab S9"'
             android: 34
-            # A phone's screen made this large brings the emulator down.
+            device: pixel_tablet
+          - title: small tablet
+            phones: '"Galaxy Tab A9"'
+            android: 34
             device: pixel_tablet
     env:
       IMAGE: system-images;android-${{ matrix.android }};google_apis;x86_64

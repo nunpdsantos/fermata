@@ -112,8 +112,17 @@ const save = ({ open, at }: Lessons) => {
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
       const done = at[id].done || other.done;
-      const { step, did } = at[id];
-      return [id, { step, runs, ...(done && { done }), ...((step || did) && { did: !!did }) }];
+      const { step, did, screens } = at[id];
+      return [
+        id,
+        {
+          step,
+          runs,
+          ...(done && { done }),
+          ...((step || did) && { did: !!did }),
+          ...(screens && { screens }),
+        },
+      ];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
@@ -134,17 +143,37 @@ export const closeLesson = () => useLesson.setState({ open: null });
 /** What a screen's "Home" does: StudioView gives it the way there; on its own, a lesson closes. */
 export const Leave = createContext(closeLesson);
 onLearnTab(closeLesson);
-/** Its last screen has been played, however it is left from here. */
-export const played = () => move((p) => ({ ...p, done: true }));
-/** One of its screens has been done: whoever goes past the others has still played some of it. */
-export const tried = () => move((p) => (p.did ? p : { ...p, did: true }));
-/** Left by its last screen. Played, unless every screen of it was gone past. */
+const bit = (screens: number, step: number) => (screens >> step) & 1;
+/** Most of a lesson, more than half of its screens, has been played: the rest may be gone past. */
+const mostOf = (id: LessonId, screens: number) =>
+  2 * LESSONS[id].filter((_, i) => bit(screens, i)).length > LESSONS[id].length;
+/** The screen that is on has been done. The last one ends the lesson, however it is left from there, once most of it was played. */
+export const tried = () =>
+  useLesson.setState((s) => {
+    const id = s.open;
+    if (!id) return s;
+    const place = s.at[id];
+    const screens = (place.screens ?? 0) | (1 << place.step);
+    if (place.did && screens === place.screens) return s;
+    const done = place.done || (!!bit(screens, LESSONS[id].length - 1) && mostOf(id, screens));
+    return { at: { ...s.at, [id]: { ...place, did: true, screens, ...(done && { done }) } } };
+  });
+/**
+ * Left by its last screen. Done, if most of it was played; otherwise what was
+ * gone past still waits: opened again, it begins at the first screen of that.
+ */
 export const finishLesson = () =>
-  useLesson.setState(({ open, at }) => {
-    if (!open) return { open };
-    const { runs, done, did } = at[open];
-    return {
-      open: null,
-      at: { ...at, [open]: { step: 0, runs: runs + 1, ...((done || did) && { done: true }) } },
-    };
+  useLesson.setState(({ open: id, at }) => {
+    if (!id) return { open: id };
+    const { done, screens = 0 } = at[id];
+    const runs = at[id].runs + 1;
+    const place: Place =
+      done || mostOf(id, screens)
+        ? { step: 0, runs, done: true }
+        : {
+            step: LESSONS[id].findIndex((_, i) => !bit(screens, i)),
+            runs,
+            ...(screens && { did: true, screens }),
+          };
+    return { open: null, at: { ...at, [id]: place } };
   });

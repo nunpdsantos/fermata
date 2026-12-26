@@ -8,6 +8,8 @@ import { normalizeDisplay } from './grading';
 interface AccidentalSlotsProps {
   /** The seven scale letters in degree order (degree 1 first). */
   letters: NaturalNote[];
+  /** How a note reads on its button, where that is not its letter. */
+  labelFor?: (note: string) => string;
   disabled: boolean;
   /** Fires when "Done" is tapped; one display spelling per slot, in order. */
   onAnswer: (spelled: string[]) => void;
@@ -31,7 +33,7 @@ const GLYPH: Record<(typeof ACCIDENTAL_CYCLE)[number], string> = {
 };
 
 /** Display name for a slot, e.g. C♯ / D♭ / E♮. */
-function slotDisplay(letter: NaturalNote, step: number): string {
+function slotDisplay(letter: string, step: number): string {
   const acc = ACCIDENTAL_CYCLE[step];
   return `${letter}${GLYPH[acc]}`;
 }
@@ -57,6 +59,7 @@ function slotSpelling(letter: NaturalNote, step: number): string {
  */
 export function AccidentalSlots({
   letters,
+  labelFor = (letter) => letter,
   disabled,
   onAnswer,
   feedback,
@@ -110,7 +113,7 @@ export function AccidentalSlots({
               onClick={() => cycle(i)}
               disabled={disabled}
               aria-disabled={disabled}
-              aria-label={slotDisplay(letter, steps[i])}
+              aria-label={slotDisplay(labelFor(letter), steps[i])}
               className={`min-h-[44px] px-0.5 rounded-lg text-sm font-semibold border transition-all duration-150 ${stateClass} ${
                 disabled ? 'cursor-default' : 'cursor-pointer'
               }`}
@@ -124,7 +127,7 @@ export function AccidentalSlots({
                   : undefined
               }
             >
-              {slotDisplay(letter, steps[i])}
+              {slotDisplay(labelFor(letter), steps[i])}
             </m.button>
           );
         })}

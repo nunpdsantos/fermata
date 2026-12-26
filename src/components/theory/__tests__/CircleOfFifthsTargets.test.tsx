@@ -1,13 +1,13 @@
 /**
  * Circle of fifths, final review follow-ups:
- *  1. A segment showing a chord name (B♯°, C+) is still a KEY button: its
+ *  1. A segment showing a chord name (G♯, C+) is still a KEY button: its
  *     accessible name contains the visible text plus the action — since audit
  *     2026-11-18 A8 the chord's key too, and the action's key with ♯ / ♭:
- *     "B♯° (vii°) in C♯ Major — select C minor" (WCAG 2.5.3 label in name),
+ *     "G♯ (V) in C♯ Major — select A♭ major" (WCAG 2.5.3 label in name),
  *     in EN/PT/ES. circleDestination.test.tsx covers every picker scale.
  *  2. Clicks never land on awkward spellings: every segment of every scale
  *     type on every selectable root selects a key with at most 7 accidentals
- *     (C♯ major's "G♯ V" selects A♭ major, its "B♯°" C minor).
+ *     (C♯ major's "G♯ V" selects A♭ major).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
@@ -60,10 +60,10 @@ describe('1 — accessible name = visible text + action', () => {
     expect(bad).toEqual([]);
   });
 
-  it('C# major: "B#° (vii°) in C♯ Major — select C minor"; A harmonic minor: "C+ (III+) in A Harmonic Minor — select C major"', () => {
+  it('C# major: "G♯ (V) in C♯ Major — select A♭ major"; A harmonic minor: "C+ (III+) in A Harmonic Minor — select C major"', () => {
     select('C#', 'major');
     let r = render(<CircleOfFifths />);
-    expect(segmentShowing(r.container, 'B#°').getAttribute('aria-label')).toBe('B♯° (vii°) in C♯ Major — select C minor');
+    expect(segmentShowing(r.container, 'G#').getAttribute('aria-label')).toBe('G♯ (V) in C♯ Major — select A♭ major');
     cleanup();
     select('A', 'harmonic_minor');
     r = render(<CircleOfFifths />);
@@ -106,9 +106,9 @@ describe('2 — every click lands on a key with at most 7 accidentals', () => {
   it('the reviewer\'s cases select the plain key when clicked', () => {
     const CASES: [string, string, string, string][] = [
       ['F#', 'C#', 'Db', 'major'],
-      ['F#', 'E#°', 'F', 'natural_minor'],
+      ['F#', 'Fm', 'F', 'natural_minor'],
       ['C#', 'G#', 'Ab', 'major'],
-      ['C#', 'B#°', 'C', 'natural_minor'],
+      ['C#', 'Cm', 'C', 'natural_minor'],
     ];
     for (const [root, shown, key, scale] of CASES) {
       select(root, 'major');

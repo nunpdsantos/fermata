@@ -384,6 +384,9 @@ function TempoInput({ bpm, label }: { bpm: number; label: string }) {
       aria-label={label}
       value={draft ?? String(bpm)}
       onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ''))}
+      // Touched, the old number is there to be typed over: 90 after 80 made 809, and then 240.
+      onFocus={(e) => e.currentTarget.select()}
+      onClick={(e) => { if (draft === null) e.currentTarget.select(); }}
       onBlur={commit}
       onKeyDown={onKey}
       data-testid="metronome-bpm"

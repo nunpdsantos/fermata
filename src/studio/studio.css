@@ -23,6 +23,11 @@
   padding-inline: clamp(20px, 4vw, 72px);
   grid-template-columns: 1fr auto 1fr;
 }
+@media (min-width: 1280px) {
+  .ft-studio .app-topbar > .ft-tools {
+    gap: 10px;
+  }
+}
 .ft-studio .app-topbar .app-brand {
   font: italic 500 28px/1 var(--ft-serif);
   letter-spacing: -1.4px;
@@ -874,6 +879,41 @@ html[data-metro-room] .ft-frame {
 .ft-pairs [aria-pressed='true'] {
   color: var(--bg);
   background: var(--ft-green);
+}
+/* The neck both ways round, to choose by looking. */
+.ft-necks button {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  line-height: 1.2;
+}
+.ft-necks svg {
+  width: 100%;
+  max-height: 84px;
+}
+@media (max-height: 420px) {
+  .ft-necks svg {
+    max-height: 54px;
+  }
+}
+.ft-wood {
+  fill: #5d3726;
+}
+.ft-frets,
+.ft-strings {
+  stroke: #e2cfa6;
+  fill: none;
+}
+.ft-frets {
+  stroke-width: 1.4;
+  opacity: 0.45;
+}
+.ft-inlay {
+  fill: #ecdcb8;
+}
+.ft-nut {
+  stroke: #ffefd0;
+  stroke-width: 4;
 }
 .ft-pairs small {
   display: block;

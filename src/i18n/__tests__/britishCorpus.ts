@@ -249,6 +249,7 @@ export const NOT_READ_AS_CODE: readonly (readonly [RegExp, string])[] = [
     'Portuguese / Spanish words (an English key here repeats an English text read elsewhere)'],
   [/^src\/site\//, 'the public pages\' and the test sheet\'s own code: their English sentences are read as data above (strings.ts NEW_STRINGS.en, the sheet\'s templates) and the pages print the curriculum, read above; the rest is markup, CSS and schema.org names'],
   [/^src\/core\/utils\/rhythm\.ts$|^src\/release\/releaseNotes\.ts$/, 'messages for whoever writes lessons or release notes (validation that fails a test or the build), never shown to a learner'],
+  [/^src\/studio\/front\/find\.ts$/, 'words people type into the search, in any English and in Portuguese and Spanish: none is ever shown'],
   [/\.d\.ts$/, 'type declarations'],
 ];
 

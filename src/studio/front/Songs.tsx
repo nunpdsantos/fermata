@@ -18,64 +18,58 @@ import { SONGS, whole, type Song } from './tunes';
 import './front.css';
 
 const levelOf = ({ id }: Song) => LEVELS.find((l) => l.lessons.some((x) => x.open === EARNED[id]))!;
+/** The lesson that teaches the last of what it needs has been done. */
+const useEarned = () => {
+  const places = useLesson((s) => s.at);
+  return ({ id }: Song) => !!places[EARNED[id]].done;
+};
 const useTitle = () => {
   const { w } = useWords();
   return ({ name }: Song) => (typeof name === 'string' ? name : w(...name));
 };
 
-/** Every song of the course: those earned open, the others say in which grade and level they come. */
+/**
+ * Every song of the course, all of them open: one whose lesson is still to come
+ * says in which grade it is, and is played by the green key, as the first tune.
+ */
 function List() {
   const { w } = useWords();
   const title = useTitle();
   const frame = useFresh<HTMLDivElement>('songs');
-  const places = useLesson((s) => s.at);
+  const earned = useEarned();
   const known = useFront((s) => s.known);
-  const earned = SONGS.filter(({ id }) => places[EARNED[id]].done);
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="songs">
       <div className="ft-scroll">
         <div className="ft-page">
           <section className="ft-controls">
             <div className="ft-context">
-              <p className="ft-overline">
-                {earned.length
-                  ? w('Play again', 'Tocar outra vez', 'Tocar otra vez')
-                  : w('Songs', 'Canções', 'Canciones')}
-              </p>
-              <span className="ft-tally">{`${earned.length} / ${SONGS.length}`}</span>
+              <p className="ft-overline">{w('Songs', 'Canções', 'Canciones')}</p>
+              <span className="ft-tally">{`${known.length} / ${SONGS.length}`}</span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
-              {earned.length
-                ? w('Songs you can play', 'O que já sabes tocar', 'Lo que ya sabes tocar')
-                : w('Songs you will play', 'O que vais tocar', 'Lo que vas a tocar')}
+              {w('Pick a song', 'Escolhe uma canção', 'Elige una canción')}
             </h1>
           </section>
           <ul className="ft-levels">
             {SONGS.map((song) => (
               <li key={song.id}>
-                {earned.includes(song) ? (
-                  <button className="ft-level" onClick={() => showSong(song.id)}>
-                    <b aria-hidden="true">♪</b>
-                    <span>
-                      <cite>{title(song)}</cite>
-                      {known.includes(song.id) && (
-                        <i aria-label={w(', played whole', ', tocada inteira', ', tocada entera')}> ✓</i>
-                      )}
-                    </span>
-                    <span aria-hidden="true">›</span>
-                  </button>
-                ) : (
-                  <p className="ft-level">
-                    <b aria-hidden="true">♪</b>
-                    <span>
-                      <cite>{title(song)}</cite>
+                <button className="ft-level" onClick={() => showSong(song.id)}>
+                  <b aria-hidden="true">♪</b>
+                  <span>
+                    <cite>{title(song)}</cite>
+                    {known.includes(song.id) && (
+                      <i aria-label={w(', played whole', ', tocada inteira', ', tocada entera')}> ✓</i>
+                    )}
+                    {!earned(song) && (
                       <small>
                         {w('Grade ', 'Grau ', 'Grado ')}
                         {levelOf(song).grade} · {w(...levelOf(song).name)}
                       </small>
-                    </span>
-                  </p>
-                )}
+                    )}
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -102,6 +96,8 @@ function Whole({ song }: { song: Song }) {
   const page = useRef<HTMLDivElement>(null);
   const frame = useFresh<HTMLDivElement>(String(timed));
   const name = <cite>{useTitle()(song)}</cite>;
+  /** Not read yet: the green key shows the way, and playing it to its end is the whole of it. */
+  const guided = !useEarned()(song);
   useNewcomerSolfege();
   const plain = whole(song);
   const tune = song.band ? { ...moved(plain, home), signature } : plain;
@@ -110,7 +106,7 @@ function Whole({ song }: { song: Song }) {
     player,
     done: () => {
       setDone(true);
-      if (timed || song.loose) songPlayed(song.id);
+      songPlayed(song.id);
     },
   };
   const both = { meter: true, end: true } as const;
@@ -145,7 +141,14 @@ function Whole({ song }: { song: Song }) {
             {...props}
             {...(song.loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
             label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
-            ask={say.read}
+            ask={
+              !guided
+                ? say.read
+                : player.piano
+                  ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
+                  : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
+            }
+            guided={guided}
             copy={name}
             lines={song.lines.map((l) => l.notes.length)}
             won={won}
@@ -159,7 +162,7 @@ function Whole({ song }: { song: Song }) {
           <span aria-hidden="true">‹</span> {w('Songs', 'Canções', 'Canciones')}
         </button>
         {!song.loose && (
-          <button data-ready={(done && !timed) || undefined} onClick={turn}>
+          <button data-ready={(done && !timed && !guided) || undefined} onClick={turn}>
             {timed ? w('At your pace', 'Ao teu ritmo', 'A tu ritmo') : say.time.label}{' '}
             <span aria-hidden="true">›</span>
           </button>

@@ -13,7 +13,8 @@ import { SprintRunner } from '../components/drill/SprintRunner';
 import { DrillIntro } from '../components/drill/DrillIntro';
 import { sprintFamiliesKey } from '../components/drill/sprintSelectors';
 import { generateDrillBank } from '../core/utils/drillBank';
-import { itemPrompt, itemWhy, toContentLanguage } from '../components/drill/drillText';
+import { itemPrompt, itemWhy, localizeParams, toContentLanguage } from '../components/drill/drillText';
+import { useNoteNames } from '../components/drill/noteNames';
 import { answerLabel } from '../components/drill/answerText';
 // The Drill's terms (interval names, explanation clauses) load with this view (A12).
 import '../i18n/drillTerms';
@@ -42,6 +43,8 @@ import {
   readingInForce,
 } from '../services/drillFollow';
 import { sessionHasNothing } from '../services/drillSession';
+import { studio } from '../studio/session';
+import { courseLessonOpening, isCourseLesson, nextInCourse, readCourseLessons, withCourse } from '../data/courseUnlocks';
 import type { FollowInfo } from '../components/drill/FollowLessons';
 import type { NothingReason } from '../components/drill/DrillIntro';
 import { backTo, goTo, notePlace, placeToOpen, useShowPlace, useWorkKeeper } from '../state/appHistory';
@@ -76,19 +79,22 @@ const reopenable = (s: SubScreen): SubScreen => (s === 'sprint' && useDrillStore
  * at mount — each time the Drill view is shown — and when the page is shown
  * again (a lesson finished in another tab).
  */
-function useCompletedLessons(): string[] {
-  const [completed, setCompleted] = useState<string[]>(() => readCompletedLessons());
+function useCompletedLessons(read: () => string[]): string[] {
+  const [completed, setCompleted] = useState<string[]>(read);
   useEffect(() => {
     const onShow = () => {
       if (document.visibilityState !== 'visible') return;
-      const next = readCompletedLessons();
+      const next = read();
       setCompleted((prev) => (prev.length === next.length && prev.every((id, i) => id === next[i]) ? prev : next));
     };
     document.addEventListener('visibilitychange', onShow);
     return () => document.removeEventListener('visibilitychange', onShow);
-  }, []);
+  }, [read]);
   return completed;
 }
+const readOlder = () => readCompletedLessons();
+/** Studio's own course; Classic asks about the older lessons alone. */
+const readCourse = () => (studio ? readCourseLessons() : []);
 
 export function DrillView() {
   const { t } = useTranslation();
@@ -100,12 +106,13 @@ export function DrillView() {
   const savedFollow = useDrillStore((s) => s.settings.followLessons);
   const stateItems = useDrillStore((s) => s.items);
   const profile = useLearnerProfile();
-  const completed = useCompletedLessons();
-  const follow = followInForce(savedFollow, profile, introDone);
+  const completed = useCompletedLessons(readOlder);
+  const course = useCompletedLessons(readCourse);
+  const follow = followInForce(savedFollow, profile, introDone, studio);
   // The piano learner is never offered guitar reading while following (S-2).
   const instrument = useAppStore((s) => s.instrument);
   const excluded = useMemo(() => followExcluded(instrument), [instrument]);
-  const unlock = useMemo(() => unlockedFor(completed, excluded), [completed, excluded]);
+  const unlock = useMemo(() => withCourse(unlockedFor(completed, excluded), course, excluded), [completed, course, excluded]);
   const unlocked = useMemo(
     () => (follow ? (item: DrillItem) => isItemUnlocked(unlock, item) : null),
     [follow, unlock],
@@ -133,15 +140,22 @@ export function DrillView() {
     return {
       unlock,
       open: openFamilies(unlock),
-      next: nextUnlock(completed, track, excluded),
+      // Studio's course first; after it, and for what it leaves out, the older lessons.
+      next: (studio && nextInCourse(course, excluded)) || nextUnlock(completed, track, excluded),
       excluded,
-      lessonOpening: (family) => lessonOpening(family, track),
+      lessonOpening: (family) => (studio && courseLessonOpening(family)) || lessonOpening(family, track),
+      ...(studio && { onGoOn: () => void import('../studio/front/front').then((m) => m.openHome()) }),
       onOpenLesson: (moduleId) => {
+        if (isCourseLesson(moduleId))
+          return void import('../studio/front/front').then((m) => {
+            m.openHome();
+            m.begin({ open: moduleId });
+          });
         const target = learnTargetOf(moduleId);
         if (target) useAppStore.getState().openLearnTarget(target);
       },
     };
-  }, [follow, unlock, completed, profile, excluded]);
+  }, [follow, unlock, completed, course, profile, excluded]);
   // A learner with Drill history whose pool was empty when the view opened:
   // the runner did not start a session, so the intro (follow form) stands in.
   const [openedWithNothing] = useState(() => introDone && nothingToAsk);
@@ -347,6 +361,7 @@ function RunningQuestion({
   // learner's language; the bank's English strings stay the grading values
   // (audit W6-07, D-17).
   const lang = toContentLanguage(i18n.language);
+  const names = useNoteNames();
   const elapsed = useElapsedSeconds(showTimer ? startedAt : null);
 
   return (
@@ -357,7 +372,7 @@ function RunningQuestion({
         total={total}
         again={again}
         extra={extra}
-        prompt={itemPrompt(item, t, lang)}
+        prompt={itemPrompt(item, t, lang, names)}
         onEndSession={onEndSession}
         onOpenSettings={onOpenSettings}
         elapsedSeconds={showTimer && startedAt !== null ? elapsed : undefined}
@@ -372,8 +387,8 @@ function RunningQuestion({
           <FeedbackStrip
             reading={item.family === 'read'}
             result={result}
-            answerText={answerLabel(item, t, lang)}
-            whyText={item.family === 'read' ? t('drill.reading.explanation', item.whyParams) : itemWhy(item, t, lang)}
+            answerText={answerLabel(item, t, lang, names)}
+            whyText={item.family === 'read' ? t('drill.reading.explanation', localizeParams(item.whyParams, { t, lang, family: item.family, names })) : itemWhy(item, t, lang, names)}
             // Deep link on wrong / near-miss only (correct answers
             // auto-advance and need no remediation prompt).
             learnMoreLabel={!result.correct && item.family !== 'read' ? t('drill.feedback.learnMore') : undefined}

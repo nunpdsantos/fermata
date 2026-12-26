@@ -168,6 +168,7 @@ export function TopBar() {
   const tablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
   const narrow = !studio && (tiny || (micShown && phone));
   const path = useStudio(s=>s.path);
+  const usedClassic = useStudio(s=>s.classic);
   const instrument = useAppStore(s=>s.instrument);
   const text = (en:string, pt:string, es:string) => i18n.language.startsWith('pt') ? pt : i18n.language.startsWith('es') ? es : en;
   const micSlot = micWorks && !offerMic && (tiny || tablet);
@@ -261,7 +262,7 @@ export function TopBar() {
           items={[
             ...(narrow ? [{ id: 'search', label: t('nav.search'), onSelect: openSearch }] : []),
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
-            ...(!tourPlaying ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Try Studio','Experimentar Studio','Probar Studio'),onSelect:()=>switchEdition(view)}] : []),
+            ...(!tourPlaying && (!studio || usedClassic) ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Back to the new version','Voltar à versão nova','Volver a la versión nueva'),onSelect:()=>switchEdition(view)}] : []),
             ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [
               { id:'ft-course', label:text('Theory lessons','Aulas de teoria','Lecciones de teoría'), onSelect:()=>setView('learn') },
               { id:'ft-practice', label:text('Practise','Praticar','Practicar'), onSelect:()=>setView('drill') },

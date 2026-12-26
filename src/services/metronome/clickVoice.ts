@@ -20,6 +20,7 @@
  */
 import { resolveSample } from '../pianoSampler';
 import { noteAppSound } from '../../core/services/audio';
+import { wakeContext } from '../../core/services/wakeAudio';
 import type { ClickSink } from './clock';
 
 const SAMPLE_BASE_URL = '/samples/piano';
@@ -103,8 +104,7 @@ export function prepareClicks(): Promise<void> {
 /** Resume the clock inside the learner's tap (iOS unlocks sound only there). */
 export function resumeClicks(): Promise<void> {
   const c = context();
-  if (!c || c.state !== 'suspended') return Promise.resolve();
-  return c.resume().catch(() => undefined);
+  return c ? wakeContext(c).catch(() => undefined) : Promise.resolve();
 }
 
 function spawn(c: AudioContext, at: number, accent: boolean): Voice {

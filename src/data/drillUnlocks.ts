@@ -37,6 +37,13 @@ export interface DrillUnlockRow {
   degrees?: readonly number[];
   /** Only these kinds of question (their `promptKey`). */
   prompts?: readonly string[];
+  /** Only items whose prompt says one of these, for each of its words given (`promptParams`). */
+  params?: Readonly<Record<string, readonly (string | number)[]>>;
+  /** Only questions with one of these answers, as the bank writes them. */
+  answers?: readonly string[];
+  /** Reading only: these rungs of the ladder, and these written notes ('F#4'). */
+  stages?: readonly number[];
+  written?: readonly string[];
 }
 
 const chords = (quality: ChordQuality, ...roots: string[]) => roots.map((root) => ({ root, quality }));
@@ -173,7 +180,20 @@ function rowAdmits(row: DrillUnlockRow, item: DrillItem): boolean {
   }
   if (row.degrees && (item.degree === undefined || !row.degrees.includes(item.degree))) return false;
   if (row.prompts && !row.prompts.includes(item.promptKey)) return false;
+  if (row.params && !Object.entries(row.params).every(([k, all]) => all.includes(item.promptParams[k]))) return false;
+  if (row.answers && !(item.answer.kind === 'choice' && row.answers.includes(item.answer.correct))) return false;
+  if (row.stages && !('stage' in item && row.stages.includes(item.stage))) return false;
+  if (row.written) {
+    if (!('staff' in item)) return false;
+    const { natural, accidental, octave } = item.staff.written;
+    if (!row.written.includes(`${natural}${accidental}${octave}`)) return false;
+  }
   return true;
+}
+
+/** `unlock` with more rows: none of a family that is open whole, or ruled out. */
+export function unlockAll(unlock: DrillUnlock, more: readonly DrillUnlockRow[], excluded: ReadonlySet<DrillFamily> = NONE): DrillUnlock {
+  return { ...unlock, rows: [...unlock.rows, ...more.filter((r) => !unlock.whole.has(r.family) && !excluded.has(r.family))] };
 }
 
 /** May Drill ask this item under these lessons? */

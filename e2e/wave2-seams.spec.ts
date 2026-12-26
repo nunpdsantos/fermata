@@ -259,9 +259,9 @@ test.describe('5. the word "capo": listed on the board, in Settings and on the p
 // ─── 6. Drill's table meets the real lessons ───────────────────────────────
 test.describe('6. Drill: "Open the lesson" opens the track lesson; captions name it in every language', () => {
   const TITLES: Record<Lang, { m4: string; m5: string; follows: string; open: string }> = {
-    en: { m4: 'A Scale Is a Ladder', m5: 'Three Notes Make a Chord', follows: 'Drill follows your lessons', open: 'Open the lesson' },
-    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'O Treino segue as tuas lições', open: 'Abrir a lição' },
-    es: { m4: 'Una escala es una escalera', m5: 'Tres notas forman un acorde', follows: 'La Práctica sigue tus lecciones', open: 'Abrir la lección' },
+    en: { m4: 'A Scale Is a Ladder', m5: 'Three Notes Make a Chord', follows: 'It follows your lessons', open: 'Open the lesson' },
+    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'Segue as tuas aulas', open: 'Abrir a aula' },
+    es: { m4: 'Una escala es una escalera', m5: 'Tres notas forman un acorde', follows: 'Sigue tus lecciones', open: 'Abrir la lección' },
   };
   const QUOTE: Record<Lang, (s: string) => string> = { en: (s) => `“${s}”`, pt: (s) => `«${s}»`, es: (s) => `«${s}»` };
 
@@ -547,7 +547,11 @@ for (const v of [PHONE, LAPTOP]) {
     // The whole of Explore: the same words, plus that one — and, first, the
     // view's one top heading, read by screen readers and not drawn (audit
     // 2026-11-18, Q14: Explore had no h1; e2e/explore-tools-audit.spec.ts).
-    expect(seen.explore.filter((t) => t !== 'Progressão')).toEqual(['Explorar', ...main.explore]);
+    // The circle's inner ring holds minor keys only (26 December 2026): Gm stands where the mode's G° (vi°) did.
+    const circle = main.explore.findIndex((x, k) => x === 'G°' && main.explore[k + 1] === 'vi°');
+    expect(circle >= 0, 'the circle is on the laptop\'s page').toBe(v === LAPTOP);
+    const explore = circle < 0 ? main.explore : [...main.explore.slice(0, circle), 'Gm', ...main.explore.slice(circle + 2)];
+    expect(seen.explore.filter((t) => t !== 'Progressão')).toEqual(['Explorar', ...explore]);
     // Learn's overview: unchanged above the level grid (same words, every button where it was), the two track cards below it.
     // The review queue counts months from today, so the number falls as they pass: the words are compared, not the count.
     const undated = (words: string[]) => words.map((x) => x.replace(/daqui a \d+ meses/, 'daqui a N meses'));
@@ -577,7 +581,7 @@ for (const v of [PHONE, LAPTOP]) {
     expect(seen.level1).toEqual(main.level1);
     // Drill: as on main, no "follows" wording; and, first, its one top heading, for screen readers and not drawn (December 2026).
     expect(seen.drill).toEqual(['Treino', ...main.drill]);
-    expect(seen.drill.join(' ')).not.toMatch(/segue as tuas lições|Seguir as minhas lições|Follow my lessons/);
+    expect(seen.drill.join(' ')).not.toMatch(/segue as tuas aulas|Seguir as minhas aulas|Follow my lessons/);
     // His whole save, every store, byte for byte, after a session through every view.
     expect(after).toEqual(before);
     await context.close();

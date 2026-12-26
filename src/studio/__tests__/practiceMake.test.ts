@@ -166,6 +166,10 @@ describe.each(LINES)('rhythm: %s', (step) => {
       }
     }
   });
+  it('nobody begins with an empty bar', () => {
+    for (const seed of SEEDS)
+      for (const { cells } of gaps(step, seeded(seed)).slice(0, 1)) expect(cells.length).toBeGreaterThan(1);
+  });
   it('a hidden part has one answer, by counting or by ear', () => {
     for (const seed of SEEDS)
       for (const { cells, gap, options, bar, byEar } of gaps(step, seeded(seed))) {

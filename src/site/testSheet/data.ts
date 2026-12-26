@@ -398,9 +398,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Para guitarristas: imagina que el mástil de la pantalla está dibujado al revés de como te imaginas una guitarra. Dale la vuelta y, después, déjalo como prefieras.',
         },
         hint: {
-          en: 'Tap the picture of the guitar at the top of the screen: “{{studio:nut}}” and “{{studio:topString}}”.',
-          pt: 'Carrega no desenho da guitarra, no topo do ecrã: «{{studio:nut}}» e «{{studio:topString}}».',
-          es: 'Pulsa el dibujo de la guitarra, en la parte de arriba de la pantalla: «{{studio:nut}}» y «{{studio:topString}}».',
+          en: 'Tap the picture of the guitar at the top of the screen: “{{studio:neckFacing}}” and “{{studio:neckBooks}}”.',
+          pt: 'Carrega no desenho da guitarra, no topo do ecrã: «{{studio:neckFacing}}» e «{{studio:neckBooks}}».',
+          es: 'Pulsa el dibujo de la guitarra, en la parte de arriba de la pantalla: «{{studio:neckFacing}}» y «{{studio:neckBooks}}».',
         },
       },
       {

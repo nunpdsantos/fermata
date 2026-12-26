@@ -18,8 +18,8 @@ const VIEWS = [
 ] as const;
 
 const WORDS = {
-  en: { start: 'Start', myself: 'Choose topics myself', open: 'Open the lesson', settings: 'Drill settings', back: 'Back', end: 'End session', next: 'New session', topics: 'Topics', follows: /^Drill follows your lessons/ },
-  pt: { start: 'Iniciar', myself: 'Escolher eu os tópicos', open: 'Abrir a lição', settings: 'Definições de treino', back: 'Voltar', end: 'Terminar sessão', next: 'Nova sessão', topics: 'Tópicos', follows: /^O Treino segue as tuas lições/ },
+  en: { start: 'Start', myself: 'Choose topics myself', open: 'Open the lesson', settings: 'Drill settings', back: 'Back', end: 'End session', next: 'New session', topics: 'Topics', follows: /^It follows your lessons/ },
+  pt: { start: 'Iniciar', myself: 'Escolher eu os tópicos', open: 'Abrir a aula', settings: 'Definições de treino', back: 'Voltar', end: 'Terminar sessão', next: 'Nova sessão', topics: 'Tópicos', follows: /^Segue as tuas aulas/ },
 } as const;
 type Lang = keyof typeof WORDS;
 

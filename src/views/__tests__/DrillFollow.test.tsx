@@ -59,7 +59,7 @@ describe('a new learner with nothing completed', () => {
     expect(intro()).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Quick questions on music facts' })).toBeDefined();
     expect(screen.getByTestId('drill-follow-lead').textContent).toBe(
-      'Drill follows your lessons: it asks about what they have covered, and adds more as you go.',
+      'It follows your lessons: it asks about what they have covered, and adds more as you go.',
     );
     // Integration: the sound track's lessons are in the module index, so the intro names the lesson.
     expect(screen.getByTestId('drill-follow-empty').textContent).toBe(
@@ -427,7 +427,7 @@ describe('PT and ES: what the settings say while following', () => {
     {
       lang: 'pt',
       row: 'Numerais romanos · Por agora: acordes I, IV, V nas tonalidades G, C, D, A, E',
-      hint: 'O Treino pergunta o que as tuas lições já ensinaram e acrescenta mais à medida que avanças.',
+      hint: 'O Treino pergunta o que as tuas aulas já ensinaram e acrescenta mais à medida que avanças.',
     },
     {
       lang: 'es',
@@ -456,9 +456,9 @@ describe('PT', () => {
     useAppStore.setState({ learnerProfile: 'new' });
     render(<DrillView />);
     expect(screen.getByTestId('drill-follow-lead').textContent).toBe(
-      'O Treino segue as tuas lições: pergunta o que elas já ensinaram e acrescenta mais à medida que avanças.',
+      'Segue as tuas aulas: pergunta o que elas já ensinaram e acrescenta mais à medida que avanças.',
     );
-    expect(screen.getByRole('button', { name: 'Abrir a lição' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Abrir a aula' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Escolher eu os tópicos' })).toBeDefined();
   });
 });

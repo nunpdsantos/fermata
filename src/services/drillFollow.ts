@@ -55,15 +55,17 @@ function safeLocalStorage(): Storage | null {
  * The value of the switch in force. Saved → that. Never set → ON for a
  * learner who came in by the "new to music" or "I play" door and has no
  * Drill history yet; OFF for everyone else (the owner: no profile, months of
- * history), so nobody already drilling sees a change.
+ * history), so nobody already drilling sees a change. In Studio (`course`,
+ * release 33) nobody is asked who they are: ON too for whoever has said nothing.
  */
 export function followInForce(
   saved: boolean | undefined,
   profile: LearnerProfile | null,
   hasDrillHistory: boolean,
+  course = false,
 ): boolean {
   if (saved !== undefined) return saved;
-  return (profile === 'new' || profile === 'player') && !hasDrillHistory;
+  return (profile === 'new' || profile === 'player' || (course && profile === null)) && !hasDrillHistory;
 }
 
 /**

@@ -5,6 +5,7 @@ import { Beats } from './Beats';
 import { Drum } from './Drum';
 import { Actions, LessonFrame, Page, type StepProps } from './parts';
 import { GAP, judge, LINE, MAKE, MIDDLE_C, NEAR, pace, pulse, starts, TWINKLE, type Judged } from './pulse';
+import { useNearly } from './useNearly';
 import { usePlayer } from './usePlayer';
 
 /** What one tap of the drum sounds like. */
@@ -42,7 +43,7 @@ function Make({ player, done }: StepProps) {
             : is === 'slow'
               ? w('A little faster', 'Um pouco mais depressa', 'Un poco más rápido')
               : is === 'uneven'
-                ? w('All the same length', 'Todas iguais', 'Todos iguales')
+                ? w('Keep going, evenly', 'Continua, sempre igual', 'Sigue, siempre igual')
                 : w('Tap ', 'Bate ', 'Toca ') + MAKE + w(' times', ' vezes', ' veces')
       }
       copy={
@@ -50,13 +51,19 @@ function Make({ player, done }: StepProps) {
           <span className="ft-count">
             <b>{made}</b> {w('beats a minute', 'por minuto', 'por minuto')}
           </span>
+        ) : is === 'uneven' ? (
+          w('Red came early or late.', 'As vermelhas: cedo ou tarde.', 'Las rojas: pronto o tarde.')
         ) : (
           w('Evenly, like footsteps.', 'Sempre igual, como passos.', 'Siempre igual, como pasos.')
         )
       }
       stage={
         <Drum call={made === null} hit={hit}>
-          {now.id === 'mine' && now.at !== null ? now.at + 1 : count || w('Tap', 'Bate', 'Toca')}
+          {now.id === 'mine' && now.at !== null
+            ? now.at + 1
+            : (made === null && count === MAKE) || !count
+              ? w('Tap', 'Bate', 'Toca')
+              : count}
         </Drum>
       }
     >
@@ -103,6 +110,7 @@ interface RoundProps extends StepProps {
 function Round(props: RoundProps) {
   const { player, done, beats, lead, group, silent, tune, wanted } = props;
   const { w } = useWords();
+  const nearly = useNearly();
   const taps = useRef<number[]>([]);
   const [judged, setJudged] = useState<Judged | null>(null);
   const [over, setOver] = useState(false);
@@ -119,6 +127,7 @@ function Round(props: RoundProps) {
     return result;
   };
   function start() {
+    nearly.begin();
     taps.current = [];
     setJudged(null);
     setOver(false);
@@ -131,7 +140,8 @@ function Round(props: RoundProps) {
     player.strike(SKIN, 0.2, alone ? 0.65 : 0.35);
     const t = (when - player.began()) / 1000;
     // Tapping while it is still time to listen is not wrong, only early.
-    if (!on || t < times[0] - GAP / 2) return;
+    if (!on) return;
+    if (t < times[0] - GAP / 2) return nearly.soon();
     taps.current = [...taps.current, t];
     tell();
   }
@@ -143,7 +153,7 @@ function Round(props: RoundProps) {
         over
           ? good
             ? props.won
-            : w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            : nearly.say(judged).title
           : !on
             ? props.ask
             : listening
@@ -152,7 +162,7 @@ function Round(props: RoundProps) {
                 ? props.alone
                 : props.tapping
       }
-      copy={good ? props.after?.(judged) : props.hint}
+      copy={good ? props.after?.(judged) : over ? nearly.say(judged).why : props.hint}
       stage={
         <Drum call={on && !listening} hit={hit}>
           {at === null ? w('Tap', 'Bate', 'Toca') : ((((at + lead) % (group ?? 4)) + 4) % 4) + 1}
@@ -213,7 +223,7 @@ function Keep(props: StepProps) {
       won={w('You kept the beat', 'Mantiveste a pulsação', 'Has mantenido el pulso')}
       after={({ drift }) =>
         Math.abs(drift) < 0.35
-          ? w('And ended right with it.', 'E acabaste mesmo certo.', 'Y has acabado a la vez.')
+          ? w('And ended right with it.', 'E acabaste a tempo.', 'Y has acabado a la vez.')
           : drift < 0
             ? w('You sped up a little.', 'Aceleraste um pouco.', 'Has acelerado un poco.')
             : w('You slowed down a little.', 'Abrandaste um pouco.', 'Has ido un poco más lento.')
@@ -232,11 +242,7 @@ function Strong(props: StepProps) {
       {...props}
       label={w('The strong beat', 'A pulsação forte', 'El pulso fuerte')}
       ask={w('Tap once every 4 beats', 'Bate uma vez em cada 4', 'Toca uno de cada 4 pulsos')}
-      hint={w(
-        'Only on the strong one, the 1.',
-        'Só na mais forte, a 1.',
-        'Solo en el más fuerte, el 1.',
-      )}
+      hint={w('Only on the strong one, the 1.', 'Só na mais forte, a 1.', 'Solo en el más fuerte, el 1.')}
       tapping={w('Tap on 1', 'Bate no 1', 'Toca en el 1')}
       won={w('That is the strong beat', 'É essa a forte', 'Ese es el fuerte')}
       after={() =>
