@@ -82,6 +82,7 @@ export function Compare({ player, done, label, copy, two, won, wonCopy, meter }:
         bar={tune.bar}
         meter={meter}
         unit={tune.unit}
+        groups={tune.groups}
         clef={tune.clef}
         signature={tune.signature}
         up={tune.up}

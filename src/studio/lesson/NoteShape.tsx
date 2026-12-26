@@ -4,13 +4,14 @@ import {
   FLAG_UP,
   FLAGS_DOWN,
   FLAGS_UP,
+  LEVEL,
   MARK,
   QUARTER_REST,
   SIGN,
   SIXTEENTH_REST,
   THREE,
 } from './glyphs';
-import { held, middle, S, STEM_X, tails, type Look, type Placed } from './layOut';
+import { dotAt, held, middle, S, STEM_X, tails, type layOut, type Look, type Placed } from './layOut';
 
 interface Props {
   note: Placed;
@@ -50,6 +51,22 @@ export const Ties = ({ placed, y }: { placed: readonly Placed[]; y: (space: numb
       !note.hidden &&
       !placed[i - 1].hidden && <Tie key={i} from={placed[i - 1]} to={note} y={y} />,
   );
+
+/** The long curves over notes that are joined up. */
+export const Slurs = ({ placed, slurs, y }: Pick<ReturnType<typeof layOut>, 'placed' | 'slurs' | 'y'>) =>
+  slurs.map(({ from, to, way, ends, peak }) => {
+    const [a, b] = [middle(placed[from]), middle(placed[to])];
+    const mid = (a + b) / 2;
+    // The top of such a curve is half way to the point it bends to.
+    const bend = y(2 * peak - (ends[0] + ends[1]) / 2);
+    return (
+      <path
+        key={from}
+        className="ft-solid"
+        d={`M${a} ${y(ends[0])}Q${mid} ${bend} ${b} ${y(ends[1])}Q${mid} ${bend + way * 3.4} ${a} ${y(ends[0])}Z`}
+      />
+    );
+  });
 
 const DOTTED = [0.75, 1.5, 3, 6];
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
@@ -101,6 +118,7 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
       ))}
       {/* Half as long again: the dot stands in a space, never on a line. */}
       {DOTTED.includes(beats!) && <circle cx={cx + 11.5} cy={at % 1 === 0 ? cy - 5 : cy} r={2} />}
+      {note.short && <circle cx={cx} cy={y(dotAt(at, up))} r={2.1} />}
       {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${cy + (up ? -1.6 : 1.6)}V${y(tip)}`} />}
       {tails(beats) > 0 && !beam && (
         <path
@@ -138,6 +156,13 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
           <path className="ft-stem" d="M5.9 -1.6V-33" />
           <path className="ft-solid" d={FLAG_UP} transform="translate(5.3 -33)" />
         </g>
+      )}
+      {note.level && (
+        <path
+          className="ft-solid"
+          d={LEVEL[note.level].path}
+          transform={`translate(${cx - LEVEL[note.level].wide * 0.4} ${y(foot)}) scale(0.8)`}
+        />
       )}
       {three && (
         <path

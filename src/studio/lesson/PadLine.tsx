@@ -25,7 +25,7 @@ export function PadLine({ player, done, label, copy, line, pads, won, wonCopy, d
   const { name, shape, hold, ring, octave, home, piano } = useChords(player, dark);
   const [found, setFound] = useState(0);
   const [wrong, setWrong] = useState<Place | null>(null);
-  const { chords, beats, bar, row } = line;
+  const { chords, beats, bar, row, rows } = line;
   const finished = found === chords.length;
   const { now } = player;
   const at = now.id === 'pad' ? found - 1 : null;
@@ -78,6 +78,7 @@ export function PadLine({ player, done, label, copy, line, pads, won, wonCopy, d
         beats={beats}
         bar={bar}
         row={row}
+        rows={rows}
         follow={found}
         look={(i) => (i === at ? 'on' : i < found ? 'have' : i === found ? 'next' : undefined)}
       />

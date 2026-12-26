@@ -87,6 +87,15 @@ const SEVENTH: readonly Lesson[] = [
     open: 'circle',
   },
 ];
+/** The second level of grade 3, added in release 38, as are those of grades 4 and 5. */
+const READING: readonly Lesson[] = [
+  { id: 'grand', name: ['Two staves', 'Duas pautas', 'Dos pentagramas'], open: 'grand' },
+  { id: 'clefs', name: ['The C clef', 'A clave de Dó', 'La clave de Do'], open: 'clefs' },
+  { id: 'sixth', name: ['Sixths', 'Sextas', 'Sextas'], open: 'sixth' },
+  { id: 'gallop', name: ['Four to a beat', 'Quatro por tempo', 'Cuatro por tiempo'], open: 'gallop' },
+  { id: 'trio', name: ['Three to a beat', 'Três por tempo', 'Tres por tiempo'], open: 'trio' },
+  { id: 'off', name: ['Off the beat', 'Fora do tempo', 'A contratiempo'], open: 'off' },
+];
 const EIGHTH: readonly Lesson[] = [
   { id: 'melodic', name: ['Melodic minor', 'A menor melódica', 'La menor melódica'], open: 'melodic' },
   {
@@ -110,6 +119,22 @@ const EIGHTH: readonly Lesson[] = [
     open: 'pulse',
   },
   { id: 'ground', name: ['The bass line', 'A linha do baixo', 'La línea del bajo'], open: 'ground' },
+];
+const PLAYING: readonly Lesson[] = [
+  { id: 'touch', name: ['Loud and soft', 'Forte e suave', 'Fuerte y suave'], open: 'touch' },
+  { id: 'shift', name: ['Move a tune', 'Transpor uma melodia', 'Transportar una melodía'], open: 'shift' },
+  { id: 'broken', name: ['Broken chords', 'Acordes arpejados', 'Acordes arpegiados'], open: 'broken' },
+  { id: 'round', name: ['Two voices', 'Duas vozes', 'Dos voces'], open: 'round' },
+  {
+    id: 'penta',
+    name: ['The five-note scale', 'A escala pentatónica', 'La escala pentatónica'],
+    open: 'penta',
+  },
+  {
+    id: 'blues',
+    name: ['Twelve bars of blues', 'Doze compassos de blues', 'Doce compases de blues'],
+    open: 'blues',
+  },
 ];
 const NINTH: readonly Lesson[] = [
   {
@@ -183,10 +208,22 @@ export const LEVELS: readonly Level[] = [
     lessons: SEVENTH,
   },
   {
+    grade: 3,
+    name: ['Read and count', 'Ler e contar', 'Leer y contar'],
+    end: ['Play a line of ragtime', 'Tocar uma linha de ragtime', 'Tocar una línea de ragtime'],
+    lessons: READING,
+  },
+  {
     grade: 4,
     name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
     end: ['Play the bass of a song', 'Tocar o baixo de uma canção', 'Tocar el bajo de una canción'],
     lessons: EIGHTH,
+  },
+  {
+    grade: 4,
+    name: ['Ways to play', 'Maneiras de tocar', 'Maneras de tocar'],
+    end: ['Play a whole blues', 'Tocar um blues inteiro', 'Tocar un blues entero'],
+    lessons: PLAYING,
   },
   {
     grade: 5,
@@ -195,6 +232,27 @@ export const LEVELS: readonly Level[] = [
     lessons: NINTH,
   },
 ];
+/** The levels as they were numbered until release 37, each by its first lesson: what a save from then calls the learner's level. */
+const ONCE: readonly Lesson['open'][] = [
+  'tune',
+  'staff',
+  'eighth',
+  'more',
+  'count',
+  'triad',
+  'lead',
+  'melodic',
+  'dominant',
+];
+const levelOf = (first: unknown) => LEVELS.findIndex(({ lessons }) => lessons[0].open === first);
+/** The learner's level in a save: by its first lesson since release 38, by its number before; the first one if it is neither. */
+export const savedLevel = ({ at, level }: { at?: unknown; level?: unknown }) =>
+  Math.max(0, levelOf(at) < 0 ? levelOf(ONCE[level as number]) : levelOf(at));
+/** The same, to be saved: with its old number too, or that of the level before it, for a tab still open on an older release. */
+export function levelSaved(level: number) {
+  const old = [...LEVELS.slice(0, level + 1)].reverse().find((l) => ONCE.includes(l.lessons[0].open))!;
+  return { level: ONCE.indexOf(old.lessons[0].open), at: LEVELS[level].lessons[0].open };
+}
 /** Every lesson in order, and the level it is in. */
 export const COURSE = LEVELS.flatMap(({ lessons }, level) => lessons.map((lesson) => ({ ...lesson, level })));
 /**

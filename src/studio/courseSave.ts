@@ -60,6 +60,8 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       played: saved.played === true,
       past: saved.past === true,
       level: count(saved.level),
+      // Added in release 38: the same by its first lesson, now that there are levels between the old ones.
+      at: typeof saved.at === 'string' ? saved.at : null,
       last: typeof saved.last === 'string' ? saved.last : null,
       known: Array.isArray(saved.known) ? saved.known.filter((id) => typeof id === 'string') : [],
       steps: readSteps(saved.steps),

@@ -33,7 +33,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
   const [over, setOver] = useState(false);
   const [misses, setMisses] = useState(0);
   const [gap, setGap] = useState(PACES[0]);
-  const { chords, beats, bar = BAR, row, tune } = line;
+  const { chords, beats, bar = BAR, row, rows, tune } = line;
   const asked = { notes: chords, beats, bar };
   const from = starts(beats);
   const lead = bar;
@@ -135,6 +135,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
         beats={beats}
         bar={bar}
         row={row}
+        rows={rows}
         follow={over ? Math.max(0, missed) : turn}
         look={look}
       />

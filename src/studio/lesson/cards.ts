@@ -19,6 +19,7 @@ export interface Card {
   signature?: number;
   /** 6/8, and another clef: as in a tune (staff.ts). */
   unit?: number;
+  groups?: Tune['groups'];
   clef?: Clef;
   changes?: Tune['changes'];
   /** Another voice on the same staff, there from the start. */
@@ -31,6 +32,8 @@ export interface Card {
   circle?: { at: number; center: string };
   /** About lengths: help is how these are counted. */
   rhythm?: Tune<Sound>;
+  /** What is heard, where the notes on the staff do not say all of it. */
+  sounds?: Tune<Sound>;
   /** The chord that sounds under the notes. */
   under?: Place;
   right: number;

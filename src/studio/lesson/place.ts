@@ -68,6 +68,18 @@ export const LESSONS = {
   travel: ['spain', 'hungary', 'look', 'ear', 'play', 'time'],
   ornament: ['two', 'more', 'look', 'ear', 'play', 'time'],
   whole: ['look', 'one', 'two', 'time', 'whole'],
+  grand: ['meet', 'clef', 'name', 'play', 'tune', 'time'],
+  clefs: ['meet', 'find', 'name', 'play', 'tune', 'time'],
+  sixth: ['turn', 'ear', 'look', 'play', 'time'],
+  gallop: ['hear', 'lean', 'ear', 'gap', 'tap', 'play'],
+  trio: ['hear', 'ear', 'gap', 'tap', 'play', 'time'],
+  off: ['hear', 'ear', 'look', 'tap', 'play', 'time'],
+  touch: ['loud', 'short', 'look', 'ear', 'play', 'time'],
+  shift: ['one', 'two', 'key', 'three', 'time'],
+  broken: ['hear', 'look', 'left', 'right', 'time'],
+  round: ['tune', 'hear', 'ear', 'first', 'second'],
+  penta: ['climb', 'two', 'look', 'ear', 'play', 'time'],
+  blues: ['climb', 'ear', 'bars', 'time', 'read', 'solo'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Lessons {

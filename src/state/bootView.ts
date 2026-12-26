@@ -74,6 +74,18 @@ const TRIAL_LESSONS = [
   'travel',
   'ornament',
   'whole',
+  'grand',
+  'clefs',
+  'sixth',
+  'gallop',
+  'trio',
+  'off',
+  'touch',
+  'shift',
+  'broken',
+  'round',
+  'penta',
+  'blues',
 ] as const;
 export type TrialLesson = (typeof TRIAL_LESSONS)[number];
 export const trialIn = (search: string) =>

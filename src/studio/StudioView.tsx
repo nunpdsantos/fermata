@@ -74,6 +74,18 @@ const SCREENS = {
   travel: lazy(() => import('./lesson/TravelLesson')),
   ornament: lazy(() => import('./lesson/OrnamentLesson')),
   whole: lazy(() => import('./lesson/WholeLesson')),
+  grand: lazy(() => import('./lesson/GrandLesson')),
+  clefs: lazy(() => import('./lesson/ClefsLesson')),
+  sixth: lazy(() => import('./lesson/SixthLesson')),
+  gallop: lazy(() => import('./lesson/GallopLesson')),
+  trio: lazy(() => import('./lesson/TrioLesson')),
+  off: lazy(() => import('./lesson/OffLesson')),
+  touch: lazy(() => import('./lesson/TouchLesson')),
+  shift: lazy(() => import('./lesson/ShiftLesson')),
+  broken: lazy(() => import('./lesson/BrokenLesson')),
+  round: lazy(() => import('./lesson/RoundLesson')),
+  penta: lazy(() => import('./lesson/PentaLesson')),
+  blues: lazy(() => import('./lesson/BluesLesson')),
 } satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Songs = lazy(() => import('./front/Songs'));

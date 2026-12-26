@@ -6,7 +6,18 @@ import { FRONT_KEY, readSteps } from '../courseSave';
 import { closeLesson, openLesson, useLesson } from '../lesson/place';
 import { exploreFromMap, showPath, useStudio } from '../session';
 import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
-import { COURSE, EARNED, gradeOf, LEVELS, placeIn, practiceNow, type Lesson, type SongId } from './course';
+import {
+  COURSE,
+  EARNED,
+  gradeOf,
+  levelSaved,
+  LEVELS,
+  placeIn,
+  practiceNow,
+  savedLevel,
+  type Lesson,
+  type SongId,
+} from './course';
 import { ODE } from './ode';
 
 /**
@@ -94,7 +105,7 @@ function initial(): Front {
   try {
     const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}');
     front.played = saved.played === true;
-    front.level = LEVELS[saved.level] ? saved.level : 0;
+    front.level = savedLevel(saved);
     front.last = COURSE.find((l) => l.open === saved.last)?.open ?? null;
     front.past = front.played || saved.past === true;
     if (Array.isArray(saved.known))
@@ -136,7 +147,7 @@ const keep = (change: Partial<Front>) => {
       JSON.stringify({
         played,
         ...(past && !played && { past }),
-        ...(level && { level }),
+        ...(level && levelSaved(level)),
         ...(last && { last }),
         ...(known.length && { known }),
         ...(Object.keys(steps).length && { steps }),

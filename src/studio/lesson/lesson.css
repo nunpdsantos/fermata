@@ -1097,6 +1097,10 @@
   margin-top: 18px;
   --box: 46px;
 }
+/* Twelve bars at once, as a blues is written. */
+.ft-chart[data-rows] {
+  --box: 36px;
+}
 .ft-chart div {
   display: flex;
   gap: 6px;

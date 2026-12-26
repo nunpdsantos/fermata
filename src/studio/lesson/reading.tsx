@@ -173,6 +173,7 @@ export function Quiz({
             meter={card.meter && (answered || !byEar)}
             signature={card.signature}
             unit={card.unit}
+            groups={card.groups}
             clef={card.clef}
             changes={card.changes}
             // To the ear, the other voice would give it away.
@@ -282,9 +283,13 @@ interface LineProps extends StepProps {
   known?: boolean;
   /** Another voice on the same staff (staff.ts): it is heard with this one. */
   other?: Tune['other'];
-  /** Tied notes, and another bar on the way (staff.ts). */
+  /** Tied notes, another bar on the way, beats that go together, and how it is played (staff.ts). */
   ties?: Tune['ties'];
   changes?: Tune['changes'];
+  groups?: Tune['groups'];
+  short?: Tune['short'];
+  slurs?: Tune['slurs'];
+  levels?: Tune['levels'];
 }
 /** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
@@ -317,11 +322,28 @@ export function ReadLine({
   other,
   ties,
   changes,
+  groups,
+  short,
+  slurs,
+  levels,
 }: LineProps) {
   const { w } = useWords();
   const called = useNames(flats);
   const say = useSlip(flats);
-  const written = write({ notes, beats, bar, flats, signature, turns, up, ties, changes });
+  const written = write({
+    notes,
+    beats,
+    bar,
+    flats,
+    signature,
+    turns,
+    up,
+    ties,
+    changes,
+    short,
+    slurs,
+    levels,
+  });
   const octave = useOctave(player, span, clef);
   const eight = useEight(player);
   const help = useHelp(octave, { notes, clef, turns });
@@ -373,6 +395,7 @@ export function ReadLine({
         // Counted from the first note, which is why it goes with one line only.
         changes={changes}
         unit={unit}
+        groups={groups}
         guides={size ? undefined : help.guides}
         other={other && beats && beside({ notes, beats, bar, flats, signature, other })}
         across={across}
@@ -450,11 +473,11 @@ export function ReadLine({
             label: w('Hear it', 'Ouvir', 'Oírla'),
             off: !finished && !known,
             run: () =>
-              (other || ties) && beats
+              (other || ties || short || levels) && beats
                 ? player.phrase(
                     'line',
                     together(
-                      sung({ notes, beats, ties }, octave.low, gap),
+                      sung({ notes, beats, ties, short, levels }, octave.low, gap),
                       ...besides({ other }, octave.low, gap),
                     ),
                   )
@@ -677,6 +700,7 @@ export function InTime({
         meter={meter}
         signature={tune.signature}
         unit={unit}
+        groups={tune.groups}
         clef={tune.clef}
         up={tune.up}
         changes={tune.changes}
@@ -768,6 +792,7 @@ export function Watch({
         meter={meter}
         signature={tune.signature}
         unit={tune.unit}
+        groups={tune.groups}
         clef={tune.clef}
         up={tune.up}
         changes={tune.changes}

@@ -1,10 +1,8 @@
 import { useWords } from '../words';
-import { deal } from './cards';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { InTime, Quiz } from './reading';
 import { CELLS, EASY, HARD, MISSING, MIXED_UP } from './keeping';
-import { Rhythm } from './Rhythm';
 import { turn } from './staff';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
@@ -16,7 +14,7 @@ export default function CopyLesson() {
   const { w } = useWords();
   const { runs } = usePlace('copy');
   const say = usePhrases();
-  const { which, hear } = useRhythms(player);
+  const { which, hear, missing } = useRhythms(player);
   const more = w('Another one', 'Outro', 'Otro');
   const echo = {
     label: w('Echo', 'Eco', 'Eco'),
@@ -28,10 +26,6 @@ export default function CopyLesson() {
   };
   /** The same rhythms, beginning with another each time. */
   const around = <T,>(list: readonly T[]) => list.map((_, i) => turn(list, runs * 2, i + runs));
-  const cell = (i: number) => ({
-    notes: CELLS[i].map((b) => (b < 0 ? null : 4)),
-    beats: CELLS[i].map(Math.abs),
-  });
   const cells = [
     w('One note', 'Uma nota', 'Una nota'),
     w('Two notes', 'Duas notas', 'Dos notas'),
@@ -66,31 +60,18 @@ export default function CopyLesson() {
             more={more}
           />
         ),
-        two: (props) => (
-          <InTime
-            {...props}
-            {...echo}
-            tunes={around(HARD)}
-          />
-        ),
+        two: (props) => <InTime {...props} {...echo} tunes={around(HARD)} />,
         gap: (props) => (
           <Quiz
             {...props}
             label={say.ears}
             ask={w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')}
-            cards={deal(MISSING, runs, ({ beats, gap }) => {
-              const all = beats.map(cell);
-              const notes = (c: { notes: (number | null)[]; beats: number[] }) =>
-                c.notes.map((n, i) => ({ n, beats: c.beats[i] }));
-              return {
-                notes: all.flatMap((c, i) => (i === gap ? [{ n: 4, beats: 1, hidden: true }] : notes(c))),
-                shown: all.flatMap(notes),
-                options: CELLS.map((_, i) => ({ label: <Rhythm tune={cell(i)} />, said: cells[i] })),
-                right: beats[gap],
-                yes: w('Yes, that was it', 'Sim, era isso', 'Sí, era eso'),
-                no: w('No, listen again', 'Não, ouve outra vez', 'No, escucha otra vez'),
-              };
-            })}
+            cards={missing(
+              MISSING.map(({ beats, gap }) => ({ beats: beats.map((i) => CELLS[i]), gap })),
+              CELLS,
+              cells,
+              runs,
+            )}
             hear={hear}
             byEar
             more={more}

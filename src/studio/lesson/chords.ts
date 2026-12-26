@@ -126,8 +126,9 @@ export interface Changes {
   beats: readonly number[];
   bar?: number;
   tune?: Tune<Sound>;
-  /** Bars in a row on the screen. */
+  /** Bars in a row on the screen, and rows at a time. */
   row?: number;
+  rows?: number;
 }
 const each = (chords: readonly Place[], beats = 4): Changes => ({ chords, beats: chords.map(() => beats) });
 export const STEADY = each([1, 1, 1, 1]);

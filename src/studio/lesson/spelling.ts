@@ -40,6 +40,9 @@ export function write({
   turns,
   ties,
   changes,
+  short,
+  slurs,
+  levels,
 }: Line): Written[] {
   const key = signed(signature);
   const from = beats && starts(beats);
@@ -57,7 +60,16 @@ export function write({
       now = at;
     }
     const clef = turns?.find((t) => t.at === i)?.clef;
-    const note = { n, ...(beats && { beats: beats[i] }), ...(clef && { turn: clef }) };
+    const level = levels?.find((l) => l.at === i)?.is;
+    const slur = slurs?.find(([a]) => a === i);
+    const note = {
+      n,
+      ...(beats && { beats: beats[i] }),
+      ...(clef && { turn: clef }),
+      ...(short?.includes(i) && { short: true }),
+      ...(slur && { slur: slur[1] - slur[0] }),
+      ...(level && { level }),
+    };
     if (n === null) return note;
     const flat = black(n) && isFlat(n);
     const step = stepOf(n, flat);
@@ -71,7 +83,7 @@ export function write({
 }
 type Line = Pick<
   Tune<Sound>,
-  'notes' | 'bar' | 'up' | 'flats' | 'signature' | 'turns' | 'ties' | 'changes'
+  'notes' | 'bar' | 'up' | 'flats' | 'signature' | 'turns' | 'ties' | 'changes' | 'short' | 'slurs' | 'levels'
 > & {
   beats?: readonly number[];
 };
