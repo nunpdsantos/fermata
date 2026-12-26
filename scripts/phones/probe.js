@@ -49,7 +49,10 @@
       await shown('[role="dialog"]');
     },
     async search() {
-      document.querySelector('.app-topbar button[aria-label*="earch"]').click();
+      // The smallest phones have it in the menu.
+      const button = document.querySelector('.app-topbar button[aria-label*="earch"]');
+      if (button) button.click();
+      else await menu('Search');
       await shown('[role="dialog"]');
     },
     async settings() {

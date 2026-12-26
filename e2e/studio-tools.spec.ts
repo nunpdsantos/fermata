@@ -56,7 +56,7 @@ test('while the microphone listens, the name and the tabs keep apart on a phone'
       await expect(bar.locator('.mic-switch')).toBeVisible();
       const [left, right] = await bar.evaluate((e) => {
         const tabs = e.querySelector('.ft-paths')!.getBoundingClientRect();
-        const name = Array.from(e.querySelectorAll('.app-mark, .app-brand')).map((x) => x.getBoundingClientRect()).filter((r) => r.width > 2);
+        const name = Array.from(e.querySelectorAll(':scope > div > :is(.app-mark, .app-brand)')).map((x) => x.getBoundingClientRect()).filter((r) => r.width > 2);
         return [Math.max(0, ...name.map((r) => r.right)) - tabs.left, tabs.right - e.querySelector('.ft-tools')!.getBoundingClientRect().left];
       });
       expect.soft(left, `${lang} ${w}: the name runs under the tabs`).toBeLessThanOrEqual(0.5);
@@ -71,7 +71,9 @@ test('the search box shows its whole example on a phone', async ({ browser }) =>
   for (const lang of ['en', 'pt', 'es'] as const)
     for (const w of [320, 390]) {
       const { page, context } = await visit(browser, '/?view=explore', { lang, w });
-      await page.locator('.app-topbar').getByRole('button', { name: /K$/ }).click();
+      // The smallest phones have it in the menu.
+      if (w < 360) await more(page, { en: 'Search', pt: 'Pesquisar', es: 'Buscar' }[lang]);
+      else await page.locator('.app-topbar').getByRole('button', { name: /K$/ }).click();
       const spare = await page.getByRole('combobox').evaluate((e: HTMLInputElement) => {
         const style = getComputedStyle(e);
         const pen = document.createElement('canvas').getContext('2d')!;
