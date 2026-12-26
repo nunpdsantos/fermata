@@ -53,6 +53,20 @@ describe('startListening', () => {
     expect(isListening()).toBe(true);
   });
 
+  it('tells an iPhone before it asks, and gives the sound back when it closes', async () => {
+    const session = { type: 'playback' };
+    Object.defineProperty(navigator, 'audioSession', { configurable: true, value: session });
+    try {
+      const listening = startListening({ onFrame: () => undefined });
+      expect(session.type).toBe('play-and-record');
+      await listening;
+      stopListening();
+      expect(session.type).toBe('playback');
+    } finally {
+      delete (navigator as { audioSession?: unknown }).audioSession;
+    }
+  });
+
   it('measures each frame and reports the pitch', async () => {
     const frames: (number | null)[] = [];
     mic.setSound(tone(midiHz(40, -12)));

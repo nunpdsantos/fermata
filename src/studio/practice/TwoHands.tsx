@@ -6,6 +6,7 @@ import type { Look } from '../lesson/layOut';
 import { Actions, Page, type StepProps } from '../lesson/parts';
 import { beatUnder, countedIn, FEELS, starts, sung, together, type Score } from '../lesson/pulse';
 import { gridOf, judgeTune, lengthOf, PACES, type Played, type Reading } from '../lesson/staff';
+import { useNearly } from '../lesson/useNearly';
 import { useOctave } from '../lesson/useOctave';
 import { Duo, type Duet, type Hand } from './Duo';
 
@@ -53,6 +54,7 @@ export function TwoHands({
   paces = PACES,
 }: Props) {
   const { w } = useWords();
+  const nearly = useNearly();
   const octave = useOctave(player);
   const [round, setRound] = useState(0);
   const [read, setRead] = useState<Partial<Record<Hand, Reading>>>({});
@@ -163,11 +165,11 @@ export function TwoHands({
     return sounds ? 'on' : undefined;
   }
   const count =
-    at === null
-      ? undefined
-      : Math.floor(((at + leadOf(duet)) % barOf(duet)) / countedIn(duet.high.unit)) + 1;
+    at === null ? undefined : Math.floor(((at + leadOf(duet)) % barOf(duet)) / countedIn(duet.high.unit)) + 1;
   /** The hand to look at again, when it is only one of the two. */
   const off = over && two ? taps.filter((h) => !read[h]?.good) : [];
+  /** What the one hand that taps did; of two, only whether either did anything. */
+  const slip = nearly((two ? taps.map((h) => read[h]).find((r) => r?.hits.length) : read[taps[0]]) ?? null);
   const drum = (hand: Hand) => (
     <div key={hand} data-hand={hand}>
       <Drum
@@ -194,7 +196,7 @@ export function TwoHands({
           good ? (
             won
           ) : (
-            w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            slip.title
           )
         ) : listening ? (
           <>
@@ -216,9 +218,11 @@ export function TwoHands({
             ? off[0] === 'high'
               ? w('Look at the right hand.', 'Atenção à mão direita.', 'Atención a la mano derecha.')
               : w('Look at the left hand.', 'Atenção à mão esquerda.', 'Atención a la mano izquierda.')
-            : !on &&
-              !over &&
-              (two && keys ? w('Or press F and J.', 'Ou carrega em F e J.', 'O pulsa F y J.') : copy)
+            : over && !good && !two
+              ? slip.why
+              : !on &&
+                !over &&
+                (two && keys ? w('Or press F and J.', 'Ou carrega em F e J.', 'O pulsa F y J.') : copy)
       }
       stage={
         <>

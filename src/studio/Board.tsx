@@ -221,7 +221,7 @@ export function Board({
         ) : open ? (
           <small>{text}</small>
         ) : piano && n % 12 === 0 && !quiet ? (
-          <small>{position(note)}</small>
+          <small>{bare || sol ? text : position(note)}</small>
         ) : null}
       </button>
     );

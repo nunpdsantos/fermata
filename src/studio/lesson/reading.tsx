@@ -39,6 +39,7 @@ import {
 } from './staff';
 import { ARROW } from './useHunt';
 import { useNames } from './useNames';
+import { useNearly } from './useNearly';
 import { useHelp } from './useHelp';
 import { useEight, useOctave } from './useOctave';
 import { useSlip } from './useSlip';
@@ -259,6 +260,8 @@ interface LineProps extends StepProps {
   way?: boolean;
   /** The first note is shown on the instrument. */
   first?: boolean;
+  /** Every note is, as in the first tune: for whoever cannot read it yet. */
+  guided?: boolean;
   end?: boolean;
   gap?: number;
   bar?: number;
@@ -297,6 +300,7 @@ export function ReadLine({
   wonCopy,
   way,
   first,
+  guided,
   end,
   gap = GAP * 0.8,
   bar,
@@ -330,7 +334,7 @@ export function ReadLine({
   /** The note to play, as the line counts them; past its end once all are played. */
   const next = finished ? notes.length : spots[found];
   const want = finished ? undefined : tune[found];
-  const shown = want !== undefined && (misses > 2 || (first && !found));
+  const shown = want !== undefined && (guided || misses > 2 || (first && !found));
   const { now } = player;
   const at = now.id === 'line' ? now.at : null;
   const here = at ?? Math.min(next, notes.length - 1);
@@ -502,6 +506,7 @@ export function InTime({
   paces = PACES,
 }: TimeProps) {
   const { w } = useWords();
+  const nearly = useNearly();
   const [round, setRound] = useState(0);
   const tune = tunes[round];
   const octave = useOctave(player, tune.span ?? span, tune.clef);
@@ -603,7 +608,7 @@ export function InTime({
               'Notas correctas. Ahora a tiempo',
             )
           ) : (
-            w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            nearly(read).title
           )
         ) : listening ? (
           <>
@@ -622,7 +627,7 @@ export function InTime({
           ask
         )
       }
-      copy={good ? wonCopy : !on && (help.copy ?? (!over && copy))}
+      copy={good ? wonCopy : !on && (help.copy ?? (over ? nearly(read).why : copy))}
       call={on && !drum}
       stage={
         drum ? (

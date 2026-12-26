@@ -8,6 +8,7 @@ import { Actions, Page, type StepProps } from './parts';
 import { starts, sung, ticks, together } from './pulse';
 import { BAR, judgeTune, lengthOf, PACES, type Played, type Reading } from './staff';
 import { useChords } from './useChords';
+import { useNearly } from './useNearly';
 
 interface Props extends StepProps {
   label: string;
@@ -25,6 +26,7 @@ interface Props extends StepProps {
 /** Chords to play from a chart as it goes by: a bar to get ready, then one press for each. */
 export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCopy, guide, dark }: Props) {
   const { w } = useWords();
+  const nearly = useNearly();
   const { name, shape, octave, home } = useChords(player, dark);
   const played = useRef<Played[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
@@ -94,7 +96,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           good ? (
             won
           ) : (
-            w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez')
+            nearly(read).title
           )
         ) : listening ? (
           <>
@@ -114,7 +116,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           ask
         )
       }
-      copy={good ? wonCopy : !on && !over && copy}
+      copy={good ? wonCopy : !on && (over ? nearly(read).why : copy)}
       stage={
         <Pads
           player={player}
