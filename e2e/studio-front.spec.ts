@@ -401,7 +401,7 @@ for (const [w, h, lang] of [
     await expect(page.locator('#drill-panel')).toBeVisible();
     await fits('the Quiz');
     await page.goto('/?try=beat');
-    await step(page, 'make');
+    await expect(page.locator('.ft-lesson')).toHaveAttribute('data-step', 'make');
     await fits('a lesson');
     await back.click();
     await step(page, 'home');
