@@ -41,10 +41,17 @@ import { qualityName } from '../../utils/qualityName';
 /** The subset of i18next's TFunction this module needs. */
 export type Translate = (key: string, options?: Record<string, unknown>) => string;
 
+/** How a note is said when not by its letter (noteNames.ts): on its own, and as the root of a key or a chord. */
+export interface NoteNames {
+  note: (display: string) => string;
+  key: (display: string) => string;
+}
+
 export interface DrillTextContext {
   t: Translate;
   lang: ContentLanguage;
   family: DrillFamily;
+  names?: NoteNames;
 }
 
 /** i18next language code → content language ('pt-PT' → 'pt'; unknown → 'en'). */
@@ -88,6 +95,13 @@ const NAMED_WITH_NUMERAL_RE = new RegExp(`^(${NOTE}) (${QUALITY}) \\(([^)]+)\\)$
 const QUALITY_WITH_NUMERAL_RE = new RegExp(`^(${QUALITY}) \\(([^)]+)\\)$`, 'u');
 const BARE_QUALITY_RE = new RegExp(`^(${QUALITY})$`, 'u');
 const SEVENTH_NAME_RE = new RegExp(`^(${NOTE}) (.+)$`, 'u');
+/** Notes and nothing else: "F♯", "C E G", "C – G – E", "F♯, G♯". */
+const NOTES_RE = new RegExp(`^${NOTE}(?:(?: – | |, )${NOTE})*$`, 'u');
+/** A note with its octave, as a reading item's explanation gives it: "E3". */
+const PITCH_RE = new RegExp(`^(${NOTE})\\d$`, 'u');
+const EACH_NOTE = new RegExp(NOTE, 'gu');
+/** The note names an explanation says by itself: "F C G D A E B". */
+const LETTERS_RE = /(?<!\p{L})[A-G](?: [A-G]){2,}(?!\p{L})/gu;
 
 /**
  * A quality or scale word in the target language. Scale forms come from the
@@ -161,7 +175,8 @@ export function chordName(rootDisplay: string, quality: ChordQuality, lang: Cont
 
 /** Translate one English display string from the bank (or return it as is). */
 export function localizeTerm(value: string, ctx: DrillTextContext): string {
-  const { t, lang, family } = ctx;
+  const { t, lang, family, names } = ctx;
+  const root = (display: string) => names?.key(display) ?? display;
   const key =
     (family === 'function' ? FUNCTION_KEYS[value] ?? CADENCE_KEYS[value] : undefined) ??
     (family === 'degree' ? DEGREE_KEYS[value] : undefined) ??
@@ -175,17 +190,20 @@ export function localizeTerm(value: string, ctx: DrillTextContext): string {
   if (family === 'seventh' && lang !== 'en') {
     const seventh = SEVENTH_NAME_RE.exec(value);
     const quality = seventh ? SEVENTH_BY_NAME[seventh[2]] : undefined;
-    if (seventh && quality) return chordName(seventh[1], quality, lang);
+    if (seventh && quality) return chordName(root(seventh[1]), quality, lang);
   }
 
   let m = NAMED_RE.exec(value);
-  if (m) return `${m[1]} ${qualityWord(m[2], lang)}`;
+  if (m) return `${root(m[1])} ${qualityWord(m[2], lang)}`;
   m = NAMED_WITH_NUMERAL_RE.exec(value);
-  if (m) return `${m[1]} ${qualityWord(m[2], lang)} (${m[3]})`;
+  if (m) return `${root(m[1])} ${qualityWord(m[2], lang)} (${m[3]})`;
   m = QUALITY_WITH_NUMERAL_RE.exec(value);
   if (m) return `${qualityWord(m[1], lang)} (${m[2]})`;
   m = BARE_QUALITY_RE.exec(value);
   if (m) return qualityWord(m[1], lang);
+  if (names && NOTES_RE.test(value)) return value.replace(EACH_NOTE, names.note);
+  m = names ? PITCH_RE.exec(value) : null;
+  if (m) return `${value} (${names!.note(m[1])})`;
   return value;
 }
 
@@ -196,18 +214,22 @@ export function localizeParams(
 ): Record<string, string | number> {
   const out: Record<string, string | number> = {};
   for (const [k, v] of Object.entries(params)) {
-    out[k] = typeof v === 'string' ? localizeTerm(v, ctx) : v;
+    // "the relative minor of {{key}} major": the root of a key, whose word is in the sentence.
+    const root = ctx.names && k === 'key' && typeof v === 'string' && NOTES_RE.test(v);
+    out[k] = root ? ctx.names!.key(v) : typeof v === 'string' ? localizeTerm(v, ctx) : v;
   }
   return out;
 }
 
-function contextFor(item: DrillItem, t: Translate, lang: ContentLanguage): DrillTextContext {
-  return { t, lang, family: item.family };
+function contextFor(item: DrillItem, t: Translate, lang: ContentLanguage, names?: NoteNames): DrillTextContext {
+  return { t, lang, family: item.family, names };
 }
 
 /** The item's question, in the learner's language. */
-export function itemPrompt(item: DrillItem, t: Translate, lang: ContentLanguage): string {
-  return t(item.promptKey, localizeParams(item.promptParams, contextFor(item, t, lang)));
+export function itemPrompt(item: DrillItem, t: Translate, lang: ContentLanguage, names?: NoteNames): string {
+  const text = t(item.promptKey, localizeParams(item.promptParams, contextFor(item, t, lang, names)));
+  // "(letter only)" asks nothing of somebody who says Dó.
+  return names && item.promptKey === 'drill.prompts.letterThird' ? text.replace(/ \([^)]*\)/, '') : text;
 }
 
 /**
@@ -216,8 +238,8 @@ export function itemPrompt(item: DrillItem, t: Translate, lang: ContentLanguage)
  * in every language. An interval name that needs an article in PT / ES
  * (WITH_ARTICLE) takes its article form.
  */
-export function itemWhy(item: DrillItem, t: Translate, lang: ContentLanguage): string {
-  const ctx = contextFor(item, t, lang);
+export function itemWhy(item: DrillItem, t: Translate, lang: ContentLanguage, names?: NoteNames): string {
+  const ctx = contextFor(item, t, lang, names);
   const params = localizeParams(item.whyParams, ctx);
   for (const [param, value] of Object.entries(item.whyParams)) {
     if (typeof value !== 'string') continue;
@@ -228,10 +250,15 @@ export function itemWhy(item: DrillItem, t: Translate, lang: ContentLanguage): s
       if (code) params[param] = t(`drillTerms.intervalWithArticle.${code}`);
     }
   }
-  return t(item.whyKey, params);
+  const text = t(item.whyKey, params);
+  if (!names) return text;
+  if (item.whyKey === 'drill.why.circleOrder') return text.replace(LETTERS_RE, (all) => all.replace(EACH_NOTE, names.note));
+  // The circle is counted "from C (no accidentals)".
+  if (item.whyKey === 'drill.why.keyToCount') return text.replace(/(?<= )C(?= \([^D])/, names.note('C'));
+  return text;
 }
 
 /** How a choice chip (or a choice item's answer) reads in the learner's language. */
-export function choiceLabel(item: DrillItem, choice: string, t: Translate, lang: ContentLanguage): string {
-  return localizeTerm(choice, contextFor(item, t, lang));
+export function choiceLabel(item: DrillItem, choice: string, t: Translate, lang: ContentLanguage, names?: NoteNames): string {
+  return localizeTerm(choice, contextFor(item, t, lang, names));
 }

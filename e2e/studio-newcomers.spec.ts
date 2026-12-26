@@ -110,6 +110,10 @@ for (const [lang, w, h, words] of [
     const queue: string[] = await page.evaluate(() => JSON.parse(localStorage.getItem('fermata-drill-v1')!).state.activeSession.queue);
     expect(queue.length).toBeGreaterThan(3);
     for (const id of queue) expect(id).toMatch(/^(scale|keysig):/);
+    // In Portuguese a first visit has Dó Ré Mi on: the questions say it too.
+    const asked = page.locator('#drill-panel');
+    if (lang === 'pt') await expect(asked).toContainText(/[A-G] \((Dó|Fá|Sol)\) maior/);
+    else await expect(asked).not.toContainText('(');
     expect(errors).toEqual([]);
     await context.close();
   });

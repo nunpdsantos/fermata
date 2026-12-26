@@ -27,6 +27,7 @@ import { gradeAnswer, type AnswerPayload } from './grading';
 import { DrillInput } from './DrillInput';
 import { useToastAvoid } from '../layout/toastLayout';
 import { itemPrompt, toContentLanguage } from './drillText';
+import { useNoteNames } from './noteNames';
 import '../../i18n/drillTerms'; // the Drill's terms load with the Drill (A12)
 import {
   eligibleSprintItems,
@@ -171,6 +172,7 @@ interface SprintActiveProps {
 function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, onExit, t }: SprintActiveProps) {
   const { i18n } = useTranslation();
   const lang = toContentLanguage(i18n.language);
+  const names = useNoteNames();
   const [secondsLeft, setSecondsLeft] = useState(resumed?.secondsLeft ?? SPRINT_SECONDS);
   // 'finished' is DERIVED from the clock, never stored — so the finish effect
   // below performs side effects only (no setState-in-effect cascade).
@@ -372,7 +374,7 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
 
       {/* Prompt */}
       <p className="text-xl max-sm:text-lg font-medium leading-snug mb-6" style={{ color: 'var(--text)' }}>
-        {itemPrompt(currentItem, t, lang)}
+        {itemPrompt(currentItem, t, lang, names)}
       </p>
 
       {/* Fresh input per question (key by step). Always 'answering' phase.

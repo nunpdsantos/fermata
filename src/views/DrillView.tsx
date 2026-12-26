@@ -13,7 +13,8 @@ import { SprintRunner } from '../components/drill/SprintRunner';
 import { DrillIntro } from '../components/drill/DrillIntro';
 import { sprintFamiliesKey } from '../components/drill/sprintSelectors';
 import { generateDrillBank } from '../core/utils/drillBank';
-import { itemPrompt, itemWhy, toContentLanguage } from '../components/drill/drillText';
+import { itemPrompt, itemWhy, localizeParams, toContentLanguage } from '../components/drill/drillText';
+import { useNoteNames } from '../components/drill/noteNames';
 import { answerLabel } from '../components/drill/answerText';
 // The Drill's terms (interval names, explanation clauses) load with this view (A12).
 import '../i18n/drillTerms';
@@ -360,6 +361,7 @@ function RunningQuestion({
   // learner's language; the bank's English strings stay the grading values
   // (audit W6-07, D-17).
   const lang = toContentLanguage(i18n.language);
+  const names = useNoteNames();
   const elapsed = useElapsedSeconds(showTimer ? startedAt : null);
 
   return (
@@ -370,7 +372,7 @@ function RunningQuestion({
         total={total}
         again={again}
         extra={extra}
-        prompt={itemPrompt(item, t, lang)}
+        prompt={itemPrompt(item, t, lang, names)}
         onEndSession={onEndSession}
         onOpenSettings={onOpenSettings}
         elapsedSeconds={showTimer && startedAt !== null ? elapsed : undefined}
@@ -385,8 +387,8 @@ function RunningQuestion({
           <FeedbackStrip
             reading={item.family === 'read'}
             result={result}
-            answerText={answerLabel(item, t, lang)}
-            whyText={item.family === 'read' ? t('drill.reading.explanation', item.whyParams) : itemWhy(item, t, lang)}
+            answerText={answerLabel(item, t, lang, names)}
+            whyText={item.family === 'read' ? t('drill.reading.explanation', localizeParams(item.whyParams, { t, lang, family: item.family, names })) : itemWhy(item, t, lang, names)}
             // Deep link on wrong / near-miss only (correct answers
             // auto-advance and need no remediation prompt).
             learnMoreLabel={!result.correct && item.family !== 'read' ? t('drill.feedback.learnMore') : undefined}

@@ -7,6 +7,8 @@ import { normalizeDisplay, pcOf } from './grading';
 interface NoteChipsProps {
   /** Display strings shown on the chips (unicode ♯/♭/𝄪/𝄫). */
   chips: string[];
+  /** How a note reads on its button, where that is not its letter. */
+  labelFor?: (note: string) => string;
   /** How many chips make a complete answer; auto-grades on the Nth selection. */
   expectedCount: number;
   disabled: boolean;
@@ -31,6 +33,7 @@ interface NoteChipsProps {
  */
 export function NoteChips({
   chips,
+  labelFor = (chip) => chip,
   expectedCount,
   disabled,
   onAnswer,
@@ -129,7 +132,7 @@ export function NoteChips({
                   : undefined
               }
             >
-              {chip}
+              {labelFor(chip)}
             </m.button>
           );
         })}

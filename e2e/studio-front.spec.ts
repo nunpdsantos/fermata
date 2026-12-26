@@ -164,10 +164,25 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await expect(page.locator('.ft-tally')).toHaveText('1 of 24 done');
   await page.getByRole('button', { name: 'Low and high' }).click();
   await page.locator('.ft-go').click();
-  // One screen played, the others gone past: it is filled.
+  // One screen played, the others gone past: still not done.
   for (const i of [0, 1]) await page.locator('.ft-ear button').nth(i).click();
   await expect(page.locator('.ft-foot [data-ready]')).toBeVisible();
   for (let i = 0; i < 6; i++) await page.locator('.ft-foot button').last().click();
+  await step(page, 'home');
+  await expect(title(page)).toHaveText('The beat');
+  await expect(page.locator('.ft-climb [data-done]')).toHaveCount(1);
+  // Most of it played, and the last screen gone past: it is filled.
+  await page.evaluate(() => {
+    const key = 'fermatina.studio.lesson.v1';
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.at.high = { step: 5, runs: 2, did: true, screens: 0b1111 };
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.reload();
+  await course(page);
+  await page.getByRole('button', { name: 'Low and high' }).click();
+  await page.locator('.ft-go').click();
+  await page.locator('.ft-foot button').last().click();
   await step(page, 'home');
   await expect(title(page)).toHaveText('The beat');
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);

@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import type { DrillFamily } from '../../core/types/drill';
 import type { DrillUnlock } from '../../data/drillUnlocks';
+import { useNoteNames } from './noteNames';
 import { partLabel, useLessonTitle } from './followText';
 import { ChoiceChip } from '../ui/ChoiceChip';
 import { Button } from '../ui/Button';
@@ -56,10 +57,11 @@ export function FollowSwitch({ on, onToggle, hint = true }: { on: boolean; onTog
 export function FollowSummary({ info, onChooseMyself }: { info: FollowInfo; onChooseMyself: () => void }) {
   const { t } = useTranslation();
   const title = useLessonTitle();
+  const names = useNoteNames();
   const topics = (families: DrillFamily[]) => families.map((f) => t(`drill.families.${f}`)).join(', ');
   const nextTitle = info.next ? title(info.next.moduleId) : null;
   /** What is open of a topic, where its keys or its chords say it. */
-  const part = (family: DrillFamily) => partLabel(info.unlock.rows.filter((r) => r.family === family), t);
+  const part = (family: DrillFamily) => partLabel(info.unlock.rows.filter((r) => r.family === family), t, names);
 
   return (
     <section className="flex flex-col gap-2" data-testid="drill-follow-summary">
@@ -99,12 +101,13 @@ export function FollowSummary({ info, onChooseMyself }: { info: FollowInfo; onCh
 export function FollowCaption({ info, family }: { info: FollowInfo; family: DrillFamily }) {
   const { t } = useTranslation();
   const title = useLessonTitle();
+  const names = useNoteNames();
   const open = info.open.find((o) => o.family === family);
   if (open?.whole) return null;
   let text: string;
   let opens: string | null = null;
   if (open) {
-    const list = partLabel(info.unlock.rows.filter((r) => r.family === family), t);
+    const list = partLabel(info.unlock.rows.filter((r) => r.family === family), t, names);
     if (!list) return null;
     text = t('drillFollow.soFar', { list });
   } else if (info.excluded?.has(family)) {

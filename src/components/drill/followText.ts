@@ -9,6 +9,7 @@ import { withGlyphs } from '../../core/utils/drillBank/shared';
 import type { DrillUnlockRow } from '../../data/drillUnlocks';
 import { getModuleTitle } from '../../data/moduleIndexI18n';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex';
+import type { NoteNames } from './drillText';
 import { COURSE } from '../../studio/front/course';
 
 const NUMERALS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
@@ -23,10 +24,11 @@ const CHORD_SUFFIX: Partial<Record<string, string>> = {
 };
 
 /** 'C' → "C" (C major), 'a' → "Am" (A minor), 'Bb' → "B♭", 'f#' → "F♯m". */
-const keyLabel = (key: string) => {
+const keyLabel = (key: string, names?: NoteNames) => {
   const minor = /^[a-g]/.test(key);
-  const tonic = key.charAt(0).toUpperCase() + key.slice(1);
-  return `${withGlyphs(stringToNote(tonic))}${minor ? 'm' : ''}`;
+  const tonic = withGlyphs(stringToNote(key.charAt(0).toUpperCase() + key.slice(1)));
+  // "Lá menor", in Portuguese and in Spanish.
+  return names ? names.note(tonic) + (minor ? ' menor' : '') : `${tonic}${minor ? 'm' : ''}`;
 };
 
 const union = (lists: (readonly string[])[]) => [...new Set(lists.flat())];
@@ -37,11 +39,11 @@ const union = (lists: (readonly string[])[]) => [...new Set(lists.flat())];
  * the keys G, C, D, A, E" (degrees in keys). Language-neutral but for the
  * words around the degrees and keys.
  */
-export function partLabel(rows: readonly DrillUnlockRow[], t: TFunction): string {
+export function partLabel(rows: readonly DrillUnlockRow[], t: TFunction, names?: NoteNames): string {
   const chordLabels = union(rows.map((r) =>
     (r.chords ?? []).map((c) => `${withGlyphs(stringToNote(c.root))}${CHORD_SUFFIX[c.quality] ?? ` ${c.quality}`}`),
   ));
-  const keys = union(rows.map((r) => (r.keys ?? []).map(keyLabel))).join(', ');
+  const keys = union(rows.map((r) => (r.keys ?? []).map((k) => keyLabel(k, names)))).join(', ');
   if (chordLabels.length > 0) return chordLabels.join(', ');
   if (rows.some((r) => (r.degrees ?? []).length > 0)) return degreesInKeys(rows, t);
   return keys;
