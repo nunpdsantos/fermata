@@ -242,8 +242,9 @@
   position: absolute;
   left: 50%;
   top: calc(50% + var(--gap) * (2 - var(--up) / 2) + 0.5px);
-  width: min(var(--gap) * 5.2, 100%);
-  aspect-ratio: 1;
+  /* An oval, as the note is: a circle round the lowest one ran into the name of the line under it. */
+  width: min(var(--gap) * 4.3 + 2px, 100%);
+  height: calc(var(--gap) * 3 + 2px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid var(--ft-fire);

@@ -1,6 +1,7 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseDefinition, ValidationResult, EarTrainingConfig } from '../../../core/types/exercise';
+import { useAppStore } from '../../../state/store';
 import { isValidRun, type RunItem, type RunSnapshot } from '../../../state/learnSessionStore';
 import { validateAnswer } from './validateExercise';
 import {
@@ -242,6 +243,15 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     // Only on a new item: not again when it becomes final.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise, playEarAudio]);
+
+  // A chord shown on the piano before the check is not left there as if it were
+  // the answer: the instruments are blank until the question is answered.
+  const listeningFor = exercise?.config.type === 'ear_training' && !final && !finished;
+  const setEarQuestion = useAppStore((s) => s.setEarQuestion);
+  useLayoutEffect(() => {
+    setEarQuestion(listeningFor);
+    return () => setEarQuestion(false);
+  }, [listeningFor, setEarQuestion]);
 
   // ── Answering ────────────────────────────────────────────────────────────
   const wordsFor = useCallback((value: string) => {

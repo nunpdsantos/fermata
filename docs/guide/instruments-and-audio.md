@@ -67,6 +67,10 @@
   (`exerciseInputActive` in the instrument slice) that suppresses Explore's scale/chord
   visuals during exercises and surfaces the learner's toggled notes through the
   chord-highlight channel on every octave.
+  Since release 34 the instruments are blank as well while a question for the ear waits
+  (`earQuestion`, set by `ExerciseRunner`; `blankInstrument` is the two together): a chord a
+  lesson had shown on the piano used to stay lit through the check, as if it were the answer.
+  `earQuestion` does not send played notes to the check, as `exerciseInputActive` does.
 - **One-shot playback follows the selected instrument (WS8, 2026-06-10).** Core's
   voice seam is now `InstrumentVoice`/`setInstrumentVoice()` (was PianoVoice);
   `src/services/instrumentVoices.ts` registers the sampler-backed piano voice or a

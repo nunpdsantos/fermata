@@ -103,7 +103,7 @@ test('alone, without a microphone: heard, sung, "Yes", and the last line ends th
     await main(page).click();
     await expect(page.locator('.ft-choices [data-call]').first()).toBeVisible({ timeout: 10_000 });
     await page.locator('.ft-choices button').first().click();
-    await expect(title(page)).toHaveText('✓You sang it!');
+    await expect(title(page)).toHaveText('✓The same, by your ear!');
   }
   await next(page).click();
   await on(page, 'skill');

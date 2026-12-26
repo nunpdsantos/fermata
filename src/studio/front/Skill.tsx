@@ -2,6 +2,7 @@ import { useFresh } from '../lesson/fresh';
 import { Rhythm } from '../lesson/Rhythm';
 import { nextIn, SKILLS, stepsIn, type Step } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
+import { launchLesson } from '../actions';
 import { useWords } from '../words';
 import { openPractice, showSkill, useCourse, useFilled, useFront } from './front';
 import { Grades } from './Grades';
@@ -71,6 +72,19 @@ export default function Skill() {
                 </button>
               </li>
             ))}
+            {skill.id === 'ear' && grade === 5 && (
+              // The same thing asked of every kind there is, in the theory lessons.
+              <li>
+                <button className="ft-level" onClick={() => launchLesson('l9u31m5')}>
+                  <b aria-hidden="true">♪</b>
+                  <span>
+                    {w('All the 7th chords', 'Todos os acordes de 7.ª', 'Todos los acordes de 7.ª')}
+                    <small>{w('Theory lesson', 'Aula de teoria', 'Lección de teoría')}</small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       </div>

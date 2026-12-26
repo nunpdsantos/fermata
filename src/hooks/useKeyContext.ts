@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useScaleDirectionStore } from '../state/scaleDirectionStore.ts';
 import { classicalDescendingType } from '../core/utils/classicalScale.ts';
 import { useAppStore } from '../state/store.ts';
+import { blankInstrument } from '../state/slices/instrumentSlice.ts';
 import { buildScale } from '../core/constants/scales.ts';
 import { getDiatonicChordsForScale } from '../core/constants/chords.ts';
 import { getScaleNotesWithOctaves, chordVoicingPitches, getMidiNumber, slashChordNotesAbove } from '../core/utils/pianoLayout.ts';
@@ -59,7 +60,7 @@ export function useKeyContext(): KeyContextValue {
   const scaleOctaves = useAppStore((s) => s.scaleOctaves);
   const baseOctave = useAppStore((s) => s.baseOctave);
   const degreeColorsOn = useDegreeColorsEnabled();
-  const exerciseInputActive = useAppStore((s) => s.exerciseInputActive);
+  const exerciseInputActive = useAppStore(blankInstrument);
   const exploring = useAppStore((s) => s.view === 'explore');
   const direction = useScaleDirectionStore((s) => s.direction);
   const highlightedNotes = useAppStore((s) => s.highlightedNotes);

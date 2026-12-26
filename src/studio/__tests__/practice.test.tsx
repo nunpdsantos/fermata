@@ -72,6 +72,7 @@ beforeEach(() => {
   useFront.setState({
     steps: {},
     passed: [],
+    left: {},
     level: 0,
     last: null,
     skill: null,
@@ -96,15 +97,24 @@ describe('the steps of a skill', () => {
           level: LEVELS.findIndex((l) => l.grade === grade),
         });
         const { unmount } = render(<Skill />);
-        expect(all('.ft-steps button')).toHaveLength(list.length);
+        // Under the ear's last steps, the older lesson that asks about every kind of 7th chord.
+        const more = skill.id === 'ear' && grade === 5 ? 1 : 0;
+        expect(all('.ft-steps button')).toHaveLength(list.length + more);
         expect(screen.getByText(`1 / ${list.length}`)).toBeTruthy();
         expect(all('.ft-steps [data-done]')).toHaveLength(1);
         expect(all('.ft-steps button')[0].getAttribute('aria-label')).toMatch(/, done$/);
         expect(all('.ft-steps button')[1].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
         await click('Start');
         expect(useFront.getState().practice).toBe(list[1].id);
-        await act(async () => all('.ft-steps button').at(-1)!.click());
+        await act(async () => all('.ft-steps button')[list.length - 1].click());
         expect(useFront.getState().practice).toBe(list.at(-1)!.id);
+        if (more) {
+          await click(/^All the 7th chords/);
+          expect(useAppStore.getState()).toMatchObject({
+            view: 'learn',
+            pendingLearnTarget: { moduleId: 'l9u31m5' },
+          });
+        }
         unmount();
       }
     },

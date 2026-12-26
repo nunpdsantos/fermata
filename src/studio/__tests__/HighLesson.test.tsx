@@ -124,10 +124,18 @@ describe.each([
   it('climbs four notes and comes down four, and nobody gets stuck', async () => {
     open('climb');
     expect(screen.getByRole('button', { name: 'Hear your notes' }).hasAttribute('disabled')).toBe(true);
-    // The highest key first leaves nowhere to climb: a lower one starts again from there.
+    expect(copy()).toBe('Start on a low one.');
+    // The highest key leaves nowhere to climb, so nothing is begun from it. The neck goes on past that note.
     await press(low + 12);
+    if (instrument === 'piano') {
+      expect(new Set(verdicts())).toEqual(new Set(['wrong ✗']));
+      expect(heading()).toBe('✗Play 4 notes going up');
+      expect(copy()).toBe('Start lower down, for room.');
+      expect(screen.getByText('Find it · 0 / 4')).toBeTruthy();
+      await press(low + 4);
+    }
     expect(new Set(verdicts())).toEqual(new Set(['right ✓']));
-    if (instrument === 'piano') expect(copy()).toBe('Start lower down, for room.');
+    expect(screen.getByText('Find it · 1 / 4')).toBeTruthy();
     await press(low + 2);
     expect(heading()).toBe('✗That was lower');
     expect(new Set(verdicts())).toEqual(new Set(['wrong ✗']));
@@ -138,6 +146,11 @@ describe.each([
     expect(heading()).toBe('✓Great! Now 4 going down');
     await click('Hear your notes');
     expect(heard()).toEqual([2, 4, 5, 7].map((n) => low + n));
+    if (instrument === 'piano') {
+      await press(low);
+      expect(heading()).toBe('✗Play 4 notes going down');
+      expect(copy()).toBe('Start higher up, for room.');
+    }
     await press(low + 9);
     await press(low + 11);
     expect(heading()).toBe('✗That was higher');

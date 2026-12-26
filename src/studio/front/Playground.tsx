@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { fretsFor, lowestC, placed } from '../lesson/highLow';
 import { COUNT, HAND } from '../lesson/harmony';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
@@ -85,8 +84,9 @@ function Along({ player }: { player: Player }) {
 /** Five chords that go together. The last four tapped are a song, ready to play. */
 function Chords({ player }: { player: Player }) {
   const { w, lang, noteLabel, noteName } = useWords();
-  const [song, setSong] = useState<string[]>([]);
-  const [shown, show] = useState<string | null>(null);
+  // Kept while the app is open: a look at another tool does not cost anybody their song.
+  const song = useFront((s) => s.mine);
+  const shown = useFront((s) => s.shown);
   const capo = useAppStore((s) => s.capoFret);
   const { piano, now } = player;
   const playing = now.id === 'mine';
@@ -96,8 +96,7 @@ function Chords({ player }: { player: Player }) {
   const chord = symbol ? fromSymbol(symbol).actual : null;
   const full = song.length === SONG_LENGTH;
   function hear(s: string) {
-    show(s);
-    setSong([...song, s].slice(-SONG_LENGTH));
+    useFront.setState({ shown: s, mine: [...song, s].slice(-SONG_LENGTH) });
     player.chord('chord', s);
   }
   return (

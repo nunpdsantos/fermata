@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { closePractice, passPractice, practise } from '../front/front';
+import { closePractice, passPractice, practise, stepAt, useFront } from '../front/front';
 import { Steps, type StepProps } from '../lesson/parts';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
@@ -15,12 +15,17 @@ interface Props {
 /**
  * One step of a skill, made fresh each time. Its last screen puts together what
  * the others ask for: once that has been done the step has, however it is left.
+ * Left before that, it opens again at the same screen.
  */
 export function Practice({ id, player, screens }: Props) {
   const { w } = useWords();
   const steps = Object.keys(screens).filter((s) => screens[s]);
-  const [step, go] = useState(0);
+  const [step, setStep] = useState(() => Math.min(useFront.getState().left[id] ?? 0, steps.length - 1));
   const counted = useRef(false);
+  const go = (to: number) => {
+    setStep(to);
+    if (!counted.current) stepAt(id, to);
+  };
   return (
     <Steps
       lesson={id}

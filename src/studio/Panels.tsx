@@ -132,7 +132,7 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
               app.setView('drill');
             }}
           >
-            {w('Review exercises', 'Praticar e rever', 'Práctica y repaso')}
+            Quiz
             <b>→</b>
           </button>
           <button className="ft-list" onClick={() => open('l1u34m1')}>

@@ -28,6 +28,7 @@ const VIEW_SETTINGS_DEFAULTS: Partial<AppState> = {
   comparisonScale: null,
   highlightedNotes: [],
   exerciseInputActive: false,
+  earQuestion: false,
   view: 'explore',
   lastView: 'explore',
   detailPanelOpen: false,

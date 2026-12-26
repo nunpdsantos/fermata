@@ -197,6 +197,8 @@ function Climb({ player, done }: StepProps) {
   const octave = useOctave(player);
   const [down, setDown] = useState(false);
   const [notes, setNotes] = useState<number[]>([]);
+  /** The last note was so near the end of the instrument that the others would not fit after it. */
+  const [tight, setTight] = useState(false);
   /** The last note played, and what it did if that was not what was asked for. */
   const [last, setLast] = useState<{ n: number; slip?: Move } | null>(null);
   const full = notes.length === CLIMB;
@@ -204,9 +206,13 @@ function Climb({ player, done }: StepProps) {
   const { now } = player;
   const at = now.id === 'mine' ? now.at : null;
   const wanted: Move = down ? 'lower' : 'higher';
+  const [first, end] = player.piano
+    ? [octave.low, octave.low + OCTAVE]
+    : [player.opens[0] + octave.hold[0], player.opens.at(-1)! + octave.hold[1]];
   function tap(n: number) {
     player.stop();
     if (finished) return;
+    const room = down || full ? n - first : end - n;
     const from = full ? [] : notes;
     if (full) setDown(true);
     const move = from.length ? moveTo(from.at(-1)!, n) : wanted;
@@ -214,16 +220,13 @@ function Climb({ player, done }: StepProps) {
     if (move === 'same') return;
     // The other way: the climb starts again from there, so nobody is stuck at the top.
     const next = move === wanted ? [...from, n] : [n];
-    setNotes(next);
+    // Nor is anybody let begin where the rest of it would not fit. (A real keyboard goes on past the picture.)
+    const none = next.length === 1 && room >= 0 && room < CLIMB - 1;
+    setTight(none);
+    setNotes(none ? [] : next);
     if (down && next.length === CLIMB) done();
   }
-  const slip = last?.slip;
-  /** Begun so near the end of the keyboard that there is no room for the rest of it. */
-  const tight =
-    player.piano &&
-    !full &&
-    notes.length === 1 &&
-    (down ? notes[0] - octave.low : octave.low + OCTAVE - notes[0]) < CLIMB - 1;
+  const slip = tight ? undefined : last?.slip;
   const title = finished
     ? w('Up and down, by ear', 'Subiste e desceste', 'Has subido y bajado')
     : full
@@ -235,7 +238,11 @@ function Climb({ player, done }: StepProps) {
             ? w('That was higher', 'Essa é mais aguda', 'Esa es más aguda')
             : w('That was lower', 'Essa é mais grave', 'Esa es más grave')
           : !notes.length
-            ? w('Play ', 'Toca ', 'Toca ') + CLIMB + w(' notes going up', ' notas a subir', ' notas subiendo')
+            ? w('Play ', 'Toca ', 'Toca ') +
+              CLIMB +
+              (down
+                ? w(' notes going down', ' notas a descer', ' notas bajando')
+                : w(' notes going up', ' notas a subir', ' notas subiendo'))
             : notes.length === 1
               ? down
                 ? w('Now a lower one', 'Agora mais grave', 'Ahora más grave')
@@ -271,14 +278,11 @@ function Climb({ player, done }: StepProps) {
             ? down
               ? w('Go down from there.', 'Desce a partir daí.', 'Baja desde ahí.')
               : w('Go up from there.', 'Sobe a partir daí.', 'Sube desde ahí.')
-            : !notes.length &&
-              (player.piano
-                ? w('Start on any key.', 'Começa em qualquer tecla.', 'Empieza en cualquier tecla.')
-                : w('Start on any string.', 'Começa em qualquer corda.', 'Empieza en cualquier cuerda.'));
+            : !notes.length && w('Start on a low one.', 'Começa numa grave.', 'Empieza en una grave.');
   return (
     <Page
       label={`${w('Find it', 'Procura', 'Busca')} · ${finished ? CLIMB : full ? 0 : notes.length} / ${CLIMB}`}
-      verdict={slip ? 'wrong' : full ? 'right' : undefined}
+      verdict={slip || tight ? 'wrong' : full ? 'right' : undefined}
       title={title}
       copy={copy}
       call={!finished}
@@ -288,7 +292,11 @@ function Climb({ player, done }: StepProps) {
           hold={octave.hold}
           grip={octave.show(notes)}
           lit={at === null ? [] : [notes[at]]}
-          mark={last && now.id !== 'mine' ? { n: last.n, sign: slip ? '✗' : '✓', wrong: !!slip } : undefined}
+          mark={
+            last && now.id !== 'mine'
+              ? { n: last.n, sign: slip || tight ? '✗' : '✓', wrong: !!slip || tight }
+              : undefined
+          }
           onTap={tap}
         />
       }

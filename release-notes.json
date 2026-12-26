@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 34,
+      "date": "2026-12-26",
+      "critical": false,
+      "notes": {
+        "en": "Leave a tune or an exercise halfway and carry on from there. Your own four chords stay put, and small phones have more room at the top.",
+        "pt": "Deixa uma melodia ou um exercício a meio e continua daí. Os teus quatro acordes ficam guardados, e o topo está mais arrumado no telemóvel.",
+        "es": "Deja una melodía o un ejercicio a medias y sigue desde ahí. Tus cuatro acordes no se pierden, y arriba hay más sitio en el móvil."
+      }
+    },
+    {
       "release": 33,
       "date": "2026-12-26",
       "critical": false,

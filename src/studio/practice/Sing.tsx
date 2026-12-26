@@ -77,7 +77,9 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
   const compare = !!read && heard === 'first' && !listening;
   const judging = heard === 'all' && !listening && !finished && !sounding;
   const title = finished
-    ? w('You sang it!', 'Cantaste!', '¡Lo has cantado!')
+    ? good
+      ? w('The same, by your ear!', 'Igual, pelo teu ouvido!', '¡Igual, según tu oído!')
+      : w('You sang it!', 'Cantaste!', '¡Lo has cantado!')
     : sounding
       ? w('Listen', 'Ouve', 'Escucha')
       : !heard
@@ -138,7 +140,13 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
             )
           : compare
             ? w('Then press Compare.', 'Depois carrega em Comparar.', 'Luego pulsa Comparar.')
-            : undefined
+            : good && supported
+              ? w(
+                  'The microphone can check it too.',
+                  'O microfone também pode confirmar.',
+                  'El micrófono también puede comprobarlo.',
+                )
+              : undefined
       }
       call={listening && !!heard && !finished && !sounding}
       stage={

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { useWords } from '../words';
-import { COURSE, LEVELS } from './course';
+import { COURSE, lessonsIn, LEVELS } from './course';
 import { begin, showNames, useCourse, useFront } from './front';
 import './front.css';
 
@@ -9,7 +9,7 @@ import './front.css';
 export default function Names() {
   const { w } = useWords();
   const frame = useFresh<HTMLDivElement>('names');
-  const { done, next } = useCourse();
+  const { grade, done, next } = useCourse();
   const course = useFront((s) => s.course);
   const here = next === undefined ? undefined : COURSE[next].id;
   // The list opens at the learner's level, with the lesson they are at in sight.
@@ -28,9 +28,12 @@ export default function Names() {
             <div className="ft-context">
               <p className="ft-overline">{w('Lessons', 'Aulas', 'Lecciones')}</p>
               <span className="ft-tally">
-                {COURSE.filter(done).length}
+                {w('Grade ', 'Grau ', 'Grado ')}
+                {grade}
+                {' · '}
+                {lessonsIn(grade).filter(done).length}
                 {w(' of ', ' de ', ' de ')}
-                {COURSE.length}
+                {lessonsIn(grade).length}
                 {w(' done', ' feitas', ' hechas')}
               </span>
             </div>

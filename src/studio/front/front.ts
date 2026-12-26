@@ -6,6 +6,7 @@ import { closeLesson, openLesson, useLesson } from '../lesson/place';
 import { exploreFromMap, onLearnTab, setStudio, showPath, useStudio } from '../session';
 import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
 import { COURSE, EARNED, LEVELS, placeIn, practiceNow, type Lesson, type SongId } from './course';
+import { ODE } from './ode';
 
 /**
  * Studio's way in, for everybody since release 24 (24 December 2026): a first
@@ -38,6 +39,9 @@ interface Front {
   steps: Practised;
   /** Steps gone past without being done: home does not offer them again at once. */
   passed: readonly PracticeId[];
+  /** The screen each step was left at, for those left half-way; and the note the first tune was. */
+  left: Practised;
+  note: number;
   /**
    * Home offers the lesson for people who already play, because that was
    * asked for: how many times it had been finished then, so that finishing it
@@ -48,6 +52,9 @@ interface Front {
   filled: Lesson['open'] | PracticeId | null;
   /** What the simple Explore shows. */
   free: 'along' | 'chords';
+  /** The learner's own song there, and the chord on the instrument, for as long as the app is open. */
+  mine: readonly string[];
+  shown: string | null;
   /** Songs played whole. */
   known: readonly SongId[];
 }
@@ -70,9 +77,13 @@ function initial(): Front {
     practice: null,
     steps: {},
     passed: [],
+    left: {},
+    note: 0,
     chords: null,
     filled: null,
     free: 'along',
+    mine: [],
+    shown: null,
     known: [],
   };
   const newcomer = useStudio.getState().welcome;
@@ -87,6 +98,11 @@ function initial(): Front {
     front.steps = practised(saved.steps);
     if (Array.isArray(saved.passed))
       front.passed = PRACTICES.map((s) => s.id).filter((id) => saved.passed.includes(id));
+    front.left = practised(saved.left);
+    if (Number.isInteger(saved.note) && saved.note > 0 && saved.note < ODE.length) front.note = saved.note;
+    // An exercise opens again where it was left, as a lesson does.
+    if (!useLesson.getState().open)
+      front.practice = PRACTICES.find((s) => s.id === saved.practice)?.id ?? null;
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
@@ -97,13 +113,14 @@ function initial(): Front {
     url.searchParams.delete('try');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     useLesson.setState({ open: null });
+    front.practice = null;
   }
   return front;
 }
 export const useFront = create<Front>(() => initial());
 const keep = (change: Partial<Front>) => {
   useFront.setState(change);
-  const { played, past, level, last, known, passed } = useFront.getState();
+  const { played, past, level, last, known, passed, left, note, practice } = useFront.getState();
   try {
     // Another tab may have practised since this one was opened.
     const kept = practised(JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}')?.steps);
@@ -120,12 +137,24 @@ const keep = (change: Partial<Front>) => {
         ...(known.length && { known }),
         ...(Object.keys(steps).length && { steps }),
         ...(passed.length && { passed }),
+        ...(Object.keys(left).length && { left }),
+        ...(note && { note }),
+        ...(practice && { practice }),
       }),
     );
   } catch {
     /* Optional */
   }
 };
+/** How far the first tune is, and the screen a step is at: where they go on from, opened again. */
+export const tuneAt = (note: number) => useFront.setState({ note: note % ODE.length });
+export const stepAt = (id: PracticeId, screen: number) =>
+  useFront.setState(({ left: { [id]: _, ...left } }) => ({
+    left: screen ? { ...left, [id]: screen } : left,
+  }));
+useFront.subscribe((s, was) => {
+  if (s.practice !== was.practice || s.left !== was.left || s.note !== was.note) keep({});
+});
 export const finishTune = () => {
   if (!useFront.getState().played) useFront.setState({ filled: 'tune' });
   keep({ played: true, past: true });
@@ -163,6 +192,7 @@ export const closePractice = () => useFront.setState({ practice: null });
 /** Every screen of it was gone past. */
 export const passPractice = (id: PracticeId) => {
   const { passed } = useFront.getState();
+  stepAt(id, 0);
   if (!passed.includes(id)) keep({ passed: [...passed, id] });
   closePractice();
 };
@@ -170,6 +200,7 @@ export const passPractice = (id: PracticeId) => {
 export const practise = (id: PracticeId) => {
   const { steps } = useFront.getState();
   if (!steps[id]) useFront.setState({ filled: id });
+  stepAt(id, 0);
   keep({ steps: { ...steps, [id]: (steps[id] ?? 0) + 1 } });
 };
 /** Everything opened from home, closed. */

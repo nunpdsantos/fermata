@@ -69,6 +69,8 @@ export interface InstrumentSlice {
   /** True while an instrument-input exercise is mounted — instruments then
    *  suppress Explore key/chord visuals and render highlightedNotes instead. */
   exerciseInputActive: boolean;
+  /** True while a question to be answered by ear waits: the instruments are blank then too. */
+  earQuestion: boolean;
   /** Classical position on the fretboard: 0 = Open, 1–12 = I–XII, 'all' =
    *  whole neck, null = automatic (the suggested position for the scale).
    *  Kept across key, scale and tuning changes (audit W3-08). */
@@ -92,6 +94,7 @@ export interface InstrumentSlice {
   clearActiveNotes: () => void;
   setHighlightedNotes: (notes: PitchedNote[]) => void;
   setExerciseInputActive: (active: boolean) => void;
+  setEarQuestion: (waiting: boolean) => void;
   setGuitarScalePosition: (position: GuitarPositionChoice) => void;
   setGuitarTuningId: (id: string) => void;
   setNeckNutSide: (side: NeckNutSide) => void;
