@@ -4,7 +4,9 @@ import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
 import { useLesson } from '../lesson/place';
 import { InTime, ReadLine } from '../lesson/reading';
+import { countedIn } from '../lesson/pulse';
 import { leadIn } from '../lesson/staff';
+import { beside } from '../lesson/sounds';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
@@ -94,7 +96,7 @@ function Whole({ song }: { song: Song }) {
   const { w } = useWords();
   const say = usePhrases();
   const player = usePlayer();
-  const { home, signature } = useChords(player);
+  const { home, signature, octave } = useChords(player);
   const [timed, setTimed] = useState(false);
   const [done, setDone] = useState(false);
   const page = useRef<HTMLDivElement>(null);
@@ -128,9 +130,13 @@ function Whole({ song }: { song: Song }) {
             {...both}
             label={say.time.label}
             ask={say.time.ask}
-            copy={say.lead(leadIn(tune) * (tune.unit ? 2 : 1))}
+            copy={say.lead(leadIn(tune) / countedIn(tune.unit))}
             tunes={[tune]}
-            band={song.band && ((gap, lead) => band(MARCH, home, gap, lead))}
+            band={
+              song.band
+                ? (gap, lead) => band(MARCH, home, gap, lead)
+                : song.bass && ((gap, lead) => beside(song.bass!.line, song.bass!.low(octave.low), gap, lead))
+            }
             won={won}
             wonCopy={name}
           />

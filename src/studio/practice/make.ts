@@ -4,7 +4,7 @@
  * it, and drawn again until it is good to play: make.test.ts holds thousands of
  * them against the rules written here. Notes are half steps from the lesson's C.
  */
-import { exact, starts } from '../lesson/pulse';
+import { countedIn, exact, starts } from '../lesson/pulse';
 import { signed } from '../lesson/spelling';
 import { THIRD, type Clef, type Sound, type Tune } from '../lesson/staff';
 import type { Span } from '../lesson/highLow';
@@ -32,21 +32,19 @@ export function shuffled<T>(list: readonly T[], rnd: Random): T[] {
   }
   return all;
 }
-/** Drawn again until it keeps the rules. */
+/** Drawn again until it keeps the rules: the hardest to find takes some hundreds of times, now and then three thousand. */
 export function until<T>(make: () => T, good: (x: T) => boolean): T {
   let x = make();
-  for (let i = 0; i < 3000 && !good(x); i++) x = make();
+  for (let i = 0; i < 30000 && !good(x); i++) x = make();
   return x;
 }
-/** So many of them, no two alike; `make` is told which one it is. */
+/** So many of them, no two alike unless there are no more; `make` is told which one it is. */
 export function several<X>(count: number, make: (i: number) => X): X[] {
   const all: X[] = [];
   const said = new Set<string>();
   for (let i = 0; i < count; i++) {
-    const x = until(
-      () => make(i),
-      (y) => !said.has(JSON.stringify(y)),
-    );
+    let x = make(i);
+    for (let k = 0; k < 400 && said.has(JSON.stringify(x)); k++) x = make(i);
     said.add(JSON.stringify(x));
     all.push(x);
   }
@@ -63,6 +61,9 @@ interface Figures {
   /** What the step is about: in every one of its rhythms. */
   fresh: readonly Cell[];
   known: readonly Cell[];
+  /** Bars to tap, when that is not two, and bars to tell apart, when it is not one. */
+  taps?: number;
+  told?: number;
 }
 const T: Cell = [THIRD, THIRD, THIRD];
 const FOUR: Cell = [0.25, 0.25, 0.25, 0.25];
@@ -145,14 +146,38 @@ export const FIGURES: Record<RhythmStep, readonly Figures[]> = {
         [0.5, 1],
       ],
       known: [[1.5], [1.5]],
+      // A bar of 12/8 is as long as two of 6/8.
+      taps: 1,
     },
   ],
   hands: [{ bar: 4, fresh: [[0.5, 0.5]], known: [[1], [1], [2]] }],
-};
+  quick: [
+    {
+      bar: 3,
+      unit: 1.5,
+      fresh: [
+        [0.5, 0.25, 0.25, 0.5],
+        [0.5, 0.5, 0.25, 0.25],
+        [0.25, 0.25, 0.5, 0.5],
+        [0.75, 0.25, 0.5],
+      ],
+      known: [[1.5], [1, 0.5], [0.5, 0.5, 0.5]],
+    },
+  ],
+  halves: [
+    { bar: 4, unit: 2, fresh: [[1, 1], [3, 1]], known: [[2], [2]], told: 2 },
+    { bar: 6, unit: 2, fresh: [[1, 1], [4]], known: [[2], [2]] },
+  ],
+  meters: [
+    { bar: 1.5, unit: 0.5, fresh: [[0.25, 0.25], [1]], known: [[0.5], [0.5]], taps: 4, told: 2 },
+    { bar: 6, unit: 3, fresh: [[1, 1, 1], [2, 1]], known: [[3], [3]] },
+  ],
+  both: [{ bar: 4, fresh: [[0.5, 0.5]], known: [[1], [1], [2]] }],
+}; // prettier-ignore
 const long = (cell: Cell) => exact(cell.reduce((a, b) => a + Math.abs(b), 0));
 /** A cell as long as the bar begins it, one of two beats in a bar of four begins its first or its second half, and so on. */
 const fits = (cell: Cell, at: number, { bar, unit = 1 }: Figures) =>
-  at + long(cell) <= bar && (long(cell) <= unit || bar === 3 || at % long(cell) === 0);
+  at + long(cell) <= bar && (long(cell) <= unit || bar === 3 * unit || at % long(cell) === 0);
 const same = (a: Cell, b: Cell) => a.join() === b.join();
 
 const tuneOf = (beats: Cell, { bar, unit }: Pick<Figures, 'bar' | 'unit'>): Tune<Sound> => ({
@@ -196,15 +221,14 @@ export function rhythm(figures: Figures, bars: number, rnd: Random, plain = fals
 }
 const turnOf = (step: RhythmStep, i: number) => FIGURES[step][i % FIGURES[step].length];
 
-/** The rhythms to tap: two bars each. */
+/** The rhythms to tap: two bars each, or about as much. */
 export const taps = (step: RhythmStep, rnd: Random, count = 3): Tune<Sound>[] =>
   several(count, (i) => {
     const figures = turnOf(step, i);
-    // A bar of 12/8 is as long as two of 6/8.
-    return rhythm(figures, figures.bar > 5 ? 1 : 2, rnd);
+    return rhythm(figures, figures.taps ?? 2, rnd);
   });
 
-/** Two bars to tell apart by ear, and which of them is heard: something is struck in one where it is not in the other. */
+/** Two rhythms to tell apart by ear, and which of them is heard: something is struck in one where it is not in the other. */
 export function pairs(step: RhythmStep, rnd: Random, count = 4) {
   const right = shuffled(
     Array.from({ length: count }, (_, i) => (i % 2) as 0 | 1),
@@ -212,9 +236,10 @@ export function pairs(step: RhythmStep, rnd: Random, count = 4) {
   );
   return several(count, (i) => {
     const figures = turnOf(step, i);
+    const { told = 1 } = figures;
     const [a, b] = until(
       () => {
-        const both = [rhythm(figures, 1, rnd), rhythm(figures, 1, rnd, rnd() < 0.5)] as const;
+        const both = [rhythm(figures, told, rnd), rhythm(figures, told, rnd, rnd() < 0.5)] as const;
         return rnd() < 0.5 ? both : ([both[1], both[0]] as const);
       },
       ([a, b]) => {
@@ -281,6 +306,26 @@ const HEARD: Partial<Record<RhythmStep, readonly { bar: number; unit?: number; f
     { bar: 4.5, unit: 1.5, from: [[1.5], [1, 0.5], [0.5, 1], [0.5, 0.5, 0.5]] },
     { bar: 6, unit: 1.5, from: [[1.5], [1, 0.5], [0.5, 1], [0.5, 0.5, 0.5]] },
   ],
+  quick: [
+    {
+      bar: 3,
+      unit: 1.5,
+      from: [
+        [0.5, 0.5, 0.5],
+        [0.5, 0.25, 0.25, 0.5],
+        [0.25, 0.25, 0.5, 0.5],
+        [0.75, 0.25, 0.5],
+      ],
+    },
+  ],
+  halves: [
+    { bar: 4, unit: 2, from: [[2], [1, 1], [0.5, 0.5, 1], [-2]] },
+    { bar: 6, unit: 2, from: [[2], [1, 1], [0.5, 0.5, 1], [-2]] },
+  ],
+  meters: [
+    { bar: 1.5, unit: 0.5, from: [[0.5], [0.25, 0.25], [-0.5]] },
+    { bar: 6, unit: 3, from: [[3], [2, 1], [1, 2], [1, 1, 1]] },
+  ],
 };
 export function gaps(step: RhythmStep, rnd: Random, count = 4): Gap[] {
   const options = COUNTED[step];
@@ -329,7 +374,8 @@ export function gaps(step: RhythmStep, rnd: Random, count = 4): Gap[] {
     const want = from[(i + Math.floor(rnd() * 2)) % from.length];
     const cells = until(
       () => {
-        const more = Array.from({ length: bar === 4.5 ? 1 : 2 }, () => one(from, rnd));
+        // Three beats to a bar: one of them; else two bars of two, or one of four.
+        const more = Array.from({ length: bar === 3 * (unit ?? 1) ? 1 : 2 }, () => one(from, rnd));
         return [one(from, rnd), ...shuffled([want, ...more], rnd)];
       },
       // Of the beats no three are alike, and no silence comes after another.
@@ -359,6 +405,8 @@ export interface Value {
   unit?: number;
   /** Counted in beats, or in 6/8 in eighth notes. */
   inEighths?: boolean;
+  /** Beats in a bar, where the time signature says which note is one. */
+  bar?: number;
   options: readonly number[];
   right: number;
 }
@@ -390,8 +438,16 @@ const VALUES: Record<RhythmStep, { alone: readonly number[]; sums: readonly Cell
     sums: [[-0.5, 0.5], [-0.5, 0.25, 0.25], [1, -0.5, 0.5], [0.5, -0.5, 1]],
     from: [0.25, 0.5, 1, 1.5, 2, 3],
   },
-  compound: { alone: [], sums: [[1.5, 1.5], [1, 0.5, 1.5], [0.5, 0.5, 0.5], [1.5, 0.5], [3, 1.5], [0.5, 1], [3]], from: [] },
+  compound: { alone: [], sums: [[1.5, 1.5], [1, 0.5, 1.5], [0.5, 0.5, 0.5], [1.5, 0.5], [3, 1.5], [0.5, 1], [3]], from: [1, 2, 3, 4, 6, 9] },
   hands: { alone: [], sums: [], from: [] },
+  both: { alone: [], sums: [], from: [] },
+  quick: {
+    alone: [],
+    sums: [[0.5, 0.25, 0.25], [0.5, 0.25, 0.25, 0.5], [0.25, 0.25], [1, 0.25, 0.25], [0.75, 0.25, 0.5], [0.25, 0.25, 0.5], [1.5, 0.5, 0.25, 0.25]],
+    from: [1, 2, 3, 4, 5, 6],
+  },
+  halves: { alone: [2, 1, 4], sums: [[1, 1], [3, 1], [2, 4], [2, 1, 1], [4, 1, 1]], from: [0.5, 1, 1.5, 2, 3, 4] },
+  meters: { alone: [0.5, 1, 1.5], sums: [[0.25, 0.25], [1, 0.5], [0.5, 0.25, 0.25]], from: [1, 2, 3, 4, 6] },
 }; // prettier-ignore
 /** The four lengths nearest the right one, in order. */
 const near = (right: number, from: readonly number[]) =>
@@ -411,10 +467,24 @@ export function values(step: RhythmStep, rnd: Random): Value[] {
   const { alone, sums, from } = VALUES[step];
   const card = (show: Cell): Value => ({ show, options: near(long(show), from), right: long(show) });
   const together = shuffled(sums, rnd).slice(0, 2);
-  if (step === 'compound')
+  if (step === 'compound' || step === 'quick')
     return shuffled(sums, rnd)
       .slice(0, 5)
-      .map((show) => inEighths(show, [1, 2, 3, 4, 6, 9]));
+      .map((show) => inEighths(show, from));
+  if (step === 'halves' || step === 'meters') {
+    /** By what the lower number says: in 2/2 a half note is one beat. */
+    const by = (show: Cell, bar: number, unit: number): Value => {
+      const right = long(show) / countedIn(unit);
+      return { show, unit, bar, options: near(right, from), right };
+    };
+    const in68 = shuffled<Cell>([[3], [2, 1], [1, 1, 1], [3, 1]], rnd).slice(0, 2);
+    return step === 'halves'
+      ? [...shuffled(alone, rnd).map((b) => by([b], 4, 2)), ...together.map((show) => by(show, 6, 2))]
+      : [
+          ...shuffled([...alone.map((b) => [b]), one(sums, rnd)], rnd).map((show) => by(show, 1.5, 0.5)),
+          ...in68.map((show) => by(show, 6, 3)),
+        ];
+  }
   if (step !== 'triplets') return [...shuffled(alone, rnd).map((b) => card([b])), ...together.map(card)];
   const inSix = shuffled<Cell>([[1.5], [1], [3], [1, 0.5]], rnd).slice(0, 3);
   return [...together.map(card), ...inSix.map((show) => inEighths(show, [1, 2, 3, 4, 6]))];
@@ -433,6 +503,10 @@ export const HEAR: Record<RhythmStep, readonly Tune<Sound>[]> = {
   silent: [tuneOf([1, -0.5, 0.5, 1, 1, -0.5, 0.5, -0.5, 0.5, 2], { bar: 4 })],
   compound: [tuneOf([1.5, 0.5, 0.5, 0.5, 1, 0.5, 1.5, 1.5, 1.5], { bar: 4.5, unit: 1.5 })],
   hands: [tuneOf([1, 1, 0.5, 0.5, 1], { bar: 4 })],
+  both: [tuneOf([1, 1, 0.5, 0.5, 1], { bar: 4 })],
+  quick: [tuneOf([0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 1.5], { bar: 3, unit: 1.5 })],
+  halves: [tuneOf([2, 2, 2, 1, 1, 3, 1, 4], { bar: 4, unit: 2 })],
+  meters: [tuneOf([0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.5, 1, 0.5, 1.5], { bar: 1.5, unit: 0.5 })],
 };
 
 /** Two rhythms at the same time, one for each hand. */
@@ -451,8 +525,41 @@ const BELOW: readonly Figures[] = [
   { bar: 4, fresh: [[2]], known: [[1], [4]] },
   { bar: 3, fresh: [[3], [2]], known: [[1]] },
 ];
+/** Harder: both move, and in turn it is one hand or the other that has more to do; the last in 6/8. */
+const MOVING: readonly Record<'high' | 'low', Figures>[] = [
+  {
+    high: { bar: 4, fresh: [[1.5, 0.5], [0.5, 1, 0.5]], known: [[1], [0.5, 0.5]] },
+    low: { bar: 4, fresh: [[1]], known: [[1], [2]] },
+  },
+  {
+    high: { bar: 4, fresh: [[2]], known: [[1], [1]] },
+    low: { bar: 4, fresh: [[0.5, 0.5], [-0.5, 0.5]], known: [[1], [1]] },
+  },
+  {
+    high: { bar: 3, unit: 1.5, fresh: [[0.5, 0.5, 0.5], [1, 0.5]], known: [[1.5]] },
+    low: { bar: 3, unit: 1.5, fresh: [[1, 0.5], [1.5]], known: [[1.5]] },
+  },
+]; // prettier-ignore
 /** Two bars: they begin together, and now and then each has a note where the other has none. */
-export function twoHands(rnd: Random, count = 3): Hands[] {
+export function twoHands(rnd: Random, count = 3, step: 'hands' | 'both' = 'hands'): Hands[] {
+  if (step === 'both')
+    return several(count, (i) => {
+      const { high, low } = MOVING[i % MOVING.length];
+      const [a, b] = until(
+        () => [rhythm(high, 2, rnd, true), rhythm(low, 2, rnd, true)] as const,
+        ([high, low]) => {
+          const [x, y] = [onsets(high), onsets(low)];
+          const [busy, calm] = i % MOVING.length === 1 ? [y, x] : [x, y];
+          return (
+            busy.filter((b) => !calm.includes(b)).length >= 2 &&
+            calm.some((b) => !busy.includes(b)) &&
+            calm.length >= 4 &&
+            busy.length <= 11
+          );
+        },
+      );
+      return { high: a, low: b };
+    });
   return several(count, (i) => {
     const kind = i === 1 ? 1 : 0;
     const [high, low] = until(
@@ -484,8 +591,8 @@ export interface Notes {
   home: number;
   /** How far one note may be from the one before, in notes of the pool. */
   leap: number;
-  /** A minor key: its seventh note is raised where it leads home. */
-  dark?: boolean;
+  /** A minor key: its seventh note is raised where it leads home; in the melodic one the sixth goes up with it. */
+  dark?: boolean | 'melodic';
 }
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 export const major = (home: number, from: number, to: number) =>
@@ -572,6 +679,27 @@ export const NOTES: Record<ReadStep, readonly Notes[]> = {
     { pool: major(0, 5, 14), fresh: [5, 7, 9, 11], span: ACROSS, clef: 'bass', home: 12, leap: 2 },
     { pool: major(0, 0, 9), fresh: [0, 2, 4, 5, 7], home: 0, leap: 2 },
   ],
+  signs: [key(3, 9, 2), key(-3, 3, 3), dark(-3, 0, 0)],
+  alto: [
+    {
+      pool: major(0, 5, 17),
+      fresh: [7, 9, 11, 12, 14, 16],
+      span: { under: -5, over: 17 },
+      clef: 'alto',
+      home: 12,
+      leap: 2,
+    },
+    {
+      pool: major(0, 7, 19),
+      fresh: [12, 14, 16, 17, 19],
+      span: { under: -7, over: 19 },
+      clef: 'alto',
+      home: 12,
+      leap: 2,
+    },
+  ],
+  voices: [{ pool: major(0, 0, 14), fresh: OCTAVE, span: { over: 14 }, home: 0, leap: 2 }],
+  long: [{ pool: OCTAVE, fresh: OCTAVE, home: 0, leap: 3 }, key(1, 7, 2), key(-1, 5, 0)],
 };
 /** One of a step's kinds after another, beginning with any of them. */
 const kindsOf = (step: ReadStep, rnd: Random) => {
@@ -590,16 +718,29 @@ export const dress = ({ signature, clef, span }: Notes) => ({
 export const flatsOf = (signature = 0) => (signature < 0 ? signed(signature) : undefined);
 
 const chord = ({ home, dark }: Notes) => [0, dark ? 3 : 4, 7].map((n) => pc(home + n));
-/** In minor, the seventh note goes up a half step where it leads home. */
+/** Is it in minor: does it end on the sixth note of the major key with its signature? */
+export const isDark = ({ notes, signature = 0 }: Pick<Line, 'notes' | 'signature'>) =>
+  pc(notes.at(-1)! - 7 * signature) === 9;
+/** In minor, the seventh note goes up a half step where it leads home; in the melodic one, the sixth on the way there too. */
 export const raised = (notes: readonly number[], { home, dark }: Notes): number[] =>
-  notes.map((n, i) => (dark && pc(n - home) === 10 && notes[i + 1] === n + 2 ? n + 1 : n));
+  notes.map((n, i) => {
+    const leads = (k: number) => pc(notes[k] - home) === 10 && notes[k + 1] === notes[k] + 2;
+    const goes = dark === 'melodic' && pc(n - home) === 8 && notes[i + 1] === n + 2 && leads(i + 1);
+    return dark && (leads(i) || goes) ? n + 1 : n;
+  });
 /** The raised seventh is there, and is come to by a step: from the note above it, or from the home note. */
-const leads = (notes: readonly number[], { home }: Notes) =>
+export const leads = (notes: readonly number[], { home }: Notes) =>
   notes.some((n) => pc(n - home) === 11) &&
   notes.every((n, i) => pc(n - home) !== 11 || !i || [0, 7].includes(pc(notes[i - 1] - home)));
 /** From one note to the next: mostly a step, now and then the same or a skip. */
-export function walk(count: number, { pool, leap }: Notes, skips: number, rnd: Random): number[] {
-  let at = Math.floor(rnd() * pool.length);
+export function walk(
+  count: number,
+  { pool, leap }: Notes,
+  skips: number,
+  rnd: Random,
+  from = Math.floor(rnd() * pool.length),
+): number[] {
+  let at = from;
   return Array.from({ length: count }, (_, i) => {
     if (i) {
       const by = rnd() < skips ? 2 + Math.floor(rnd() * (leap - 1)) : rnd() < 0.12 ? 0 : 1;
@@ -613,9 +754,10 @@ export function walk(count: number, { pool, leap }: Notes, skips: number, rnd: R
 /**
  * Is it good to sing? Never three the same, nor two in turns; a wide leap turns
  * back, and none is a tritone; it does not only run one way, and it comes home
- * from the note beside home, or from its fifth.
+ * from the note beside home, or from its fifth. `asks`: it stops on the way,
+ * on a note of the chord that leads home.
  */
-export function sings(notes: readonly number[], { pool, home, leap }: Notes): boolean {
+export function sings(notes: readonly number[], { pool, home, leap }: Notes, asks = false): boolean {
   const at = notes.map((n) => pool.indexOf(n));
   const by = at.slice(1).map((x, i) => x - at[i]);
   return (
@@ -626,8 +768,9 @@ export function sings(notes: readonly number[], { pool, home, leap }: Notes): bo
     new Set(notes).size >= Math.min(4, pool.length) &&
     notes.every((n, i) => n !== notes[i + 2] || notes[i + 1] !== notes[i + 3] || n === notes[i + 1]) &&
     notes.every((n, i) => !i || Math.abs(n - notes[i - 1]) !== 6) &&
-    pc(notes.at(-1)! - home) === 0 &&
-    (Math.abs(by.at(-1)!) === 1 || pc(notes.at(-2)! - home) === 7)
+    (asks
+      ? [2, 7, 11].includes(pc(notes.at(-1)! - home))
+      : pc(notes.at(-1)! - home) === 0 && (Math.abs(by.at(-1)!) === 1 || pc(notes.at(-2)! - home) === 7))
   );
 }
 /** Eight notes to find one by one. */
@@ -788,6 +931,150 @@ export function tunes(step: ReadStep, rnd: Random, count = 2): Tune[] {
     };
   });
 }
+/** Eight bars: four that ask, and four that begin like them, or not, and answer. */
+export interface Period extends Tune {
+  /** How many of its notes the first half has. */
+  half: number;
+}
+export function periods(rnd: Random, count = 2): Period[] {
+  const kind = kindsOf('long', rnd);
+  return several(count, (i) => {
+    const how = kind(i);
+    const { bars, ends } = FULL[4];
+    const skips = 0.22;
+    const few = (all: readonly Cell[]) => all.flat().length >= 9 && all.flat().length <= 14;
+    const first = until(
+      () => {
+        const all = [one(bars, rnd), one(bars, rnd), one(bars, rnd), one(ends, rnd)];
+        return { all, notes: walk(all.flat().length, how, skips, rnd) };
+      },
+      ({ all, notes }) =>
+        few(all) &&
+        sings(notes, how, true) &&
+        chord(how).includes(pc(notes[0])) &&
+        Math.abs(notes.at(-1)! - notes[0]) <= 7,
+    );
+    const again = first.all[0];
+    const last = first.notes[again.length - 1];
+    const then = until(
+      () => {
+        const all = [again, one(bars, rnd), first.all[2], one(ends, rnd)];
+        const rest = all.flat().length - again.length;
+        const more = walk(rest + 1, how, skips, rnd, how.pool.indexOf(last)).slice(1);
+        return { all, notes: [...first.notes.slice(0, again.length), ...more] };
+      },
+      ({ all, notes }) => few(all) && sings(notes, how) && notes.join() !== first.notes.join(),
+    );
+    return {
+      ...dress(how),
+      ...(flatsOf(how.signature) && { flats: flatsOf(how.signature) }),
+      notes: [...first.notes, ...then.notes],
+      beats: [...first.all, ...then.all].flat(),
+      bar: 4,
+      half: first.notes.length,
+    };
+  });
+}
+
+/** The last two bars of such a half, in turn one that asks and one that answers, and the tune they are from. */
+export function ends(rnd: Random, count = 4) {
+  const home = shuffled(
+    Array.from({ length: count }, (_, i) => i % 2 === 0),
+    rnd,
+  );
+  return periods(rnd, count).map((tune, i) => {
+    const [from, to] = home[i] ? [tune.half, tune.notes.length] : [0, tune.half];
+    const [notes, beats] = [tune.notes.slice(from, to), tune.beats.slice(from, to)];
+    const second = starts(beats).findIndex((b) => b >= 8);
+    return { tune, home: home[i], notes: notes.slice(second), beats: beats.slice(second) };
+  });
+}
+
+/** Two tunes at the same time on one staff, as long as each other. */
+export interface Voices {
+  high: Pick<Tune, 'notes' | 'beats'>;
+  low: Pick<Tune, 'notes' | 'beats'>;
+}
+const UPPER = [7, 9, 11, 12, 14] as const;
+const LOWER = [0, 2, 4, 5, 7] as const;
+/** Half steps between two notes that sound well together: thirds, fifths, sixths, octaves, and the same over an octave. */
+export const CONSONANT: readonly number[] = [3, 4, 7, 8, 9, 12, 15, 16];
+/** What each bar can have in one voice, over or under what the other has in it. */
+const SHARE: readonly (readonly [Cell, Cell])[] = [
+  [[2, 2], [1, 1, 1, 1]],
+  [[1, 1, 1, 1], [2, 2]],
+  [[1, 1, 2], [2, 2]],
+  [[2, 2], [2, 1, 1]],
+  [[2, 1, 1], [2, 2]],
+  [[4], [1, 1, 2]],
+  [[1, 1, 2], [4]],
+]; // prettier-ignore
+/**
+ * They keep apart, sound well together wherever one of them moves, go by step
+ * or by a skip, never in fifths or octaves side by side, and come home on an
+ * octave. `way`: note against note, the two always going the same way or
+ * always the other. Found note by note, going back where there is no way on.
+ */
+export function voices(rnd: Random, bars: number, way?: 'same' | 'other'): Voices {
+  const drawn = Array.from({ length: bars - 1 }, () => one(SHARE, rnd));
+  const beats = way
+    ? { high: [1, 1, 1, 1], low: [1, 1, 1, 1] }
+    : { high: [...drawn.flatMap(([h]) => h), 4], low: [...drawn.flatMap(([, l]) => l), 4] };
+  const [up, down] = [starts(beats.high), starts(beats.low)];
+  const times = [...new Set([...up, ...down])].sort((a, b) => a - b);
+  type Pairs = readonly (readonly [high: number, low: number])[];
+  const step = <N>(all: readonly N[], a: N, b: N) => Math.abs(all.indexOf(a) - all.indexOf(b));
+  const good = (all: Pairs, [h, l]: Pairs[number], k: number) => {
+    if (!CONSONANT.includes(h - l)) return false;
+    if (!k) return way !== undefined || l === 0 || l === 4;
+    const [a, b] = all[k - 1];
+    // Home is an octave, and the upper voice comes to it from the note beside it.
+    if (!way && k === times.length - 1 && (l !== 0 || h !== 12 || a === 9)) return false;
+    const [moves, too] = [up.includes(times[k]), down.includes(times[k])];
+    // One that is not struck goes on sounding; one that is struck goes on to another note.
+    if (moves ? h === a || step(UPPER, h as 7, a as 7) > 2 : h !== a) return false;
+    if (too ? l === b || step(LOWER, l as 0, b as 0) > 2 : l !== b) return false;
+    if (way && (h - a) * (l - b) > 0 !== (way === 'same')) return false;
+    const [before, now] = [a - b, h - l];
+    if (moves && too && before === now && [7, 12].includes(now)) return false;
+    // In neither voice two notes in turns.
+    const struck = (on: readonly number[], which: 0 | 1) =>
+      [...all, [h, l] as const].filter((_, i) => on.includes(times[i])).map((x) => x[which]);
+    const turns = (x: readonly number[]) => x.length > 3 && x.at(-1) === x.at(-3) && x.at(-2) === x.at(-4);
+    return !turns(struck(up, 0)) && !turns(struck(down, 1));
+  };
+  const find = (all: Pairs): Pairs | undefined => {
+    if (all.length === times.length) return all;
+    const from = shuffled(
+      UPPER.flatMap((h) => LOWER.map((l) => [h, l] as const)),
+      rnd,
+    ).filter((x) => good(all, x, all.length));
+    for (const x of from) {
+      const found = find([...all, x]);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const found = find([])!;
+  const at = (t: number) => found[times.indexOf(t)];
+  return {
+    high: { notes: up.map((t) => at(t)[0]), beats: beats.high },
+    low: { notes: down.map((t) => at(t)[1]), beats: beats.low },
+  };
+}
+/** Two notes together, one of which is to be named. */
+export const both = (rnd: Random, count = 6) =>
+  several(count, (i) => {
+    const [high, low] = until(
+      () => [one(UPPER, rnd), one(LOWER, rnd)] as const,
+      ([h, l]) => CONSONANT.includes(h - l),
+    );
+    const [upper, pool] = i % 2 ? [false, LOWER as readonly number[]] : [true, UPPER as readonly number[]];
+    const note = upper ? high : low;
+    const near = pool.filter((n) => n !== note && pc(n) !== pc(note));
+    return { high, low, upper, from: [note, ...shuffled(near, rnd).slice(0, 2)].sort((a, b) => a - b) };
+  });
+
 /** One note to name, and the names to choose from; or one to find among some. */
 export interface Named {
   note: number;

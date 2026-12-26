@@ -35,7 +35,7 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
   const { w } = useWords();
   const [round, setRound] = useState(0);
   const { notes, beats, ...line } = lines[round];
-  const octave = useOctave(player, line.span);
+  const octave = useOctave(player, line.span, line.clef);
   const eight = useEight(player);
   const name = useNames(line.flats);
   const [supported] = useState(microphoneSupported);
@@ -120,6 +120,7 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
       bar={line.bar}
       meter={!!beats}
       signature={line.signature}
+      clef={line.clef}
     />
   );
   return (

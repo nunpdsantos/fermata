@@ -75,13 +75,41 @@ const SEVENTH: readonly Lesson[] = [
   { id: 'lead', name: ['The minor scale', 'A escala menor', 'La escala menor'], open: 'lead' },
   { id: 'dim', name: ['Three kinds of chord', 'Três tipos de acorde', 'Tres tipos de acorde'], open: 'dim' },
   { id: 'turn', name: ['Chords turned over', 'Acordes invertidos', 'Acordes invertidos'], open: 'turn' },
-  { id: 'dusk', name: ['Home in minor', 'De volta a casa, em menor', 'De vuelta a casa, en menor'], open: 'dusk' },
+  {
+    id: 'dusk',
+    name: ['Home in minor', 'De volta a casa, em menor', 'De vuelta a casa, en menor'],
+    open: 'dusk',
+  },
   { id: 'swing', name: ['Beats of three', 'Tempos de três', 'Tiempos de tres'], open: 'swing' },
   {
     id: 'circle',
     name: ['The circle of fifths', 'O círculo das quintas', 'El círculo de quintas'],
     open: 'circle',
   },
+];
+const EIGHTH: readonly Lesson[] = [
+  { id: 'melodic', name: ['Melodic minor', 'A menor melódica', 'La menor melódica'], open: 'melodic' },
+  {
+    id: 'tones',
+    name: ['Two strange scales', 'Duas escalas estranhas', 'Dos escalas extrañas'],
+    open: 'tones',
+  },
+  {
+    id: 'aug',
+    name: ['Four kinds of chord', 'Quatro tipos de acorde', 'Cuatro tipos de acorde'],
+    open: 'aug',
+  },
+  {
+    id: 'seventh',
+    name: ['Sevenths and the tritone', 'Sétimas e o trítono', 'Séptimas y el tritono'],
+    open: 'seventh',
+  },
+  {
+    id: 'pulse',
+    name: ['Which note is the beat', 'Que figura é o tempo', 'Qué figura es el tiempo'],
+    open: 'pulse',
+  },
+  { id: 'ground', name: ['The bass line', 'A linha do baixo', 'La línea del bajo'], open: 'ground' },
 ];
 export const LEVELS: readonly Level[] = [
   {
@@ -133,6 +161,12 @@ export const LEVELS: readonly Level[] = [
       'Leer una melodía antigua en menor',
     ],
     lessons: SEVENTH,
+  },
+  {
+    grade: 4,
+    name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
+    end: ['Play the bass of a song', 'Tocar o baixo de uma canção', 'Tocar el bajo de una canción'],
+    lessons: EIGHTH,
   },
 ];
 /** Every lesson in order, and the level it is in. */
@@ -203,5 +237,8 @@ export const EARNED = {
   merry: 'lead',
   row: 'swing',
   green: 'circle',
+  bourree: 'pulse',
+  elise: 'pulse',
+  canon: 'ground',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;

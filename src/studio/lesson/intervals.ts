@@ -16,8 +16,12 @@ import { mod } from '../music';
 
 export type Pair = readonly [from: number, to: number];
 /** How far from one note to another as musicians say it: both ends count, so a note and the next make a second. */
-export const sizeOf = ([a, b]: Pair) => Math.abs(step(a) - step(b)) + 1;
-const step = (n: number) => stepOf(n, FLATS.includes(mod(n)));
+export const sizeOf = (pair: Pair) => sizeIn(pair, FLATS);
+/** The same where other black keys are written as flats. */
+export const sizeIn = ([a, b]: Pair, flats: readonly number[]) => {
+  const step = (n: number) => stepOf(n, flats.includes(mod(n)));
+  return Math.abs(step(a) - step(b)) + 1;
+};
 /** Every white key from one to another. */
 export const between = ([a, b]: Pair) => MAJOR.filter((n) => n >= a && n <= b);
 

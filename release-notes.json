@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 30,
+      "date": "2026-12-25",
+      "critical": false,
+      "notes": {
+        "en": "Grade 4 is here: melodic minor, new chords and scales, the bass line, two voices on one staff, cadences by ear, and Bach, Beethoven and Pachelbel to play.",
+        "pt": "Chegou o 4.º grau: menor melódica, novos acordes e escalas, a linha do baixo, duas vozes numa pauta, cadências de ouvido, e Bach, Beethoven e Pachelbel.",
+        "es": "Llega el 4.º grado: menor melódica, nuevos acordes y escalas, la línea del bajo, dos voces en un pentagrama, cadencias de oído, y Bach, Beethoven y Pachelbel."
+      }
+    },
+    {
       "release": 29,
       "date": "2026-12-25",
       "critical": false,

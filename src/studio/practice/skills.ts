@@ -4,7 +4,7 @@ import type { LessonId } from '../lesson/place';
 /** Five grades, at about the level of the official ones; those that can be played already. */
 export const GRADES = [1, 2, 3, 4, 5] as const;
 export type Grade = (typeof GRADES)[number];
-export const READY: readonly Grade[] = [1, 2, 3];
+export const READY: readonly Grade[] = [1, 2, 3, 4];
 
 /**
  * What home offers to practise, besides the lessons: the steps of each skill,
@@ -40,7 +40,11 @@ export type ReadStep =
   | 'grand'
   | 'dark'
   | 'tenor'
-  | 'turn';
+  | 'turn'
+  | 'signs'
+  | 'alto'
+  | 'voices'
+  | 'long';
 export type RhythmStep =
   | 'long'
   | 'eighths'
@@ -53,7 +57,11 @@ export type RhythmStep =
   | 'mixed'
   | 'silent'
   | 'compound'
-  | 'hands';
+  | 'hands'
+  | 'quick'
+  | 'halves'
+  | 'meters'
+  | 'both';
 export type EarStep =
   | 'three'
   | 'steps'
@@ -66,7 +74,11 @@ export type EarStep =
   | 'kinds'
   | 'bottom'
   | 'sixths'
-  | 'dictation';
+  | 'dictation'
+  | 'augmented'
+  | 'sevenths'
+  | 'cadences'
+  | 'voices';
 export type SingStep =
   | 'one'
   | 'three'
@@ -79,7 +91,11 @@ export type SingStep =
   | 'harmonic'
   | 'sixths'
   | 'keys'
-  | 'two';
+  | 'two'
+  | 'melodic'
+  | 'signs'
+  | 'jumps'
+  | 'clefs';
 export type PracticeId =
   `read.${ReadStep}` | `rhythm.${RhythmStep}` | `ear.${EarStep}` | `sing.${SingStep}` | `review.${Grade}`;
 
@@ -144,6 +160,25 @@ export const SKILLS: readonly Skill[] = [
         grade: 3,
         after: 'circle',
         name: ['From clef to clef', 'De clave em clave', 'De clave en clave'],
+      },
+      {
+        id: 'read.signs',
+        grade: 4,
+        after: 'melodic',
+        name: ['Three sharps or flats', 'Três sustenidos ou bemóis', 'Tres sostenidos o bemoles'],
+      },
+      {
+        id: 'read.alto',
+        grade: 4,
+        after: 'aug',
+        name: ['The alto clef', 'A clave de Dó na 3.ª linha', 'La clave de Do en tercera'],
+      },
+      { id: 'read.voices', grade: 4, after: 'pulse', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
+      {
+        id: 'read.long',
+        grade: 4,
+        after: 'ground',
+        name: ['Eight bars', 'Oito compassos', 'Ocho compases'],
       },
     ],
   },
@@ -223,6 +258,33 @@ export const SKILLS: readonly Skill[] = [
         sign: [1.5, 1.5, 1.5],
       },
       { id: 'rhythm.hands', grade: 3, after: 'circle', name: ['Two hands', 'Duas mãos', 'Dos manos'] },
+      {
+        id: 'rhythm.quick',
+        grade: 4,
+        after: 'tones',
+        name: ['Sixteenths in 6/8', 'Semicolcheias em 6/8', 'Semicorcheas en 6/8'],
+        sign: [0.5, 0.25, 0.25, 0.5],
+      },
+      {
+        id: 'rhythm.halves',
+        grade: 4,
+        after: 'pulse',
+        name: ['2/2 and 3/2', '2/2 e 3/2', '2/2 y 3/2'],
+        sign: [2, 1, 1],
+      },
+      {
+        id: 'rhythm.meters',
+        grade: 4,
+        after: 'pulse',
+        name: ['3/8 and 6/4', '3/8 e 6/4', '3/8 y 6/4'],
+        sign: [0.5, 0.5, 0.5],
+      },
+      {
+        id: 'rhythm.both',
+        grade: 4,
+        after: 'ground',
+        name: ['Both hands moving', 'As duas mãos a mexer', 'Las dos manos en marcha'],
+      },
     ],
   },
   {
@@ -271,6 +333,20 @@ export const SKILLS: readonly Skill[] = [
         after: 'circle',
         name: ['Write a whole tune', 'Escreve uma melodia', 'Escribe una melodía'],
       },
+      {
+        id: 'ear.augmented',
+        grade: 4,
+        after: 'aug',
+        name: ['Four kinds of chord', 'Quatro tipos de acorde', 'Cuatro tipos de acorde'],
+      },
+      {
+        id: 'ear.sevenths',
+        grade: 4,
+        after: 'seventh',
+        name: ['Sevenths and the tritone', 'Sétimas e trítono', 'Séptimas y tritono'],
+      },
+      { id: 'ear.cadences', grade: 4, after: 'ground', name: ['Cadences', 'Cadências', 'Cadencias'] },
+      { id: 'ear.voices', grade: 4, after: 'ground', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
     ],
   },
   {
@@ -324,16 +400,35 @@ export const SKILLS: readonly Skill[] = [
         after: 'circle',
         name: ['Sing and tap', 'Cantar e bater', 'Cantar y marcar'],
       },
+      {
+        id: 'sing.melodic',
+        grade: 4,
+        after: 'melodic',
+        name: ['Melodic minor', 'Menor melódica', 'Menor melódica'],
+      },
+      {
+        id: 'sing.signs',
+        grade: 4,
+        after: 'tones',
+        name: ['Three sharps or flats', 'Três sustenidos ou bemóis', 'Tres sostenidos o bemoles'],
+      },
+      {
+        id: 'sing.jumps',
+        grade: 4,
+        after: 'seventh',
+        name: ['Sevenths and the tritone', 'Sétimas e trítono', 'Séptimas y tritono'],
+      },
+      { id: 'sing.clefs', grade: 4, after: 'ground', name: ['Other clefs', 'Outras claves', 'Otras claves'] },
     ],
   },
 ];
 export const STEPS = SKILLS.flatMap((s) => s.steps);
+const LAST: Partial<Record<Grade, LessonId>> = { 1: 'song', 2: 'song', 3: 'circle', 4: 'ground' };
 /** The last thing in a grade: one exercise of each skill. */
 export const REVIEWS: readonly Step[] = READY.map((grade) => ({
   id: `review.${grade}`,
   grade,
-  // The last lesson of the grade.
-  after: grade === 3 ? 'circle' : 'song',
+  after: LAST[grade]!,
   name: [`Grade ${grade} review`, `Revisão do grau ${grade}`, `Repaso del grado ${grade}`],
 }));
 export const PRACTICES: readonly Step[] = [...STEPS, ...REVIEWS];

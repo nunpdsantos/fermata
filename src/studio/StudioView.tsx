@@ -60,6 +60,12 @@ const SCREENS = {
   dusk: lazy(() => import('./lesson/DuskLesson')),
   swing: lazy(() => import('./lesson/SwingLesson')),
   circle: lazy(() => import('./lesson/CircleLesson')),
+  melodic: lazy(() => import('./lesson/MelodicLesson')),
+  tones: lazy(() => import('./lesson/TonesLesson')),
+  aug: lazy(() => import('./lesson/AugLesson')),
+  seventh: lazy(() => import('./lesson/SeventhLesson')),
+  pulse: lazy(() => import('./lesson/PulseLesson')),
+  ground: lazy(() => import('./lesson/GroundLesson')),
 } satisfies Record<LessonId, unknown>;
 const FirstTune = lazy(() => import('./front/FirstTune'));
 const Songs = lazy(() => import('./front/Songs'));

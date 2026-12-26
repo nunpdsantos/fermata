@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
 import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Sign } from './glyphs';
-import { figuresOf, held, layOut, LOWER, S, type Look, type Size, type Written } from './layOut';
+import { columnsOf, figuresOf, held, layOut, LOWER, S, type Look, type Size, type Written } from './layOut';
 import { NoteShape } from './NoteShape';
 import { sizeOf, type Clef, type OneClef } from './staff';
 import { usePlaces } from './usePlaces';
@@ -36,6 +36,8 @@ interface Props {
   clef?: Clef;
   /** Notes to count from: their lines are lit, with their names beside the clef. */
   guides?: readonly { n: number; name: string }[];
+  /** Another voice on the same staff, paler: its stems go down if it is the lower one, and those of `notes` the other way. */
+  other?: { notes: readonly Written[]; low?: boolean };
 }
 
 /** Each clef's outline, and the staff space it names. */
@@ -43,6 +45,7 @@ const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
   treble: [CLEF, 1],
   bass: [BASS_CLEF, 3],
   tenor: [C_CLEF, 3],
+  alto: [C_CLEF, 2],
 };
 /** The least height of a staff space, in pixels, at which the smallest count under the notes (15.2 of ten to a space) is 12 pixels high. */
 const READABLE = 7.95;
@@ -88,9 +91,21 @@ export function Score({
   unit,
   clef,
   guides,
+  other,
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
+  const under = named ? 'named' : eight && !clef ? 'eight' : 'plain';
+  const more = { bar, up, meter, key: signature, unit, clef, guides: guides?.map((g) => g.n), tap: !!pick };
+  const columns = other && columnsOf([notes, other.notes], { ...more, size });
+  const beside =
+    other &&
+    layOut(other.notes, under, size, {
+      ...more,
+      columns,
+      stems: other.low ? 'down' : 'up',
+      beside: notes,
+    });
   const {
     timed,
     width,
@@ -103,14 +118,9 @@ export function Score({
     staves,
     silent,
     ...found
-  } = layOut(notes, named ? 'named' : eight && !clef ? 'eight' : 'plain', size, {
-    bar,
-    up,
-    meter,
-    key: signature,
-    unit,
-    clef,
-    guides: guides?.map((g) => g.n),
+  } = layOut(notes, under, size, {
+    ...more,
+    ...(other && { columns, stems: other.low ? 'up' : 'down', beside: other.notes }),
   });
   const figures = figuresOf(bar, unit);
   const grand = clef === 'grand';
@@ -138,6 +148,7 @@ export function Score({
     treble: w('treble clef', 'clave de Sol', 'clave de Sol'),
     bass: w('bass clef', 'clave de Fá', 'clave de Fa'),
     tenor: w('tenor clef', 'clave de Dó na quarta linha', 'clave de Do en cuarta'),
+    alto: w('alto clef', 'clave de Dó na terceira linha', 'clave de Do en tercera'),
     grand: w(
       'two staves, treble and bass',
       'duas pautas, clave de Sol e clave de Fá',
@@ -174,6 +185,8 @@ export function Score({
       el.scrollTo({ left: to });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the note to follow is another
   }, [follow]);
+  /** Where the question mark stands for what is hidden: clear of another voice, on its own side of the staff. */
+  const unknown = !other ? 1.2 : other.low ? 2.7 : -1.9;
   const every = staves.flatMap((base) => [0, 1, 2, 3, 4].map((line) => base + line));
   const lines = (from: number, to: number) => (
     <>
@@ -218,6 +231,13 @@ export function Score({
           (key || '') +
           (meter ? figures.join('/') + '. ' : '') +
           said.join(', ') +
+          (beside
+            ? '. ' +
+              (other.low
+                ? w('Lower voice: ', 'Voz de baixo: ', 'Voz de abajo: ')
+                : w('Upper voice: ', 'Voz de cima: ', 'Voz de arriba: ')) +
+              beside.placed.map((n) => (n.hidden ? '?' : where(n.at, n.sign) + lasts(n.beats))).join(', ')
+            : '') +
           (guides ? '. ' + guides.map((g, i) => `${g.name}: ${where(found.guides[i])}`).join(', ') : '')
         }
       >
@@ -279,10 +299,17 @@ export function Score({
                   />
                 ),
             )}
+            {beside && (
+              <g className="ft-beside">
+                {beside.placed.map(
+                  (note, i) => !note.hidden && <NoteShape key={i} note={note} y={y} foot={foot} />,
+                )}
+              </g>
+            )}
             {placed.map((note, i) =>
               note.hidden ? (
                 <g key={i}>
-                  <text className="ft-unknown" x={(note.left + note.wide / 2) * S} y={y(1.2)}>
+                  <text className="ft-unknown" x={(note.left + note.wide / 2) * S} y={y(unknown)}>
                     ?
                   </text>
                   {note.name && (

@@ -1,4 +1,14 @@
-import { EIGHTH_REST, FLAG_DOWN, FLAG_UP, FLAGS_DOWN, FLAGS_UP, QUARTER_REST, SIGN, THREE } from './glyphs';
+import {
+  EIGHTH_REST,
+  FLAG_DOWN,
+  FLAG_UP,
+  FLAGS_DOWN,
+  FLAGS_UP,
+  QUARTER_REST,
+  SIGN,
+  SIXTEENTH_REST,
+  THREE,
+} from './glyphs';
 import { held, middle, S, STEM_X, tails, type Look, type Placed } from './layOut';
 
 interface Props {
@@ -16,6 +26,7 @@ const ledgers = (at: number) => [
   ...Array.from({ length: Math.max(0, Math.floor(at) - 4) }, (_, i) => 5 + i),
 ];
 
+const DOTTED = [0.75, 1.5, 3, 6];
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
 export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
   const { n, beats, name, heads, at, base, up, tip, beam } = note;
@@ -40,7 +51,7 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
           <rect x={cx - 6.5} y={beats === 2 ? y(base + 2) - 5 : y(base + 3)} width={13} height={5} />
         ) : (
           <path
-            d={beats === 1 ? QUARTER_REST : EIGHTH_REST}
+            d={beats === 1 ? QUARTER_REST : beats === 0.25 ? SIXTEENTH_REST : EIGHTH_REST}
             transform={`translate(${cx - (beats === 1 ? 5.4 : 5)} ${y(base + 2)})`}
           />
         )}
@@ -56,15 +67,15 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
           ))}
           {sign && <path className="ft-solid" d={SIGN[sign]} transform="translate(-18 0)" />}
           <ellipse
-            rx={beats === 4 ? 7.2 : open ? 5.6 : 6.4}
-            ry={beats === 4 ? 4.2 : open ? 3.7 : 4.5}
-            transform={beats === 4 ? undefined : 'rotate(-20)'}
+            rx={beats! >= 4 ? 7.2 : open ? 5.6 : 6.4}
+            ry={beats! >= 4 ? 4.2 : open ? 3.7 : 4.5}
+            transform={beats! >= 4 ? undefined : 'rotate(-20)'}
             data-open={open || undefined}
           />
         </g>
       ))}
       {/* Half as long again: the dot stands in a space, never on a line. */}
-      {(beats === 0.75 || beats === 1.5 || beats === 3) && (
+      {DOTTED.includes(beats!) && (
         <circle cx={cx + 11.5} cy={at % 1 === 0 ? cy - 5 : cy} r={2} />
       )}
       {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${cy + (up ? -1.6 : 1.6)}V${y(tip)}`} />}

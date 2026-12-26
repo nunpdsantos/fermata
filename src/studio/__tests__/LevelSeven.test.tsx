@@ -12,7 +12,7 @@ import DimLesson from '../lesson/DimLesson';
 import DuskLesson from '../lesson/DuskLesson';
 import LeadLesson from '../lesson/LeadLesson';
 import { BROKEN, DUSK, KINGS, LEADING, MERRY_TUNE, ROW, SLEEVES, TAPS } from '../lesson/minors';
-import { PACE_OF_SIXES } from '../lesson/pulse';
+import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
 import SwingLesson from '../lesson/SwingLesson';
 import TurnLesson from '../lesson/TurnLesson';
@@ -50,7 +50,7 @@ reset();
 const choices = () => all('.ft-choices button').map((x) => x.textContent);
 const pads = () => all('.ft-pads button').map((x) => x.textContent);
 /** Beats of three go a little faster. */
-const THREES = PACES[0] * PACE_OF_SIXES;
+const THREES = PACES[0] * FEELS[1.5].pace;
 /** The last notes that sounded at one moment. */
 const together = () => {
   const chord = audio.phrases.filter((p) => p.length > 1).at(-1)!;

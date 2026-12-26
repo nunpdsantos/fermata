@@ -3,7 +3,7 @@ import { main, next, on, perform, ready, visit, type Opts } from './helpers/stud
 
 /**
  * Reading, rhythm, ear and singing, the four skills under the lessons at home:
- * the steps of each in three grades, made fresh every time. That what is made is
+ * the steps of each in four grades, made fresh every time. That what is made is
  * good to play is checked in src/studio/__tests__/practiceMake.test.ts and
  * makeHeard.test.ts; singing with a voice is in studio-voice.spec.ts.
  */
@@ -22,8 +22,8 @@ const skill = async (page: Page, i: number) => {
   await page.locator('.ft-line').nth(i).click();
   await on(page, 'skill');
 };
-/** The third grade by itself: the two together take a test as long as it may. */
-const GRADES = [[1, 2], [3]] as const;
+/** The third and the fourth by themselves: two together take a test as long as it may. */
+const GRADES = [[1, 2], [3], [4]] as const;
 for (const size of SIZES)
   for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing']] as const)
     for (const grades of GRADES)

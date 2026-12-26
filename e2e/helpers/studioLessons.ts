@@ -35,6 +35,27 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
     expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
     // The page itself does not grow when a column runs off it: this does.
     expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth), `${name}: nothing past the right edge`).toBeLessThanOrEqual(1);
+    // A name under a note is inside the drawing, not cut off below it.
+    expect.soft(await page.locator('.ft-score svg').evaluateAll((all) => all.flatMap((svg) => {
+      const box = svg.getBoundingClientRect();
+      return Array.from(svg.querySelectorAll('text')).filter((t) => {
+        // The letters themselves, not the room the font keeps above and below them.
+        const b = t.getBoundingClientRect();
+        const middle = (b.top + b.bottom) / 2;
+        return b.height > 0 && (middle > box.bottom - b.height * 0.2 || middle < box.top + b.height * 0.2);
+      }).map((t) => t.textContent);
+    })), `${name}: every word on the staff is inside it`).toEqual([]);
+    // The dots at the foot stand clear of the buttons beside them.
+    expect.soft(await page.locator('.ft-foot').evaluateAll((all) => all.flatMap((foot) => {
+      const dots = Array.from(foot.querySelectorAll('.ft-dots i')).map((i) => i.getBoundingClientRect());
+      if (!dots.length) return [];
+      return Array.from(foot.querySelectorAll('button')).filter((button) => {
+        const words = document.createRange();
+        words.selectNodeContents(button);
+        const { left, right } = words.getBoundingClientRect();
+        return right > dots[0].left - 3 && left < dots[dots.length - 1].right + 3;
+      }).map((button) => button.textContent);
+    })), `${name}: the dots touch no button`).toEqual([]);
     // What to press is on screen before any scrolling.
     const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
     for (const button of await page.locator('.ft-scroll button[data-call]').all()) {
@@ -174,7 +195,7 @@ export type Step =
   | ['quiz', { ear?: boolean; columns?: boolean }?]
   /** A line to play at one's own pace; rests are `null`. */
   | ['read', readonly (number | null)[]]
-  /** One thing in two ways, each to be heard. */
+  /** One thing in two ways, or in three, each to be heard. */
   | ['both']
   /** Notes to hear and then find, one round after another. */
   | ['hunt', ...(readonly number[])[]]
@@ -228,7 +249,8 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
         if (r < rounds.length - 1) await page.locator('.ft-actions button').first().click();
       }
     } else if (step[0] === 'both') {
-      for (const way of [0, 1]) {
+      const ways = await page.locator(CHOICES).count();
+      for (let way = 0; way < ways; way++) {
         await page.locator(CHOICES).nth(way).click();
         await expect(page.locator('.ft-here[data-look="on"]')).toBeVisible({ timeout: 10_000 });
         await look(name + ', way ' + (way + 1));

@@ -17,6 +17,16 @@ import { LINE, TWINKLE } from '../lesson/pulse';
 import type { Span } from '../lesson/highLow';
 import { GREEN, MERRY, MERRY_SPAN, ROW } from '../lesson/minors';
 import { MOON } from '../lesson/scales';
+import {
+  BASS_A,
+  BOURREE,
+  BOURREE_BASSES,
+  BOURREE_SPAN,
+  CANON,
+  CANON_BASS,
+  ELISE,
+  ELISE_SPAN,
+} from '../lesson/sounds';
 import { CLAIR, HANS, type Sound, type Tune } from '../lesson/staff';
 import type { Said, SongId } from './course';
 import { ODE, ODE_BEATS } from './ode';
@@ -39,6 +49,8 @@ export interface Song {
   /** Beats before its first whole bar, and what its beats are when they are not quarter notes (staff.ts). */
   up?: number;
   unit?: number;
+  /** A bass that plays along; `low`: the key its nought is, for an instrument whose C is this one. */
+  bass?: { line: Pick<Tune, 'notes' | 'beats'>; low: (c: number) => number };
 }
 const up = ({ notes, beats }: Line, by: number): Line => ({
   notes: notes.map((n) => (n === null ? null : n + by)),
@@ -99,6 +111,31 @@ export const SONGS: readonly Song[] = [
     up: 0.5,
     signature: 1,
     span: { under: 1, over: 14 },
+  },
+  {
+    id: 'bourree',
+    name: ['Bourrée (Bach)', 'Bourrée (Bach)', 'Bourrée (Bach)'],
+    lines: BOURREE,
+    up: 1,
+    unit: 2,
+    span: BOURREE_SPAN,
+    bass: { line: BOURREE_BASSES, low: () => BASS_A },
+  },
+  {
+    id: 'elise',
+    name: ['Für Elise (Beethoven)', 'Para Elisa (Beethoven)', 'Para Elisa (Beethoven)'],
+    lines: ELISE,
+    bar: 1.5,
+    unit: 0.5,
+    up: 0.5,
+    span: ELISE_SPAN,
+  },
+  {
+    id: 'canon',
+    name: ['Canon (Pachelbel)', 'Cânone (Pachelbel)', 'Canon (Pachelbel)'],
+    lines: CANON,
+    span: { over: 16 },
+    bass: { line: CANON_BASS, low: (c) => c - 12 },
   },
 ];
 /** All its lines as one tune. */

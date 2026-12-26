@@ -310,6 +310,22 @@
 .ft-choices[data-tight='long'] button {
   font-size: clamp(15px, 4.6vw, 24px);
 }
+.ft-choices[data-four] {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ft-lesson .ft-choices[data-four][data-tight] button {
+  min-height: 54px;
+  font-size: clamp(17px, 4.6vw, 21px);
+}
+@media (max-height: 525px) and (min-width: 555px) {
+  .ft-choices[data-four] {
+    grid-template-columns: repeat(4, auto);
+  }
+  .ft-lesson .ft-choices[data-four][data-tight] button {
+    font-size: 16px;
+  }
+}
 .ft-lesson .ft-choices[data-tight='long'] button:is([data-verdict], [data-answer])::before {
   display: block;
 }
@@ -1456,6 +1472,10 @@
   .ft-lesson .ft-drums .ft-drum {
     min-height: 116px;
   }
+  /* Four answers take two rows. */
+  .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
+    --tall: clamp(130px, 100cqh - 356px, 300px);
+  }
 }
 /* All seven notes are in: their row says it, and on a small screen the room goes
    to hearing them. Once the last answer is in, that row has done its work too. */
@@ -1538,6 +1558,14 @@
   }
   .ft-lesson .ft-actions button {
     min-height: 46px;
+  }
+}
+@media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
+    --tall: 92px;
+  }
+  .ft-lesson .ft-choices[data-four][data-tight] button {
+    min-height: 48px;
   }
 }
 @media (max-width: 330px) and (max-height: 600px) {

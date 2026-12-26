@@ -27,6 +27,10 @@ const ALONG: Record<SingStep, readonly number[]> = {
   sixths: [0, 9, 0, 4, 12, 4, 0],
   keys: [2, 4, 6, 7, 9, 11, 13, 14],
   two: [],
+  melodic: [-3, -1, 0, 2, 4, 6, 8, 9, 7, 5, 4, 2, 0, -1, -3],
+  signs: [-3, -1, 1, 2, 4, 6, 8, 9],
+  jumps: [0, 11, 12, 11, 5, 4, 0],
+  clefs: [],
 };
 
 /** So many notes at a time, from one pool and then the other. */
@@ -53,8 +57,9 @@ export function useSinging(step: SingStep): Screens {
     return {
       back: lines(pools, back, rnd),
       read: lines(pools, read, rnd),
-      say: aloud ? tunes(2, step === 'sight') : [],
-      tunes: step === 'sight' ? tunes(3, true) : [],
+      // One in each of the clefs.
+      say: aloud ? tunes(step === 'clefs' ? kinds.length : 2, step === 'sight') : [],
+      tunes: step === 'sight' || step === 'clefs' ? tunes(3, step === 'sight') : [],
       duets:
         step === 'two'
           ? Array.from({ length: 6 }, () => ({
@@ -69,7 +74,7 @@ export function useSinging(step: SingStep): Screens {
   const along: Tune = {
     notes,
     beats:
-      step === 'keys'
+      step === 'keys' || step === 'signs'
         ? [1, 1, 2, 2, 1, 1, 2, 2]
         : notes.map((_, i) => (i === notes.length - 1 ? 4 : step === 'one' ? 2 : 1)),
     ...dress(POOLS[pools[0]]),
@@ -147,7 +152,7 @@ export function useSinging(step: SingStep): Screens {
   const looking = w('From the staff', 'Pela pauta', 'Desde el pentagrama');
   return {
     along:
-      step !== 'sight' &&
+      notes.length > 0 &&
       ((props) => (
         <Watch
           {...props}
@@ -183,7 +188,7 @@ export function useSinging(step: SingStep): Screens {
       )),
     read: (props) => <Sing {...props} label={looking} lines={made.read} more={more} read />,
     tune:
-      step === 'sight' &&
+      made.tunes.length > 0 &&
       ((props) => (
         <Sing
           {...props}

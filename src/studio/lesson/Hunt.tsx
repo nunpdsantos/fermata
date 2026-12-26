@@ -4,19 +4,25 @@ import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import type { Span } from './highLow';
 import { Score } from './Score';
+import { later } from './chords';
+import { sung, together } from './pulse';
 import { Shape } from './Shape';
 import { write } from './spelling';
+import type { Tune } from './staff';
 import { ARROW, useHunt } from './useHunt';
 import { useIntervals } from './useIntervals';
 import { useEight, useOctave } from './useOctave';
 
 const PACE = 0.52;
+/** Two voices at once go by more slowly. */
+const VOICES = 0.72;
 
 export interface HuntProps extends StepProps {
   label: string;
   notes: readonly number[];
   beats?: readonly number[];
-  /** What to say once it was heard, when all are found, and under that. */
+  /** What to do first, and once it was heard; what to say when all are found, and under that. */
+  first?: string;
   ask?: string;
   won: string;
   after?: string;
@@ -37,10 +43,13 @@ export interface HuntProps extends StepProps {
     /** With their lengths, as they are heard. */ timed?: boolean;
     /** Beats in a bar, once they are to be seen. */ bar?: number;
   };
+  /** Another voice, heard at the same time: it is on the staff from the start. */
+  other?: Tune['other'];
 }
 /** Notes to hear and then find on the instrument, the first of them marked. */
 export function Hunt(props: HuntProps) {
-  const { player, label, beats, ask, won, after, more, whole, known, span, staff, tally, done } = props;
+  const { player, label, beats, first, ask, won, after, more, whole, known, span } = props;
+  const { staff, tally, other, done } = props;
   const { w } = useWords();
   const octave = useOctave(player, span);
   const eight = useEight(player);
@@ -60,7 +69,7 @@ export function Hunt(props: HuntProps) {
     staff && go && found && misses > 1
       ? jump[0] === jump[1]
         ? w('The same note again', 'A mesma nota outra vez', 'La misma nota otra vez')
-        : from(jump)
+        : from(jump, staff.flats)
       : undefined;
   return (
     <Page
@@ -78,7 +87,7 @@ export function Hunt(props: HuntProps) {
             : now.id === 'tune'
               ? w('Listen', 'Ouve', 'Escucha')
               : !start
-                ? w('Listen to these ', 'Ouve estas ', 'Escucha estas ') + many
+                ? (first ?? w('Listen to these ', 'Ouve estas ', 'Escucha estas ') + many)
                 : found
                   ? w('And the next one', 'E a seguinte', 'Y la siguiente')
                   : (ask ?? w('Now play those ', 'Agora toca essas ', 'Ahora toca esas ') + many)
@@ -123,6 +132,7 @@ export function Hunt(props: HuntProps) {
           signature={staff.signature}
           bar={staff.bar}
           meter={!!staff.bar}
+          other={other && { notes: write({ ...staff, ...other }), low: other.low }}
         />
       ) : (
         <Shape
@@ -150,6 +160,15 @@ export function Hunt(props: HuntProps) {
                   : w('Listen', 'Ouvir', 'Escuchar'),
             run: () => {
               listen(true);
+              if (other && song.beats)
+                return player.phrase(
+                  'tune',
+                  together(
+                    sung({ notes: song.notes, beats: song.beats }, octave.low, VOICES),
+                    // Only the voice that is asked for tells where it is.
+                    later(sung(other, octave.low, VOICES, 0.5), 0),
+                  ),
+                );
               player.line(
                 'tune',
                 song.notes.map((n) => tone(octave.at(n))),
@@ -172,8 +191,12 @@ interface EchoesProps extends StepProps {
   rounds: readonly (readonly number[])[];
   /** How long each note of them lasts. */
   lengths?: readonly (readonly number[])[];
-  /** Beats in a bar of each. */
-  bars?: readonly number[];
+  /** How each of them is written, where that is not the same for all. */
+  staves?: readonly HuntProps['staff'][];
+  /** Another voice with each. */
+  others?: readonly HuntProps['other'][];
+  first?: string;
+  ask?: string;
   /** After the last of them. */
   won: string;
   /** What there is to say about each. */
@@ -182,7 +205,7 @@ interface EchoesProps extends StepProps {
   staff?: HuntProps['staff'];
 }
 /** A few notes at a time to hear and play back, one round after another. */
-export function Echoes({ rounds, lengths, bars, won, after, ...props }: EchoesProps) {
+export function Echoes({ rounds, lengths, staves, others, won, after, ...props }: EchoesProps) {
   const { w } = useWords();
   const [round, setRound] = useState(0);
   const last = round === rounds.length - 1;
@@ -193,7 +216,8 @@ export function Echoes({ rounds, lengths, bars, won, after, ...props }: EchoesPr
       done={() => last && props.done()}
       notes={rounds[round]}
       beats={lengths?.[round]}
-      {...(bars && { staff: { ...props.staff, bar: bars[round] } })}
+      {...(staves && { staff: { ...props.staff, ...staves[round] } })}
+      other={others?.[round]}
       tally={`${round + 1} / ${rounds.length}`}
       won={last ? won : w('Yes!', 'Sim!', '¡Sí!')}
       after={after?.(round)}

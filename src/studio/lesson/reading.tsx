@@ -6,16 +6,18 @@ import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import {
-  between,
+  beatUnder,
+  countedIn,
   exact,
+  FEELS,
   GAP,
-  PACE_OF_SIXES,
   starts,
   sung,
   together,
   under,
   type Score as Sounds,
 } from './pulse';
+import { later } from './chords';
 import type { Card } from './cards';
 import type { Look } from './layOut';
 import { Score } from './Score';
@@ -39,6 +41,13 @@ import { useHelp } from './useHelp';
 import { useEight, useOctave } from './useOctave';
 import { useSlip } from './useSlip';
 
+/** The other voice on the same staff, as it is written there. */
+const beside = (tune: Tune<Sound>) =>
+  tune.other && { notes: write({ ...tune, ...tune.other, turns: undefined }), low: tune.other.low };
+/** The other voice as it sounds, after so many beats, softer than the learner's own. */
+const besides = ({ other }: Pick<Tune<Sound>, 'other'>, low: number, gap: number, lead = 0): Sounds[] =>
+  other ? [later(sung(other, low, gap, 0.45), lead * gap)] : [];
+
 /** What the lessons on reading are made of: a tune to watch, a question about the staff, a line to read at your own pace, a line to read with the beat. */
 
 interface QuizProps extends StepProps {
@@ -57,6 +66,8 @@ interface QuizProps extends StepProps {
   named?: boolean;
   /** Answers that need the whole width stand one under another. */
   rows?: boolean;
+  /** Answers of a word and something under it: smaller letters. */
+  wordy?: boolean;
   /** "Help" is there for whoever wants it: notes to count from, or how the lengths are counted. */
   help?: boolean;
 }
@@ -73,6 +84,7 @@ export function Quiz({
   more,
   named,
   rows,
+  wordy,
   help: helps,
 }: QuizProps) {
   const { w } = useWords();
@@ -101,7 +113,8 @@ export function Quiz({
   /** A long word among three, or four of anything, with a ✓ before it: smaller letters. */
   const tight =
     !!options &&
-    (options.length > 3 || (options.length > 2 && options.some((o) => String(o.label).length > 5)));
+    (wordy || options.length > 3 || (options.length > 2 && options.some((o) => String(o.label).length > 5)));
+  const long = tight && (wordy || options.some((o) => String(o.label).length > 7));
   function pick(i: number) {
     if (!open) return;
     setAnswer(i);
@@ -157,6 +170,8 @@ export function Quiz({
             signature={card.signature}
             unit={card.unit}
             clef={card.clef}
+            // To the ear, the other voice would give it away.
+            other={byEar && !answered ? undefined : card.other}
             pick={options ? undefined : pick}
             call={() => open}
           />
@@ -167,12 +182,16 @@ export function Quiz({
         <div
           className="ft-choices"
           data-rows={rows || undefined}
-          data-tight={
-            (tight && (options.some((o) => String(o.label).length > 7) ? 'long' : true)) || undefined
-          }
+          data-tight={(long ? 'long' : tight) || undefined}
+          // Four long words stand two by two where the screen is narrow.
+          data-four={(long && options.length > 3) || undefined}
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
-          style={rows ? undefined : { gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+          style={
+            rows || (long && options.length > 3)
+              ? undefined
+              : { gridTemplateColumns: `repeat(${options.length}, 1fr)` }
+          }
         >
           {options.map((o, i) => (
             <button
@@ -254,6 +273,8 @@ interface LineProps extends StepProps {
   unit?: number;
   /** Heard whenever one likes, not only once it has been read. */
   known?: boolean;
+  /** Another voice on the same staff (staff.ts): it is heard with this one. */
+  other?: Tune['other'];
 }
 /** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
@@ -282,6 +303,7 @@ export function ReadLine({
   up = 0,
   unit,
   known,
+  other,
 }: LineProps) {
   const { w } = useWords();
   const called = useNames(flats);
@@ -333,6 +355,7 @@ export function ReadLine({
         up={upTo(begins[i])}
         unit={unit}
         guides={size ? undefined : help.guides}
+        other={other && beats && beside({ notes, beats, bar, flats, signature, other })}
       />
     );
   };
@@ -406,7 +429,13 @@ export function ReadLine({
             id: 'line',
             label: w('Hear it', 'Ouvir', 'Oírla'),
             off: !finished && !known,
-            run: () => player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
+            run: () =>
+              other && beats
+                ? player.phrase(
+                    'line',
+                    together(sung({ notes, beats }, octave.low, gap), ...besides({ other }, octave.low, gap)),
+                  )
+                : player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
           },
           // While only up and down count, there is nothing to count from yet.
           ...(way ? [] : [help.action]),
@@ -486,7 +515,7 @@ export function InTime({
   };
   function start(to: number, tried: number) {
     const t = tunes[to];
-    const pace = paces[Math.min(tried, paces.length - 1)] * (t.unit ? PACE_OF_SIXES : 1);
+    const pace = paces[Math.min(tried, paces.length - 1)] * FEELS[t.unit ?? 1].pace;
     const [beats, lead] = [lengthOf(t), leadOf(t)];
     played.current = [];
     setRound(to);
@@ -496,8 +525,8 @@ export function InTime({
     setGap(pace);
     const model = echo && sung(t, octave.low, pace);
     const sounds = together(
-      under(beats, lead, pace, t),
-      ...(gridOf(t) < 1 && !t.unit ? [between(beats, lead, pace, gridOf(t))] : []),
+      beatUnder(beats, lead, pace, t, gridOf(t)),
+      ...besides(t, octave.low, pace, lead),
       ...(model ? [{ ...model, at: model.at.map(() => undefined) }] : []),
       ...(band ? [band(pace, lead)] : []),
     );
@@ -539,7 +568,8 @@ export function InTime({
       ? -1
       : from.filter((b) => b <= at).length - 1;
   /** What is counted: beats, or in 6/8 eighth notes. */
-  const [step, all] = unit === 1.5 ? [0.5, bar * 2] : [1, bar];
+  const step = countedIn(unit);
+  const all = bar / step;
   const count = at === null ? null : (((Math.floor((at - up) / step) % all) + all) % all) + 1;
   const notes = write(tune).map((x, i) => (help.counts ? { ...x, name: help.counts[i] } : x));
   return (
@@ -615,6 +645,7 @@ export function InTime({
         up={tune.up}
         named={!!help.counts}
         guides={help.guides}
+        other={beside(tune)}
       />
       <Actions
         player={player}
@@ -700,6 +731,8 @@ export function Watch({
         signature={tune.signature}
         unit={tune.unit}
         clef={tune.clef}
+        up={tune.up}
+        other={beside(tune)}
       />
       <Actions
         player={player}
@@ -713,7 +746,7 @@ export function Watch({
             run: () => {
               const beats = under(lengthOf(tune), 0, gap, tune);
               const quiet = { ...beats, at: beats.notes.map(() => undefined) };
-              const line = sung(tune, octave.low, gap);
+              const line = together(sung(tune, octave.low, gap), ...besides(tune, octave.low, gap));
               player.phrase('tune', beat ? together(line, quiet) : line, finished);
             },
           },

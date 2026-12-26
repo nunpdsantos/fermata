@@ -1,8 +1,8 @@
 import { useWords } from '../words';
 import type { Card } from './cards';
-import { sizeOf, type Pair } from './intervals';
+import { sizeIn, sizeOf, type Pair } from './intervals';
 import { FLATS } from './scales';
-import { write } from './spelling';
+import { spell, write } from './spelling';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -10,7 +10,7 @@ import type { Player } from './usePlayer';
 
 /** What intervals are called, how one is asked for, and a question about one. */
 export function useIntervals(player: Player) {
-  const { w } = useWords();
+  const { w, noteName } = useWords();
   const say = usePhrases();
   const octave = useOctave(player);
   const name = useNames(FLATS);
@@ -32,15 +32,15 @@ export function useIntervals(player: Player) {
       w('an octave', 'uma oitava', 'una octava'),
     ][size - 2];
   /** "Go up a 3rd from C". */
-  const from = (pair: Pair) => {
-    const size = sizeOf(pair);
+  const from = (pair: Pair, flats: readonly number[] = FLATS) => {
+    const size = sizeIn(pair, flats);
     const it = size === 8 ? short(8).toLowerCase() : short(size);
     return (
       (pair[1] > pair[0] ? w('Go up ', 'Sobe ', 'Sube ') : w('Go down ', 'Desce ', 'Baja ')) +
       w(size === 8 ? 'an ' : 'a ', 'uma ', 'una ') +
       it +
       w(' from ', ' desde o ', ' desde ') +
-      name(pair[0])
+      noteName(spell(pair[0], flats))
     );
   };
   /** The two notes with their names; and without the second, whose name would be the answer. */
@@ -55,6 +55,16 @@ export function useIntervals(player: Player) {
     yes: say.yes + long(sizeOf(pair)),
     no: say.no + long(sizeOf(pair)),
   });
+  /** By the half steps in them: the tritone, and the two kinds of seventh, beside what lies next to them. */
+  const wide: Record<number, string> = {
+    5: short(4),
+    6: w('Tritone', 'Trítono', 'Tritono'),
+    7: short(5),
+    10: w('Minor 7th', '7.ª menor', '7.ª menor'),
+    11: w('Major 7th', '7.ª maior', '7.ª mayor'),
+    12: short(8),
+  };
+  const lower = (text: string) => text.replace(/^\p{L}/u, (c) => c.toLowerCase());
   const hear = (pair: Card, finished?: () => void) =>
     player.line(
       'card',
@@ -71,6 +81,14 @@ export function useIntervals(player: Player) {
     second,
     card,
     hear,
+    wide,
+    /** What there is to choose from by half steps, and which it was. */
+    widths: (from: readonly number[], n: number) => ({
+      options: from.map((x) => ({ label: wide[x] })),
+      right: from.indexOf(n),
+      yes: say.yes + lower(wide[n]),
+      no: w('No, ', 'Não, ', 'No, ') + lower(wide[n]),
+    }),
     /** Every quiz about two notes. */
     quiz: { hear, named: true, more: say.two },
     ask: w('How far apart?', 'A que distância?', '¿A qué distancia?'),

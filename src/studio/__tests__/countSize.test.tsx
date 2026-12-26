@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { layOut } from '../lesson/layOut';
 import { Score } from '../lesson/Score';
 import { write } from '../lesson/spelling';
 
@@ -46,5 +47,36 @@ describe('the names beside the clef', () => {
     const { floor, spaces } = floorOfHelp(true);
     const [, px] = /^min\(([\d.]+)px, var\(--tall\)\)$/.exec(floor)!;
     expect((Number(px) / (spaces * 10)) * 13.6).toBeGreaterThanOrEqual(12);
+  });
+});
+describe('a note to tap', () => {
+  // On paper from 280 px wide and 100 high, where a line is as large as both let it be; with Help on, never under its floor.
+  const narrowest = (
+    notes: readonly number[],
+    more: Parameters<typeof layOut>[3],
+    names?: readonly string[],
+  ) => {
+    const line = write({ notes, beats: notes.map(() => 1) }).map((n, i) => ({
+      ...n,
+      beats: undefined,
+      name: names?.[i],
+    }));
+    const { width, height, placed } = layOut(line, names ? 'named' : 'plain', 'line', { ...more, tap: true });
+    const high = Math.max(100, more?.guides ? height * 8.85 : 0);
+    const wide = Math.min(...placed.map((p) => p.wide));
+    return Math.min(...[280, 330, 380, 640].map((paper) => wide * Math.min(paper / width, high / height)));
+  };
+  it('is as wide as a finger, with names under the notes or far below the staff', () => {
+    expect(narrowest([0, 2, 4, 5, 7], {}, ['Dó', 'Ré', 'Mi', 'Fá', 'Sol'])).toBeGreaterThanOrEqual(43.9);
+    expect(narrowest([-8, -7, 0, -5], {})).toBeGreaterThanOrEqual(43.9);
+    expect(narrowest([0, 2, 4, 5], {}, ['Dó', 'Ré', 'Mi', 'Sol♯'])).toBeGreaterThanOrEqual(43.9);
+  });
+  it('and more of them than fit run on, no wider than they need', () => {
+    const line = write({ notes: [0, 2, 4, 5, 7, 9], beats: [1, 1, 1, 1, 1, 1] });
+    expect(layOut(line, 'plain', 'line', { tap: true }).width).toBeLessThan(50);
+  });
+  it('and with signs of the key and the names of Help before it', () => {
+    expect(narrowest([0, 4, 7], { key: 3 })).toBeGreaterThanOrEqual(43.9);
+    expect(narrowest([4, 5, 9, 7], { key: -3, guides: [7] })).toBeGreaterThanOrEqual(43.9);
   });
 });
