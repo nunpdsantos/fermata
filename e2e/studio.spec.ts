@@ -65,6 +65,8 @@ test('"Try it" compares, Explore keeps the inversion on piano and guitar and ope
   await checkNotes(page, 4);
   await page.locator('.ft-voice').tap();
   await page.getByRole('button', { name: 'Guitar', exact: true }).tap();
+  // The first time, how its neck is seen: as it is, the nut on the right.
+  await page.getByRole('button', { name: 'Facing you' }).tap();
   await expect(page.locator('.ft-guitar')).toBeVisible();
   await checkNotes(page, 4);
   await page.locator('.ft-links button').last().tap();
@@ -77,6 +79,9 @@ test('keys and transposing a song, followed by a persistent and reversible editi
   page,
 }) => {
   await page.goto('/');
+  // The menu offers Classic only to whoever has used it (studio-newcomers.spec.ts).
+  await page.evaluate(() => localStorage.setItem('fermatina.edition', 'studio'));
+  await page.reload();
   await allTools(page);
   await page.locator('.ft-topics button').filter({ hasText: 'Keys' }).tap();
   await page.locator('.cof-root svg [role=button]').first().tap();
@@ -107,6 +112,8 @@ test('open strings are playable outside the nut on either side and follow the ca
   await tryIt(page);
   await page.locator('.ft-voice').tap();
   await page.getByRole('button', { name: 'Guitar', exact: true }).tap();
+  // The first time, how its neck is seen: as it is, the nut on the right.
+  await page.getByRole('button', { name: 'Facing you' }).tap();
   const open = page.locator('.ft-neck button[data-open]');
   const selected = page.locator('.ft-neck [data-open][data-chosen]');
   await expect(open).toHaveCount(6);

@@ -243,7 +243,8 @@ export function useCourse() {
   };
 }
 /** Opens a lesson, or the first tune, which is one of them. */
-export const begin = ({ open }: Lesson) => (open === 'tune' ? showTune(true) : openLesson(open));
+export const begin = ({ open }: Pick<Lesson, 'open'>) =>
+  open === 'tune' ? showTune(true) : openLesson(open);
 export const songPlayed = (id: SongId) => {
   const { known } = useFront.getState();
   if (!known.includes(id)) keep({ known: [...known, id] });

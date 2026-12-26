@@ -1376,7 +1376,7 @@
   "drillFollow": {
     "switch": "Follow my lessons",
     "switchHint": "Drill asks about what your lessons have covered, and adds more as you go.",
-    "follows": "Drill follows your lessons: it asks about what they have covered, and adds more as you go.",
+    "follows": "It follows your lessons: it asks about what they have covered, and adds more as you go.",
     "unlockedHeading": "Unlocked so far",
     "soFar": "So far: {{list}}",
     "degreesIn": "chords {{degrees}} in the keys {{keys}}",
@@ -1388,6 +1388,7 @@
     "firstQuestions": "Nothing to ask yet. The first questions come with the lesson “{{lesson}}”.",
     "firstQuestionsLater": "Nothing to ask yet. The first questions come with your lessons.",
     "openLesson": "Open the lesson",
+    "goOn": "Go on with the lessons",
     "opensWith": "Unlocks with “{{lesson}}”",
     "opensLater": "Unlocks with a later lesson",
     "guitarOnly": "Unlocks only with the guitar as your instrument"

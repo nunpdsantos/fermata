@@ -8,7 +8,7 @@ import { Panels } from '../Panels';
 import { setStudio, useStudio } from '../session';
 import { useWords } from '../words';
 import { freshen, useFresh } from './fresh';
-import { finishLesson, goToStep, Leave, LESSONS, played, tried, usePlace, type LessonId } from './place';
+import { finishLesson, goToStep, Leave, LESSONS, tried, usePlace, type LessonId } from './place';
 import { spelled } from './spelling';
 import type { Player } from './usePlayer';
 import './lesson.css';
@@ -316,7 +316,7 @@ export function LessonFrame({ id, player, screens }: { id: LessonId; player: Pla
       screens={screens}
       label={w('Lesson steps', 'Passos da aula', 'Pasos de la lección')}
       go={(to) => (to === steps.length ? finishLesson() : goToStep(to))}
-      done={(last) => (last ? played() : tried())}
+      done={tried}
     />
   );
 }

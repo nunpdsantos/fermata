@@ -17,6 +17,8 @@ export interface Place {
   done?: boolean;
   /** One of its screens has been done since it was last begun. */
   did?: boolean;
+  /** Which of them, a bit for each; added in release 33. */
+  screens?: number;
 }
 type Saved = Record<string, unknown>;
 const isObj = (v: unknown): v is Saved => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -26,12 +28,16 @@ const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as
 export function readPlace(v: unknown): Place {
   const p = isObj(v) ? v : {};
   // Before release 26 nothing was written about it: a lesson left half-way then counts as played in.
-  const did = p.did === true || (p.did === undefined && count(p.step) > 0);
+  const step = count(p.step);
+  const did = p.did === true || (p.did === undefined && step > 0);
+  // Before release 33 nothing was written about which: every one before the screen it was left at then counts as done.
+  const screens = p.screens === undefined && did ? 2 ** Math.min(step, 30) - 1 : count(p.screens);
   return {
-    step: count(p.step),
+    step,
     runs: count(p.runs),
     ...(p.done === true && { done: true }),
     ...(did && { did }),
+    ...(screens && { screens }),
   };
 }
 

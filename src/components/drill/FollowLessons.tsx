@@ -23,6 +23,8 @@ export interface FollowInfo {
   lessonOpening: (family: DrillFamily) => string;
   /** Open a lesson in Learn. */
   onOpenLesson: (moduleId: string) => void;
+  /** Studio, whose course the questions follow: back to where the learner is in it. */
+  onGoOn?: () => void;
 }
 
 /**
@@ -56,6 +58,8 @@ export function FollowSummary({ info, onChooseMyself }: { info: FollowInfo; onCh
   const title = useLessonTitle();
   const topics = (families: DrillFamily[]) => families.map((f) => t(`drill.families.${f}`)).join(', ');
   const nextTitle = info.next ? title(info.next.moduleId) : null;
+  /** What is open of a topic, where its keys or its chords say it. */
+  const part = (family: DrillFamily) => partLabel(info.unlock.rows.filter((r) => r.family === family), t);
 
   return (
     <section className="flex flex-col gap-2" data-testid="drill-follow-summary">
@@ -67,10 +71,10 @@ export function FollowSummary({ info, onChooseMyself }: { info: FollowInfo; onCh
           {info.open.map(({ family, whole }) => (
             <li key={family} data-family={family}>
               {t(`drill.families.${family}`)}
-              {!whole && (
+              {!whole && part(family) && (
                 <span style={{ color: 'var(--text-muted)' }}>
                   {' · '}
-                  {t('drillFollow.soFar', { list: partLabel(info.unlock.rows.filter((r) => r.family === family), t) })}
+                  {t('drillFollow.soFar', { list: part(family) })}
                 </span>
               )}
             </li>
@@ -100,7 +104,9 @@ export function FollowCaption({ info, family }: { info: FollowInfo; family: Dril
   let text: string;
   let opens: string | null = null;
   if (open) {
-    text = t('drillFollow.soFar', { list: partLabel(info.unlock.rows.filter((r) => r.family === family), t) });
+    const list = partLabel(info.unlock.rows.filter((r) => r.family === family), t);
+    if (!list) return null;
+    text = t('drillFollow.soFar', { list });
   } else if (info.excluded?.has(family)) {
     text = t('drillFollow.guitarOnly');
   } else {

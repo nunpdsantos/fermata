@@ -63,7 +63,10 @@ describe('the course in a backup', () => {
     here.finishTune();
     for (const id of ['high', 'beat', 'page'] as const) {
       here.openLesson(id);
-      here.tried();
+      here.LESSONS[id].forEach((_, step) => {
+        here.goToStep(step);
+        here.tried();
+      });
       here.finishLesson();
     }
     here.openLesson('eighth');
@@ -85,7 +88,7 @@ describe('the course in a backup', () => {
     const there = await page();
     expect(there.useLesson.getState().at).toEqual(here.useLesson.getState().at);
     expect(there.useLesson.getState().at.page.done).toBe(true);
-    expect(there.useLesson.getState().at.eighth).toEqual({ step: 3, runs: 0, did: true });
+    expect(there.useLesson.getState().at.eighth).toEqual({ step: 3, runs: 0, did: true, screens: 1 });
     expect(there.useFront.getState()).toMatchObject({
       played: true,
       past: true,

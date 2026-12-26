@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 33,
+      "date": "2026-12-26",
+      "critical": false,
+      "notes": {
+        "en": "The quiz only asks what your lessons have taught, the guitar neck turns to the way you see it, and a lesson counts once you've played most of it.",
+        "pt": "O quiz só pergunta o que as aulas já ensinaram, o braço da guitarra vira para como o vês, e uma aula conta quando tocas a maior parte dela.",
+        "es": "El quiz solo pregunta lo que las lecciones ya han enseñado, el mástil se gira a como tú lo ves, y una lección cuenta cuando tocas casi toda."
+      }
+    },
+    {
       "release": 32,
       "date": "2026-12-26",
       "critical": false,

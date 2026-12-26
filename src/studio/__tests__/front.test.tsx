@@ -48,6 +48,16 @@ class Still {
   unobserve() {}
   disconnect() {}
 }
+/** Every screen of a lesson, or its first few, played; and the lesson left by its end. */
+const playLesson = (id: LessonId, screens: number = LESSONS[id].length) =>
+  act(() => {
+    openLesson(id);
+    LESSONS[id].forEach((_, step) => {
+      goToStep(step);
+      if (step < screens) tried();
+    });
+    finishLesson();
+  });
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
 const click = async (name: string | RegExp) => {
   await act(async () => {
@@ -225,11 +235,7 @@ describe('home', () => {
     await click('Start');
     act(() => useLesson.setState((s) => ({ open: null, at: { ...s.at, key: { step: 2, runs: 0 } } })));
     expect(screen.getByRole('button', { name: 'Carry on · 3 / 6' })).toBeTruthy();
-    act(() => {
-      openLesson('key');
-      tried();
-      finishLesson();
-    });
+    playLesson('key');
     expect(heading()).toBe('Low and high');
     // Played once, it is still there for whoever asks.
     await click(/^I already play/);
@@ -239,11 +245,7 @@ describe('home', () => {
     useFront.setState({ past: true, tune: false });
     render(<Home />);
     await click(/^I already play/);
-    act(() => {
-      openLesson('key');
-      tried();
-      finishLesson();
-    });
+    playLesson('key');
     expect(heading()).toBe('Three at once');
     expect(document.querySelector('.ft-won')!.textContent).toContain('Why chords fit together');
     expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).level).toBe(5);
@@ -375,11 +377,7 @@ describe('the map of the course', () => {
     await click('Start');
     expect(useLesson.getState().open).toBe('high');
     unmount();
-    act(() => {
-      tried();
-      goToStep(5);
-      finishLesson();
-    });
+    playLesson('high');
     expect(useLesson.getState().open).toBeNull();
     expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at.high.done).toBe(true);
     render(<Path />);
@@ -505,18 +503,30 @@ describe('the map of the course', () => {
     const second = render(<Path />);
     expect(heading()).toBe('The staff');
     second.unmount();
-    // One screen played is enough, whatever was gone past after it, and it is remembered until then.
+    // Half of its four screens is not most of it: not done, and opened again it begins at the first that waits.
+    playLesson('staff', 2);
+    expect(useLesson.getState().at.staff).toEqual({ step: 2, runs: 1, did: true, screens: 0b11 });
+    expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at.staff).toEqual({
+      step: 2,
+      runs: 1,
+      did: true,
+      screens: 3,
+    });
+    const third = render(<Path />);
+    expect(heading()).toBe('Two guide notes');
+    expect(document.querySelector('[data-filled]')).toBeNull();
+    third.unmount();
+    // One more, and it is, though the last one is gone past again.
     act(() => {
       openLesson('staff');
       tried();
-      goToStep(1);
+      goToStep(3);
+      finishLesson();
     });
-    expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at.staff).toEqual({ step: 1, runs: 0, did: true });
-    act(() => finishLesson());
-    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 1, done: true });
+    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 2, done: true });
     // Played once, it stays so, however it is gone through again.
     past('staff');
-    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 2, done: true });
+    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 3, done: true });
     // Left half-way with nothing played, that is remembered; a save from before release 26 says nothing, and counts as played in.
     act(() => {
       openLesson('five');
@@ -526,7 +536,15 @@ describe('the map of the course', () => {
     const saved = JSON.parse(localStorage.getItem(LESSON_KEY)!).at.five;
     expect(saved).toEqual({ step: 2, runs: 0, did: false });
     expect(readPlace(saved)).toEqual({ step: 2, runs: 0 });
-    expect(readPlace({ step: 2, runs: 0 })).toEqual({ step: 2, runs: 0, did: true });
+    expect(readPlace({ step: 2, runs: 0 })).toEqual({ step: 2, runs: 0, did: true, screens: 0b11 });
+    // Release 26 to 32 wrote that some of it was played, not which screens.
+    expect(readPlace({ step: 3, runs: 1, did: true })).toEqual({
+      step: 3,
+      runs: 1,
+      did: true,
+      screens: 0b111,
+    });
+    expect(readPlace({ step: 0, runs: 4, done: true })).toEqual({ step: 0, runs: 4, done: true });
     expect(readPlace({ step: 0, runs: 0 })).toEqual({ step: 0, runs: 0 });
     // The very last one has nothing after it.
     past('whole');
@@ -550,12 +568,7 @@ describe('the map of the course', () => {
     // A phone's Back: the list is still there.
     act(() => closeLesson());
     expect(useFront.getState().names).toBe(true);
-    act(() => {
-      openLesson('third');
-      tried();
-      goToStep(1);
-      finishLesson();
-    });
+    playLesson('third');
     expect(useFront.getState()).toMatchObject({ names: false, filled: 'third' });
     act(() => useFront.setState({ names: true }));
     await click(/^Your first tune/);

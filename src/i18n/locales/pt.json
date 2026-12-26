@@ -1376,7 +1376,7 @@
   "drillFollow": {
     "switch": "Seguir as minhas lições",
     "switchHint": "O Treino pergunta o que as tuas lições já ensinaram e acrescenta mais à medida que avanças.",
-    "follows": "O Treino segue as tuas lições: pergunta o que elas já ensinaram e acrescenta mais à medida que avanças.",
+    "follows": "Segue as tuas lições: pergunta o que elas já ensinaram e acrescenta mais à medida que avanças.",
     "unlockedHeading": "Já desbloqueado",
     "soFar": "Por agora: {{list}}",
     "degreesIn": "acordes {{degrees}} nas tonalidades {{keys}}",
@@ -1388,6 +1388,7 @@
     "firstQuestions": "Ainda não há nada para perguntar. As primeiras perguntas chegam com a lição «{{lesson}}».",
     "firstQuestionsLater": "Ainda não há nada para perguntar. As primeiras perguntas chegam com as tuas lições.",
     "openLesson": "Abrir a lição",
+    "goOn": "Continuar as aulas",
     "opensWith": "Desbloqueia com «{{lesson}}»",
     "opensLater": "Desbloqueia com uma lição mais à frente",
     "guitarOnly": "Desbloqueia só com a guitarra como instrumento"

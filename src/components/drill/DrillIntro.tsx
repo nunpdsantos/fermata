@@ -60,6 +60,8 @@ export function DrillIntro({
   const lessonTitle = useLessonTitle();
   const following = follow === true && followInfo != null;
   const empty = following && nothing === 'lessons';
+  /** Studio, following: only what there is to ask and what comes next, so that Start is on a phone's first screen. */
+  const brief = following && !!followInfo.onGoOn;
   // Nothing to ask for a reason the settings put right (P6).
   const blocked = nothing === 'topics' || nothing === 'newFacts';
   const firstLesson = followInfo?.next?.moduleId ?? null;
@@ -87,9 +89,11 @@ export function DrillIntro({
         <h2 id="drill-intro-title" className="learn-serif text-display" style={{ color: 'var(--text)' }}>
           {t('drill.intro.title')}
         </h2>
-        <p className="text-body" style={{ color: 'var(--text)' }}>
-          {t('drill.intro.lead')}
-        </p>
+        {!brief && (
+          <p className="text-body" style={{ color: 'var(--text)' }}>
+            {t('drill.intro.lead')}
+          </p>
+        )}
       </div>
 
       {following ? (
@@ -106,7 +110,7 @@ export function DrillIntro({
           ) : (
             <>
               {/* The lead above already says what it does: no second line. */}
-              {onSetFollow && <FollowSwitch on hint={false} onToggle={() => setFollow(false)} />}
+              {onSetFollow && !brief && <FollowSwitch on hint={false} onToggle={() => setFollow(false)} />}
               {nothingLine}
               <FollowSummary info={followInfo} onChooseMyself={() => setFollow(false)} />
             </>
@@ -136,7 +140,7 @@ export function DrillIntro({
       </div>
       )}
 
-      {!empty && !blocked && (
+      {!empty && !blocked && !brief && (
       <ul className="flex flex-col gap-2 text-body list-disc pl-5" style={{ color: 'var(--text)' }}>
         {/* "Your first one is shorter: just the new facts" only when it is: a
             first session is the new facts, each asked twice (sessionCounter),
@@ -151,8 +155,9 @@ export function DrillIntro({
         {empty ? (
           <div className="flex flex-col gap-2">
             {firstLesson && followInfo && (
-              <Button variant="primary" size="lg" block onClick={() => followInfo.onOpenLesson(firstLesson)}>
-                {t('drillFollow.openLesson')}
+              // In Studio's course that lesson may be many lessons on: the way there is the next one.
+              <Button variant="primary" size="lg" block onClick={followInfo.onGoOn ?? (() => followInfo.onOpenLesson(firstLesson))}>
+                {t(followInfo.onGoOn ? 'drillFollow.goOn' : 'drillFollow.openLesson')}
               </Button>
             )}
             <Button variant="secondary" size="lg" block onClick={() => setFollow(false)}>

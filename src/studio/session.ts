@@ -50,6 +50,13 @@ interface Session {
   made: string;
   /** Dó Ré Mi was switched on for this newcomer once; from then on it is theirs to change. */
   solfege: boolean;
+  /**
+   * They have used Classic, so the menu offers it (release 33). Said once and
+   * kept: by a switch already made, or by an app used before Studio was there.
+   */
+  classic: boolean;
+  /** The guitar was chosen once with both ways to draw its neck on show (Panels.tsx). */
+  neck: boolean;
   /** Every tool of Explore, not only the simple one (front/Playground.tsx). Kept: Explore opens as it was left. */
   tools: boolean;
   /** They were up when the page opened: Back has no simple Explore to return to. Never saved. */
@@ -75,6 +82,8 @@ function initial(): Session {
     lesson: false,
     made: '',
     solfege: false,
+    classic: true,
+    neck: false,
     tools: false,
     kept: false,
     map: false,
@@ -86,6 +95,15 @@ function initial(): Session {
     const v = JSON.parse(saved ?? '{}');
     // Whoever used the app before the simple Explore had every tool there, and keeps them.
     s.tools = saved === null ? !useWelcomeStore.getState().open : v.tools !== false;
+    // "pending": the welcome of the old start screen was owed, and nobody has been past it.
+    s.classic =
+      localStorage.getItem(editionKey) !== null ||
+      (typeof v.classic === 'boolean'
+        ? v.classic
+        : saved === null
+          ? !useWelcomeStore.getState().open
+          : localStorage.getItem(WELCOME_KEY) !== 'pending');
+    s.neck = v.neck === true;
     if (subjects.includes(v.topic)) s.topic = v.topic;
     if (paths.includes(v.path)) s.path = v.path;
     s.lesson = v.lesson === true;
@@ -126,12 +144,38 @@ function initial(): Session {
 export const useStudio = create<Session>(() => initial());
 export const setStudio = useStudio.setState;
 if (studio) {
-  useStudio.subscribe(({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege, tools }) => {
+  useStudio.subscribe((s) => {
+    const {
+      topic,
+      path,
+      variant,
+      single,
+      interval,
+      symbol,
+      index,
+      lesson,
+      made,
+      solfege,
+      classic,
+      neck,
+      tools,
+    } = s;
+    const kept = {
+      topic,
+      path,
+      variant,
+      single,
+      interval,
+      symbol,
+      index,
+      lesson,
+      made,
+      solfege,
+      classic,
+      tools,
+    };
     try {
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify({ topic, path, variant, single, interval, symbol, index, lesson, made, solfege, tools }),
-      );
+      localStorage.setItem(storageKey, JSON.stringify({ ...kept, ...(neck && { neck }) }));
     } catch {
       /* Optional */
     }
