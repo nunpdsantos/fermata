@@ -38,10 +38,13 @@ for (const size of SIZES)
       for (const grade of grades) {
         await page.locator('.ft-grades button').nth(grade - 1).click();
         await look(`the steps of grade ${grade}`);
-        const count = await page.locator('.ft-steps button').count();
+        // Each with the oval of a note; under the ear's last ones there is a way to a theory lesson as well.
+        const own = page.locator('.ft-steps button:has(> i)');
+        const count = await own.count();
+        await expect(page.locator('.ft-steps button')).toHaveCount(count + (name === 'ear' && grade === 5 ? 1 : 0));
         steps += count;
         for (let s = 0; s < count; s++) {
-          await page.locator('.ft-steps button').nth(s).click();
+          await own.nth(s).click();
           await expect(page.locator('.ft-dots')).toBeVisible();
           const screens = await page.locator('.ft-dots i').count();
           for (let k = 0; k < screens; k++) {

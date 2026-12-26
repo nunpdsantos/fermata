@@ -90,3 +90,17 @@ for (const [w, h] of [[320, 568], [375, 667], [667, 375], [1280, 720]] as const)
     expect(ring).toBeLessThanOrEqual(name.y + name.height * 0.3);
     await context.close();
   });
+
+test('the ear of grade 5 leads to the theory lesson on every kind of 7th chord, and Back returns', async ({ browser }) => {
+  const { context, page, errors } = await visit(browser, '/');
+  await page.evaluate(() => localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true, past: true })));
+  await page.goto('/');
+  await page.locator('.ft-line').nth(3).tap();
+  await page.locator('.ft-grades button').nth(4).tap();
+  await page.getByRole('button', { name: /^All the 7th chords/ }).tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seventh Chord Quality Recognition');
+  await page.goBack();
+  await expect(page.getByRole('button', { name: /^All the 7th chords/ })).toBeVisible();
+  expect(errors).toEqual([]);
+  await context.close();
+});

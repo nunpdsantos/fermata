@@ -61,7 +61,7 @@
       await shown('#learn-panel button, #learn-panel a');
     },
     async practise() {
-      await menu('Practise');
+      await menu('Quiz');
       await shown('#drill-panel button');
     },
     async played() {
