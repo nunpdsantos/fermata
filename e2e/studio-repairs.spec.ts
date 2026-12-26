@@ -26,6 +26,8 @@ test('Back returns to the lesson Explore was opened from; "Home" is home, with t
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await allTools(page);
   await expect(page.locator('.ft-guitar')).toBeVisible();
+  // Through the simple Explore, as it was opened.
+  await page.goBack();
   await page.goBack();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await page.locator('#tab-home').tap();
