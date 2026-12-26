@@ -188,7 +188,10 @@ describe('Two voices', () => {
     await click('Start');
     // The last thing told to the screen: that the tune is over, and its follower is not.
     const end = (4 + sum(tune.beats)) * PACES[0];
-    const last = audio.phrases.at(-1)!.findLastIndex((n) => n.volume === 0 && Math.abs(n.at - end) < 1e-6);
+    const last = audio.phrases
+      .at(-1)!
+      .map((n) => n.volume === 0 && Math.abs(n.at - end) < 1e-6)
+      .lastIndexOf(true);
     expect(last).toBeGreaterThan(0);
     await act(async () => audio.on!.onNotePlay(last));
     expect(heading()).toBe('Now listen to the end');
