@@ -96,7 +96,7 @@ export default function Path() {
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
         <button onClick={() => showCourse(false)}>
-          <span aria-hidden="true">‹</span> {w('Home', 'Início', 'Inicio')}
+          <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
         <button
           className="ft-tonames"

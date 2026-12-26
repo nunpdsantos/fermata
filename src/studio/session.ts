@@ -63,6 +63,8 @@ interface Session {
   kept: boolean;
   /** Explore was opened from Learn's map: Back returns there. Never saved. */
   map: boolean;
+  /** Which of the three places in the bar is on screen, if either of the first two is. Never saved. */
+  at: 'home' | 'lessons' | null;
   /** A first visit: Learn opens on the first tune, and the notes get their Dó Ré Mi. Never saved. */
   welcome: boolean;
 }
@@ -87,6 +89,7 @@ function initial(): Session {
     tools: false,
     kept: false,
     map: false,
+    at: null,
     welcome: false,
   };
   if (!studio) return s;

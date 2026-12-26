@@ -141,7 +141,7 @@ export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }
 export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
 /** What a screen's "Home" does: StudioView gives it the way there; on its own, a lesson closes. */
-export const Leave = createContext(closeLesson);
+export const Where = createContext('');
 onLearnTab(closeLesson);
 const bit = (screens: number, step: number) => (screens >> step) & 1;
 /** Most of a lesson, more than half of its screens, has been played: the rest may be gone past. */

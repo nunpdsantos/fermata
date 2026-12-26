@@ -135,11 +135,11 @@
   display: flex;
   align-items: center;
 }
-/* The way to the map, on every screen of the course. */
-.ft-tomap {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+/* Where in the course the screen is. */
+.ft-where {
+  color: var(--ft-dim);
+  font-size: 14px;
+  white-space: nowrap;
 }
 .ft-lesson .ft-question:focus {
   outline: none;

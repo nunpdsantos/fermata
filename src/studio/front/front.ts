@@ -247,6 +247,11 @@ export const openHome = () => {
   showPath('learn');
   setStudio({ lesson: false });
 };
+/** The map of the lessons, the same way. */
+export const openCourse = () => {
+  openHome();
+  showCourse(true);
+};
 // The Learn tab goes home, from a lesson, from a song and from the first tune played again.
 onLearnTab(() => {
   closeLesson();

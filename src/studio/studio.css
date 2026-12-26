@@ -1330,3 +1330,25 @@ html[data-metro-room] .ft-frame {
     animation-duration: 0s !important;
   }
 }
+
+/* Three places, the same on every screen: home, the map of the lessons, and Explore. */
+.ft-paths .app-mark {
+  display: none;
+}
+@media (max-width: 640px) {
+  .ft-studio .app-topbar > div.flex:first-child {
+    display: none;
+  }
+  .ft-studio .app-topbar > .ft-paths {
+    margin-right: auto;
+    gap: 16px;
+  }
+  .ft-studio .app-topbar .ft-paths .app-mark {
+    display: block;
+  }
+  #tab-home {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
