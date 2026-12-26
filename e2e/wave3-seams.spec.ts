@@ -749,7 +749,11 @@ for (const v of [PHONE, LAPTOP]) {
     // readers and not drawn (e2e/explore-tools-audit.spec.ts).
     expect(seen.learn).toEqual(base.learn);
     expect(seen.level1).toEqual(base.level1);
-    expect(seen.explore).toEqual(['Explorar', ...base.explore]);
+    // The circle's inner ring holds minor keys only (26 December 2026): Gm stands where the mode's G° (vi°) did.
+    const circle = base.explore.findIndex((x, k) => x === 'G°' && base.explore[k + 1] === 'vi°');
+    expect(circle >= 0, 'the circle is on the laptop\'s page').toBe(v === LAPTOP);
+    const explore = circle < 0 ? base.explore : [...base.explore.slice(0, circle), 'Gm', ...base.explore.slice(circle + 2)];
+    expect(seen.explore).toEqual(['Explorar', ...explore]);
     // Drill's one top heading, for screen readers and not drawn (December 2026).
     expect(seen.drill).toEqual(['Treino', ...base.drill]);
     // Explore's "⋯": the same items, then Afinador, Metrónomo and (2026-11-12) Comunicar problema — on his phone (390 px) with "Pesquisar" first:

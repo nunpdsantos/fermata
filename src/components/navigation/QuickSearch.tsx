@@ -355,13 +355,26 @@ export function QuickSearch() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder={studio ? w('A lesson, a song, a chord…', 'Uma aula, uma canção, um acorde…', 'Una lección, una canción, un acorde…') : t('search.placeholder')}
+                  placeholder={studio ? w('Lesson, song, chord…', 'Aula, canção, acorde…', 'Lección, canción, acorde…') : t('search.placeholder')}
                   className="flex-1 min-h-(--tap) bg-transparent text-sm outline-none"
                   style={{ color: 'var(--text)' }}
                 />
-                <kbd className="text-caption px-1.5 py-0.5 rounded" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--card)' }}>
-                  ESC
-                </kbd>
+                {/* A finger has no Escape key: the box closes by touching what says so. Tab does not stop here, as Escape is there for the keyboard. */}
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={t('common.close')}
+                  onClick={closeDialog}
+                  className="inline-flex items-center justify-end min-h-(--tap) min-w-(--tap) -mr-2 pr-2"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <kbd className="text-caption px-1.5 py-0.5 rounded pointer-coarse:hidden" style={{ backgroundColor: 'var(--card)' }}>
+                    ESC
+                  </kbd>
+                  <svg className="hidden pointer-coarse:block" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+                    <path d="M4 4l10 10M14 4L4 14" />
+                  </svg>
+                </button>
               </div>
               {expanded && (
                 <div ref={listRef} id={listId} role="listbox" aria-label={label} className="relative max-h-64 overflow-y-auto">

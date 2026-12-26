@@ -322,16 +322,20 @@ export function pace(taps: readonly number[]): { is: Pace; offs: number[] } {
   const gaps = last.slice(1).map((t, i) => t - last[i]);
   const usual = median(gaps);
   const offs = last.map((_, i) => (i ? (gaps[i - 1] - usual) / usual : 0));
+  // Taps in pairs are uneven, whatever their usual gap: "slower" would not help.
+  const even = offs.filter((off) => Math.abs(off) > NEAR).length < 3;
   const is =
     last.length < MAKE
       ? 'more'
-      : usual < 60 / 200
-        ? 'fast'
-        : usual > 60 / 40
-          ? 'slow'
-          : offs.some((off) => Math.abs(off) > NEAR)
-            ? 'uneven'
-            : Math.round(60 / usual);
+      : !even
+        ? 'uneven'
+        : usual < 60 / 200
+          ? 'fast'
+          : usual > 60 / 40
+            ? 'slow'
+            : offs.some((off) => Math.abs(off) > NEAR)
+              ? 'uneven'
+              : Math.round(60 / usual);
   return { is, offs };
 }
 

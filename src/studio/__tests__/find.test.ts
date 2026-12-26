@@ -46,6 +46,10 @@ describe('what the search finds of the course', () => {
     ['ritmo', 'skill.rhythm'],
     ['teste', 'room.quiz'],
     ['how to read music', 'skill.read'],
+    // No name has every word: what has most of them.
+    ['ler notas no piano', 'skill.read'],
+    ['ler notas no piano', 'lesson.names'],
+    ['aprender a tocar piano', 'lesson.tune'],
   ])('"%s" finds %s', (query, id) => {
     expect(ids(query)).toContain(id);
   });

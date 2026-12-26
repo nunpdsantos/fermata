@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
 import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Mark, type Sign } from './glyphs';
-import { columnsOf, figuresOf, held, layOut, LOWER, S, type Look, type Size, type Written } from './layOut';
+import {
+  columnsOf,
+  figuresOf,
+  held,
+  isLong,
+  layOut,
+  LOWER,
+  S,
+  type Look,
+  type Size,
+  type Written,
+} from './layOut';
 import { NoteShape, Ties } from './NoteShape';
 import type { Change } from './pulse';
 import { sizeOf, type Clef, type OneClef } from './staff';
@@ -41,6 +52,8 @@ interface Props {
   guides?: readonly { n: number; name: string }[];
   /** Another voice on the same staff, paler: its stems go down if it is the lower one, and those of `notes` the other way. */
   other?: { notes: readonly Written[]; low?: boolean };
+  /** Whether it takes the whole width of a wide screen; by its own shape, unless it is one of several lines. */
+  across?: boolean;
 }
 
 /** Each clef's outline, and the staff space it names. */
@@ -54,8 +67,6 @@ const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
 const READABLE = 7.95;
 /** The same for the names beside the clef (13.6). */
 const GUIDED = 8.85;
-/** A line this many times longer than it is high wants the whole width of a wide screen (lesson.css, data-long). */
-const LONG = 3.4;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
 
@@ -98,6 +109,7 @@ export function Score({
   clef,
   guides,
   other,
+  across,
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
@@ -235,7 +247,7 @@ export function Score({
       className="ft-paper"
       data-size={size}
       data-grand={grand || undefined}
-      data-long={width / height > LONG || undefined}
+      data-long={(across ?? isLong({ width, height })) || undefined}
     >
       <div
         ref={window}

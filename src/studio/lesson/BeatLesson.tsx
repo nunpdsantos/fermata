@@ -127,6 +127,7 @@ function Round(props: RoundProps) {
     return result;
   };
   function start() {
+    nearly.begin();
     taps.current = [];
     setJudged(null);
     setOver(false);
@@ -139,7 +140,8 @@ function Round(props: RoundProps) {
     player.strike(SKIN, 0.2, alone ? 0.65 : 0.35);
     const t = (when - player.began()) / 1000;
     // Tapping while it is still time to listen is not wrong, only early.
-    if (!on || t < times[0] - GAP / 2) return;
+    if (!on) return;
+    if (t < times[0] - GAP / 2) return nearly.soon();
     taps.current = [...taps.current, t];
     tell();
   }
@@ -151,7 +153,7 @@ function Round(props: RoundProps) {
         over
           ? good
             ? props.won
-            : nearly(judged).title
+            : nearly.say(judged).title
           : !on
             ? props.ask
             : listening
@@ -160,7 +162,7 @@ function Round(props: RoundProps) {
                 ? props.alone
                 : props.tapping
       }
-      copy={good ? props.after?.(judged) : over ? nearly(judged).why : props.hint}
+      copy={good ? props.after?.(judged) : over ? nearly.say(judged).why : props.hint}
       stage={
         <Drum call={on && !listening} hit={hit}>
           {at === null ? w('Tap', 'Bate', 'Toca') : ((((at + lead) % (group ?? 4)) + 4) % 4) + 1}

@@ -23,7 +23,7 @@
   padding-inline: clamp(20px, 4vw, 72px);
   grid-template-columns: 1fr auto 1fr;
 }
-@media (min-width: 1101px) {
+@media (min-width: 1280px) {
   .ft-studio .app-topbar > .ft-tools {
     gap: 10px;
   }

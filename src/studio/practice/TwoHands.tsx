@@ -97,6 +97,7 @@ export function TwoHands({
   function start(to: number, tried: number) {
     const d = duets[to];
     const pace = paces[Math.min(tried, paces.length - 1)] * FEELS[d.high.unit ?? 1].pace;
+    nearly.begin();
     played.current = { high: [], low: [] };
     setRound(to);
     setMisses(tried);
@@ -125,7 +126,8 @@ export function TwoHands({
   function hit(hand: Hand, when: number) {
     player.strike(tone(PITCH[hand]), 0.25, 0.7);
     const t = (when - player.began()) / 1000;
-    if (!on || t < (leadOf(duet) - 0.5 * gridOf(duet[hand])) * gap) return;
+    if (!on) return;
+    if (t < (leadOf(duet) - 0.5 * gridOf(duet[hand])) * gap) return nearly.soon();
     played.current[hand] = [...played.current[hand], { t, n: 0 }];
     setRead({ ...read, [hand]: judge(hand, duet, gap) });
   }
@@ -169,7 +171,9 @@ export function TwoHands({
   /** The hand to look at again, when it is only one of the two. */
   const off = over && two ? taps.filter((h) => !read[h]?.good) : [];
   /** What the one hand that taps did; of two, only whether either did anything. */
-  const slip = nearly((two ? taps.map((h) => read[h]).find((r) => r?.hits.length) : read[taps[0]]) ?? null);
+  const slip = nearly.say(
+    (two ? taps.map((h) => read[h]).find((r) => r?.hits.length) : read[taps[0]]) ?? null,
+  );
   const drum = (hand: Hand) => (
     <div key={hand} data-hand={hand}>
       <Drum

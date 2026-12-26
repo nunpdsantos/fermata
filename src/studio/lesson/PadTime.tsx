@@ -53,6 +53,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
   function start() {
     const tried = good ? 0 : misses;
     const pace = PACES[Math.min(tried, PACES.length - 1)];
+    nearly.begin();
     played.current = [];
     setMisses(tried);
     setRead(null);
@@ -73,6 +74,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
     // The chord rings until the next one is due.
     const until = from.find((b) => b > beat + 0.5) ?? lengthOf(asked);
     const early = !on || beat < -0.5;
+    if (on && early) nearly.soon();
     player.strike(shape(chord).notes, early ? 0.6 : Math.max(0.3, (until - beat) * gap * 0.96), 0.55);
     if (early) return;
     played.current = [...played.current, { t, n: chord }];
@@ -96,7 +98,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           good ? (
             won
           ) : (
-            nearly(read).title
+            nearly.say(read).title
           )
         ) : listening ? (
           <>
@@ -116,7 +118,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           ask
         )
       }
-      copy={good ? wonCopy : !on && (over ? nearly(read).why : copy)}
+      copy={good ? wonCopy : !on && (over ? nearly.say(read).why : copy)}
       stage={
         <Pads
           player={player}

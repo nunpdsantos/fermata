@@ -15,7 +15,9 @@ export default function Names() {
   // The list opens at the learner's level, with the lesson they are at in sight.
   const row = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
-    row.current?.closest('section')?.scrollIntoView?.();
+    const level = row.current?.closest('section');
+    // At the first one there is nothing to go past: scrolled to, its name was half under the title.
+    if (level?.previousElementSibling) level.scrollIntoView?.();
     row.current?.scrollIntoView?.({ block: 'nearest' });
   }, []);
   return (

@@ -266,7 +266,7 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await page.locator('.ft-go').click();
   await next(page).click();
   // Its exercises first: three notes by ear. Gone past, they are not offered again.
-  await expect(page.locator('.ft-overline')).toHaveText('Ear');
+  await expect(page.locator('.ft-overline')).toHaveText('✓ A tune by ear, done. Next: Ear');
   await expect(page.locator('.ft-frame h1')).toHaveText('C D E');
   await page.locator('.ft-go').click();
   for (let i = 0; i < 3; i++) await next(page).click();

@@ -547,7 +547,11 @@ for (const v of [PHONE, LAPTOP]) {
     // The whole of Explore: the same words, plus that one — and, first, the
     // view's one top heading, read by screen readers and not drawn (audit
     // 2026-11-18, Q14: Explore had no h1; e2e/explore-tools-audit.spec.ts).
-    expect(seen.explore.filter((t) => t !== 'Progressão')).toEqual(['Explorar', ...main.explore]);
+    // The circle's inner ring holds minor keys only (26 December 2026): Gm stands where the mode's G° (vi°) did.
+    const circle = main.explore.findIndex((x, k) => x === 'G°' && main.explore[k + 1] === 'vi°');
+    expect(circle >= 0, 'the circle is on the laptop\'s page').toBe(v === LAPTOP);
+    const explore = circle < 0 ? main.explore : [...main.explore.slice(0, circle), 'Gm', ...main.explore.slice(circle + 2)];
+    expect(seen.explore.filter((t) => t !== 'Progressão')).toEqual(['Explorar', ...explore]);
     // Learn's overview: unchanged above the level grid (same words, every button where it was), the two track cards below it.
     // The review queue counts months from today, so the number falls as they pass: the words are compared, not the count.
     const undated = (words: string[]) => words.map((x) => x.replace(/daqui a \d+ meses/, 'daqui a N meses'));

@@ -203,7 +203,11 @@ const ENTRIES: readonly Entry[] = [
   ),
 ];
 
-/** The rows for what was typed, the nearest first: every word of it must be there, by its beginning. */
+/**
+ * The rows for what was typed, the nearest first: every word of it, by its
+ * beginning. If nothing has them all, whatever has the most of them, and more
+ * than half: "ler notas no piano" is about reading, though no lesson says all three.
+ */
 export function findInCourse(query: string, most = 6): Found[] {
   const typed = fold(query).trim();
   const all = wordsOf(query);
@@ -214,8 +218,11 @@ export function findInCourse(query: string, most = 6): Found[] {
     have.some((h) =>
       word.length < 3 ? h === word : h.startsWith(word) || (h.length > 4 && word.startsWith(h)),
     );
+  const has = ENTRIES.map((e) => words.filter((x) => met(e.words, x)).length);
+  const best = Math.max(...has);
+  if (best <= words.length / 2) return [];
   return ENTRIES.flatMap((e, i) => {
-    if (!words.every((x) => met(e.words, x))) return [];
+    if (has[i] < best) return [];
     const named = e.names.some((n) => n === typed)
       ? 0
       : e.names.some((n) => words.every((x) => met(wordsOf(n), x)))
