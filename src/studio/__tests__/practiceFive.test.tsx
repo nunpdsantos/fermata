@@ -112,7 +112,7 @@ describe('by ear', () => {
   it.each([0, 1, 2, 4])('scales, screen %i: up or down, the one heard is the answer', async (screen) => {
     const NAME: Record<Scaled, string> = {
       major: 'Major',
-      minor: 'Minor',
+      minor: screen === 1 ? 'Natural minor' : 'Minor',
       dorian: 'Dorian',
       mixolydian: 'Mixolydian',
       harmonic: 'Harmonic minor',

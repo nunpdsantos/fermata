@@ -380,6 +380,11 @@ export function useEar(step: EarStep, player: Player): Screens {
   );
   /** Which scale: up, or now and then down. */
   const modes = useModes();
+  /** Among three minors the plain one has a name of its own. */
+  const called = (k: Scaled, from: readonly Scaled[]) =>
+    k === 'minor' && from.includes('melodic')
+      ? w('Natural minor', 'Menor natural', 'Menor natural')
+      : modes[k];
   const scale = (props: StepProps, label: string, all: (typeof made.scales)[number], copy: string) => (
     <Quiz
       {...props}
@@ -391,10 +396,10 @@ export function useEar(step: EarStep, player: Player): Screens {
       cards={all.map(({ kind: k, notes, flats, from }): Card => ({
         notes: HIDDEN,
         shown: write({ notes, flats }),
-        options: options(from.map((x) => modes[x])),
+        options: options(from.map((x) => called(x, from))),
         right: from.indexOf(k),
-        yes: say.yes + modes[k].toLowerCase(),
-        no: w('No, ', 'Não, ', 'No, ') + modes[k].toLowerCase(),
+        yes: say.yes + called(k, from).toLowerCase(),
+        no: w('No, ', 'Não, ', 'No, ') + called(k, from).toLowerCase(),
         span: { over: WIDE_VIEW },
       }))}
       hear={({ notes, shown }, finished) => {

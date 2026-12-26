@@ -329,6 +329,25 @@
 .ft-lesson .ft-choices[data-tight='long'] button:is([data-verdict], [data-answer])::before {
   display: block;
 }
+/* Four answers of two lines have no room for a third: the ✓ goes before the small line, or in the corner of a drawing. */
+.ft-lesson .ft-choices[data-four] button:has(small)::before {
+  content: none;
+}
+.ft-lesson .ft-choices[data-four] button:is([data-verdict], [data-answer]) small::before {
+  content: '✓\00a0\00a0' / '';
+  font-weight: 700;
+}
+.ft-lesson .ft-choices[data-four] button[data-verdict='wrong'] small::before {
+  content: '✗\00a0\00a0' / '';
+}
+.ft-lesson .ft-choices[data-four] button:has(.ft-contour) {
+  position: relative;
+}
+.ft-lesson .ft-choices[data-four] button:has(.ft-contour)::before {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+}
 .ft-lesson .ft-actions button:disabled {
   opacity: 0.45;
 }
@@ -908,7 +927,12 @@
   background: color-mix(in srgb, var(--ft-rule) 40%, var(--bg));
 }
 .ft-whole .ft-score .ft-clef text {
-  font-size: 16px;
+  font-size: 22px;
+}
+@media (max-width: 380px) {
+  .ft-whole .ft-score .ft-clef text {
+    font-size: 24px;
+  }
 }
 .ft-whole .ft-paper {
   --tall: clamp(54px, (100cqh - 266px) / 4, 110px);
@@ -1518,7 +1542,7 @@
     --least: 0px;
   }
   .ft-whole .ft-score .ft-clef text {
-    font-size: 20px;
+    font-size: 24px;
   }
   .ft-choices button {
     min-height: 58px;
