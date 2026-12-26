@@ -8,6 +8,8 @@ export function useModes(): Record<Mode | Heard | Look | 'melodic' | 'chromatic'
     major: w('Major', 'Maior', 'Mayor'),
     minor: w('Minor', 'Menor', 'Menor'),
     dorian: w('Dorian', 'Dórico', 'Dórico'),
+    lydian: w('Lydian', 'Lídio', 'Lidio'),
+    phrygian: w('Phrygian', 'Frígio', 'Frigio'),
     mixolydian: w('Mixolydian', 'Mixolídio', 'Mixolidio'),
     harmonic: w('Harmonic minor', 'Menor harmónica', 'Menor armónica'),
     melodic: w('Melodic minor', 'Menor melódica', 'Menor melódica'),

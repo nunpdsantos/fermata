@@ -72,8 +72,8 @@ export function crash(gap: number, at: number): Score {
   return { notes, at: notes.map(() => undefined), length: (at + 2) * gap };
 }
 const HILL = [0, 2, 4, 5, 7, 5, 4, 2, 0];
-const HILL_BEATS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 2];
-export const CUT: Tune = { notes: HILL, beats: HILL_BEATS, short: HILL.map((_, i) => i) };
+const HILL_BEATS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 4];
+export const CUT: Tune = { notes: HILL, beats: HILL_BEATS, short: HILL.slice(1).map((_, i) => i) };
 export const SMOOTH: Tune = { notes: HILL, beats: HILL_BEATS, slurs: [[0, HILL.length - 1]] };
 export type Touch = Level | 'short' | 'smooth';
 export const LEVELS: readonly Level[] = ['pp', 'p', 'f', 'ff'];
@@ -86,8 +86,7 @@ export const touched = (touch: Touch): Tune => {
   return { ...tune, levels: [{ at: 0, is: touch }] };
 };
 const STEPS = [0, 2, 4, 5, 7, 9, 11, 12];
-const LASTS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.5];
-const swell = (levels: Tune['levels'], notes = STEPS): Tune => ({ notes, beats: LASTS, levels });
+const swell = (levels: Tune['levels'], notes = STEPS): Tune => ({ notes, beats: notes.map(() => 1), levels });
 export type Going = 'short' | 'smooth' | 'louder' | 'softer';
 /** Up or down a scale, and louder or softer on the way, whichever way it goes. */
 export const GOINGS: readonly { is: Going; tune: Tune }[] = [
@@ -138,7 +137,6 @@ export const IN_TURN: Tune = {
 export const BROKEN: readonly {
   notes: readonly number[];
   root: number;
-  minor?: true;
   from: readonly number[];
 }[] = [
   { notes: [0, 7, 4, 7], root: 0, from: [0, 5, 7] },
@@ -246,7 +244,12 @@ export const GRACE_TUNE: Tune<Sound> = { ...joined(GRACE), bar: 3, up: 1, span: 
 /** Under it C and G, held as bagpipes hold them. */
 export function drone(gap: number, lead: number, beats: number): Score {
   const notes = Array.from({ length: Math.ceil((beats - 1) / 3) }, (_, bar) =>
-    [48, 55].map((n) => ({ note: tone(n), at: (lead + 1 + bar * 3) * gap, duration: gap * 3, volume: 0.26 })),
+    [48, 55].map((n) => ({
+      note: tone(n),
+      at: (lead + 1 + bar * 3) * gap,
+      duration: gap * Math.min(3, beats - 1 - bar * 3),
+      volume: 0.26,
+    })),
   ).flat();
   return { notes, at: notes.map(() => undefined), length: (lead + beats) * gap };
 }

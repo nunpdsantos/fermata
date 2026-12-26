@@ -156,6 +156,26 @@ const NINTH: readonly Lesson[] = [
   { id: 'ornament', name: ['Ornaments', 'Ornamentos', 'Adornos'], open: 'ornament' },
   { id: 'whole', name: ['A whole piece', 'Uma peça inteira', 'Una pieza entera'], open: 'whole' },
 ];
+const BUILDING: readonly Lesson[] = [
+  {
+    id: 'soft',
+    name: ['Two softer sevenths', 'Duas sétimas mais suaves', 'Dos séptimas más suaves'],
+    open: 'soft',
+  },
+  { id: 'away', name: ['Changing key', 'Mudar de tom', 'Cambiar de tono'], open: 'away' },
+  {
+    id: 'secondary',
+    name: ['The fifth of the fifth', 'A dominante da dominante', 'La dominante de la dominante'],
+    open: 'secondary',
+  },
+  { id: 'odd', name: ['Five and seven beats', 'Cinco e sete tempos', 'Cinco y siete tiempos'], open: 'odd' },
+  { id: 'colours', name: ['Two more modes', 'Mais dois modos', 'Dos modos más'], open: 'colours' },
+  {
+    id: 'form',
+    name: ['The shape of a piece', 'A forma de uma peça', 'La forma de una pieza'],
+    open: 'form',
+  },
+];
 export const LEVELS: readonly Level[] = [
   {
     grade: 1,
@@ -230,6 +250,12 @@ export const LEVELS: readonly Level[] = [
     name: ['Real pieces', 'Peças a sério', 'Piezas de verdad'],
     end: ['Read a whole piece', 'Ler uma peça inteira', 'Leer una pieza entera'],
     lessons: NINTH,
+  },
+  {
+    grade: 5,
+    name: ['Shapes and colours', 'Formas e cores', 'Formas y colores'],
+    end: ['Hear the shape of a piece', 'Ouvir a forma de uma peça', 'Oír la forma de una pieza'],
+    lessons: BUILDING,
   },
 ];
 /** The levels as they were numbered until release 37, each by its first lesson: what a save from then calls the learner's level. */

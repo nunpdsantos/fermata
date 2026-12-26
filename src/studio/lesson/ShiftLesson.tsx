@@ -80,7 +80,7 @@ export default function ShiftLesson() {
               right: from.indexOf(signature),
               yes: say.yes + major(signature),
               no: w('No, ', 'Não, ', 'No, ') + signsOf(signature) + ': ' + major(signature),
-              span: { over: 21 },
+              span: { under: 2, over: 21 },
             }))}
             hear={(card: Card, finished) =>
               player.line(

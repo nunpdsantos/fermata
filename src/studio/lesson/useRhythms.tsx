@@ -30,6 +30,7 @@ export function useRhythms(player: Player) {
       beats: notes.map((x) => x.beats!),
       bar: card.bar,
       unit: card.unit,
+      groups: card.groups,
       changes: card.changes,
       ties: notes.flatMap((x, i) => (x.tie ? [i] : [])),
     };

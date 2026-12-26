@@ -80,6 +80,12 @@ export const LESSONS = {
   round: ['tune', 'hear', 'ear', 'first', 'second'],
   penta: ['climb', 'two', 'look', 'ear', 'play', 'time'],
   blues: ['climb', 'ear', 'bars', 'time', 'read', 'solo'],
+  soft: ['add', 'look', 'ear', 'play', 'time'],
+  away: ['hear', 'ear', 'tap', 'key', 'read', 'time'],
+  secondary: ['raise', 'hear', 'ear', 'line', 'song'],
+  odd: ['hear', 'ear', 'sign', 'tap', 'play', 'time'],
+  colours: ['lydian', 'phrygian', 'look', 'ear', 'read', 'time'],
+  form: ['hear', 'ear', 'letter', 'read', 'time'],
 } as const satisfies Record<TrialLesson, readonly string[]>;
 export type LessonId = TrialLesson;
 interface Lessons {
