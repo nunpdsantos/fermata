@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPitchClass as pc } from '../../core/constants/notes';
 import type { TimedNote } from '../../core/services/audio';
@@ -240,6 +241,19 @@ describe('home', () => {
     // Played once, it is still there for whoever asks.
     await click(/^I already play/);
     expect(screen.getByRole('button', { name: 'Play it again' })).toBeTruthy();
+  });
+  it('says what was finished until its screen has gone, in development too, where every screen is taken away and put back', async () => {
+    useFront.setState({ played: true, tune: false, filled: 'high' });
+    const home = render(
+      <StrictMode>
+        <Home />
+      </StrictMode>,
+    );
+    await act(async () => {});
+    expect(document.querySelector('.ft-won')!.textContent).toContain('Low and high');
+    home.unmount();
+    await act(async () => {});
+    expect(useFront.getState().filled).toBeNull();
   });
   it('sends on to the chords whoever plays already and has done nothing else, and says what was finished', async () => {
     useFront.setState({ past: true, tune: false });

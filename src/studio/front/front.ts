@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { FRONT_KEY, readSteps } from '../courseSave';
@@ -255,6 +256,24 @@ export const play = (free: 'along' | 'chords') => {
   showFree(free);
   exploreFromMap(false);
 };
+/**
+ * What was just finished, for the screens that show it, until the one it was
+ * shown on has gone. In development React takes every new screen away and puts
+ * it back at once: that is not going.
+ */
+export function useFilled() {
+  const here = useRef(false);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+      queueMicrotask(() => {
+        if (!here.current) useFront.setState({ filled: null });
+      });
+    };
+  }, []);
+  return useFront((s) => s.filled);
+}
 /** Home offers the lesson for people who already play. */
 export const useForPlayers = () => {
   const runs = useCourse().places.key.runs;
