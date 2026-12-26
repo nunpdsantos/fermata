@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Sign } from './glyphs';
+import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Mark, type Sign } from './glyphs';
 import { columnsOf, figuresOf, held, layOut, LOWER, S, type Look, type Size, type Written } from './layOut';
-import { NoteShape } from './NoteShape';
+import { NoteShape, Ties } from './NoteShape';
+import type { Change } from './pulse';
 import { sizeOf, type Clef, type OneClef } from './staff';
 import { usePlaces } from './usePlaces';
 
@@ -27,6 +28,8 @@ interface Props {
   bar?: number;
   /** Beats before the first whole bar. */
   up?: number;
+  /** Another bar on the way, whose time signature is always written. */
+  changes?: readonly Change[];
   meter?: boolean;
   /** The key signature: so many sharps, or below nought so many flats. */
   signature?: number;
@@ -86,6 +89,7 @@ export function Score({
   size,
   bar = 4,
   up,
+  changes,
   meter,
   signature,
   unit,
@@ -96,7 +100,17 @@ export function Score({
   const { w } = useWords();
   const place = usePlaces();
   const under = named ? 'named' : eight && !clef ? 'eight' : 'plain';
-  const more = { bar, up, meter, key: signature, unit, clef, guides: guides?.map((g) => g.n), tap: !!pick };
+  const more = {
+    bar,
+    up,
+    changes,
+    meter,
+    key: signature,
+    unit,
+    clef,
+    guides: guides?.map((g) => g.n),
+    tap: !!pick,
+  };
   const columns = other && columnsOf([notes, other.notes], { ...more, size });
   const beside =
     other &&
@@ -158,13 +172,23 @@ export function Score({
   /** Which of the two staves a place in the drawing is on, and where there. */
   const where = (at: number, sign?: Sign, base = grand && at < LOWER / 2 + 2 ? LOWER : 0) =>
     place(at - base, sign, grand ? (base ? 'lower' : 'upper') : undefined);
+  const marks: Record<Mark, string> = {
+    trill: w('trill', 'trilo', 'trino'),
+    mordent: w('mordent', 'mordente', 'mordente'),
+    turn: w('turn', 'grupeto', 'grupeto'),
+    short: w('short trill', 'trilo curto', 'trino corto'),
+  };
   const said = placed.map((n) =>
     n.hidden
       ? '?'
       : (n.turned ? clefs[n.turned.clef] + ', ' : '') +
+        (n.meter ? figuresOf(n.meter.bar, n.meter.unit).join('/') + ', ' : '') +
         (n.n === null
           ? w('rest', 'pausa', 'silencio')
-          : n.heads.map((h, i) => where(h.at, h.sign, i ? undefined : n.base)).join(' + ')) +
+          : (n.grace ? where(n.graceAt!, n.grace.sign, n.base) + ' → ' : '') +
+            n.heads.map((h) => where(h.at, h.sign, h.base)).join(' + ')) +
+        (n.mark ? ' · ' + marks[n.mark] : '') +
+        (n.tie ? ' · ' + w('tied', 'ligada', 'ligada') : '') +
         (n.name ? ' (' + n.name + ')' : '') +
         lasts(n.beats),
   );
@@ -278,6 +302,20 @@ export function Score({
                   />
                 )),
               )}
+            {placed.map(
+              ({ meter: its }, i) =>
+                its &&
+                staves.map((base) =>
+                  figuresOf(its.bar, its.unit).map((n, k) => (
+                    <Figure
+                      key={i + '/' + base + '/' + k}
+                      n={n}
+                      x={its.x * S + 1}
+                      y={y(base + (k ? 1 : 3))}
+                    />
+                  )),
+                ),
+            )}
             {silent.map(({ x, base }) => (
               <rect
                 key={x + '/' + base}
@@ -327,6 +365,7 @@ export function Score({
                 <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} />
               ),
             )}
+            <Ties placed={placed} y={y} />
           </svg>
           <svg className="ft-clef" viewBox={`0 0 ${room * S} ${height * S}`} aria-hidden="true">
             <g className="ft-lines">

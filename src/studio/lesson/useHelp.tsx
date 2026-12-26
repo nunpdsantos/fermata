@@ -60,6 +60,16 @@ export function useHelp(octave: ReturnType<typeof useOctave>, { notes, clef, tur
     name(5) +
     w(' is between the two dots', ' está entre os dois pontos', ' está entre los dos puntos');
   const says = () => {
+    // Every clef points at one note of its own.
+    if (turns?.some((t) => t.clef === 'alto' || t.clef === 'tenor'))
+      return (
+        name(7) +
+        w(': the curl. ', ': a volta. ', ': la curva. ') +
+        name(5) +
+        w(': between the dots. ', ': entre os pontos. ', ': entre los puntos. ') +
+        name(0) +
+        w(': where it points.', ': para onde aponta.', ': donde señala.')
+      );
     if (turns)
       return (
         name(0) +

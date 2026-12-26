@@ -340,5 +340,10 @@ export function over({ roots, tune }: Ground, low: number, gap: number, lead = 0
   return { notes, at: notes.map(() => undefined), length: (lead + from.at(-1)! + tune.beats.at(-1)!) * gap };
 }
 /** Another line under or over the learner's own, from the key `low`, after `lead` beats. */
-export const beside = (line: Line, low: number, gap: number, lead: number, loudness = 0.45): Score =>
-  later(sung(line, low, gap, loudness), lead * gap);
+export const beside = (
+  line: Pick<Tune<Sound>, 'notes' | 'beats'>,
+  low: number,
+  gap: number,
+  lead: number,
+  loudness = 0.45,
+): Score => later(sung(line, low, gap, loudness), lead * gap);

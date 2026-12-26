@@ -6,11 +6,13 @@ import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import {
+  barAt,
   beatUnder,
   countedIn,
   exact,
   FEELS,
   GAP,
+  lasting,
   starts,
   sung,
   together,
@@ -170,6 +172,7 @@ export function Quiz({
             signature={card.signature}
             unit={card.unit}
             clef={card.clef}
+            changes={card.changes}
             // To the ear, the other voice would give it away.
             other={byEar && !answered ? undefined : card.other}
             pick={options ? undefined : pick}
@@ -275,6 +278,9 @@ interface LineProps extends StepProps {
   known?: boolean;
   /** Another voice on the same staff (staff.ts): it is heard with this one. */
   other?: Tune['other'];
+  /** Tied notes, and another bar on the way (staff.ts). */
+  ties?: Tune['ties'];
+  changes?: Tune['changes'];
 }
 /** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
@@ -304,19 +310,21 @@ export function ReadLine({
   unit,
   known,
   other,
+  ties,
+  changes,
 }: LineProps) {
   const { w } = useWords();
   const called = useNames(flats);
   const say = useSlip(flats);
-  const written = write({ notes, beats, bar, flats, signature, turns, up });
+  const written = write({ notes, beats, bar, flats, signature, turns, up, ties, changes });
   const octave = useOctave(player, span, clef);
   const eight = useEight(player);
   const help = useHelp(octave, { notes, clef, turns });
   const [found, setFound] = useState(0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
-  /** Where the notes to play stand in the line, rests left out. */
-  const spots = notes.flatMap((n, i) => (n === null ? [] : [i]));
+  /** Where the notes to play stand in the line, rests left out, and what is tied to the note before. */
+  const spots = notes.flatMap((n, i) => (n === null || ties?.includes(i) ? [] : [i]));
   const tune = spots.map((i) => octave.at(notes[i]!));
   const finished = found === tune.length;
   /** The note to play, as the line counts them; past its end once all are played. */
@@ -353,6 +361,8 @@ export function ReadLine({
         signature={signature}
         clef={clef}
         up={upTo(begins[i])}
+        // Counted from the first note, which is why it goes with one line only.
+        changes={changes}
         unit={unit}
         guides={size ? undefined : help.guides}
         other={other && beats && beside({ notes, beats, bar, flats, signature, other })}
@@ -430,10 +440,13 @@ export function ReadLine({
             label: w('Hear it', 'Ouvir', 'Oírla'),
             off: !finished && !known,
             run: () =>
-              other && beats
+              (other || ties) && beats
                 ? player.phrase(
                     'line',
-                    together(sung({ notes, beats }, octave.low, gap), ...besides({ other }, octave.low, gap)),
+                    together(
+                      sung({ notes, beats, ties }, octave.low, gap),
+                      ...besides({ other }, octave.low, gap),
+                    ),
                   )
                 : player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
           },
@@ -455,8 +468,8 @@ interface TimeProps extends StepProps {
   drum?: boolean;
   /** Heard first and played back: it is seen once it has been tried. */
   echo?: boolean;
-  /** Who plays along, after `lead` beats. */
-  band?: (gap: number, lead: number) => Sounds;
+  /** Who plays along with a tune, after `lead` beats: for as long as it lasts, or the learner waits for the end. */
+  band?: (gap: number, lead: number, tune: Tune<Sound>) => Sounds;
   /** For each of the tunes, when they are not all the same. */
   won: string | readonly string[];
   wonCopy?: ReactNode;
@@ -505,7 +518,7 @@ export function InTime({
   const listening = on && (at === null || at < 0);
   const good = over && !!read?.good;
   const last = round === tunes.length - 1;
-  const { bar = BAR, unit, up = 0 } = tune;
+  const { bar = BAR, unit } = tune;
   const from = starts(tune.beats);
   const leadOf = (t: Tune<Sound>) => (echo ? lengthOf(t) : leadIn(t));
   const tell = (t: Tune<Sound>, g: number) => {
@@ -528,7 +541,7 @@ export function InTime({
       beatUnder(beats, lead, pace, t, gridOf(t)),
       ...besides(t, octave.low, pace, lead),
       ...(model ? [{ ...model, at: model.at.map(() => undefined) }] : []),
-      ...(band ? [band(pace, lead)] : []),
+      ...(band ? [band(pace, lead, t)] : []),
     );
     player.phrase('round', sounds, () => {
       setOver(true);
@@ -550,7 +563,7 @@ export function InTime({
       const i = from.filter((b) => b <= beat).length - 1;
       // In a rest the drum still answers, shortly.
       if (tune.notes[i] === null) strike(i - 1, 0.12);
-      else strike(i, tune.beats[i] * gap);
+      else strike(i, lasting(tune, i) * gap);
     } else if (drum) strike(0, 0.4);
   }
   function look(i: number): Look | undefined {
@@ -568,9 +581,8 @@ export function InTime({
       ? -1
       : from.filter((b) => b <= at).length - 1;
   /** What is counted: beats, or in 6/8 eighth notes. */
-  const step = countedIn(unit);
-  const all = bar / step;
-  const count = at === null ? null : (((Math.floor((at - up) / step) % all) + all) % all) + 1;
+  const here = at === null ? null : barAt(at, tune);
+  const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
   const notes = write(tune).map((x, i) => (help.counts ? { ...x, name: help.counts[i] } : x));
   return (
     <Page
@@ -643,6 +655,7 @@ export function InTime({
         unit={unit}
         clef={tune.clef}
         up={tune.up}
+        changes={tune.changes}
         named={!!help.counts}
         guides={help.guides}
         other={beside(tune)}
@@ -732,6 +745,7 @@ export function Watch({
         unit={tune.unit}
         clef={tune.clef}
         up={tune.up}
+        changes={tune.changes}
         other={beside(tune)}
       />
       <Actions

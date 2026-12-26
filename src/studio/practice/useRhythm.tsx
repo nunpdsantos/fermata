@@ -10,7 +10,19 @@ import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
 import { leadIn, sizeOf, type Sound, type Tune } from '../lesson/staff';
 import { useWords } from '../words';
-import { gaps, HEAR, pairs, seeded, taps, twoHands, values, type Cell } from './make';
+import {
+  gaps,
+  HEAR,
+  isChanging,
+  metered,
+  orders,
+  pairs,
+  seeded,
+  taps,
+  twoHands,
+  values,
+  type Cell,
+} from './make';
 import type { Screens } from './Practice';
 import type { RhythmStep } from './skills';
 import { TwoHands } from './TwoHands';
@@ -18,12 +30,12 @@ import { TwoHands } from './TwoHands';
 /** Seconds to a beat, for rhythms with four notes in one, slower after each miss. */
 const SLOW = [60 / 60, 60 / 50, 60 / 42];
 const PACES = [60 / 72, 60 / 60, 60 / 50];
-const QUICK: readonly RhythmStep[] = ['sixteenths', 'off', 'triplets', 'mixed'];
+const QUICK: readonly RhythmStep[] = ['sixteenths', 'off', 'triplets', 'mixed', 'across'];
 /** One rhythm for each hand. */
 type Hands = 'hands' | 'both';
 const forHands = (step: RhythmStep): step is Hands => step === 'hands' || step === 'both';
 /** Counted by eighth notes, or halves of a beat, as it is written. */
-const SLOWER: readonly RhythmStep[] = [...QUICK, 'silent', 'quick'];
+const SLOWER: readonly RhythmStep[] = [...QUICK, 'silent', 'quick', 'ties', 'beat', 'bars'];
 const E = 4;
 const tuneOf = (cell: Cell, unit?: number): Tune<Sound> => ({
   notes: cell.map((b) => (b < 0 ? null : E)),
@@ -39,10 +51,12 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
   const { which, hear, written } = useRhythms(player);
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
-    if (forHands(step))
-      return { hands: twoHands(rnd, 3, step), values: [], gaps: [], pairs: [], taps: taps(step, rnd) };
+    const none = { hands: [], values: [], gaps: [], pairs: [], metered: [], orders: [] };
+    if (forHands(step)) return { ...none, hands: twoHands(rnd, 3, step), taps: taps(step, rnd) };
+    if (isChanging(step))
+      return { ...none, metered: metered(step, rnd), orders: orders(step, rnd), taps: taps(step, rnd) };
     return {
-      hands: [],
+      ...none,
       values: values(step, rnd),
       gaps: gaps(step, rnd),
       pairs: pairs(step, rnd),
@@ -112,14 +126,36 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
     ],
     hands: ['', ''],
     both: ['', ''],
+    ties: [
+      w('Hear a note that goes on', 'Ouve a nota que continua', 'Oye la nota que sigue'),
+      w('Two notes, one sound', 'Duas notas, um só som', 'Dos notas, un solo sonido'),
+    ],
+    across: [
+      w('Listen between the beats', 'Ouve entre os tempos', 'Escucha entre los tiempos'),
+      w('Off the beat all the way', 'Sempre fora do tempo', 'Siempre fuera del tiempo'),
+    ],
+    beat: [
+      w('Follow the eighth notes', 'Segue as colcheias', 'Sigue las corcheas'),
+      w('The eighth note stays the same', 'A colcheia não muda', 'La corchea no cambia'),
+    ],
+    bars: [
+      w('Count every bar', 'Conta cada compasso', 'Cuenta cada compás'),
+      w(
+        'The beat stays, the bar changes',
+        'O tempo fica, o compasso muda',
+        'El pulso sigue, el compás cambia',
+      ),
+    ],
   };
   const [ask, won] = about[step];
   const [heard] = HEAR[step];
   /** Under the notes: how they are counted; among very short ones, only where a beat begins. */
   const names =
-    QUICK.includes(step) && step !== 'off'
+    QUICK.includes(step) && step !== 'off' && step !== 'across'
       ? starts(heard.beats).map((b) => (b % 1 ? '' : String((b % heard.bar!) + 1)))
-      : (heard.unit ? countsOf : counts)(heard, w('&', 'e', 'y'));
+      : (heard.unit || heard.changes ? countsOf : counts)(heard, w('&', 'e', 'y'));
+  /** "3/4". */
+  const figures = ({ bar = 4, unit }: Pick<Tune, 'bar' | 'unit'>) => figuresOf(bar, unit).join('/');
   const beats = (n: number) =>
     sizeOf(n) + ' ' + (n <= 1 ? w('beat', 'tempo', 'tiempo') : w('beats', 'tempos', 'tiempos'));
   const eighths = (n: number) =>
@@ -198,6 +234,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
       ),
     };
   }
+  const no = w('No, ', 'Não, ', 'No, ');
   return {
     hear: (props) => (
       <Watch
@@ -212,118 +249,188 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
         meter
       />
     ),
-    value: (props) => (
-      <Quiz
-        {...props}
-        label={w('How long', 'Quanto dura', 'Cuánto dura')}
-        cards={made.values.map(({ show, unit, bar, inEighths, options, right }): Card => {
-          const size = inEighths ? eighths : beats;
-          return {
-            ask: inEighths
-              ? w('How many eighth notes long?', 'Dura quantas colcheias?', '¿Cuántas corcheas dura?')
-              : bar
-                ? w('How many beats in ', 'Quantos tempos em ', '¿Cuántos tiempos en ') +
-                  figuresOf(bar, unit).join('/') +
-                  '?'
-                : show.length > 1
-                  ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
-                  : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),
-            notes: written(tuneOf(show)),
-            rhythm: { ...tuneOf(show, unit), bar: unit === 1.5 ? 6 : Infinity },
-            options: options.map((n) => ({ label: inEighths ? n : sizeOf(n), said: size(n) })),
-            right: options.indexOf(right),
-            yes: say.yes + size(right),
-            no: w('No, ', 'Não, ', 'No, ') + size(right),
-            bar: Infinity,
-            unit,
-          };
-        })}
-        copy={
-          step === 'halves'
-            ? w('The half note is the beat.', 'A mínima é o tempo.', 'La blanca es el tiempo.')
-            : step === 'meters' &&
-              w('The lower number says.', 'O número de baixo diz.', 'Lo dice el número de abajo.')
-        }
-        hear={hear}
-        more={another}
-        help
-      />
-    ),
-    gap: (props) => {
-      const byEar = !!made.gaps[0]?.byEar;
-      return (
+    meter:
+      made.metered.length > 0 &&
+      ((props) => (
         <Quiz
           {...props}
-          label={say.fill}
-          ask={
-            byEar
-              ? w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')
-              : step === 'rests'
-                ? w('Which rest is missing?', 'Que pausa falta?', '¿Qué silencio falta?')
-                : w('Which note is missing?', 'Que figura falta?', '¿Qué figura falta?')
-          }
+          label={say.look}
+          ask={w('Which time signature?', 'Que compasso é?', '¿Qué compás es?')}
           copy={
-            byEar
-              ? undefined
-              : step === 'three'
-                ? w(
-                    'Each bar holds three beats.',
-                    'Cada compasso tem três tempos.',
-                    'Cada compás tiene tres tiempos.',
-                  )
-                : w(
-                    'Each bar holds four beats.',
-                    'Cada compasso tem quatro tempos.',
-                    'Cada compás tiene cuatro tiempos.',
-                  )
+            step === 'beat'
+              ? w(
+                  'The beams show each beat.',
+                  'As barras mostram cada tempo.',
+                  'Las barras muestran cada tiempo.',
+                )
+              : w(
+                  'Count the beats in the bar.',
+                  'Conta os tempos do compasso.',
+                  'Cuenta los tiempos del compás.',
+                )
           }
-          cards={made.gaps.map(({ cells, gap, options, bar, unit }): Card => ({
-            notes: cells.flatMap((c, i) =>
-              i === gap ? [{ n: E, beats: long(c), hidden: true }] : written(tuneOf(c)),
-            ),
-            shown: written(tuneOf(cells.flat())),
-            // The hidden one is counted too: so many beats are missing.
-            rhythm: {
-              ...tuneOf(
-                cells.flatMap((c, i) => (i === gap ? [long(c)] : c)),
-                unit,
-              ),
-              bar,
-            },
-            options: options.map((c) => ({ label: <Rhythm tune={tuneOf(c, unit)} />, said: spoken(c) })),
-            right: options.findIndex((c) => c.join() === cells[gap].join()),
-            yes: byEar
-              ? w('Yes, that was it', 'Sim, era isso', 'Sí, era eso')
-              : bar === 3
-                ? w('Yes, that makes three', 'Sim, assim dá três', 'Sí, así suman tres')
-                : w('Yes, that makes four', 'Sim, assim dá quatro', 'Sí, así suman cuatro'),
-            no: byEar
-              ? w('No, listen again', 'Não, ouve outra vez', 'No, escucha otra vez')
-              : bar === 3
-                ? w('No, count to three', 'Não, conta até três', 'No, cuenta hasta tres')
-                : w('No, count to four', 'Não, conta até quatro', 'No, cuenta hasta cuatro'),
-            bar,
-            unit,
+          cards={made.metered.map(({ tune, options, right }): Card => ({
+            notes: written(tune),
+            rhythm: tune,
+            options: options.map((x) => ({ label: figures(x) })),
+            right,
+            yes: say.yes + figures(tune),
+            no: no + figures(tune),
+            bar: tune.bar,
+            unit: tune.unit,
           }))}
           hear={hear}
-          byEar={byEar}
-          more={say.another}
-          help={!byEar}
+          more={another}
+          help
         />
-      );
-    },
-    which: (props) => (
-      <Quiz
-        {...props}
-        label={say.ears}
-        ask={say.which}
-        cards={which(made.pairs, 0)}
-        hear={hear}
-        byEar
-        rows
-        more={w('Another one', 'Outro', 'Otro')}
-      />
-    ),
+      )),
+    value:
+      made.values.length > 0 &&
+      ((props) => (
+        <Quiz
+          {...props}
+          label={w('How long', 'Quanto dura', 'Cuánto dura')}
+          cards={made.values.map(({ show, unit, bar, inEighths, options, right, tied }): Card => {
+            const size = inEighths ? eighths : beats;
+            const ties = tied ? show.map((_, i) => i).slice(1) : undefined;
+            return {
+              ask: inEighths
+                ? w('How many eighth notes long?', 'Dura quantas colcheias?', '¿Cuántas corcheas dura?')
+                : bar
+                  ? w('How many beats in ', 'Quantos tempos em ', '¿Cuántos tiempos en ') +
+                    figuresOf(bar, unit).join('/') +
+                    '?'
+                  : show.length > 1
+                    ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
+                    : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),
+              notes: written({ ...tuneOf(show), ties }),
+              rhythm: { ...tuneOf(show, unit), ties, bar: unit === 1.5 ? 6 : Infinity },
+              options: options.map((n) => ({ label: inEighths ? n : sizeOf(n), said: size(n) })),
+              right: options.indexOf(right),
+              yes: say.yes + size(right),
+              no: w('No, ', 'Não, ', 'No, ') + size(right),
+              bar: Infinity,
+              unit,
+            };
+          })}
+          copy={
+            step === 'halves'
+              ? w('The half note is the beat.', 'A mínima é o tempo.', 'La blanca es el tiempo.')
+              : step === 'meters'
+                ? w('The lower number says.', 'O número de baixo diz.', 'Lo dice el número de abajo.')
+                : step === 'ties' && w('Add up the two notes.', 'Soma as duas notas.', 'Suma las dos notas.')
+          }
+          hear={hear}
+          more={another}
+          help
+        />
+      )),
+    gap:
+      made.gaps.length > 0 &&
+      ((props) => {
+        const byEar = !!made.gaps[0]?.byEar;
+        return (
+          <Quiz
+            {...props}
+            label={say.fill}
+            ask={
+              byEar
+                ? w('What is hidden?', 'O que está escondido?', '¿Qué está oculto?')
+                : step === 'rests'
+                  ? w('Which rest is missing?', 'Que pausa falta?', '¿Qué silencio falta?')
+                  : w('Which note is missing?', 'Que figura falta?', '¿Qué figura falta?')
+            }
+            copy={
+              byEar
+                ? undefined
+                : step === 'three'
+                  ? w(
+                      'Each bar holds three beats.',
+                      'Cada compasso tem três tempos.',
+                      'Cada compás tiene tres tiempos.',
+                    )
+                  : w(
+                      'Each bar holds four beats.',
+                      'Cada compasso tem quatro tempos.',
+                      'Cada compás tiene cuatro tiempos.',
+                    )
+            }
+            cards={made.gaps.map(({ cells, gap, options, bar, unit }): Card => ({
+              notes: cells.flatMap((c, i) =>
+                i === gap ? [{ n: E, beats: long(c), hidden: true }] : written(tuneOf(c)),
+              ),
+              shown: written(tuneOf(cells.flat())),
+              // The hidden one is counted too: so many beats are missing.
+              rhythm: {
+                ...tuneOf(
+                  cells.flatMap((c, i) => (i === gap ? [long(c)] : c)),
+                  unit,
+                ),
+                bar,
+              },
+              options: options.map((c) => ({ label: <Rhythm tune={tuneOf(c, unit)} />, said: spoken(c) })),
+              right: options.findIndex((c) => c.join() === cells[gap].join()),
+              yes: byEar
+                ? w('Yes, that was it', 'Sim, era isso', 'Sí, era eso')
+                : bar === 3
+                  ? w('Yes, that makes three', 'Sim, assim dá três', 'Sí, así suman tres')
+                  : w('Yes, that makes four', 'Sim, assim dá quatro', 'Sí, así suman cuatro'),
+              no: byEar
+                ? w('No, listen again', 'Não, ouve outra vez', 'No, escucha otra vez')
+                : bar === 3
+                  ? w('No, count to three', 'Não, conta até três', 'No, cuenta hasta tres')
+                  : w('No, count to four', 'Não, conta até quatro', 'No, cuenta hasta cuatro'),
+              bar,
+              unit,
+            }))}
+            hear={hear}
+            byEar={byEar}
+            more={say.another}
+            help={!byEar}
+          />
+        );
+      }),
+    order:
+      made.orders.length > 0 &&
+      ((props) => (
+        <Quiz
+          {...props}
+          label={say.ears}
+          ask={w('Which change was it?', 'Que mudança foi?', '¿Qué cambio era?')}
+          first={w('Listen for the strong beats', 'Ouve os tempos fortes', 'Escucha los tiempos fuertes')}
+          copy={w('It changes half way.', 'Muda a meio.', 'Cambia a la mitad.')}
+          cards={made.orders.map(({ tune, options, right }): Card => ({
+            notes: [{ n: E, hidden: true }],
+            shown: written(tune),
+            options: options.map((two) => ({ label: two.map(figures).join(' → ') })),
+            right,
+            yes: say.yes + options[right].map(figures).join(' → '),
+            no: no + options[right].map(figures).join(' → '),
+            bar: tune.bar,
+            unit: tune.unit,
+            changes: tune.changes,
+            meter: true,
+          }))}
+          hear={hear}
+          byEar
+          wordy
+          more={another}
+        />
+      )),
+    which:
+      made.pairs.length > 0 &&
+      ((props) => (
+        <Quiz
+          {...props}
+          label={say.ears}
+          ask={say.which}
+          cards={which(made.pairs, 0)}
+          hear={hear}
+          byEar
+          rows
+          more={w('Another one', 'Outro', 'Otro')}
+        />
+      )),
     tap: (props) => (
       <InTime
         {...props}

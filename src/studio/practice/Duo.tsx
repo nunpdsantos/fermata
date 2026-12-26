@@ -1,4 +1,4 @@
-import { NoteShape } from '../lesson/NoteShape';
+import { NoteShape, Ties } from '../lesson/NoteShape';
 import { CLEF } from '../lesson/glyphs';
 import { columnsOf, figuresOf, layOut, S, type Look } from '../lesson/layOut';
 import { countedIn, exact, starts } from '../lesson/pulse';
@@ -86,6 +86,7 @@ export function Duo({ duet, staff, look, names }: Props) {
         {drawn.placed.map((note, i) => (
           <NoteShape key={i} note={note} y={drawn.y} look={look?.(hand, i)} />
         ))}
+        <Ties placed={drawn.placed} y={drawn.y} />
       </g>
     );
   };

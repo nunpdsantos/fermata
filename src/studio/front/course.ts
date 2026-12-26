@@ -111,6 +111,26 @@ const EIGHTH: readonly Lesson[] = [
   },
   { id: 'ground', name: ['The bass line', 'A linha do baixo', 'La línea del bajo'], open: 'ground' },
 ];
+const NINTH: readonly Lesson[] = [
+  {
+    id: 'dominant',
+    name: ['The dominant seventh', 'A sétima da dominante', 'La séptima de dominante'],
+    open: 'dominant',
+  },
+  {
+    id: 'close',
+    name: ['Cadences in a real piece', 'Cadências numa peça a sério', 'Cadencias en una pieza real'],
+    open: 'close',
+  },
+  { id: 'modes', name: ['Modes', 'Modos', 'Modos'], open: 'modes' },
+  {
+    id: 'travel',
+    name: ['Scales from elsewhere', 'Escalas de outros lados', 'Escalas de otros lados'],
+    open: 'travel',
+  },
+  { id: 'ornament', name: ['Ornaments', 'Ornamentos', 'Adornos'], open: 'ornament' },
+  { id: 'whole', name: ['A whole piece', 'Uma peça inteira', 'Una pieza entera'], open: 'whole' },
+];
 export const LEVELS: readonly Level[] = [
   {
     grade: 1,
@@ -167,6 +187,12 @@ export const LEVELS: readonly Level[] = [
     name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
     end: ['Play the bass of a song', 'Tocar o baixo de uma canção', 'Tocar el bajo de una canción'],
     lessons: EIGHTH,
+  },
+  {
+    grade: 5,
+    name: ['Real pieces', 'Peças a sério', 'Piezas de verdad'],
+    end: ['Read a whole piece', 'Ler uma peça inteira', 'Leer una pieza entera'],
+    lessons: NINTH,
   },
 ];
 /** Every lesson in order, and the level it is in. */
@@ -240,5 +266,10 @@ export const EARNED = {
   bourree: 'pulse',
   elise: 'pulse',
   canon: 'ground',
+  mozart: 'close',
+  sailor: 'modes',
+  hava: 'travel',
+  turca: 'ornament',
+  minuet: 'whole',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;

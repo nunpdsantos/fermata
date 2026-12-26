@@ -72,6 +72,25 @@ export function pulse({
   events.sort((a, b) => a.note.at - b.note.at);
   return { notes: events.map((e) => e.note), at: events.map((e) => e.at), length: (beats + lead) * gap };
 }
+/** Another bar from some beat on, counted from the first note; what is felt in it, when that is not a quarter note. */
+export interface Change {
+  at: number;
+  bar: number;
+  unit?: number;
+}
+interface Bars {
+  bar?: number;
+  up?: number;
+  unit?: number;
+  changes?: readonly Change[];
+}
+/** The bar a beat stands in: where it began, how long it is, and what it is felt in. */
+export function barAt(beat: number, { bar = 4, up = 0, unit = 1, changes = [] }: Bars) {
+  const now = changes.filter((c) => c.at <= beat).at(-1) ?? { at: up, bar, unit };
+  // A line without bars is one bar without an end.
+  const past = Math.floor(exact(beat - now.at) / now.bar);
+  return { from: exact(now.at + (past && past * now.bar)), bar: now.bar, unit: now.unit ?? 1 };
+}
 /** Does a bar begin here, `b` beats after the first tick? A tune may begin `up` beats before its first whole bar. */
 const barsAt = (lead: number, up: number, bar: number) => (b: number) => exact(b - lead - up) % bar === 0;
 /** A dry tick on every beat, the first of each bar stronger: it leaves the notes to the learner. */
@@ -124,13 +143,25 @@ export function sixes(beats: number, lead: number, gap = GAP, bar = 3, up = 0, u
     length: (beats + lead) * gap,
   };
 }
-/** What is heard under a rhythm while it goes by: a tick on every beat, or in 6/8 on every eighth note. */
-export const under = (
-  beats: number,
-  lead: number,
-  gap: number,
-  { bar, unit, up }: { bar?: number; unit?: number; up?: number },
-) => (unit && unit !== 1 ? sixes(beats, lead, gap, bar, up, unit) : ticks(beats, lead, gap, bar, up));
+/** What is heard under a rhythm while it goes by: a tick on every beat, or in 6/8 on every eighth note; where the bar changes, by the bar that has begun. */
+export function under(beats: number, lead: number, gap: number, tune: Bars): Score {
+  const { bar, unit, up, changes = [] } = tune;
+  if (!changes.length)
+    return unit && unit !== 1 ? sixes(beats, lead, gap, bar, up, unit) : ticks(beats, lead, gap, bar, up);
+  const cuts = [0, ...changes.map((c) => c.at), beats];
+  const parts = [{ bar, unit, up }, ...changes].map((its, i) => {
+    const part = under(cuts[i + 1] - cuts[i], i ? 0 : lead, gap, { ...its, up: i ? 0 : up });
+    // What ends a stretch of it, and is not heard, is where the next begins.
+    const until = i === changes.length ? part.notes.length : -1;
+    const by = i ? (cuts[i] + lead) * gap : 0;
+    return {
+      notes: part.notes.slice(0, until).map((n) => ({ ...n, at: n.at + by })),
+      at: part.at.slice(0, until).map((b) => (b === undefined ? b : exact(b + cuts[i]))),
+      length: part.length + by,
+    };
+  });
+  return together(...parts);
+}
 /** Several things at once, in the order they come. */
 export function together(...scores: readonly Score[]): Score {
   const events = scores.flatMap((s) => s.notes.map((note, i) => ({ note, at: s.at[i] })));
@@ -153,20 +184,24 @@ export const between = (beats: number, lead: number, gap = GAP, grid = 0.5, told
   };
 };
 /** What is heard under a rhythm, with all its notes told: the shortest too. */
-export const beatUnder = (
-  beats: number,
-  lead: number,
-  gap: number,
-  tune: { bar?: number; unit?: number; up?: number },
-  grid: number,
-): Score => {
-  const told = PARTS[tune.unit ?? 1] ?? 1;
+export const beatUnder = (beats: number, lead: number, gap: number, tune: Bars, grid: number): Score => {
+  const units = [tune, ...(tune.changes ?? [])].map((x) => PARTS[x.unit ?? 1] ?? 1);
+  const told = Math.max(...units);
   const beat = under(beats, lead, gap, tune);
   return grid < told ? together(beat, between(beats, lead, gap, grid, told)) : beat;
 };
-/** A tune by itself, from half steps above `low`; each note's `at` is its place in the tune, and a rest is told and not heard. */
+/** How long a note goes on: into those tied to it, too. */
+export function lasting(
+  { beats, ties = [] }: { beats: readonly number[]; ties?: readonly number[] },
+  i: number,
+) {
+  let all = beats[i];
+  for (let k = i + 1; ties.includes(k); k++) all += beats[k];
+  return all;
+}
+/** A tune by itself, from half steps above `low`; each note's `at` is its place in the tune, and a rest is told and not heard; nor is a note tied to the one before, which goes on. */
 export function sung(
-  tune: { notes: readonly (number | null)[]; beats: readonly number[] },
+  tune: { notes: readonly (number | null)[]; beats: readonly number[]; ties?: readonly number[] },
   low: number,
   gap = GAP,
   loudness = 0.75,
@@ -176,8 +211,8 @@ export function sung(
     notes: tune.notes.map((n, i) => ({
       note: tone(low + (n ?? 0)),
       at: from[i] * gap,
-      duration: tune.beats[i] * gap * 0.96,
-      volume: n === null ? 0 : loudness,
+      duration: lasting(tune, i) * gap * 0.96,
+      volume: n === null || tune.ties?.includes(i) ? 0 : loudness,
     })),
     at: tune.notes.map((_, i) => i),
     length: sum(tune.beats) * gap,

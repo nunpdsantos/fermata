@@ -135,7 +135,7 @@ export const perform = (page: Page, notes: readonly (number | null)[]) =>
 
 
 /** The same by the clock, from the moment the first note lights, for lines with notes too short to be waited for one by one. */
-export const playByClock = (page: Page, notes: readonly number[], beats: readonly number[], gap: number) =>
+export const playByClock = (page: Page, notes: readonly (number | null)[], beats: readonly number[], gap: number) =>
   page.evaluate(([notes, beats, gap]) => {
     const watch = new MutationObserver(() => {
       if (!document.querySelector('.ft-here[data-look="on"]')) return;
@@ -143,7 +143,7 @@ export const playByClock = (page: Page, notes: readonly number[], beats: readonl
       const from = performance.now();
       let at = 0;
       for (const [i, note] of notes.entries()) {
-        setTimeout(() => document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click(), at * gap - (performance.now() - from));
+        if (note !== null) setTimeout(() => document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click(), at * gap - (performance.now() - from));
         at += beats[i];
       }
     });
@@ -202,7 +202,7 @@ export type Step =
   /** A line that goes by, or several, one after another. */
   | ['time', ...(readonly (number | null)[])[]]
   /** A line that goes by, with very short notes: how many beats each lasts, and how long a beat is in milliseconds. */
-  | ['clock', readonly number[], readonly number[], number]
+  | ['clock', readonly (number | null)[], readonly number[], number]
   /** Rhythms to tap back. */
   | ['echo', readonly Beats[]]
   /** Notes one by one until they make a chord, one round after another. */
@@ -269,7 +269,7 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
       }
     } else if (step[0] === 'clock') {
       const [, notes, beats, gap] = step;
-      await playByClock(page, notes.map((n) => low + n), beats, gap);
+      await playByClock(page, notes.map((n) => (n === null ? null : low + n)), beats, gap);
       await main(page).click();
       await expect(page.locator('.ft-score .ft-head[data-look="right"]').nth(1)).toBeVisible({ timeout: 20_000 });
       await look(name + ', going by');

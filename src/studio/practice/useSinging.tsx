@@ -5,8 +5,8 @@ import type { Sound, Tune } from '../lesson/staff';
 import { useNames } from '../lesson/useNames';
 import { usePhrases } from '../lesson/usePhrases';
 import { useWords } from '../words';
-import { beneath, dress, flatsOf, seeded, type Random } from './make';
-import { keysOf, melody, phrases, POOLS, SUNG, type Pool } from './makeHeard';
+import { beneath, dress, flatsOf, seeded, shuffled, type Random } from './make';
+import { flatsFor, keysOf, melody, phrases, POOLS, SUNG, type Pool } from './makeHeard';
 import type { Screens } from './Practice';
 import { Sing } from './Sing';
 import type { SingStep } from './skills';
@@ -31,6 +31,11 @@ const ALONG: Record<SingStep, readonly number[]> = {
   signs: [-3, -1, 1, 2, 4, 6, 8, 9],
   jumps: [0, 11, 12, 11, 5, 4, 0],
   clefs: [],
+  four: [-4, -2, 0, 1, 3, 5, 7, 8],
+  modes: [2, 4, 5, 7, 9, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2],
+  // Every key there is: without a scale, the half step is all there is to hold on to.
+  free: [0, 1, 2, 3, 4, 3, 2, 1, 0],
+  all: [],
 };
 
 /** So many notes at a time, from one pool and then the other. */
@@ -39,7 +44,10 @@ const lines = (pools: readonly Pool[], how: readonly number[], rnd: Random) => {
   return how.map((_, i) => {
     const k = i % pools.length;
     const { signature } = POOLS[pools[k]];
-    return { notes: made[k][i], flats: flatsOf(signature), ...dress(POOLS[pools[k]]) };
+    const notes = made[k][i];
+    // Without a key each line says itself which of its notes are flats.
+    const flats = pools[k] === 'free' ? flatsFor(notes) : flatsOf(signature);
+    return { notes, flats, ...dress(POOLS[pools[k]]) };
   });
 };
 
@@ -47,19 +55,22 @@ const lines = (pools: readonly Pool[], how: readonly number[], rnd: Random) => {
 export function useSinging(step: SingStep): Screens {
   const { w } = useWords();
   const say = usePhrases();
-  const name = useNames();
   const { pools, back, read, say: aloud } = SUNG[step];
+  const name = useNames(flatsOf(POOLS[pools[0]].signature));
+  const all = step === 'sight' || step === 'all';
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
-    const kinds = keysOf(step);
+    // Of everything there is, something else each time.
+    const pools = step === 'all' ? shuffled(SUNG.all.pools, rnd) : SUNG[step].pools;
+    const kinds = step === 'all' ? pools.slice(3).map((p) => POOLS[p]) : keysOf(step);
     const tunes = (count: number, full: boolean) =>
       Array.from({ length: count }, (_, i) => melody(kinds[i % kinds.length], rnd, { full }));
     return {
       back: lines(pools, back, rnd),
       read: lines(pools, read, rnd),
       // One in each of the clefs.
-      say: aloud ? tunes(step === 'clefs' ? kinds.length : 2, step === 'sight') : [],
-      tunes: step === 'sight' || step === 'clefs' ? tunes(3, step === 'sight') : [],
+      say: aloud ? tunes(step === 'clefs' ? kinds.length : 2, all) : [],
+      tunes: all || step === 'clefs' ? tunes(3, all) : [],
       duets:
         step === 'two'
           ? Array.from({ length: 6 }, () => ({
@@ -74,7 +85,7 @@ export function useSinging(step: SingStep): Screens {
   const along: Tune = {
     notes,
     beats:
-      step === 'keys' || step === 'signs'
+      step === 'keys' || step === 'signs' || step === 'four'
         ? [1, 1, 2, 2, 1, 1, 2, 2]
         : notes.map((_, i) => (i === notes.length - 1 ? 4 : step === 'one' ? 2 : 1)),
     ...dress(POOLS[pools[0]]),

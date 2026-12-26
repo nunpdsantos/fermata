@@ -4,10 +4,18 @@
  * held to the rules written here by makeHeard.test.ts. Notes are half steps
  * from the lesson's C.
  */
-import type { Place } from '../lesson/chords';
+import { FLATTED, type Place } from '../lesson/chords';
 import { sizeOf, type Pair } from '../lesson/intervals';
-import { chordOf, KINDS, turned, type Kind, type Position } from '../lesson/minors';
-import { chordOf as four, KINDS as FOUR, type Kind as Four } from '../lesson/sounds';
+import { chordOf, HARMONIC, KINDS, turned, type Kind, type Position } from '../lesson/minors';
+import { DOMINANT, FAR, MODE, type Cadence, type Far, type Mode } from '../lesson/pieces';
+import {
+  chordOf as four,
+  KINDS as FOUR,
+  MELODIC,
+  STRANGE,
+  WHOLES,
+  type Kind as Four,
+} from '../lesson/sounds';
 import { stepOf } from '../lesson/staff';
 import {
   dress,
@@ -28,6 +36,7 @@ import {
   until,
   voices,
   walk,
+  WHITE,
   type Notes,
   type Random,
 } from './make';
@@ -55,7 +64,13 @@ type Pool =
   | 'jumps'
   | 'bass'
   | 'tenor'
-  | 'alto';
+  | 'alto'
+  | 'sharps4'
+  | 'flats4'
+  | 'minor4'
+  | 'dorian'
+  | 'mixolydian'
+  | 'free';
 export const POOLS: Record<Pool, Notes> = {
   one: { pool: [0, 2, 4, 5, 7], fresh: [], home: 0, leap: 4 },
   three: { pool: [0, 2, 4], fresh: [], home: 0, leap: 2 },
@@ -78,7 +93,17 @@ export const POOLS: Record<Pool, Notes> = {
   bass: { pool: OCTAVE, fresh: OCTAVE, clef: 'bass', home: 0, leap: 2 },
   tenor: { pool: OCTAVE, fresh: OCTAVE, clef: 'tenor', home: 0, leap: 2 },
   alto: { pool: major(0, 5, 17), fresh: [], span: { under: -5, over: 17 }, clef: 'alto', home: 12, leap: 2 },
+  sharps4: key(4, 4, -1),
+  flats4: key(-4, -4, -4),
+  minor4: { pool: major(8, 0, 12), fresh: [], signature: -4, home: 5, leap: 2, dark: true },
+  // On the white keys: what is fresh is the one note that is not in minor, or in major.
+  dorian: { pool: major(0, 2, 14), fresh: [11], span: { over: 14 }, home: 2, leap: 2 },
+  mixolydian: { pool: major(0, -5, 7), fresh: [5, -7], span: { under: 5, over: 7 }, home: -5, leap: 2 },
+  free: { pool: Array.from({ length: 13 }, (_, i) => i), fresh: [], home: 0, leap: 5 },
 }; // prettier-ignore
+const MODAL: readonly Pool[] = ['dorian', 'mixolydian'];
+/** In a mode, the note that says which one it is has to be heard. */
+const tells = (notes: readonly number[], { fresh }: Notes) => notes.some((n) => fresh.includes(n));
 const inMinor = ({ pool, home }: Notes) => pool.some((n) => pc(n - home) === 3);
 /** In minor, the raised seventh goes on to the note it leads to. */
 const resolves = (notes: readonly number[], kind: Notes) =>
@@ -116,12 +141,54 @@ const jumps = (count: number, rnd: Random) =>
       (count < 4 || pc(all.at(-1)!) === 0),
   );
 
+/** Do they all belong to some major scale? */
+const inOneScale = (notes: readonly number[]) =>
+  Array.from({ length: 12 }, (_, home) => home).some((home) =>
+    notes.every((n) => WHITE.includes(pc(n - home))),
+  );
+/**
+ * Notes without a key: none comes twice, no scale has them all once there are
+ * five of them, and three in a row make no chord. Each is written so that its
+ * distance from the one before can be read off the staff.
+ */
+export const freely = (count: number, rnd: Random): number[] =>
+  until(
+    () => shuffled(POOLS.free.pool, rnd).slice(0, count),
+    (all) => {
+      const by = steps(all);
+      return (
+        new Set(all.map(pc)).size === count &&
+        by.every((d) => Math.abs(d) <= 6) &&
+        // After a wide leap it turns back; a tritone goes on by a step.
+        by.every((d, i) => Math.abs(d) < 5 || i + 1 === by.length || by[i + 1] * d < 0) &&
+        by.every((d, i) => Math.abs(d) !== 6 || i + 1 === by.length || Math.abs(by[i + 1]) < 3) &&
+        by.every(
+          (d, i) => !by[i + 1] || d * by[i + 1] < 0 || !TRIADS.includes([d, by[i + 1]].map(Math.abs).join()),
+        ) &&
+        (count < 4 || !inOneScale(all)) &&
+        flatsFor(all) !== undefined
+      );
+    },
+  );
+/** Major, minor and diminished chords, note by note in one direction, in every position. */
+const TRIADS = ['4,3', '3,4', '3,3', '3,5', '5,4', '4,5', '5,3'];
+/** Which of the black keys in such a line are written as flats, so that a third looks like a third; if there is no way, nothing. */
+export const flatsFor = (notes: readonly number[]): readonly number[] | undefined => {
+  const black = [...new Set(notes.map(pc).filter((n) => !WHITE.includes(n)))];
+  const ways = Array.from({ length: 2 ** black.length }, (_, k) => black.filter((_, i) => (k >> i) & 1));
+  return ways.find((flats) => {
+    const at = notes.map((n) => stepOf(n, flats.includes(pc(n))));
+    return steps(notes).every((d, i) => LETTERS[Math.abs(d)].includes(Math.abs(at[i + 1] - at[i]) + 1));
+  });
+};
+
 /**
  * A few notes to hear and give back: never the same one twice running, nor two
  * in turns; what the step is about is in it, and one of five or more comes home.
  */
 export function phrase(pool: Pool, count: number, rnd: Random): number[] {
   if (pool === 'jumps') return jumps(count, rnd);
+  if (pool === 'free') return freely(count, rnd);
   const kind = POOLS[pool];
   const [far, most] = [WIDE[pool], pool === 'sixths' ? 9 : 7];
   const skips = far ? 0.75 : pool === 'chord' ? 0.4 : pool === 'five' ? 0.15 : 0.2;
@@ -139,6 +206,7 @@ export function phrase(pool: Pool, count: number, rnd: Random): number[] {
         (count < 5 || pc(all.at(-1)! - kind.home) === 0) &&
         (!far || wide >= (count > 4 ? 2 : 1)) &&
         resolves(all, kind) &&
+        (!MODAL.includes(pool) || tells(all, kind)) &&
         (kind.dark !== 'melodic' || topped(all, kind)) &&
         (kind.dark !== true ||
           (count < 5 && all.every((n) => pc(n - kind.home) !== 11)) ||
@@ -258,12 +326,14 @@ export interface Wide {
   pair: Pair;
   flats: readonly number[];
 }
-const LETTERS: Record<number, readonly number[]> = { 5: [4], 6: [4, 5], 7: [5], 10: [7], 11: [7], 12: [8] };
+const LETTERS: Record<number, readonly number[]> = {
+  1: [2], 2: [2], 3: [3], 4: [3], 5: [4], 6: [4, 5], 7: [5], 8: [6], 9: [6], 10: [7], 11: [7], 12: [8],
+}; // prettier-ignore
 export const WIDE_VIEW = 14;
 /** From which notes there is one of so many half steps, with at most one black key. */
 export const wides = (half: number): Wide[] =>
   Array.from({ length: WIDE_VIEW - half + 1 }, (_, i) => i).flatMap((low) => {
-    const black = [low, low + half].filter((n) => ![0, 2, 4, 5, 7, 9, 11].includes(pc(n)));
+    const black = [low, low + half].filter((n) => !WHITE.includes(pc(n)));
     if (black.length > 1) return [];
     const flats = [[], black.map(pc)].find((f) => {
       const [a, b] = [low, low + half].map((n) => stepOf(n, f.includes(pc(n))));
@@ -280,8 +350,119 @@ export function widely(sizes: readonly number[], rnd: Random, count = 5, way: 1 
   });
 }
 
+/** Sizes that lie next to each other, four of them, with this one among them. */
+export const around = (size: number, rnd: Random): number[] => {
+  const from = Math.max(1, Math.min(9, size - Math.floor(rnd() * 4)));
+  return [from, from + 1, from + 2, from + 3];
+};
+/** Any size there is, up or down, each once before any comes again, and what to choose from. */
+export const anywhere = (rnd: Random, count = 6, way?: 1 | -1) =>
+  widely(
+    Array.from({ length: 12 }, (_, i) => i + 1),
+    rnd,
+    count,
+    way,
+  ).map((wide) => ({ ...wide, from: around(Math.abs(wide.pair[1] - wide.pair[0]), rnd) }));
+
+/** Chords of five kinds: the four, and the dominant with its seventh. */
+export type Five = Four | 'dominant';
+export const FIVE: readonly Five[] = [...FOUR, 'dominant'];
+export const fiveOf = (root: number, kind: Five) =>
+  kind === 'dominant' ? DOMINANT.map((n) => n + root) : four(root, kind);
+const ROOTS_OF: Record<Five, readonly number[]> = { ...FROM, dominant: [0, 2, 4, 5] };
+/** How its black keys are written: an augmented chord has a sharp, and so has the third of E7. */
+export const flatsOfFive = (root: number, kind: Five): readonly number[] =>
+  kind === 'aug' || (kind === 'dominant' && root === 4) ? [] : FLATTED;
+/** Each kind once, and the seventh a second time; with three others to choose from. */
+export function fives(rnd: Random, count = 6) {
+  const asked = shuffled([...FIVE, 'dominant'] as Five[], rnd);
+  return several(count, (i) => {
+    const kind = asked[i];
+    const others = shuffled(
+      FIVE.filter((k) => k !== kind),
+      rnd,
+    ).slice(0, 3);
+    return {
+      kind,
+      root: one(ROOTS_OF[kind], rnd),
+      from: FIVE.filter((k) => k === kind || others.includes(k)),
+    };
+  });
+}
+/** Four to play back, note by note: two of them with a seventh. */
+export const fivesBack = (rnd: Random) => {
+  const [a, b] = shuffled([0, 2], rnd);
+  return shuffled(
+    [
+      { kind: 'dominant' as Five, root: a },
+      { kind: 'dominant' as Five, root: b },
+      { kind: one(['major', 'minor'] as const, rnd) as Five, root: 2 },
+      // From D the first, whose top note is then A flat; from C the other, up to G sharp.
+      one(
+        [
+          { kind: 'dim' as Five, root: 2 },
+          { kind: 'aug' as Five, root: 0 },
+        ],
+        rnd,
+      ),
+    ],
+    rnd,
+  );
+};
+
+/** Every scale of the course, from C or D. */
+export type Scaled = Mode | 'harmonic' | 'melodic' | Far | 'chromatic' | 'whole';
+export const EVERY: Record<Scaled, readonly number[]> = {
+  ...MODE,
+  harmonic: HARMONIC,
+  melodic: MELODIC,
+  ...FAR,
+  chromatic: STRANGE.chromatic,
+  whole: WHOLES,
+};
+/** The flats of each, from C and from D; what else is black is a sharp. */
+const FLAT_IN: Record<Scaled, readonly [fromC: readonly number[], fromD: readonly number[]]> = {
+  major: [[], []],
+  minor: [[3, 8, 10], [10]],
+  dorian: [[3, 10], []],
+  mixolydian: [[10], []],
+  harmonic: [[3, 8], [10]],
+  melodic: [[3], []],
+  spanish: [[1, 8, 10], [3, 10]],
+  hungarian: [[3, 8], [10]],
+  chromatic: [[], []],
+  whole: [[], [10]],
+}; // prettier-ignore
+export const scaleOf = (kind: Scaled, root: 0 | 2, down = false) => ({
+  notes: (down ? [...EVERY[kind]].reverse() : EVERY[kind]).map((n) => n + root),
+  flats: kind === 'chromatic' && down ? [1, 3, 6, 8, 10] : FLAT_IN[kind][root ? 1 : 0],
+});
+/** Scales to tell apart: every one of these before any comes again; with `down`, some of them the other way. */
+export function scales(kinds: readonly Scaled[], rnd: Random, count: number, down = false) {
+  const asked = [...shuffled(kinds, rnd), ...shuffled(kinds, rnd)];
+  return several(count, (i) => {
+    const kind = asked[i];
+    const others = shuffled(
+      kinds.filter((k) => k !== kind),
+      rnd,
+    ).slice(0, 3);
+    return {
+      kind,
+      ...scaleOf(kind, one([0, 2] as const, rnd), down && rnd() < 0.5),
+      from: kinds.filter((k) => k === kind || others.includes(k)),
+    };
+  });
+}
+/** One from each family to play back, on as few black keys as it has. */
+export const scalesBack = (rnd: Random) => [
+  { kind: 'dorian' as Scaled, ...scaleOf('dorian', 2) },
+  ...shuffled(['harmonic', 'spanish', 'hungarian'] as const, rnd)
+    .slice(0, 1)
+    .map((kind) => ({ kind: kind as Scaled, ...scaleOf(kind, 0) })),
+];
+
 /** How a line of chords ends. */
-export type Cadence = 'authentic' | 'plagal' | 'half' | 'deceptive';
+export type { Cadence };
 /** The last two chords of each. */
 export const ENDINGS: Record<Cadence, readonly [Place, Place]> = {
   authentic: [5, 1],
@@ -415,6 +596,7 @@ export function melody(kind: Notes, rnd: Random, { bars = 4, full = false } = {}
       resolves(sung, kind) &&
       (kind.dark !== 'melodic' || topped(sung, kind)) &&
       (kind.dark !== true || leads(sung, kind)) &&
+      (!MODAL.some((p) => POOLS[p] === kind) || tells(sung, kind)) &&
       chord.includes(pc(notes[0])),
   );
   const { sung: notes, beats } = drawn;
@@ -461,6 +643,16 @@ export const SUNG: Record<
   signs: { pools: ['sharps3', 'flats3', 'minor3'], back: [3, 4, 4], read: [5, 6, 6], say: true },
   jumps: { pools: ['jumps'], back: [3, 3, 3], read: [5, 6], say: false },
   clefs: { pools: ['bass', 'alto', 'tenor'], back: [], read: [5, 5, 6], say: true },
+  four: { pools: ['flats4', 'sharps4', 'minor4'], back: [3, 4, 4], read: [5, 6, 6], say: true },
+  modes: { pools: ['dorian', 'mixolydian'], back: [4, 4, 5], read: [5, 6], say: true },
+  free: { pools: ['free'], back: [3, 3, 4], read: [4, 4, 5], say: false },
+  // Whatever the course has been through; useSinging.tsx deals them out.
+  all: {
+    pools: ['sharps4', 'flats4', 'minor4', 'melodic', 'dorian', 'mixolydian', 'bass', 'alto', 'tenor'],
+    back: [],
+    read: [6, 6, 7],
+    say: true,
+  },
 };
 /** The tunes of grade 2's last step are in three keys. */
 export const keysOf = (step: SingStep): readonly Notes[] =>

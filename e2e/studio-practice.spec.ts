@@ -23,7 +23,7 @@ const skill = async (page: Page, i: number) => {
   await on(page, 'skill');
 };
 /** The third and the fourth by themselves: two together take a test as long as it may. */
-const GRADES = [[1, 2], [3], [4]] as const;
+const GRADES = [[1, 2], [3], [4], [5]] as const;
 for (const size of SIZES)
   for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing']] as const)
     for (const grades of GRADES)

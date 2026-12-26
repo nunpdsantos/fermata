@@ -329,6 +329,25 @@
 .ft-lesson .ft-choices[data-tight='long'] button:is([data-verdict], [data-answer])::before {
   display: block;
 }
+/* Four answers of two lines have no room for a third: the ✓ goes before the small line, or in the corner of a drawing. */
+.ft-lesson .ft-choices[data-four] button:has(small)::before {
+  content: none;
+}
+.ft-lesson .ft-choices[data-four] button:is([data-verdict], [data-answer]) small::before {
+  content: '✓\00a0\00a0' / '';
+  font-weight: 700;
+}
+.ft-lesson .ft-choices[data-four] button[data-verdict='wrong'] small::before {
+  content: '✗\00a0\00a0' / '';
+}
+.ft-lesson .ft-choices[data-four] button:has(.ft-contour) {
+  position: relative;
+}
+.ft-lesson .ft-choices[data-four] button:has(.ft-contour)::before {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+}
 .ft-lesson .ft-actions button:disabled {
   opacity: 0.45;
 }
@@ -646,6 +665,9 @@
   width: min(100%, 150px);
   height: 62px;
 }
+.ft-lesson .ft-choices[data-four] button .ft-contour {
+  height: 42px;
+}
 .ft-actions .mic-switch-icon {
   display: inline-block;
   vertical-align: -3px;
@@ -905,7 +927,12 @@
   background: color-mix(in srgb, var(--ft-rule) 40%, var(--bg));
 }
 .ft-whole .ft-score .ft-clef text {
-  font-size: 16px;
+  font-size: 22px;
+}
+@media (max-width: 380px) {
+  .ft-whole .ft-score .ft-clef text {
+    font-size: 24px;
+  }
 }
 .ft-whole .ft-paper {
   --tall: clamp(54px, (100cqh - 266px) / 4, 110px);
@@ -1069,6 +1096,10 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
   font: 560 21px/1 var(--ft-serif);
+}
+/* "Sol7" in the box of a single beat. */
+.ft-chart span[data-long] {
+  font-size: 16px;
 }
 .ft-chart[data-big] {
   --box: clamp(72px, 100cqh - 460px, 120px);
@@ -1474,7 +1505,7 @@
   }
   /* Four answers take two rows. */
   .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
-    --tall: clamp(130px, 100cqh - 356px, 300px);
+    --tall: clamp(130px, 100cqh - 362px, 300px);
   }
 }
 /* All seven notes are in: their row says it, and on a small screen the room goes
@@ -1511,7 +1542,7 @@
     --least: 0px;
   }
   .ft-whole .ft-score .ft-clef text {
-    font-size: 20px;
+    font-size: 24px;
   }
   .ft-choices button {
     min-height: 58px;
@@ -1723,6 +1754,10 @@
   }
   .ft-lesson[data-step] :is(.ft-piano, .ft-guitar) {
     height: clamp(150px, 100dvh - 130px, 260px);
+  }
+  /* Many keys in half the width are narrow: no longer than a real one here either. */
+  .ft-lesson[data-step] .ft-piano {
+    max-height: max(150px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
   }
   .ft-foot {
     height: calc(50px + env(safe-area-inset-bottom));

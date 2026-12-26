@@ -10,6 +10,7 @@ import * as S from '../lesson/sounds';
 import { spell, write } from '../lesson/spelling';
 import { ASK, BAR, leadIn, lengthOf, turn, type Sound, type Tune } from '../lesson/staff';
 import { fromSymbol, midi, mod, nameOf, stepNotes } from '../music';
+import { ly } from './helpers/printed';
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 const set = (xs: readonly number[]) => [...new Set(xs.map(mod))].sort((a, b) => a - b);
@@ -29,35 +30,6 @@ const scale = (root: number, name: Parameters<typeof stepNotes>[1]) => {
 };
 const known = (root: number, kind: S.Kind) =>
   set(fromSymbol(nameOf(spell(root)) + { major: '', minor: 'm', dim: 'dim', aug: 'aug' }[kind]).actual.notes.map(pc)); // prettier-ignore
-/**
- * A line of LilyPond, the way the printed scores below are typed: its notes from middle C, and how many quarter
- * notes each lasts. After `near` each note is the nearest one of its name to the one before.
- */
-function ly(line: string, near?: number) {
-  const notes: Sound[] = [];
-  const beats: number[] = [];
-  let [last, lasts] = [near ?? 0, 1];
-  for (const [, letter, sign, octaves, length, dot] of line.matchAll(
-    /(?:^|\s)([a-gr])(is|es)?([',]*)(\d*)(\.?)/g,
-  )) {
-    if (length) lasts = (4 / Number(length)) * (dot ? 1.5 : 1);
-    beats.push(lasts);
-    if (letter === 'r') {
-      notes.push(null);
-      continue;
-    }
-    const step = 'cdefgab'.indexOf(letter);
-    const up = [...octaves].reduce((n, x) => n + (x === "'" ? 1 : -1), 0);
-    const shift = sign === 'is' ? 1 : sign === 'es' ? -1 : 0;
-    // Counted in letters: `last` is seven to an octave from middle C.
-    const place = near === undefined ? step + 7 * (up - 1) : last + mod7(step - last + 3) - 3 + 7 * up;
-    last = place;
-    notes.push(MAJOR[mod7(place)] + 12 * Math.floor(place / 7) + shift);
-  }
-  return { notes, beats };
-}
-const mod7 = (n: number) => ((n % 7) + 7) % 7;
-
 describe('melodic minor', () => {
   it('is the app’s own, raised on the way up, and natural on the way down', () => {
     expect(set(S.MELODIC)).toEqual(scale(9, 'melodic_minor'));

@@ -13,11 +13,7 @@ export function useRhythms(player: Player) {
   const octave = useOctave(player);
   const hidden = { n: 4, hidden: true };
   /** A bar as it sounds, over its beat. */
-  const play = (
-    tune: Tune<Sound>,
-    finished?: () => void,
-    gap = GAP * 1.15 * heardAt(tune.unit),
-  ) => {
+  const play = (tune: Tune<Sound>, finished?: () => void, gap = GAP * 1.15 * heardAt(tune.unit)) => {
     const beats = under(lengthOf(tune), 0, gap, tune);
     player.phrase(
       'card',
@@ -25,7 +21,8 @@ export function useRhythms(player: Player) {
       finished,
     );
   };
-  const written = ({ notes, beats }: Tune<Sound>) => notes.map((n, i) => ({ n, beats: beats[i] }));
+  const written = ({ notes, beats, ties }: Tune<Sound>) =>
+    notes.map((n, i) => ({ n, beats: beats[i], ...(ties?.includes(i) && { tie: true }) }));
   const tuneOf = (card: Card): Tune<Sound> => {
     const notes = card.shown ?? card.notes;
     return {
@@ -33,6 +30,8 @@ export function useRhythms(player: Player) {
       beats: notes.map((x) => x.beats!),
       bar: card.bar,
       unit: card.unit,
+      changes: card.changes,
+      ties: notes.flatMap((x, i) => (x.tie ? [i] : [])),
     };
   };
   return {
@@ -51,7 +50,12 @@ export function useRhythms(player: Player) {
             (i + 1) +
             ': ' +
             tune.beats
-              .map((b, k) => (tune.notes[k] === null ? w('rest ', 'pausa ', 'silencio ') : '') + b)
+              .map(
+                (b, k) =>
+                  (tune.notes[k] === null ? w('rest ', 'pausa ', 'silencio ') : '') +
+                  (tune.ties?.includes(k) ? w('tied ', 'ligada ', 'ligada ') : '') +
+                  b,
+              )
               .join(', '),
         })),
         right,

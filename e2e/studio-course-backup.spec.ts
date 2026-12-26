@@ -60,7 +60,7 @@ for (const lang of ['en', 'pt', 'es'] as const)
     await expect(fresh.page.locator(`.ft-climb [aria-label$="${w.played}"]`)).toHaveCount(12);
     await fresh.page.locator('.ft-foot button').first().click();
     await fresh.page.getByRole('button', { name: w.songs, exact: true }).click();
-    await expect(fresh.page.locator('.ft-tally')).toHaveText('1 / 15');
+    await expect(fresh.page.locator('.ft-tally')).toHaveText('1 / 20');
     const [lessons, front] = await saves(fresh.page);
     expect(front).toEqual(kept[1]);
     for (const id of [...LEVEL_ONE, ...LEVEL_TWO, 'eighth']) expect(lessons.at[id], id).toEqual(kept[0].at[id]);

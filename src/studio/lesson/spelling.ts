@@ -2,7 +2,7 @@ import type { Note } from '../../core/types/music';
 import { mod, pitch } from '../music';
 import type { Sign } from './glyphs';
 import type { Written } from './layOut';
-import { starts } from './pulse';
+import { barAt, starts } from './pulse';
 import { BAR, stepOf, type Sound, type Tune } from './staff';
 
 /** How notes from the lesson's C are named and written: which black keys are flats, and where a sign stands. */
@@ -38,6 +38,8 @@ export function write({
   flats = [],
   signature = 0,
   turns,
+  ties,
+  changes,
 }: Line): Written[] {
   const key = signed(signature);
   const from = beats && starts(beats);
@@ -46,9 +48,10 @@ export function write({
   const usual = (step: number): Sign =>
     key.some((n) => (stepOf(n, signature < 0) - step) % 7 === 0) ? (signature < 0 ? '♭' : '♯') : '♮';
   let said = new Map<number, Sign>();
-  let now = up ? -1 : 0;
+  /** Where the bar that is being written began. */
+  let now: number | undefined;
   return notes.map((n, i) => {
-    const at = from ? Math.floor((from[i] - up) / bar) : 0;
+    const at = from ? barAt(from[i], { bar, up, changes }).from : 0;
     if (at !== now) {
       said = new Map();
       now = at;
@@ -59,11 +62,16 @@ export function write({
     const flat = black(n) && isFlat(n);
     const step = stepOf(n, flat);
     const is: Sign = black(n) ? (flat ? '♭' : '♯') : '♮';
+    // A tied note is the one before, going on: over a bar line too, and there its sign ends with it.
+    if (ties?.includes(i)) return { ...note, ...(flat && { flat }), tie: true };
     const needed = (said.get(step) ?? usual(step)) !== is || (!beats && is !== '♮' && usual(step) !== is);
     said.set(step, is);
     return { ...note, ...(flat && { flat }), ...(needed && { sign: is }) };
   });
 }
-type Line = Pick<Tune<Sound>, 'notes' | 'bar' | 'up' | 'flats' | 'signature' | 'turns'> & {
+type Line = Pick<
+  Tune<Sound>,
+  'notes' | 'bar' | 'up' | 'flats' | 'signature' | 'turns' | 'ties' | 'changes'
+> & {
   beats?: readonly number[];
 };

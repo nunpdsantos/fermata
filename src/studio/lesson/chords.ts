@@ -25,7 +25,8 @@ import { MAJOR } from './scales';
 import { write } from './spelling';
 import type { Sound, Tune } from './staff';
 
-export type Place = 1 | 4 | 5 | 6;
+/** 7: the chord on the fifth note with its seventh on top, from level 9 on. */
+export type Place = 1 | 4 | 5 | 6 | 7;
 interface Key {
   /** The home note. */
   home: number;
@@ -34,17 +35,18 @@ interface Key {
   at: Record<Place, string>;
 }
 export const KEYS: Record<'piano' | 'guitar', Key> = {
-  piano: { home: 0, signature: 0, at: { 1: 'C', 4: 'F', 5: 'G', 6: 'Am' } },
-  guitar: { home: 7, signature: 1, at: { 1: 'G', 4: 'C', 5: 'D', 6: 'Em' } },
+  piano: { home: 0, signature: 0, at: { 1: 'C', 4: 'F', 5: 'G', 6: 'Am', 7: 'G7' } },
+  guitar: { home: 7, signature: 1, at: { 1: 'G', 4: 'C', 5: 'D', 6: 'Em', 7: 'D7' } },
 };
 /** Home in minor is A, on both instruments. */
-export const MINOR_KEY: Key = { home: -3, signature: 0, at: { 1: 'Am', 4: 'Dm', 5: 'E', 6: 'F' } };
+export const MINOR_KEY: Key = { home: -3, signature: 0, at: { 1: 'Am', 4: 'Dm', 5: 'E', 6: 'F', 7: 'E7' } };
 /** The notes of each chord, from the home note up. */
 export const OF: Record<Place, readonly number[]> = {
   1: [0, 4, 7],
   4: [5, 9, 12],
   5: [7, 11, 14],
   6: [9, 12, 16],
+  7: [7, 11, 14, 17],
 };
 /** The keys between which the piano plays all four, each with its own note lowest: F below middle C to the G above it. */
 export const REACH = [53, 67] as const;
@@ -53,6 +55,7 @@ export const OF_MINOR: Record<Place, readonly number[]> = {
   4: [5, 8, 12],
   5: [7, 11, 14],
   6: [8, 12, 15],
+  7: [7, 11, 14, 17],
 };
 /** The keys for the three of A minor: from the A below middle C to the B above it. */
 export const REACH_MINOR = [57, 71] as const;
@@ -167,6 +170,9 @@ export const PARTY: Changes = {
     up: 1,
   },
 };
+
+/** The same, its fifth with the seventh. */
+export const PARTY_7: Changes = { ...PARTY, chords: PARTY.chords.map((c) => (c === 5 ? 7 : c)) };
 
 // 6. A whole song
 /** "When the Saints Go Marching In", four bars to a line. */

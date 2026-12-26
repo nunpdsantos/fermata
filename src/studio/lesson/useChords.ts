@@ -17,7 +17,7 @@ export function useChords(player: Player, dark = false) {
   /** "Am", or "Lám". */
   const name = (place: Place) => {
     const symbol = key.at[place];
-    return noteName(fromSymbol(symbol).actual.root) + (symbol.endsWith('m') ? 'm' : '');
+    return noteName(fromSymbol(symbol).actual.root) + (symbol.match(/[m7]$/)?.[0] ?? '');
   };
   /** On the piano, its notes from the lowest up, as they are written; on the guitar, as songbooks draw it. */
   const shape = (place: Place): Voicing =>

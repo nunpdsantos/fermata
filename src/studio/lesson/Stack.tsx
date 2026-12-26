@@ -8,6 +8,7 @@ import { useEight, useOctave } from './useOctave';
 import { useNames } from './useNames';
 import { useSlip } from './useSlip';
 import type { Span } from './highLow';
+import type { Clef } from './staff';
 import { usePhrases } from './usePhrases';
 
 export interface Round {
@@ -23,6 +24,8 @@ export interface Round {
   wonCopy: string;
   /** The black keys named after the note above, when they are not the usual ones. */
   flats?: readonly number[];
+  /** It is read: all of it is on the staff from the start. */
+  read?: boolean;
 }
 interface Props extends StepProps {
   label: string;
@@ -31,10 +34,12 @@ interface Props extends StepProps {
   more: string;
   /** What of the instrument is needed, from the lesson's C. */
   span?: Span;
+  /** What it is written in, when that is not the treble clef. */
+  clef?: Clef;
 }
 const UP_TO_D: Span = { over: 14 };
 /** Notes played one by one until they make a chord; then it sounds. */
-export function Stack({ player, done, label, rounds, more, span = UP_TO_D }: Props) {
+export function Stack({ player, done, label, rounds, more, span = UP_TO_D, clef }: Props) {
   const say = usePhrases();
   const eight = useEight(player);
   const [round, setRound] = useState(0);
@@ -42,11 +47,11 @@ export function Stack({ player, done, label, rounds, more, span = UP_TO_D }: Pro
   const wrong = useSlip(flats);
   const note = useNames(flats);
   const { ring } = useChords(player);
-  const octave = useOctave(player, span);
+  const octave = useOctave(player, span, clef);
   const [found, setFound] = useState<readonly number[]>([]);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
-  const { ask, copy, given = [], want, chord, won, wonCopy } = rounds[round];
+  const { ask, copy, given = [], want, chord, won, wonCopy, read } = rounds[round];
   const finished = found.length === want.length;
   const over = round === rounds.length - 1;
   const missing = want.find((n) => !found.includes(n));
@@ -97,9 +102,10 @@ export function Stack({ player, done, label, rounds, more, span = UP_TO_D }: Pro
     >
       <Score
         key={round}
-        notes={[here.length ? pile(here, flats) : { n: 0, hidden: true }]}
-        look={() => (lit.length ? 'on' : finished ? 'have' : 'next')}
+        notes={[read ? pile(chord, flats) : here.length ? pile(here, flats) : { n: 0, hidden: true }]}
+        look={() => (lit.length ? 'on' : finished ? 'have' : read ? undefined : 'next')}
         eight={eight}
+        clef={clef}
       />
       <Actions
         player={player}

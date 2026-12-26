@@ -294,6 +294,10 @@ describe('home', () => {
     expect(heading()).toBe('Melodic minor');
     act(() => finish(7));
     expect(heading()).toBe('✓Grade done!');
+    await click('Go on to grade 5');
+    expect(heading()).toBe('The dominant seventh');
+    act(() => finish(8));
+    expect(heading()).toBe('✓Grade done!');
     await click('Now play with a band');
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
   });
@@ -403,8 +407,8 @@ describe('the map of the course', () => {
         expect(screen.getByRole('button', { name: new RegExp(`^${l.name[0]}(, played)?$`) })).toBeTruthy();
     }
     expect(screen.queryByRole('heading', { level: 2, name: /Hear and play/ })).toBeNull();
-    await click('Grade 4 review');
-    expect(useFront.getState().practice).toBe('review.4');
+    await click('Grade 5 review');
+    expect(useFront.getState().practice).toBe('review.5');
     act(() => useFront.setState({ practice: null }));
     await click(/^Grade 1, /);
     await click('Counting in three');
@@ -488,9 +492,9 @@ describe('the map of the course', () => {
     expect(readPlace({ step: 2, runs: 0 })).toEqual({ step: 2, runs: 0, did: true });
     expect(readPlace({ step: 0, runs: 0 })).toEqual({ step: 0, runs: 0 });
     // The very last one has nothing after it.
-    past('ground');
+    past('whole');
     render(<Path />);
-    expect(heading()).toBe('The bass line');
+    expect(heading()).toBe('A whole piece');
   });
   it('has a list of the same lessons by name: each opens at once, and finished it leads home', async () => {
     useFront.setState({ played: true, tune: false });
@@ -500,7 +504,7 @@ describe('the map of the course', () => {
     path.unmount();
     const list = render(<Names />);
     expect(heading()).toBe('Pick a lesson');
-    expect(screen.getByText('1 of 48 played')).toBeTruthy();
+    expect(screen.getByText('1 of 54 played')).toBeTruthy();
     expect(
       [...document.querySelectorAll('.ft-names button')].map((x) => x.getAttribute('aria-label')),
     ).toEqual(COURSE.map((l, i) => l.name[0] + ([', played', ', you are here'][i] ?? '')));
@@ -553,8 +557,8 @@ describe('the map of the course', () => {
     expect(levelAfter(5, but('beat'))).toBeUndefined();
     expect(levelAfter(2, but())).toBeUndefined();
   });
-  it('has eight levels, and one white key to climb for each lesson', () => {
-    expect(LEVELS).toHaveLength(8);
+  it('has nine levels, and one white key to climb for each lesson', () => {
+    expect(LEVELS).toHaveLength(9);
     const ids = COURSE.map((l) => l.open);
     for (const { lessons } of LEVELS) expect(lessons).toHaveLength(CLIMB.length);
     // Every lesson has its place on the map; the one for players has a way in of its own.
