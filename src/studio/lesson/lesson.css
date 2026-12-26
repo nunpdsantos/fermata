@@ -646,6 +646,9 @@
   width: min(100%, 150px);
   height: 62px;
 }
+.ft-lesson .ft-choices[data-four] button .ft-contour {
+  height: 42px;
+}
 .ft-actions .mic-switch-icon {
   display: inline-block;
   vertical-align: -3px;
@@ -1069,6 +1072,10 @@
   border-radius: 6px;
   background: color-mix(in srgb, var(--ft-rule) 40%, transparent);
   font: 560 21px/1 var(--ft-serif);
+}
+/* "Sol7" in the box of a single beat. */
+.ft-chart span[data-long] {
+  font-size: 16px;
 }
 .ft-chart[data-big] {
   --box: clamp(72px, 100cqh - 460px, 120px);

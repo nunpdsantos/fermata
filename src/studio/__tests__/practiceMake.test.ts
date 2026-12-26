@@ -1,20 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { triad } from '../lesson/chords';
 import { columnsOf, layOut, type Beam } from '../lesson/layOut';
-import { countedIn, exact, FEELS, starts, under } from '../lesson/pulse';
+import { barAt, countedIn, exact, FEELS, starts, under } from '../lesson/pulse';
 import { spell, write } from '../lesson/spelling';
 import { gridOf, judgeTune, lengthOf, PACES, THIRD, type Sound, type Tune } from '../lesson/staff';
 import {
   both,
+  changing,
   CONSONANT,
   ends,
   FIGURES,
   gaps,
+  HANDS_ON,
   HEAR,
+  isChanging,
   isDark,
   line,
+  linesOf,
+  metered,
+  METERS,
   names,
   NOTES,
   onsets,
+  onTwo,
+  orders,
+  page,
   pairs,
   periods,
   seeded,
@@ -43,20 +53,21 @@ import {
 /** Every exercise a learner can be given is made from a number: these are hundreds of them, for every step. */
 const SEEDS = Array.from({ length: 250 }, (_, i) => i * 7919 + 3);
 const RHYTHM = Object.keys(FIGURES) as RhythmStep[];
-/** Two hands are not one line: they have tests of their own. */
-const LINES = RHYTHM.filter((s) => s !== 'hands' && s !== 'both');
+/** Two hands are not one line, and bars that change are made another way: they have tests of their own. */
+const LINES = RHYTHM.filter((s) => s !== 'hands' && s !== 'both' && !isChanging(s));
 const READ = Object.keys(NOTES) as ReadStep[];
-/** Two voices, and eight bars, have tests of their own too. */
-const ONE = READ.filter((s) => s !== 'voices' && s !== 'long');
+/** Two voices, eight bars and a page, and chords on two staves have tests of their own too. */
+const ONE = READ.filter((s) => !['voices', 'long', 'chords', 'page'].includes(s));
 const pc = (n: number) => ((n % 12) + 12) % 12;
-const said = ({ notes, beats }: Tune<Sound>) => beats.map((b, i) => (notes[i] === null ? -b : b)).join();
+const said = ({ notes, beats, ties }: Tune<Sound>) =>
+  beats.map((b, i) => (notes[i] === null ? -b : b)).join() + (ties ? ` ~${ties.join()}` : '');
 const sum = (xs: readonly number[]) => exact(xs.reduce((a, b) => a + Math.abs(b), 0));
 
 describe('the steps', () => {
-  it('are eight for each skill in the first two grades and four in each of the next two, each with a maker of its own, three names and a grade', () => {
+  it('are eight for each skill in the first two grades and four in each of the next three, each with a maker of its own, three names and a grade', () => {
     const makers = { read: READ, rhythm: RHYTHM, sing: Object.keys(SUNG) };
     expect(SKILLS.map((s) => [s.id, s.steps.length])).toEqual(
-      ['read', 'rhythm', 'ear', 'sing'].map((id) => [id, 16]),
+      ['read', 'rhythm', 'ear', 'sing'].map((id) => [id, 20]),
     );
     for (const { id, steps } of SKILLS) {
       if (id !== 'ear')
@@ -85,7 +96,7 @@ describe('the steps', () => {
         .sort()
         .join(' '),
     ).toMatchInlineSnapshot(
-      `"ear.augmented ear.bottom ear.cadences ear.chords ear.dictation ear.five ear.intervals ear.kinds ear.mood ear.octave ear.sevenths ear.sixths ear.steps ear.three ear.voices ear.write read.alto read.bass read.black read.dark read.far read.five read.grand read.keys read.long read.octave read.sight read.signs read.skips read.tenor read.turn read.voices review.1 review.2 review.3 review.4 rhythm.both rhythm.compound rhythm.dot rhythm.eighths rhythm.halves rhythm.hands rhythm.long rhythm.meters rhythm.mixed rhythm.off rhythm.quick rhythm.rests rhythm.silent rhythm.sixteenths rhythm.three rhythm.triplets sing.chord sing.clefs sing.five sing.harmonic sing.jumps sing.keys sing.melodic sing.minor sing.octave sing.one sing.sight sing.signs sing.sixths sing.three sing.two sing.wide"`,
+      `"ear.augmented ear.bottom ear.cadences ear.chords ear.dictation ear.dominant ear.duet ear.every ear.five ear.intervals ear.kinds ear.mood ear.octave ear.scales ear.sevenths ear.sixths ear.steps ear.three ear.voices ear.write read.alto read.bass read.black read.chords read.clefs read.dark read.far read.five read.four read.grand read.keys read.long read.octave read.page read.sight read.signs read.skips read.tenor read.turn read.voices review.1 review.2 review.3 review.4 review.5 rhythm.across rhythm.bars rhythm.beat rhythm.both rhythm.compound rhythm.dot rhythm.eighths rhythm.halves rhythm.hands rhythm.long rhythm.meters rhythm.mixed rhythm.off rhythm.quick rhythm.rests rhythm.silent rhythm.sixteenths rhythm.three rhythm.ties rhythm.triplets sing.all sing.chord sing.clefs sing.five sing.four sing.free sing.harmonic sing.jumps sing.keys sing.melodic sing.minor sing.modes sing.octave sing.one sing.sight sing.signs sing.sixths sing.three sing.two sing.wide"`,
     );
   });
   it('go on from the first one still to do, whichever were done', () => {
@@ -102,7 +113,9 @@ describe.each(LINES)('rhythm: %s', (step) => {
   };
   it('fills its bars, begins with a note and has what it is about', () => {
     const fresh = (t: Tune<Sound>) =>
-      FIGURES[step].some((f) => f.fresh.some((c) => `,${said(t)},`.includes(`,${c.join()},`)));
+      FIGURES[step].some((f) =>
+        f.fresh.some((c) => `,${said({ ...t, ties: undefined })},`.includes(`,${c.join()},`)),
+      );
     for (const seed of SEEDS) {
       const all = taps(step, seeded(seed));
       expect(all).toHaveLength(3);
@@ -186,6 +199,170 @@ describe.each(LINES)('rhythm: %s', (step) => {
       expect(beat.length).toBe(lengthOf(t) + t.bar!);
       expect(beat.at.includes(0)).toBe(true);
     }
+  });
+});
+
+describe('a tie', () => {
+  it('joins two notes over a bar line or into the middle of the bar, never on both sides and never the last', () => {
+    for (const seed of SEEDS)
+      for (const { beats, bar, ties } of taps('ties', seeded(seed))) {
+        expect(ties!.length).toBeGreaterThan(0);
+        for (const i of ties!) {
+          const at = starts(beats)[i];
+          expect(
+            at % bar! === 0 || (at % 2 === 0 && beats[i - 1] === 0.5),
+            said({ notes: beats, beats, ties }),
+          ).toBe(true);
+          expect(ties).not.toContain(i - 1);
+          expect(i).toBeLessThan(beats.length - 1);
+        }
+      }
+  });
+});
+
+describe('bars that change', () => {
+  const CHANGE = ['beat', 'bars'] as const;
+  /** Every note ends in the bar it begins in, and a time signature stands wherever the bar is another. */
+  const whole = (tune: Tune<Sound>, count: number) => {
+    const from = starts(tune.beats);
+    const bars = from.map((b) => barAt(b, tune));
+    from.forEach((b, i) =>
+      expect(exact(b + tune.beats[i] - bars[i].from), said(tune)).toBeLessThanOrEqual(bars[i].bar),
+    );
+    expect(new Set(bars.map((b) => b.from)).size, said(tune)).toBe(count);
+    for (const { at } of tune.changes ?? []) expect(from).toContain(at);
+    for (const [i, c] of (tune.changes ?? []).entries()) {
+      const before = tune.changes![i - 1] ?? tune;
+      expect([c.bar, c.unit]).not.toEqual([before.bar, before.unit]);
+    }
+  };
+  it.each(CHANGE)('%s: to tap, in whole bars, each metre as it is asked', (step) => {
+    for (const seed of SEEDS) {
+      const all = taps(step, seeded(seed));
+      expect(all).toHaveLength(3);
+      for (const [i, tune] of all.entries()) {
+        const meters = METERS[step][i % METERS[step].length];
+        whole(tune, meters.length);
+        expect(lengthOf(tune)).toBe(meters.reduce((n, m) => n + m.bar!, 0));
+        expect(onsets(tune).length).toBeLessThanOrEqual(16);
+        // On paper it can be laid out, with a figure at each change.
+        const { placed } = layOut(write(tune), 'plain', 'line', { ...tune, meter: true });
+        expect(placed.filter((p) => p.meter)).toHaveLength(tune.changes!.length);
+        // Tapped as it stands it is right.
+        const gap = PACES[0];
+        const from = 4 * gap;
+        const hits = onsets(tune).map((b, k) => ({ t: from + b * gap + [0.03, -0.03, 0.01][k % 3], n: 0 }));
+        expect(judgeTune(hits, tune, from, gap, 'rhythm').good, said(tune)).toBe(true);
+      }
+    }
+  });
+  it.each(CHANGE)(
+    '%s: two bars of one metre and two of another, each order asked before any comes again',
+    (step) => {
+      for (const seed of SEEDS) {
+        const all = orders(step, seeded(seed));
+        expect(new Set(all.slice(0, 3).map((x) => x.right)).size).toBe(3);
+        for (const { tune, options, right } of all) {
+          const [a, b] = options[right];
+          expect(tune.changes).toEqual([{ at: 2 * a.bar!, ...b }]);
+          expect([tune.bar, tune.unit]).toEqual([a.bar, a.unit]);
+          expect(lengthOf(tune)).toBe(2 * a.bar! + 2 * b.bar!);
+          whole(tune, 4);
+        }
+      }
+    },
+  );
+  it.each(CHANGE)('%s: one bar alone can only be the metre it is', (step) => {
+    for (const seed of SEEDS)
+      for (const { tune, options, right } of metered(step, seeded(seed))) {
+        const fits = options.filter((m) => m.bar === lengthOf(tune));
+        expect(fits).toContain(options[right]);
+        if (fits.length === 1) continue;
+        // 3/4 and 6/8 are as long: what differs is where the beams and the notes fall.
+        const at = starts(tune.beats);
+        const half = at.includes(1.5);
+        if (options[right].unit) expect(half, said(tune)).toBe(true);
+        else
+          expect(
+            [1, 2].some((b) => at.includes(b)),
+            said(tune),
+          ).toBe(true);
+      }
+  });
+  it('is made in the metres it is given', () => {
+    const tune = changing('bars', [{ bar: 3 }, { bar: 2 }], seeded(7));
+    expect([tune.bar, tune.changes]).toEqual([3, [{ at: 3, bar: 2 }]]);
+  });
+  it.each(CHANGE)('%s: heard first, over a beat the screen is told of', (step) => {
+    for (const t of HEAR[step]) {
+      whole(t, 4);
+      expect(under(lengthOf(t), 0, 1, t).length).toBe(lengthOf(t));
+    }
+  });
+});
+
+describe('chords on two staves', () => {
+  it('each has all three of its notes, one below middle C and three above', () => {
+    expect(new Set(HANDS_ON.map((h) => h.root)).size).toBe(6);
+    for (const { root, minor, notes } of HANDS_ON) {
+      expect([...new Set(notes.map(pc))].sort()).toEqual([...new Set(triad(root, minor).map(pc))].sort());
+      expect([...notes].sort((a, b) => a - b)).toEqual([...notes]);
+      expect([notes[0] < 0, notes[1] >= 0]).toEqual([true, true]);
+      expect(notes[0]).toBeGreaterThanOrEqual(-7);
+      expect(notes[3]).toBeLessThanOrEqual(11);
+    }
+  });
+  it('one to name is the only one of the three answers that fits, and none comes twice running', () => {
+    for (const seed of SEEDS) {
+      const all = onTwo(seeded(seed));
+      expect(all).toHaveLength(5);
+      expect(new Set(all.map((x) => x.hand.root)).size).toBe(5);
+      for (const { hand, from, right } of all) {
+        expect(from).toHaveLength(3);
+        const fits = from.filter(([r, m]) => hand.notes.every((n) => triad(r, m).map(pc).includes(pc(n))));
+        expect(fits).toEqual([from[right]]);
+      }
+    }
+  });
+  it('four broken ones fill four bars, the left hand first in each', () => {
+    for (const seed of SEEDS)
+      for (const { notes, beats, bar, clef } of tunes('chords', seeded(seed))) {
+        expect([sum(beats), bar, clef]).toEqual([16, 4, 'grand']);
+        notes.forEach((n, i) => expect(n < 0, notes.join()).toBe(i % 4 === 0));
+        for (const i of [0, 4, 8, 12]) expect(new Set(notes.slice(i, i + 4).map(pc)).size).toBe(3);
+        expect(pc(notes[12])).toBe(9);
+      }
+  });
+});
+
+describe('a page', () => {
+  it('asks, answers, says something else and answers again, in three or four beats, and ends at home', () => {
+    const bars = new Set<number>();
+    for (const seed of SEEDS.slice(0, 120)) {
+      const it = page(seeded(seed));
+      const { notes, beats, bar = 4, lines, home, span } = it;
+      bars.add(bar);
+      expect(sum(lines)).toBe(notes.length);
+      const parts = [0, 1, 2, 3].map((k) => linesOf(it, k, k + 1));
+      for (const p of parts) {
+        expect(sum(p.beats)).toBe(4 * bar);
+        starts(p.beats).forEach((b, i) => expect((b % bar) + p.beats[i]).toBeLessThanOrEqual(bar));
+      }
+      expect([parts[3].notes, parts[3].beats]).toEqual([parts[1].notes, parts[1].beats]);
+      expect(parts[2].notes).not.toEqual(parts[0].notes);
+      expect([notes.at(-1), parts[1].notes.at(-1)].map((n) => pc(n! - home))).toEqual([0, 0]);
+      expect(pc(parts[0].notes.at(-1)! - home)).not.toBe(0);
+      for (const n of notes) {
+        expect(n).toBeGreaterThanOrEqual(-(span?.under ?? 0));
+        expect(n).toBeLessThanOrEqual(span?.over ?? 12);
+      }
+      for (let i = 1; i < notes.length; i++)
+        expect(Math.abs(notes[i] - notes[i - 1]), notes.join()).toBeLessThanOrEqual(12);
+      expect(write(it).some((x) => x.sign)).toBe(false);
+      expect(linesOf(it, 0, 2).notes).toHaveLength(lines[0] + lines[1]);
+      expect(beats).toHaveLength(notes.length);
+    }
+    expect([...bars].sort()).toEqual([3, 4]);
   });
 });
 
@@ -343,7 +520,7 @@ describe.each(ONE)('reading: %s', (step) => {
   /** Named after its key, or by where it goes: never two signs for one key in a line. */
   const spelt = (notes: readonly number[], flats?: readonly number[], signature = 0) => {
     // In a minor key the raised seventh is the one note with a sign of its own, and goes home.
-    if (isDark({ notes, signature }) && ['dark', 'signs'].includes(step)) {
+    if (isDark({ notes, signature }) && ['dark', 'signs', 'four'].includes(step)) {
       const home = pc(notes.at(-1)!);
       const signed = write({ notes, flats, signature }).flatMap((x, i) => (x.sign ? [i] : []));
       expect(notes.some((n) => pc(n - home) === 11)).toBe(true);

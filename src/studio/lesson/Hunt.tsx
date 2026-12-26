@@ -45,11 +45,13 @@ export interface HuntProps extends StepProps {
   };
   /** Another voice, heard at the same time: it is on the staff from the start. */
   other?: Tune['other'];
+  /** That voice is only heard: it is still to be written down. */
+  unseen?: boolean;
 }
 /** Notes to hear and then find on the instrument, the first of them marked. */
 export function Hunt(props: HuntProps) {
   const { player, label, beats, first, ask, won, after, more, whole, known, span } = props;
-  const { staff, tally, other, done } = props;
+  const { staff, tally, other, unseen, done } = props;
   const { w } = useWords();
   const octave = useOctave(player, span);
   const eight = useEight(player);
@@ -132,7 +134,7 @@ export function Hunt(props: HuntProps) {
           signature={staff.signature}
           bar={staff.bar}
           meter={!!staff.bar}
-          other={other && { notes: write({ ...staff, ...other }), low: other.low }}
+          other={other && !unseen ? { notes: write({ ...staff, ...other }), low: other.low } : undefined}
         />
       ) : (
         <Shape
@@ -195,8 +197,11 @@ interface EchoesProps extends StepProps {
   staves?: readonly HuntProps['staff'][];
   /** Another voice with each. */
   others?: readonly HuntProps['other'][];
+  /** The rounds in which that voice is not on the staff yet. */
+  unseen?: readonly number[];
   first?: string;
-  ask?: string;
+  /** What to do once it was heard; one for each round, when they are not alike. */
+  ask?: string | readonly string[];
   /** After the last of them. */
   won: string;
   /** What there is to say about each. */
@@ -205,7 +210,7 @@ interface EchoesProps extends StepProps {
   staff?: HuntProps['staff'];
 }
 /** A few notes at a time to hear and play back, one round after another. */
-export function Echoes({ rounds, lengths, staves, others, won, after, ...props }: EchoesProps) {
+export function Echoes({ rounds, lengths, staves, others, unseen, ask, won, after, ...props }: EchoesProps) {
   const { w } = useWords();
   const [round, setRound] = useState(0);
   const last = round === rounds.length - 1;
@@ -218,6 +223,8 @@ export function Echoes({ rounds, lengths, staves, others, won, after, ...props }
       beats={lengths?.[round]}
       {...(staves && { staff: { ...props.staff, ...staves[round] } })}
       other={others?.[round]}
+      unseen={unseen?.includes(round)}
+      ask={typeof ask === 'object' ? ask[round] : ask}
       tally={`${round + 1} / ${rounds.length}`}
       won={last ? won : w('Yes!', 'Sim!', '¡Sí!')}
       after={after?.(round)}

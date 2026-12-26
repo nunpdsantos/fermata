@@ -3,12 +3,14 @@ import { layOut } from '../lesson/layOut';
 import { sizeIn, sizeOf } from '../lesson/intervals';
 import { turned } from '../lesson/minors';
 import { chordOf } from '../lesson/sounds';
+import { FAR } from '../lesson/pieces';
 import { starts } from '../lesson/pulse';
 import { write } from '../lesson/spelling';
-import { lengthOf } from '../lesson/staff';
+import { lengthOf, stepOf } from '../lesson/staff';
 import { seeded, voices } from '../practice/make';
 import {
   after,
+  anywhere,
   apart,
   bottoms,
   cadences,
@@ -16,6 +18,13 @@ import {
   colours,
   endings,
   ENDINGS,
+  EVERY,
+  FIVE,
+  fiveOf,
+  fives,
+  fivesBack,
+  flatsFor,
+  flatsOfFive,
   fours,
   foursBack,
   heard,
@@ -29,6 +38,9 @@ import {
   phrases,
   POOLS,
   rhythms,
+  scaleOf,
+  scales,
+  scalesBack,
   shapes,
   sides,
   sixths,
@@ -40,6 +52,7 @@ import {
   wides,
   type Cadence,
   type Pool,
+  type Scaled,
 } from '../practice/makeHeard';
 import type { SingStep } from '../practice/skills';
 
@@ -71,9 +84,34 @@ const jumpy = (notes: readonly number[]) => {
   if (to === 11) expect(then).toBe(12);
   if (to === 5) expect(then).toBe(4);
 };
+/** Without a key: no note again, no chord, and from five notes on no scale that has them all; a wide leap turns back. */
+const free = (notes: readonly number[]) => {
+  expect(new Set(notes.map(pc)).size, notes.join()).toBe(notes.length);
+  const moves = by(notes);
+  for (const [i, d] of moves.entries()) {
+    expect(Math.abs(d), notes.join()).toBeLessThanOrEqual(6);
+    if (Math.abs(d) > 4 && i + 1 < moves.length) expect(d * moves[i + 1], notes.join()).toBeLessThan(0);
+    const three = [...notes.slice(i, i + 3)].sort((a, b) => a - b);
+    if (three.length > 2) expect(['4,3', '3,4'], notes.join()).not.toContain(by(three).join());
+  }
+  if (notes.length > 3)
+    for (let home = 0; home < 12; home++)
+      expect(
+        notes.every((n) => [0, 2, 4, 5, 7, 9, 11].includes(pc(n - home))),
+        notes.join(),
+      ).toBe(false);
+  // Spelt so that what sounds like a third looks like one.
+  const flats = flatsFor(notes)!;
+  const at = notes.map((n) => stepOf(n, flats.includes(pc(n))));
+  moves.forEach((d, i) => {
+    const size = Math.abs(at[i + 1] - at[i]) + 1;
+    expect([[2], [2], [3], [3], [4], [4, 5]][Math.abs(d) - 1], notes.join()).toContain(size);
+  });
+};
 const singable = (notes: readonly number[], pool: Pool) => {
   inKey(notes, pool);
   if (pool === 'jumps') return jumpy(notes);
+  if (pool === 'free') return free(notes);
   for (const d of by(notes)) {
     expect(d, notes.join()).not.toBe(0);
     expect(Math.abs(d), notes.join()).not.toBe(6);
@@ -91,7 +129,10 @@ describe('a few notes to give back', () => {
         expect(new Set(all.map(String)).size, all.join(' / ')).toBe(all.length);
         for (const notes of all) {
           singable(notes, pool);
-          if (notes.length > 4) expect(pc(notes.at(-1)! - POOLS[pool].home)).toBe(0);
+          if (notes.length > 4 && pool !== 'free') expect(pc(notes.at(-1)! - POOLS[pool].home)).toBe(0);
+          // In a mode, the note that tells it from the scale beside it is there.
+          if (pool === 'dorian') expect(notes, notes.join()).toContain(11);
+          if (pool === 'mixolydian') expect(notes.map(pc), notes.join()).toContain(5);
           if (pool === 'wide') expect(by(notes).some((d) => [5, 7].includes(Math.abs(d)))).toBe(true);
           if (pool === 'octave' && notes.length > 4)
             expect(Math.max(...notes) - Math.min(...notes)).toBeGreaterThanOrEqual(9);
@@ -121,6 +162,11 @@ describe('a few notes to give back', () => {
     'bass',
     'alto',
     'tenor',
+    'sharps4',
+    'flats4',
+    'minor4',
+    'dorian',
+    'mixolydian',
   ] as const)('%s: tunes that fill their bars and come home', (pool) => {
     for (const seed of SEEDS)
       for (const kind of pool === 'octave' ? keysOf('sight') : [POOLS[pool]])
@@ -348,6 +394,84 @@ describe('what the ear is asked', () => {
         expect(from[0].beats).not.toEqual(from[1].beats);
         expect(lengthOf(from[0])).toBe(lengthOf(from[1]));
       }
+  });
+  it('every interval: any size, each once before any again, its own among four next to each other', () => {
+    for (const seed of SEEDS)
+      for (const way of [undefined, 1, -1] as const) {
+        const all = anywhere(seeded(seed), 6, way);
+        expect(all).toHaveLength(6);
+        expect(new Set(all.map((x) => Math.abs(x.pair[1] - x.pair[0]))).size).toBe(6);
+        for (const { pair, flats, from } of all) {
+          const size = Math.abs(pair[1] - pair[0]);
+          expect(from).toContain(size);
+          expect(from).toHaveLength(4);
+          expect(by(from)).toEqual([1, 1, 1]);
+          expect([from[0] >= 1, from[3] <= 12]).toEqual([true, true]);
+          if (way) expect(Math.sign(pair[1] - pair[0])).toBe(way);
+          for (const n of pair) expect(n >= 0 && n <= WIDE_VIEW, pair.join()).toBe(true);
+          const letters = [0, 2, 2, 3, 3, 4, [4, 5], 5, 6, 6, 7, 7, 8][size];
+          expect([letters].flat(), pair.join()).toContain(sizeIn(pair, flats));
+        }
+      }
+  });
+  it('five kinds of chord: all of them, the seventh twice, each written in thirds, its own name among four', () => {
+    const thirds = ({ root, kind }: { root: number; kind: (typeof FIVE)[number] }) => {
+      const flats = flatsOfFive(root, kind);
+      const at = fiveOf(root, kind).map((n) => stepOf(n, flats.includes(pc(n))));
+      expect(by(at), kind + root).toEqual(Array(at.length - 1).fill(2));
+    };
+    for (const seed of SEEDS) {
+      const all = fives(seeded(seed));
+      expect(all.map((x) => x.kind).sort()).toEqual([...FIVE, 'dominant'].sort());
+      for (const { kind, root, from } of all) {
+        expect(from).toContain(kind);
+        expect(new Set(from).size).toBe(4);
+        for (const n of fiveOf(root, kind)) expect(n >= -1 && n <= 16).toBe(true);
+      }
+      const back = fivesBack(seeded(seed));
+      [...all, ...back].forEach(thirds);
+      expect(back.filter((x) => x.kind === 'dominant')).toHaveLength(2);
+      expect(new Set(back.map((x) => `${x.root} ${x.kind}`)).size).toBe(4);
+      for (const n of back.flatMap((x) => fiveOf(x.root, x.kind))) expect(n >= 0 && n <= 12).toBe(true);
+    }
+  });
+  it('every scale: written letter by letter, one of those asked for before any again, its name among the answers', () => {
+    const kinds = Object.keys(EVERY) as Scaled[];
+    for (const kind of kinds)
+      for (const root of [0, 2] as const)
+        for (const down of [false, true]) {
+          const { notes, flats } = scaleOf(kind, root, down);
+          const at = notes.map((n) => stepOf(n, flats.includes(pc(n))));
+          expect([notes[0], notes.at(-1)]).toEqual(down ? [12 + root, root] : [root, 12 + root]);
+          if (notes.length === 8) expect(by(at).map(Math.abs), kind + root).toEqual(Array(7).fill(1));
+          // Six whole steps skip a letter once; half steps stay on one, never two letters apart.
+          else
+            for (const d of by(at))
+              expect(Math.abs(d), kind + root).toBeLessThanOrEqual(kind === 'whole' ? 2 : 1);
+        }
+    for (const seed of SEEDS) {
+      const all = scales(kinds, seeded(seed), 6);
+      expect(new Set(all.map((x) => x.kind)).size).toBe(6);
+      for (const { kind, from, notes } of all) {
+        expect(from).toContain(kind);
+        expect(new Set(from).size).toBe(4);
+        expect(notes[0]).toBeLessThan(notes.at(-1)!);
+      }
+      expect(scales(['minor', 'harmonic', 'melodic'], seeded(seed), 4).map((x) => x.from.length)).toEqual([
+        3, 3, 3, 3,
+      ]);
+      const back = scalesBack(seeded(seed));
+      expect(back.map((x) => x.notes.length)).toEqual([8, 8]);
+      expect(back[0].notes.every((n) => [0, 2, 4, 5, 7, 9, 11].includes(pc(n)))).toBe(true);
+    }
+    expect(EVERY.spanish).toBe(FAR.spanish);
+  });
+  it('two voices of four bars: the lower stays under the upper, each to be found alone', () => {
+    for (const seed of SEEDS) {
+      const { high, low } = voices(seeded(seed), 4);
+      expect([high, low].map((v) => v.beats.reduce((a, b) => a + b, 0))).toEqual([16, 16]);
+      expect(high.notes.length + low.notes.length).toBeLessThanOrEqual(30);
+    }
   });
   it.each(POOL)('%s has its home note', (pool) => expect(POOLS[pool].pool).toContain(POOLS[pool].home));
 });

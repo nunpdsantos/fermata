@@ -66,11 +66,14 @@ describe('the songs of the course', () => {
     expect(!s.span || Math.max(...notes) === over || Math.min(...notes) === -under).toBe(true);
     // The key signature says every black key there is.
     // In minor, all but the notes raised on the way home, and the same ones as they were: in E minor C and D
-    // sharp, in A minor F and G sharp; and the D sharp "Für Elise" begins with.
+    // sharp, in A minor F and G sharp; and the D sharp "Für Elise" and the "Turkish March" have. In the scale of
+    // "Hava Nagila" the third is raised too: G sharp, from E.
     const raised: Partial<Record<SongId, number[]>> = {
       green: [1, 3],
       bourree: [5, 6, 7, 8],
       elise: [2, 3, 8],
+      hava: [8],
+      turca: [3, 8],
     };
     if (!s.band)
       expect(write(whole(s)).filter((x) => x.sign && !raised[s.id]?.includes(x.n! % 12))).toEqual([]);

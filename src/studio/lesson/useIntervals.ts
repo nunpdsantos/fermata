@@ -55,11 +55,17 @@ export function useIntervals(player: Player) {
     yes: say.yes + long(sizeOf(pair)),
     no: say.no + long(sizeOf(pair)),
   });
-  /** By the half steps in them: the tritone, and the two kinds of seventh, beside what lies next to them. */
+  /** By the half steps in them. */
   const wide: Record<number, string> = {
+    1: w('Minor 2nd', '2.ª menor', '2.ª menor'),
+    2: w('Major 2nd', '2.ª maior', '2.ª mayor'),
+    3: w('Minor 3rd', '3.ª menor', '3.ª menor'),
+    4: w('Major 3rd', '3.ª maior', '3.ª mayor'),
     5: short(4),
     6: w('Tritone', 'Trítono', 'Tritono'),
     7: short(5),
+    8: w('Minor 6th', '6.ª menor', '6.ª menor'),
+    9: w('Major 6th', '6.ª maior', '6.ª mayor'),
     10: w('Minor 7th', '7.ª menor', '7.ª menor'),
     11: w('Major 7th', '7.ª maior', '7.ª mayor'),
     12: short(8),

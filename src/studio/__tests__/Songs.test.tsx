@@ -40,7 +40,7 @@ describe('the list', () => {
   it('opens what has been earned, and says at which level the others come', async () => {
     learned('hans', 'buns');
     render(<Songs />);
-    expect(screen.getByText('2 / 15')).toBeTruthy();
+    expect(screen.getByText('2 / 20')).toBeTruthy();
     expect(all('.ft-levels button').map((b) => b.textContent)).toEqual([
       '♪Hänschen klein›',
       '♪Hot Cross Buns›',
@@ -52,6 +52,7 @@ describe('the list', () => {
       'Grade 2 · Chords',
       ...Array(3).fill('Grade 3 · Minor keys'),
       ...Array(3).fill('Grade 4 · New sounds'),
+      ...Array(5).fill('Grade 5 · Real pieces'),
     ]);
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');

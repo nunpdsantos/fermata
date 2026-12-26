@@ -7,6 +7,7 @@ import { marching, ORNAMENTS, played, shapeOf, signedAs, SIGNS, TURCA, TURNS, ty
 import { usePlace } from './place';
 import { sung } from './pulse';
 import { InTime, Quiz, ReadLine } from './reading';
+import { lengthOf } from './staff';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
@@ -62,7 +63,7 @@ export default function OrnamentLesson() {
       ),
       right: ORNAMENTS.indexOf(ornament),
       yes: say.yes + word[ornament].toLowerCase(),
-      no: say.no + word[ornament].toLowerCase(),
+      no: w('No, ', 'Não, ', 'No, ') + word[ornament].toLowerCase(),
       span: { over: 14 },
     }));
   /** What a card is about, told by its answer and its note. */
@@ -162,7 +163,7 @@ export default function OrnamentLesson() {
             {...say.time}
             copy={say.lead(2)}
             tunes={[TURNS, TURCA]}
-            band={(gap, lead) => marching(octave.low, gap, lead)}
+            band={(gap, lead, tune) => marching(octave.low, gap, lead, lengthOf(tune) - tune.up!)}
             won={[w('And now all of it', 'E agora toda', 'Y ahora toda'), w('Bravo!', 'Bravo!', '¡Bravo!')]}
             wonCopy={piece}
             more={w('The whole phrase', 'A frase inteira', 'La frase entera')}

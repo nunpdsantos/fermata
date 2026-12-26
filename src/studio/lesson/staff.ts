@@ -92,9 +92,13 @@ export const leadIn = ({ bar = BAR, up = 0, unit }: Pick<Tune<Sound>, 'bar' | 'u
   bar - up + ((bar - up) / countedIn(unit) < 2 ? bar : 0);
 /** A third of a beat: one note of a triplet. */
 export const THIRD = 1 / 3;
-const PARTS: Record<number, string> = { 0.25: '¼', [THIRD]: '⅓', 0.5: '½', 0.75: '¾', 1.5: '1½' };
+const PARTS: Record<number, string> = { 0.25: '¼', [THIRD]: '⅓', 0.5: '½', 0.75: '¾' };
 /** How many beats, as it is written: 1½. */
-export const sizeOf = (beats: number) => PARTS[beats] ?? String(beats);
+export const sizeOf = (beats: number) => {
+  const whole = Math.floor(beats);
+  const part = PARTS[beats === THIRD ? THIRD : beats - whole];
+  return part ? (whole || '') + part : String(beats);
+};
 /** The finest step a tune takes, in beats. */
 export const gridOf = ({ beats }: Tune<Sound>) =>
   beats.includes(THIRD) ? THIRD : ([1, 0.5].find((g) => beats.every((b) => b % g === 0)) ?? 0.25);

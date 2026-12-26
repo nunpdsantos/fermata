@@ -23,7 +23,7 @@ import type { Score } from './pulse';
 import { tone } from '../music';
 import type { Sound, Tune } from './staff';
 
-type Line = Pick<Tune<Sound>, 'notes' | 'beats'>;
+export type Line = Pick<Tune<Sound>, 'notes' | 'beats'>;
 const even = (notes: readonly number[], span?: Span): Tune => ({
   notes,
   beats: notes.map((_, i) => (i < notes.length - 1 ? 1 : 2)),
@@ -335,7 +335,7 @@ export const MINUET_BASS: readonly Line[] = [
   { notes: [-5, -3, -1, 0, -1], beats: [2, 1, 3, 3, 3] },
   { notes: [-3, -5, 2, -1, -5, 2, -10, 0, -1, -3], beats: [3, 3, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5] },
   { notes: [-1, -3, -5, -1, -5, 0, -1, 0, -1, -3, -5], beats: [2, 1, 1, 1, 1, 3, 1, 0.5, 0.5, 0.5, 0.5] },
-  { notes: [-3, -6, -5, -1, 0, 2, -10, -5, -17], beats: [2, 1, 2, 1, 1, 1, 1, 2, 1] },
+  { notes: [-3, -6, -5, -1, 0, 2, -10, -5, -5], beats: [2, 1, 2, 1, 1, 1, 1, 2, 1] },
 ];
 export const MINUET_SPAN: Span = { under: -5, over: 19 };
 export const joined = (lines: readonly Line[]): Line => ({

@@ -8,16 +8,36 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
-import { buildBackup, buildCheckedBackup, applyBackup, backupSections, validateBackup } from '../../utils/backupHelpers';
+import {
+  buildBackup,
+  buildCheckedBackup,
+  applyBackup,
+  backupSections,
+  validateBackup,
+} from '../../utils/backupHelpers';
 import { exportWarnings, importFailedText } from '../../utils/backupFile';
 import { FRONT_KEY, LESSON_KEY } from '../courseSave';
 
 /** The app as a page load finds it: the course reads what this browser holds. */
 async function page() {
   vi.resetModules();
-  const { closeLesson, finishLesson, goToStep, LESSONS, openLesson, tried, useLesson } = await import('../lesson/place');
+  const { closeLesson, finishLesson, goToStep, LESSONS, openLesson, tried, useLesson } =
+    await import('../lesson/place');
   const { finishTune, practise, showLevel, songPlayed, useFront } = await import('../front/front');
-  return { closeLesson, finishLesson, goToStep, LESSONS, openLesson, tried, useLesson, finishTune, practise, showLevel, songPlayed, useFront };
+  return {
+    closeLesson,
+    finishLesson,
+    goToStep,
+    LESSONS,
+    openLesson,
+    tried,
+    useLesson,
+    finishTune,
+    practise,
+    showLevel,
+    songPlayed,
+    useFront,
+  };
 }
 const roundTrip = async () => {
   const { backup } = await buildCheckedBackup(localStorage);
@@ -66,7 +86,14 @@ describe('the course in a backup', () => {
     expect(there.useLesson.getState().at).toEqual(here.useLesson.getState().at);
     expect(there.useLesson.getState().at.page.done).toBe(true);
     expect(there.useLesson.getState().at.eighth).toEqual({ step: 3, runs: 0, did: true });
-    expect(there.useFront.getState()).toMatchObject({ played: true, past: true, tune: false, level: 2, known: ['hans'], steps: { 'rhythm.dot': 2, 'read.bass': 1 } });
+    expect(there.useFront.getState()).toMatchObject({
+      played: true,
+      past: true,
+      tune: false,
+      level: 2,
+      known: ['hans'],
+      steps: { 'rhythm.dot': 2, 'read.bass': 1 },
+    });
   });
 
   it('is in the file of someone who only practised', async () => {
@@ -90,7 +117,9 @@ describe('the course in a backup', () => {
   it('is not in the file of someone who never began it, although the Learn tab has saved every lesson; importing that file leaves the course as it is', async () => {
     const here = await page();
     here.closeLesson(); // what the Learn tab does
-    expect(Object.keys(JSON.parse(localStorage.getItem(LESSON_KEY)!).at)).toHaveLength(Object.keys(here.LESSONS).length);
+    expect(Object.keys(JSON.parse(localStorage.getItem(LESSON_KEY)!).at)).toHaveLength(
+      Object.keys(here.LESSONS).length,
+    );
     localStorage.setItem(FRONT_KEY, '{"played":false}');
     expect(buildBackup(localStorage).data).toEqual({});
     const checked = await buildCheckedBackup(localStorage);
@@ -104,12 +133,18 @@ describe('the course in a backup', () => {
   });
 
   it('a file from before the course was in it still imports', async () => {
-    expect(await validateBackup(file({ 'music-theory-app': { state: {}, version: 6 } }))).toMatchObject({ ok: true });
+    expect(await validateBackup(file({ 'music-theory-app': { state: {}, version: 6 } }))).toMatchObject({
+      ok: true,
+    });
   });
 
   it('a file from another version of the course is good: a lesson, a song or a field this one does not know', async () => {
     const data = {
-      [LESSON_KEY]: { open: 'later', at: { later: { step: 9, runs: 2, done: true, best: 5 }, high: { step: 1, runs: 0 } }, extra: 1 },
+      [LESSON_KEY]: {
+        open: 'later',
+        at: { later: { step: 9, runs: 2, done: true, best: 5 }, high: { step: 1, runs: 0 } },
+        extra: 1,
+      },
       [FRONT_KEY]: { played: true, known: ['later'], level: 40, steps: { 'sing.later': 2, 'read.five': 1 } },
     };
     const read = await validateBackup(file(data));
@@ -117,13 +152,22 @@ describe('the course in a backup', () => {
     if (read.ok) applyBackup(read.backup, localStorage);
     const there = await page();
     expect(there.useLesson.getState()).toMatchObject({ open: null, at: { high: { step: 1, runs: 0 } } });
-    expect(there.useFront.getState()).toMatchObject({ played: true, level: 0, known: [], steps: { 'read.five': 1 } });
+    expect(there.useFront.getState()).toMatchObject({
+      played: true,
+      level: 0,
+      known: [],
+      steps: { 'read.five': 1 },
+    });
   });
 
   it.each([
     ['a step that is no number', LESSON_KEY, { open: null, at: { high: { step: 'two', runs: 0 } } }],
     ['a negative count', LESSON_KEY, { open: null, at: { high: { step: 0, runs: -1 } } }],
-    ['"done" that is not yes or no', LESSON_KEY, { open: null, at: { high: { step: 0, runs: 0, done: 'yes' } } }],
+    [
+      '"done" that is not yes or no',
+      LESSON_KEY,
+      { open: null, at: { high: { step: 0, runs: 0, done: 'yes' } } },
+    ],
     ['a lesson that is a list', LESSON_KEY, { open: null, at: { high: [1] } }],
     ['no lessons but a list', LESSON_KEY, { open: null, at: [] }],
     ['an open lesson that is no name', LESSON_KEY, { open: 7, at: {} }],
@@ -140,13 +184,18 @@ describe('the course in a backup', () => {
   });
 
   it('damaged here: the file keeps every lesson that can be read, says so once, and imports', async () => {
-    const raw = JSON.stringify({ open: null, at: { high: { step: 0, runs: 1, done: true }, beat: { step: 'x', runs: 1, done: true }, long: 7 } });
+    const raw = JSON.stringify({
+      open: null,
+      at: { high: { step: 0, runs: 1, done: true }, beat: { step: 'x', runs: 1, done: true }, long: 7 },
+    });
     localStorage.setItem(LESSON_KEY, raw);
     localStorage.setItem(FRONT_KEY, JSON.stringify({ played: true, known: ['hans', null], level: 1 }));
     const checked = await buildCheckedBackup(localStorage);
     expect(checked).toMatchObject({ missing: [], partly: [LESSON_KEY, FRONT_KEY], newer: [] });
     expect(checked.backup.damaged?.[LESSON_KEY]).toBe(raw);
-    expect(exportWarnings(checked)).toEqual([i18n.t('backupFile.exportedPartly', { count: 1, sections: 'course progress' })]);
+    expect(exportWarnings(checked)).toEqual([
+      i18n.t('backupFile.exportedPartly', { count: 1, sections: 'course progress' }),
+    ]);
     const backup = await roundTrip();
     localStorage.clear();
     applyBackup(backup, localStorage);
@@ -156,12 +205,21 @@ describe('the course in a backup', () => {
     expect(there.useFront.getState()).toMatchObject({ played: true, level: 1, known: ['hans'] });
   });
 
-  it.each(['{"open":null,"at":{"hi', '[]', '7'])('beyond reading (%s): left out, its text kept, and the learner is told', async (raw) => {
-    localStorage.setItem(LESSON_KEY, raw);
-    const checked = await buildCheckedBackup(localStorage);
-    expect(checked).toMatchObject({ missing: [LESSON_KEY], partly: [], backup: { data: {}, damaged: { [LESSON_KEY]: raw } } });
-    expect(exportWarnings(checked)).toEqual([i18n.t('backupFile.exportedWithout', { count: 1, sections: 'course progress' })]);
-  });
+  it.each(['{"open":null,"at":{"hi', '[]', '7'])(
+    'beyond reading (%s): left out, its text kept, and the learner is told',
+    async (raw) => {
+      localStorage.setItem(LESSON_KEY, raw);
+      const checked = await buildCheckedBackup(localStorage);
+      expect(checked).toMatchObject({
+        missing: [LESSON_KEY],
+        partly: [],
+        backup: { data: {}, damaged: { [LESSON_KEY]: raw } },
+      });
+      expect(exportWarnings(checked)).toEqual([
+        i18n.t('backupFile.exportedWithout', { count: 1, sections: 'course progress' }),
+      ]);
+    },
+  );
 
   it.each([
     ['en', 'course progress'],

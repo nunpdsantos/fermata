@@ -36,7 +36,12 @@ export function Chart({ names, beats, bar = 4, row = 4, look, follow = 0, big }:
               {names.map(
                 (name, i) =>
                   rowOf(i) === r && (
-                    <span key={i} data-look={look?.(i)} style={{ flexGrow: beats?.[i] ?? 1 }}>
+                    <span
+                      key={i}
+                      data-look={look?.(i)}
+                      data-long={name.length > 3 || undefined}
+                      style={{ flexGrow: beats?.[i] ?? 1 }}
+                    >
                       {name}
                     </span>
                   ),

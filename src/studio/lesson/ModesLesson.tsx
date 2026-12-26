@@ -198,7 +198,7 @@ export default function ModesLesson() {
             {...props}
             {...TUNE}
             label={say.read}
-            ask={w('Play a sailors’ song', 'Toca um canto de marinheiros', 'Toca un canto marinero')}
+            ask={w('Play a sailors’ song', 'Toca um canto do mar', 'Toca un canto marinero')}
             copy={
               w('It is in Dorian: home is ', 'É em dórico: a casa é ', 'Está en dórico: la casa es ') +
               note(2) +

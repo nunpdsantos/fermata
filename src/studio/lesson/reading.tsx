@@ -468,8 +468,8 @@ interface TimeProps extends StepProps {
   drum?: boolean;
   /** Heard first and played back: it is seen once it has been tried. */
   echo?: boolean;
-  /** Who plays along, after `lead` beats. */
-  band?: (gap: number, lead: number) => Sounds;
+  /** Who plays along with a tune, after `lead` beats: for as long as it lasts, or the learner waits for the end. */
+  band?: (gap: number, lead: number, tune: Tune<Sound>) => Sounds;
   /** For each of the tunes, when they are not all the same. */
   won: string | readonly string[];
   wonCopy?: ReactNode;
@@ -541,7 +541,7 @@ export function InTime({
       beatUnder(beats, lead, pace, t, gridOf(t)),
       ...besides(t, octave.low, pace, lead),
       ...(model ? [{ ...model, at: model.at.map(() => undefined) }] : []),
-      ...(band ? [band(pace, lead)] : []),
+      ...(band ? [band(pace, lead, t)] : []),
     );
     player.phrase('round', sounds, () => {
       setOver(true);

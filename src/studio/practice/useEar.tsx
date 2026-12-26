@@ -11,6 +11,7 @@ import { chordOf, KINDS as FOUR, type Kind } from '../lesson/sounds';
 import { spell, write } from '../lesson/spelling';
 import { useChords } from '../lesson/useChords';
 import { useIntervals } from '../lesson/useIntervals';
+import { useModes } from '../lesson/useModes';
 import { useNames } from '../lesson/useNames';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
@@ -21,6 +22,7 @@ import { Contour } from './Contour';
 import { OCTAVE, pairs, seeded, voices, ways } from './make';
 import {
   after,
+  anywhere,
   apart,
   bottoms,
   cadences,
@@ -28,6 +30,10 @@ import {
   colours,
   endings,
   ENDINGS,
+  fiveOf,
+  fives,
+  fivesBack,
+  flatsOfFive,
   fours,
   foursBack,
   heard,
@@ -40,6 +46,8 @@ import {
   phrases,
   POOLS,
   rhythms as tunesOf,
+  scales,
+  scalesBack,
   shapes,
   sides,
   sixths,
@@ -47,6 +55,8 @@ import {
   turnedBack,
   WIDE_VIEW,
   widely,
+  type Five,
+  type Scaled,
   type Wide,
   type Cadence,
   type Pool,
@@ -61,6 +71,21 @@ const WIDE = [3, 5, 6, 8];
 const CADENCES: readonly Cadence[] = ['authentic', 'plagal', 'half', 'deceptive'];
 /** Chords as they are written: an augmented one with a sharp, for its top note is raised. */
 const flatsIn = (kind: Kind) => (kind === 'aug' ? [] : FLATTED);
+/** The scales that are told apart together. */
+const MODES: readonly Scaled[] = ['major', 'dorian', 'mixolydian', 'minor'];
+const MINORS: readonly Scaled[] = ['minor', 'harmonic', 'melodic'];
+const FAR_OFF: readonly Scaled[] = ['spanish', 'hungarian', 'whole', 'chromatic'];
+const ALL_SCALES: readonly Scaled[] = [
+  'major',
+  'harmonic',
+  'melodic',
+  'dorian',
+  'mixolydian',
+  'spanish',
+  'hungarian',
+  'whole',
+  'chromatic',
+];
 
 /** A step of "Ear": notes, lines and chords to tell by listening alone, and to play back. */
 export function useEar(step: EarStep, player: Player): Screens {
@@ -106,6 +131,23 @@ export function useEar(step: EarStep, player: Player): Screens {
       open: cadences(['half', 'deceptive'], rnd),
       cadences: cadences(CADENCES, rnd, 5),
       motions: motions(rnd),
+      every: [
+        widely([1, 2, 3, 4], rnd).map((x) => ({ ...x, from: [1, 2, 3, 4] })),
+        widely([8, 9, 10, 11], rnd).map((x) => ({ ...x, from: [8, 9, 10, 11] })),
+        anywhere(rnd, 5, -1),
+        anywhere(rnd),
+      ],
+      everyBack: widely([1, 3, 6, 8, 9, 10, 11], rnd, 4),
+      fives: [fives(rnd), fives(rnd)],
+      fivesBack: fivesBack(rnd),
+      scales: [
+        scales(MODES, rnd, 5),
+        scales(MINORS, rnd, 4),
+        scales(FAR_OFF, rnd, 5, true),
+        scales(ALL_SCALES, rnd, 6),
+      ],
+      scalesBack: scalesBack(rnd),
+      duets: step === 'duet' ? Array.from({ length: 4 }, () => voices(rnd, 4)) : [],
       voices: [voices(rnd, 3), voices(rnd, 3)],
       voices2: [voices(rnd, 3), voices(rnd, 3)],
       wide: [apart(WIDE, 1, rnd), apart(WIDE, -1, rnd), apart(WIDE, 1, rnd), apart([6, 5, 6], -1, rnd, 4)],
@@ -274,8 +316,8 @@ export function useEar(step: EarStep, player: Player): Screens {
   const wide = (
     props: StepProps,
     label: string,
-    all: readonly Wide[],
-    from: readonly number[],
+    all: readonly (Wide & { from?: readonly number[] })[],
+    sizes: readonly number[],
     at?: boolean,
     copy?: string,
   ) => (
@@ -286,7 +328,7 @@ export function useEar(step: EarStep, player: Player): Screens {
       ask={gaps.ask}
       first={w('Listen to two notes', 'Ouve duas notas', 'Escucha dos notas')}
       copy={copy}
-      cards={all.map(({ pair, flats }): Card => {
+      cards={all.map(({ pair, flats, from = sizes }): Card => {
         const both = write({ notes: pair, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }));
         return {
           notes: at ? HIDDEN : [both[0], { ...both[1], name: undefined, hidden: true }],
@@ -298,6 +340,69 @@ export function useEar(step: EarStep, player: Player): Screens {
       hear={at ? ring : hear}
       more={say.two}
       named
+    />
+  );
+  /** Five kinds of chord, the last with a fourth note. */
+  const fiveNames: Record<Five, string> = {
+    ...word,
+    dominant: w('dominant 7th', '7.ª da dominante', '7.ª de dominante'),
+  };
+  const five = (props: StepProps, all: (typeof made.fives)[number], broken?: boolean) => (
+    <Quiz
+      {...props}
+      {...ears}
+      ask={w('Which kind is it?', 'De que tipo é?', '¿De qué tipo es?')}
+      first={w('Listen to a chord', 'Ouve um acorde', 'Escucha un acorde')}
+      copy={
+        broken
+          ? w('Are there three notes, or four?', 'São três notas, ou quatro?', '¿Son tres notas, o cuatro?')
+          : w('The 7th wants to move on.', 'A 7.ª quer seguir caminho.', 'La 7.ª quiere seguir.')
+      }
+      cards={all.map(({ root, kind: k, from }): Card => {
+        const notes = fiveOf(root, k);
+        const flats = flatsOfFive(root, k);
+        return {
+          notes: HIDDEN,
+          shown: broken
+            ? write({ notes, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }))
+            : [pile(notes, flats)],
+          options: options(from.map((x) => capital(fiveNames[x]))),
+          right: from.indexOf(k),
+          yes: say.yes + fiveNames[k],
+          no: w('No, ', 'Não, ', 'No, ') + fiveNames[k],
+          span: { under: 1, over: 16 },
+        };
+      })}
+      hear={broken ? hear : ring}
+      wordy
+      more={w('Another chord', 'Outro acorde', 'Otro acorde')}
+    />
+  );
+  /** Which scale: up, or now and then down. */
+  const modes = useModes();
+  const scale = (props: StepProps, label: string, all: (typeof made.scales)[number], copy: string) => (
+    <Quiz
+      {...props}
+      {...ears}
+      label={label}
+      ask={w('Which scale is it?', 'Que escala é?', '¿Qué escala es?')}
+      first={w('Listen to a scale', 'Ouve uma escala', 'Escucha una escala')}
+      copy={copy}
+      cards={all.map(({ kind: k, notes, flats, from }): Card => ({
+        notes: HIDDEN,
+        shown: write({ notes, flats }),
+        options: options(from.map((x) => modes[x])),
+        right: from.indexOf(k),
+        yes: say.yes + modes[k].toLowerCase(),
+        no: w('No, ', 'Não, ', 'No, ') + modes[k].toLowerCase(),
+        span: { over: WIDE_VIEW },
+      }))}
+      hear={({ notes, shown }, finished) => {
+        const all = (shown ?? notes).map((x) => x.n!);
+        player.line('card', all.map(octave.tone), { gap: all.length > 9 ? 0.3 : 0.42, ring: 0.5 }, finished);
+      }}
+      wordy
+      more={w('Another scale', 'Outra escala', 'Otra escala')}
     />
   );
   const row = (chords: readonly Place[], hidden: readonly number[]) => ({
@@ -870,6 +975,132 @@ export function useEar(step: EarStep, player: Player): Screens {
       ),
       low: (props) => voice(props, made.voices, false),
       high: (props) => voice(props, made.voices2, true),
+    },
+    every: {
+      small: (props) =>
+        wide(
+          props,
+          w('Close together', 'Perto uma da outra', 'Cerca una de otra'),
+          made.every[0],
+          [],
+          false,
+          w(
+            'One half step, two, three or four.',
+            'Um meio-tom, dois, três ou quatro.',
+            'Un semitono, dos, tres o cuatro.',
+          ),
+        ),
+      large: (props) =>
+        wide(props, w('Far apart', 'Longe uma da outra', 'Lejos una de otra'), made.every[1], []),
+      down: (props) => wide(props, w('Going down', 'A descer', 'Bajando'), made.every[2], []),
+      both: (props) =>
+        wide(props, w('Both at once', 'As duas juntas', 'Las dos juntas'), made.every[3], [], true),
+      find: (props) => (
+        <Echoes
+          {...props}
+          label={say.find}
+          rounds={made.everyBack.map((x) => x.pair)}
+          staves={made.everyBack.map(({ flats }) => ({ flats }))}
+          staff={{}}
+          span={{ over: WIDE_VIEW }}
+          won={w('All four, by ear', 'As quatro, de ouvido', 'Las cuatro, de oído')}
+          after={(i) => {
+            const { pair, flats } = made.everyBack[i];
+            const two = pair.map((n) => noteName(spell(n, flats))).join('–');
+            return `${two}: ${gaps.wide[pair[1] - pair[0]]}.`;
+          }}
+        />
+      ),
+    },
+    dominant: {
+      broken: (props) => five(props, made.fives[0], true),
+      chord: (props) => five(props, made.fives[1]),
+      echo: (props) => (
+        <Echoes
+          {...props}
+          label={w('Play it back', 'Repete', 'Repítela')}
+          rounds={made.fivesBack.map(({ root, kind: k }) => fiveOf(root, k))}
+          staves={made.fivesBack.map(({ root, kind: k }) => ({ flats: flatsOfFive(root, k) }))}
+          staff={{}}
+          won={w('All four, by ear', 'Os quatro, de ouvido', 'Los cuatro, de oído')}
+          after={(i) => capital(fiveNames[made.fivesBack[i].kind]) + '.'}
+        />
+      ),
+    },
+    scales: {
+      modes: (props) =>
+        scale(
+          props,
+          w('The modes', 'Os modos', 'Los modos'),
+          made.scales[0],
+          w(
+            'Is it bright or dark? Then hear the end.',
+            'Clara ou escura? Depois ouve o fim.',
+            '¿Clara u oscura? Luego oye el final.',
+          ),
+        ),
+      minors: (props) =>
+        scale(
+          props,
+          w('Three minors', 'Três menores', 'Tres menores'),
+          made.scales[1],
+          w('Listen to the last steps.', 'Ouve os últimos passos.', 'Escucha los últimos pasos.'),
+        ),
+      far: (props) =>
+        scale(
+          props,
+          w('From elsewhere', 'De outros lugares', 'De otros lugares'),
+          made.scales[2],
+          w(
+            'Wide steps, or all alike?',
+            'Passos largos, ou todos iguais?',
+            '¿Pasos anchos, o todos iguales?',
+          ),
+        ),
+      echo: (props) => (
+        <Echoes
+          {...props}
+          label={w('Play it back', 'Repete', 'Repítela')}
+          rounds={made.scalesBack.map((x) => x.notes)}
+          staves={made.scalesBack.map(({ flats }) => ({ flats }))}
+          staff={{}}
+          span={{ over: WIDE_VIEW }}
+          won={w('Two scales, by ear', 'Duas escalas, de ouvido', 'Dos escalas, de oído')}
+          after={(i) => modes[made.scalesBack[i].kind] + '.'}
+        />
+      ),
+      all: (props) =>
+        scale(
+          props,
+          w('All of them', 'Todas', 'Todas'),
+          made.scales[3],
+          w('Listen to the end of it.', 'Ouve bem o fim.', 'Escucha bien el final.'),
+        ),
+    },
+    duet: {
+      low: (props) => voice(props, made.duets.slice(0, 1), false),
+      high: (props) => voice(props, made.duets.slice(1, 2), true),
+      both: (props) => (
+        <Echoes
+          {...props}
+          label={w('Both voices', 'As duas vozes', 'Las dos voces')}
+          first={w('Listen to two voices', 'Ouve duas vozes', 'Escucha dos voces')}
+          ask={made.duets
+            .slice(2)
+            .flatMap(() => [
+              w('First the lower voice', 'Primeiro a voz de baixo', 'Primero la voz de abajo'),
+              w('And now the upper one', 'E agora a de cima', 'Y ahora la de arriba'),
+            ])}
+          rounds={made.duets.slice(2).flatMap(({ low, high }) => [low.notes, high.notes])}
+          lengths={made.duets.slice(2).flatMap(({ low, high }) => [low.beats, high.beats])}
+          others={made.duets.slice(2).flatMap(({ low, high }) => [high, { ...low, low: true }])}
+          // The first of each two is written with nothing to go by.
+          unseen={[0, 2]}
+          staff={{ timed: true, bar: 4 }}
+          span={{ over: WIDE_VIEW }}
+          won={w('Two voices, four bars', 'Duas vozes, quatro compassos', 'Dos voces, cuatro compases')}
+        />
+      ),
     },
   };
   return screens[step];

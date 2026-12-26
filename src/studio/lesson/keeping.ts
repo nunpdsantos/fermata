@@ -175,7 +175,25 @@ export function counts({ notes, beats, ties, bar: n = 4 }: Tune<Sound>, and: str
 }
 /** The same for any rhythm: 6/8 and 3/8 are counted in eighth notes, 2/2 in half notes; among very short notes, only where a beat begins. */
 export function countsOf(tune: Tune<Sound>, and: string): string[] {
-  const { beats, bar: n = 4, unit } = tune;
+  const { notes, beats, ties, bar: n = 4, unit, changes = [] } = tune;
+  // Where the bar changes, the count begins again and goes by the new one.
+  if (changes.length) {
+    const from = starts(beats);
+    const cuts = [0, ...changes.map((c) => c.at), Infinity];
+    return [{ bar: n, unit }, ...changes].flatMap((its, i) => {
+      const here = from.flatMap((b, k) => (b >= cuts[i] && b < cuts[i + 1] ? [k] : []));
+      return countsOf(
+        {
+          notes: here.map((k) => notes[k]),
+          beats: here.map((k) => beats[k]),
+          ties: ties?.map((k) => here.indexOf(k)),
+          bar: its.bar,
+          unit: its.unit,
+        },
+        and,
+      );
+    });
+  }
   const each = countedIn(unit);
   if (each !== 1)
     return countsOf(
