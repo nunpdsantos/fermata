@@ -115,7 +115,7 @@ export default function HalfLesson() {
             )}
             cards={deal(STEPS, runs, (pair) => {
               const { notes, ...rest } = card(pair);
-              return { ...rest, notes: [notes[0], { ...notes[1], hidden: true }], shown: notes };
+              return { ...rest, notes: [notes[0], { n: notes[1].n, hidden: true }], shown: notes };
             })}
             hear={hear}
             byEar

@@ -6,6 +6,7 @@ import { useAudio } from '../hooks/useAudio';
 import { useAppStore } from '../state/store';
 import { midi, nameOf, position, tone, type Voicing } from './music';
 import type { PitchedNote } from '../core/types/music';
+import { useCapo } from './lesson/neck';
 import { useWords } from './words';
 import { useStudio, setStudio } from './session';
 import { solfegeName } from '../i18n/solfege';
@@ -91,7 +92,7 @@ export function Board({
   const piano = instrument === 'piano',
     flip = useAppStore((s) => s.neckNutSide === 'right'),
     low = useAppStore((s) => s.neckTopString === 'low');
-  const capo = useAppStore((s) => s.capoFret),
+  const capo = useCapo(),
     held = useAppStore((s) => s.activeNotes),
     sol = useAppStore((s) => s.showSolfege);
   const { range, extra } = useStudio();

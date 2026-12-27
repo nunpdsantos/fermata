@@ -53,21 +53,21 @@ const flatsOf = ({ parts, signature = 0 }: Duet) => [
     ),
   ]),
 ];
-/** Where the piece lies on the learner's instrument: on the guitar with a capo, the capo is its nut. */
+/** Where the piece lies on the learner's instrument. */
 function usePlace(player: Player, duet: Duet) {
-  const capo = useAppStore((s) => s.capoFret);
   const { piano, opens } = player;
-  const low = piano ? 60 : 48 + capo;
+  const low = piano ? 60 : 48;
   const [under, over] = reachOf(pressesOf(duet));
-  const lowest = (n: number) => n - (opens.filter((o) => o + capo <= n).at(-1) ?? n - capo);
-  const frets = [capo, Math.max(capo + 4, ...pressesOf(duet).map((p) => lowest(low + p.n)))] as const;
+  const lowest = (n: number) => n - (opens.filter((o) => o <= n).at(-1) ?? n);
+  const frets = [0, Math.max(4, ...pressesOf(duet).map((p) => lowest(low + p.n)))] as const;
   const at = (offset: number) => low + offset;
   const flats = flatsOf(duet);
   const show: ReturnType<typeof useOctave>['show'] = (notes, _, once) =>
     placed(notes, piano ? null : opens, frets, spelled(flats), once);
   return {
     low,
-    capo,
+    // The course has none (neck.ts).
+    capo: 0,
     at,
     flats,
     tone: (n: number | null) => (n === null ? null : tone(low + n)),

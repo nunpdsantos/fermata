@@ -35,6 +35,13 @@ describe('what the search finds of the course', () => {
         expect(ids(said, 9, way), said).toContain('song.' + id);
         expect(ids(said, 9, way === 'piano' ? 'guitar' : 'piano'), said).not.toContain('song.' + id);
       }
+    // The name in the corner of the six lessons leads to them, in the three languages.
+    for (const heading of ['melody and bass', 'melodia e baixo', 'melodia y bajo'])
+      expect(ids(heading, 9), heading).toEqual(
+        expect.arrayContaining(
+          ['bass', 'turns', 'both', 'walk', 'waltz', 'piece'].map((id) => `lesson.${id}`),
+        ),
+      );
     expect(ids('duas maos', 9).filter((id) => id.startsWith('song.hands-')).length).toBeGreaterThan(2);
     expect(ids('carulli', 9, 'guitar')).toContain('song.thumb-waltz');
   });

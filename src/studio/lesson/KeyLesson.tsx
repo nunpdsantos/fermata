@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { getPitchClass as pc } from '../../core/constants/notes';
 import { requestProgression } from '../../state/progressionRequest';
-import { useAppStore } from '../../state/store';
 import { chordSymbol, fromSymbol, midi, stepNotes, type Voicing } from '../music';
 import { setStudio, showPath } from '../session';
 import { useWords } from '../words';
@@ -29,6 +28,7 @@ import {
 } from './harmony';
 import { Actions, Instrument, LessonFrame, Page, type Action, type StepProps } from './parts';
 import { finishLesson, startAgain, usePlace } from './place';
+import { useCapo } from './neck';
 import { usePlayer } from './usePlayer';
 
 const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
@@ -310,7 +310,7 @@ function Why({ player, done }: StepProps) {
   const [shown, show] = useState<number | 'key'>(0);
   const { now } = player;
   const complete = count === FAMILY.length;
-  const capo = useAppStore((s) => s.capoFret);
+  const capo = useCapo();
   const low = player.piano ? HAND[0] : 43 < player.opens[0] + capo ? 55 : 43;
   const melody = stepNotes(HOME, 'major', null, low);
   // Where a beginner plays it: open strings, and the lowest fret of the rest.

@@ -36,11 +36,7 @@ export default function BassLesson() {
             hints={
               piano
                 ? [
-                    w(
-                      'The two dots hold it.',
-                      'Está entre os dois pontos.',
-                      'Está entre los dos puntos.',
-                    ),
+                    w('The two dots hold it.', 'Está entre os dois pontos.', 'Está entre los dos puntos.'),
                     w(
                       'Your left little finger goes here.',
                       'Aqui fica o dedo mindinho da mão esquerda.',
@@ -49,12 +45,20 @@ export default function BassLesson() {
                     w('And your left thumb.', 'E aqui o polegar.', 'Y aquí el pulgar.'),
                   ]
                 : [
-                    w('The fourth string, open.', 'A quarta corda, solta.', 'La cuarta cuerda, al aire.'),
-                    w('The fifth string, open.', 'A quinta corda, solta.', 'La quinta cuerda, al aire.'),
                     w(
-                      'The thickest string, open.',
-                      'A corda mais grossa, solta.',
-                      'La cuerda más gruesa, al aire.',
+                      'The 4th string from the thinnest, open.',
+                      'A 4.ª corda a contar da mais fina, solta.',
+                      'La 4.ª cuerda desde la más fina, al aire.',
+                    ),
+                    w(
+                      'The next one, the 5th, open.',
+                      'A seguinte, a 5.ª, solta.',
+                      'La siguiente, la 5.ª, al aire.',
+                    ),
+                    w(
+                      'The thickest, the 6th, open.',
+                      'A mais grossa, a 6.ª, solta.',
+                      'La más gruesa, la 6.ª, al aire.',
                     ),
                   ]
             }
@@ -66,11 +70,7 @@ export default function BassLesson() {
                     'Cinco dedos, cinco teclas brancas.',
                     'Cinco dedos, cinco teclas blancas.',
                   )
-                : w(
-                    'Your thumb plays all three.',
-                    'É o polegar que as toca.',
-                    'Las tres las toca el pulgar.',
-                  )
+                : w('Your thumb plays all three.', 'É o polegar que as toca.', 'Las tres las toca el pulgar.')
             }
             hear={say.hear}
           />
