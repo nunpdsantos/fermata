@@ -95,6 +95,8 @@ describe('Taking turns', () => {
   it('asks which hand plays a note, and says where it stands', async () => {
     open('turns', 'which');
     expect([heading(), ...choices()]).toEqual(['Which hand plays it?', 'Right hand', 'Left hand']);
+    expect(all('.ft-ring')).toHaveLength(1);
+    expect(document.querySelector('.ft-score')!.getAttribute('aria-label')).toContain('(this one)');
     await choose(1);
     expect(heading()).toBe('✓Yes, left hand');
     await click('Another note');
@@ -103,6 +105,8 @@ describe('Taking turns', () => {
   });
   it('is read and played, a bar for each hand', async () => {
     open('turns', 'play');
+    await press(60);
+    expect(heading()).toBe('✗Take turns');
     await read(T.BUNS.piano);
     expect(heading()).toBe('✓One hand, then the other');
     cleanup();
@@ -129,7 +133,7 @@ describe('Both together', () => {
   });
   it('a wrong key says which way to go, and after three the right ones are green', async () => {
     open('both', 'same');
-    await press(65);
+    await press(60);
     expect(heading()).toMatch(/^✗/);
     expect(all('[data-target]')).toHaveLength(0);
     await press(65, 65);

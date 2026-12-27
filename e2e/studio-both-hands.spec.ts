@@ -93,3 +93,21 @@ test('both together is enough for the mark: the beat may come later', async ({ b
   await expect(page.locator('.ft-shelf section').first().getByLabel(/played whole/)).toHaveCount(1);
   await v.context.close();
 });
+
+test('a fret is played wherever it is touched, on its dot too', async ({ browser }) => {
+  for (const lesson of ['bass', 'grand', 'names']) {
+    const v = await visit(browser, '/?try=' + lesson, { w: 360, h: 640, how: 'guitar' });
+    await v.page.locator('.ft-board .ft-fret').first().waitFor();
+    // Down the middle of every fret, from its upper edge to its lower one.
+    const missed = await v.page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('.ft-board .ft-fret')).flatMap((fret) => {
+        const { left, top, width, height } = fret.getBoundingClientRect();
+        return [0.15, 0.5, 0.85]
+          .filter((k) => document.elementFromPoint(left + width / 2, top + height * k)?.closest('button') !== fret)
+          .map((k) => fret.dataset.midi + ' at ' + k);
+      }),
+    );
+    expect(missed, lesson).toEqual([]);
+    await v.context.close();
+  }
+});

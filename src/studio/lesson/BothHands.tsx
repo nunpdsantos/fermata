@@ -293,6 +293,10 @@ export function ReadHands({
   });
   const presses = pressesOf(whole, hands);
   const moments = momentsOf(presses);
+  /** The two never sound at the same moment. */
+  const inTurn = !presses.some(
+    (p) => p.hand === 'left' && presses.some((q) => q.hand === 'right' && q.at === p.at),
+  );
   const [found, setFound] = useState(0);
   /** Of the moment to play now, what has been pressed already. */
   const [got, setGot] = useState<readonly number[]>([]);
@@ -359,7 +363,9 @@ export function ReadHands({
               : guided
                 ? w('Tap what is green', 'Toca o que está verde', 'Toca lo que está verde')
                 : hands.length > 1
-                  ? w('Both together', 'As duas juntas', 'Las dos juntas')
+                  ? inTurn
+                    ? w('Take turns', 'Uma de cada vez', 'Una cada vez')
+                    : w('Both together', 'As duas juntas', 'Las dos juntas')
                   : names[hands[0]]
             : w('And the next', 'E a seguinte', 'Y la siguiente')
       }

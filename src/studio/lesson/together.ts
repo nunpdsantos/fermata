@@ -77,11 +77,11 @@ export const JOY_TURNS = both(
   ['E2 E2 F2 G2 | z8 | C2 C2 D2 E2 | z8', 'z8 | G,2 F,2 E,2 D,2 | z8 | E,3 D, D,4'],
   ['e2 e2 f2 g2 | z8 | c2 c2 d2 e2 | z8', 'z8 | G2 F2 E2 D2 | z8 | E3 D D4'],
 );
-/** Whose is the note that is marked? */
+/** Whose is the note that is marked? On the guitar's one staff the stem says so: never a whole note. */
 export const WHOSE: readonly { of: Two; hand: Hand; event: number }[] = [
-  { of: both(['E2 G2 E4', 'C,8'], ['e2 g2 e4', 'C8']), hand: 'left', event: 0 },
+  { of: both(['E2 G2 E4', 'C,8'], ['e2 g2 e4', 'C4 G,4']), hand: 'left', event: 0 },
   {
-    of: both(['E2 G2 E4', 'C,8'], ['e2 g2 e4', 'C8']),
+    of: both(['E2 G2 E4', 'C,8'], ['e2 g2 e4', 'C4 G,4']),
     hand: 'right',
     event: 1,
   },

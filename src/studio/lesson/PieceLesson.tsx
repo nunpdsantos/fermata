@@ -21,6 +21,21 @@ export default function PieceLesson() {
   const whole = wholeOf(lines);
   const title = <cite>{typeof name === 'string' ? name : w(...name)}</cite>;
   const its = { lines, whole, slow };
+  // The waltz is the first piece of the course counted in eighth notes.
+  const first = piano
+    ? title
+    : w(
+        '3/8: three eighth notes in a measure.',
+        '3/8: três colcheias por compasso.',
+        '3/8: tres corcheas por compás.',
+      );
+  const last = piano
+    ? title
+    : w(
+        'Half of the waltz. All of it is in Songs.',
+        'Metade da valsa. Inteira, está em Canções.',
+        'La mitad del vals. Entero, en Canciones.',
+      );
   return (
     <LessonFrame
       id="piece"
@@ -32,8 +47,8 @@ export default function PieceLesson() {
             {...its}
             label={names.right}
             hands={['right']}
-            copy={title}
-            won={w('One half is ready', 'Uma metade já está', 'Una mitad ya está')}
+            copy={first}
+            won={w('One part is ready', 'Uma parte já está', 'Una parte ya está')}
             wonCopy={title}
           />
         ),
@@ -44,7 +59,7 @@ export default function PieceLesson() {
             label={names.left}
             hands={['left']}
             copy={title}
-            won={w('And that is the other half', 'E essa é a outra metade', 'Y esa es la otra mitad')}
+            won={w('And that is the other one', 'E essa é a outra', 'Y esa es la otra')}
             wonCopy={title}
           />
         ),
@@ -59,7 +74,7 @@ export default function PieceLesson() {
             wonCopy={title}
           />
         ),
-        time: (props) => <HandsInTime {...props} {...say.time} whole={whole} slow={slow} wonCopy={title} />,
+        time: (props) => <HandsInTime {...props} {...say.time} whole={whole} slow={slow} wonCopy={last} />,
       }}
     />
   );

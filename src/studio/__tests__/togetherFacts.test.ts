@@ -95,6 +95,9 @@ describe('what the two hands play', () => {
     for (const { of, hand, event } of T.WHOSE)
       for (const way of WAYS)
         expect(of[way].parts.find((p) => p.hand === hand)!.events[event].notes).toHaveLength(1);
+    // The guitar has one staff for both: only a stem can say whose a note is.
+    for (const { of, hand, event } of T.WHOSE)
+      expect(of.guitar.parts.find((p) => p.hand === hand)!.events[event].beats).toBeLessThan(4);
     expect(T.WHOSE.filter((x) => x.hand === 'right')).toHaveLength(T.WHOSE.length / 2);
   });
 });

@@ -74,6 +74,7 @@ export default function TurnsLesson() {
                 ? w('Which hand plays it?', 'Que mão a toca?', '¿Qué mano la toca?')
                 : w('Fingers or thumb?', 'Dedos ou polegar?', '¿Dedos o pulgar?')
             }
+            copy={w('The note in the ring.', 'A nota dentro do círculo.', 'La nota dentro del círculo.')}
             cards={deal(WHOSE, runs, ({ of, hand, event }) => {
               const duet = of[way];
               const part = duet.parts.findIndex((p) => p.hand === hand);
@@ -81,14 +82,7 @@ export default function TurnsLesson() {
               const why = hand === 'right' ? upper : lower;
               return {
                 notes: [{ n: duet.parts[part].events[event].notes[0].n }],
-                sheet: (
-                  <Sheet
-                    duet={duet}
-                    look={(p, i) => (p === part && i === event ? 'on' : undefined)}
-                    eight={!piano}
-                    size="big"
-                  />
-                ),
+                sheet: <Sheet duet={duet} ring={{ part, event }} eight={!piano} size="big" />,
                 options: [{ label: names.right }, { label: names.left }],
                 right,
                 yes: say.yes + names[hand].toLowerCase(),

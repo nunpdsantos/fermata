@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useWords } from '../words';
 import { CLEFS, SIGN } from './glyphs';
 import type { Duet, Hand } from './duet';
-import { figuresOf, S, type Look, type Placed, type Size } from './layOut';
+import { figuresOf, middle, S, type Look, type Placed, type Size } from './layOut';
 import { NoteShape, Tie } from './NoteShape';
 import { starts } from './pulse';
 import { sheetOf } from './pageOf';
@@ -13,6 +13,8 @@ import { usePlaces } from './usePlaces';
 interface Props {
   duet: Duet;
   look?: (part: number, event: number) => Look | undefined;
+  /** The one note asked about: a ring round its head. */
+  ring?: { part: number; event: number };
   /** The beat to look at now, and whether it sounds or is still to be played. */
   here?: { at: number; is: 'on' | 'next' };
   /** The hand that is not the learner's now: paler. */
@@ -31,7 +33,18 @@ const ASIDE = 12;
 const REST = 2;
 
 /** One line of music for two hands: the piano's two staves, or one with a voice for the fingers and one for the thumb. */
-export function Sheet({ duet, look = () => undefined, here, pale, eight, end, meter, size, guides }: Props) {
+export function Sheet({
+  duet,
+  look = () => undefined,
+  ring,
+  here,
+  pale,
+  eight,
+  end,
+  meter,
+  size,
+  guides,
+}: Props) {
   const { w } = useWords();
   const place = usePlaces();
   const { parts, grand, bar = 4, unit } = duet;
@@ -83,7 +96,8 @@ export function Sheet({ duet, look = () => undefined, here, pale, eight, end, me
         placed
           .filter((n) => !n.hidden)
           .map(
-            (n) =>
+            (n, i) =>
+              (ring?.part === p && ring.event === i ? w('(this one) ', '(esta) ', '(esta) ') : '') +
               (n.n === null
                 ? w('rest', 'pausa', 'silencio')
                 : n.heads
@@ -198,6 +212,9 @@ export function Sheet({ duet, look = () => undefined, here, pale, eight, end, me
                     !note.hidden && (
                       <g key={i} transform={aside(p, i) ? `translate(${aside(p, i)} 0)` : undefined}>
                         <NoteShape note={rested(note, parts[p].stems)} y={y} look={look(p, i)} foot={foot} />
+                        {ring?.part === p && ring.event === i && (
+                          <circle className="ft-ring" cx={middle(note)} cy={y(note.at)} r={13} />
+                        )}
                       </g>
                     ),
                 )}

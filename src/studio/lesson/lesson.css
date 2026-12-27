@@ -1128,6 +1128,12 @@
 .ft-head[data-look='on'] {
   --ink: #382109;
 }
+/* "Which hand plays it?": the note that is meant, whatever the colours. */
+.ft-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
 .ft-here {
   fill: var(--lit);
 }
