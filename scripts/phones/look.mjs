@@ -56,6 +56,10 @@ const PRACTICE = [
   ['ties.hear', 2, 5, 0, 'hear'], ['ties.which', 2, 5, 0, 'which'], ['across.gap', 2, 5, 1, 'gap'], ['beat.order', 2, 5, 2, 'order'], ['beat.tap', 2, 5, 2, 'tap'], ['bars.hear', 2, 5, 3, 'hear'],
   ['every.small', 3, 5, 0, 'small'], ['dominant.chord', 3, 5, 1, 'chord'], ['scales.minors', 3, 5, 2, 'minors'], ['scales.all', 3, 5, 2, 'all'], ['duet.both', 3, 5, 3, 'both'],
   ['four.along', 4, 5, 0, 'along'], ['modes.along', 4, 5, 1, 'along'], ['free.read', 4, 5, 2, 'read'], ['all.tune', 4, 5, 3, 'tune'],
+  ['steps.walk', 5, 1, 0, 'walk'], ['major.wrong', 5, 1, 1, 'wrong'], ['major.time', 5, 1, 1, 'time'],
+  ['chords.major', 5, 2, 1, 'major'], ['chords.look', 5, 2, 1, 'look'], ['three.line', 5, 2, 3, 'line'],
+  ['turned.first', 5, 3, 2, 'first'], ['relatives.round', 5, 3, 3, 'round'], ['blues.which', 5, 4, 2, 'which'],
+  ['sevenths.add', 5, 5, 0, 'add'], ['cadences.name', 5, 5, 2, 'name'], ['cadences.time', 5, 5, 2, 'time'], ['every.alone', 5, 5, 3, 'alone'],
   ['bottom.chord', 3, 3, 1, 'chord'], ['dictation.rhythm', 3, 3, 3, 'rhythm'], ['others.along', 4, 3, 2, 'along'], ['two.alone', 4, 3, 3, 'alone'],
 ];
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
@@ -86,7 +90,7 @@ const screens = (instrument, course) => {
     { name: 'home', url: '/', ready: '.ft-climb', saved: { ...app, ...front } },
     { name: 'path', url: '/', ready: '.ft-climb', act: 'course', scrolls: true, saved: { ...app, ...front } },
     { name: 'path.2', url: '/', ready: '.ft-climb', act: 'course', at: [2], scrolls: true, saved: { ...app, ...front } },
-    ...['read', 'rhythm', 'ear', 'sing'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: '.ft-climb', act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
+    ...['read', 'rhythm', 'ear', 'sing', 'build'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: '.ft-climb', act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
     ...PRACTICE.map(([name, ...at]) => ({ name, url: '/', ready: '.ft-climb', act: 'practice', at, saved: { ...app, ...front } })),
     // Half-way through the course, the lesson last opened well down the map.
     { name: 'map', url: '/', ready: '.ft-climb', act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },

@@ -102,7 +102,7 @@ for (const [lang, w, h, how] of SCREENS) {
     await step(page, 'home');
     await look('home');
     // The lessons, each skill, and everything else there is to do.
-    await expect(page.locator('.ft-line')).toHaveCount(5);
+    await expect(page.locator('.ft-line')).toHaveCount(6);
     await expect(page.locator('.ft-more button')).toHaveCount(6);
     await course(page);
     await look('the map', true);

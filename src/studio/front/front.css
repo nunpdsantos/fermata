@@ -122,6 +122,7 @@
   --rest: 52px;
 }
 .ft-front[data-step='home'] .ft-map {
+  --lines: 4;
   /* The doors under them. */
   --rest: 147px;
 }
@@ -182,8 +183,18 @@
   grid-template-columns: 1fr 1fr;
   gap: 2px 26px;
 }
+/* The fifth, chords and scales, as wide as the lessons. */
+.ft-skills > :last-child {
+  grid-column: 1 / -1;
+}
+.ft-line-name b {
+  font-weight: inherit;
+}
+.ft-line-name b + b {
+  display: none;
+}
 /* Four or five notes in half the width: never into one another. */
-.ft-skills .ft-climb i {
+.ft-skills > :not(:last-child) .ft-climb i {
   width: min(var(--gap) * 3.2, 82%);
   height: auto;
   aspect-ratio: 1.49;
@@ -555,6 +566,32 @@
 @media (max-height: 760px) {
   .ft-front[data-step='home'] .ft-copy {
     display: none;
+  }
+}
+@media (min-height: 526px) and (max-height: 663px) and (max-width: 735px), (max-height: 525px) and (max-width: 554px) {
+  /* Not high enough for four lines: the lessons and the five skills two by two. */
+  .ft-front[data-step='home'] .ft-map {
+    --lines: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px 26px;
+  }
+  .ft-front[data-step='home'] .ft-skills {
+    display: contents;
+  }
+  .ft-skills > :last-child {
+    grid-column: auto;
+  }
+  .ft-line-name b:first-child {
+    display: none;
+  }
+  .ft-line-name b + b {
+    display: inline;
+  }
+  .ft-front[data-step='home'] .ft-line .ft-climb i {
+    width: min(var(--gap) * 3.2, 86%);
+    height: auto;
+    aspect-ratio: 1.49;
   }
 }
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {

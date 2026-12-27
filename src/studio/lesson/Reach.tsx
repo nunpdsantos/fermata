@@ -109,8 +109,8 @@ export function Reach({
           player={player}
           flats={flats}
           hold={octave.hold}
-          // Counting starts from one place: from another string the frets would run out.
-          grip={octave.show(board.map(octave.at), flats, counted)}
+          // Counting up starts from one place: from another string the frets would run out. Down, an open string is where they do.
+          grip={octave.show(board.map(octave.at), flats, counted && to > from)}
           target={shown && ask ? octave.at(ask.to) : undefined}
           lit={at !== null ? [octave.at(line[at])] : []}
           mark={

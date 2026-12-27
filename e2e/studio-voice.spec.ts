@@ -36,7 +36,7 @@ async function open(browser: Browser, opts = {}) {
   await v.page.evaluate(() => localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true })));
   await v.page.reload();
   await on(v.page, 'home');
-  await v.page.locator('.ft-line').last().click();
+  await v.page.locator('.ft-line').nth(4).click();
   await on(v.page, 'skill');
   return v;
 }

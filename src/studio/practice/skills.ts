@@ -25,9 +25,11 @@ export interface Step {
 export interface Skill {
   id: SkillId;
   name: Said;
+  /** For the line over an exercise, where a long name would push the rest aside. */
+  short?: Said;
   steps: readonly Step[];
 }
-export type SkillId = 'read' | 'rhythm' | 'ear' | 'sing';
+export type SkillId = 'read' | 'rhythm' | 'ear' | 'sing' | 'build';
 export type ReadStep =
   | 'five'
   | 'octave'
@@ -112,8 +114,34 @@ export type SingStep =
   | 'modes'
   | 'free'
   | 'all';
+export type BuildStep =
+  | 'steps'
+  | 'major'
+  | 'mood'
+  | 'signs'
+  | 'intervals'
+  | 'chords'
+  | 'keys'
+  | 'three'
+  | 'minor'
+  | 'dim'
+  | 'turned'
+  | 'relatives'
+  | 'melodic'
+  | 'aug'
+  | 'blues'
+  | 'seven'
+  | 'sevenths'
+  | 'modes'
+  | 'cadences'
+  | 'every';
 export type PracticeId =
-  `read.${ReadStep}` | `rhythm.${RhythmStep}` | `ear.${EarStep}` | `sing.${SingStep}` | `review.${Grade}`;
+  | `read.${ReadStep}`
+  | `rhythm.${RhythmStep}`
+  | `ear.${EarStep}`
+  | `sing.${SingStep}`
+  | `build.${BuildStep}`
+  | `review.${Grade}`;
 
 export const SKILLS: readonly Skill[] = [
   {
@@ -527,6 +555,123 @@ export const SKILLS: readonly Skill[] = [
         grade: 5,
         after: 'form',
         name: ['All of it at first sight', 'Tudo à primeira vista', 'Todo a primera vista'],
+      },
+    ],
+  },
+  {
+    id: 'build',
+    name: ['Chords and scales', 'Acordes e escalas', 'Acordes y escalas'],
+    short: ['Chords', 'Acordes', 'Acordes'],
+    steps: [
+      {
+        id: 'build.steps',
+        grade: 1,
+        after: 'half',
+        name: ['Half and whole steps', 'Tons e meios-tons', 'Tonos y semitonos'],
+      },
+      {
+        id: 'build.major',
+        grade: 1,
+        after: 'scale',
+        name: ['The major scale', 'A escala maior', 'La escala mayor'],
+      },
+      {
+        id: 'build.mood',
+        grade: 1,
+        after: 'minor',
+        name: ['The first five notes', 'As primeiras cinco notas', 'Las primeras cinco notas'],
+      },
+      {
+        id: 'build.signs',
+        grade: 1,
+        after: 'sign',
+        name: ['Key signatures', 'Armações de clave', 'Armaduras'],
+      },
+      { id: 'build.intervals', grade: 2, after: 'wide', name: ['Intervals', 'Intervalos', 'Intervalos'] },
+      {
+        id: 'build.chords',
+        grade: 2,
+        after: 'mood',
+        name: ['Major and minor chords', 'Acordes maiores e menores', 'Acordes mayores y menores'],
+      },
+      {
+        id: 'build.keys',
+        grade: 2,
+        after: 'fifth',
+        name: ['Two sharps or flats', 'Dois sustenidos ou bemóis', 'Dos sostenidos o bemoles'],
+      },
+      {
+        id: 'build.three',
+        grade: 2,
+        after: 'song',
+        name: ['The three main chords', 'Os três acordes principais', 'Los tres acordes principales'],
+      },
+      {
+        id: 'build.minor',
+        grade: 3,
+        after: 'lead',
+        name: ['The minor scales', 'As escalas menores', 'Las escalas menores'],
+      },
+      {
+        id: 'build.dim',
+        grade: 3,
+        after: 'dim',
+        name: ['Three kinds of chord', 'Três tipos de acorde', 'Tres tipos de acorde'],
+      },
+      {
+        id: 'build.turned',
+        grade: 3,
+        after: 'turn',
+        name: ['Chords turned over', 'Acordes invertidos', 'Acordes invertidos'],
+      },
+      {
+        id: 'build.relatives',
+        grade: 3,
+        after: 'circle',
+        name: ['Relative keys', 'Tonalidades relativas', 'Tonalidades relativas'],
+      },
+      {
+        id: 'build.melodic',
+        grade: 4,
+        after: 'melodic',
+        name: ['Three minor scales', 'Três escalas menores', 'Tres escalas menores'],
+      },
+      {
+        id: 'build.aug',
+        grade: 4,
+        after: 'aug',
+        name: ['Four kinds of chord', 'Quatro tipos de acorde', 'Cuatro tipos de acorde'],
+      },
+      {
+        id: 'build.blues',
+        grade: 4,
+        after: 'blues',
+        name: ['Five notes, and the blues', 'Cinco notas, e o blues', 'Cinco notas, y el blues'],
+      },
+      {
+        id: 'build.seven',
+        grade: 4,
+        after: 'ground',
+        name: ['The seven chords of a key', 'Os sete acordes do tom', 'Los siete acordes del tono'],
+      },
+      {
+        id: 'build.sevenths',
+        grade: 5,
+        after: 'soft',
+        name: ['Seventh chords', 'Acordes de sétima', 'Acordes de séptima'],
+      },
+      { id: 'build.modes', grade: 5, after: 'colours', name: ['Modes', 'Modos', 'Modos'] },
+      {
+        id: 'build.cadences',
+        grade: 5,
+        after: 'secondary',
+        name: ['Cadences and fifths', 'Cadências e dominantes', 'Cadencias y dominantes'],
+      },
+      {
+        id: 'build.every',
+        grade: 5,
+        after: 'away',
+        name: ['Every key', 'Todas as tonalidades', 'Todas las tonalidades'],
       },
     ],
   },
