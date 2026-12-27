@@ -45,7 +45,7 @@ export default function WalkLesson() {
         long: (props) => (
           <ReadHands
             {...props}
-            label={w('The other way round', 'Ao contrário', 'Al revés')}
+            label={w('Swapped', 'Ao contrário', 'Al revés')}
             lines={[ANSWERS[way]]}
             whole={ANSWERS[way]}
             hands={BOTH}

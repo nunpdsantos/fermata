@@ -22,6 +22,8 @@ export interface Struck {
 /** What one hand has at the same time; nothing: a rest, and `silent` one that is not written. */
 export interface Event {
   notes: readonly Struck[];
+  /** The last of its line: what goes on into the next one. */
+  on?: readonly number[];
   beats: number;
   silent?: boolean;
 }
@@ -41,15 +43,7 @@ export interface Duet {
   signature?: number;
 }
 
-const LETTERS: Record<string, number> = {
-  C: 0,
-  D: 2,
-  E: 4,
-  F: 5,
-  G: 7,
-  A: 9,
-  B: 11,
-};
+const LETTERS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const WHOLE = /(\(3)?(\[[^\]]+\]|[\^_]?[A-Ga-gxz][,']*-?)(\d*)(\/?)(\d*)(-?)/g;
 const ONE = /([\^_]?)([A-Ga-g])([,']*)(-?)/g;
 /**
@@ -85,6 +79,7 @@ export function voice(abc: string): Event[] {
     });
     ties = new Set(notes.filter((x) => x.on).map((x) => x.n));
   }
+  if (ties.size) events[events.length - 1] = { ...events.at(-1)!, on: [...ties] };
   return events;
 }
 export const lengthOf = (events: readonly Event[]) => exact(events.reduce((sum, e) => sum + e.beats, 0));
@@ -148,10 +143,16 @@ export const wholeOf = (lines: readonly Duet[]): Duet => ({
   parts: lines[0].parts.map(({ hand }, p) => {
     // Where a voice joins in on the way, its staff is shared from the beginning.
     const stems = lines.map((l) => l.parts[p].stems).find(Boolean);
+    const events = lines.flatMap((l) => l.parts[p].events);
     return {
       hand,
       ...(stems && { stems }),
-      events: lines.flatMap((l) => l.parts[p].events),
+      // What is struck where a line is played alone goes on from the one before here.
+      events: events.map((e, i) => {
+        const { on = [] } = events[i - 1] ?? {};
+        if (!on.length) return e;
+        return { ...e, notes: e.notes.map((x) => (on.includes(x.n) ? { ...x, held: true } : x)) };
+      }),
     };
   }),
 });

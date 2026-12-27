@@ -23,9 +23,9 @@ export default function WaltzLesson() {
         'El meñique, luego los otros dos.',
       )
     : w(
-        'The thumb, then two fingers at once.',
-        'O polegar, depois dois dedos juntos.',
-        'El pulgar, luego dos dedos juntos.',
+        'One low note to a bar.',
+        'Uma nota grave por compasso.',
+        'Una nota grave por compás.',
       );
   return (
     <LessonFrame
@@ -62,10 +62,10 @@ export default function WaltzLesson() {
         left: (props) => (
           <ReadHands
             {...props}
-            label={piano ? names.left : names.both}
+            label={names.left}
             lines={[waltz]}
             whole={waltz}
-            hands={piano ? ['left'] : BOTH}
+            hands={['left']}
             copy={how}
             won={w('Your hand keeps the waltz', 'A tua mão leva a valsa', 'Tu mano lleva el vals')}
           />
@@ -73,7 +73,7 @@ export default function WaltzLesson() {
         both: (props) => (
           <ReadHands
             {...props}
-            label={piano ? names.both : w('Once more', 'Mais uma vez', 'Una vez más')}
+            label={names.both}
             lines={[waltz]}
             whole={waltz}
             hands={BOTH}
@@ -81,7 +81,11 @@ export default function WaltzLesson() {
               piano ? (
                 <cite>Kuckuck, Kuckuck</cite>
               ) : (
-                w('Let the low note ring.', 'Deixa soar a nota grave.', 'Deja sonar la nota grave.')
+                w(
+                'The thumb, then two fingers at once.',
+                'O polegar, depois dois dedos juntos.',
+                'El pulgar, luego dos dedos juntos.',
+              )
               )
             }
             won={
