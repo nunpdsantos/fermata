@@ -561,7 +561,8 @@ export const SKILLS: readonly Skill[] = [
   {
     id: 'build',
     name: ['Chords and scales', 'Acordes e escalas', 'Acordes y escalas'],
-    short: ['Chords', 'Acordes', 'Acordes'],
+    // Not "Chords": home has a tool of that name.
+    short: ['Scales', 'Escalas', 'Escalas'],
     steps: [
       {
         id: 'build.steps',
