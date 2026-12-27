@@ -131,7 +131,7 @@
 }
 .ft-front[data-step='home']:has(.ft-more [data-wide]) .ft-map {
   /* And the offer to install. */
-  --rest: 202px;
+  --rest: 208px;
 }
 .ft-map section {
   padding-top: 2px;
@@ -566,6 +566,32 @@
 @media (max-height: 760px) {
   .ft-front[data-step='home'] .ft-copy {
     display: none;
+  }
+}
+@media (max-height: 850px) {
+  .ft-front[data-step='home']:has(.ft-more [data-wide]) .ft-copy {
+    display: none;
+  }
+}
+/* For people who play, up to three lines more stand over the staves: on a phone these go two by two, and everywhere they leave them their room. */
+@media (min-height: 761px) and (max-width: 735px) {
+  .ft-front[data-step='home']:has(.ft-copy) .ft-map {
+    --lines: 3;
+    --pair: auto;
+    --long: none;
+    --short: inline;
+    --rest: 245px;
+  }
+  .ft-front[data-step='home']:has(.ft-copy):has(.ft-more [data-wide]) .ft-map {
+    --rest: 300px;
+  }
+}
+@media (min-height: 761px) and (min-width: 736px) and (max-width: 1100px) and (orientation: portrait) {
+  .ft-front[data-step='home']:has(.ft-copy) .ft-map {
+    --rest: 215px;
+  }
+  .ft-front[data-step='home']:has(.ft-copy):has(.ft-more [data-wide]) .ft-map {
+    --rest: 275px;
   }
 }
 /* Not high enough for four lines, with the offer to install or without it: three lines of two. */
