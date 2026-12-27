@@ -75,22 +75,25 @@ jobs:
     name: Samsung (${{ matrix.title }})
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         # Android 14 brings Chrome 113, 15 brings 124. The emulator used to die under all
         # of them, until look.mjs told Chrome not to paint with the graphics chip.
         include:
-          # The whole course on one phone takes 15 to 20 minutes: three phones in a job came to an hour with five grades.
+          # The whole course on one phone, piano then guitar, takes about 20 minutes: three phones in a job went past the hour.
           - title: S20 FE
             phones: '"=Galaxy S20 FE"'
             android: 34
           - title: S20 FE, larger text
             phones: '"Galaxy S20 FE,"'
             android: 34
-          - title: S25 and A16
-            phones: '"Galaxy S25" "Galaxy A16"'
+          - title: S25
+            phones: '"Galaxy S25"'
+            android: 34
+          - title: A16
+            phones: '"Galaxy A16"'
             android: 34
           - title: folding
             phones: '"Galaxy Z"'
