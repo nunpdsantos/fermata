@@ -25,7 +25,7 @@ export interface Step {
 export interface Skill {
   id: SkillId;
   name: Said;
-  /** For the line over an exercise, where a long name would push the rest aside. */
+  /** For home on a small phone, where the whole name has no room. */
   short?: Said;
   steps: readonly Step[];
 }

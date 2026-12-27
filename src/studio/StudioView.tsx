@@ -195,7 +195,8 @@ export default function StudioView() {
   const level = LEVELS[COURSE.find((l) => l.open === open)?.level ?? -1];
   const step = PRACTICES.find((p) => p.id === practice);
   const own = step && skillOf(step.id);
-  const skillName = own && (own.short ?? own.name);
+  // A name too long for the corner is left out: half of it would be untrue of half the exercises.
+  const skillName = own && !own.short ? own.name : undefined;
   /** Where in the course this screen is, said in its corner. */
   const where = path !== 'learn' ? '' : open
     ? level ? `${grade(level.grade)} · ${w(...level.name)}` : ''
