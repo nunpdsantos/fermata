@@ -431,7 +431,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
         return (props) => (
           <Quiz
             {...props}
-            label={x.round ? w('Same signs', 'Os mesmos sinais', 'Los mismos signos') : say.look}
+            label={x.round ? w('Same signs', 'Mesmos sinais', 'Mismos signos') : say.look}
             ask={
               x.minor
                 ? w('Which minor key is this?', 'Que tonalidade menor é?', '¿Qué tonalidad menor es?')
@@ -526,6 +526,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             hear={line}
             more={another}
             named
+            wordy
           />
         );
       }
@@ -765,7 +766,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
           ) : (
             <PadLine
               {...props}
-              label={w('Chord by chord', 'Acorde a acorde', 'Acorde a acorde')}
+              label={w('Chord by chord', 'Acorde a acorde', 'Uno a uno')}
               line={x.line}
               pads={x.pads}
               won={w('Home again', 'Outra vez em casa', 'Otra vez en casa')}

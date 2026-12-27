@@ -110,7 +110,7 @@ export default function StaffLesson() {
         higher: (props) => (
           <Quiz
             {...props}
-            label={w('Just look', 'Só com os olhos', 'Solo con la vista')}
+            label={w('Just look', 'Só com os olhos', 'Solo mira')}
             ask={w('Tap the higher note', 'Carrega na mais aguda', 'Pulsa la más aguda')}
             cards={deal(HIGHER, runs, ([a, b]) => ({
               notes: [{ n: a }, { n: b }],

@@ -1515,8 +1515,19 @@
   }
 }
 @media (max-width: 380px) {
+  /* What the screen is about, and where in the course: on one line. */
+  .ft-lesson .ft-overline {
+    letter-spacing: 0.05em;
+  }
   .ft-choices[data-tight] button {
     font-size: 21px;
+  }
+  .ft-choices[data-tight='long'] {
+    gap: 6px;
+  }
+  .ft-choices[data-tight='long'] button {
+    padding-inline: 4px;
+    font-size: 16px;
   }
   .ft-frame.ft-lesson {
     --q: 30px;
