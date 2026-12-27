@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   EIGHTH_REST,
   FLAG_DOWN,
@@ -72,7 +73,7 @@ const DOTTED = [0.75, 1.5, 3, 6];
 /** From a head to the one on the other side of its stem. */
 const ASIDE = 11.8;
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
-export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
+export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
   const { n, beats, name, heads, at, base, up, tip, root, beam, mark, markAt, grace, graceAt } = note;
   const { beams = [], three } = 'beams' in note ? note : {};
   const cx = middle(note);
@@ -134,7 +135,9 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
           />
         ))}
       {note.short && <circle cx={cx} cy={y(dotAt(at, up))} r={2.1} />}
-      {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${y(root) + (up ? -1.6 : 1.6)}V${y(tip)}`} />}
+      {beats && beats < 4 && (
+        <path className="ft-stem" d={`M${x} ${y(root) + (up ? -1.6 : 1.6)}V${y(tip)}`} />
+      )}
       {tails(beats) > 0 && !beam && (
         <path
           className="ft-solid"
@@ -189,4 +192,4 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
       {under}
     </g>
   );
-}
+});

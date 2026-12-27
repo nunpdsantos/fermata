@@ -58,6 +58,12 @@ for (const size of SIZES) {
           if (s) await next(page).click();
           await on(page, step);
           await look(`${name}, ${step}`);
+          if (step !== 'both') continue;
+          // "Help" writes names beside the clefs, however small the staves are.
+          const help = page.locator('.ft-actions button[aria-pressed]').filter({ has: page.locator('b') });
+          await help.click();
+          await expect(help).toHaveAttribute('aria-pressed', 'true');
+          await look(`${name}, ${step}, helped`);
         }
         // Back, a screen at a time, to the shelf it came from.
         for (const step of [...steps].reverse().slice(1)) {

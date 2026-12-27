@@ -92,6 +92,12 @@
     0 0 0 3px #fff,
     0 0 0 6px #165f56;
 }
+/* An open string to press looks as a fret does: red is only for what went wrong. */
+.ft-lesson .ft-board button[data-open][data-target]:not([data-on], [data-mark]) span {
+  border-color: var(--ring);
+  background: var(--ring);
+  color: var(--bg);
+}
 /* The sign stands on the key or fret itself. */
 .ft-lesson .ft-board button[data-mark] span {
   background: var(--yes);
@@ -923,6 +929,27 @@
 .ft-paper[data-hands]:not([data-size='big']) {
   --least: min(var(--tall), 156px);
 }
+/* The names of the lines that help, beside the clef: the same size however small the staves are. */
+.ft-guide-tags {
+  grid-area: 1 / 1;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: calc(var(--h) * var(--clef));
+  height: var(--h);
+  pointer-events: none;
+}
+.ft-guide-tags .ft-guide-name {
+  position: absolute;
+  min-width: 20px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font: 650 12px/13px var(--ft-sans);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
 /* The hand that is not asked for now. */
 .ft-paper[data-hands] .ft-beside {
   opacity: 0.4;
@@ -939,6 +966,16 @@
   color: var(--ft-dim);
   font-size: 13px;
   line-height: 1.2;
+}
+/* On two small keyboards a name or a sign is as large as the white of the key under the black ones. */
+.ft-lesson .ft-keys[data-two] .ft-piano {
+  container-type: size;
+}
+.ft-lesson .ft-keys[data-two] .ft-white {
+  padding-bottom: 3cqh;
+}
+.ft-lesson .ft-keys[data-two] .ft-white span {
+  width: min(37px, 92%, 29cqh);
 }
 /* The keys round a circle, each a fifth from the next. */
 .ft-fifths {
@@ -1780,6 +1817,15 @@
   }
   .ft-lesson .ft-actions button {
     min-height: 46px;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait), (max-height: 525px) and (min-width: 555px) {
+  /* The lines are closer than the letters are high: on one staff the highest goes without its name. */
+  .ft-guide-tags .ft-guide-name {
+    line-height: 11px;
+  }
+  .ft-paper:not([data-grand]) .ft-guide-tags .ft-guide-name:last-child {
+    display: none;
   }
 }
 /* A low screen with a keyboard for each hand: the upper one is the right hand's, as its staff is, without saying so. */

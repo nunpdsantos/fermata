@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
 import { CLEFS, SIGN } from './glyphs';
 import type { Duet, Hand } from './duet';
@@ -25,7 +25,6 @@ interface Props {
 }
 /** The middle of the names beside the clef, in the drawing's units (Score.tsx). */
 const GUIDE_X = 52;
-const GUIDED = 8.85;
 /** How far the lower of two voices steps aside where their heads would touch. */
 const ASIDE = 12;
 /** A rest of one of two voices on a staff stands on its own side of it. */
@@ -36,7 +35,13 @@ export function Sheet({ duet, look = () => undefined, here, pale, eight, end, me
   const { w } = useWords();
   const place = usePlaces();
   const { parts, grand, bar = 4, unit } = duet;
-  const { columns, lines } = sheetOf(duet, { eight, meter, size, guides });
+  const helped = guides?.map((g) => g.n).join();
+  // Laid out once: a key pressed changes a colour, and never where a note stands.
+  const { columns, lines } = useMemo(
+    () => sheetOf(duet, { eight, meter, size, guides }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `helped` is what `guides` says
+    [duet, eight, meter, size, helped],
+  );
   const [{ width, height, y, clef: room, signs, staves, guides: guided }] = lines;
   const begin = parts.map((p) => starts(p.events.map((e) => e.beats)));
   const beats = [...columns.at.keys()];
@@ -147,7 +152,6 @@ export function Sheet({ duet, look = () => undefined, here, pale, eight, end, me
           {
             '--ratio': width / height,
             '--clef': room / height,
-            '--floor': guides?.length ? `min(${height * GUIDED}px, var(--tall))` : undefined,
           } as CSSProperties
         }
         role="img"
@@ -228,20 +232,29 @@ export function Sheet({ duet, look = () => undefined, here, pale, eight, end, me
             {signs.map(({ at, x, sign }) => (
               <path key={at} d={SIGN[sign]} transform={`translate(${x * S} ${y(at)})`} />
             ))}
-            {guides?.map(({ name }, i) => (
-              <g key={name + i} className="ft-guide-name">
-                <rect x={GUIDE_X - 13} y={y(guided[i]) - 7} width={26} height={14} rx={7} />
-                <text x={GUIDE_X} y={y(guided[i]) + 4.5}>
-                  {name}
-                </text>
-              </g>
-            ))}
             {eight && (
               <text x={20} y={y(-2.75)}>
                 8
               </text>
             )}
           </svg>
+          {/* Not in the drawing: two staves are drawn small, and these letters are not. */}
+          {guides && (
+            <div className="ft-guide-tags" aria-hidden="true">
+              {guides.map(({ name }, i) => (
+                <span
+                  key={name + i}
+                  className="ft-guide-name"
+                  style={{
+                    left: `${(GUIDE_X / room / S) * 100}%`,
+                    top: `${(y(guided[i]) / height / S) * 100}%`,
+                  }}
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

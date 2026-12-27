@@ -154,8 +154,14 @@ export function linesOf(
     };
   });
 }
-/** All the lines as one. */
-export const wholeOf = (lines: readonly Duet[]): Duet => ({
+/** All the lines as one: the same one for the same lines, so that a sheet is laid out once and not at every key. */
+export const wholeOf = (lines: readonly Duet[]): Duet => {
+  const made = wholes.get(lines) ?? joined(lines);
+  wholes.set(lines, made);
+  return made;
+};
+const wholes = new WeakMap<readonly Duet[], Duet>();
+const joined = (lines: readonly Duet[]): Duet => ({
   ...lines[0],
   parts: lines[0].parts.map(({ hand }, p) => {
     // Where a voice joins in on the way, its staff is shared from the beginning.
