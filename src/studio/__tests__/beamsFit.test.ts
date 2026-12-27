@@ -40,3 +40,10 @@ describe('every beam is inside the drawing', () => {
     expect(wrong.slice(0, 5), String(wrong.length)).toEqual([]);
   });
 });
+
+it('a triplet has a beam and a 3 of its own, also where a beat holds two of them', () => {
+  const notes = [-1, 4, 7, -1, 4, 7, 0, 4].map((n, i) => ({ n, beats: i < 6 ? THIRD : 0.5 }));
+  const { placed } = layOut(notes, 'plain', 'line', { bar: 4, unit: 2 });
+  expect(placed.map((n) => ('three' in n && n.three ? 3 : 0))).toEqual([3, 0, 0, 3, 0, 0, 0, 0]);
+  expect(placed.map((n) => ('beams' in n && n.beams ? n.beams.length : 0))).toEqual([1, 0, 0, 1, 0, 0, 1, 0]);
+});

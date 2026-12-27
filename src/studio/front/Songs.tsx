@@ -3,19 +3,23 @@ import { band, MARCH, moved } from '../lesson/chords';
 import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
 import { useLesson } from '../lesson/place';
+import { GAP } from '../lesson/pulse';
 import { InTime, ReadLine } from '../lesson/reading';
 import { beside } from '../lesson/sounds';
+import { PACES } from '../lesson/staff';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
+import type { Grade } from '../practice/skills';
 import { useWords } from '../words';
-import { EARNED, LEVELS } from './course';
-import { showSong, songPlayed, useFront } from './front';
+import { COURSE, EARNED, gradeOf } from './course';
+import { showShelf, showSong, songPlayed, useCourse, useFront } from './front';
+import { GradeRow } from './Grades';
 import { SONGS, whole, type Song } from './tunes';
 import './front.css';
 
-const levelOf = ({ id }: Song) => LEVELS.find((l) => l.lessons.some((x) => x.open === EARNED[id]))!;
+const lessonOf = ({ id }: Song) => COURSE.find((l) => l.open === EARNED[id])!;
 /** The lesson that teaches the last of what it needs has been done. */
 const useEarned = () => {
   const places = useLesson((s) => s.at);
@@ -27,8 +31,9 @@ const useTitle = () => {
 };
 
 /**
- * Every song of the course, all of them open: one whose lesson is still to come
- * says in which grade it is, and is played by the green key, as the first tune.
+ * The songs of the course, a grade at a time and all of them open: one whose
+ * lesson is still to come says which it is, and is played by the green key, as
+ * the first tune.
  */
 function List() {
   const { w } = useWords();
@@ -36,6 +41,9 @@ function List() {
   const frame = useFresh<HTMLDivElement>('songs');
   const earned = useEarned();
   const known = useFront((s) => s.known);
+  const { grade } = useCourse();
+  const shelf = useFront((s) => s.shelf) ?? grade;
+  const inGrade = (g: Grade) => SONGS.filter(({ id }) => gradeOf(id) === g);
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="songs">
       <div className="ft-scroll">
@@ -48,9 +56,17 @@ function List() {
             <h1 className="ft-question" tabIndex={-1}>
               {w('Pick a song', 'Escolhe uma canção', 'Elige una canción')}
             </h1>
+            <GradeRow
+              now={shelf}
+              count={(g) => {
+                const all = inGrade(g);
+                return [all.filter(({ id }) => known.includes(id)).length, all.length];
+              }}
+              pick={showShelf}
+            />
           </section>
           <ul className="ft-levels">
-            {SONGS.map((song) => (
+            {inGrade(shelf).map((song) => (
               <li key={song.id}>
                 <button className="ft-level" onClick={() => showSong(song.id)}>
                   <b aria-hidden="true">♪</b>
@@ -61,8 +77,8 @@ function List() {
                     )}
                     {!earned(song) && (
                       <small>
-                        {w('Grade ', 'Grau ', 'Grado ')}
-                        {levelOf(song).grade} · {w(...levelOf(song).name)}
+                        {w('Lesson: ', 'Aula: ', 'Lección: ')}
+                        {w(...lessonOf(song).name)}
                       </small>
                     )}
                   </span>
@@ -100,6 +116,7 @@ function Whole({ song }: { song: Song }) {
   const plain = whole(song);
   const tune = song.band ? { ...moved(plain, home), signature } : plain;
   const { beats, ...written } = tune;
+  const { slow = 1 } = song;
   const props: StepProps = {
     player,
     done: () => {
@@ -124,6 +141,7 @@ function Whole({ song }: { song: Song }) {
             {...both}
             label={say.time.label}
             tunes={[tune]}
+            paces={PACES.map((p) => p * slow)}
             band={
               song.band
                 ? (gap, lead) => band(MARCH, home, gap, lead)
@@ -145,6 +163,7 @@ function Whole({ song }: { song: Song }) {
                   : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
             }
             guided={guided}
+            gap={GAP * 0.8 * slow}
             copy={name}
             lines={song.lines.map((l) => l.notes.length)}
             won={won}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EARNED, LEVELS, type SongId } from '../front/course';
 import { ODE } from '../front/ode';
+import { BOOK } from '../front/songbook';
 import { SONGS, whole } from '../front/tunes';
 import { SONG } from '../lesson/chords';
 import { SUNG } from '../lesson/earTune';
@@ -53,8 +54,8 @@ describe('the songs of the course', () => {
   it.each(SONGS.map((s) => [s.id, s] as const))('%s: its lines are whole bars, within its reach', (_, s) => {
     const bar = s.bar ?? 4;
     // The song begins before its first bar, and so does each of its lines.
-    // Three of them have lines that begin now earlier in the bar, now later.
-    if (!['merry', 'green', 'elise'].includes(s.id))
+    // Three of them have lines that begin now earlier in the bar, now later; songbook.test.ts looks after its own.
+    if (!BOOK[s.id] && !['merry', 'green', 'elise'].includes(s.id))
       for (const line of s.lines) expect(lengthOf(line) % (s.loose ? 3 : bar)).toBe(0);
     // Whole bars in all, or those after what comes before the first.
     if (!s.loose) expect([0, s.up ?? 0]).toContain(lengthOf(whole(s)) % bar);
@@ -67,15 +68,26 @@ describe('the songs of the course', () => {
     // The key signature says every black key there is.
     // In minor, all but the notes raised on the way home, and the same ones as they were: in E minor C and D
     // sharp, in A minor F and G sharp; and the D sharp "Für Elise" and the "Turkish March" have. In the scale of
-    // "Hava Nagila" the third is raised too: G sharp, from E.
+    // "Hava Nagila" the third is raised too: G sharp, from E. "Old Joe Clark" is in D without its C sharp, but for one
+    // note on the way; the "Mountain King" goes from A minor to E major and back; the "Moonlight Sonata" has the F natural of its Neapolitan
+    // chord. A natural after one of them, in the same bar, is written too.
     const raised: Partial<Record<SongId, number[]>> = {
       green: [1, 3],
       bourree: [5, 6, 7, 8],
       elise: [2, 3, 8],
       hava: [8],
       turca: [3, 8],
+      romance: [3],
+      peces: [3],
+      korob: [3],
+      rider: [8],
+      ocells: [2, 3, 8],
+      mountain: [2, 3, 6, 8, 10],
+      moonlight: [3, 5],
+      joe: [1],
+      vito: [8],
     };
     if (!s.band)
-      expect(write(whole(s)).filter((x) => x.sign && !raised[s.id]?.includes(x.n! % 12))).toEqual([]);
+      expect(write(whole(s)).filter((x) => x.sign && !raised[s.id]?.includes((x.n! + 12) % 12))).toEqual([]);
   });
 });

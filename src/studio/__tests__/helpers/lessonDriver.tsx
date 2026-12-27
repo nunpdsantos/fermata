@@ -130,7 +130,8 @@ export const perform = async (
   const { on } = audio;
   for (const [i, beat] of starts(tune.beats).entries()) {
     const n = tune.notes[i];
-    if (n === null) continue;
+    // A rest, or a note that only goes on: nothing to press.
+    if (n === null || tune.ties?.includes(i)) continue;
     audio.now = from + (lead + beat) * gap * 1000;
     const drum = document.querySelector('.ft-drum');
     if (!drum) await press(60 + n + (wrong(i) ? 1 : 0));

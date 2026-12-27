@@ -1,4 +1,4 @@
-import { COURSE, EARNED, FOR_PLAYERS, LEVELS, type Lesson, type Said, type SongId } from './course';
+import { COURSE, FOR_PLAYERS, gradeOf, LEVELS, type Lesson, type Said, type SongId } from './course';
 import { PRACTICES, SKILLS, skillOf, type Grade, type PracticeId, type SkillId } from '../practice/skills';
 import { SONGS } from './tunes';
 
@@ -177,7 +177,6 @@ const entry = (found: Found, words: string): Entry => ({
   ],
 });
 const said = (name: string | Said): Said => (typeof name === 'string' ? [name, name, name] : name);
-const gradeAfter = (id: SongId) => LEVELS[COURSE.find((l) => l.open === EARNED[id])!.level].grade;
 
 const ENTRIES: readonly Entry[] = [
   ...ROOMS.map(([id, name, words]) => entry({ kind: 'room', id, name }, words)),
@@ -199,7 +198,7 @@ const ENTRIES: readonly Entry[] = [
     );
   }),
   ...SONGS.map(({ id, name }) =>
-    entry({ kind: 'song', id, name: said(name), grade: gradeAfter(id) }, 'song cancao cancion'),
+    entry({ kind: 'song', id, name: said(name), grade: gradeOf(id) }, 'song cancao cancion'),
   ),
 ];
 

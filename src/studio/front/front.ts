@@ -6,7 +6,7 @@ import { FRONT_KEY, readSteps } from '../courseSave';
 import { closeLesson, openLesson, useLesson } from '../lesson/place';
 import { exploreFromMap, showPath, useStudio } from '../session';
 import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
-import { COURSE, EARNED, LEVELS, placeIn, practiceNow, type Lesson, type SongId } from './course';
+import { COURSE, EARNED, gradeOf, LEVELS, placeIn, practiceNow, type Lesson, type SongId } from './course';
 import { ODE } from './ode';
 
 /**
@@ -29,6 +29,8 @@ interface Front {
   last: Lesson['open'] | null;
   /** The list of songs, or one of them, is on screen. */
   song: SongId | 'list' | null;
+  /** The grade whose songs are listed, while they are: the learner's own, until another is asked for or a song of it opened. */
+  shelf: Grade | null;
   /** The map of the whole course is on screen, or under what was opened from there. */
   course: boolean;
   /** The lessons by name, the same way. */
@@ -72,6 +74,7 @@ function initial(): Front {
     level: 0,
     last: null,
     song: null,
+    shelf: null,
     course: false,
     names: false,
     skill: null,
@@ -184,7 +187,9 @@ export const skipTune = () => {
   offerChords(true);
 };
 export const showTune = (tune: boolean) => useFront.setState({ tune });
-export const showSong = (song: Front['song']) => useFront.setState({ song });
+export const showSong = (song: Front['song']) =>
+  useFront.setState({ song, ...(song !== 'list' && { shelf: song && gradeOf(song) }) });
+export const showShelf = (shelf: Grade) => useFront.setState({ shelf });
 export const showCourse = (course: boolean) => useFront.setState({ course });
 export const showNames = (names: boolean) => useFront.setState({ names });
 export const showSkill = (skill: SkillId | null) => useFront.setState({ skill });
@@ -205,7 +210,7 @@ export const practise = (id: PracticeId) => {
   keep({ steps: { ...steps, [id]: (steps[id] ?? 0) + 1 } });
 };
 /** Everything opened from home, closed. */
-const HOME = { song: null, course: false, names: false, skill: null, practice: null } as const;
+const HOME = { song: null, shelf: null, course: false, names: false, skill: null, practice: null } as const;
 export const showFree = (free: Front['free']) => useFront.setState({ free });
 /** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
 function arrive() {

@@ -285,7 +285,8 @@ export function judgeTune(
   const spare = all.asked < SHORT ? 0 : all.asked / 4;
   const went: (Hit['ok'] | undefined)[] = [];
   at.forEach((b, i) => {
-    const until = b + tune.beats[i];
+    // Three thirds of a beat are not quite one to a computer.
+    const until = exact(b + tune.beats[i]);
     const on = hits.filter((h) => h.beat === b && struck(i));
     // Something played while it should have gone on, or in a silence.
     if (hits.some((h) => h.beat >= b && h.beat < until && !on.includes(h))) went.push(false);

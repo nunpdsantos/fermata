@@ -2,8 +2,8 @@ import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emitExternalNote } from '../../services/externalNotes';
 import { useAppStore } from '../../state/store';
-import { EARNED, type SongId } from '../front/course';
-import { openHome, useFront } from '../front/front';
+import { EARNED, gradeOf, type SongId } from '../front/course';
+import { openHome, showGrade, showSong, useFront } from '../front/front';
 import Songs from '../front/Songs';
 import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
@@ -26,44 +26,74 @@ const learned = (...ids: SongId[]) =>
       ...Object.fromEntries(ids.map((id) => [EARNED[id], { step: 0, runs: 1, done: true }])),
     },
   });
-const song = (id: SongId) => whole(SONGS.find((s) => s.id === id)!);
+const find = (id: SongId) => SONGS.find((s) => s.id === id)!;
+const song = (id: SongId) => whole(find(id));
+/** What there is to press: not the rests, nor a note that only goes on. */
+const toPlay = (id: SongId) => {
+  const { notes, ties } = song(id);
+  return up(notes.filter((n, i): n is number => n !== null && !ties?.includes(i)));
+};
 const open = (id: SongId) => {
-  useFront.setState({ song: id });
+  showSong(id);
   render(<Songs />);
 };
 beforeEach(() => {
-  useFront.setState({ played: true, tune: false, level: 0, song: 'list', known: [] });
+  useFront.setState({ played: true, tune: false, level: 0, song: 'list', shelf: null, known: [] });
   learned(...(Object.keys(EARNED) as SongId[]));
 });
 
 describe('the list', () => {
-  it('has every song open, and says where the lessons for the others are', async () => {
+  const rows = () => all('.ft-levels button');
+  const grades = () => all('.ft-grades button');
+  it('has every song of a grade open, and says which lesson teaches the others', async () => {
     learned('hans', 'buns');
-    useFront.setState({ known: ['hans'] });
+    useFront.setState({ known: ['hans', 'romance'] });
     render(<Songs />);
     expect(heading()).toBe('Pick a song');
-    expect(screen.getByText('1 / 20')).toBeTruthy();
-    const rows = all('.ft-levels button');
-    expect(rows).toHaveLength(SONGS.length);
-    expect(rows.map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
-      ...Array(2).fill(null),
-      ...Array(2).fill('Grade 1 · Keeping time'),
-      ...Array(3).fill('Grade 1 · Scales and keys'),
-      'Grade 2 · Intervals',
-      'Grade 2 · Chords',
-      ...Array(3).fill('Grade 3 · Minor keys'),
-      ...Array(3).fill('Grade 4 · New sounds'),
-      ...Array(5).fill('Grade 5 · Real pieces'),
+    expect(screen.getByText('2 / 60')).toBeTruthy();
+    expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
+      ...Array(3).fill(null),
+      ...Array(2).fill('Lesson: The dot'),
+      'Lesson: A little dance',
+      ...Array(2).fill('Lesson: Three more notes'),
+      ...Array(5).fill('Lesson: Two keys'),
     ]);
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
     expect(screen.getByText('Hot Cross Buns')).toBeTruthy();
   });
+  it('is split by grade: all the songs are there, each grade says how many of them were played', async () => {
+    useFront.setState({ known: ['hans', 'romance'] });
+    render(<Songs />);
+    const titles: string[] = [];
+    for (const [i, count] of ['1 of 13', '0 of 14', '1 of 15', '0 of 9', '0 of 9'].entries()) {
+      expect(grades()[i].getAttribute('aria-label')).toBe(`Grade ${i + 1}, ${count}`);
+      await act(async () => grades()[i].click());
+      expect(grades().map((b) => b.getAttribute('aria-pressed'))).toEqual(
+        grades().map((_, k) => String(k === i)),
+      );
+      titles.push(...rows().map((b) => b.querySelector('cite')!.textContent!));
+    }
+    expect(titles).toEqual(SONGS.map(({ name }) => (typeof name === 'string' ? name : name[0])));
+  });
+  it('begins with the grade the learner is in, and after a song with the grade of that song', async () => {
+    showGrade(2);
+    useFront.setState({ song: 'list' });
+    render(<Songs />);
+    expect(grades()[1].getAttribute('aria-pressed')).toBe('true');
+    await act(async () => showSong('elise'));
+    await click(/^Songs$/);
+    expect(grades()[gradeOf('elise') - 1].getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('Für Elise (Beethoven)')).toBeTruthy();
+    // It is a shelf, not the grade the learner is in.
+    await act(async () => openHome());
+    expect(useFront.getState()).toMatchObject({ shelf: null, level: useFront.getState().level });
+  });
   it('one that cannot be read yet is played by the green key, to its end', async () => {
     learned();
     open('birthday');
     expect(heading()).toBe('Tap the green key');
-    for (const n of up(song('birthday').notes.filter((n) => n !== null))) {
+    for (const n of toPlay('birthday')) {
       expect(document.querySelector<HTMLElement>('[data-target]')!.dataset.midi).toBe(String(n));
       await press(n);
     }
@@ -83,9 +113,8 @@ describe('a song', () => {
     '%s is heard as it is written, and played to its end',
     async (id) => {
       open(id);
-      const { notes } = song(id);
       await click('Hear it');
-      const tune = up(notes.filter((n) => n !== null));
+      const tune = toPlay(id);
       // A rest is handed over too, at no volume.
       expect(
         audio.phrases
@@ -105,7 +134,8 @@ describe('a song', () => {
       open(id);
       await click(/With the beat/);
       expect(heading()).toMatch(/^Count (to \d|two bars), then play$/);
-      await perform('Start', song(id), PACES[0] * FEELS[song(id).unit ?? 1].pace);
+      const { unit = 1, slow = 1 } = find(id);
+      await perform('Start', song(id), PACES[0] * FEELS[unit].pace * slow);
       expect(heading()).toBe('✓You played it!');
       expect(new Set(looks().filter((_, i) => song(id).notes[i] !== null))).toEqual(new Set(['right']));
       expect(JSON.parse(localStorage.getItem(SAVED)!).known).toEqual([id]);
@@ -130,7 +160,7 @@ describe('a real instrument', () => {
   const play = (n: number, on = true) => act(() => emitExternalNote({ midi: n, on, source: 'midi' }));
   it('plays the song as the keys on the screen do; letting a key go is no answer', () => {
     open('buns');
-    for (const n of up(song('buns').notes.filter((n) => n !== null))) {
+    for (const n of toPlay('buns')) {
       play(n);
       play(n, false);
     }

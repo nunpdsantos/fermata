@@ -54,7 +54,7 @@ const WIDE: Record<number, number> = {
   0.25: 1.5,
   [THIRD]: 1.6,
   0.5: 1.75,
-  0.75: 2.2,
+  0.75: 2.8,
   1: 2.05,
   1.5: 2.8,
   2: 2.7,
@@ -252,10 +252,13 @@ export function layOut(
     return now;
   });
   const base = on.map((c) => (clef === 'grand' && c === 'bass' ? LOWER : 0));
-  /** Short notes that share a beat share a beam. */
+  /** Short notes that share a beat share a beam; a triplet has one of its own, with its 3, where a beat holds two of them. */
   const beatOf = (i: number) => {
     const { from: first, bar, unit } = bars[i];
-    return first + '/' + Math.floor(exact((from[i] - first) / beamOf(bar, unit)));
+    const three = notes[i].beats === THIRD;
+    return (
+      first + (three ? '/3/' : '/') + Math.floor(exact((from[i] - first) / (three ? 1 : beamOf(bar, unit))))
+    );
   };
   const groups: number[][] = [];
   notes.forEach(({ beats, n, hidden }, i) => {

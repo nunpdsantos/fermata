@@ -3,13 +3,13 @@ import { main, next, on, perform, press, visit, type Opts } from './helpers/stud
 
 /**
  * "Songs", at home (23 December 2026): the songs of the course, whole. Every one opens (since
- * 26 December 2026): the green key shows the way until the lesson that teaches it is done. Their notes are checked in
- * src/studio/__tests__/tunes.test.ts.
+ * 26 December 2026): the green key shows the way until the lesson that teaches it is done. Listed a grade at a time
+ * (release 37). Their notes are checked in src/studio/__tests__/tunes.test.ts and songbook.test.ts.
  */
 const BUNS = [4, 2, 0, 4, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 4, 2, 0];
 const LESSONS = {
   some: ['page', 'eighth', 'dot'],
-  all: ['page', 'eighth', 'dot', 'dance', 'more', 'sign', 'work', 'song', 'lead', 'swing', 'circle', 'pulse', 'ground', 'close', 'modes', 'travel', 'ornament', 'whole'],
+  all: ['page', 'eighth', 'dot', 'dance', 'more', 'sign', 'third', 'work', 'song', 'lead', 'swing', 'circle', 'melodic', 'tones', 'aug', 'seventh', 'pulse', 'ground', 'close', 'modes', 'travel', 'ornament', 'whole'],
 };
 async function open(browser: Browser, done: readonly string[], size: Opts = {}) {
   const v = await visit(browser, '/?try=start', size);
@@ -28,31 +28,42 @@ const SIZES: readonly Opts[] = [
   { lang: 'pt', w: 844, h: 390 }, { lang: 'en', w: 1440, h: 900, how: 'night' },
 ];
 const SONGS = { en: 'Songs', pt: 'Canções', es: 'Canciones' } as const;
-const NAMES = ['hans', 'buns', 'joy', 'cuckoo', 'star', 'moon', 'jacques', 'birthday', 'saints', 'merry', 'row', 'green', 'bourree', 'elise', 'canon', 'mozart', 'sailor', 'hava', 'turca', 'minuet'];
+/** How many songs each grade has. */
+const SHELVES = [13, 14, 15, 9, 9];
 for (const size of SIZES) {
   const { lang = 'en', w = 390, h = 664, how } = size;
-  test(`the list and each song fit and read well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
-    test.setTimeout(120_000);
-    const v = await open(browser, LESSONS.all, size);
-    const { page, look } = v;
-    await page.locator('.ft-more').getByRole('button', { name: SONGS[lang] }).click();
-    await on(page, 'songs');
-    await expect(page.locator('.ft-levels button')).toHaveCount(NAMES.length);
-    for (const [i, name] of NAMES.entries()) {
-      await page.locator('.ft-levels button').nth(i).click();
-      await on(page, 'pace');
-      await look(name);
-      if (name !== 'birthday') {
-        await next(page).click();
-        await on(page, 'time');
-        await look(name + ', with the beat');
-      }
-      await page.locator('.ft-foot button').first().click();
+  for (const [i, count] of SHELVES.entries())
+    test(`grade ${i + 1}: the list and each song fit and read well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
+      test.setTimeout(120_000);
+      const v = await open(browser, LESSONS.all, size);
+      const { page, look } = v;
+      await page.locator('.ft-more').getByRole('button', { name: SONGS[lang] }).click();
       await on(page, 'songs');
-    }
-    expect(v.errors).toEqual([]);
-    await v.context.close();
-  });
+      const grade = page.locator('.ft-grades button').nth(i);
+      await grade.click();
+      await expect(grade).toHaveAttribute('aria-pressed', 'true');
+      const rows = page.locator('.ft-levels button');
+      await expect(rows).toHaveCount(count);
+      const names = await rows.locator('cite').allTextContents();
+      for (const [k, name] of names.entries()) {
+        await rows.nth(k).click();
+        await on(page, 'pace');
+        await expect(page.locator('cite')).toHaveText(name);
+        await look(name);
+        // "Happy Birthday" has shorter notes than the course writes: there is no beat to play it with.
+        if ((await page.locator('.ft-foot button').count()) > 1) {
+          await next(page).click();
+          await on(page, 'time');
+          await look(name + ', with the beat');
+        }
+        await page.locator('.ft-foot button').first().click();
+        // Back to the shelf it came from.
+        await on(page, 'songs');
+        await expect(rows).toHaveCount(count);
+      }
+      expect(v.errors).toEqual([]);
+      await v.context.close();
+    });
 }
 
 test('a song is read once its lesson is done, played, played in time, and wears its mark', async ({ browser }) => {
@@ -61,10 +72,10 @@ test('a song is read once its lesson is done, played, played in time, and wears 
   const { page, look, low } = v;
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(page.locator('h1.ft-question')).toHaveText('Pick a song');
-  await expect(page.locator('.ft-tally')).toHaveText('0 / 20');
-  await expect(page.locator('.ft-levels button')).toHaveCount(20);
-  // Those whose lesson is still to come say which grade it is in.
-  await expect(page.locator('.ft-levels button small')).toHaveCount(17);
+  await expect(page.locator('.ft-tally')).toHaveText('0 / 60');
+  await expect(page.locator('.ft-levels button')).toHaveCount(SHELVES[0]);
+  // Those whose lesson is still to come say which it is.
+  await expect(page.locator('.ft-levels button small')).toHaveCount(SHELVES[0] - 5);
   await page.getByRole('button', { name: /Hot Cross Buns/ }).click();
   // It may be heard before it is played, and playing stops it.
   await main(page).click();
@@ -89,6 +100,13 @@ test('a song is read once its lesson is done, played, played in time, and wears 
   await page.getByRole('button', { name: /Ode to Joy/ }).click();
   await page.goBack();
   await on(page, 'songs');
+  // A song of another grade, and back: that grade is the one listed.
+  await page.locator('.ft-grades button').nth(3).click();
+  await page.getByRole('button', { name: /Danny Boy/ }).click();
+  await on(page, 'pace');
+  await page.goBack();
+  await expect(page.locator('.ft-grades button').nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.ft-grades button').first().click();
   // "Home" goes there from a song at once, and from the list.
   await page.getByRole('button', { name: /Ode to Joy/ }).click();
   await page.locator('#tab-home').click();
@@ -103,7 +121,7 @@ test('whoever knows nothing yet opens any song and is led by the green key', asy
   const v = await open(browser, []);
   await v.page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(v.page.locator('h1.ft-question')).toHaveText('Pick a song');
-  await expect(v.page.locator('.ft-levels button').first()).toContainText('Grade 1 · First notes');
+  await expect(v.page.locator('.ft-levels button').first()).toContainText('Lesson: A whole page');
   await v.page.getByRole('button', { name: /Hot Cross Buns/ }).click();
   await expect(v.page.locator('h1.ft-question')).toHaveText('Tap the green key');
   await v.look('guided');

@@ -588,7 +588,7 @@ export function InTime({
     if (how !== undefined) return how ? 'right' : 'wrong';
     if (over) return tune.notes[i] === null ? undefined : 'wrong';
     if (echo) return undefined;
-    if (at !== null && at >= from[i] && at < from[i] + tune.beats[i]) return 'on';
+    if (at !== null && at >= from[i] && at < exact(from[i] + tune.beats[i])) return 'on';
     return listening && !i ? 'next' : undefined;
   }
   /** While it goes by, the note whose turn it is; then the first that was missed. */
@@ -640,7 +640,10 @@ export function InTime({
           )
         ) : (
           (ask ??
-          (!drum && leadIn(tune) > bar ? say.bars : say.count(leadIn(tune) / countedIn(tune.unit), drum)))
+          // A tune that begins between two counts comes in after the last of them.
+          (!drum && leadIn(tune) > bar
+            ? say.bars
+            : say.count(Math.ceil(leadIn(tune) / countedIn(tune.unit)), drum)))
         )
       }
       copy={good ? wonCopy : !on && (help.copy ?? (over ? nearly.say(read).why : copy))}

@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 37,
+      "date": "2026-12-27",
+      "critical": false,
+      "notes": {
+        "en": "Sixty songs to play instead of twenty, listed by grade: from Mary Had a Little Lamb to the Moonlight Sonata, and tunes from Portugal and Spain.",
+        "pt": "Sessenta canções para tocar em vez de vinte, por graus: de «Todos os patinhos» à «Sonata ao Luar», e também o Malhão e o Verde Gaio.",
+        "es": "Sesenta canciones para tocar en vez de veinte, por grados: de «Todos los patitos» a «Claro de luna», y también El Vito y Los peces en el río."
+      }
+    },
+    {
       "release": 36,
       "date": "2026-12-26",
       "critical": false,
@@ -131,16 +141,16 @@
         "es": "Aprender empieza ahora tocando una melodía: 36 lecciones cortas en seis niveles. Las lecciones de teoría están a un toque, con tu progreso."
       }
     },
-  {
-   "release": 23,
-   "date": "2026-12-23",
-   "critical": false,
-   "notes": {
-    "en": "On a phone, the first key you touch is now heard. Questions no longer show their own answer, and the app opens a little sooner.",
-    "pt": "No telemóvel, a primeira tecla em que tocas já se ouve. As perguntas já não mostram a resposta e a app abre um pouco mais depressa.",
-    "es": "En el móvil, la primera tecla que tocas ya suena. Las preguntas ya no enseñan su respuesta y la app se abre un poco antes."
-   }
-  },
+    {
+      "release": 23,
+      "date": "2026-12-23",
+      "critical": false,
+      "notes": {
+        "en": "On a phone, the first key you touch is now heard. Questions no longer show their own answer, and the app opens a little sooner.",
+        "pt": "No telemóvel, a primeira tecla em que tocas já se ouve. As perguntas já não mostram a resposta e a app abre um pouco mais depressa.",
+        "es": "En el móvil, la primera tecla que tocas ya suena. Las preguntas ya no enseñan su respuesta y la app se abre un poco antes."
+      }
+    },
     {
       "release": 22,
       "date": "2026-12-22",
