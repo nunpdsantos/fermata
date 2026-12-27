@@ -353,14 +353,11 @@ export function judgeDuet(
   gap: number,
 ): DuetRead {
   const hands = [...new Set(presses.map((p) => p.hand))];
-  /** Half way to the next note of the same hand is no longer this one. */
-  const near = Object.fromEntries(
-    hands.map((hand) => {
-      const at = [...new Set(presses.filter((p) => p.hand === hand).map((p) => p.at))];
-      const step = Math.min(1, ...at.slice(1).map((b, i) => b - at[i]));
-      return [hand, Math.min(LOOSE, 0.45 * step)];
-    }),
-  ) as Record<Hand, number>;
+  /** Half way to the nearest note of the same hand is no longer this one: a quick run asks for more care than the long notes around it. */
+  const near = presses.map((p) => {
+    const others = presses.filter((q) => q.hand === p.hand && q.at !== p.at);
+    return Math.min(LOOSE, ...others.map((q) => 0.45 * Math.abs(q.at - p.at)));
+  });
   const beatOf = (t: number, lag: number) => (t - lag - from) / gap;
   /** Each tap finds the nearest key still to be pressed that is the same note. */
   const match = (lag: number) => {
@@ -369,7 +366,7 @@ export function judgeDuet(
       const b = beatOf(t, lag);
       let best = -1;
       presses.forEach((p, i) => {
-        if (p.n !== n || met.has(i) || Math.abs(b - p.at) > near[p.hand]) return;
+        if (p.n !== n || met.has(i) || Math.abs(b - p.at) > near[i]) return;
         if (best < 0 || Math.abs(b - p.at) < Math.abs(b - presses[best].at)) best = i;
       });
       if (best >= 0) met.set(best, { tap, off: b - presses[best].at });

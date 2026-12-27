@@ -111,6 +111,13 @@ describe('played with the beat', () => {
     expect(judge([])).toMatchObject({ good: false, tried: false });
     expect(judge(right.map((t) => ({ ...t, beat: t.beat + 1 }))).good).toBe(false);
   });
+  it('a quick run does not make the long notes before it any harder', () => {
+    const run = two('C4 E/ F/ E/ D/ C2', 'z8');
+    const played = pressesOf(run).map((p) => ({ n: p.n, t: FROM + (p.at + (p.at ? 0 : 0.25)) * GAP }));
+    // The first alone is late, by more than a sixteenth note's half: the player's own delay is not what explains it.
+    const { presses: how } = judgeDuet(played, pressesOf(run), FROM, GAP);
+    expect(how).toEqual([true, true, true, true, true, true]);
+  });
   it('one hand is judged by itself', () => {
     expect(
       judge(

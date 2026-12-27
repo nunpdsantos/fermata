@@ -8,20 +8,23 @@
  * from printed scores by a program, never typed by ear, each voice as ABC
  * (lesson/duet.ts); ornaments and small notes are left out. All long out of
  * copyright:
- * - Mutopia's, in the public domain: Petzold's two minuets (BWV Anh. 114 and 115, about 1725; the first half of each)
- *   and the Musette (BWV Anh. 126), Mozart's Minuet K. 2 (1762; its first sixteen bars) and the theme of K. 331 (all
- *   of it), Beethoven's "Für Elise" (its first eight bars), Clementi's Sonatina op. 36 no. 1 (1797; its first fifteen
- *   bars), Burgmüller's op. 100 (1851): nos. 1 and 5 (eight bars each) and the "Arabesque" (its first part),
- *   Tchaikovsky's "Old French Song", op. 39 no. 16 (1878; its first part), Bach's Prelude BWV 846 (its first eleven
- *   bars), Chopin's Prelude op. 28 no. 4 (1839; its first half), Satie's Gymnopédie no. 1 (1888; its first sixteen),
- *   Carcassi's preludes from his method, op. 59, and his studies op. 60 nos. 1 and 3, and Sor's op. 35 no. 14 (eight
- *   bars of each, the last without what leads on).
+ * - Mutopia's, in the public domain: Petzold's two minuets (BWV Anh. 114 and 115, about 1725; the first half
+ *   of each) and the Musette (BWV Anh. 126), Mozart's Minuet K. 2 (1762; its first sixteen bars) and the theme
+ *   of K. 331 (all of it, but for one very short note in its last run), Beethoven's "Für Elise" (its first
+ *   eight bars), Clementi's Sonatina op. 36 no. 1 (1797; its first fifteen bars), Burgmüller's op. 100 (1851):
+ *   nos. 1 and 5 (eight bars each) and the "Arabesque" (its first part), Tchaikovsky's "Old French Song", op.
+ *   39 no. 16 (1878; its first part), Bach's Prelude BWV 846 (its first eleven bars), Chopin's Prelude op. 28
+ *   no. 4 (1839; its first half), Satie's Gymnopédie no. 1 (1888; its first sixteen), Carcassi's preludes from
+ *   his method, op. 59, and his studies op. 60 nos. 1 and 3, and Sor's op. 35 no. 14 (eight bars of each, the
+ *   last without what leads on).
  * - Mutopia's, typeset by Louie van Bommel, CC BY 3.0 and 4.0, from "Guitar-Skole af A. Eggers" (Royal Library,
  *   Copenhagen): Carulli's waltzes op. 241 nos. 1 and 4 and "Tempo di Valse", Sor's op. 35 no. 1, op. 44 no. 2 and
  *   "Ländler" (the first part of each).
  * - Mutopia's, typeset by Stephen Rhen, CC BY 3.0: Giuliani's op. 50 no. 13.
- * The chords of the Gymnopédie stand with the hand that plays them. On the guitar a note printed for both voices is the thumb's alone here. The Minuet there is our own arrangement: the
- * printed bass without its first chord, and its lowest notes an octave higher.
+ * The chords of the Gymnopédie stand with the hand that plays them. On the
+ * guitar a note printed for both voices is the thumb's alone here. The Minuet
+ * there is our own arrangement: the printed bass without its first chord, and
+ * its lowest notes an octave higher.
  */
 import {
   lengthOf,
@@ -365,7 +368,7 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
         left2: 'A,3/2 B,/ A, ^C2 ^C | ^G,3/2 A,/ ^G, B,2 B, | x6 | x6',
       },
       {
-        right: '[EA^c]2 [E^Gd] [EAe]2 ^f/ ^g/4 a/4 | A2 ^c/ B/ A2 z',
+        right: '[EA^c]2 [E^Gd] [EAe]2 ^f/ a/ | A2 ^c/ B/ A2 z',
         right2: 'x6 | x2 ^G A2 x',
         left: '[A,,A,]2 [B,,B,] [^C,^C]2 [D,D] | [E,^C]2 [E,D] [A,^C]2 z',
       },

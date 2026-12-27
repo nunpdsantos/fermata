@@ -3,6 +3,7 @@ import { EARNED, gradeOf, LEVELS } from '../front/course';
 import { DUETS, lineAt } from '../front/duets';
 import { SONGS } from '../front/tunes';
 import { lengthOf, momentsOf, pressesOf, wholeOf, type Hand } from '../lesson/duet';
+import { sheetOf } from '../lesson/pageOf';
 import { exact, starts } from '../lesson/pulse';
 
 const order = LEVELS.flatMap((l) => l.lessons.map((x) => x.open));
@@ -89,6 +90,16 @@ describe.each(DUETS.map((d) => [d.id, d] as const))('%s', (_, { lines, for: way 
           );
         }
     }
+  });
+  it('can be drawn: every length has its room on the page, on any screen', () => {
+    for (const duet of [whole, ...lines])
+      for (const { width, height, placed } of sheetOf(duet, { eight: way === 'guitar', meter: true }).lines) {
+        expect(width).toBeGreaterThan(5);
+        expect(height).toBeGreaterThan(5);
+        for (const x of placed) expect(Number.isFinite(x.left), JSON.stringify(x.beats)).toBe(true);
+      }
+    for (const { events } of whole.parts)
+      for (const { beats } of events) expect([0.25, 1 / 3, 0.5, 0.75, 1, 1.5, 2, 3, 4]).toContain(beats);
   });
   it('a miss is found in its own line', () => {
     const begins = starts(lines.map((l) => lengthOf(l.parts[0].events)));

@@ -1316,11 +1316,16 @@
   .ft-lesson .ft-keys .ft-board {
     margin-block: 0;
   }
+  /* Both alike, however many keys each has. */
+  .ft-lesson .ft-keys[data-two] {
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+  }
   .ft-lesson .ft-keys[data-two] .ft-board {
     min-height: 84px;
   }
   .ft-lesson .ft-page:has(.ft-keys[data-two]) .ft-paper[data-grand] {
-    --tall: clamp(128px, 100cqh - 460px, 230px);
+    --tall: clamp(128px, 100cqh - 480px, 230px);
   }
   .ft-lesson .ft-board {
     flex: 0 1 auto;
@@ -1596,7 +1601,7 @@
     display: none;
   }
   .ft-lesson:has(.ft-paper[data-grand]) .ft-keys[data-two] .ft-board {
-    min-height: 70px;
+    min-height: 66px;
   }
   .ft-lesson .ft-page:has(.ft-keys[data-two]) {
     gap: 8px;
