@@ -1,5 +1,7 @@
 import { COURSE, FOR_PLAYERS, gradeOf, LEVELS, type Lesson, type Said, type SongId } from './course';
 import { PRACTICES, SKILLS, skillOf, type Grade, type PracticeId, type SkillId } from '../practice/skills';
+import type { Way } from '../lesson/duet';
+import { DUETS } from './duets';
 import { SONGS } from './tunes';
 
 /**
@@ -11,7 +13,8 @@ export type Found =
   | { kind: 'lesson'; lesson: Lesson; name: Said; grade?: Grade }
   | { kind: 'practice'; id: PracticeId; name: Said; grade: Grade; skill?: SkillId }
   | { kind: 'skill'; id: SkillId; name: Said }
-  | { kind: 'song'; id: SongId; name: Said; grade: Grade }
+  /** `of`: a piece for two hands, written for that instrument alone. */
+  | { kind: 'song'; id: SongId; name: Said; grade: Grade; of?: Way }
   | { kind: 'room'; id: 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list'; name: Said };
 
 /** Words nobody would find in a name, but would type. */
@@ -201,6 +204,13 @@ const ENTRIES: readonly Entry[] = [
   ...SONGS.map(({ id, name }) =>
     entry({ kind: 'song', id, name: said(name), grade: gradeOf(id) }, 'song cancao cancion'),
   ),
+  ...DUETS.map(({ id, name, for: of }) =>
+    entry(
+      { kind: 'song', id, name: said(name), grade: gradeOf(id), of },
+      'song piece cancao peca cancion pieza ' +
+        (of === 'piano' ? 'both hands two duas maos ambas dos manos' : 'melody bass melodia baixo bajo'),
+    ),
+  ),
 ];
 
 /**
@@ -208,7 +218,7 @@ const ENTRIES: readonly Entry[] = [
  * beginning. If nothing has them all, whatever has the most of them, and more
  * than half: "ler notas no piano" is about reading, though no lesson says all three.
  */
-export function findInCourse(query: string, most = 6): Found[] {
+export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found[] {
   const typed = fold(query).trim();
   const all = wordsOf(query);
   const asked = all.filter((x) => !SMALL.has(x));
@@ -218,18 +228,22 @@ export function findInCourse(query: string, most = 6): Found[] {
     have.some((h) =>
       word.length < 3 ? h === word : h.startsWith(word) || (h.length > 4 && word.startsWith(h)),
     );
-  const has = ENTRIES.map((e) => words.filter((x) => met(e.words, x)).length);
+  const mine = ENTRIES.filter(({ found }) => !('of' in found) || found.of === way);
+  const has = mine.map((e) => words.filter((x) => met(e.words, x)).length);
   const best = Math.max(...has);
   if (best <= words.length / 2) return [];
-  return ENTRIES.flatMap((e, i) => {
-    if (has[i] < best) return [];
-    const named = e.names.some((n) => n === typed)
-      ? 0
-      : e.names.some((n) => words.every((x) => met(wordsOf(n), x)))
-        ? 1
-        : 2;
-    return [{ e, rank: named, i }];
-  })
+  // "Dó" is a note, not every piece in C.
+  const short = words.every((x) => x.length < 3);
+  return mine
+    .flatMap((e, i) => {
+      if (has[i] < best || (short && e.found.kind === 'song' && !e.names.includes(typed))) return [];
+      const named = e.names.some((n) => n === typed)
+        ? 0
+        : e.names.some((n) => words.every((x) => met(wordsOf(n), x)))
+          ? 1
+          : 2;
+      return [{ e, rank: named, i }];
+    })
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
     .slice(0, most)
     .map(({ e }) => e.found);

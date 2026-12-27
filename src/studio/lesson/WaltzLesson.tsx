@@ -22,11 +22,7 @@ export default function WaltzLesson() {
         'O mindinho, depois os outros dois.',
         'El meñique, luego los otros dos.',
       )
-    : w(
-        'One low note to a bar.',
-        'Uma nota grave por compasso.',
-        'Una nota grave por compás.',
-      );
+    : w('One low note to a bar.', 'Uma nota grave por compasso.', 'Una nota grave por compás.');
   return (
     <LessonFrame
       id="waltz"
@@ -82,10 +78,10 @@ export default function WaltzLesson() {
                 <cite>Kuckuck, Kuckuck</cite>
               ) : (
                 w(
-                'The thumb, then two fingers at once.',
-                'O polegar, depois dois dedos juntos.',
-                'El pulgar, luego dos dedos juntos.',
-              )
+                  'The thumb, then two fingers at once.',
+                  'O polegar, depois dois dedos juntos.',
+                  'El pulgar, luego dos dedos juntos.',
+                )
               )
             }
             won={

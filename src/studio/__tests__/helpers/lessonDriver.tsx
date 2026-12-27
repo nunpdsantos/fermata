@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { TimedNote } from '../../../core/services/audio';
 import i18n from '../../../i18n';
 import { useAppStore } from '../../../state/store';
+import { lengthOf as longOf, leadOf, pressesOf, type Duet, type Hand, type Press } from '../../lesson/duet';
 import { goToStep, LESSONS, unplayed, useLesson, type LessonId } from '../../lesson/place';
 import { starts } from '../../lesson/pulse';
 import { leadIn, lengthOf, type Sound, type Tune } from '../../lesson/staff';
@@ -159,6 +160,31 @@ export const perform = async (
   }
   await act(async () => {
     audio.now = from + (lead + lengthOf(tune) + rings) * gap * 1000;
+    on!.onComplete();
+  });
+};
+/** The same with two hands: each key at its beat, those `wrong` a step off; both, or only the hands named. */
+export const performTwo = async (
+  button: string | RegExp,
+  duet: Duet,
+  gap: number,
+  {
+    hands = ['right', 'left'],
+    wrong = () => false,
+    low = 60,
+  }: { hands?: readonly Hand[]; wrong?: (p: Press) => boolean; low?: number } = {},
+) => {
+  audio.now += 1000;
+  const from = audio.now;
+  const lead = leadOf(duet);
+  await click(button);
+  const { on } = audio;
+  for (const p of pressesOf(duet, hands)) {
+    audio.now = from + (lead + p.at) * gap * 1000;
+    await press(low + p.n + (wrong(p) ? 1 : 0));
+  }
+  await act(async () => {
+    audio.now = from + (lead + longOf(duet.parts[0].events)) * gap * 1000;
     on!.onComplete();
   });
 };

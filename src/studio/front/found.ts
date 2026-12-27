@@ -21,7 +21,8 @@ function open(found: Found) {
   else play(found.id === 'band' ? 'along' : 'chords');
   // The search is gone: the keyboard goes on from the new screen's title.
   setTimeout(() => {
-    if (document.activeElement === document.body) document.querySelector<HTMLElement>('.ft-question')?.focus();
+    if (document.activeElement === document.body)
+      document.querySelector<HTMLElement>('.ft-question')?.focus();
   }, 100);
 }
 
@@ -34,12 +35,17 @@ export function courseRows(query: string, lang: string): SearchResult[] {
       const note = { natural: natural as NaturalNote, accidental: '' as const };
       return (sol && solfegeName(note, lang)) || natural;
     });
-  return findInCourse(query).map((found) => {
+  const piano = useAppStore.getState().instrument === 'piano';
+  return findInCourse(query, 6, piano ? 'piano' : 'guitar').map((found) => {
     const what =
       found.kind === 'practice'
         ? w(SKILLS.find((s) => s.id === found.skill)?.name ?? ['Review', 'Revisão', 'Repaso'])
         : found.kind === 'song'
-          ? w(['Song', 'Canção', 'Canción'])
+          ? found.of === 'piano'
+            ? w(['Both hands', 'As duas mãos', 'Las dos manos'])
+            : found.of
+              ? w(['Melody and bass', 'Melodia e baixo', 'Melodía y bajo'])
+              : w(['Song', 'Canção', 'Canción'])
           : found.kind === 'lesson'
             ? w(['Lesson', 'Aula', 'Lección'])
             : w(['Open', 'Abrir', 'Abrir']);

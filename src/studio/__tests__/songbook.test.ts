@@ -20,7 +20,6 @@ describe('the songbook', () => {
   });
   it('has nothing in it that is not in the list', () => {
     expect(Object.keys(BOOK).filter((id) => !(id in EARNED))).toEqual([]);
-    expect(SONGS).toHaveLength(Object.keys(EARNED).length);
     expect(SONGS).toHaveLength(60);
   });
   it.each(Object.entries(BOOK))(

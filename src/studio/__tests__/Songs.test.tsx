@@ -5,6 +5,8 @@ import { useAppStore } from '../../state/store';
 import { EARNED, gradeOf, type SongId } from '../front/course';
 import { openHome, showGrade, showSong, useFront } from '../front/front';
 import Songs from '../front/Songs';
+import { DUETS } from '../front/duets';
+import { lineOf } from '../front/excerpt';
 import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
 import { FEELS } from '../lesson/pulse';
@@ -42,6 +44,7 @@ beforeEach(() => {
   learned(...(Object.keys(EARNED) as SongId[]));
 });
 
+const hands = DUETS.filter((d) => d.for === 'piano');
 describe('the list', () => {
   const rows = () => all('.ft-levels button');
   const grades = () => all('.ft-grades button');
@@ -50,7 +53,7 @@ describe('the list', () => {
     useFront.setState({ known: ['hans', 'romance'] });
     render(<Songs />);
     expect(heading()).toBe('Pick a song');
-    expect(screen.getByText('2 / 60')).toBeTruthy();
+    expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
     expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
       ...Array(3).fill(null),
       ...Array(2).fill('Lesson: The dot'),
@@ -66,7 +69,7 @@ describe('the list', () => {
     useFront.setState({ known: ['hans', 'romance'] });
     render(<Songs />);
     const titles: string[] = [];
-    for (const [i, count] of ['1 of 13', '0 of 14', '1 of 15', '0 of 9', '0 of 9'].entries()) {
+    for (const [i, count] of ['1 of 13', '0 of 19', '1 of 19', '0 of 13', '0 of 12'].entries()) {
       expect(grades()[i].getAttribute('aria-label')).toBe(`Grade ${i + 1}, ${count}`);
       await act(async () => grades()[i].click());
       expect(grades().map((b) => b.getAttribute('aria-pressed'))).toEqual(
@@ -74,7 +77,11 @@ describe('the list', () => {
       );
       titles.push(...rows().map((b) => b.querySelector('cite')!.textContent!));
     }
-    expect(titles).toEqual(SONGS.map(({ name }) => (typeof name === 'string' ? name : name[0])));
+    // The pieces for both hands first, wherever a grade has any.
+    const all = ([1, 2, 3, 4, 5] as const).flatMap((g) =>
+      [...hands, ...SONGS].filter((s) => gradeOf(s.id) === g),
+    );
+    expect(titles).toEqual(all.map(({ name }) => (typeof name === 'string' ? name : name[0])));
   });
   it('begins with the grade the learner is in, and after a song with the grade of that song', async () => {
     showGrade(2);
@@ -84,7 +91,7 @@ describe('the list', () => {
     await act(async () => showSong('elise'));
     await click(/^Songs$/);
     expect(grades()[gradeOf('elise') - 1].getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText('Für Elise (Beethoven)')).toBeTruthy();
+    expect(screen.getAllByText('Für Elise (Beethoven)')).toHaveLength(2);
     // It is a shelf, not the grade the learner is in.
     await act(async () => openHome());
     expect(useFront.getState()).toMatchObject({ shelf: null, level: useFront.getState().level });
@@ -125,7 +132,9 @@ describe('a song', () => {
       await press(...tune);
       expect(heading()).toBe('✓You played it!');
       expect(useFront.getState().known).toEqual([id]);
-      expect(all('.ft-foot button').length).toBe(id === 'birthday' ? 1 : 2);
+      // The way on is lit: with the beat, or the next song where a song has no beat to keep.
+      const on = document.querySelector('.ft-foot [data-ready]')!.textContent;
+      expect(on).toBe(id === 'birthday' ? 'Next song ›' : 'With the beat ›');
     },
   );
   it.each(SONGS.filter((s) => !['saints', 'birthday'].includes(s.id)).map((s) => s.id))(
@@ -139,12 +148,48 @@ describe('a song', () => {
       expect(heading()).toBe('✓You played it!');
       expect(new Set(looks().filter((_, i) => song(id).notes[i] !== null))).toEqual(new Set(['right']));
       expect(JSON.parse(localStorage.getItem(SAVED)!).known).toEqual([id]);
-      await click(/Songs/);
+      // On to one not played yet, never the same again.
+      await click(/Next song/);
+      expect(gradeOf(useFront.getState().song as SongId)).toBe(gradeOf(id));
+      expect(useFront.getState().song).not.toBe(id);
+      expect(heading()).toBe('Read and play');
+      await click(/^Songs$/);
       expect(screen.getByLabelText(', played whole')).toBeTruthy();
     },
     // The longest song takes GitHub's machine five seconds.
     20_000,
   );
+  it('a miss with the beat leads to the line it is in: slowly, with the beat, and back to the whole song', async () => {
+    open('star');
+    await click(/With the beat/);
+    const pace = PACES[0] * FEELS[1].pace;
+    // Wrong in the second line only.
+    const first = find('star').lines[0].notes.length;
+    await perform('Start', song('star'), pace, { wrong: (i) => i >= first && i < first * 2 });
+    expect(heading()).not.toBe('✓You played it!');
+    await click(/Just this line/);
+    expect(screen.getByText(/^Line 2 · At your pace/)).toBeTruthy();
+    const line = whole(lineOf(find('star'), 1));
+    await press(...up(line.notes as number[]));
+    expect(heading()).toBe('✓That line is yours');
+    await click(/With the beat/);
+    await perform('Start', line, pace);
+    expect(heading()).toBe('✓That line is yours');
+    // A line is not the song: nothing is marked yet.
+    expect(useFront.getState().known).toEqual([]);
+    await click(/Whole song/);
+    await perform('Start', song('star'), pace);
+    expect(heading()).toBe('✓You played it!');
+    expect(useFront.getState().known).toEqual(['star']);
+  });
+  it('after the last of a grade the way on is the list', async () => {
+    useFront.setState({ known: SONGS.filter((s) => s.id !== 'elise').map((s) => s.id) });
+    open('elise');
+    await press(...toPlay('elise'));
+    await click(/With the beat/);
+    await click(/^Songs$/);
+    expect(heading()).toBe('Pick a song');
+  });
   it('"When the Saints" stands where the guitar has its chords, and a band plays along', async () => {
     useAppStore.setState({ instrument: 'guitar' });
     open('saints');
