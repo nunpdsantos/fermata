@@ -679,7 +679,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
                   ? [pile(chord.notes, chord.flats)]
                   : three
                     ? lettered(scale.notes, scale.flats)
-                    : lettered([scale.root], scale.flats),
+                    : write({ notes: [plain(scale.root, scale.flats)] }),
                 shown: [pile(chord.notes, chord.flats)],
                 options: x.back ? degrees.map((d) => ({ label: ROMAN[d - 1] })) : from.map(button),
                 right: degrees.indexOf(degree),

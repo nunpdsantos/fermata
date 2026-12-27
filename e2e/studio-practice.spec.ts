@@ -141,3 +141,67 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   await on(page, 'home');
   await v.context.close();
 });
+
+/** Does what the words ask, and nothing else: what is said and what is right are the same. */
+for (const how of ['piano', 'guitar'])
+  test(`chords and scales: whoever does what the title says gets it right, ${how}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const v = await open(browser, how === 'guitar' ? { how } : {});
+    const { page, look } = v;
+    const title = page.locator('.ft-frame h1');
+    const key = (n: number) => page.locator(`.ft-board [data-midi="${n}"]`).first();
+    const chosen = () => page.locator('.ft-board [data-chosen]').evaluateAll((all) => all.map((k) => Number((k as HTMLElement).dataset.midi)));
+    const move = (words: string) => {
+      const [, way, wide] = words.match(/Go (up|down) a (half|whole) step/)!;
+      return (way === 'up' ? 1 : -1) * (wide === 'half' ? 1 : 2);
+    };
+    await skill(page, 5);
+    await page.locator('.ft-steps button').first().click();
+    for (const step of ['up', 'down']) {
+      await on(page, step);
+      for (let i = 0; i < 5; i++) {
+        const words = (await title.textContent())!;
+        const [from] = await chosen();
+        await key(from + move(words)).click();
+        if (i < 4) await expect(page.locator('.ft-overline')).toContainText(`${i + 1} / 5`);
+      }
+      await expect(title).toHaveAttribute('data-verdict', 'right');
+      await ready(page);
+      await next(page).click();
+    }
+    await on(page, 'look');
+    for (let i = 0; i < 5; i++) {
+      if (i) await main(page).click();
+      const answer = page.locator('.ft-choices button').first();
+      await expect(answer).toHaveAttribute('data-call', 'true', { timeout: 15_000 });
+      await answer.click();
+      await expect(page.locator('.ft-choices [data-verdict="right"], .ft-choices [data-answer]')).toHaveCount(1);
+    }
+    await ready(page);
+    await next(page).click();
+    await on(page, 'walk');
+    let [at] = await chosen();
+    // First a wrong one: it says so, and the line is where it was.
+    const wrong = at + move((await title.textContent())!) + (how === 'guitar' ? 1 : 2);
+    if (await key(wrong).count()) {
+      await key(wrong).click();
+      await expect(title).toHaveAttribute('data-verdict', 'wrong');
+      await look('a wrong note');
+      await key(at).click();
+      await expect(title).not.toHaveAttribute('data-verdict', /./);
+    }
+    for (let i = 0; i < 6; i++) {
+      at += move((await title.textContent())!);
+      await key(at).click();
+      if (i < 5) await expect(page.locator('.ft-overline')).toContainText(`${i + 1} / 6`);
+    }
+    await expect(title).toHaveAttribute('data-verdict', 'right');
+    await look('found');
+    await next(page).click();
+    await on(page, 'skill');
+    await expect(page.locator('.ft-tally')).toHaveText('1 / 4');
+    await page.goBack();
+    await expect(page.getByRole('button', { name: 'Chords and scales, 1 of 4' })).toBeVisible();
+    expect(v.errors).toEqual([]);
+    await v.context.close();
+  });

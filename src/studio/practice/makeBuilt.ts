@@ -260,9 +260,9 @@ const reach = (halves: readonly number[], rnd: Random) =>
       !!flats && asks.every(([a], i) => WHITE.includes(pc(a)) && a <= 11 && a !== asks[i + 1]?.[0]),
   );
 
-/** Half a scale: five notes, up to the fifth or from the fourth on. More would be too small to touch on a phone. */
-const HALF = 5;
-/** Five notes of a scale, one of them a half step off on the same line or space; never the home note. */
+/** Half a scale: up to the fourth note, or from the fifth on. More would be too small to touch on a phone. */
+const HALF = 4;
+/** Half a scale, one of them a half step off on the same line or space; never the home note. */
 export function spoilt(scale: Scale, rnd: Random) {
   return until(
     () => {
@@ -635,7 +635,7 @@ export const BUILT: Record<BuildStep, (rnd: Random) => Exercises> = {
           const scale = scaleOn(one(MODES[asked[i]], rnd), asked[i]);
           const plain = BRIGHT.includes(asked[i]) ? 'major' : 'minor';
           const at = scale.notes.findIndex((n, k) => n - scale.root !== SCALE[plain].notes[k]);
-          const from = at < HALF - 1 ? 0 : scale.notes.length - HALF;
+          const from = at < HALF ? 0 : scale.notes.length - HALF;
           return { scale, plain, notes: scale.notes.slice(from, from + HALF), right: at - from };
         }),
       },

@@ -96,7 +96,7 @@ const chosen = (from: readonly unknown[], right: unknown) => {
 };
 /** The first five notes of a scale, or the last. */
 const five = (notes: readonly number[], { notes: all }: Scale) =>
-  expect([all.slice(0, 5), all.slice(-5)].map(said)).toContain(said(notes));
+  expect([all.slice(0, 4), all.slice(-4)].map(said)).toContain(said(notes));
 /** The letters go as far as the notes do. */
 const moves = (pair: readonly [number, number], flats: readonly number[]) => {
   const [low, high] = [...pair].sort((a, b) => a - b).map((n) => spell(n, flats));
