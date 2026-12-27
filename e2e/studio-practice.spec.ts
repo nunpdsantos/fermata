@@ -181,8 +181,9 @@ for (const how of ['piano', 'guitar'])
     await next(page).click();
     await on(page, 'walk');
     let [at] = await chosen();
-    // First a wrong one: it says so, and the line is where it was.
-    const wrong = at + move((await title.textContent())!) + (how === 'guitar' ? 1 : 2);
+    // First a wrong one, past the right one (what lies before it is counted, not wrong): it says so, and the line is where it was.
+    const by = move((await title.textContent())!);
+    const wrong = at + by + Math.sign(by);
     if (await key(wrong).count()) {
       await key(wrong).click();
       await expect(title).toHaveAttribute('data-verdict', 'wrong');
