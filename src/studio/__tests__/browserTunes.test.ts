@@ -1,10 +1,13 @@
 import { expect, it } from 'vitest';
+import { DUETS, WHOLE } from '../front/duets';
 import * as B from '../lesson/building';
+import { linesOf, momentsOf, played, pressesOf, wholeOf, type Duet } from '../lesson/duet';
 import { joined } from '../lesson/pieces';
 import * as P from '../lesson/playing';
 import * as R from '../lesson/readings';
-import { FEELS } from '../lesson/pulse';
+import { FEELS, starts } from '../lesson/pulse';
 import type { Sound, Tune } from '../lesson/staff';
+import * as T from '../lesson/together';
 
 /**
  * What the browser tests of "Read and count", "Ways to play" and "New colours"
@@ -80,4 +83,66 @@ it('the browser tests play what the lessons ask for', async () => {
     ([at, tunes]) => `  ${JSON.stringify(at)}: ${JSON.stringify(tunes.map(tune))}`,
   );
   await expect(`{\n${lines.join(',\n')}\n}\n`).toMatchFileSnapshot('../../../e2e/helpers/studioTunes.json');
+});
+
+/** What two hands press, on the piano and on the guitar: at which beat, and which keys. */
+const LOWEST = { piano: 60, guitar: 48 } as const;
+type Way = keyof typeof LOWEST;
+const keys = (way: Way, duet: Duet, hands?: Parameters<typeof pressesOf>[1]) =>
+  momentsOf(pressesOf(duet, hands)).map(({ at, notes }) => [at, ...notes.map((n) => n + LOWEST[way])]);
+/** One hand alone, read from C at 48. */
+const alone = (notes: readonly (number | null)[], beats: readonly number[] = notes.map(() => 1)) =>
+  starts(beats).flatMap((at, i) => (notes[i] === null ? [] : [[at, notes[i]! + 48]]));
+const songOf = (id: string) => DUETS.find((d) => d.id === id)!;
+const duetsOf = (way: Way) => {
+  const { piece, half } = WHOLE[way];
+  const first = songOf(way === 'piano' ? 'hands-cuckoo' : 'thumb-waltz');
+  const mary = songOf(way === 'piano' ? 'hands-mary' : 'thumb-mary');
+  const all = wholeOf(first.lines);
+  return {
+    'bass.meet': alone(T.LOW[way].meet),
+    'bass.play': alone(T.LOW[way].line),
+    'bass.time': alone(T.LOW[way].tune.notes, T.LOW[way].tune.beats),
+    'turns.play': keys(way, T.BUNS[way]),
+    'turns.time': keys(way, T.JOY_TURNS[way]),
+    'both.same': keys(way, T.SAME[way]),
+    'both.under': keys(way, T.UNDER[way]),
+    'both.time': keys(way, T.JOY[way]),
+    'walk.half': keys(way, T.HALVES[way]),
+    'walk.long': keys(way, T.ANSWERS[way]),
+    'waltz.left': keys(way, T.WALTZ[way], ['left']),
+    'waltz.time': keys(way, T.WALTZ[way]),
+    'piece.right': keys(way, all, ['right']),
+    'piece.left': keys(way, all, ['left']),
+    'piece.time': keys(way, all),
+    'whole.one': keys(way, wholeOf(piece.lines.slice(0, half))),
+    'whole.two': keys(way, wholeOf(piece.lines.slice(half))),
+    'whole.whole': keys(way, wholeOf(piece.lines)),
+    'song.right': keys(way, wholeOf(mary.lines), ['right']),
+    'song.left': keys(way, wholeOf(mary.lines), ['left']),
+    'song.time': keys(way, wholeOf(mary.lines)),
+    'song.last': keys(way, mary.lines.at(-1)!),
+    ...(way === 'piano' && {
+      'broken.time': keys(
+        way,
+        linesOf([{ right: played(P.RIGHT), left: played(joined(P.LEFT)) }], 'piano')[0],
+      ),
+    }),
+  };
+};
+/** How many times slower than a quarter note of the course each piece goes, what is felt as its beat with it. */
+const paceOf = ({ slow = 1, lines }: (typeof DUETS)[number]) => +(slow * FEELS[lines[0].unit ?? 1].pace).toFixed(3);
+const slowOf = (way: Way) => ({
+  piece: paceOf(songOf(way === 'piano' ? 'hands-cuckoo' : 'thumb-waltz')),
+  whole: paceOf(WHOLE[way].piece),
+  song: paceOf(songOf(way === 'piano' ? 'hands-mary' : 'thumb-mary')),
+});
+it('the browser tests press what two hands press', async () => {
+  const of = (way: Way) =>
+    Object.entries(duetsOf(way)).map(
+      ([at, moments]) => `    ${JSON.stringify(at)}: ${JSON.stringify(moments)}`,
+    );
+  await expect(
+    `{\n  "piano": {\n${of('piano').join(',\n')}\n  },\n  "guitar": {\n${of('guitar').join(',\n')}\n  },\n  "slow": ${JSON.stringify({ piano: slowOf('piano'), guitar: slowOf('guitar') })}\n}\n`,
+  ).toMatchFileSnapshot('../../../e2e/helpers/studioDuets.json');
 });

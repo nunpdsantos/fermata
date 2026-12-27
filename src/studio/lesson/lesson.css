@@ -1030,6 +1030,10 @@
 .ft-score .ft-clef text {
   font-size: 15px;
 }
+/* A line of two voices is long, and drawn smaller. */
+.ft-paper[data-hands] .ft-clef text {
+  font-size: 18px;
+}
 .ft-score .ft-clef .ft-guide-name text {
   font: 650 13.6px/1 var(--ft-sans);
   fill: var(--bg);

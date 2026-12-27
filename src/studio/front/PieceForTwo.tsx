@@ -62,7 +62,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     },
   };
   const last = step === STEPS.length - 1;
-  const following = [names.left, names.both, say.time.label][step];
+  // Short enough for the foot of the smallest phone.
+  const left = player.piano ? w('Left hand', 'Esquerda', 'Izquierda') : names.left;
+  const following = [left, names.both, say.time.label][step];
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="hands" data-step={id}>
       <div className="ft-scroll" ref={page} key={screen}>
