@@ -28,6 +28,7 @@ import { flatsIn, write } from './spelling';
 import {
   BAR,
   gridOf,
+  toldIn,
   judgeTune,
   leadIn,
   lengthOf,
@@ -587,7 +588,7 @@ export function InTime({
     const model = echo && sung(t, octave.low, pace);
     const others = band?.(pace, lead, t);
     const sounds = together(
-      beatUnder(beats, lead, pace, t, gridOf(t)),
+      beatUnder(beats, lead, pace, t, toldIn(t)),
       ...besides(t, octave.low, pace, lead),
       ...(model ? [{ ...model, at: model.at.map(() => undefined) }] : []),
       ...(others ? [others] : []),

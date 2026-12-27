@@ -107,9 +107,30 @@ export const sizeOf = (beats: number) => {
   const part = PARTS[beats === THIRD ? THIRD : beats - whole];
   return part ? (whole || '') + part : String(beats);
 };
+type Lengths = Pick<Tune<Sound>, 'beats'>;
+/** The finest even step: a beat, half of it, or a quarter. */
+const evenly = (beats: readonly number[]) => [1, 0.5].find((g) => beats.every((b) => b % g === 0)) ?? 0.25;
+/** The same of what is not a triplet. */
+const evenIn = ({ beats }: Lengths) => evenly(beats.filter((b) => b !== THIRD));
 /** The finest step a tune takes, in beats. */
-export const gridOf = ({ beats }: Tune<Sound>) =>
-  beats.includes(THIRD) ? THIRD : ([1, 0.5].find((g) => beats.every((b) => b % g === 0)) ?? 0.25);
+export const gridOf = ({ beats }: Lengths) => (beats.includes(THIRD) ? THIRD : evenly(beats));
+/** The step on which every note of it is told: where halves and thirds of a beat stand side by side, one that both are made of. */
+export const toldIn = (tune: Lengths) =>
+  tune.beats.includes(THIRD) && evenIn(tune) < 1 ? evenIn(tune) / 3 : gridOf(tune);
+/** Where a tap can fall, in beats: in a triplet on its thirds, elsewhere on the finest even step. */
+export function slotsOf({ beats }: Lengths): number[] {
+  const from = starts(beats);
+  const end = exact(beats.reduce((a, b) => a + b, 0));
+  const threes = beats.flatMap((b, i) => (b === THIRD ? [i] : [])).filter((_, k) => k % 3 === 0);
+  const grid = evenIn({ beats });
+  // Beside a triplet even a long note is told from one that comes half a beat late.
+  const step = threes.length ? Math.min(grid, 0.5) : grid;
+  const even = Array.from({ length: Math.round(end / step) }, (_, i) => exact(i * step));
+  return [
+    ...even.filter((b) => !threes.some((i) => b >= from[i] && b < exact(from[i] + 1))),
+    ...threes.flatMap((i) => [from[i], from[i + 1], from[i + 2]]),
+  ].sort((a, b) => a - b);
+}
 
 export const FIVE: readonly number[] = [0, 2, 4, 5, 7];
 export const C = 0;
@@ -254,6 +275,34 @@ function skipped(tune: Tune<Sound>, at: readonly number[], right: ReadonlySet<nu
       beats.filter((b) => right.has(b)).length < beats.length / 2,
   );
 }
+/**
+ * Two to a beat and three to a beat, side by side: that is what such a rhythm is
+ * about, and three taps where two are written come near enough to both of them.
+ * So half of the beats of each kind must have their own taps, and no other.
+ */
+function mixed(
+  tune: Tune<Sound>,
+  at: readonly number[],
+  asked: readonly number[],
+  right: ReadonlySet<number>,
+  hits: readonly Pick<Hit, 'beat'>[],
+) {
+  if (!tune.beats.includes(THIRD) || evenIn(tune) === 1) return false;
+  const kinds = new Map<boolean, boolean[]>();
+  const inside = (beat: number, all: readonly number[]) => all.filter((b) => b >= beat && b < beat + 1);
+  for (let beat = 0; beat < lengthOf(tune); beat++) {
+    const own = inside(beat, asked);
+    if (own.length < 2) continue;
+    const three = own.some((b) => tune.beats[at.indexOf(b)] === THIRD);
+    const taps = inside(
+      beat,
+      hits.map((h) => h.beat),
+    );
+    const its = own.every((b) => right.has(b)) && taps.length === own.length;
+    kinds.set(three, [...(kinds.get(three) ?? []), its]);
+  }
+  return [...kinds.values()].some((all) => all.filter(Boolean).length < all.length / 2);
+}
 /** What is judged besides the beat: which notes, which chords, or nothing. */
 type Asked = 'notes' | 'chords' | 'rhythm';
 /** A tune played with a beat, against the tune. `from` is when its first beat came, `gap` how long a beat lasts, in seconds. */
@@ -264,25 +313,25 @@ export function judgeTune(
   gap: number,
   how: Asked = 'notes',
 ): Reading {
-  const grid = gridOf(tune);
-  const slots = Array.from({ length: Math.round(lengthOf(tune) / grid) }, (_, i) => from + i * grid * gap);
+  const slots = slotsOf(tune);
+  const times = slots.map((b) => from + b * gap);
   const at = starts(tune.beats);
   const struck = (i: number) => tune.notes[i] !== null && !tune.ties?.includes(i);
   const asked = at.filter((_, i) => struck(i));
   const taps = played.map((p) => p.t);
   // Among shorter notes the next one is nearer: never closer to it than to its own.
-  const near = Math.min(LOOSE / grid, 0.45);
-  const wanted = (slot: number) => asked.includes(exact(slot * grid));
+  const near = Math.min(LOOSE, 0.45 * gridOf(tune), 0.45 * evenIn(tune));
+  const wanted = (slot: number) => asked.includes(slots[slot]);
   const off = (r: Judged) => r.hits.reduce((sum, h) => sum + Math.abs(h.off), 0);
   // The delay that explains most of the taps, and of those the one that leaves them closest.
-  const all = LAGS.map((lag) => judge(taps, slots, { gap: gap * grid, near, wanted, lag })).reduce((a, b) =>
+  const all = LAGS.map((lag) => judge(taps, times, { gap, near, wanted, lag })).reduce((a, b) =>
     b.kept > a.kept || (b.kept === a.kept && off(b) < off(a)) ? b : a,
   );
   const hits = all.hits.map((h, i) => {
-    const beat = exact(h.beat * grid);
+    const beat = slots[h.beat];
     return {
       beat,
-      off: h.off * grid,
+      off: h.off,
       ok: h.ok && (how === 'rhythm' || tune.notes[at.indexOf(beat)] === played[i].n),
     };
   });
@@ -304,10 +353,13 @@ export function judgeTune(
   });
   return {
     ...all,
-    drift: all.drift * grid,
     hits,
     kept,
-    good: all.asked - kept + astray <= spare && hits.length - kept <= spare && !skipped(tune, at, right, how),
+    good:
+      all.asked - kept + astray <= spare &&
+      hits.length - kept <= spare &&
+      !skipped(tune, at, right, how) &&
+      !mixed(tune, at, asked, right, hits),
     notes: went,
     order: played.map((p) => p.n).join() === tune.notes.filter((_, i) => struck(i)).join(),
   };

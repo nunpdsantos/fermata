@@ -10,7 +10,7 @@ import type { Sign } from './glyphs';
 import type { Head, Written } from './layOut';
 import { barAt, countedIn, exact, LAGS, starts, type Judged, type Score } from './pulse';
 import { signed } from './spelling';
-import { BAR, LOOSE, stepOf, THIRD, type Sound, type Tune } from './staff';
+import { BAR, LOOSE, stepOf, THIRD, toldIn, type Sound, type Tune } from './staff';
 
 export type Hand = 'right' | 'left';
 /** One note of a chord, from the lesson's C; `held`: it is the one before, going on. */
@@ -323,11 +323,9 @@ export function heardFrom(
   };
 }
 
-/** The finest step any of its voices takes, in beats. */
-export const gridOf = ({ parts }: Duet) => {
-  const all = parts.flatMap((p) => p.events.map((e) => e.beats));
-  return all.includes(THIRD) ? THIRD : ([1, 0.5].find((g) => all.every((b) => b % g === 0)) ?? 0.25);
-};
+/** The step on which every note of its voices is told (staff.ts). */
+export const gridOf = ({ parts }: Duet) =>
+  toldIn({ beats: parts.flatMap((p) => p.events.map((e) => e.beats)) });
 
 export interface Tap {
   /** Seconds since the count began, and the note. */
