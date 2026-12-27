@@ -19,7 +19,8 @@ export function ViewLoadingFallback({ sizeClassName }: { sizeClassName?: string 
 function ViewErrorFallback({ onRetry, sizeClassName }: { onRetry: () => void; sizeClassName?: string }) {
   const { t } = useTranslation();
   return (
-    <div className={`flex-1 flex items-center justify-center ${sizeClassName ?? ''}`}>
+    // index.html looks for this mark: no screen yet, so it may start the page again (e2e/start-again.spec.ts).
+    <div className={`flex-1 flex items-center justify-center ${sizeClassName ?? ''}`} data-view-missing="">
       <div className="text-center p-8">
         {/* Tokens, not the stray Tailwind blue / zinc (W11-A). */}
         <p className="text-ui mb-4" style={{ color: 'var(--text-muted)' }}>{t('error.viewError')}</p>
@@ -59,7 +60,8 @@ function lazyViews<K extends string>(loaders: Record<K, ViewLoader>): Record<K, 
  *    files with a fresh module map;
  *  - otherwise (offline, or a render error) builds a fresh `lazy()` for that
  *    view only and re-renders, so the download is attempted again.
- * Nothing here reloads on its own: only the learner's tap does.
+ * Nothing here reloads on its own: only the learner's tap does, or the script in
+ * index.html, for somebody who has not touched the app and has no screen yet.
  */
 export function ViewSlot<K extends string>({
   viewKey,

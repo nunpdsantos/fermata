@@ -150,8 +150,9 @@ if (!fs.existsSync(versionPath)) {
 if (precached.has('version.json')) otherProblems.push('version.json is precached — it must come from the network');
 
 // The window-count add-on (W9b): imported by the worker, shipped at the root.
-if (!/importScripts\("sw-window-count\.js"\)/.test(sw)) otherProblems.push('sw.js does not importScripts("sw-window-count.js") (vite.config.ts workbox.importScripts)');
-if (!fs.existsSync(path.join(dist, 'sw-window-count.js'))) otherProblems.push('dist/sw-window-count.js is missing (public/)');
+// So is the one that asks again for a file that is "not found" (2026-12-26).
+if (!/importScripts\("sw-window-count\.js","sw-not-found\.js"\)/.test(sw)) otherProblems.push('sw.js does not importScripts("sw-window-count.js","sw-not-found.js") (vite.config.ts workbox.importScripts)');
+for (const file of ['sw-window-count.js', 'sw-not-found.js']) if (!fs.existsSync(path.join(dist, file))) otherProblems.push(`dist/${file} is missing (public/)`);
 console.log(`check-sw-coverage: samples, version.json, window-count add-on — ${otherProblems.length} problem(s)`);
 for (const p of otherProblems) console.log(`  PROBLEM ${p}`);
 

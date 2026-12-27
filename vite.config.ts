@@ -305,7 +305,10 @@ export default defineConfig({
         // W9b: a worker can count the app's open windows for a page about to
         // apply an update silently (public/sw-window-count.js; a tab that
         // cannot say it is idle counts as busy — src/services/otherTabs.ts).
-        importScripts: ['sw-window-count.js'],
+        // And it asks again for a file of the app that is "not found"
+        // (public/sw-not-found.js), so a 404 kept by the browser cannot hold
+        // back an update.
+        importScripts: ['sw-window-count.js', 'sw-not-found.js'],
         // EVERY JS and CSS file of the build is precached (W9b, superseding
         // D-22's "load on demand" for code chunks): app code, every level's
         // curriculum / exercises / templates, VexFlow, and every translated-
