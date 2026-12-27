@@ -9,7 +9,7 @@ import { main, next, on, perform, press, visit, type Opts } from './helpers/stud
 const BUNS = [4, 2, 0, 4, 2, 0, 0, 0, 0, 0, 2, 2, 2, 2, 4, 2, 0];
 const LESSONS = {
   some: ['page', 'eighth', 'dot'],
-  all: ['page', 'eighth', 'dot', 'dance', 'more', 'sign', 'third', 'work', 'song', 'lead', 'swing', 'circle', 'melodic', 'tones', 'aug', 'seventh', 'pulse', 'ground', 'close', 'modes', 'travel', 'ornament', 'whole'],
+  all: ['page', 'eighth', 'dot', 'dance', 'more', 'sign', 'third', 'work', 'song', 'lead', 'swing', 'circle', 'grand', 'melodic', 'tones', 'aug', 'seventh', 'pulse', 'ground', 'close', 'modes', 'travel', 'ornament', 'both', 'walk', 'piece', 'sixth', 'trio', 'off', 'touch', 'broken', 'round', 'dominant', 'whole', 'soft', 'turn', 'gallop'],
 };
 async function open(browser: Browser, done: readonly string[], size: Opts = {}) {
   const v = await visit(browser, '/?try=start', size);
@@ -28,13 +28,15 @@ const SIZES: readonly Opts[] = [
   { lang: 'pt', w: 844, h: 390 }, { lang: 'en', w: 1440, h: 900, how: 'night' },
 ];
 const SONGS = { en: 'Songs', pt: 'Canções', es: 'Canciones' } as const;
-/** How many songs each grade has. */
-const SHELVES = [13, 14, 15, 9, 9];
+/** How many each grade has: the songs, and before them the pieces for two hands, on each instrument. */
+const SHELVES = [13, 14, 16, 9, 8];
+const FOR_TWO = { piano: [0, 5, 5, 5, 4], guitar: [0, 5, 5, 4, 4] };
+const ALL = SHELVES.reduce((a, b) => a + b) + FOR_TWO.piano.reduce((a, b) => a + b);
 for (const size of SIZES) {
   const { lang = 'en', w = 390, h = 664, how } = size;
   for (const [i, count] of SHELVES.entries())
     test(`grade ${i + 1}: the list and each song fit and read well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(240_000);
       const v = await open(browser, LESSONS.all, size);
       const { page, look } = v;
       await page.locator('.ft-more').getByRole('button', { name: SONGS[lang] }).click();
@@ -43,23 +45,28 @@ for (const size of SIZES) {
       await grade.click();
       await expect(grade).toHaveAttribute('aria-pressed', 'true');
       const rows = page.locator('.ft-levels button');
-      await expect(rows).toHaveCount(count);
+      const forTwo = FOR_TWO[how === 'guitar' ? 'guitar' : 'piano'][i];
+      await expect(rows).toHaveCount(forTwo + count);
       const names = await rows.locator('cite').allTextContents();
       for (const [k, name] of names.entries()) {
         await rows.nth(k).click();
-        await on(page, 'pace');
-        await expect(page.locator('cite')).toHaveText(name);
-        await look(name);
         // "Happy Birthday" has shorter notes than the course writes: there is no beat to play it with.
-        if ((await page.locator('.ft-foot button').count()) > 1) {
-          await next(page).click();
-          await on(page, 'time');
-          await look(name + ', with the beat');
+        const steps = k < forTwo ? ['right', 'left', 'both', 'time'] : (await page.locator('.ft-dots').count()) ? ['pace', 'time'] : ['pace'];
+        await on(page, steps[0]);
+        await expect(page.locator('cite')).toHaveText(name);
+        for (const [s, step] of steps.entries()) {
+          if (s) await next(page).click();
+          await on(page, step);
+          await look(`${name}, ${step}`);
+        }
+        // Back, a screen at a time, to the shelf it came from.
+        for (const step of [...steps].reverse().slice(1)) {
+          await page.locator('.ft-foot button').first().click();
+          await on(page, step);
         }
         await page.locator('.ft-foot button').first().click();
-        // Back to the shelf it came from.
         await on(page, 'songs');
-        await expect(rows).toHaveCount(count);
+        await expect(rows).toHaveCount(forTwo + count);
       }
       expect(v.errors).toEqual([]);
       await v.context.close();
@@ -72,7 +79,7 @@ test('a song is read once its lesson is done, played, played in time, and wears 
   const { page, look, low } = v;
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(page.locator('h1.ft-question')).toHaveText('Pick a song');
-  await expect(page.locator('.ft-tally')).toHaveText('0 / 60');
+  await expect(page.locator('.ft-tally')).toHaveText(`0 / ${ALL}`);
   await expect(page.locator('.ft-levels button')).toHaveCount(SHELVES[0]);
   // Those whose lesson is still to come say which it is.
   await expect(page.locator('.ft-levels button small')).toHaveCount(SHELVES[0] - 5);
@@ -89,7 +96,11 @@ test('a song is read once its lesson is done, played, played in time, and wears 
   await perform(page, BUNS.map((n) => low + n));
   await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 40_000 });
   await look('played in time');
-  await page.locator('.ft-foot button').first().click();
+  // One back to its first screen, and one more to the list.
+  for (const step of ['pace', 'songs']) {
+    await page.locator('.ft-foot button').first().click();
+    await on(page, step);
+  }
   await expect(page.getByRole('button', { name: /Hot Cross Buns/ }).getByLabel(/played whole/)).toBeVisible();
   // Back, as a phone does it: from the list home, and it is all still there after a reload.
   await page.goBack();
