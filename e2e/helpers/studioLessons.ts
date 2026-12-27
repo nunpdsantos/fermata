@@ -137,6 +137,9 @@ export const perform = (page: Page, notes: readonly (number | null)[]) =>
 /** The same by the clock, from the moment the first note lights, for lines with notes too short to be waited for one by one. */
 export const playByClock = (page: Page, notes: readonly (number | null)[], beats: readonly number[], gap: number) =>
   page.evaluate(([notes, beats, gap]) => {
+    const w = window as typeof window & { stopPlaying?: () => void };
+    w.stopPlaying?.();
+    const due: number[] = [];
     const watch = new MutationObserver(() => {
       if (!document.querySelector('.ft-here[data-look="on"]')) return;
       watch.disconnect();
@@ -144,16 +147,23 @@ export const playByClock = (page: Page, notes: readonly (number | null)[], beats
       let at = 0;
       for (const [i, note] of notes.entries()) {
         if (note !== null)
-          setTimeout(() => {
+          due.push(window.setTimeout(() => {
             const drum = document.querySelector('.ft-drum');
             for (const type of drum ? ['keydown', 'keyup'] : []) drum!.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true }));
             if (!drum) document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click();
-          }, at * gap - (performance.now() - from));
+          }, at * gap - (performance.now() - from)));
         at += beats[i];
       }
     });
     watch.observe(document.querySelector('.ft-page')!, { subtree: true, attributes: true, childList: true });
+    w.stopPlaying = () => {
+      watch.disconnect();
+      due.forEach((t) => clearTimeout(t));
+    };
   }, [notes, beats, gap] as const);
+/** Takes the hands off a line that is left halfway: what was still to come would be played into the next screen. */
+export const handsOff = (page: Page) =>
+  page.evaluate(() => (window as typeof window & { stopPlaying?: () => void }).stopPlaying?.());
 
 /** Presses each chord as its box lights. */
 export const strum = (page: Page, chords: readonly number[]) =>
@@ -227,7 +237,10 @@ const sounded = (notes: readonly (number | null)[]) => notes.filter((n) => n !==
 export async function walk(v: Visit, steps: readonly Step[], brief = false) {
   const { page, look, low } = v;
   for (const [i, step] of steps.entries()) {
-    if (i) await next(page).click();
+    if (i) {
+      await handsOff(page);
+      await next(page).click();
+    }
     const name = (await page.locator('.ft-lesson').getAttribute('data-step'))!;
     let done = true;
     if (step[0] !== 'quiz' || step[1]?.ear) await look(name);

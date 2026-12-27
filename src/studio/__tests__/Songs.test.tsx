@@ -142,6 +142,8 @@ describe('a song', () => {
       await click(/Songs/);
       expect(screen.getByLabelText(', played whole')).toBeTruthy();
     },
+    // The longest song takes GitHub's machine five seconds.
+    20_000,
   );
   it('"When the Saints" stands where the guitar has its chords, and a band plays along', async () => {
     useAppStore.setState({ instrument: 'guitar' });
