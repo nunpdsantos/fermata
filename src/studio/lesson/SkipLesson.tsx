@@ -44,7 +44,7 @@ export default function SkipLesson() {
         see: (props) => (
           <Quiz
             {...props}
-            label={w('Just look', 'Só com os olhos', 'Solo con la vista')}
+            label={w('Just look', 'Só com os olhos', 'Solo mira')}
             ask={ask}
             copy={w(
               'Step: next door. Skip: jumps one.',

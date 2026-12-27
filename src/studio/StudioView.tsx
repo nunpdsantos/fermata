@@ -14,7 +14,7 @@ import {
 } from './front/front';
 import { COURSE, LEVELS } from './front/course';
 import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
-import { PRACTICES, skillOf, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
+import { PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
@@ -103,6 +103,7 @@ const ReadPractice = lazy(() => import('./practice/ReadPractice'));
 const RhythmPractice = lazy(() => import('./practice/RhythmPractice'));
 const EarPractice = lazy(() => import('./practice/EarPractice'));
 const SingPractice = lazy(() => import('./practice/SingPractice'));
+const BuildPractice = lazy(() => import('./practice/BuildPractice'));
 const Review = lazy(() => import('./practice/Review'));
 /** One step of a skill. */
 function Practising() {
@@ -111,6 +112,7 @@ function Practising() {
   const [skill, step] = id.split('.');
   if (skill === 'review') return <Review key={id} grade={Number(step) as Grade} />;
   if (skill === 'ear') return <EarPractice key={id} step={step as EarStep} />;
+  if (skill === 'build') return <BuildPractice key={id} step={step as BuildStep} />;
   if (skill === 'sing') return <SingPractice key={id} step={step as SingStep} />;
   return skill === 'read' ? (
     <ReadPractice key={id} step={step as ReadStep} />
@@ -192,7 +194,9 @@ export default function StudioView() {
   const grade = (g: Grade) => w('Grade ', 'Grau ', 'Grado ') + g;
   const level = LEVELS[COURSE.find((l) => l.open === open)?.level ?? -1];
   const step = PRACTICES.find((p) => p.id === practice);
-  const skillName = step && skillOf(step.id)?.name;
+  const own = step && skillOf(step.id);
+  // A name too long for the corner is left out: half of it would be untrue of half the exercises.
+  const skillName = own && !own.short ? own.name : undefined;
   /** Where in the course this screen is, said in its corner. */
   const where = path !== 'learn' ? '' : open
     ? level ? `${grade(level.grade)} · ${w(...level.name)}` : ''

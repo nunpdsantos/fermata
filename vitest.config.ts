@@ -11,6 +11,9 @@ export default defineConfig({
     },
   },
   test: {
+    // GitHub's machine, measuring coverage, takes several times as long as a laptop:
+    // tests that play whole lessons went past the usual five seconds there.
+    testTimeout: 20_000,
     include: ['src/**/__tests__/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/i18n/index.ts', './src/test/setup.ts'],

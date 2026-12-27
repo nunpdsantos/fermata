@@ -113,6 +113,7 @@ const SKILL_WORDS: Record<SkillId, string> = {
   rhythm: 'rhythm values lengths clap tap figuras ritmo duraçoes bater duraciones palmas',
   ear: 'ear training listen hear ouvido ouvir treino auditivo oido escuchar entrenamiento',
   sing: 'sing solfege sight singing voice cantar canto solfejo voz solfeo do re mi',
+  build: 'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
 };
 const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] = [
   [

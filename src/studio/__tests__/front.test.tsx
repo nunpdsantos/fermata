@@ -215,13 +215,12 @@ describe('home', () => {
       'Rhythm, 2 of 5',
       'Ear, 0 of 4',
       'Singing, 0 of 4',
+      'Chords and scales, 0 of 4',
     ]);
     const notes = (i: number, look: string) => lines[i].querySelectorAll(`.ft-climb [data-${look}]`).length;
-    expect([0, 1, 2, 3, 4].map((i) => lines[i].querySelectorAll('.ft-climb > *').length)).toEqual([
-      6, 4, 5, 4, 4,
-    ]);
-    expect([0, 1, 2, 3, 4].map((i) => notes(i, 'done'))).toEqual([1, 1, 2, 0, 0]);
-    expect([0, 1, 2, 3, 4].map((i) => notes(i, 'next'))).toEqual([1, 1, 1, 1, 1]);
+    expect(lines.map((x) => x.querySelectorAll('.ft-climb > *').length)).toEqual([6, 4, 5, 4, 4, 4]);
+    expect(lines.map((_, i) => notes(i, 'done'))).toEqual([1, 1, 2, 0, 0, 0]);
+    expect(lines.map((_, i) => notes(i, 'next'))).toEqual([1, 1, 1, 1, 1, 1]);
     // One place is where the learner is, not three.
     expect(document.querySelectorAll('.ft-climb [data-here]')).toHaveLength(1);
     await click(/^Lessons/);
@@ -232,6 +231,8 @@ describe('home', () => {
     expect(useFront.getState().skill).toBe('rhythm');
     await click(/^Singing/);
     expect(useFront.getState().skill).toBe('sing');
+    await click(/^Chords and scales/);
+    expect(useFront.getState().skill).toBe('build');
     act(() => openHome());
     expect(useFront.getState()).toMatchObject({ course: false, skill: null });
   });

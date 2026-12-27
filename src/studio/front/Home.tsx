@@ -26,6 +26,8 @@ import './front.css';
 
 interface LineProps {
   name: string;
+  /** What it is called in half the width of a small phone. */
+  short?: string;
   done: number;
   all: number;
   /** One for each lesson of the level, or each step of the skill. */
@@ -35,7 +37,7 @@ interface LineProps {
   open: () => void;
 }
 /** One line of music for each thing to learn, a note for each step, filled once it has been done. It opens its own map. */
-function Line({ name, done, all, notes, here, open }: LineProps) {
+function Line({ name, short, done, all, notes, here, open }: LineProps) {
   const { w } = useWords();
   return (
     <button
@@ -45,7 +47,14 @@ function Line({ name, done, all, notes, here, open }: LineProps) {
       data-now={here || undefined}
     >
       <span className="ft-line-name">
-        {name}
+        {short ? (
+          <>
+            <b>{name}</b>
+            <b>{short}</b>
+          </>
+        ) : (
+          name
+        )}
         <span>
           {done === all ? <i>✓</i> : `${done} / ${all}`} <i>›</i>
         </span>
@@ -97,7 +106,7 @@ export default function Home() {
       <div className="ft-scroll">
         <div className="ft-page">
           <Here />
-          <div className="ft-map" style={{ '--lines': 3 } as CSSProperties}>
+          <div className="ft-map">
             <Line
               name={w('Lessons', 'Aulas', 'Lecciones')}
               done={lessonsIn(grade).filter(done).length}
@@ -111,28 +120,27 @@ export default function Home() {
               here={!players && !practice}
               open={() => showCourse(true)}
             />
-            <div className="ft-skills">
-              {SKILLS.map((skill) => {
-                const own = stepsIn(skill, grade);
-                const here = !players && own.some((x) => x.id === practice?.id);
-                return (
-                  <Line
-                    key={skill.id}
-                    name={w(...skill.name)}
-                    done={own.filter((x) => steps[x.id]).length}
-                    all={own.length}
-                    notes={own.map(({ id }) => ({
-                      id,
-                      done: !!steps[id],
-                      next: (here ? practice!.id : nextIn(own, steps)?.id) === id,
-                      filled: id === filled,
-                    }))}
-                    here={here}
-                    open={() => showSkill(skill.id)}
-                  />
-                );
-              })}
-            </div>
+            {SKILLS.map((skill) => {
+              const own = stepsIn(skill, grade);
+              const here = !players && own.some((x) => x.id === practice?.id);
+              return (
+                <Line
+                  key={skill.id}
+                  name={w(...skill.name)}
+                  short={skill.short && w(...skill.short)}
+                  done={own.filter((x) => steps[x.id]).length}
+                  all={own.length}
+                  notes={own.map(({ id }) => ({
+                    id,
+                    done: !!steps[id],
+                    next: (here ? practice!.id : nextIn(own, steps)?.id) === id,
+                    filled: id === filled,
+                  }))}
+                  here={here}
+                  open={() => showSkill(skill.id)}
+                />
+              );
+            })}
           </div>
           <section
             className="ft-more"

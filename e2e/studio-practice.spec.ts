@@ -2,7 +2,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import { main, next, on, perform, ready, visit, type Opts } from './helpers/studioLessons';
 
 /**
- * Reading, rhythm, ear and singing, the four skills under the lessons at home:
+ * Reading, rhythm, ear, singing, and chords and scales, the five skills under the lessons at home:
  * the steps of each in four grades, made fresh every time. That what is made is
  * good to play is checked in src/studio/__tests__/practiceMake.test.ts and
  * makeHeard.test.ts; singing with a voice is in studio-voice.spec.ts.
@@ -25,7 +25,7 @@ const skill = async (page: Page, i: number) => {
 /** The third and the fourth by themselves: two together take a test as long as it may. */
 const GRADES = [[1, 2], [3], [4], [5]] as const;
 for (const size of SIZES)
-  for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing']] as const)
+  for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing'], [5, 'chords and scales']] as const)
     for (const grades of GRADES)
     test(`${name}, grade ${grades.join(' and ')}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
       test.setTimeout(180_000);
@@ -141,3 +141,68 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   await on(page, 'home');
   await v.context.close();
 });
+
+/** Does what the words ask, and nothing else: what is said and what is right are the same. */
+for (const how of ['piano', 'guitar'])
+  test(`chords and scales: whoever does what the title says gets it right, ${how}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const v = await open(browser, how === 'guitar' ? { how } : {});
+    const { page, look } = v;
+    const title = page.locator('.ft-frame h1');
+    const key = (n: number) => page.locator(`.ft-board [data-midi="${n}"]`).first();
+    const chosen = () => page.locator('.ft-board [data-chosen]').evaluateAll((all) => all.map((k) => Number((k as HTMLElement).dataset.midi)));
+    const move = (words: string) => {
+      const [, way, wide] = words.match(/Go (up|down) a (half|whole) step/)!;
+      return (way === 'up' ? 1 : -1) * (wide === 'half' ? 1 : 2);
+    };
+    await skill(page, 5);
+    await page.locator('.ft-steps button').first().click();
+    for (const step of ['up', 'down']) {
+      await on(page, step);
+      for (let i = 0; i < 5; i++) {
+        const words = (await title.textContent())!;
+        const [from] = await chosen();
+        await key(from + move(words)).click();
+        if (i < 4) await expect(page.locator('.ft-overline')).toContainText(`${i + 1} / 5`);
+      }
+      await expect(title).toHaveAttribute('data-verdict', 'right');
+      await ready(page);
+      await next(page).click();
+    }
+    await on(page, 'look');
+    for (let i = 0; i < 5; i++) {
+      if (i) await main(page).click();
+      const answer = page.locator('.ft-choices button').first();
+      await expect(answer).toHaveAttribute('data-call', 'true', { timeout: 15_000 });
+      await answer.click();
+      await expect(page.locator('.ft-choices [data-verdict="right"], .ft-choices [data-answer]')).toHaveCount(1);
+    }
+    await ready(page);
+    await next(page).click();
+    await on(page, 'walk');
+    let [at] = await chosen();
+    // First a wrong one, past the right one (what lies before it is counted, not wrong): it says so, and the line is where it was.
+    const by = move((await title.textContent())!);
+    const wrong = at + by + Math.sign(by);
+    if (await key(wrong).count()) {
+      await key(wrong).click();
+      await expect(title).toHaveAttribute('data-verdict', 'wrong');
+      await look('a wrong note');
+      await key(at).click();
+      await expect(title).not.toHaveAttribute('data-verdict', /./);
+    }
+    for (let i = 0; i < 6; i++) {
+      at += move((await title.textContent())!);
+      await key(at).click();
+      if (i < 5) await expect(page.locator('.ft-overline')).toContainText(`${i + 1} / 6`);
+    }
+    await expect(title).toHaveAttribute('data-verdict', 'right');
+    await look('found');
+    await next(page).click();
+    await on(page, 'skill');
+    await expect(page.locator('.ft-tally')).toHaveText('1 / 4');
+    await page.goBack();
+    await expect(page.getByRole('button', { name: 'Chords and scales, 1 of 4' })).toBeVisible();
+    expect(v.errors).toEqual([]);
+    await v.context.close();
+  });

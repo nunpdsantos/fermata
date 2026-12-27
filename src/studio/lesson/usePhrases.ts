@@ -27,7 +27,7 @@ export function usePhrases() {
     yes: w('Yes, ', 'Sim, ', 'Sí, '),
     no: w('No, this is ', 'Não, é ', 'No, es '),
     here: (name: string) => w('No, ', 'Não, ', 'No, ') + name + w(' is here', ' é aqui', ' está aquí'),
-    look: w('Just look', 'Só com os olhos', 'Solo con la vista'),
+    look: w('Just look', 'Só com os olhos', 'Solo mira'),
     tune: w('A tune', 'Uma melodia', 'Una melodía'),
     hear: w('Hear them', 'Ouvir', 'Oírlas'),
     two: w('Two more', 'Outras duas', 'Otras dos'),

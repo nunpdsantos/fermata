@@ -46,7 +46,7 @@ export default function DotLesson() {
         how: (props) => (
           <Quiz
             {...props}
-            label={w('Just look', 'Só com os olhos', 'Solo con la vista')}
+            label={w('Just look', 'Só com os olhos', 'Solo mira')}
             ask={w('How many beats?', 'Quantos tempos?', '¿Cuántos tiempos?')}
             cards={deal(LASTS, runs, (n) => ({
               notes: [{ n: 4, beats: n }],
