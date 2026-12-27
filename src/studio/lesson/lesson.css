@@ -1778,7 +1778,20 @@
     min-height: 46px;
   }
 }
+/* A low screen with a keyboard for each hand: the upper one is the right hand's, as its staff is, without saying so. */
+@media (max-height: 690px) {
+  .ft-lesson .ft-keys[data-two] p {
+    display: none;
+  }
+}
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson .ft-page:has(.ft-keys[data-two]) .ft-choices {
+    margin-top: 8px;
+    & button {
+      min-height: 48px;
+      font-size: 20px;
+    }
+  }
   .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
     --tall: 92px;
   }

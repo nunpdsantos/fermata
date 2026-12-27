@@ -130,6 +130,21 @@
       all('.ft-more button')[2].click();
       await shown('.ft-front[data-step="songs"]');
     },
+    /** A piece for two hands, at one of its screens: right, left, both, with the beat. */
+    async piece() {
+      const [grade, n, step, many] = JOB.at;
+      await ACTS.songs();
+      await ACTS.grade(grade);
+      const pieces = all('.ft-shelf section')[0].querySelectorAll('button');
+      if (pieces.length !== many) throw new Error(`${pieces.length} pieces for two hands in grade ${grade}, not ${many}: look.mjs has to know`);
+      pieces[n].click();
+      await shown('.ft-way');
+      for (let i = 0; i < step; i++) {
+        const was = document.querySelector('.ft-lesson').dataset.step;
+        all('.ft-way button').at(-1).click();
+        await until(() => document.querySelector('.ft-lesson').dataset.step !== was, `the screen after ${was}`);
+      }
+    },
     async along() {
       document.querySelector('#tab-explore').click();
       await shown('.ft-front[data-step="along"]');
@@ -165,8 +180,9 @@
     if (wide > 1) wrong.push(`${wide} px too wide`);
     const ratios = all('.ft-white').map((k) => k.offsetHeight / k.offsetWidth);
     if (ratios.length && Math.max(...ratios) > 6.6) wrong.push(`keys ${Math.max(...ratios).toFixed(1)} times as long as wide`);
-    // Sideways, Explore's staff and board share some 230 px: shorter keys are the price of seeing both.
-    if (ratios.length && Math.min(...ratios) < (innerHeight < 420 && JOB.scrolls ? 1.6 : 2)) wrong.push(`keys only ${Math.min(...ratios).toFixed(1)} times as long as wide`);
+    // Sideways, Explore's staff and board share some 230 px: shorter keys are the price of seeing both. So under two staves, more so with a keyboard for each hand: wide keys, if short.
+    const least = document.querySelector('.ft-keys[data-two]') ? 1.2 : document.querySelector('.ft-keys') || (innerHeight < 420 && JOB.scrolls) ? 1.6 : 2;
+    if (ratios.length && Math.min(...ratios) < least) wrong.push(`keys only ${Math.min(...ratios).toFixed(1)} times as long as wide`);
     for (const d of all('.ft-drum'))
       if (Math.abs(d.offsetWidth - d.offsetHeight) > 2) wrong.push(`the drum is ${d.offsetWidth} by ${d.offsetHeight}`);
     if (!JOB.scrolls)
@@ -189,6 +205,16 @@
       const { width, height } = el.getBoundingClientRect();
       if (Math.min(width, height) < (el.matches('.ft-fifths') ? 140 : 36)) wrong.push(`${el.getAttribute('class')} is only ${Math.round(width)} by ${Math.round(height)}`);
     }
+    // Two keyboards, the page and the buttons: none over another.
+    const parts = all('.ft-keys .ft-piano, .ft-keys .ft-guitar, .ft-page .ft-paper, .ft-page .ft-actions, .ft-page .ft-choices')
+      .map((el) => [el.getAttribute('class'), el.getBoundingClientRect()])
+      .filter(([, r]) => r.height);
+    parts.forEach(([a, r], i) =>
+      parts.slice(i + 1).forEach(([b, q]) => {
+        const high = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+        if (high > 1.5 && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1.5) wrong.push(`${a} and ${b} lie ${Math.round(high)} px over each other`);
+      }),
+    );
     // The dots at the foot stand clear of the buttons beside them.
     const dots = all('.ft-dots i').map((i) => i.getBoundingClientRect());
     if (dots.length)

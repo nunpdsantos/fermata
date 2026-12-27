@@ -31,9 +31,9 @@ export default function WalkLesson() {
             whole={HALVES[way]}
             hands={BOTH}
             copy={w(
-              'One bass note for every two of the tune.',
-              'Uma nota do baixo para duas da melodia.',
-              'Una nota del bajo por cada dos de la melodía.',
+              'One low note for every two.',
+              'Uma nota grave por cada duas.',
+              'Una nota grave por cada dos.',
             )}
             won={w('The bass goes along', 'O baixo acompanha', 'El bajo acompaña')}
             wonCopy={star}
