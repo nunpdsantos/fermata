@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { FLATTED, pile } from './chords';
+import { pile } from './chords';
+import { flatsOver } from './spelling';
 import { mod, tone } from '../music';
 import { Actions, Instrument, Page, type StepProps } from './parts';
 import { Score } from './Score';
@@ -22,7 +23,7 @@ export interface Round {
   chord: readonly number[];
   won: string;
   wonCopy: string;
-  /** The black keys named after the note above, when they are not the usual ones. */
+  /** The black keys named after the note above, where the chord does not say it by itself. */
   flats?: readonly number[];
   /** It is read: all of it is on the staff from the start. */
   read?: boolean;
@@ -38,12 +39,15 @@ interface Props extends StepProps {
   clef?: Clef;
 }
 const UP_TO_D: Span = { over: 14 };
+/** As the chords of a round are written: the one that is there, and the one it becomes. */
+const flatsOf = ({ given = [], chord }: Round) =>
+  [given, chord].flatMap((x) => (x.length > 1 ? flatsOver(x) : []));
 /** Notes played one by one until they make a chord; then it sounds. */
 export function Stack({ player, done, label, rounds, more, span = UP_TO_D, clef }: Props) {
   const say = usePhrases();
   const eight = useEight(player);
   const [round, setRound] = useState(0);
-  const { flats = FLATTED } = rounds[round];
+  const { flats = flatsOf(rounds[round]) } = rounds[round];
   const wrong = useSlip(flats);
   const note = useNames(flats);
   const { ring } = useChords(player);

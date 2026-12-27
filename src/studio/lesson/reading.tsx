@@ -24,7 +24,7 @@ import { later } from './chords';
 import type { Card } from './cards';
 import { isLong, layOut, type Look } from './layOut';
 import { Score } from './Score';
-import { write } from './spelling';
+import { flatsIn, write } from './spelling';
 import {
   BAR,
   gridOf,
@@ -331,8 +331,10 @@ export function ReadLine({
   levels,
 }: LineProps) {
   const { w } = useWords();
-  const called = useNames(flats);
-  const say = useSlip(flats);
+  /** A key signature names its black keys as well as writes them. */
+  const named = flatsIn({ flats, signature });
+  const called = useNames(named);
+  const say = useSlip(named);
   const written = write({
     notes,
     beats,
@@ -451,9 +453,9 @@ export function ReadLine({
         ) : (
           <Instrument
             player={player}
-            flats={flats}
+            flats={named}
             hold={octave.hold}
-            grip={octave.show(finished ? tune : shown ? [want] : [], flats)}
+            grip={octave.show(finished ? tune : shown ? [want] : [], named)}
             target={shown ? want : undefined}
             lit={at !== null && notes[at] !== null ? [octave.at(notes[at])] : []}
             guides={help.board}
@@ -707,9 +709,9 @@ export function InTime({
         ) : (
           <Instrument
             player={player}
-            flats={tune.flats}
+            flats={flatsIn(tune)}
             hold={octave.hold}
-            grip={octave.show(wanted === undefined ? [] : [wanted], tune.flats)}
+            grip={octave.show(wanted === undefined ? [] : [wanted], flatsIn(tune))}
             target={wanted}
             lit={[]}
             guides={help.board}
@@ -809,7 +811,9 @@ export function Watch({
       label={label}
       title={heard && !on ? won : ask}
       copy={heard && !on ? wonCopy : !heard && copy}
-      stage={<Instrument player={player} hold={octave.hold} grip={octave.show(lit, tune.flats)} lit={lit} />}
+      stage={
+        <Instrument player={player} hold={octave.hold} grip={octave.show(lit, flatsIn(tune))} lit={lit} />
+      }
     >
       <Score
         notes={write(tune).map((x, i) => ({ ...x, name: names?.[i] }))}

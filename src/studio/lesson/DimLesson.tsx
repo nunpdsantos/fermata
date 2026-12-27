@@ -1,6 +1,6 @@
 import { useWords } from '../words';
 import { deal } from './cards';
-import { FLATTED, pile } from './chords';
+import { pile } from './chords';
 import { chordOf, EARS, KIND, KINDS, LEADS, LOOKS, LOWERED, type Kind } from './minors';
 import { kindOptions } from './kindOptions';
 import { LessonFrame } from './parts';
@@ -50,7 +50,6 @@ export default function DimLesson() {
                 given,
                 want: [chord[2]],
                 chord,
-                flats: FLATTED,
                 won: note(root) + ' ' + dim,
                 wonCopy: w(
                   'Minor, with its top note lowered.',

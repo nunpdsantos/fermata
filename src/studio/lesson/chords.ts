@@ -22,7 +22,7 @@ import { BIRTHDAY, HOME as BIRTHDAY_HOME } from './intervals';
 import type { Written } from './layOut';
 import { starts, TWINKLE, type Score } from './pulse';
 import { MAJOR } from './scales';
-import { write } from './spelling';
+import { flatsOver, write } from './spelling';
 import type { Sound, Tune } from './staff';
 
 /**
@@ -83,8 +83,8 @@ export const triad = (root: number, minor = false): readonly number[] => [
   root + (minor ? 3 : 4),
   root + 7,
 ];
-/** Notes that sound together, one over another on the staff. */
-export function pile(notes: readonly number[], flats = FLATTED): Written {
+/** Notes that sound together, one over another on the staff: a third is a third there, and a fifth a fifth. */
+export function pile(notes: readonly number[], flats = flatsOver(notes)): Written {
   const [low, ...others] = notes.map((n) => ({ ...write({ notes: [n], flats })[0], n }));
   return { ...low, over: others };
 }
