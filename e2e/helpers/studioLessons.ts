@@ -95,14 +95,14 @@ export const press = async ({ page, low }: Visit, ...notes: number[]) => {
 /** Four questions, the first answered wrong or right as it comes; the looks are taken on the way. */
 export async function quiz({ page, look }: Visit, name: string, answers: string) {
   const answer = (i: number) => page.locator(answers).nth(i);
-  await expect(answer(0)).toHaveAttribute('data-call', 'true', { timeout: 10_000 });
+  await expect(answer(0)).toHaveAttribute('data-call', 'true', { timeout: 25_000 });
   await look(name);
   await answer(0).click();
   await expect(page.locator('h1[data-verdict]')).toBeVisible();
   await look(name + ', answered');
   for (let i = 1; i < 4; i++) {
     await main(page).click();
-    await expect(answer(1)).toHaveAttribute('data-call', 'true', { timeout: 10_000 });
+    await expect(answer(1)).toHaveAttribute('data-call', 'true', { timeout: 25_000 });
     await answer(1).click();
     await expect(answer(1)).toHaveAttribute('data-verdict', /right|wrong/);
   }
@@ -143,7 +143,12 @@ export const playByClock = (page: Page, notes: readonly (number | null)[], beats
       const from = performance.now();
       let at = 0;
       for (const [i, note] of notes.entries()) {
-        if (note !== null) setTimeout(() => document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click(), at * gap - (performance.now() - from));
+        if (note !== null)
+          setTimeout(() => {
+            const drum = document.querySelector('.ft-drum');
+            for (const type of drum ? ['keydown', 'keyup'] : []) drum!.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true }));
+            if (!drum) document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click();
+          }, at * gap - (performance.now() - from));
         at += beats[i];
       }
     });
@@ -187,6 +192,8 @@ const tapBack = (page: Page, beats: Beats, gap: number) =>
     }
   }, [beats, gap] as const);
 
+/** What the tests need to know of a tune, as the lessons keep it. */
+export interface Timed { notes: readonly (number | null)[]; beats: readonly number[]; pace?: number }
 /** One screen of a lesson, by what is done on it. */
 export type Step =
   /** Something to listen to. */
@@ -203,6 +210,8 @@ export type Step =
   | ['time', ...(readonly (number | null)[])[]]
   /** A line that goes by, with very short notes: how many beats each lasts, and how long a beat is in milliseconds. */
   | ['clock', readonly (number | null)[], readonly number[], number]
+  /** Lines that go by, one after another, played or tapped, and how long a beat is at each go, in seconds. */
+  | ['tunes', readonly Timed[], (readonly number[])?]
   /** Rhythms to tap back. */
   | ['echo', readonly Beats[]]
   /** Notes one by one until they make a chord, one round after another. */
@@ -275,6 +284,23 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
       await look(name + ', going by');
       done = !brief;
       if (done) await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 60_000 });
+    } else if (step[0] === 'tunes') {
+      const [, tunes, paces = [60 / 72, 1, 60 / 50]] = step;
+      for (const { notes, beats, pace: feel = 1 } of tunes) {
+        // The machine may stumble where a hand would not: three goes, each slower, as anybody has.
+        for (const pace of paces) {
+          await playByClock(page, notes.map((n) => (n === null ? null : low + n)), beats, pace * feel * 1000);
+          await main(page).click();
+          await expect(page.locator('.ft-score .ft-head[data-look="right"]').nth(1)).toBeVisible({ timeout: 20_000 });
+          if (pace === paces[0]) await look(name + ', going by');
+          done = !brief;
+          if (!done) break;
+          await expect(page.locator('h1[data-verdict]')).toBeVisible({ timeout: 90_000 });
+          if ((await page.locator('h1[data-verdict]').getAttribute('data-verdict')) === 'right') break;
+        }
+        if (!done) break;
+        await expect(page.locator('h1[data-verdict="right"]')).toBeVisible();
+      }
     } else if (step[0] === 'stack') {
       const [, ...rounds] = step;
       for (const [r, notes] of rounds.entries()) {

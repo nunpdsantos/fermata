@@ -1,5 +1,5 @@
 /**
- * "Shapes and colours", the second half of grade 5: everything its six lessons
+ * "New colours", the second half of grade 5: everything its six lessons
  * ask, pure. buildingFacts.test.ts checks it. Notes are half steps from the
  * lesson's C.
  *

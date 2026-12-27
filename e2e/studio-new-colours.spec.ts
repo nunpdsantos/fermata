@@ -1,0 +1,14 @@
+import { COLUMN, EAR, level, LISTEN, pads, read, stack, strum, time } from './helpers/studioLevel';
+
+/**
+ * "New colours", the second level of grade 5 (release 38): `/?try=soft`,
+ * `away`, `secondary`, `odd`, `colours`, `form`.
+ */
+level({
+  soft: [stack('soft.add'), ['quiz'], EAR, read('soft.play'), time('soft.play', [60 / 66, 60 / 56, 60 / 46])],
+  away: [['both'], EAR, COLUMN, ['quiz'], read('away.read'), time('away.time', [60 / 88, 60 / 72, 60 / 56])],
+  secondary: [stack('secondary.raise'), LISTEN, EAR, pads('secondary.line'), strum('secondary.song')],
+  odd: [['both'], EAR, ['quiz'], time('odd.tap'), read('odd.play'), time('odd.time')],
+  colours: [['both'], ['both'], ['quiz'], EAR, read('colours.read'), time('colours.time')],
+  form: [['both'], EAR, EAR, read('form.read'), time('form.time')],
+});

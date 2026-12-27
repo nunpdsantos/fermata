@@ -117,9 +117,10 @@ export const allRight = () => {
 /** The keys a written line asks for: not its rests, nor a tied note, which only goes on. */
 export const toPress = ({ notes, ties = [] }: Pick<Tune<Sound>, 'notes' | 'ties'>, low = 60) =>
   notes.flatMap((n, i) => (n === null || ties.includes(i) ? [] : [low + n]));
+/** What was begun is heard to its last note, and no longer. */
 export const finish = async () => {
   await act(async () => {
-    audio.now += 60_000;
+    audio.now += Math.max(...audio.phrases.at(-1)!.map((n) => n.at + n.duration)) * 1000;
     audio.on!.onComplete();
   });
 };
@@ -216,5 +217,22 @@ export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentTy
         cleanup();
       }
     expect(count).toBeGreaterThan(0);
+  });
+  // Its chords are others there: one without a shape would leave the button dead.
+  it.runIf(lang === 'en')('every button to begin with sounds on the guitar too', async () => {
+    useAppStore.setState({ instrument: 'guitar' });
+    for (const id of Object.keys(screens) as K[])
+      for (const step of LESSONS[id]) {
+        audio.phrases = [];
+        open(id, step as never);
+        const begin = document.querySelector('.ft-actions [data-main]:not([disabled])');
+        if (begin) {
+          await act(async () => {
+            fireEvent.click(begin);
+          });
+          expect(audio.phrases.length, id + step).toBeGreaterThan(0);
+        }
+        cleanup();
+      }
   });
 }

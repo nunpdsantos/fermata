@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getPitchClass as pc } from '../../core/constants/notes';
 import { chordSymbol, fromSymbol, guitarVoicings, midi, nameOf } from '../music';
+import { KEYS } from '../lesson/chords';
 import {
   ALL_CHORDS,
   brought,
@@ -88,6 +89,9 @@ describe('the last question', () => {
 });
 
 describe('what sounds', () => {
+  it('has a shape for every chord the course asks the guitar for', () => {
+    for (const c of Object.values(KEYS.guitar.at)) expect(ALL_CHORDS, c).toContain(c);
+  });
   it('stays in one octave on the piano, every note of the chord once', () => {
     for (const c of ALL_CHORDS) {
       const keys = handful(c).map(midi);

@@ -253,7 +253,7 @@ export const LEVELS: readonly Level[] = [
   },
   {
     grade: 5,
-    name: ['Shapes and colours', 'Formas e cores', 'Formas y colores'],
+    name: ['New colours', 'Novas cores', 'Nuevos colores'],
     end: ['Hear the shape of a piece', 'Ouvir a forma de uma peça', 'Oír la forma de una pieza'],
     lessons: BUILDING,
   },
