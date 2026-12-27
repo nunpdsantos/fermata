@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { SIGN } from './glyphs';
-import { writeDuet, type Duet, type Hand } from './duet';
-import { columnsOf, figuresOf, layOut, S, type Look, type Placed, type Size } from './layOut';
+import { CLEFS, SIGN } from './glyphs';
+import type { Duet, Hand } from './duet';
+import { figuresOf, S, type Look, type Placed, type Size } from './layOut';
 import { NoteShape, Tie } from './NoteShape';
 import { starts } from './pulse';
-import { Brace, CLEFS, Figure } from './Score';
+import { sheetOf } from './pageOf';
+import { Brace, Figure } from './Score';
 import { sizeOf } from './staff';
 import { usePlaces } from './usePlaces';
 
@@ -30,55 +31,8 @@ const ASIDE = 12;
 /** A rest of one of two voices on a staff stands on its own side of it. */
 const REST = 2;
 
-/** Everything on one line of music for two hands, each part with the same beats under each other. */
-export function sheetOf(
-  duet: Duet,
-  { eight, meter, size, guides }: Pick<Props, 'eight' | 'meter' | 'size' | 'guides'> = {},
-) {
-  const { parts, grand, signature, bar = 4, up, unit } = duet;
-  const written = writeDuet(duet);
-  const more = {
-    bar,
-    up,
-    meter,
-    key: signature,
-    unit,
-    clef: grand ? ('grand' as const) : undefined,
-    guides: guides?.map((g) => g.n),
-  };
-  const columns = columnsOf(written, { ...more, size });
-  const under = eight ? 'eight' : 'plain';
-  const lay = (within?: readonly [number, number]) =>
-    written.map((notes, i) =>
-      layOut(notes, under, size, {
-        ...more,
-        columns,
-        stems: parts[i].stems,
-        part: { staff: grand ? (parts[i].hand === 'left' ? 'lower' : 'upper') : undefined, within },
-      }),
-    );
-  const alone = lay();
-  return {
-    columns,
-    lines: lay([
-      Math.min(...alone.map((l) => l.within[0])),
-      Math.max(...alone.map((l) => l.within[1])),
-    ]),
-  };
-}
-
 /** One line of music for two hands: the piano's two staves, or one with a voice for the fingers and one for the thumb. */
-export function Sheet({
-  duet,
-  look = () => undefined,
-  here,
-  pale,
-  eight,
-  end,
-  meter,
-  size,
-  guides,
-}: Props) {
+export function Sheet({ duet, look = () => undefined, here, pale, eight, end, meter, size, guides }: Props) {
   const { w } = useWords();
   const place = usePlaces();
   const { parts, grand, bar = 4, unit } = duet;
@@ -173,7 +127,9 @@ export function Sheet({
   );
   /** Of two voices on a staff each has its rests on its own side. */
   const rested = (note: Placed, stems?: 'up' | 'down'): Placed =>
-    note.n === null && stems && !grand ? { ...note, base: note.base + (stems === 'up' ? REST : -REST) } : note;
+    note.n === null && stems && !grand
+      ? { ...note, base: note.base + (stems === 'up' ? REST : -REST) }
+      : note;
   const now = at === undefined ? undefined : columns.at.get(at)!;
   return (
     <div
@@ -267,9 +223,7 @@ export function Sheet({
             {grand && <Brace top={high} bottom={deep} />}
             {staves.map((base, i) => {
               const [path, on] = CLEFS[i ? 'bass' : 'treble'];
-              return (
-                <path key={base} d={path} transform={`translate(${grand ? 9 : 8} ${y(base + on)})`} />
-              );
+              return <path key={base} d={path} transform={`translate(${grand ? 9 : 8} ${y(base + on)})`} />;
             })}
             {signs.map(({ at, x, sign }) => (
               <path key={at} d={SIGN[sign]} transform={`translate(${x * S} ${y(at)})`} />

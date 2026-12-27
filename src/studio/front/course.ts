@@ -76,6 +76,9 @@ const HANDS: readonly Lesson[] = [
   { id: 'bass', name: ['The low notes', 'As notas graves', 'Las notas graves'], open: 'bass' },
   { id: 'turns', name: ['Taking turns', 'À vez', 'Por turnos'], open: 'turns' },
   { id: 'both', name: ['Both together', 'As duas juntas', 'Las dos juntas'], open: 'both' },
+  { id: 'walk', name: ['The bass moves', 'O baixo mexe-se', 'El bajo se mueve'], open: 'walk' },
+  { id: 'waltz', name: ['Bass, then chord', 'Baixo e acorde', 'Bajo y acorde'], open: 'waltz' },
+  { id: 'piece', name: ['Your first piece', 'A tua primeira peça', 'Tu primera pieza'], open: 'piece' },
 ];
 const SEVENTH: readonly Lesson[] = [
   { id: 'lead', name: ['The minor scale', 'A escala menor', 'La escala menor'], open: 'lead' },
@@ -226,7 +229,7 @@ export const LEVELS: readonly Level[] = [
   {
     grade: 2,
     name: ['Melody and bass', 'Melodia e baixo', 'Melodía y bajo'],
-    end: ['Play a song with bass', 'Tocar uma canção com baixo', 'Tocar una canción con bajo'],
+    end: ['Play a piece with bass', 'Tocar uma peça com baixo', 'Tocar una pieza con bajo'],
     lessons: HANDS,
   },
   {
@@ -413,8 +416,9 @@ export const EARNED = {
   // Two hands (duets.ts), each instrument in the order of the course.
   'hands-mary': 'both',
   'hands-joy': 'both',
-  'hands-star': 'both',
-  'hands-saints': 'both',
+  'hands-star': 'walk',
+  'hands-saints': 'walk',
+  'hands-cuckoo': 'piece',
   'hands-minuet': 'grand',
   'hands-minor': 'grand',
   'hands-mozart': 'trio',
@@ -428,9 +432,9 @@ export const EARNED = {
   'hands-chopin': 'soft',
   'thumb-mary': 'both',
   'thumb-joy': 'both',
-  'thumb-star': 'both',
-  'thumb-saints': 'both',
-  'thumb-waltz': 'both',
+  'thumb-star': 'walk',
+  'thumb-saints': 'walk',
+  'thumb-waltz': 'piece',
   'thumb-allegretto': 'lead',
   'thumb-andante': 'lead',
   'thumb-valse': 'swing',

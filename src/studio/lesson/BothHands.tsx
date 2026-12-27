@@ -27,6 +27,7 @@ import { later } from './chords';
 import { Sheet } from './Sheet';
 import { spelled } from './spelling';
 import { PACES } from './staff';
+import { useHandNames } from './useHandNames';
 import { useHelp } from './useHelp';
 import { useNames } from './useNames';
 import { useNearly } from './useNearly';
@@ -59,10 +60,7 @@ function usePlace(player: Player, duet: Duet) {
   const low = piano ? 60 : 48 + capo;
   const [under, over] = reachOf(pressesOf(duet));
   const lowest = (n: number) => n - (opens.filter((o) => o + capo <= n).at(-1) ?? n - capo);
-  const frets = [
-    capo,
-    Math.max(capo + 4, ...pressesOf(duet).map((p) => lowest(low + p.n))),
-  ] as const;
+  const frets = [capo, Math.max(capo + 4, ...pressesOf(duet).map((p) => lowest(low + p.n)))] as const;
   const at = (offset: number) => low + offset;
   const flats = flatsOf(duet);
   const show: ReturnType<typeof useOctave>['show'] = (notes, _, once) =>
@@ -77,21 +75,6 @@ function usePlace(player: Player, duet: Duet) {
     show,
   };
 }
-export const useHandNames = (piano: boolean) => {
-  const { w } = useWords();
-  return piano
-    ? {
-        right: w('Right hand', 'Mão direita', 'Mano derecha'),
-        left: w('Left hand', 'Mão esquerda', 'Mano izquierda'),
-        both: w('Both hands', 'As duas mãos', 'Las dos manos'),
-      }
-    : {
-        right: w('Fingers', 'Dedos', 'Dedos'),
-        left: w('Thumb', 'Polegar', 'Pulgar'),
-        both: w('Fingers and thumb', 'Dedos e polegar', 'Dedos y pulgar'),
-      };
-};
-
 interface KeysProps {
   player: Player;
   duet: Duet;
@@ -356,7 +339,7 @@ export function ReadHands({
       : left.reduce((a, b) => (Math.abs(b + place.low - wrong) < Math.abs(a + place.low - wrong) ? b : a));
   const status = eventsRead(
     presses,
-    presses.map((p) => (!moment || p.at < moment.at || (p.at === moment.at && got.includes(p.n))) || undefined),
+    presses.map((p) => !moment || p.at < moment.at || (p.at === moment.at && got.includes(p.n)) || undefined),
   );
   /** Its parts, as they are counted in the whole. */
   const before = (part: number) =>
@@ -432,8 +415,7 @@ export function ReadHands({
           {
             id: HEAR,
             label: w('Hear it', 'Ouvir', 'Oírla'),
-            run: () =>
-              player.phrase(HEAR, heardFrom(whole, place.low, gap, { right: 0.75, left: 0.55 })),
+            run: () => player.phrase(HEAR, heardFrom(whole, place.low, gap, { right: 0.75, left: 0.55 })),
           },
           help.action,
         ]}
@@ -507,9 +489,7 @@ export function HandsInTime({
     const beat = beatUnder(beats, lead, pace, whole, grid);
     player.phrase(
       'round',
-      other
-        ? together(beat, later(heardFrom(whole, place.low, pace, { [other]: 0.5 }), lead * pace))
-        : beat,
+      other ? together(beat, later(heardFrom(whole, place.low, pace, { [other]: 0.5 }), lead * pace)) : beat,
       () => {
         setOver(true);
         if (tell(pace).good) done();
@@ -532,14 +512,12 @@ export function HandsInTime({
     return how === undefined ? (over ? 'wrong' : undefined) : how ? 'right' : 'wrong';
   }
   const first = over && !good ? presses.find((_, i) => !read?.presses[i])?.at : undefined;
-  const mend = first !== undefined && played.current.length ? missed?.(first) : undefined;
+  const mend = first !== undefined && read?.tried ? missed?.(first) : undefined;
   const count =
-    at === null
-      ? null
-      : Math.floor((at - barAt(at, { bar, up, unit }).from) / countedIn(unit)) + 1;
+    at === null ? null : Math.floor((at - barAt(at, { bar, up, unit }).from) / countedIn(unit)) + 1;
   /** The hand that did not come out, when the other one did; and what went wrong with it. */
   const off = over && read ? read.hands.filter((h) => !h.good) : [];
-  const slip = nearly.say(played.current.length ? (off[0] ?? null) : null);
+  const slip = nearly.say(read?.tried ? (off[0] ?? null) : null);
   /** What to play now, for whoever is shown it: from half way through the one before. */
   const turn = on
     ? momentsOf(presses)
@@ -563,11 +541,7 @@ export function HandsInTime({
     <Page
       label={label}
       corner={
-        <div
-          className="ft-whose"
-          role="group"
-          aria-label={w('What you play', 'O que tocas', 'Lo que tocas')}
-        >
+        <div className="ft-whose" role="group" aria-label={w('What you play', 'O que tocas', 'Lo que tocas')}>
           {(['right', 'both', 'left'] as const).map((id) => (
             <button
               key={id}
@@ -592,7 +566,11 @@ export function HandsInTime({
           good ? (
             won
           ) : read?.order ? (
-            w('Right notes. Now with the beat', 'Notas certas. Agora no tempo', 'Notas correctas. Ahora a tiempo')
+            w(
+              'Right notes. Now with the beat',
+              'Notas certas. Agora no tempo',
+              'Notas correctas. Ahora a tiempo',
+            )
           ) : (
             slip.title
           )

@@ -55,10 +55,14 @@ const TRIAL_LESSONS = [
   'change',
   'under',
   'song',
-  // Level 7
+  // Level 7, added in release 40
   'bass',
   'turns',
   'both',
+  'walk',
+  'waltz',
+  'piece',
+  // Level 8
   'lead',
   'dim',
   'turn',

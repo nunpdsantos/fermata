@@ -20,7 +20,8 @@ import { showShelf, showSong, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
 import { SONGS, whole, type Song } from './tunes';
 import { TwoHands } from './TwoHands';
-import { useEarned, useNext, useTitleFirst, Way } from './Way';
+import { useEarned, useNext, useTitleFirst } from './useWay';
+import { Way } from './Way';
 import './front.css';
 
 const lessonOf = (id: SongId) => COURSE.find((l) => l.open === EARNED[id])!;
@@ -197,7 +198,8 @@ function Whole({ song }: { song: Song }) {
                 ? part === null
                   ? (gap, lead) => band(MARCH, home, gap, lead)
                   : undefined
-                : played.bass && ((gap, lead) => beside(played.bass!.line, played.bass!.low(octave.low), gap, lead))
+                : played.bass &&
+                  ((gap, lead) => beside(played.bass!.line, played.bass!.low(octave.low), gap, lead))
             }
             guided={guided}
             missed={
@@ -234,7 +236,10 @@ function Whole({ song }: { song: Song }) {
         back={timed ? () => to(false, part) : part === null ? undefined : () => to(true)}
         next={
           timed && part !== null
-            ? { label: w('Whole song', 'Canção inteira', 'Canción entera'), go: () => to(true) }
+            ? {
+                label: w('Whole song', 'Canção inteira', 'Canción entera'),
+                go: () => to(true),
+              }
             : timed || song.loose
               ? next
               : { label: say.time.label, go: () => to(true, part) }

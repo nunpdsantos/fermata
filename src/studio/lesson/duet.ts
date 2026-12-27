@@ -41,7 +41,15 @@ export interface Duet {
   signature?: number;
 }
 
-const LETTERS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const LETTERS: Record<string, number> = {
+  C: 0,
+  D: 2,
+  E: 4,
+  F: 5,
+  G: 7,
+  A: 9,
+  B: 11,
+};
 const WHOLE = /(\(3)?(\[[^\]]+\]|[\^_]?[A-Ga-gxz][,']*-?)(\d*)(\/?)(\d*)(-?)/g;
 const ONE = /([\^_]?)([A-Ga-g])([,']*)(-?)/g;
 /**
@@ -68,7 +76,11 @@ export function voice(abc: string): Event[] {
     });
     events.push({
       beats,
-      notes: notes.map(({ n, flat }) => ({ n, ...(flat && { flat }), ...(ties.has(n) && { held: true }) })),
+      notes: notes.map(({ n, flat }) => ({
+        n,
+        ...(flat && { flat }),
+        ...(ties.has(n) && { held: true }),
+      })),
       ...(what.startsWith('x') && { silent: true }),
     });
     ties = new Set(notes.filter((x) => x.on).map((x) => x.n));
@@ -122,7 +134,12 @@ export function linesOf(
         events: line[v] ?? silence(long, bar, own),
       };
     });
-    return { ...measured, ...(own && { up: own }), ...(way === 'piano' && { grand: true }), parts };
+    return {
+      ...measured,
+      ...(own && { up: own }),
+      ...(way === 'piano' && { grand: true }),
+      parts,
+    };
   });
 }
 /** All the lines as one. */
@@ -131,7 +148,11 @@ export const wholeOf = (lines: readonly Duet[]): Duet => ({
   parts: lines[0].parts.map(({ hand }, p) => {
     // Where a voice joins in on the way, its staff is shared from the beginning.
     const stems = lines.map((l) => l.parts[p].stems).find(Boolean);
-    return { hand, ...(stems && { stems }), events: lines.flatMap((l) => l.parts[p].events) };
+    return {
+      hand,
+      ...(stems && { stems }),
+      events: lines.flatMap((l) => l.parts[p].events),
+    };
   }),
 });
 const beginnings = (part: Part) => starts(part.events.map((e) => e.beats));
@@ -222,7 +243,10 @@ export interface Moment {
 }
 export function momentsOf(presses: readonly Press[]): Moment[] {
   const at = [...new Set(presses.map((p) => p.at))];
-  return at.map((b) => ({ at: b, notes: presses.filter((p) => p.at === b).map((p) => p.n) }));
+  return at.map((b) => ({
+    at: b,
+    notes: presses.filter((p) => p.at === b).map((p) => p.n),
+  }));
 }
 /** The lowest and the highest note of some hands. */
 export function reachOf(presses: readonly Press[]): readonly [number, number] {
@@ -296,6 +320,8 @@ export interface DuetRead {
   good: boolean;
   /** The right notes in the right order, whatever the beat. */
   order: boolean;
+  /** Anything was played at all. */
+  tried: boolean;
 }
 /**
  * Both hands against what is written, each judged by itself. `from` is when the
@@ -330,7 +356,11 @@ export function judgeDuet(
       });
       if (best >= 0) met.set(best, { tap, off: b - presses[best].at });
     });
-    return { lag, met, far: [...met.values()].reduce((sum, m) => sum + Math.abs(m.off), 0) };
+    return {
+      lag,
+      met,
+      far: [...met.values()].reduce((sum, m) => sum + Math.abs(m.off), 0),
+    };
   };
   const { lag, met } = LAGS.map(match).reduce((a, b) =>
     b.met.size > a.met.size || (b.met.size === a.met.size && b.far < a.far) ? b : a,
@@ -344,7 +374,14 @@ export function judgeDuet(
     const far = (p: Press) => Math.abs(b - p.at) + Math.abs(n - p.n) / 12;
     const i = presses.reduce((best, p, k) => (far(p) < far(presses[best]) ? k : best), 0);
     if (status[i] === undefined && Math.abs(b - presses[i].at) < 0.75) status[i] = false;
-    return [{ hand: presses[i].hand, beat: presses[i].at, off: b - presses[i].at, ok: false }];
+    return [
+      {
+        hand: presses[i].hand,
+        beat: presses[i].at,
+        off: b - presses[i].at,
+        ok: false,
+      },
+    ];
   });
   const read = hands.map((hand): HandRead => {
     const mine = presses.flatMap((p, i) => (p.hand === hand ? [i] : []));
@@ -372,7 +409,13 @@ export function judgeDuet(
       const mine = played.slice(next, (next += notes.length)).map((p) => p.n);
       return [...mine].sort((a, b) => a - b).join() === [...notes].sort((a, b) => a - b).join();
     });
-  return { presses: status, hands: read, good: read.every((h) => h.good), order };
+  return {
+    presses: status,
+    hands: read,
+    good: read.every((h) => h.good),
+    order,
+    tried: !!played.length,
+  };
 }
 /** How each event of each part went: right if all its keys were. */
 export function eventsRead(presses: readonly Press[], status: readonly (boolean | undefined)[]) {

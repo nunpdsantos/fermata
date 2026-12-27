@@ -1,12 +1,13 @@
 import { tone } from '../music';
 import { useWords } from '../words';
-import { HandsInTime, HearHands, ReadHands, useHandNames } from './BothHands';
+import { HandsInTime, HearHands, ReadHands } from './BothHands';
 import { deal } from './cards';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { Quiz } from './reading';
 import { Sheet } from './Sheet';
 import { BUNS, JOY_TURNS, WHOSE } from './together';
+import { useHandNames } from './useHandNames';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 import { useOctave } from './useOctave';
@@ -45,25 +46,21 @@ export default function TurnsLesson() {
             copy={
               piano
                 ? w('A staff for each hand.', 'Uma pauta para cada mão.', 'Un pentagrama para cada mano.')
-                : w(
-                    'Two voices on one staff.',
-                    'Duas vozes na mesma pauta.',
-                    'Dos voces en un pentagrama.',
-                  )
+                : w('Two voices on one staff.', 'Duas vozes na mesma pauta.', 'Dos voces en un pentagrama.')
             }
             about={{ right: upper, left: lower, both: turns }}
             won={
               piano
-                ? w('Right above, left below', 'Direita em cima, esquerda em baixo', 'Derecha arriba, izquierda abajo')
+                ? w(
+                    'Right above, left below',
+                    'Direita em cima, esquerda em baixo',
+                    'Derecha arriba, izquierda abajo',
+                  )
                 : w('Stems up: fingers', 'Hastes para cima: dedos', 'Plicas arriba: dedos')
             }
             wonCopy={
               piano
-                ? w(
-                    'They are read at the same time.',
-                    'Leem-se ao mesmo tempo.',
-                    'Se leen a la vez.',
-                  )
+                ? w('They are read at the same time.', 'Leem-se ao mesmo tempo.', 'Se leen a la vez.')
                 : w('Stems down: the thumb.', 'Para baixo: o polegar.', 'Abajo: el pulgar.')
             }
           />

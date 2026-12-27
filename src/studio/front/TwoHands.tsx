@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { HandsInTime, ReadHands, useHandNames } from '../lesson/BothHands';
+import { HandsInTime, ReadHands } from '../lesson/BothHands';
 import { wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
+import { useHandNames } from '../lesson/useHandNames';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
@@ -10,7 +11,8 @@ import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
 import { songPlayed } from './front';
-import { useEarned, useNext, useTitleFirst, Way } from './Way';
+import { useEarned, useNext, useTitleFirst } from './useWay';
+import { Way } from './Way';
 
 /** The ways a piece for two hands is learnt, in order: a hand at a time, the two together, and with the beat. */
 const STEPS = ['right', 'left', 'both', 'time'] as const;
@@ -113,20 +115,17 @@ export function TwoHands({ piece, shelf }: { piece: Piece; shelf: readonly SongI
         steps={STEPS.length}
         step={step}
         back={
-          part !== null
-            ? last
-              ? () => to(2, part)
-              : () => to(3)
-            : step
-              ? () => to(step - 1)
-              : undefined
+          part !== null ? (last ? () => to(2, part) : () => to(3)) : step ? () => to(step - 1) : undefined
         }
         next={
           !last
             ? { label: following, go: () => to(step + 1, part) }
             : part === null
               ? next
-              : { label: w('Whole song', 'Canção inteira', 'Canción entera'), go: () => to(3) }
+              : {
+                  label: w('Whole song', 'Canção inteira', 'Canción entera'),
+                  go: () => to(3),
+                }
         }
         ready={done}
       />

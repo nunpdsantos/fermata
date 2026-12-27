@@ -3,8 +3,8 @@
  * its own staff, on the guitar the thumb plays the bass under the fingers.
  * Pure; duets.test.ts checks them.
  *
- * The first four of each instrument are songs of the course with a bass of our
- * own under them, a note or two to a bar. The others are real pieces, copied
+ * The first of each instrument are songs of the course with a bass of our own
+ * under them, a note or two to a bar, or a waltz. The others are real pieces, copied
  * from printed scores by a program, never typed by ear, each voice as ABC
  * (lesson/duet.ts); ornaments and small notes are left out. All long out of
  * copyright:
@@ -57,7 +57,13 @@ function tuneOf(id: string, way: Way): Event[][] {
   );
 }
 /** The songs' own bass, a voice to a line. */
-const BASSES: readonly { song: string; slow: number; piano: readonly string[]; guitar: readonly string[] }[] = [
+const BASSES: readonly {
+  song: string;
+  slow: number;
+  bar?: number;
+  piano: readonly string[];
+  guitar?: readonly string[];
+}[] = [
   {
     song: 'mary',
     slow: 1.5,
@@ -87,8 +93,24 @@ const BASSES: readonly { song: string; slow: number; piano: readonly string[]; g
   {
     song: 'saints',
     slow: 1.1,
-    piano: ['C,8 | C,8 | C,8 | C,8', 'C,8 | C,8 | C,8 | G,8', 'C,8 | C,8 | C,8 | F,8', 'F,8 | C,8 | C,4 G,4 | C,8'],
+    piano: [
+      'C,8 | C,8 | C,8 | C,8',
+      'C,8 | C,8 | C,8 | G,8',
+      'C,8 | C,8 | C,8 | F,8',
+      'F,8 | C,8 | C,4 G,4 | C,8',
+    ],
     guitar: ['C8 | C8 | C8 | C8', 'C8 | C8 | C8 | G,8', 'C8 | C8 | C8 | F8', 'F8 | C8 | C4 G,4 | C8'],
+  },
+  // The tune of grade 1's "A little dance" with its waltz, for the hand that only heard it then.
+  {
+    song: 'cuckoo',
+    slow: 1.2,
+    bar: 3,
+    piano: [
+      'C,2 [E,G,]2 [E,G,]2 | C,2 [E,G,]2 [E,G,]2 | B,,2 [F,G,]2 [F,G,]2 | C,2 [E,G,]2 z2',
+      'B,,2 [F,G,]2 [F,G,]2 | B,,2 [F,G,]2 [F,G,]2 | C,2 [E,G,]2 [E,G,]2 | C,2 [E,G,]2 [E,G,]2',
+      'C,2 [E,G,]2 [E,G,]2 | C,2 [E,G,]2 [E,G,]2 | B,,2 [F,G,]2 [F,G,]2 | C,2 [E,G,]2 z2',
+    ],
   },
 ];
 const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typed[] })[] = [
@@ -172,7 +194,11 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
   },
   {
     id: 'hands-french',
-    name: ['Old French Song (Tchaikovsky)', 'Velha Canção Francesa (Tchaikovsky)', 'Vieja canción francesa (Chaikovski)'],
+    name: [
+      'Old French Song (Tchaikovsky)',
+      'Velha Canção Francesa (Tchaikovsky)',
+      'Vieja canción francesa (Chaikovski)',
+    ],
     for: 'piano',
     bar: 2,
     up: 0.5,
@@ -278,11 +304,11 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
         left: '[A,CE]2 [A,CE]2 | [A,CE]2 [A,CE]2 | [A,CE]2 [A,CE]2 | [A,CE]2 [A,CE]2',
       },
       {
-        right: 'd/ e/ f/ g/ a z | a/ b/ c\'/ d\'/ e\' z | z e e f | d z d2-',
+        right: "d/ e/ f/ g/ a z | a/ b/ c'/ d'/ e' z | z e e f | d z d2-",
         left: '[A,DF]2 [A,DF]2 | [A,CE]2 [A,CE]2 | [G,CE]2 [G,CE]2 | [G,B,F]2 [G,B,F]2',
       },
       {
-        right: 'd g d e | c2 c\' z',
+        right: "d g d e | c2 c' z",
         left: '[G,B,F]2 [G,B,F]2 | [CE]3 z',
       },
     ],
@@ -301,7 +327,7 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
         left: 'C,2 z2 z4 | C2 z2 z2 ^F,2 | G,2 C,2 D,2 D,,2 | G,,2 z2 z4',
       },
       {
-        right: 'A2 a2 a2 a2 | B c d e ^f g a b | c2 c\'2 c\'2 c\'2 | d g b d\' c\' b a g',
+        right: "A2 a2 a2 a2 | B c d e ^f g a b | c2 c'2 c'2 c'2 | d g b d' c' b a g",
         left: '^F, D A, D ^F, D A, D | G,2 z2 z4 | A, D C D A, D C D | B,2 z2 z4',
       },
       {
@@ -339,17 +365,20 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
     slow: 1.6,
     lines: [
       {
-        right: 'z G/ c/ e/ G/ c/ e/ z G/ c/ e/ G/ c/ e/ | z A/ d/ f/ A/ d/ f/ z A/ d/ f/ A/ d/ f/ | z G/ d/ f/ G/ d/ f/ z G/ d/ f/ G/ d/ f/',
+        right:
+          'z G/ c/ e/ G/ c/ e/ z G/ c/ e/ G/ c/ e/ | z A/ d/ f/ A/ d/ f/ z A/ d/ f/ A/ d/ f/ | z G/ d/ f/ G/ d/ f/ z G/ d/ f/ G/ d/ f/',
         left: 'z/ E3/2- E2 z/ E3/2- E2 | z/ D3/2- D2 z/ D3/2- D2 | z/ D3/2- D2 z/ D3/2- D2',
         left2: 'C4 C4 | C4 C4 | B,4 B,4',
       },
       {
-        right: 'z G/ c/ e/ G/ c/ e/ z G/ c/ e/ G/ c/ e/ | z A/ e/ a/ A/ e/ a/ z A/ e/ a/ A/ e/ a/ | z ^F/ A/ d/ ^F/ A/ d/ z ^F/ A/ d/ ^F/ A/ d/',
+        right:
+          'z G/ c/ e/ G/ c/ e/ z G/ c/ e/ G/ c/ e/ | z A/ e/ a/ A/ e/ a/ z A/ e/ a/ A/ e/ a/ | z ^F/ A/ d/ ^F/ A/ d/ z ^F/ A/ d/ ^F/ A/ d/',
         left: 'z/ E3/2- E2 z/ E3/2- E2 | z/ E3/2- E2 z/ E3/2- E2 | z/ D3/2- D2 z/ D3/2- D2',
         left2: 'C4 C4 | C4 C4 | C4 C4',
       },
       {
-        right: 'z G/ d/ g/ G/ d/ g/ z G/ d/ g/ G/ d/ g/ | z E/ G/ c/ E/ G/ c/ z E/ G/ c/ E/ G/ c/ | z E/ G/ c/ E/ G/ c/ z E/ G/ c/ E/ G/ c/',
+        right:
+          'z G/ d/ g/ G/ d/ g/ z G/ d/ g/ G/ d/ g/ | z E/ G/ c/ E/ G/ c/ z E/ G/ c/ E/ G/ c/ | z E/ G/ c/ E/ G/ c/ z E/ G/ c/ E/ G/ c/',
         left: 'z/ D3/2- D2 z/ D3/2- D2 | z/ C3/2- C2 z/ C3/2- C2 | z/ C3/2- C2 z/ C3/2- C2',
         left2: 'B,4 B,4 | B,4 B,4 | A,4 A,4',
       },
@@ -542,20 +571,27 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
   },
   {
     id: 'thumb-minor',
-    name: ['Prelude in A minor (Carcassi)', 'Prelúdio em Lá menor (Carcassi)', 'Preludio en la menor (Carcassi)'],
+    name: [
+      'Prelude in A minor (Carcassi)',
+      'Prelúdio em Lá menor (Carcassi)',
+      'Preludio en la menor (Carcassi)',
+    ],
     for: 'guitar',
     slow: 1.7,
     lines: [
       {
-        right: 'x/ A/ c/ A/ c/ A/ x/ A/ x/ A/ c/ A/ c/ A/ x/ A/ | x/ A/ B/ A/ B/ A/ x/ A/ x/ ^G/ B/ ^G/ B/ ^G/ x/ ^G/',
+        right:
+          'x/ A/ c/ A/ c/ A/ x/ A/ x/ A/ c/ A/ c/ A/ x/ A/ | x/ A/ B/ A/ B/ A/ x/ A/ x/ ^G/ B/ ^G/ B/ ^G/ x/ ^G/',
         left: 'A,3 A, F3 F | D3 D E3 E',
       },
       {
-        right: 'x/ A/ c/ A/ e/ A/ c/ A/ x/ G/ B/ G/ f/ G/ B/ G/ | x/ G/ c/ G/ e/ G/ c/ G/ x/ ^G/ d/ ^G/ e/ ^G/ d/ ^G/',
+        right:
+          'x/ A/ c/ A/ e/ A/ c/ A/ x/ G/ B/ G/ f/ G/ B/ G/ | x/ G/ c/ G/ e/ G/ c/ G/ x/ ^G/ d/ ^G/ e/ ^G/ d/ ^G/',
         left: 'A,4 G,4 | C4 B,4',
       },
       {
-        right: 'x/ A/ c/ A/ x/ A/ c/ A/ x/ A/ B/ A/ x/ ^G/ B/ ^G/ | x/ A/ c/ A/ e/ A/ c/ A/ x/ ^G/ B/ ^G/ e/ ^G/ B/ ^G/',
+        right:
+          'x/ A/ c/ A/ x/ A/ c/ A/ x/ A/ B/ A/ x/ ^G/ B/ ^G/ | x/ A/ c/ A/ e/ A/ c/ A/ x/ ^G/ B/ ^G/ e/ ^G/ B/ ^G/',
         left: 'A,2 F2 D2 E2 | A,4 E,4',
       },
       {
@@ -571,23 +607,28 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
     slow: 1.7,
     lines: [
       {
-        right: 'z/ A/ c/ A/ e/ A/ c/ A/ x/ A/ x/ A/ x/ A/ x/ A/ | z/ A/ d/ A/ f/ A/ d/ A/ x/ A/ x/ A/ x/ A/ x/ A/',
+        right:
+          'z/ A/ c/ A/ e/ A/ c/ A/ x/ A/ x/ A/ x/ A/ x/ A/ | z/ A/ d/ A/ f/ A/ d/ A/ x/ A/ x/ A/ x/ A/ x/ A/',
         left: 'A,2 z2 A, B, C A, | D2 z2 D E F D',
       },
       {
-        right: 'z/ ^G/ B/ ^G/ e/ ^G/ B/ ^G/ x/ ^G/ x/ ^G/ x/ ^G/ x/ ^G/ | z/ A/ c/ A/ e/ A/ c/ A/ z/ ^G/ d/ ^G/ e/ ^G/ d/ ^G/',
+        right:
+          'z/ ^G/ B/ ^G/ e/ ^G/ B/ ^G/ x/ ^G/ x/ ^G/ x/ ^G/ x/ ^G/ | z/ A/ c/ A/ e/ A/ c/ A/ z/ ^G/ d/ ^G/ e/ ^G/ d/ ^G/',
         left: 'E2 z2 E F E D | C4 B,4',
       },
       {
-        right: 'z/ A/ c/ A/ e/ A/ c/ A/ x/ A/ x/ A/ x/ A/ x/ A/ | z/ A/ d/ A/ f/ A/ d/ A/ x/ A/ x/ A/ x/ A/ x/ A/',
+        right:
+          'z/ A/ c/ A/ e/ A/ c/ A/ x/ A/ x/ A/ x/ A/ x/ A/ | z/ A/ d/ A/ f/ A/ d/ A/ x/ A/ x/ A/ x/ A/ x/ A/',
         left: 'A,2 z2 A, B, C A, | D2 z2 D E F D',
       },
       {
-        right: 'z/ A/ c/ A/ e/ A/ c/ A/ z/ A/ c/ A/ e/ A/ c/ A/ | z/ A/ B/ A/ e/ A/ B/ A/ z/ ^G/ B/ ^G/ e/ ^G/ B/ ^G/',
+        right:
+          'z/ A/ c/ A/ e/ A/ c/ A/ z/ A/ c/ A/ e/ A/ c/ A/ | z/ A/ B/ A/ e/ A/ B/ A/ z/ ^G/ B/ ^G/ e/ ^G/ B/ ^G/',
         left: 'E4 E,4 | E4 E,4',
       },
       {
-        right: 'z/ A/ c/ e/ z/ ^G/ d/ e/ z/ A/ c/ e/ z/ ^G/ B/ e/ | z/ A/ c/ e/ z/ ^G/ d/ e/ z/ A/ c/ e/ z/ ^G/ B/ e/ | x8',
+        right:
+          'z/ A/ c/ e/ z/ ^G/ d/ e/ z/ A/ c/ e/ z/ ^G/ B/ e/ | z/ A/ c/ e/ z/ ^G/ d/ e/ z/ A/ c/ e/ z/ ^G/ B/ e/ | x8',
         left: 'A,2 E,2 A,2 E,2 | A,2 E,2 A,2 E,2 | A,2 z2 z4',
       },
     ],
@@ -614,26 +655,34 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
   },
   {
     id: 'thumb-dark',
-    name: ['Prelude in B minor (Carcassi)', 'Prelúdio em Si menor (Carcassi)', 'Preludio en si menor (Carcassi)'],
+    name: [
+      'Prelude in B minor (Carcassi)',
+      'Prelúdio em Si menor (Carcassi)',
+      'Preludio en si menor (Carcassi)',
+    ],
     for: 'guitar',
     bar: 3,
     signature: 2,
     slow: 1.6,
     lines: [
       {
-        right: '(3x ^F B (3d B ^F (3^f d B | (3x ^F B (3d B ^F (3^f d B | (3x G B (3e B G (3g e B | (3x G B (3e B G (3g e B',
+        right:
+          '(3x ^F B (3d B ^F (3^f d B | (3x ^F B (3d B ^F (3^f d B | (3x G B (3e B G (3g e B | (3x G B (3e B G (3g e B',
         left: 'B,4 x2 | B,4 x2 | E,4 x2 | E,4 x2',
       },
       {
-        right: '(3x ^F ^A (3^c ^A ^F (3^f ^c ^A | (3x ^F ^A (3^c ^A ^F (3^f ^c ^A | (3x ^F B (3d B ^F (3^f d B | (3x ^F B (3d B ^F (3^f d B',
+        right:
+          '(3x ^F ^A (3^c ^A ^F (3^f ^c ^A | (3x ^F ^A (3^c ^A ^F (3^f ^c ^A | (3x ^F B (3d B ^F (3^f d B | (3x ^F B (3d B ^F (3^f d B',
         left: '^F,4 x2 | ^F,4 x2 | B,4 x2 | B,4 x2',
       },
       {
-        right: '(3x G B (3d B G (3g d B | (3x G B (3d B G (3g d B | (3x E G (3c G E (3g c G | (3x E G (3c G E (3g c G',
+        right:
+          '(3x G B (3d B G (3g d B | (3x G B (3d B G (3g d B | (3x E G (3c G E (3g c G | (3x E G (3c G E (3g c G',
         left: 'G,4 x2 | G,4 x2 | E,4 x2 | E,4 x2',
       },
       {
-        right: '(3x ^F B (3d B ^F (3^f d B | (3x ^F ^A (3^c ^A ^F (3^f ^c ^A | (3x ^F B (3d B d (3^f d B | (3d B ^F x4',
+        right:
+          '(3x ^F B (3d B ^F (3^f d B | (3x ^F ^A (3^c ^A ^F (3^f ^c ^A | (3x ^F B (3d B d (3^f d B | (3d B ^F x4',
         left: '^F,4 x2 | ^F,4 x2 | B,6- | B,2 B,2 z2',
       },
     ],
@@ -665,16 +714,21 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
   },
 ];
 
-const own = ({ song, slow, ...basses }: (typeof BASSES)[number], way: Way): Piece => {
+const own = ({ song, slow, bar, ...basses }: (typeof BASSES)[number], way: Way): Piece[] => {
+  if (!basses[way]) return [];
   const { name } = SONGS.find((s) => s.id === song)!;
-  const lines = tuneOf(song, way).map((right, i) => ({ right, left: voice(basses[way][i]) }));
-  return {
+  const lines = tuneOf(song, way).map((right, i) => ({
+    right,
+    left: voice(basses[way]![i]),
+  }));
+  const piece = {
     id: `${way === 'piano' ? 'hands' : 'thumb'}-${song}` as DuetId,
     name,
     for: way,
     slow,
-    lines: linesOf(lines, way),
+    lines: linesOf(lines, way, { bar }),
   };
+  return [piece];
 };
 const read = ({ lines, bar, up, unit, signature, ...piece }: (typeof PRINTED)[number]): Piece => ({
   ...piece,
@@ -682,7 +736,7 @@ const read = ({ lines, bar, up, unit, signature, ...piece }: (typeof PRINTED)[nu
 });
 const ORDER = Object.keys(EARNED);
 export const DUETS: readonly Piece[] = [
-  ...BASSES.flatMap((b) => [own(b, 'piano'), own(b, 'guitar')]),
+  ...BASSES.flatMap((b) => [...own(b, 'piano'), ...own(b, 'guitar')]),
   ...PRINTED.map(read),
 ].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 /** The line that a beat of the whole is in, counted from its first note. */
