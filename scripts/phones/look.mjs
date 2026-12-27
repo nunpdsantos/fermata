@@ -37,7 +37,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone', 'voices.high', 'long.page', 'both.both', 'cadences.all', 'voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'chords.say', 'chords.time', 'ties.hear', 'beat.order', 'scales.all', 'duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone', 'voices.high', 'long.page', 'both.both', 'cadences.all', 'voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'chords.say', 'chords.time', 'ties.hear', 'beat.order', 'scales.all', 'duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'moving.read', 'eight.read']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 /** Of the steps to practise, those with the most on screen: the line at home, the grade, the step in it, its screen. */
 const PRACTICE = [
@@ -60,6 +60,7 @@ const PRACTICE = [
   ['chords.major', 5, 2, 1, 'major'], ['chords.look', 5, 2, 1, 'look'], ['three.line', 5, 2, 3, 'line'],
   ['turned.first', 5, 3, 2, 'first'], ['relatives.round', 5, 3, 3, 'round'], ['blues.which', 5, 4, 2, 'which'],
   ['sevenths.add', 5, 5, 0, 'add'], ['cadences.name', 5, 5, 2, 'name'], ['cadences.time', 5, 5, 2, 'time'], ['every.alone', 5, 5, 3, 'alone'],
+  ['two.read', 1, 3, 4, 'read'], ['moving.read', 1, 4, 4, 'read'], ['eight.read', 1, 5, 4, 'read'], ['eight.time', 1, 5, 4, 'time'],
   ['bottom.chord', 3, 3, 1, 'chord'], ['dictation.rhythm', 3, 3, 3, 'rhythm'], ['others.along', 4, 3, 2, 'along'], ['two.alone', 4, 3, 3, 'alone'],
 ];
 /** The pieces for two hands in each grade (src/studio/front/course.ts); the act in probe.js says when there are others. */

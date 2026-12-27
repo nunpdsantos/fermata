@@ -35,7 +35,7 @@ describe('what the search finds of the course', () => {
         expect(ids(said, 9, way), said).toContain('song.' + id);
         expect(ids(said, 9, way === 'piano' ? 'guitar' : 'piano'), said).not.toContain('song.' + id);
       }
-    expect(ids('duas maos', 9)).toContain('song.hands-minuet');
+    expect(ids('duas maos', 9).filter((id) => id.startsWith('song.hands-')).length).toBeGreaterThan(2);
     expect(ids('carulli', 9, 'guitar')).toContain('song.thumb-waltz');
   });
 

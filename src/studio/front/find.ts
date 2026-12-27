@@ -85,6 +85,9 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'read.alto': 'clave c clef viola',
   'read.grand': 'piano two hands treble bass duas maos dos manos',
   'read.clefs': 'treble bass sol fa',
+  'read.two': 'two hands sight duas maos dos manos polegar pulgar thumb',
+  'read.moving': 'sight thumb polegar pulgar',
+  'read.eight': 'sight thumb polegar pulgar alberti',
   'rhythm.long': 'crotchet minim semibreve minima',
   'rhythm.eighths': 'quaver quavers',
   'rhythm.rests': 'silence',
@@ -116,7 +119,8 @@ const SKILL_WORDS: Record<SkillId, string> = {
   rhythm: 'rhythm values lengths clap tap figuras ritmo duraçoes bater duraciones palmas',
   ear: 'ear training listen hear ouvido ouvir treino auditivo oido escuchar entrenamiento',
   sing: 'sing solfege sight singing voice cantar canto solfejo voz solfeo do re mi',
-  build: 'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
+  build:
+    'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
 };
 const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] = [
   [

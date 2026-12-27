@@ -47,7 +47,8 @@ import {
   skillOf,
   STEPS,
   stepsIn,
-  type ReadStep,
+  TWO,
+  type LineStep,
   type RhythmStep,
 } from '../practice/skills';
 
@@ -56,7 +57,7 @@ const SEEDS = Array.from({ length: 250 }, (_, i) => i * 7919 + 3);
 const RHYTHM = Object.keys(FIGURES) as RhythmStep[];
 /** Two hands are not one line, and bars that change are made another way: they have tests of their own. */
 const LINES = RHYTHM.filter((s) => s !== 'hands' && s !== 'both' && !isChanging(s));
-const READ = Object.keys(NOTES) as ReadStep[];
+const READ = Object.keys(NOTES) as LineStep[];
 /** Two voices, eight bars and a page, and chords on two staves have tests of their own too. */
 const ONE = READ.filter((s) => !['voices', 'long', 'chords', 'page'].includes(s));
 const pc = (n: number) => ((n % 12) + 12) % 12;
@@ -65,10 +66,15 @@ const said = ({ notes, beats, ties }: Tune<Sound>) =>
 const sum = (xs: readonly number[]) => exact(xs.reduce((a, b) => a + Math.abs(b), 0));
 
 describe('the steps', () => {
-  it('are eight for each skill in the first two grades and four in each of the next three, each with a maker of its own, three names and a grade', () => {
-    const makers = { read: READ, rhythm: RHYTHM, sing: Object.keys(SUNG), build: Object.keys(BUILT) };
+  it('are four for each skill in every grade, and in reading one more for two hands from the third, each with a maker of its own, three names and a grade', () => {
+    const makers = {
+      read: [...READ, ...TWO],
+      rhythm: RHYTHM,
+      sing: Object.keys(SUNG),
+      build: Object.keys(BUILT),
+    };
     expect(SKILLS.map((s) => [s.id, s.steps.length])).toEqual(
-      ['read', 'rhythm', 'ear', 'sing', 'build'].map((id) => [id, 20]),
+      ['read', 'rhythm', 'ear', 'sing', 'build'].map((id) => [id, id === 'read' ? 23 : 20]),
     );
     for (const { id, steps } of SKILLS) {
       if (id !== 'ear')
@@ -97,7 +103,7 @@ describe('the steps', () => {
         .sort()
         .join(' '),
     ).toMatchInlineSnapshot(
-      `"build.aug build.blues build.cadences build.chords build.dim build.every build.intervals build.keys build.major build.melodic build.minor build.modes build.mood build.relatives build.seven build.sevenths build.signs build.steps build.three build.turned ear.augmented ear.bottom ear.cadences ear.chords ear.dictation ear.dominant ear.duet ear.every ear.five ear.intervals ear.kinds ear.mood ear.octave ear.scales ear.sevenths ear.sixths ear.steps ear.three ear.voices ear.write read.alto read.bass read.black read.chords read.clefs read.dark read.far read.five read.four read.grand read.keys read.long read.octave read.page read.sight read.signs read.skips read.tenor read.turn read.voices review.1 review.2 review.3 review.4 review.5 rhythm.across rhythm.bars rhythm.beat rhythm.both rhythm.compound rhythm.dot rhythm.eighths rhythm.halves rhythm.hands rhythm.long rhythm.meters rhythm.mixed rhythm.off rhythm.quick rhythm.rests rhythm.silent rhythm.sixteenths rhythm.three rhythm.ties rhythm.triplets sing.all sing.chord sing.clefs sing.five sing.four sing.free sing.harmonic sing.jumps sing.keys sing.melodic sing.minor sing.modes sing.octave sing.one sing.sight sing.signs sing.sixths sing.three sing.two sing.wide"`,
+      `"build.aug build.blues build.cadences build.chords build.dim build.every build.intervals build.keys build.major build.melodic build.minor build.modes build.mood build.relatives build.seven build.sevenths build.signs build.steps build.three build.turned ear.augmented ear.bottom ear.cadences ear.chords ear.dictation ear.dominant ear.duet ear.every ear.five ear.intervals ear.kinds ear.mood ear.octave ear.scales ear.sevenths ear.sixths ear.steps ear.three ear.voices ear.write read.alto read.bass read.black read.chords read.clefs read.dark read.eight read.far read.five read.four read.grand read.keys read.long read.moving read.octave read.page read.sight read.signs read.skips read.tenor read.turn read.two read.voices review.1 review.2 review.3 review.4 review.5 rhythm.across rhythm.bars rhythm.beat rhythm.both rhythm.compound rhythm.dot rhythm.eighths rhythm.halves rhythm.hands rhythm.long rhythm.meters rhythm.mixed rhythm.off rhythm.quick rhythm.rests rhythm.silent rhythm.sixteenths rhythm.three rhythm.ties rhythm.triplets sing.all sing.chord sing.clefs sing.five sing.four sing.free sing.harmonic sing.jumps sing.keys sing.melodic sing.minor sing.modes sing.octave sing.one sing.sight sing.signs sing.sixths sing.three sing.two sing.wide"`,
     );
   });
   it('go on from the first one still to do, whichever were done', () => {

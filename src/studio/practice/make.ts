@@ -8,7 +8,7 @@ import { countedIn, exact, starts } from '../lesson/pulse';
 import { signed } from '../lesson/spelling';
 import { THIRD, type Clef, type OneClef, type Sound, type Tune } from '../lesson/staff';
 import type { Span } from '../lesson/highLow';
-import type { ReadStep, RhythmStep } from './skills';
+import type { LineStep, RhythmStep } from './skills';
 
 export type Random = () => number;
 /** The same number gives the same exercises (mulberry32). */
@@ -791,7 +791,7 @@ export const OCTAVE = major(0, 0, 12);
 const ACROSS: Span = { under: -5, over: 19 };
 /** Round middle C: a bass note from F up, and a chord over it as far as B. */
 const ON_TWO: Span = { under: 7, over: 11 };
-export const NOTES: Record<ReadStep, readonly Notes[]> = {
+export const NOTES: Record<LineStep, readonly Notes[]> = {
   five: [{ pool: [0, 2, 4, 5, 7], fresh: [2, 4, 5], home: 0, leap: 1 }],
   octave: [{ pool: OCTAVE, fresh: [9, 11, 12], home: 0, leap: 1 }],
   skips: [{ pool: OCTAVE, fresh: OCTAVE, home: 0, leap: 4 }],
@@ -877,7 +877,7 @@ export const NOTES: Record<ReadStep, readonly Notes[]> = {
   page: [key(2, 2, 2), key(-2, 10, 5), key(1, 7, 2), key(-1, 5, 0)],
 };
 /** One of a step's kinds after another, beginning with any of them. */
-const kindsOf = (step: ReadStep, rnd: Random) => {
+const kindsOf = (step: LineStep, rnd: Random) => {
   const from = Math.floor(rnd() * NOTES[step].length);
   return (i: number) => NOTES[step][(from + i) % NOTES[step].length];
 };
@@ -949,7 +949,7 @@ export function sings(notes: readonly number[], { pool, home, leap }: Notes, ask
   );
 }
 /** Eight notes to find one by one. */
-export function line(step: ReadStep, rnd: Random, i = 0): Line {
+export function line(step: LineStep, rnd: Random, i = 0): Line {
   const kind = kindsOf(step, rnd)(i);
   if (step === 'black') return withBlack(rnd);
   if (step === 'turn') return acrossClefs(4, 4, rnd, i % 2 === 1);
@@ -972,7 +972,12 @@ export function line(step: ReadStep, rnd: Random, i = 0): Line {
   };
 }
 /** A line that keeps to a part of its notes at a time: which of them may come at each place. */
-function within(count: number, pool: readonly number[], may: (n: number, k: number) => boolean, rnd: Random) {
+export function within(
+  count: number,
+  pool: readonly number[],
+  may: (n: number, k: number) => boolean,
+  rnd: Random,
+) {
   const all: number[] = [];
   for (let k = 0; k < count; k++) {
     const from = pool.filter((n) => may(n, k));
@@ -1150,7 +1155,7 @@ export const FULL: typeof EASY = {
   3: { bars: [[1, 1, 1], [2, 1], [1, 0.5, 0.5, 1], [1.5, 0.5, 1]], ends: [[3]] },
 }; // prettier-ignore
 /** The tunes to read as they go by: four bars that ask, and answer. */
-export function tunes(step: ReadStep, rnd: Random, count = 2): Tune[] {
+export function tunes(step: LineStep, rnd: Random, count = 2): Tune[] {
   const kind = kindsOf(step, rnd);
   return several(count, (i) => {
     if (step === 'chords') return broken(rnd) as Tune;
@@ -1414,7 +1419,7 @@ export interface Named {
   span?: Span;
 }
 /** Notes one after another, the new ones more often, never the same twice running; with their neighbours, no name twice. */
-export function names(step: ReadStep, rnd: Random, count: number, inOrder: boolean): Named[] {
+export function names(step: LineStep, rnd: Random, count: number, inOrder: boolean): Named[] {
   const kind = kindsOf(step, rnd);
   let last: number | undefined;
   return Array.from({ length: count }, (_, i) => {

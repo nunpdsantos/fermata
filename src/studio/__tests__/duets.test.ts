@@ -5,22 +5,9 @@ import { SONGS } from '../front/tunes';
 import { lengthOf, momentsOf, pressesOf, wholeOf, type Hand } from '../lesson/duet';
 import { sheetOf } from '../lesson/pageOf';
 import { exact, starts } from '../lesson/pulse';
+import { held } from './helpers/guitarHand';
 
 const order = LEVELS.flatMap((l) => l.lessons.map((x) => x.open));
-const STRINGS = [40, 45, 50, 55, 59, 64];
-/** Whether one left hand can hold them all, each on a string of its own, within four frets of one another. */
-function held(notes: readonly number[], strings: readonly number[] = STRINGS, frets: number[] = []): boolean {
-  const pressed = frets.filter((f) => f > 0);
-  if (pressed.length && Math.max(...pressed) - Math.min(...pressed) > 4) return false;
-  if (!notes.length) return true;
-  const [n, ...rest] = notes;
-  return strings.some(
-    (s, i) =>
-      n >= s &&
-      n - s <= 12 &&
-      held(rest, [...strings.slice(0, i), ...strings.slice(i + 1)], [...frets, n - s]),
-  );
-}
 
 describe('the pieces for two hands', () => {
   it('are earned by a lesson each, and come in the order of those lessons on each instrument', () => {

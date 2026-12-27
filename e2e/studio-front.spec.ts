@@ -109,7 +109,7 @@ for (const [lang, w, h, how] of SCREENS) {
     // Every lesson of the grade is there, each with room for a finger; the other grade is a tap away.
     await expect(page.locator('.ft-climb button')).toHaveCount(24);
     await page.locator('.ft-grades button').nth(1).click();
-    await expect(page.locator('.ft-climb button')).toHaveCount(12);
+    await expect(page.locator('.ft-climb button')).toHaveCount(18);
     await look('the map of grade 2', true);
     await page.locator('.ft-grades button').first().click();
     await page.locator('.ft-climb button').last().click();
@@ -119,7 +119,7 @@ for (const [lang, w, h, how] of SCREENS) {
     await look('the map, a later lesson', true);
     await page.locator('.ft-tonames').click();
     await step(page, 'names');
-    await expect(page.locator('.ft-names button')).toHaveCount(72);
+    await expect(page.locator('.ft-names button')).toHaveCount(78);
     await look('the list', true);
     await page.locator('#tab-explore').click();
     await step(page, 'along');

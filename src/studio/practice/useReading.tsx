@@ -29,12 +29,12 @@ import {
   type Named,
 } from './make';
 import type { Screens } from './Practice';
-import type { ReadStep } from './skills';
+import type { LineStep } from './skills';
 
 /** Seconds to a beat: reading and finding the keys at once is slow at first, and slower after a miss. */
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** Where the note is asked for on the staff, not only its name. */
-const FOUND: readonly ReadStep[] = [
+const FOUND: readonly LineStep[] = [
   'five',
   'octave',
   'black',
@@ -48,11 +48,11 @@ const FOUND: readonly ReadStep[] = [
   'clefs',
 ];
 /** What is read is longer than a line, or two lines at once. */
-const OWN: readonly ReadStep[] = ['voices', 'long', 'page'];
+const OWN: readonly LineStep[] = ['voices', 'long', 'page'];
 /** The key is said before a line is read. */
-const KEYED: readonly ReadStep[] = ['dark', 'signs', 'four'];
+const KEYED: readonly LineStep[] = ['dark', 'signs', 'four'];
 /** Two lines to play one by one: there is more than one kind of them. */
-const TWO: readonly ReadStep[] = [
+const TWO: readonly LineStep[] = [
   'far',
   'keys',
   'sight',
@@ -70,7 +70,7 @@ const LOW = { under: 5, over: 7 };
 const AROUND = { over: 14 };
 
 /** A step of "Reading": its notes are named, found, played one by one, and played as they go by. */
-export function useReading(step: ReadStep, player: Player): Screens {
+export function useReading(step: LineStep, player: Player): Screens {
   const { w, noteName } = useWords();
   const say = usePhrases();
   const bass = step === 'bass';

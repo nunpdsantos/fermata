@@ -50,7 +50,14 @@ export type ReadStep =
   | 'four'
   | 'clefs'
   | 'chords'
-  | 'page';
+  | 'page'
+  | TwoStep;
+/** Those for two hands (makeTwo.ts), one a grade from the third. */
+export const TWO = ['two', 'moving', 'eight'] as const;
+export type TwoStep = (typeof TWO)[number];
+/** Those with one line, or one hand after the other (make.ts). */
+export type LineStep = Exclude<ReadStep, TwoStep>;
+export const isTwo = (step: ReadStep): step is TwoStep => (TWO as readonly ReadStep[]).includes(step);
 export type RhythmStep =
   | 'long'
   | 'eighths'
@@ -206,6 +213,12 @@ export const SKILLS: readonly Skill[] = [
         name: ['From clef to clef', 'De clave em clave', 'De clave en clave'],
       },
       {
+        id: 'read.two',
+        grade: 3,
+        after: 'grand',
+        name: ['Melody and bass', 'Melodia e baixo', 'Melodía y bajo'],
+      },
+      {
         id: 'read.signs',
         grade: 4,
         after: 'shift',
@@ -223,6 +236,12 @@ export const SKILLS: readonly Skill[] = [
         grade: 4,
         after: 'blues',
         name: ['Eight bars', 'Oito compassos', 'Ocho compases'],
+      },
+      {
+        id: 'read.moving',
+        grade: 4,
+        after: 'broken',
+        name: ['A bass that moves', 'Um baixo que anda', 'Un bajo que se mueve'],
       },
       {
         id: 'read.four',
@@ -247,6 +266,12 @@ export const SKILLS: readonly Skill[] = [
         grade: 5,
         after: 'form',
         name: ['A page at first sight', 'Uma página à primeira vista', 'Una página a primera vista'],
+      },
+      {
+        id: 'read.eight',
+        grade: 5,
+        after: 'whole',
+        name: ['Both parts, eight bars', 'Duas partes, oito compassos', 'Dos partes, ocho compases'],
       },
     ],
   },
