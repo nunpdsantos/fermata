@@ -158,7 +158,7 @@ export const SKILLS: readonly Skill[] = [
         after: 'song',
         name: ['At first sight', 'À primeira vista', 'A primera vista'],
       },
-      { id: 'read.grand', grade: 3, after: 'dim', name: ['Two staves', 'Duas pautas', 'Dos pentagramas'] },
+      { id: 'read.grand', grade: 3, after: 'grand', name: ['Two staves', 'Duas pautas', 'Dos pentagramas'] },
       {
         id: 'read.dark',
         grade: 3,
@@ -168,38 +168,38 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'read.tenor',
         grade: 3,
-        after: 'swing',
+        after: 'clefs',
         name: ['The tenor clef', 'A clave de Dó', 'La clave de Do'],
       },
       {
         id: 'read.turn',
         grade: 3,
-        after: 'circle',
+        after: 'clefs',
         name: ['From clef to clef', 'De clave em clave', 'De clave en clave'],
       },
       {
         id: 'read.signs',
         grade: 4,
-        after: 'melodic',
+        after: 'shift',
         name: ['Three sharps or flats', 'Três sustenidos ou bemóis', 'Tres sostenidos o bemoles'],
       },
       {
         id: 'read.alto',
         grade: 4,
-        after: 'aug',
+        after: 'touch',
         name: ['The alto clef', 'A clave de Dó na 3.ª linha', 'La clave de Do en tercera'],
       },
-      { id: 'read.voices', grade: 4, after: 'pulse', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
+      { id: 'read.voices', grade: 4, after: 'round', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
       {
         id: 'read.long',
         grade: 4,
-        after: 'ground',
+        after: 'blues',
         name: ['Eight bars', 'Oito compassos', 'Ocho compases'],
       },
       {
         id: 'read.four',
         grade: 5,
-        after: 'dominant',
+        after: 'away',
         name: ['Four sharps or flats', 'Quatro sustenidos ou bemóis', 'Cuatro sostenidos o bemoles'],
       },
       {
@@ -211,13 +211,13 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'read.chords',
         grade: 5,
-        after: 'travel',
+        after: 'soft',
         name: ['Chords on two staves', 'Acordes em duas pautas', 'Acordes en dos pentagramas'],
       },
       {
         id: 'read.page',
         grade: 5,
-        after: 'whole',
+        after: 'form',
         name: ['A page at first sight', 'Uma página à primeira vista', 'Una página a primera vista'],
       },
     ],
@@ -279,14 +279,14 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'rhythm.mixed',
         grade: 3,
-        after: 'lead',
+        after: 'gallop',
         name: ['Quick figures', 'Figuras rápidas', 'Figuras rápidas'],
         sign: [0.25, 0.5, 0.25],
       },
       {
         id: 'rhythm.silent',
         grade: 3,
-        after: 'turn',
+        after: 'off',
         name: ['Rests on the beat', 'Pausas no tempo', 'Silencios en el tiempo'],
         sign: [-0.5, 0.5],
       },
@@ -297,7 +297,7 @@ export const SKILLS: readonly Skill[] = [
         name: ['9/8 and 12/8', '9/8 e 12/8', '9/8 y 12/8'],
         sign: [1.5, 1.5, 1.5],
       },
-      { id: 'rhythm.hands', grade: 3, after: 'circle', name: ['Two hands', 'Duas mãos', 'Dos manos'] },
+      { id: 'rhythm.hands', grade: 3, after: 'trio', name: ['Two hands', 'Duas mãos', 'Dos manos'] },
       {
         id: 'rhythm.quick',
         grade: 4,
@@ -322,7 +322,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'rhythm.both',
         grade: 4,
-        after: 'ground',
+        after: 'broken',
         name: ['Both hands moving', 'As duas mãos a mexer', 'Las dos manos en marcha'],
       },
       {
@@ -334,21 +334,21 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'rhythm.across',
         grade: 5,
-        after: 'modes',
+        after: 'ornament',
         name: ['Syncopation all along', 'Síncopas seguidas', 'Síncopas seguidas'],
         sign: [0.5, 1, 1, 0.5],
       },
       {
         id: 'rhythm.beat',
         grade: 5,
-        after: 'ornament',
+        after: 'odd',
         name: ['When the beat changes', 'Quando o tempo muda', 'Cuando cambia el pulso'],
         sign: [0.5, 0.5, 0.5],
       },
       {
         id: 'rhythm.bars',
         grade: 5,
-        after: 'whole',
+        after: 'odd',
         name: ['When the bar changes', 'Quando o compasso muda', 'Cuando cambia el compás'],
       },
     ],
@@ -392,11 +392,11 @@ export const SKILLS: readonly Skill[] = [
         after: 'turn',
         name: ['Chords turned over', 'Acordes invertidos', 'Acordes invertidos'],
       },
-      { id: 'ear.sixths', grade: 3, after: 'dusk', name: ['Sixths', 'Sextas', 'Sextas'] },
+      { id: 'ear.sixths', grade: 3, after: 'sixth', name: ['Sixths', 'Sextas', 'Sextas'] },
       {
         id: 'ear.dictation',
         grade: 3,
-        after: 'circle',
+        after: 'off',
         name: ['Write a whole tune', 'Escreve uma melodia', 'Escribe una melodía'],
       },
       {
@@ -412,7 +412,7 @@ export const SKILLS: readonly Skill[] = [
         name: ['Sevenths and the tritone', 'Sétimas e trítono', 'Séptimas y tritono'],
       },
       { id: 'ear.cadences', grade: 4, after: 'ground', name: ['Cadences', 'Cadências', 'Cadencias'] },
-      { id: 'ear.voices', grade: 4, after: 'ground', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
+      { id: 'ear.voices', grade: 4, after: 'round', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
       {
         id: 'ear.every',
         grade: 5,
@@ -422,7 +422,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'ear.dominant',
         grade: 5,
-        after: 'close',
+        after: 'secondary',
         name: ['Every chord', 'Todos os acordes', 'Todos los acordes'],
       },
       {
@@ -477,17 +477,17 @@ export const SKILLS: readonly Skill[] = [
         after: 'lead',
         name: ['Harmonic minor', 'Menor harmónica', 'Menor armónica'],
       },
-      { id: 'sing.sixths', grade: 3, after: 'turn', name: ['Sixths', 'Sextas', 'Sextas'] },
+      { id: 'sing.sixths', grade: 3, after: 'sixth', name: ['Sixths', 'Sextas', 'Sextas'] },
       {
         id: 'sing.keys',
         grade: 3,
-        after: 'swing',
+        after: 'circle',
         name: ['Other keys', 'Outras tonalidades', 'Otras tonalidades'],
       },
       {
         id: 'sing.two',
         grade: 3,
-        after: 'circle',
+        after: 'gallop',
         name: ['Sing and tap', 'Cantar e bater', 'Cantar y marcar'],
       },
       {
@@ -499,7 +499,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'sing.signs',
         grade: 4,
-        after: 'tones',
+        after: 'shift',
         name: ['Three sharps or flats', 'Três sustenidos ou bemóis', 'Tres sostenidos o bemoles'],
       },
       {
@@ -508,14 +508,14 @@ export const SKILLS: readonly Skill[] = [
         after: 'seventh',
         name: ['Sevenths and the tritone', 'Sétimas e trítono', 'Séptimas y tritono'],
       },
-      { id: 'sing.clefs', grade: 4, after: 'ground', name: ['Other clefs', 'Outras claves', 'Otras claves'] },
+      { id: 'sing.clefs', grade: 4, after: 'penta', name: ['Other clefs', 'Outras claves', 'Otras claves'] },
       {
         id: 'sing.four',
         grade: 5,
-        after: 'close',
+        after: 'away',
         name: ['Four sharps or flats', 'Quatro sustenidos ou bemóis', 'Cuatro sostenidos o bemoles'],
       },
-      { id: 'sing.modes', grade: 5, after: 'modes', name: ['In the modes', 'Nos modos', 'En los modos'] },
+      { id: 'sing.modes', grade: 5, after: 'colours', name: ['In the modes', 'Nos modos', 'En los modos'] },
       {
         id: 'sing.free',
         grade: 5,
@@ -525,7 +525,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'sing.all',
         grade: 5,
-        after: 'whole',
+        after: 'form',
         name: ['All of it at first sight', 'Tudo à primeira vista', 'Todo a primera vista'],
       },
     ],

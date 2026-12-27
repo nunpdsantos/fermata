@@ -426,6 +426,8 @@ const FLAT_IN: Record<Scaled, readonly [fromC: readonly number[], fromD: readonl
   minor: [[3, 8, 10], [10]],
   dorian: [[3, 10], []],
   mixolydian: [[10], []],
+  lydian: [[], []],
+  phrygian: [[1, 3, 8, 10], [3, 10]],
   harmonic: [[3, 8], [10]],
   melodic: [[3], []],
   spanish: [[1, 8, 10], [3, 10]],

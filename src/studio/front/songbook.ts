@@ -34,8 +34,8 @@ export function abc(line: string) {
   const [notes, beats, ties, flats]: [Sound[], number[], number[], number[]] = [[], [], [], []];
   /** Notes of a triplet still to come. */
   let three = 0;
-  for (const [, triplet, sign, letter, low, times, half, by, tie] of line.matchAll(
-    /(\(3)?([\^_])?([A-Ga-gz])(,*)(\d*)(\/?)(\d*)(-?)/g,
+  for (const [, triplet, sign, letter, marks, times, half, by, tie] of line.matchAll(
+    /(\(3)?([\^_])?([A-Ga-gz])([,']*)(\d*)(\/?)(\d*)(-?)/g,
   )) {
     if (triplet) three = 3;
     beats.push(three ? THIRD : Number(times || 1) / (half ? Number(by || 2) : 1) / 2);
@@ -43,7 +43,7 @@ export function abc(line: string) {
     const n =
       LETTERS[letter.toUpperCase()] +
       (letter > 'Z' ? 12 : 0) -
-      12 * low.length +
+      12 * (marks.startsWith(',') ? marks.length : -marks.length) +
       (sign === '^' ? 1 : sign ? -1 : 0);
     notes.push(letter === 'z' ? null : n);
     if (sign === '_') flats.push((n + 12) % 12);

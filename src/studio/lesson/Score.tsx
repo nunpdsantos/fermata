@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Mark, type Sign } from './glyphs';
+import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Level, type Mark, type Sign } from './glyphs';
 import {
   columnsOf,
   figuresOf,
@@ -13,7 +13,7 @@ import {
   type Size,
   type Written,
 } from './layOut';
-import { NoteShape, Ties } from './NoteShape';
+import { NoteShape, Slurs, Ties } from './NoteShape';
 import type { Change } from './pulse';
 import { sizeOf, type Clef, type OneClef } from './staff';
 import { usePlaces } from './usePlaces';
@@ -46,6 +46,8 @@ interface Props {
   signature?: number;
   /** What a bar is felt in, when it is not one beat: 1.5 for 6/8. */
   unit?: number;
+  /** How its beats go together, where they are not all alike (staff.ts). */
+  groups?: readonly number[];
   /** The bass or the tenor clef, or two staves. */
   clef?: Clef;
   /** Notes to count from: their lines are lit, with their names beside the clef. */
@@ -106,6 +108,7 @@ export function Score({
   meter,
   signature,
   unit,
+  groups,
   clef,
   guides,
   other,
@@ -121,6 +124,7 @@ export function Score({
     meter,
     key: signature,
     unit,
+    groups,
     clef,
     guides: guides?.map((g) => g.n),
     tap: !!pick,
@@ -145,6 +149,7 @@ export function Score({
     foot,
     staves,
     silent,
+    slurs,
     ...found
   } = layOut(notes, under, size, {
     ...more,
@@ -192,6 +197,12 @@ export function Score({
     turn: w('turn', 'grupeto', 'grupeto'),
     short: w('short trill', 'trilo curto', 'trino corto'),
   };
+  const loud: Record<Level, string> = {
+    pp: w('very soft', 'muito suave', 'muy suave'),
+    p: w('soft', 'suave', 'suave'),
+    f: w('loud', 'forte', 'fuerte'),
+    ff: w('very loud', 'muito forte', 'muy fuerte'),
+  };
   const said = placed.map((n) =>
     n.hidden
       ? '?'
@@ -203,6 +214,9 @@ export function Score({
             n.heads.map((h) => where(h.at, h.sign, h.base)).join(' + ')) +
         (n.mark ? ' · ' + marks[n.mark] : '') +
         (n.tie ? ' · ' + w('tied', 'ligada', 'ligada') : '') +
+        (n.short ? ' · ' + w('short', 'curta', 'corta') : '') +
+        (n.slur ? ' · ' + w('joined up', 'ligado', 'ligado') : '') +
+        (n.level ? ' · ' + loud[n.level] : '') +
         (n.name ? ' (' + n.name + ')' : '') +
         lasts(n.beats),
   );
@@ -385,6 +399,7 @@ export function Score({
               ),
             )}
             <Ties placed={placed} y={y} />
+            <Slurs placed={placed} slurs={slurs} y={y} />
           </svg>
           <svg className="ft-clef" viewBox={`0 0 ${room * S} ${height * S}`} aria-hidden="true">
             <g className="ft-lines">

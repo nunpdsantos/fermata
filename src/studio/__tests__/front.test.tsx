@@ -21,7 +21,16 @@ vi.mock('../../core/services/audio', async (original) => ({
 
 import { FRONT_KEY, readPlace } from '../courseSave';
 import { BAND, FIVE } from '../front/band';
-import { CLIMB, COURSE, levelAfter, LEVELS, placeIn, type Lesson } from '../front/course';
+import {
+  CLIMB,
+  COURSE,
+  levelAfter,
+  levelSaved,
+  LEVELS,
+  placeIn,
+  savedLevel,
+  type Lesson,
+} from '../front/course';
 import FirstTune from '../front/FirstTune';
 import { finishTune, openHome, passPractice, practise, showGrade, showTune, useFront } from '../front/front';
 import { ODE, ODE_BEATS } from '../front/ode';
@@ -266,18 +275,18 @@ describe('home', () => {
     expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).level).toBe(5);
   });
   it('another grade is only looked at once something has been played: the next visit opens where they are', async () => {
-    const saved = () => JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}').level;
+    const saved = () => JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}').at;
     useFront.setState({ past: true, tune: false });
     act(() => showGrade(3));
-    expect(saved()).toBe(6);
+    expect(saved()).toBe('lead');
     useFront.setState({ played: true, level: 0 });
     act(() => finishTune());
     act(() => showGrade(5));
-    expect(useFront.getState().level).toBe(8);
+    expect(LEVELS[useFront.getState().level].lessons[0].open).toBe('dominant');
     expect(saved()).toBeUndefined();
     // What is played there says that they are there.
     act(() => practise('read.four'));
-    expect(saved()).toBe(8);
+    expect(saved()).toBe('dominant');
   });
   it('offers the exercises of the grade on screen, not those of a lesson of another', () => {
     useLesson.setState((s) => ({ at: { ...s.at, home: { step: 0, runs: 1, done: true } } }));
@@ -342,15 +351,15 @@ describe('home', () => {
     expect(heading()).toBe('✓Grade done!');
     await click('Go on to grade 3');
     expect(heading()).toBe('The minor scale');
-    act(() => finish(6));
+    act(() => [6, 7].forEach(finish));
     expect(heading()).toBe('✓Grade done!');
     await click('Go on to grade 4');
     expect(heading()).toBe('Melodic minor');
-    act(() => finish(7));
+    act(() => [8, 9].forEach(finish));
     expect(heading()).toBe('✓Grade done!');
     await click('Go on to grade 5');
     expect(heading()).toBe('The dominant seventh');
-    act(() => finish(8));
+    act(() => [10, 11].forEach(finish));
     expect(heading()).toBe('✓Grade done!');
     await click('Now play with a band');
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
@@ -433,7 +442,7 @@ describe('the map of the course', () => {
         expect(heading()).toBe(after.lessons[0].name[0]);
         expect(screen.getAllByText('0 / 6')).toHaveLength(all.length - 1 - mine);
         const saved = JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!);
-        expect(saved, name[0]).toMatchObject({ played: true, level: i + 1 });
+        expect(saved, name[0]).toMatchObject({ played: true, at: after.lessons[0].open });
       } else {
         expect(useFront.getState().practice).toBe(`review.${LEVELS[i].grade}`);
         act(() =>
@@ -485,6 +494,7 @@ describe('the map of the course', () => {
     expect(JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!)).toEqual({
       played: true,
       level: 2,
+      at: 'eighth',
       last: 'three',
     });
     second.unmount();
@@ -562,9 +572,9 @@ describe('the map of the course', () => {
     expect(readPlace({ step: 0, runs: 4, done: true })).toEqual({ step: 0, runs: 4, done: true });
     expect(readPlace({ step: 0, runs: 0 })).toEqual({ step: 0, runs: 0 });
     // The very last one has nothing after it.
-    past('whole');
+    past('form');
     render(<Path />);
-    expect(heading()).toBe('A whole piece');
+    expect(heading()).toBe('The shape of a piece');
   });
   it('has a list of the same lessons by name: each opens at once, and finished it leads home', async () => {
     useFront.setState({ played: true, tune: false });
@@ -622,14 +632,29 @@ describe('the map of the course', () => {
     expect(levelAfter(5, but('beat'))).toBeUndefined();
     expect(levelAfter(2, but())).toBeUndefined();
   });
-  it('has nine levels, and one white key to climb for each lesson', () => {
-    expect(LEVELS).toHaveLength(9);
+  it('has twelve levels, and one white key to climb for each lesson', () => {
+    expect(LEVELS).toHaveLength(12);
     const ids = COURSE.map((l) => l.open);
     for (const { lessons } of LEVELS) expect(lessons).toHaveLength(CLIMB.length);
     // Every lesson has its place on the map; the one for players has a way in of its own.
     expect(new Set(ids)).toEqual(new Set(['tune', ...Object.keys(LESSONS).filter((id) => id !== 'key')]));
     expect(ids).toHaveLength(new Set(ids).size);
     expect(ids as (LessonId | 'tune')[]).not.toContain('key');
+  });
+
+  it('a save from before there were twelve opens the same level, and is still read by a tab from then', () => {
+    const first = ['tune', 'staff', 'eighth', 'more', 'count', 'triad', 'lead', 'melodic', 'dominant'];
+    const opens = (saved: { level?: unknown; at?: unknown }) => LEVELS[savedLevel(saved)].lessons[0].open;
+    first.forEach((open, level) => {
+      expect(opens({ level })).toBe(open);
+      expect(levelSaved(savedLevel({ level }))).toEqual({ level, at: open });
+    });
+    // The levels of release 38: to an older one, the level before them.
+    expect(LEVELS.map((_, i) => levelSaved(i).level)).toEqual([0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 8]);
+    LEVELS.forEach((_, i) => expect(savedLevel(levelSaved(i))).toBe(i));
+    // Neither: the first one.
+    for (const saved of [{}, { level: 9 }, { level: -1 }, { level: 'x', at: 7 }, { at: 'nothing' }])
+      expect(opens(saved)).toBe('tune');
   });
 });
 

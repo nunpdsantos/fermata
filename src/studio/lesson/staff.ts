@@ -9,6 +9,7 @@
  * the second in C and with its note values doubled.
  */
 import { mod } from '../music';
+import type { Level } from './glyphs';
 import type { Change, Hit, Judged } from './pulse';
 import { barAt, countedIn, exact, judge, LAGS, starts } from './pulse';
 import type { Span } from './highLow';
@@ -56,6 +57,7 @@ export const BAR = 4;
 
 /** A note, or `null` for a rest. */
 export type Sound = number | null;
+export type Levels = readonly { at: number; is: Level }[];
 export interface Tune<N extends Sound = number> {
   notes: readonly N[];
   beats: readonly number[];
@@ -79,6 +81,12 @@ export interface Tune<N extends Sound = number> {
   turns?: readonly { at: number; clef: OneClef }[];
   /** What it needs in view of the instrument, when that is not the lesson's octave. */
   span?: Span;
+  /** How the beats of a bar go together, where they are not all alike: 3 and 2 in 5/4. */
+  groups?: readonly number[];
+  /** How it is played: the notes, by their place, that are cut short; from one note to another, joined up; and how loud from which note on. */
+  short?: readonly number[];
+  slurs?: readonly (readonly [from: number, to: number])[];
+  levels?: Levels;
   /** Another voice on the same staff, as long as this one: its stems go the other way. `low`: it is the lower one. */
   other?: { notes: readonly Sound[]; beats: readonly number[]; low?: boolean };
 }

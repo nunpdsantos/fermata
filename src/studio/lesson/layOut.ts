@@ -1,6 +1,6 @@
 import { barAt, countedIn, exact, starts, type Change } from './pulse';
 import { BAR, standsOn, THIRD, type Clef, type OneClef, type Sound } from './staff';
-import type { Mark, Sign } from './glyphs';
+import type { Level, Mark, Sign } from './glyphs';
 
 export type Look = 'have' | 'on' | 'next' | 'right' | 'wrong';
 export interface Written {
@@ -26,6 +26,12 @@ export interface Written {
   mark?: Mark;
   /** A small note before it, which takes its time from it. */
   grace?: Head;
+  /** Cut short: a dot on the side of its head. */
+  short?: boolean;
+  /** A long curve from it to the note so many places on: joined up. */
+  slur?: number;
+  /** How loud from here on, under the staff. */
+  level?: Level;
   /** Of the piano's two staves the lower one, for a rest: a note says so by itself. */
   low?: boolean;
 }
@@ -120,6 +126,8 @@ interface More {
   key?: number;
   /** The beats that short notes share a beam in: 1.5 in 6/8. */
   unit?: number;
+  /** Unequal ones, in a bar of 7/8 (staff.ts). */
+  groups?: readonly number[];
   /** The bass or the tenor clef, or two staves, instead of the treble. */
   clef?: Clef;
   /** Notes to count from, named beside the clef. */
@@ -146,6 +154,11 @@ export const held = (name = '') => name.includes('(');
 const nameRoom = (name = '') => {
   const letters = name.match(/^\p{L}{2,}/u)?.[0].length ?? 0;
   return letters ? letters * 0.55 + 1.3 + (/[♯♭]/.test(name) ? 0.95 : 0) : 0;
+};
+/** Where the dot of a short note stands: past its head, away from the stem, and never on a line of the staff. */
+export const dotAt = (at: number, up: boolean) => {
+  const to = at + (up ? -1 : 1);
+  return to % 1 === 0 && to >= 0 && to <= 4 ? to + (up ? -0.5 : 0.5) : to;
 };
 /** A sign stands before one of its notes. */
 export const signed = ({ sign, over }: Written) => !!sign || !!over?.some((x) => x.sign);
@@ -226,6 +239,7 @@ export function layOut(
     meter,
     key = 0,
     unit = 1,
+    groups: uneven,
     clef,
     guides = [],
     columns,
@@ -256,6 +270,8 @@ export function layOut(
   const beatOf = (i: number) => {
     const { from: first, bar, unit } = bars[i];
     const three = notes[i].beats === THIRD;
+    if (uneven && unit < 1)
+      return first + '/' + starts(uneven).filter((b) => b <= exact(from[i] - first)).length;
     return (
       first + (three ? '/3/' : '/') + Math.floor(exact((from[i] - first) / (three ? 1 : beamOf(bar, unit))))
     );
@@ -353,11 +369,30 @@ export function layOut(
       } as const;
     });
   };
+  /** The long curves: over the notes, or under them where every stem goes up; how far they go, clear of all of them. */
+  const slursOf = (stem: readonly { up: boolean; tip: number }[]) =>
+    notes.flatMap(({ slur }, i) => {
+      if (!slur) return [];
+      const all = Array.from({ length: slur + 1 }, (_, k) => i + k).filter((k) => notes[k].n !== null);
+      const way = all.every((k) => stem[k].up) ? -1 : 1;
+      const edge = (k: number) => (way > 0 && stem[k].up ? stem[k].tip + 0.4 : at[k] + way * 0.95);
+      const ends = [edge(i), edge(i + slur)] as const;
+      const far = all.map((k) => edge(k) * way);
+      return [{ from: i, to: i + slur, way, ends, peak: (Math.max(...far) + 0.75) * way }];
+    });
   /** How far the beams reach: a low note among high ones hangs from theirs, below everything else. */
   const loose = notes.map((_, i) => sum(wide.slice(0, i)) + sum(gap.slice(0, i)) + gap[i]);
-  const reach = stemsAt(loose, wide).flatMap(({ up, tip }, i) =>
-    groupOf(i) ? [up ? tip + CLEAR : tip - (notes[i].beats === THIRD ? THREE_ROOM : CLEAR)] : [],
-  );
+  const rough = stemsAt(loose, wide);
+  const reach = [
+    ...rough.flatMap(({ up, tip }, i) =>
+      groupOf(i) ? [up ? tip + CLEAR : tip - (notes[i].beats === THIRD ? THREE_ROOM : CLEAR)] : [],
+    ),
+    ...notes.flatMap(({ short }, i) =>
+      short ? [dotAt(at[i], rough[i].up) + (rough[i].up ? -0.5 : 0.5)] : [],
+    ),
+    ...slursOf(rough).map(({ peak, way }) => peak + way * 0.4),
+  ];
+  const leveled = notes.some((n) => n.level);
   const [top, foot, bottom] = (() => {
     if (voice)
       return voice === 'up' ? [6.1 + (triplet ? 1.4 : 0), 0, 0.9] : [3.1, 0, -2.1 - (triplet ? 1.4 : 0)];
@@ -367,8 +402,9 @@ export function layOut(
     // Of two voices every stem points outwards, whatever the note.
     const foot = Math.min(
       -3.8 + down,
-      lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0),
+      lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0) - (leveled ? 0.3 : 0),
       stems ? lowest - STEM - 1.5 : 0,
+      ...(leveled ? reach.map((r) => r - 1.3) : []),
     );
     return [
       Math.max(TOP, highest + 0.9, stems ? highest + STEM + 0.6 : 0, ...marks.map((m) => m + 2), ...reach) +
@@ -377,7 +413,7 @@ export function layOut(
       foot,
       Math.min(
         BOTTOM[under] + down,
-        under === 'named' ? foot - 0.8 : lowest - (stems ? STEM + 0.6 : 0.8),
+        under === 'named' || leveled ? foot - 0.8 : lowest - (stems ? STEM + 0.6 : 0.8),
         ...reach,
       ),
     ];
@@ -437,6 +473,7 @@ export function layOut(
       })),
     ],
   }));
+  const slurs = slursOf(stem);
   const ordered = clef === 'tenor' ? TENOR[key < 0 ? '♭' : '♯'] : key < 0 ? FLATS : SHARPS;
   const staves = clef === 'grand' ? [0, LOWER] : [0];
   /** While one hand plays, the other rests: a bar with nothing on one of the two staves. */
@@ -454,6 +491,7 @@ export function layOut(
   return {
     timed,
     placed,
+    slurs,
     clef: signs,
     /** The bottom line of each staff. */
     staves,

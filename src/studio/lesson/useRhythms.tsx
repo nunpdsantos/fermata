@@ -30,14 +30,34 @@ export function useRhythms(player: Player) {
       beats: notes.map((x) => x.beats!),
       bar: card.bar,
       unit: card.unit,
+      groups: card.groups,
       changes: card.changes,
       ties: notes.flatMap((x, i) => (x.tie ? [i] : [])),
     };
   };
+  const flat = (cell: readonly number[]) => cell.map((b) => ({ n: b < 0 ? null : 4, beats: Math.abs(b) }));
   return {
     written,
     hidden,
     play,
+    /** Bars with one beat not shown: which of the `cells` was it? `said`: what each is called. */
+    missing: (
+      list: readonly { beats: readonly (readonly number[])[]; gap: number }[],
+      cells: readonly (readonly number[])[],
+      said: readonly string[],
+      runs: number,
+    ) =>
+      deal(list, runs, ({ beats, gap }) => ({
+        notes: beats.flatMap((cell, i) => (i === gap ? [{ n: 4, beats: 1, hidden: true }] : flat(cell))),
+        shown: beats.flatMap(flat),
+        options: cells.map((cell, i) => ({
+          label: <Rhythm tune={{ notes: flat(cell).map((x) => x.n), beats: cell.map(Math.abs) }} />,
+          said: said[i],
+        })),
+        right: cells.indexOf(beats[gap]),
+        yes: w('Yes, that was it', 'Sim, era isso', 'Sí, era eso'),
+        no: w('No, listen again', 'Não, ouve outra vez', 'No, escucha otra vez'),
+      })),
     hear: (card: Card, finished?: () => void) => play(tuneOf(card), finished),
     which: (list: readonly Which[], runs: number) =>
       deal(list, runs, ({ from, right }) => ({

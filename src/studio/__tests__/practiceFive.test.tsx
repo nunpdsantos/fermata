@@ -115,6 +115,8 @@ describe('by ear', () => {
       minor: screen === 1 ? 'Natural minor' : 'Minor',
       dorian: 'Dorian',
       mixolydian: 'Mixolydian',
+      lydian: 'Lydian',
+      phrygian: 'Phrygian',
       harmonic: 'Harmonic minor',
       melodic: 'Melodic minor',
       spanish: 'Spanish-Arab',

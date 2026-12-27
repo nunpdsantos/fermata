@@ -4,6 +4,7 @@
  */
 import type { TimedNote } from '../../core/services/audio';
 import { tone } from '../music';
+import type { Level } from './glyphs';
 
 /** One beat in seconds: 92 a minute, a walking pace. */
 export const GAP = 60 / 92;
@@ -83,6 +84,7 @@ interface Bars {
   up?: number;
   unit?: number;
   changes?: readonly Change[];
+  groups?: readonly number[];
 }
 /** The bar a beat stands in: where it began, how long it is, and what it is felt in. */
 export function barAt(beat: number, { bar = 4, up = 0, unit = 1, changes = [] }: Bars) {
@@ -93,13 +95,25 @@ export function barAt(beat: number, { bar = 4, up = 0, unit = 1, changes = [] }:
 }
 /** Does a bar begin here, `b` beats after the first tick? A tune may begin `up` beats before its first whole bar. */
 const barsAt = (lead: number, up: number, bar: number) => (b: number) => exact(b - lead - up) % bar === 0;
+/** Does a group of beats begin here, where a bar is made of unequal ones: 3 and 2? */
+const groupsAt = (lead: number, up: number, bar: number, groups: readonly number[]) => (b: number) =>
+  starts(groups).includes(exact((((b - lead - up) % bar) + bar) % bar));
 /** A dry tick on every beat, the first of each bar stronger: it leaves the notes to the learner. */
-export function ticks(beats: number, lead: number, gap = GAP, bar = 4, up = 0): Score {
+export function ticks(
+  beats: number,
+  lead: number,
+  gap = GAP,
+  bar = 4,
+  up = 0,
+  groups?: readonly number[],
+): Score {
   const score = pulse({ beats, lead, gap });
   const first = barsAt(lead, up, bar);
+  const felt = groups && groupsAt(lead, up, bar, groups);
   const notes = score.notes.map((n, i) => {
     const strong = first(i);
-    return { ...n, note: tone(strong ? 84 : 79), duration: 0.12, volume: n.volume && (strong ? 0.42 : 0.28) };
+    const volume = strong ? 0.42 : !felt ? 0.28 : felt(i) ? 0.36 : 0.16;
+    return { ...n, note: tone(strong ? 84 : 79), duration: 0.12, volume: n.volume && volume };
   });
   return { ...score, notes };
 }
@@ -122,10 +136,19 @@ export const heardAt = (unit = 1) => (unit === 1.5 ? 1 : FEELS[unit].pace);
 /** The parts of a beat that tick softly between two beats. */
 const PARTS: Record<number, number> = { 1.5: 0.5, 2: 1, 3: 1, 0.5: 0.5 };
 /** Six eighth notes to a bar, felt as two: a tick on each, the first of every three stronger. Other bars the same way, by their own `unit`. */
-export function sixes(beats: number, lead: number, gap = GAP, bar = 3, up = 0, unit = 1.5): Score {
+export function sixes(
+  beats: number,
+  lead: number,
+  gap = GAP,
+  bar = 3,
+  up = 0,
+  unit = 1.5,
+  groups?: readonly number[],
+): Score {
   const part = PARTS[unit];
   const all = Array.from({ length: Math.round((beats + lead) / part) }, (_, i) => i * part);
-  const [bars, felt] = [barsAt(lead, up, bar), barsAt(lead, up, unit)];
+  const bars = barsAt(lead, up, bar);
+  const felt = groups ? groupsAt(lead, up, bar, groups) : barsAt(lead, up, unit);
   return {
     notes: [
       ...all.map((b) => {
@@ -145,9 +168,11 @@ export function sixes(beats: number, lead: number, gap = GAP, bar = 3, up = 0, u
 }
 /** What is heard under a rhythm while it goes by: a tick on every beat, or in 6/8 on every eighth note; where the bar changes, by the bar that has begun. */
 export function under(beats: number, lead: number, gap: number, tune: Bars): Score {
-  const { bar, unit, up, changes = [] } = tune;
+  const { bar, unit, up, changes = [], groups } = tune;
   if (!changes.length)
-    return unit && unit !== 1 ? sixes(beats, lead, gap, bar, up, unit) : ticks(beats, lead, gap, bar, up);
+    return unit && unit !== 1
+      ? sixes(beats, lead, gap, bar, up, unit, groups)
+      : ticks(beats, lead, gap, bar, up, groups);
   const cuts = [0, ...changes.map((c) => c.at), beats];
   const parts = [{ bar, unit, up }, ...changes].map((its, i) => {
     const part = under(cuts[i + 1] - cuts[i], i ? 0 : lead, gap, { ...its, up: i ? 0 : up });
@@ -183,6 +208,12 @@ export const between = (beats: number, lead: number, gap = GAP, grid = 0.5, told
     length: (beats + lead) * gap,
   };
 };
+/** Nothing to hear, but the screen is told that it is that beat. */
+export const told = (beat: number, at: number): Score => ({
+  notes: [{ note: tone(MIDDLE_C), at, duration: 0.01, volume: 0 }],
+  at: [beat],
+  length: at,
+});
 /** What is heard under a rhythm, with all its notes told: the shortest too. */
 export const beatUnder = (beats: number, lead: number, gap: number, tune: Bars, grid: number): Score => {
   const units = [tune, ...(tune.changes ?? [])].map((x) => PARTS[x.unit ?? 1] ?? 1);
@@ -199,20 +230,33 @@ export function lasting(
   for (let k = i + 1; ties.includes(k); k++) all += beats[k];
   return all;
 }
+/** How loud each of the four is heard, of all an instrument has; and a note cut short, of its own length. */
+export const LOUD: Record<Level, number> = { pp: 0.16, p: 0.32, f: 0.85, ff: 1 };
+const CUT = 0.4;
 /** A tune by itself, from half steps above `low`; each note's `at` is its place in the tune, and a rest is told and not heard; nor is a note tied to the one before, which goes on. */
 export function sung(
-  tune: { notes: readonly (number | null)[]; beats: readonly number[]; ties?: readonly number[] },
+  tune: {
+    notes: readonly (number | null)[];
+    beats: readonly number[];
+    ties?: readonly number[];
+    short?: readonly number[];
+    levels?: readonly { at: number; is: Level }[];
+  },
   low: number,
   gap = GAP,
   loudness = 0.75,
 ): Score {
   const from = starts(tune.beats);
+  const levelAt = (i: number) => {
+    const level = tune.levels?.filter((l) => l.at <= i).at(-1);
+    return level ? LOUD[level.is] : loudness;
+  };
   return {
     notes: tune.notes.map((n, i) => ({
       note: tone(low + (n ?? 0)),
       at: from[i] * gap,
-      duration: lasting(tune, i) * gap * 0.96,
-      volume: n === null || tune.ties?.includes(i) ? 0 : loudness,
+      duration: lasting(tune, i) * gap * (tune.short?.includes(i) ? CUT : 0.96),
+      volume: n === null || tune.ties?.includes(i) ? 0 : levelAt(i),
     })),
     at: tune.notes.map((_, i) => i),
     length: sum(tune.beats) * gap,

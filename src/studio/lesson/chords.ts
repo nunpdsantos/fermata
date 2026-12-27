@@ -25,8 +25,11 @@ import { MAJOR } from './scales';
 import { write } from './spelling';
 import type { Sound, Tune } from './staff';
 
-/** 7: the chord on the fifth note with its seventh on top, from level 9 on. */
-export type Place = 1 | 4 | 5 | 6 | 7;
+/**
+ * 7: the chord on the fifth note with its seventh on top; 2: the same on the
+ * second note, its third raised: the fifth of the fifth.
+ */
+export type Place = 1 | 2 | 4 | 5 | 6 | 7;
 interface Key {
   /** The home note. */
   home: number;
@@ -35,14 +38,19 @@ interface Key {
   at: Record<Place, string>;
 }
 export const KEYS: Record<'piano' | 'guitar', Key> = {
-  piano: { home: 0, signature: 0, at: { 1: 'C', 4: 'F', 5: 'G', 6: 'Am', 7: 'G7' } },
-  guitar: { home: 7, signature: 1, at: { 1: 'G', 4: 'C', 5: 'D', 6: 'Em', 7: 'D7' } },
+  piano: { home: 0, signature: 0, at: { 1: 'C', 2: 'D7', 4: 'F', 5: 'G', 6: 'Am', 7: 'G7' } },
+  guitar: { home: 7, signature: 1, at: { 1: 'G', 2: 'A7', 4: 'C', 5: 'D', 6: 'Em', 7: 'D7' } },
 };
 /** Home in minor is A, on both instruments. */
-export const MINOR_KEY: Key = { home: -3, signature: 0, at: { 1: 'Am', 4: 'Dm', 5: 'E', 6: 'F', 7: 'E7' } };
+export const MINOR_KEY: Key = {
+  home: -3,
+  signature: 0,
+  at: { 1: 'Am', 2: 'B7', 4: 'Dm', 5: 'E', 6: 'F', 7: 'E7' },
+};
 /** The notes of each chord, from the home note up. */
 export const OF: Record<Place, readonly number[]> = {
   1: [0, 4, 7],
+  2: [2, 6, 9, 12],
   4: [5, 9, 12],
   5: [7, 11, 14],
   6: [9, 12, 16],
@@ -52,6 +60,7 @@ export const OF: Record<Place, readonly number[]> = {
 export const REACH = [53, 67] as const;
 export const OF_MINOR: Record<Place, readonly number[]> = {
   1: [0, 3, 7],
+  2: [2, 6, 9, 12],
   4: [5, 8, 12],
   5: [7, 11, 14],
   6: [8, 12, 15],
@@ -63,7 +72,9 @@ export const onKeys = (place: Place, minor = false): number[] => {
   const [low, ...others] = (minor ? OF_MINOR : OF)[place];
   const [bottom] = minor ? REACH_MINOR : REACH;
   const from = bottom + mod(low + (minor ? MINOR_KEY.home : 0) - bottom);
-  return [from, ...others.map((n) => from + n - low)];
+  const keys = [from, ...others.map((n) => from + n - low)];
+  // The fifth of the fifth would leave them at the top: its upper notes go below.
+  return place === 2 ? keys.map((n) => (n > bottom + 12 ? n - 12 : n)).sort((a, b) => a - b) : keys;
 };
 /** Written as flats in this level. */
 export const FLATTED: readonly number[] = [3, 8, 10];
@@ -126,8 +137,9 @@ export interface Changes {
   beats: readonly number[];
   bar?: number;
   tune?: Tune<Sound>;
-  /** Bars in a row on the screen. */
+  /** Bars in a row on the screen, and rows at a time. */
   row?: number;
+  rows?: number;
 }
 const each = (chords: readonly Place[], beats = 4): Changes => ({ chords, beats: chords.map(() => beats) });
 export const STEADY = each([1, 1, 1, 1]);

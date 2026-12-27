@@ -169,8 +169,10 @@ describe('modes', () => {
       dorian: scale('dorian'),
       mixolydian: scale('mixolydian'),
       minor: scale('natural_minor'),
+      lydian: scale('lydian'),
+      phrygian: scale('phrygian'),
     });
-    for (const mode of P.MODES)
+    for (const mode of Object.keys(P.MODE) as P.Mode[])
       expect(set(P.MODE[mode].map((n) => n + P.WHITE_FROM[mode]))).toEqual(set(MAJOR));
   });
   it('one note tells each from the scale beside it', () => {

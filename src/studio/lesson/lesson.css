@@ -985,7 +985,7 @@
   font-size: 15.2px;
 }
 .ft-score .ft-clef text {
-  font-size: 14px;
+  font-size: 15px;
 }
 .ft-score .ft-clef .ft-guide-name text {
   font: 650 13.6px/1 var(--ft-sans);
@@ -1096,6 +1096,10 @@
   gap: 6px;
   margin-top: 18px;
   --box: 46px;
+}
+/* Twelve bars at once, as a blues is written. */
+.ft-chart[data-rows] {
+  --box: 36px;
 }
 .ft-chart div {
   display: flex;
@@ -1625,6 +1629,11 @@
   .ft-chart {
     --box: 36px;
     margin-top: 6px;
+  }
+  /* Three lines of it leave the chords their room on the lowest of them. */
+  .ft-chart[data-rows] {
+    --box: 30px;
+    gap: 5px;
   }
   .ft-pads button {
     min-height: 58px;

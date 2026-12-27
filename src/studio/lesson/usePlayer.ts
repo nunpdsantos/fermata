@@ -45,19 +45,15 @@ export function usePlayer() {
   const [round] = useState(() => new ProgressionLoop());
   const opens = useMemo(() => tuningFor(tuning), [tuning]);
   /** The lesson's chords as the learner's own instrument plays them. */
-  const shapes = useMemo(
-    () =>
-      new Map(
-        ALL_CHORDS.map((symbol): [string, Voicing] => [
-          symbol,
-          piano
-            ? { notes: handful(symbol), stops: [] }
-            : guitarVoicings(fromSymbol(symbol).actual, tuning, capo)[0],
-        ]),
-      ),
+  const made = useCallback(
+    (symbol: string): Voicing =>
+      piano
+        ? { notes: handful(symbol), stops: [] }
+        : guitarVoicings(fromSymbol(symbol).actual, tuning, capo)[0],
     [piano, tuning, capo],
   );
-  const shape = (symbol: string) => shapes.get(symbol)!;
+  const shapes = useMemo(() => new Map(ALL_CHORDS.map((symbol) => [symbol, made(symbol)])), [made]);
+  const shape = (symbol: string) => shapes.get(symbol) ?? made(symbol);
 
   const stop = useCallback(() => {
     run.current++;
@@ -95,7 +91,9 @@ export function usePlayer() {
     }
     if (token !== run.current) return;
     began.current = performance.now();
-    const ends = began.current + cycle.length * 1000 - 400;
+    // It is over when its last note is, which a phrase that says how long it is may put later: a chord cut short.
+    const last = Math.max(...cycle.notes.map((n) => n.at + n.duration));
+    const ends = began.current + Math.min(cycle.length, last) * 1000 - 400;
     playTimedNotes(cycle.notes, getSynthConfig(preset), {
       onNotePlay: (i) => {
         const at = cycle.chordAt[i];

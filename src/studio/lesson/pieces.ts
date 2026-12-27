@@ -140,17 +140,26 @@ export const ENDINGS: readonly { chords: readonly Place[]; ends: Cadence }[] = [
 ];
 
 // 3. Modes
-export type Mode = 'major' | 'minor' | 'dorian' | 'mixolydian';
+export type Mode = 'major' | 'minor' | 'dorian' | 'mixolydian' | 'lydian' | 'phrygian';
 /** On the white keys, each from its own note. */
-export const WHITE_FROM: Record<Mode, number> = { major: 0, dorian: 2, mixolydian: 7, minor: 9 };
+export const WHITE_FROM: Record<Mode, number> = {
+  major: 0,
+  dorian: 2,
+  phrygian: 4,
+  lydian: 5,
+  mixolydian: 7,
+  minor: 9,
+};
 export const MODES: readonly Mode[] = ['major', 'dorian', 'mixolydian', 'minor'];
 export const MODE: Record<Mode, readonly number[]> = {
   major: [0, 2, 4, 5, 7, 9, 11, 12],
   dorian: [0, 2, 3, 5, 7, 9, 10, 12],
   mixolydian: [0, 2, 4, 5, 7, 9, 10, 12],
   minor: [0, 2, 3, 5, 7, 8, 10, 12],
+  lydian: [0, 2, 4, 6, 7, 9, 11, 12],
+  phrygian: [0, 1, 3, 5, 7, 8, 10, 12],
 };
-const on = (root: number, mode: Mode, span?: Span) =>
+export const on = (root: number, mode: Mode, span?: Span) =>
   even(
     MODE[mode].map((n) => n + root),
     span,
