@@ -1641,6 +1641,11 @@
     --box: 36px;
     margin-top: 6px;
   }
+  /* Three lines of it leave the chords their room on the lowest of them. */
+  .ft-chart[data-rows] {
+    --box: 30px;
+    gap: 5px;
+  }
   .ft-pads button {
     min-height: 58px;
     font-size: 26px;
