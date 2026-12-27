@@ -25,7 +25,7 @@ const HANDS: Record<'right' | 'left' | 'both', readonly Hand[]> = {
  * A piece for two hands. What goes wrong with the beat is played by itself,
  * both hands on the line it is in, and then the whole of it again.
  */
-export function TwoHands({ piece, shelf }: { piece: Piece; shelf: readonly SongId[] }) {
+export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly SongId[] }) {
   const { w } = useWords();
   const say = usePhrases();
   const player = usePlayer();

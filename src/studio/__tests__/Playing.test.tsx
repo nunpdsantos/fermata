@@ -1,5 +1,6 @@
 import { act, cleanup } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { useAppStore } from '../../state/store';
 
 vi.mock('../../core/services/audio', async (original) =>
   (await import('./helpers/lessonDriver')).quiet(await original()),
@@ -12,6 +13,7 @@ import PentaLesson from '../lesson/PentaLesson';
 import * as P from '../lesson/playing';
 import RoundLesson from '../lesson/RoundLesson';
 import ShiftLesson from '../lesson/ShiftLesson';
+import { linesOf, played } from '../lesson/duet';
 import { PACES } from '../lesson/staff';
 import TouchLesson from '../lesson/TouchLesson';
 import { sum } from './helpers/facts';
@@ -30,6 +32,7 @@ import {
   heard,
   opener,
   perform,
+  performTwo,
   press,
   ready,
   reset,
@@ -157,9 +160,17 @@ describe('Broken chords', () => {
     cleanup();
     audio.phrases = [];
     open('broken', 'time');
-    await perform('Start', P.RIGHT, PACES[0]);
+    const sonata = linesOf([{ right: played(P.RIGHT), left: played(joined(P.LEFT)) }], 'piano')[0];
+    await performTwo('Start', sonata, PACES[0] * 1.5);
+    expect([ready(), heading()]).toEqual([true, '✓You played a sonata']);
+    cleanup();
+    // On the guitar the tune, over Mozart's left hand.
+    useAppStore.setState({ instrument: 'guitar' });
+    audio.phrases = [];
+    open('broken', 'time');
+    await perform('Start', P.RIGHT, PACES[0], { low: 48 });
     expect([allRight(), heading()]).toEqual([true, '✓You played a sonata']);
-    for (const n of joined(P.LEFT).notes) expect(sounded()).toContain(60 + n!);
+    for (const n of joined(P.LEFT).notes) expect(sounded()).toContain(48 + n!);
   });
 });
 

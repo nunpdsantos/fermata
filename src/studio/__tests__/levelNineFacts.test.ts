@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getPitchClass as pc } from '../../core/constants/notes';
+import { WHOLE } from '../front/duets';
+import { between as part, lengthOf as long, momentsOf, pressesOf, wholeOf } from '../lesson/duet';
 import { MARCH_LINE, SCALE, type Line } from '../lesson/pieces';
 import * as P from '../lesson/pieces';
 import { PARTY, PARTY_7, triad } from '../lesson/chords';
@@ -102,16 +104,44 @@ describe('the tunes are the printed ones', () => {
     printed(P.joined(P.MINUET_BASS), left, 0, 0);
     for (const i of [0, 1, 2, 3])
       expect([sum(P.MINUET[i].beats), sum(P.MINUET_BASS[i].beats)]).toEqual([12, 12]);
-    within(P.ALL.notes, P.MINUET_SPAN);
+    const all = { ...P.joined(P.MINUET), bar: 3, signature: 1 };
+    within(all.notes, P.MINUET_SPAN);
     // In G, it says so once, and no note needs a sign of its own.
-    expect(write(P.ALL).some((x) => x.sign)).toBe(false);
-    // "It stops, but it is not home", "Only the end is new."
-    expect([P.FIRST_HALF.notes.at(-1), P.ALL.notes.at(-1)]).toEqual([9, 7]);
+    expect(write(all).some((x) => x.sign)).toBe(false);
     expect(P.MINUET[2]).toEqual(P.MINUET[0]);
-    expect([P.GLANCES.pause.notes.at(-1), P.GLANCES.end.notes.at(-1)]).toEqual([9, 7]);
-    for (const glance of Object.values(P.GLANCES)) expect(lengthOf(glance)).toBe(6);
   });
 });
+
+describe.each(Object.entries(WHOLE))(
+  'the whole piece on the %s',
+  (_, { piece, half, key, beats, glances, stops }) => {
+    const whole = wholeOf(piece.lines);
+    const { bar = 4, unit = 1, signature = 0 } = whole;
+    const top = ([from, to]: readonly [number, number]) => {
+      const at = momentsOf(pressesOf(part(whole, from * bar, to * bar), ['right'])).at(-1)!;
+      return ((Math.max(...at.notes) % 12) + 12) % 12;
+    };
+    it('is what the four questions say it is', () => {
+      // Its signature: G has one sharp, A three, a fifth higher each time.
+      expect((signature * 7) % 12).toBe(key.home);
+      expect(key.from[1]).toBe(key.home);
+      expect(key.sharp).toHaveLength(signature);
+      expect(bar / unit).toBe(beats);
+      // Where it stops, and where it ends.
+      expect(top(glances.pause)).toBe(stops);
+      expect(stops).not.toBe(key.home);
+      expect(top(glances.end)).toBe(key.home);
+      expect(glances.end[1] * bar).toBe(long(whole.parts[0].events));
+    });
+    it('is shown two bars at a time, each complete', () => {
+      for (const [from, to] of Object.values(glances)) {
+        const glance = part(whole, from * bar, to * bar);
+        for (const { events } of glance.parts) expect(long(events)).toBe(2 * bar);
+      }
+      expect(half).toBeLessThan(piece.lines.length);
+    });
+  },
+);
 
 describe('the dominant seventh', () => {
   it('is the app’s own, one third over another', () => {
@@ -231,7 +261,7 @@ describe('ornaments', () => {
 const mod7 = (n: number) => ((n % 7) + 7) % 7;
 
 it('every note of a tune with bars ends in the bar it began in, and the last bar is full', () => {
-  for (const { notes, beats, bar = 4, up = 0 } of [...P.HALVES, P.SAILOR_TUNE, P.TURCA, P.TURNS, P.ALL]) {
+  for (const { notes, beats, bar = 4, up = 0 } of [...P.HALVES, P.SAILOR_TUNE, P.TURCA, P.TURNS]) {
     expect(notes).toHaveLength(beats.length);
     for (const [i, from] of starts(beats).entries())
       expect(((((from - up) % bar) + bar) % bar) + beats[i], notes.join()).toBeLessThanOrEqual(bar);

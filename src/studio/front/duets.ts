@@ -9,21 +9,24 @@
  * (lesson/duet.ts); ornaments and small notes are left out. All long out of
  * copyright:
  * - Mutopia's, in the public domain: Petzold's two minuets (BWV Anh. 114 and 115, about 1725; the first half of each)
- *   and the Musette (BWV Anh. 126), Mozart's Minuet K. 2 (1762; its first sixteen bars) and the theme of K. 331
- *   (its first eight), Beethoven's "Für Elise" (its first eight bars), Clementi's Sonatina op. 36 no. 1 (1797;
- *   its first fifteen bars), Burgmüller's "Arabesque", op. 100 no. 2 (1851; its first part), Tchaikovsky's "Old French
- *   Song", op. 39 no. 16 (1878; its first part), Bach's Prelude BWV 846 (its first eleven bars), Chopin's Prelude
- *   op. 28 no. 4 (1839; its first half), Carcassi's preludes from his method, op. 59, and his study op. 60 no. 3 (its
- *   first eight bars).
+ *   and the Musette (BWV Anh. 126), Mozart's Minuet K. 2 (1762; its first sixteen bars) and the theme of K. 331 (all
+ *   of it), Beethoven's "Für Elise" (its first eight bars), Clementi's Sonatina op. 36 no. 1 (1797; its first fifteen
+ *   bars), Burgmüller's op. 100 (1851): nos. 1 and 5 (eight bars each) and the "Arabesque" (its first part),
+ *   Tchaikovsky's "Old French Song", op. 39 no. 16 (1878; its first part), Bach's Prelude BWV 846 (its first eleven
+ *   bars), Chopin's Prelude op. 28 no. 4 (1839; its first half), Satie's Gymnopédie no. 1 (1888; its first sixteen),
+ *   Carcassi's preludes from his method, op. 59, and his studies op. 60 nos. 1 and 3, and Sor's op. 35 no. 14 (eight
+ *   bars of each, the last without what leads on).
  * - Mutopia's, typeset by Louie van Bommel, CC BY 3.0 and 4.0, from "Guitar-Skole af A. Eggers" (Royal Library,
  *   Copenhagen): Carulli's waltzes op. 241 nos. 1 and 4 and "Tempo di Valse", Sor's op. 35 no. 1, op. 44 no. 2 and
  *   "Ländler" (the first part of each).
  * - Mutopia's, typeset by Stephen Rhen, CC BY 3.0: Giuliani's op. 50 no. 13.
- * On the guitar a note printed for both voices is the thumb's alone here.
+ * The chords of the Gymnopédie stand with the hand that plays them. On the guitar a note printed for both voices is the thumb's alone here. The Minuet there is our own arrangement: the
+ * printed bass without its first chord, and its lowest notes an octave higher.
  */
 import {
   lengthOf,
   linesOf,
+  played,
   typed,
   voice,
   type Duet,
@@ -49,12 +52,7 @@ export interface Piece {
 /** A song of the course, from the lesson's C on the piano and an octave above it on the guitar, as a hand plays it. */
 function tuneOf(id: string, way: Way): Event[][] {
   const by = way === 'piano' ? 0 : 12;
-  return SONGS.find((s) => s.id === id)!.lines.map(({ notes, beats, ties }) =>
-    notes.map((n, i) => ({
-      beats: beats[i],
-      notes: n === null ? [] : [{ n: n + by, ...(ties?.includes(i) && { held: true }) }],
-    })),
-  );
+  return SONGS.find((s) => s.id === id)!.lines.map((line) => played(line, by));
 }
 /** The songs' own bass, a voice to a line. */
 const BASSES: readonly {
@@ -356,6 +354,21 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
         left: 'E2 E E2 E | E2 E E2 E | [^F,E]2 [^G,E] [A,E]2 D, | E,2 E,, A,,2 z',
         left2: 'A,3/2 B,/ A, ^C2 ^C | ^G,3/2 A,/ ^G, B,2 B, | x6 | x6',
       },
+      {
+        right: 'e3/2 ^f/ e ^f2 ^f | a3/2 ^g/ ^f ^f e e | e ^c A e d B | e ^c A [A^c]2 [^GB]',
+        left: 'A, ^C E A, D ^F | A, D ^F A, ^C E | [A,^C]2 z [^G,D]2 z | [A,^C]2 [^F,^D] [E,E]3',
+      },
+      {
+        right: '^c3/2 d/ ^c e2 e | B3/2 ^c/ B d2 d | A2 B ^c2 [^FBd] | [EA^c]2 [E^GB] [^GB]2 [A^c]',
+        right2: 'x6 | x6 | x6 | x3 E3',
+        left: 'E2 E E2 E | E2 E E2 E | [^F,E]2 [^G,E] [A,E]2 D, | E,2 E,, A,,3',
+        left2: 'A,3/2 B,/ A, ^C2 ^C | ^G,3/2 A,/ ^G, B,2 B, | x6 | x6',
+      },
+      {
+        right: '[EA^c]2 [E^Gd] [EAe]2 ^f/ ^g/4 a/4 | A2 ^c/ B/ A2 z',
+        right2: 'x6 | x2 ^G A2 x',
+        left: '[A,,A,]2 [B,,B,] [^C,^C]2 [D,D] | [E,^C]2 [E,D] [A,^C]2 z',
+      },
     ],
   },
   {
@@ -407,6 +420,71 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
       {
         right: '^G2 A B d c E A | ^F6 A2 | ^F6 A2 | G ^F C B, ^D ^F (3d c B',
         left: '[C,E,B,] [C,E,B,] [C,E,A,] [C,E,A,] [C,E,A,] [C,E,A,] [C,E,A,] [C,E,A,] | [B,,E,A,] [B,,E,A,] [B,,^D,A,] [B,,^D,A,] [C,E,A,] [C,E,A,] [C,E,A,] [C,E,A,] | [B,,^D,A,] [B,,^D,A,] [B,,^D,A,] [B,,^D,A,] [C,E,A,] [C,E,A,] [C,E,A,] [C,E,A,] | [B,,^D,A,]2 z2 z4',
+      },
+    ],
+  },
+  {
+    id: 'hands-candeur',
+    name: ['Frankness (Burgmüller)', 'A Candura (Burgmüller)', 'El candor (Burgmüller)'],
+    for: 'piano',
+    slow: 1.2,
+    lines: [
+      {
+        right: "g e d c g e d c | c' a g f c' a g f | g e d c B c e f | g e d c B c d e",
+        left: '[C,E,G,]8 | [C,F,A,]8 | [C,E,G,]8- | [C,E,G,]8',
+      },
+      {
+        right: 'g f e d g f e d | f e d c f e d c | B A c B d c B A | G B c d g2 z2',
+        left: '[B,,F,G,]8 | [C,E,G,]8 | [D,^F,C]8 | [G,B,]6 z2',
+      },
+    ],
+  },
+  {
+    id: 'hands-innocence',
+    name: ['Innocence (Burgmüller)', 'Inocência (Burgmüller)', 'Inocencia (Burgmüller)'],
+    for: 'piano',
+    bar: 3,
+    signature: -1,
+    slow: 1.5,
+    lines: [
+      {
+        right:
+          "a/ g/ f/ e/ f/ e/ d/ c/ d/ c/ _B/ A/ | c _B _B2 z2 | g/ f/ e/ d/ c/ d/ e/ f/ g/ a/ _b/ c'/ | _b a a2 z2",
+        left: '[F,A,C]6 | [F,G,D]2 [F,G,D]2 [F,G,D]2 | [E,_B,C]6 | [F,A,C]2 [F,A,C]2 [F,A,^C]2',
+      },
+      {
+        right: 'a/ g/ f/ e/ f/ e/ d/ ^c/ d2 | g/ f/ e/ d/ e/ d/ c/ B/ c/ B/ A/ G/ | _A G A G e d | c2 z2 z2',
+        left: '[F,A,D]4 [F,A,D]2 | [G,CE]4 [G,CE]2 | [G,B,F]2 [G,B,F]2 [G,B,F]2 | [CE] C B, C _B, G,',
+      },
+    ],
+  },
+  {
+    id: 'hands-gymno',
+    name: ['Gymnopédie No. 1 (Satie)', 'Gymnopédie n.º 1 (Satie)', 'Gymnopédie n.º 1 (Satie)'],
+    for: 'piano',
+    bar: 3,
+    signature: 2,
+    slow: 1.2,
+    lines: [
+      {
+        right: 'z6 | z6 | z6 | z6',
+        left: 'z2 [B,D^F]4 | z2 [A,^C^F]4 | z2 [B,D^F]4 | z2 [A,^C^F]4',
+        left2: 'G,,6 | D,,6 | G,,6 | D,,6',
+      },
+      {
+        right: 'x2 ^f2 a2 | g2 ^f2 ^c2 | B2 ^c2 d2 | A6',
+        left: 'z2 [B,D^F]4 | z2 [A,^C^F]4 | z2 [B,D^F]4 | z2 [A,^C^F]4',
+        left2: 'G,,6 | D,,6 | G,,6 | D,,6',
+      },
+      {
+        right: '^F6- | ^F6- | ^F6- | ^F6',
+        left: 'z2 [B,D^F]4 | z2 [A,^C^F]4 | z2 [B,D^F]4 | z2 [A,^C^F]4',
+        left2: 'G,,6 | D,,6 | G,,6 | D,,6',
+      },
+      {
+        right: 'x2 ^f2 a2 | g2 ^f2 ^c2 | B2 ^c2 d2 | A6',
+        left: 'z2 [B,D^F]4 | z2 [A,^C^F]4 | z2 [B,D^F]4 | z2 [A,^C^F]4',
+        left2: 'G,,6 | D,,6 | G,,6 | D,,6',
       },
     ],
   },
@@ -712,6 +790,80 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
       },
     ],
   },
+  {
+    id: 'thumb-scales',
+    name: ['Study in C (Carcassi)', 'Estudo em Dó (Carcassi)', 'Estudio en do (Carcassi)'],
+    for: 'guitar',
+    slow: 1.4,
+    lines: [
+      {
+        right: 'x c B A G F E D | x e d c B A G F',
+        left: 'C2 x6 | C2 x6',
+      },
+      {
+        right: 'x g f e d c B A | G ^F E D C B, A, D',
+        left: 'E2 x6 | x8',
+      },
+      {
+        right: 'x G ^F E D C B, A, | x B A G ^F E D C',
+        left: 'G,2 x6 | G,2 x6',
+      },
+      {
+        right: 'x d c B A G F E | D C B, A, G, F E D',
+        left: 'B,2 x6 | x8',
+      },
+    ],
+  },
+  {
+    id: 'thumb-study14',
+    name: ['Study in A minor (Sor)', 'Estudo em Lá menor (Sor)', 'Estudio en la menor (Sor)'],
+    for: 'guitar',
+    slow: 1.2,
+    lines: [
+      {
+        right: 'A3/2 B/ c3/2 d/ e2 f2 | B2 e4 d2',
+        left: 'A,4 z2 [DA]2 | [E^G]4 E,2 ^G2',
+      },
+      {
+        right: 'c2 B2 A3/2 c/ (3c B A | ^G2 B2 z2 c3/2 B/',
+        left: 'A2 G2 F2 D2 | E4 E,2 z2',
+      },
+      {
+        right: 'A3/2 B/ c3/2 d/ e2 ^f2 | g3 f e2 c2',
+        left: 'A,4 z2 [Dc]2 | [GB]4 c2 E2',
+      },
+      {
+        right: 'A2 d2 B3/2 c/ d3/2 B/ | c4 z4',
+        left: 'F4 G4 | C3/2 G/ E3/2 G/ C2 z2',
+      },
+    ],
+  },
+  {
+    id: 'thumb-minuet',
+    name: ['Minuet in G (Petzold)', 'Minueto em Sol (Petzold)', 'Minueto en sol (Petzold)'],
+    for: 'guitar',
+    bar: 3,
+    signature: 1,
+    slow: 1.2,
+    lines: [
+      {
+        right: 'd2 G A B c | d2 G2 G2 | e2 c d e ^f | g2 G2 G2',
+        left: 'G,4 A,2 | B,6 | C6 | B,6',
+      },
+      {
+        right: 'c2 d c B A | B2 c B A G | ^F2 G A B G | A6',
+        left: 'A,6 | G,6 | D2 B,2 G,2 | D2 D C B, A,',
+      },
+      {
+        right: 'd2 G A B c | d2 G2 G2 | e2 c d e ^f | g2 G2 G2',
+        left: 'B,4 A,2 | G,2 B,2 G,2 | C6 | B,2 C B, A, G,',
+      },
+      {
+        right: 'c2 d c B A | B2 c B A G | A2 B A G ^F | G6',
+        left: 'A,4 ^F,2 | G,4 B,2 | C2 D2 D2 | G,6',
+      },
+    ],
+  },
 ];
 
 const own = ({ song, slow, bar, ...basses }: (typeof BASSES)[number], way: Way): Piece[] => {
@@ -744,3 +896,27 @@ export function lineAt({ lines }: Pick<Piece, 'lines'>, beat: number) {
   const begins = starts(lines.map((l) => lengthOf(l.parts[0].events)));
   return begins.filter((b) => b <= beat).length - 1;
 }
+/**
+ * The piece of each instrument: the theme of Mozart's Sonata K. 331, all of it,
+ * or Petzold's Minuet with its bass. How many of its lines make its first half,
+ * and what is looked at before a note is played: bars, counted from nought.
+ * For the lesson "A whole piece" (WholeLesson.tsx).
+ */
+export const WHOLE = {
+  piano: {
+    piece: DUETS.find((d) => d.id === 'hands-sonata')!,
+    half: 2,
+    key: { from: [0, 9, 7], home: 9, sharp: [5, 0, 7] },
+    beats: 2,
+    glances: { opening: [0, 2], next: [1, 3], pause: [2, 4], end: [16, 18] },
+    stops: 11,
+  },
+  guitar: {
+    piece: DUETS.find((d) => d.id === 'thumb-minuet')!,
+    half: 2,
+    key: { from: [0, 7, 5], home: 7, sharp: [5] },
+    beats: 3,
+    glances: { opening: [0, 2], next: [2, 4], pause: [6, 8], end: [14, 16] },
+    stops: 9,
+  },
+} as const;

@@ -1,148 +1,150 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAppStore } from '../../state/store';
 
 vi.mock('../../core/services/audio', async (original) =>
   (await import('./helpers/lessonDriver')).quiet(await original()),
 );
 
-import { EARNED, type SongId } from '../front/course';
-import { DUETS } from '../front/duets';
-import { openHome, showSong, useFront } from '../front/front';
-import Songs from '../front/Songs';
-import { FEELS } from '../lesson/pulse';
-import { momentsOf, pressesOf, wholeOf, type Duet, type Hand } from '../lesson/duet';
-import { unplayed, useLesson } from '../lesson/place';
-import { PACES } from '../lesson/staff';
-import { all, click, heading, performTwo, press, reset } from './helpers/lessonDriver';
+import { openPractice, useFront } from '../front/front';
+import { FEELS, starts } from '../lesson/pulse';
+import { lengthOf } from '../lesson/staff';
+import { midi } from '../music';
+import { seeded, twoHands, type Hands } from '../practice/make';
+import RhythmPractice from '../practice/RhythmPractice';
+import SingPractice from '../practice/SingPractice';
+import { all, audio, click, copy, finish, heading, ready, reset } from './helpers/lessonDriver';
 
+const SEED = 0.5;
+/** Seconds to a beat at the pace two hands begin with. */
+const PACE = 60 / 60;
+type Hand = keyof Hands;
 reset();
-const learned = (...ids: SongId[]) =>
-  useLesson.setState({
-    open: null,
-    at: {
-      ...unplayed(),
-      ...Object.fromEntries(ids.map((id) => [EARNED[id], { step: 0, runs: 1, done: true }])),
-    },
-  });
 beforeEach(() => {
-  useFront.setState({ played: true, tune: false, level: 0, song: 'list', shelf: null, known: [] });
-  learned(...(Object.keys(EARNED) as SongId[]));
+  useFront.setState(useFront.getInitialState(), true);
+  vi.spyOn(Math, 'random').mockReturnValue(SEED);
 });
-const low = (id: string) => (id.startsWith('hands') ? 60 : 48);
-const piece = (id: string) => DUETS.find((d) => d.id === id)!;
-const open = (id: SongId) => {
-  useAppStore.setState({ instrument: id.startsWith('hands') ? 'piano' : 'guitar' });
-  showSong(id);
-  render(<Songs />);
+const SCREENS = {
+  'rhythm.hands': <RhythmPractice step="hands" />,
+  'rhythm.both': <RhythmPractice step="both" />,
+  'sing.two': <SingPractice step="two" />,
 };
-const read = async (duet: Duet, hands: readonly Hand[], low: number) => {
-  for (const { notes } of momentsOf(pressesOf(duet, hands))) await press(...notes.map((n) => n + low));
+const open = (id: keyof typeof SCREENS) => {
+  act(() => openPractice(id));
+  render(SCREENS[id]);
 };
-const pace = (id: string) => {
-  const { slow = 1, lines } = piece(id);
-  return PACES[0] * slow * FEELS[lines[0].unit ?? 1].pace;
+const rhythms = () => twoHands(seeded(SEED * 2 ** 32));
+const drum = (hand: Hand) => all(`.ft-drums [data-hand="${hand}"] button`)[0];
+const byFinger = (hand: Hand) => {
+  fireEvent.keyDown(drum(hand), { key: ' ' });
+  fireEvent.keyUp(drum(hand), { key: ' ' });
 };
-const known = () => useFront.getState().known;
+const byKey = (hand: Hand) => {
+  const code = hand === 'low' ? 'KeyF' : 'KeyJ';
+  fireEvent.keyDown(window, { code });
+  fireEvent.keyUp(window, { code });
+};
+/** Both lines from the start, each hand on its own notes but for the ones left out. */
+const play = async (
+  button: string,
+  duet: Hands,
+  { hit = byFinger, miss = () => false }: { hit?: (h: Hand) => void; miss?: (h: Hand) => boolean } = {},
+  hands: readonly Hand[] = ['low', 'high'],
+) => {
+  audio.now += 1000;
+  const from = audio.now;
+  await click(button);
+  const { on } = audio;
+  const lead = duet.high.bar!;
+  const pace = PACE * FEELS[duet.high.unit ?? 1].pace;
+  const due = hands
+    .flatMap((hand) =>
+      starts(duet[hand].beats).flatMap((b, i) => (duet[hand].notes[i] === null ? [] : [{ hand, b }])),
+    )
+    .sort((a, b) => a.b - b.b);
+  for (const { hand, b } of due) {
+    if (miss(hand)) continue;
+    audio.now = from + (lead + b) * pace * 1000;
+    await act(async () => hit(hand));
+  }
+  await act(async () => {
+    audio.now = from + (lead + lengthOf(duet.high)) * pace * 1000;
+    on!.onComplete();
+  });
+};
 
-describe('a piece for two hands', () => {
-  // The longest has some four hundred keys: three of each instrument by every step, and every one of them once below.
-  it.each([
-    'hands-mary',
-    'hands-minuet',
-    'hands-elise',
-    'thumb-mary',
-    'thumb-waltz',
-    'thumb-allegretto',
-  ] as SongId[])(
-    '%s: right, left, both, with the beat, and on to the next',
-    async (id) => {
-      const whole = wholeOf(piece(id).lines);
-      open(id);
-      const names = id.startsWith('hands')
-        ? ['Left hand', 'Both hands', 'With the beat']
-        : ['Thumb', 'Fingers and thumb', 'With the beat'];
-      for (const [i, hands] of ([['right'], ['left'], ['right', 'left']] as Hand[][]).entries()) {
-        expect(document.querySelector('.ft-foot [data-ready]')).toBeNull();
-        await read(whole, hands, low(id));
-        // The way on is lit and says where it goes.
-        expect(document.querySelector('.ft-foot [data-ready]')!.textContent).toBe(`${names[i]} ›`);
-        await click(new RegExp(`^${names[i]}`));
-      }
-      expect(heading()).toMatch(/^Count (to \d|two bars), then play$/);
-      await performTwo('Start', whole, pace(id), { low: low(id) });
-      expect(heading()).toBe('✓You played it!');
-      expect(known()).toEqual([id]);
-      await click(/^Next song/);
-      const next = useFront.getState().song as SongId;
-      expect(next).not.toBe(id);
-      expect(next.slice(0, 5)).toBe(id.slice(0, 5));
-    },
-    30_000,
-  );
-  it.each(DUETS.map((d) => d.id))(
-    '%s can be read to its end with both hands',
-    async (id) => {
-      open(id);
-      const whole = wholeOf(piece(id).lines);
-      for (let i = 0; i < 2; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
-      // Every key it asks for is on the keyboard or the neck that is shown, and opens the way on.
-      const keys = new Set(all('.ft-board [data-midi]').map((x) => Number(x.dataset.midi)));
-      for (const { n } of pressesOf(whole)) expect(keys).toContain(n + low(id));
-      const last = piece(id).lines.length > 3 && pressesOf(whole).length > 150;
-      if (!last) {
-        await read(whole, ['right', 'left'], low(id));
-        expect(known()).toEqual([id]);
-      }
-    },
-    30_000,
-  );
-  it('a hand alone does not make the piece known', async () => {
-    open('hands-mary');
-    await read(wholeOf(piece('hands-mary').lines), ['right'], 60);
-    expect(heading()).toBe('✓That is the melody');
-    expect(known()).toEqual([]);
+describe('two hands', () => {
+  const to = async (screens: number) => {
+    open('rhythm.hands');
+    for (let i = 0; i < screens; i++) await click('Skip this');
+  };
+  it('are first only heard, both lines at once', async () => {
+    await to(0);
+    expect(all('.ft-drums')).toHaveLength(0);
+    await click('Listen');
+    const sounding = new Set(audio.phrases.at(-1)!.map((n) => midi(n.note)));
+    expect([sounding.has(72), sounding.has(48)]).toEqual([true, true]);
+    await finish();
+    expect(ready()).toBe(true);
   });
-  it('a miss leads to its line: both hands slowly, with the beat, and the whole again; never to nowhere', async () => {
-    const { lines } = piece('hands-star');
-    const whole = wholeOf(lines);
-    open('hands-star');
-    for (let i = 0; i < 3; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
-    await performTwo('Start', whole, pace('hands-star'), { wrong: (p) => p.at >= 16 && p.at < 32 });
-    expect(heading()).toMatch(/^✗/);
-    await click(/Just this line/);
-    expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Line 2 · /);
-    await read(lines[1], ['right', 'left'], 60);
-    await click(/^With the beat/);
-    await performTwo('Start', lines[1], pace('hands-star'));
-    expect(heading()).toBe('✓That line is yours');
-    expect(known()).toEqual([]);
-    await click(/^Whole song/);
-    await performTwo('Start', whole, pace('hands-star'));
-    expect([heading(), known()]).toEqual(['✓You played it!', ['hands-star']]);
+  it('one hand is tapped while the other line sounds', async () => {
+    await to(1);
+    const [a, b] = rhythms();
+    expect(all('.ft-drums button')).toHaveLength(1);
+    await play('Start', a, {}, ['low']);
+    // Its own line is left to the learner.
+    const pitches = audio.phrases.find((p) => p.length > 4)!.map((n) => midi(n.note));
+    expect(pitches).toContain(72);
+    expect(heading()).toMatch(/^✓/);
+    await play('Another rhythm', b, {}, ['low']);
+    expect(ready()).toBe(true);
   });
-  it('is left by the way it came: a step at a time, to the list', async () => {
-    open('hands-mary');
-    await act(async () => all('.ft-foot button').at(-1)!.click());
-    await click('Back');
-    expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Right hand/);
-    await click('Songs');
-    expect(heading()).toBe('Pick a song');
-    expect(screen.getByRole('heading', { name: 'Both hands' })).toBeTruthy();
-    act(() => openHome());
-    expect(useFront.getState().song).toBeNull();
+  it('both are tapped, with two fingers or with F and J, and then the step has been done', async () => {
+    await to(3);
+    const made = rhythms();
+    await play('Start', made[0]);
+    expect(heading()).toMatch(/^✓/);
+    await play('Another rhythm', made[1], { hit: byKey });
+    expect(heading()).toMatch(/^✓/);
+    expect(ready()).toBe(false);
+    await play('Another rhythm', made[2]);
+    expect(ready()).toBe(true);
+    expect(useFront.getState().steps).toEqual({ 'rhythm.hands': 1 });
   });
-  it('one whose lesson is to come is played by the green keys', async () => {
-    learned();
-    open('hands-minuet');
-    expect(heading()).toBe('Tap what is green');
-    expect(all('[data-target]').map((x) => x.dataset.midi)).toEqual(['74']);
-    cleanup();
+  it('when one hand goes wrong it says which', async () => {
+    await to(3);
+    const [a] = rhythms();
+    await play('Start', a, { miss: (h) => h === 'low' });
+    expect(heading()).toBe('✗Nearly. Once more');
+    expect(copy()).toBe('Look at the left hand.');
+    expect(ready()).toBe(false);
+    expect(all('.ft-actions [data-main]')[0].textContent).toContain('Again, slower');
   });
-  it('belongs to its instrument: the list of the other does not have it', async () => {
-    open('hands-minuet');
-    await act(async () => useAppStore.setState({ instrument: 'guitar' }));
-    expect(heading()).toBe('Pick a song');
-    expect(screen.queryByText('Minuet in G (Petzold)')).toBeNull();
+});
+
+describe('two hands that both have more to do', () => {
+  it('are tapped in 4/4 and then in 6/8, and the step has been done', async () => {
+    open('rhythm.both');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(all('.ft-drums button')).toHaveLength(2);
+    const made = twoHands(seeded(SEED * 2 ** 32), 3, 'both');
+    for (const [i, duet] of made.entries()) {
+      expect(useFront.getState().steps).toEqual({});
+      await play(i ? 'Another rhythm' : 'Start', duet, { hit: i % 2 ? byKey : byFinger });
+      expect(heading(), String(i)).toMatch(/^✓/);
+    }
+    expect(useFront.getState().steps).toEqual({ 'rhythm.both': 1 });
+  });
+});
+
+describe('singing one line and tapping the other', () => {
+  it('has one drum, gives the first note alone when sung without help, and keeps the tune to itself', async () => {
+    open('sing.two');
+    for (let i = 0; i < 3; i++) await click('Skip this');
+    expect(all('.ft-drums button')).toHaveLength(1);
+    expect(copy()).toBe('Only the first note is given.');
+    await click('Start');
+    // What sounds of the tune: one note, at the very start. The rest is the beat, high and dry.
+    const tuned = audio.phrases.at(-1)!.filter((n) => n.duration > 1);
+    expect(tuned.map((n) => n.at)).toEqual([0]);
   });
 });

@@ -10,7 +10,7 @@ import type { Sign } from './glyphs';
 import type { Head, Written } from './layOut';
 import { barAt, countedIn, exact, LAGS, starts, type Judged, type Score } from './pulse';
 import { signed } from './spelling';
-import { BAR, LOOSE, stepOf, THIRD } from './staff';
+import { BAR, LOOSE, stepOf, THIRD, type Sound, type Tune } from './staff';
 
 export type Hand = 'right' | 'left';
 /** One note of a chord, from the lesson's C; `held`: it is the one before, going on. */
@@ -82,6 +82,23 @@ export function voice(abc: string): Event[] {
   if (ties.size) events[events.length - 1] = { ...events.at(-1)!, on: [...ties] };
   return events;
 }
+/** A line of one voice as a hand plays it, so many half steps higher. */
+export const played = (
+  { notes, beats, ties }: Pick<Tune<Sound>, 'notes' | 'beats' | 'ties'>,
+  by = 0,
+): Event[] =>
+  notes.map((n, i) => ({
+    beats: beats[i],
+    notes: n === null ? [] : [{ n: n + by, ...(ties?.includes(i) && { held: true }) }],
+  }));
+/** From one beat to another, both on a bar line: what begins there. */
+export const between = (duet: Duet, from: number, to: number): Duet => ({
+  ...duet,
+  parts: duet.parts.map((part) => {
+    const at = starts(part.events.map((e) => e.beats));
+    return { ...part, events: part.events.filter((_, i) => at[i] >= from && at[i] < to) };
+  }),
+});
 export const lengthOf = (events: readonly Event[]) => exact(events.reduce((sum, e) => sum + e.beats, 0));
 /** A voice that says nothing for so long, a bar at a time. */
 export function silence(beats: number, bar = BAR, up = 0): Event[] {

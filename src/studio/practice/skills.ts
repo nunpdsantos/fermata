@@ -171,7 +171,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'read.bass',
         grade: 2,
-        after: 'wide',
+        after: 'bass',
         name: ['The bass clef', 'A clave de Fá', 'La clave de Fa'],
       },
       {

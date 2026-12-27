@@ -19,7 +19,7 @@ import { lineOf, lineWith } from './excerpt';
 import { showShelf, showSong, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
 import { SONGS, whole, type Song } from './tunes';
-import { TwoHands } from './TwoHands';
+import { PieceForTwo } from './PieceForTwo';
 import { useEarned, useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
 import './front.css';
@@ -258,6 +258,6 @@ export default function Songs() {
   const song = songs.find((s) => s.id === id);
   const duet = duets.find((s) => s.id === id);
   if (song) return <Whole key={song.id} song={song} />;
-  if (duet) return <TwoHands key={duet.id} piece={duet} shelf={shelfOf(duet.id, duets)} />;
+  if (duet) return <PieceForTwo key={duet.id} piece={duet} shelf={shelfOf(duet.id, duets)} />;
   return <List />;
 }
