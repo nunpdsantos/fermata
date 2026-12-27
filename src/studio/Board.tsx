@@ -29,7 +29,7 @@ interface Props {
   grip: Voicing;
   sounding: number[];
   opens: number[];
-  target?: number;
+  target?: number | readonly number[];
   changedPitch?: number;
   tap: (n: number, staff: boolean) => void;
   /** The notes shown wear their names. */
@@ -47,7 +47,7 @@ interface Props {
   /** The lowest and highest note (on the guitar, fret) to keep in view, so the board stays still while notes change. */
   hold?: readonly [number, number];
   /** What the last note played was: its sign stands on that key or fret instead of the name. */
-  mark?: Mark;
+  mark?: Mark | readonly Mark[];
   /** One touch is one note: sliding on to the next key plays nothing. */
   still?: boolean;
   /** What a key or fret is called that is not one of the notes shown; "F♯" and the like, unless a lesson writes flats. */
@@ -107,6 +107,8 @@ export function Board({
     return () => observer.disconnect();
   }, []);
   const ns = notes.map(midi);
+  const wanted = target === undefined ? [] : [target].flat();
+  const marks = mark ? [mark].flat() : [];
   const score = useMemo(() => (free ? [free] : notes), [free, notes]);
   // A chord is written as a chord; while one free note is shown, it stands alone.
   const asChord = !!stacked && !free && notes.length > 1;
@@ -185,7 +187,7 @@ export function Board({
     const text = written(note);
     const open = fret === capo;
     const on = held.has(n) || sounding.includes(n);
-    const marked = mark?.n === n;
+    const marked = marks.find((m) => m.n === n);
     const guide =
       !!again ||
       (!!guides &&
@@ -201,8 +203,8 @@ export function Board({
         data-open={open || undefined}
         data-change={(selected && n % 12 === changedPitch) || undefined}
         data-on={on || undefined}
-        data-target={(selected && n === target) || undefined}
-        data-mark={marked ? (mark.wrong ? 'wrong' : mark.step ? 'step' : 'right') : undefined}
+        data-target={(selected && wanted.includes(n)) || undefined}
+        data-mark={marked ? (marked.wrong ? 'wrong' : marked.step ? 'step' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
         aria-label={placeOf(note, row, fret)}
         onPointerDown={(e) => {
@@ -224,9 +226,9 @@ export function Board({
           if (e.detail === 0) tap(n, true);
         }}
       >
-        {(selected && (canReveal || quiet)) || on || target === n || marked ? (
+        {(selected && (canReveal || quiet)) || on || wanted.includes(n) || marked ? (
           <span>
-            {fitted(marked ? mark.sign : canReveal || on || target === n ? text : '', piano && !white(n))}
+            {fitted(marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '', piano && !white(n))}
           </span>
         ) : guide ? (
           <em>{text}</em>
@@ -266,7 +268,7 @@ export function Board({
   const playNote = w('Hear', 'Ouvir', 'Escuchar');
   const sideways = !piano && flip ? -1 : 1;
   /** The place to play next, for whoever does not see it lit. */
-  const asked = notes.findIndex((x) => midi(x) === target);
+  const asked = notes.findIndex((x) => wanted.includes(midi(x)));
   const slide = (by: number) =>
     setStudio({ range: clip(start + by * Math.max(1, Math.floor(count / 2)), from, end) });
   return (

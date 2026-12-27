@@ -71,6 +71,12 @@ const SIXTH: readonly Lesson[] = [
   },
   { id: 'song', name: ['A whole song', 'Uma canção inteira', 'Una canción entera'], open: 'song' },
 ];
+/** The third level of grade 2, added in release 40: a hand for the melody and one for what goes under it. */
+const HANDS: readonly Lesson[] = [
+  { id: 'bass', name: ['The low notes', 'As notas graves', 'Las notas graves'], open: 'bass' },
+  { id: 'turns', name: ['Taking turns', 'À vez', 'Por turnos'], open: 'turns' },
+  { id: 'both', name: ['Both together', 'As duas juntas', 'Las dos juntas'], open: 'both' },
+];
 const SEVENTH: readonly Lesson[] = [
   { id: 'lead', name: ['The minor scale', 'A escala menor', 'La escala menor'], open: 'lead' },
   { id: 'dim', name: ['Three kinds of chord', 'Três tipos de acorde', 'Tres tipos de acorde'], open: 'dim' },
@@ -216,6 +222,12 @@ export const LEVELS: readonly Level[] = [
     name: ['Chords', 'Acordes', 'Acordes'],
     end: ['Play a whole song', 'Tocar uma canção inteira', 'Tocar una canción entera'],
     lessons: SIXTH,
+  },
+  {
+    grade: 2,
+    name: ['Melody and bass', 'Melodia e baixo', 'Melodía y bajo'],
+    end: ['Play a song with bass', 'Tocar uma canção com baixo', 'Tocar una canción con bajo'],
+    lessons: HANDS,
   },
   {
     grade: 3,
@@ -398,8 +410,40 @@ export const EARNED = {
   vito: 'travel',
   turca: 'ornament',
   minuet: 'whole',
+  // Two hands (duets.ts), each instrument in the order of the course.
+  'hands-mary': 'both',
+  'hands-joy': 'both',
+  'hands-star': 'both',
+  'hands-saints': 'both',
+  'hands-minuet': 'grand',
+  'hands-minor': 'grand',
+  'hands-mozart': 'trio',
+  'hands-french': 'off',
+  'hands-elise': 'pulse',
+  'hands-sonatina': 'touch',
+  'hands-arabesque': 'broken',
+  'hands-musette': 'round',
+  'hands-prelude': 'dominant',
+  'hands-sonata': 'close',
+  'hands-chopin': 'soft',
+  'thumb-mary': 'both',
+  'thumb-joy': 'both',
+  'thumb-star': 'both',
+  'thumb-saints': 'both',
+  'thumb-waltz': 'both',
+  'thumb-allegretto': 'lead',
+  'thumb-andante': 'lead',
+  'thumb-valse': 'swing',
+  'thumb-prelude': 'turn',
+  'thumb-tempo': 'gallop',
+  'thumb-minor': 'broken',
+  'thumb-study': 'broken',
+  'thumb-landler': 'round',
+  'thumb-dark': 'dominant',
+  'thumb-carcassi': 'close',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;
+export type DuetId = Extract<SongId, `hands-${string}` | `thumb-${string}`>;
 /** The grade whose lessons teach a song. */
 export const gradeOf = (id: SongId): Grade =>
   LEVELS.find((l) => l.lessons.some((x) => x.open === EARNED[id]))!.grade;

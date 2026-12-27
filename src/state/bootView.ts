@@ -56,6 +56,9 @@ const TRIAL_LESSONS = [
   'under',
   'song',
   // Level 7
+  'bass',
+  'turns',
+  'both',
   'lead',
   'dim',
   'turn',

@@ -4,7 +4,7 @@ import { Chart } from './Chart';
 import { Circle } from './Circle';
 import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
-import { Actions, Instrument, Page, type StepProps } from './parts';
+import { Actions, Instrument, Page, type Action, type StepProps } from './parts';
 import {
   barAt,
   beatUnder,
@@ -151,7 +151,9 @@ export function Quiz({
       }
       copy={!answered && (help.copy ?? copy)}
       stage={
-        card.circle ? (
+        card.sheet ? (
+          card.sheet
+        ) : card.circle ? (
           <Circle at={card.circle.at} center={answered ? card.circle.center : '?'} big />
         ) : card.chart ? (
           <Chart
@@ -516,6 +518,10 @@ interface TimeProps extends StepProps {
   span?: Span;
   /** Seconds to a beat, slower after each miss. */
   paces?: readonly number[];
+  /** Every note is shown on the instrument as its turn comes: for whoever cannot read it yet. */
+  guided?: boolean;
+  /** Another way on after a miss, instead of the help: `i` is the first note that went wrong. */
+  missed?: (i: number) => Action | undefined;
 }
 /** One line to play as it goes by: a bar to get ready, then a note each time its turn comes. */
 export function InTime({
@@ -535,6 +541,8 @@ export function InTime({
   meter,
   span,
   paces = PACES,
+  guided,
+  missed,
 }: TimeProps) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -624,6 +632,20 @@ export function InTime({
     : at === null
       ? -1
       : from.filter((b) => b <= at).length - 1;
+  /** The next one to play, while its key is shown: none that has gone by. */
+  const turn =
+    guided && on
+      ? tune.notes.findIndex(
+          (n, i) =>
+            n !== null &&
+            !tune.ties?.includes(i) &&
+            read?.notes[i] === undefined &&
+            exact(from[i] + tune.beats[i]) > (at ?? 0),
+        )
+      : -1;
+  const wanted = turn < 0 ? undefined : octave.at(tune.notes[turn]!);
+  /** What went wrong can be practised by itself, unless nothing was heard at all. */
+  const mend = over && !good && read && follow >= 0 ? missed?.(follow) : undefined;
   /** What is counted: beats, or in 6/8 eighth notes. */
   const here = at === null ? null : barAt(at, tune);
   const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
@@ -687,7 +709,8 @@ export function InTime({
             player={player}
             flats={tune.flats}
             hold={octave.hold}
-            grip={octave.show([])}
+            grip={octave.show(wanted === undefined ? [] : [wanted], tune.flats)}
+            target={wanted}
             lit={[]}
             guides={help.board}
             onTap={(n) => hit(n, performance.now())}
@@ -731,7 +754,7 @@ export function InTime({
                 run: () => start(round, good ? 0 : misses),
               },
           // An echo is for the ear.
-          ...(echo ? [] : [help.action]),
+          ...(mend ? [mend] : echo ? [] : [help.action]),
         ]}
       />
     </Page>

@@ -30,6 +30,8 @@ export interface Card {
   chart?: { chords: readonly Place[]; names: readonly string[]; hidden: readonly number[] };
   /** The circle of fifths instead of notes, with this key marked: so many sharps, or below nought flats; what stands in the middle is there once it has been answered. */
   circle?: { at: number; center: string };
+  /** Music for two hands instead of notes (Sheet.tsx). */
+  sheet?: ReactNode;
   /** About lengths: help is how these are counted. */
   rhythm?: Tune<Sound>;
   /** What is heard, where the notes on the staff do not say all of it. */

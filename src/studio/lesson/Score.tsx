@@ -59,7 +59,7 @@ interface Props {
 }
 
 /** Each clef's outline, and the staff space it names. */
-const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
+export const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
   treble: [CLEF, 1],
   bass: [BASS_CLEF, 3],
   tenor: [C_CLEF, 3],
@@ -81,7 +81,7 @@ export function Figure({ n, x, y, wide }: { n: number; x: number; y: number; wid
   ));
 }
 /** What joins the two staves of one instrument. */
-function Brace({ top, bottom }: { top: number; bottom: number }) {
+export function Brace({ top, bottom }: { top: number; bottom: number }) {
   const middle = (top + bottom) / 2;
   const half = (to: number) => {
     const k = Math.sign(to - middle);

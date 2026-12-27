@@ -897,6 +897,49 @@
   width: calc(var(--h) * var(--clef));
   background: var(--paper);
 }
+/* Which hand is the learner's, over a piece that goes by. */
+.ft-whose {
+  display: flex;
+  gap: 14px;
+  margin-block: -14px;
+}
+.ft-whose button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ft-dim);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ft-whose button[aria-pressed='true'] {
+  color: var(--ft-green);
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+/* Two staves are never drawn as small as a long line of one may be. */
+.ft-paper[data-hands]:not([data-size='big']) {
+  --least: min(var(--tall), 156px);
+}
+/* The hand that is not asked for now. */
+.ft-paper[data-hands] .ft-beside {
+  opacity: 0.4;
+}
+/* The instrument of a piece for two hands: one, or, where its keys would be too
+   narrow for a finger, a keyboard for each hand, the right one above. */
+.ft-keys {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ft-keys p {
+  margin: 0 0 8px;
+  color: var(--ft-dim);
+  font-size: 13px;
+  line-height: 1.2;
+}
 /* The keys round a circle, each a fifth from the next. */
 .ft-fifths {
   display: block;
@@ -1257,8 +1300,27 @@
   .ft-lesson .ft-page > * {
     flex: none;
   }
-  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum, .ft-drums, .ft-lane)) {
+  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-keys, .ft-drum, .ft-drums, .ft-lane)) {
     display: contents;
+  }
+  .ft-lesson .ft-keys,
+  .ft-lesson .ft-keys > div {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .ft-lesson .ft-keys {
+    margin-block: auto;
+  }
+  .ft-lesson .ft-keys .ft-board {
+    margin-block: 0;
+  }
+  .ft-lesson .ft-keys[data-two] .ft-board {
+    min-height: 84px;
+  }
+  .ft-lesson .ft-page:has(.ft-keys[data-two]) .ft-paper[data-grand] {
+    --tall: clamp(128px, 100cqh - 460px, 230px);
   }
   .ft-lesson .ft-board {
     flex: 0 1 auto;
@@ -1337,6 +1399,11 @@
     height: clamp(150px, 100cqh - 460px, 250px);
     margin-top: 4px;
   }
+  .ft-lesson .ft-keys[data-two] .ft-piano {
+    height: calc(50cqh - 122px);
+    max-height: none;
+    aspect-ratio: auto;
+  }
   .ft-duo svg {
     max-height: clamp(130px, 29cqh, 280px);
   }
@@ -1381,6 +1448,9 @@
     & > .ft-controls > .ft-paper[data-grand] {
       --tall: clamp(170px, 100dvh - 560px, 290px);
     }
+    & > .ft-controls > .ft-paper[data-hands] {
+      --tall: clamp(160px, 100dvh - 610px, 290px);
+    }
     & > .ft-stage {
       grid-area: stage;
       align-self: stretch;
@@ -1389,14 +1459,23 @@
       place-items: center;
       margin-top: 20px;
     }
-    & > .ft-stage > .ft-board {
+    & > .ft-stage > :is(.ft-board, .ft-keys) {
       width: min(100cqw, max(560px, 210cqh), 860px);
     }
+    /* Two hands lie further apart than one. */
+    & > .ft-stage > .ft-keys,
     & > .ft-stage > .ft-board:has(.ft-guitar) {
       width: 100cqw;
     }
     & > .ft-stage .ft-piano {
       max-height: calc(100cqh - 4px);
+    }
+    & > .ft-stage > .ft-keys[data-two] {
+      width: min(100cqw, 860px);
+    }
+    & > .ft-stage > .ft-keys[data-two] .ft-piano {
+      height: calc(50cqh - 34px);
+      aspect-ratio: auto;
     }
     & > .ft-stage .ft-guitar {
       height: min(100cqh - 4px, 330px);
@@ -1509,6 +1588,23 @@
   }
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: 116px;
+  }
+  .ft-lesson .ft-keys {
+    gap: 8px;
+  }
+  .ft-lesson .ft-keys p {
+    display: none;
+  }
+  .ft-lesson:has(.ft-paper[data-grand]) .ft-keys[data-two] .ft-board {
+    min-height: 70px;
+  }
+  .ft-lesson .ft-page:has(.ft-keys[data-two]) {
+    gap: 8px;
+    padding-bottom: 6px;
+    .ft-paper[data-grand] {
+      --tall: 92px;
+      padding-block: 4px;
+    }
   }
   .ft-lesson:has(.ft-paper[data-grand]) .ft-board {
     min-height: 100px;
@@ -1728,6 +1824,15 @@
   }
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: 110px;
+  }
+  .ft-lesson .ft-keys[data-two] {
+    gap: 8px;
+    & p {
+      display: none;
+    }
+    & .ft-piano {
+      height: calc(50dvh - 62px);
+    }
   }
   .ft-fifths:not([data-big]) {
     height: 150px;

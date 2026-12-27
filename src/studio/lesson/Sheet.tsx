@@ -1,0 +1,295 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useWords } from '../words';
+import { SIGN } from './glyphs';
+import { writeDuet, type Duet, type Hand } from './duet';
+import { columnsOf, figuresOf, layOut, S, type Look, type Placed, type Size } from './layOut';
+import { NoteShape, Tie } from './NoteShape';
+import { starts } from './pulse';
+import { Brace, CLEFS, Figure } from './Score';
+import { sizeOf } from './staff';
+import { usePlaces } from './usePlaces';
+
+interface Props {
+  duet: Duet;
+  look?: (part: number, event: number) => Look | undefined;
+  /** The beat to look at now, and whether it sounds or is still to be played. */
+  here?: { at: number; is: 'on' | 'next' };
+  /** The hand that is not the learner's now: paler. */
+  pale?: Hand;
+  eight?: boolean;
+  end?: boolean;
+  meter?: boolean;
+  size?: Size;
+  guides?: readonly { n: number; name: string }[];
+}
+/** The middle of the names beside the clef, in the drawing's units (Score.tsx). */
+const GUIDE_X = 52;
+const GUIDED = 8.85;
+/** How far the lower of two voices steps aside where their heads would touch. */
+const ASIDE = 12;
+/** A rest of one of two voices on a staff stands on its own side of it. */
+const REST = 2;
+
+/** Everything on one line of music for two hands, each part with the same beats under each other. */
+export function sheetOf(
+  duet: Duet,
+  { eight, meter, size, guides }: Pick<Props, 'eight' | 'meter' | 'size' | 'guides'> = {},
+) {
+  const { parts, grand, signature, bar = 4, up, unit } = duet;
+  const written = writeDuet(duet);
+  const more = {
+    bar,
+    up,
+    meter,
+    key: signature,
+    unit,
+    clef: grand ? ('grand' as const) : undefined,
+    guides: guides?.map((g) => g.n),
+  };
+  const columns = columnsOf(written, { ...more, size });
+  const under = eight ? 'eight' : 'plain';
+  const lay = (within?: readonly [number, number]) =>
+    written.map((notes, i) =>
+      layOut(notes, under, size, {
+        ...more,
+        columns,
+        stems: parts[i].stems,
+        part: { staff: grand ? (parts[i].hand === 'left' ? 'lower' : 'upper') : undefined, within },
+      }),
+    );
+  const alone = lay();
+  return {
+    columns,
+    lines: lay([
+      Math.min(...alone.map((l) => l.within[0])),
+      Math.max(...alone.map((l) => l.within[1])),
+    ]),
+  };
+}
+
+/** One line of music for two hands: the piano's two staves, or one with a voice for the fingers and one for the thumb. */
+export function Sheet({
+  duet,
+  look = () => undefined,
+  here,
+  pale,
+  eight,
+  end,
+  meter,
+  size,
+  guides,
+}: Props) {
+  const { w } = useWords();
+  const place = usePlaces();
+  const { parts, grand, bar = 4, unit } = duet;
+  const { columns, lines } = sheetOf(duet, { eight, meter, size, guides });
+  const [{ width, height, y, clef: room, signs, staves, guides: guided }] = lines;
+  const begin = parts.map((p) => starts(p.events.map((e) => e.beats)));
+  const beats = [...columns.at.keys()];
+  const figures = figuresOf(bar, unit);
+  const [high, deep] = [y(4), y(staves.at(-1)!)];
+  const every = staves.flatMap((base) => [0, 1, 2, 3, 4].map((line) => base + line));
+  const window = useRef<HTMLDivElement>(null);
+  const [long, setLong] = useState(false);
+  const at = here && beats.filter((b) => b <= here.at).at(-1);
+  // As one line does (Score.tsx): the clef stays, and the music moves up to it before it runs out of sight.
+  useEffect(() => {
+    const el = window.current!;
+    const over = el.scrollWidth > el.clientWidth + 1;
+    setLong(over);
+    if (!over) return;
+    if (at === undefined) return el.scrollTo({ left: 0 });
+    const space = el.clientHeight / height;
+    const ahead = beats[Math.min(beats.indexOf(at) + 2, beats.length - 1)];
+    const { left, wide } = columns.at.get(ahead)!;
+    const to = (columns.at.get(at)!.left - room) * space;
+    if ((left + wide) * space > el.scrollLeft + el.clientWidth || to < el.scrollLeft)
+      el.scrollTo({ left: to });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the beat to look at is another
+  }, [at]);
+  const names: Record<Hand, string> = grand
+    ? {
+        right: w('Right hand', 'Mão direita', 'Mano derecha'),
+        left: w('Left hand', 'Mão esquerda', 'Mano izquierda'),
+      }
+    : {
+        right: w('Fingers', 'Dedos', 'Dedos'),
+        left: w('Thumb', 'Polegar', 'Pulgar'),
+      };
+  const said = lines
+    .map(
+      ({ placed }, p) =>
+        names[parts[p].hand] +
+        ': ' +
+        placed
+          .filter((n) => !n.hidden)
+          .map(
+            (n) =>
+              (n.n === null
+                ? w('rest', 'pausa', 'silencio')
+                : n.heads
+                    .map((h) =>
+                      place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined),
+                    )
+                    .join(' + ')) +
+              ' · ' +
+              sizeOf(n.beats!),
+          )
+          .join(', '),
+    )
+    .join('. ');
+  /** Where two voices on one staff stand a step apart, or on the same place with other heads, the lower one steps aside. */
+  const aside = (p: number, i: number) => {
+    if (grand || parts[p].stems !== 'down') return 0;
+    const mine = lines[p].placed[i];
+    return parts.some((other, q) => {
+      if (q === p || other.stems !== 'up') return false;
+      const k = begin[q].indexOf(begin[p][i]);
+      const theirs = k < 0 ? undefined : lines[q].placed[k];
+      return (
+        theirs &&
+        theirs.n !== null &&
+        mine.n !== null &&
+        theirs.heads.some((a) => mine.heads.some((b) => Math.abs(a.at - b.at) === 0.5))
+      );
+    })
+      ? ASIDE
+      : 0;
+  };
+  const staff = (from: number, to: number) => (
+    <>
+      {every.map((line) => (
+        <path key={line} d={`M${from} ${y(line)}H${to}`} />
+      ))}
+      {guided.map((at) => (
+        <path
+          key={'guide' + at}
+          className="ft-guide"
+          data-off={!every.includes(at) || undefined}
+          d={`M${from} ${y(at)}H${to}`}
+        />
+      ))}
+    </>
+  );
+  /** Of two voices on a staff each has its rests on its own side. */
+  const rested = (note: Placed, stems?: 'up' | 'down'): Placed =>
+    note.n === null && stems && !grand ? { ...note, base: note.base + (stems === 'up' ? REST : -REST) } : note;
+  const now = at === undefined ? undefined : columns.at.get(at)!;
+  return (
+    <div
+      className="ft-paper"
+      data-size={size}
+      data-grand={grand || undefined}
+      data-hands
+      // Two hands need the whole width of a wide screen, however short the line is.
+      data-long={size !== 'big' || undefined}
+    >
+      <div
+        ref={window}
+        className="ft-score"
+        style={
+          {
+            '--ratio': width / height,
+            '--clef': room / height,
+            '--floor': guides?.length ? `min(${height * GUIDED}px, var(--tall))` : undefined,
+          } as CSSProperties
+        }
+        role="img"
+        tabIndex={long ? 0 : undefined}
+        aria-label={w('Staff: ', 'Pauta: ', 'Pentagrama: ') + said}
+      >
+        <div>
+          <svg viewBox={`0 0 ${width * S} ${height * S}`} aria-hidden="true">
+            {now && (
+              <rect
+                className="ft-here"
+                data-look={here!.is}
+                x={now.left * S}
+                y={2}
+                width={now.wide * S}
+                height={height * S - 4}
+                rx={5}
+              />
+            )}
+            <g className="ft-lines">
+              {staff(room * S - 1, width * S - 6)}
+              {[...columns.at.values()].map(
+                ({ bar }, i) => bar !== undefined && <path key={i} d={`M${bar * S} ${high}V${deep}`} />,
+              )}
+              <path d={`M${width * S - (end ? 11 : 6.5)} ${high}V${deep}`} />
+              {end && <path className="ft-thick" d={`M${width * S - 7.5} ${high}V${deep}`} />}
+            </g>
+            {meter &&
+              staves.map((base) =>
+                figures.map((n, i) => (
+                  <Figure
+                    key={base + '/' + i}
+                    n={n}
+                    x={room * S + 1}
+                    y={y(base + (i ? 1 : 3))}
+                    wide={figures[0] > 9}
+                  />
+                )),
+              )}
+            {lines.map(({ placed, foot }, p) => (
+              <g key={p} className={pale === parts[p].hand ? 'ft-beside' : undefined}>
+                {placed.map(
+                  (note, i) =>
+                    !note.hidden && (
+                      <g key={i} transform={aside(p, i) ? `translate(${aside(p, i)} 0)` : undefined}>
+                        <NoteShape note={rested(note, parts[p].stems)} y={y} look={look(p, i)} foot={foot} />
+                      </g>
+                    ),
+                )}
+                {placed.flatMap((note, i) =>
+                  parts[p].events[i].notes.flatMap((x, k) => {
+                    const from = parts[p].events[i - 1]?.notes.findIndex((b) => b.n === x.n) ?? -1;
+                    if (!x.held || from < 0) return [];
+                    const before = placed[i - 1];
+                    return (
+                      <Tie
+                        key={i + '/' + k}
+                        from={{ ...before, at: before.heads[from].at }}
+                        to={{ ...note, at: note.heads[k].at }}
+                        y={y}
+                      />
+                    );
+                  }),
+                )}
+              </g>
+            ))}
+          </svg>
+          <svg className="ft-clef" viewBox={`0 0 ${room * S} ${height * S}`} aria-hidden="true">
+            <g className="ft-lines">
+              {staff(6, room * S + 1)}
+              {grand && <path d={`M6 ${high}V${deep}`} />}
+            </g>
+            {grand && <Brace top={high} bottom={deep} />}
+            {staves.map((base, i) => {
+              const [path, on] = CLEFS[i ? 'bass' : 'treble'];
+              return (
+                <path key={base} d={path} transform={`translate(${grand ? 9 : 8} ${y(base + on)})`} />
+              );
+            })}
+            {signs.map(({ at, x, sign }) => (
+              <path key={at} d={SIGN[sign]} transform={`translate(${x * S} ${y(at)})`} />
+            ))}
+            {guides?.map(({ name }, i) => (
+              <g key={name + i} className="ft-guide-name">
+                <rect x={GUIDE_X - 13} y={y(guided[i]) - 7} width={26} height={14} rx={7} />
+                <text x={GUIDE_X} y={y(guided[i]) + 4.5}>
+                  {name}
+                </text>
+              </g>
+            ))}
+            {eight && (
+              <text x={20} y={y(-2.75)}>
+                8
+              </text>
+            )}
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}

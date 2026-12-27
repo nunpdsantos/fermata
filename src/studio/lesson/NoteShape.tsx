@@ -69,12 +69,13 @@ export const Slurs = ({ placed, slurs, y }: Pick<ReturnType<typeof layOut>, 'pla
   });
 
 const DOTTED = [0.75, 1.5, 3, 6];
+/** From a head to the one on the other side of its stem. */
+const ASIDE = 11.8;
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
 export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
-  const { n, beats, name, heads, at, base, up, tip, beam, mark, markAt, grace, graceAt } = note;
+  const { n, beats, name, heads, at, base, up, tip, root, beam, mark, markAt, grace, graceAt } = note;
   const { beams = [], three } = 'beams' in note ? note : {};
   const cx = middle(note);
-  const cy = y(at);
   const x = cx + (up ? STEM_X : -STEM_X);
   const open = (beats ?? 1) >= 2;
   const under = name && (
@@ -102,12 +103,18 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
     );
   return (
     <g className="ft-head" data-look={look}>
-      {heads.map(({ at, sign, base }) => (
-        <g key={at} transform={`translate(${cx} ${y(at)})`}>
+      {heads.map(({ at, sign, base, aside, back }) => (
+        <g key={at} transform={`translate(${cx + (aside ? (up ? ASIDE : -ASIDE) : 0)} ${y(at)})`}>
           {ledgers(at - base).map((line) => (
             <path key={line} className="ft-ledger" d={`M-10 ${(at - base - line) * S}h20`} />
           ))}
-          {sign && <path className="ft-solid" d={SIGN[sign]} transform="translate(-18 0)" />}
+          {sign && (
+            <path
+              className="ft-solid"
+              d={SIGN[sign]}
+              transform={`translate(${-18 - back * 9 - (aside && up ? ASIDE : 0)} 0)`}
+            />
+          )}
           <ellipse
             rx={beats! >= 4 ? 7.2 : open ? 5.6 : 6.4}
             ry={beats! >= 4 ? 4.2 : open ? 3.7 : 4.5}
@@ -117,9 +124,17 @@ export function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
         </g>
       ))}
       {/* Half as long again: the dot stands in a space, never on a line. */}
-      {DOTTED.includes(beats!) && <circle cx={cx + 11.5} cy={at % 1 === 0 ? cy - 5 : cy} r={2} />}
+      {DOTTED.includes(beats!) &&
+        heads.map(({ at }) => (
+          <circle
+            key={at}
+            cx={cx + 11.5 + (up && heads.some((h) => h.aside) ? ASIDE : 0)}
+            cy={y(at) - (at % 1 === 0 ? 5 : 0)}
+            r={2}
+          />
+        ))}
       {note.short && <circle cx={cx} cy={y(dotAt(at, up))} r={2.1} />}
-      {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${cy + (up ? -1.6 : 1.6)}V${y(tip)}`} />}
+      {beats && beats < 4 && <path className="ft-stem" d={`M${x} ${y(root) + (up ? -1.6 : 1.6)}V${y(tip)}`} />}
       {tails(beats) > 0 && !beam && (
         <path
           className="ft-solid"
