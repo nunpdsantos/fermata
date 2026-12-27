@@ -120,29 +120,27 @@ export default function Home() {
               here={!players && !practice}
               open={() => showCourse(true)}
             />
-            <div className="ft-skills">
-              {SKILLS.map((skill) => {
-                const own = stepsIn(skill, grade);
-                const here = !players && own.some((x) => x.id === practice?.id);
-                return (
-                  <Line
-                    key={skill.id}
-                    name={w(...skill.name)}
-                    short={skill.short && w(...skill.short)}
-                    done={own.filter((x) => steps[x.id]).length}
-                    all={own.length}
-                    notes={own.map(({ id }) => ({
-                      id,
-                      done: !!steps[id],
-                      next: (here ? practice!.id : nextIn(own, steps)?.id) === id,
-                      filled: id === filled,
-                    }))}
-                    here={here}
-                    open={() => showSkill(skill.id)}
-                  />
-                );
-              })}
-            </div>
+            {SKILLS.map((skill) => {
+              const own = stepsIn(skill, grade);
+              const here = !players && own.some((x) => x.id === practice?.id);
+              return (
+                <Line
+                  key={skill.id}
+                  name={w(...skill.name)}
+                  short={skill.short && w(...skill.short)}
+                  done={own.filter((x) => steps[x.id]).length}
+                  all={own.length}
+                  notes={own.map(({ id }) => ({
+                    id,
+                    done: !!steps[id],
+                    next: (here ? practice!.id : nextIn(own, steps)?.id) === id,
+                    filled: id === filled,
+                  }))}
+                  here={here}
+                  open={() => showSkill(skill.id)}
+                />
+              );
+            })}
           </div>
           <section
             className="ft-more"
