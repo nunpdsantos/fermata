@@ -308,27 +308,32 @@ describe('A whole piece', () => {
       expect(ready()).toBe(true);
     },
   );
-  it.each(['piano', 'guitar'] as const)(
-    'on the %s is read in halves with both hands, and then played whole',
-    async (instrument) => {
-      useAppStore.setState({ instrument });
-      const { piece, half } = WHOLE[instrument];
-      const low = instrument === 'piano' ? 60 : 48;
-      const halves = [wholeOf(piece.lines.slice(0, half)), wholeOf(piece.lines.slice(half))];
-      for (const [i, step] of (['one', 'two'] as const).entries()) {
+  // Each by itself: with all of its notes one after another they take a busy computer long.
+  describe.each(['piano', 'guitar'] as const)('on the %s, with both hands,', (instrument) => {
+    const { piece, half } = WHOLE[instrument];
+    const low = instrument === 'piano' ? 60 : 48;
+    it.each([
+      ['one', piece.lines.slice(0, half), '✓Half way there'],
+      ['two', piece.lines.slice(half), '✓And now it is home'],
+    ] as const)(
+      'half %s is read',
+      async (step, lines, won) => {
+        useAppStore.setState({ instrument });
         open('whole', step);
-        for (const { notes } of momentsOf(pressesOf(halves[i]))) await press(...notes.map((n) => n + low));
-        expect(heading()).toBe(['✓Half way there', '✓And now it is home'][i]);
-        expect(ready()).toBe(true);
-        cleanup();
-      }
+        for (const { notes } of momentsOf(pressesOf(wholeOf(lines))))
+          await press(...notes.map((n) => n + low));
+        expect([heading(), ready()]).toEqual([won, true]);
+      },
+      30_000,
+    );
+    it('it is played whole', async () => {
+      useAppStore.setState({ instrument });
       const pace = PACES[0] * piece.slow! * FEELS[piece.lines[0].unit ?? 1].pace;
       open('whole', 'whole');
       await performTwo('Start', wholeOf(piece.lines), pace, { low });
       expect([ready(), heading()]).toEqual([true, '✓You played a whole piece!']);
-    },
-    30_000,
-  );
+    }, 30_000);
+  });
 });
 
 it('in Portuguese the notes and the chords have their names', async () => {
