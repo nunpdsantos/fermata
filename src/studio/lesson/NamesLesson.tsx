@@ -47,6 +47,7 @@ function Up({ player, done }: StepProps) {
   const { w, noteName, lang } = useWords();
   const octave = useOctave(player);
   const green = useGreen(player);
+  const say = usePhrases();
   const [found, setFound] = useState(0);
   const [miss, setMiss] = useState<number | null>(null);
   const run = UP.map(octave.at);
@@ -70,9 +71,11 @@ function Up({ player, done }: StepProps) {
       title={
         finished
           ? w('Seven names, then ', 'Sete nomes, e outra vez ', 'Siete nombres, y otra vez ') + c
-          : miss !== null || !found
-            ? green
-            : w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(run[found - 1]))
+          : miss !== null
+            ? say.green(noteName(atMidi(run[found])))
+            : !found
+              ? green
+              : w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(run[found - 1]))
       }
       copy={
         finished
@@ -340,7 +343,8 @@ function Read({ player, done }: StepProps) {
   function tap(n: number) {
     player.stop();
     if (finished) return;
-    const ok = same(n, tune[found]);
+    // A tune has its own octave: the name alone is not the note.
+    const ok = n === tune[found];
     setLast({ n, ok });
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
@@ -348,6 +352,7 @@ function Read({ player, done }: StepProps) {
     if (found + 1 === tune.length) done();
   }
   const slip = last && !last.ok;
+  const octaveOff = slip && !finished && same(last.n, tune[found]);
   return (
     <Page
       label={`${w('Read and play', 'Lê e toca', 'Lee y toca')} · ${found} / ${tune.length}`}
@@ -362,10 +367,16 @@ function Read({ player, done }: StepProps) {
           <cite>
             {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
           </cite>
+        ) : octaveOff ? (
+          last.n > tune[found] ? (
+            w('The right name, too high.', 'O nome certo, agudo demais.', 'El nombre sí, demasiado agudo.')
+          ) : (
+            w('The right name, too low.', 'O nome certo, grave demais.', 'El nombre sí, demasiado grave.')
+          )
         ) : slip ? (
           w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(last.n)) + '.'
         ) : (
-          !found && w('Then follow the names.', 'Depois segue os nomes.', 'Luego sigue los nombres.')
+          !found && w('The low one; then follow.', 'O grave; depois segue.', 'El grave; luego sigue.')
         )
       }
       call={!finished}

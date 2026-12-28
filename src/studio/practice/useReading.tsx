@@ -728,6 +728,14 @@ export function useReading(step: LineStep, player: Player): Screens {
           {...props}
           label={say.name}
           ask={say.what}
+          copy={
+            step === 'keys' &&
+            w(
+              'Every ♯ or ♭ beside the clef counts.',
+              'Cada ♯ ou ♭ junto à clave conta.',
+              'Cada ♯ o ♭ junto a la clave cuenta.',
+            )
+          }
           cards={made.say.map((x): Card => {
             const [note] = write({ notes: [x.note], flats: x.flats, signature: x.signature });
             return {

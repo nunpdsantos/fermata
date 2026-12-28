@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
 import { Board, type Mark } from '../Board';
 import { fromSymbol, tone, type Voicing } from '../music';
@@ -52,8 +61,18 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
   const { w } = useWords();
   const where = useContext(Where);
   const before = useContext(Before);
+  /** By keyboard, what was pressed may be gone or off now ("Another note"): the way goes on from the question. */
+  const kept = ({ detail, currentTarget }: MouseEvent<HTMLElement>) => {
+    if (detail) return;
+    requestAnimationFrame(() => {
+      const { activeElement: at } = document;
+      if (currentTarget.isConnected && (!at || at === document.body || at.matches(':disabled')))
+        currentTarget.querySelector('h1')?.focus({ preventScroll: true });
+    });
+  };
+  const count = COUNTED.exec(label)?.[0];
   return (
-    <div className="ft-page">
+    <div className="ft-page" onClick={kept}>
       <section className="ft-controls">
         <div className="ft-context">
           <p className="ft-overline">
@@ -73,6 +92,8 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
             {title}
           </h1>
           <p className="ft-copy">{copy}</p>
+          {/* "And the next" twice running would not be read out twice: the count is said with it. */}
+          {count && <span className="sr-only">{count}</span>}
         </div>
         {children}
       </section>

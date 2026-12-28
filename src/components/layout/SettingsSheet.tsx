@@ -145,9 +145,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         {solfegeLanguage(language) && (
           <div className="flex flex-col items-start gap-1.5 pt-1" data-testid="solfege-setting">
             <ChoiceChip pressed={showSolfege} onClick={() => setShowSolfege(!showSolfege)} aria-describedby="solfege-hint">
-              {t('solfege.setting')}
+              {t(studio ? 'solfege.settingStudio' : 'solfege.setting')}
             </ChoiceChip>
-            <p id="solfege-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t('solfege.hint')}</p>
+            <p id="solfege-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t(studio ? 'solfege.hintStudio' : 'solfege.hint')}</p>
           </div>
         )}
       </SettingRow>

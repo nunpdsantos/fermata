@@ -53,7 +53,7 @@ describe('The staff', () => {
     expect(heading()).toBe('Tap the green key');
     expect(all('.ft-unknown')).toHaveLength(5);
     await press(60, 65);
-    expect(heading()).toBe('✗Tap the green key');
+    expect(heading()).toBe('✗Tap the green D');
     expect(all('.ft-head')).toHaveLength(1);
     await press(62, 64, 65, 67);
     expect(all('.ft-unknown')).toHaveLength(0);

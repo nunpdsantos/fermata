@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { HandsInTime, ReadHands } from '../lesson/BothHands';
-import { wholeOf, type Hand } from '../lesson/duet';
+import { needsPedal, wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { Bookmark } from '../lesson/place';
@@ -12,6 +12,7 @@ import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
 import { songAt, songPlayed, useFront } from './front';
+import { PART } from './opening';
 import { useEarned, useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
 
@@ -44,7 +45,23 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const next = useNext(piece.id, shelf);
   useNewcomerSolfege();
   const { name } = piece;
-  const title = <cite>{typeof name === 'string' ? name : w(...name)}</cite>;
+  const only = PART[piece.id];
+  const title = (
+    <>
+      <cite>{typeof name === 'string' ? name : w(...name)}</cite>
+      {only && ', ' + w(...only)}
+    </>
+  );
+  /** Said before the hand that has to do it plays. */
+  const pedal =
+    player.piano &&
+    id !== 'right' &&
+    piece.lines.some(needsPedal) &&
+    w(
+      'On a real piano, the pedal holds the bass.',
+      'Num piano a sério, o pedal segura o baixo.',
+      'En un piano real, el pedal sostiene el bajo.',
+    );
   const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
   const to = (step: number, part: number | null = null) => {
@@ -114,7 +131,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
               label={label(names[id])}
               hands={HANDS[id]}
               guided={guided}
-              copy={title}
+              copy={pedal || title}
               won={
                 id === 'both'
                   ? player.piano

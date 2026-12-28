@@ -64,7 +64,9 @@ describe('the list', () => {
     expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
     expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
       ...Array(3).fill(null),
-      ...Array(2).fill('Lesson: The dot'),
+      'Lesson: The dot',
+      // Of this one the app has the refrain, and says so.
+      'Refrain · Lesson: The dot',
       'Lesson: A little dance',
       ...Array(2).fill('Lesson: Three more notes'),
       ...Array(5).fill('Lesson: Two keys'),

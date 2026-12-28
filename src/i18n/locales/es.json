@@ -1244,7 +1244,9 @@
   },
   "solfege": {
     "setting": "Mostrar también Do, Re, Mi",
-    "hint": "Añade Do, Re, Mi junto a las letras. Los nombres de los acordes y las lecciones siguen usando las letras (C = Do)."
+    "hint": "Añade Do, Re, Mi junto a las letras. Los nombres de los acordes y las lecciones siguen usando las letras (C = Do).",
+    "settingStudio": "Do, Re, Mi en las teclas",
+    "hintStudio": "Las teclas y las lecciones dicen Do, Re, Mi. Los acordes siguen con letras (C = Do)."
   },
   "progression": {
     "open": "Progresión",

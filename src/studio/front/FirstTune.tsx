@@ -3,8 +3,9 @@ import { OCTAVE } from '../lesson/highLow';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
 import { Shape } from '../lesson/Shape';
 import { useOctave } from '../lesson/useOctave';
+import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
-import { tone } from '../music';
+import { atMidi, tone } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import { finishTune, showTune, skipTune, tuneAt, useFront } from './front';
@@ -13,7 +14,8 @@ import './front.css';
 
 /** The first screen: no question, one lit key, and a tune everybody knows after fifteen taps. */
 export default function FirstTune() {
-  const { w } = useWords();
+  const { w, noteName } = useWords();
+  const say = usePhrases();
   const player = usePlayer();
   const octave = useOctave(player);
   /** Left half-way, it goes on from the same note. */
@@ -55,13 +57,15 @@ export default function FirstTune() {
           title={
             finished
               ? w('You played it!', 'Tocaste-a!', '¡La has tocado!')
-              : miss !== null || !found
-                ? piano
-                  ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
-                  : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
-                : found < 7
-                  ? w('And the next', 'E a seguinte', 'Y la siguiente')
-                  : w('Know this one?', 'Conheces esta?', '¿La conoces?')
+              : miss !== null
+                ? say.green(noteName(atMidi(tune[found])))
+                : !found
+                  ? piano
+                    ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
+                    : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
+                  : found < 7
+                    ? w('And the next', 'E a seguinte', 'Y la siguiente')
+                    : w('Know this one?', 'Conheces esta?', '¿La conoces?')
           }
           copy={
             finished ? (

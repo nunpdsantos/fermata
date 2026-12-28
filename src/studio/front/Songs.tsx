@@ -19,6 +19,7 @@ import { DUETS } from './duets';
 import { lineOf, lineWith } from './excerpt';
 import { showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
+import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
 import { PieceForTwo } from './PieceForTwo';
 import { useEarned, useNext, useTitleFirst } from './useWay';
@@ -60,6 +61,18 @@ function List() {
   const played = (of: readonly { id: SongId }[]) => of.filter(({ id }) => known.includes(id)).length;
   const inGrade = <T extends { id: SongId }>(of: readonly T[], g: Grade) =>
     of.filter(({ id }) => gradeOf(id) === g);
+  /** Under its name: that it is not all of it, and what is still to come of it. */
+  const about = (id: SongId) => {
+    const part = PART[id];
+    return [
+      part && w(...part).replace(/^\p{L}/u, (c) => c.toUpperCase()),
+      known.includes(id)
+        ? !timed.includes(id) && w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso')
+        : !earned(id) && w('Lesson: ', 'Aula: ', 'Lección: ') + w(...lessonOf(id).name),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
   const kinds = [
     {
       name:
@@ -107,15 +120,7 @@ function List() {
                           {known.includes(song.id) && (
                             <i aria-label={w(', played whole', ', tocada inteira', ', tocada entera')}> ✓</i>
                           )}
-                          {known.includes(song.id) && !timed.includes(song.id) && (
-                            <small>{w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso')}</small>
-                          )}
-                          {!earned(song.id) && !known.includes(song.id) && (
-                            <small>
-                              {w('Lesson: ', 'Aula: ', 'Lección: ')}
-                              {w(...lessonOf(song.id).name)}
-                            </small>
-                          )}
+                          {about(song.id) && <small>{about(song.id)}</small>}
                         </span>
                         <span aria-hidden="true">›</span>
                       </button>
@@ -159,7 +164,13 @@ function Whole({ song }: { song: Song }) {
   const screen = `${part}/${timed}`;
   const page = useTitleFirst(screen);
   const frame = useFresh<HTMLDivElement>(screen);
-  const name = <cite>{useTitle()(song)}</cite>;
+  const only = PART[song.id];
+  const name = (
+    <>
+      <cite>{useTitle()(song)}</cite>
+      {only && ', ' + w(...only)}
+    </>
+  );
   /** Not read yet: the green key shows the way. */
   const guided = !useEarned()(song.id);
   const next = useNext(song.id, shelfOf(song.id, SONGS));

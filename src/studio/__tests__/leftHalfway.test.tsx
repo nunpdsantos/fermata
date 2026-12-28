@@ -57,7 +57,7 @@ describe('the first tune, left half-way', () => {
     cleanup();
     render(<front.Home />);
     expect(heading()).toBe('Your first tune');
-    await click('Carry on · 8 / 15');
+    await click('Carry on · 7 / 15');
     cleanup();
     render(<FirstTune />);
     for (let i = 7; i < 15; i++) await act(async () => void fireEvent.click(target(), { detail: 0 }));

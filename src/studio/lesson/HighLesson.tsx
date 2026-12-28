@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { tone } from '../music';
 import { showPath } from '../session';
 import { useWords } from '../words';
 import { HIGH, LOW, moveTo, OCTAVE, PAIRS, speed, TUNE, wavePath, type Move } from './highLow';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
-import { finishLesson, startAgain, usePlace } from './place';
+import { Bookmark, finishLesson, startAgain, usePlace } from './place';
 import { Shape } from './Shape';
 import { ARROW, useHunt } from './useHunt';
 import { useOctave } from './useOctave';
@@ -73,7 +73,9 @@ function Ear({ player, done }: StepProps) {
   const { w } = useWords();
   const octave = useOctave(player);
   const { runs } = usePlace('high');
-  const [level, setLevel] = useState(0);
+  /** Left half-way, it goes on from the pair that was next. */
+  const mark = useContext(Bookmark);
+  const [level, setLevel] = useState(mark.from < PAIRS.length ? mark.from : 0);
   /** Which pair of the level: a miss brings another. */
   const [turn, setTurn] = useState(runs);
   const [listened, listen] = useState(false);
@@ -110,7 +112,10 @@ function Ear({ player, done }: StepProps) {
     }
     player.stop();
     setAnswer(i);
-    if (i === higher && level === PAIRS.length - 1) done();
+    if (i !== higher) return;
+    const all = level === PAIRS.length - 1;
+    mark.keep(all ? 0 : level + 1);
+    if (all) done();
   }
   const closer = [
     w('Which one is higher?', 'Qual delas é a mais aguda?', '¿Cuál de las dos es más aguda?'),

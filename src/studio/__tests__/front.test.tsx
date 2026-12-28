@@ -144,7 +144,8 @@ describe.each([
     expect(heading()).toBe(ask);
     expect(calls()).toBe(1);
     await press(low + 12);
-    expect(heading()).toBe('✗' + ask);
+    // By its name now: green alone says nothing to some eyes.
+    expect(heading()).toBe('✗Tap the green E');
     expect(document.querySelector('[data-mark="wrong"]')).toBeTruthy();
     expect(screen.queryByText('1 / 15')).toBeNull();
     for (const [i, n] of ODE.entries()) {

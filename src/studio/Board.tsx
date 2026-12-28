@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { StaffNotation } from '../components/notation/StaffNotation';
 import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
 import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers';
@@ -57,6 +57,36 @@ interface Props {
   guides?: Voicing;
   /** A scale: with "More frets", every place on the neck where one of its notes is. */
   whole?: boolean;
+}
+/** The key or fret an arrow leads to from `at`, on the piano by its number, on the neck by its place in the grid. */
+export function stepFrom(key: string, at: number, count: number, wide?: number): number | null {
+  const to =
+    key === 'ArrowRight'
+      ? at + 1
+      : key === 'ArrowLeft'
+        ? at - 1
+        : key === 'Home'
+          ? wide
+            ? at - (at % wide)
+            : 0
+          : key === 'End'
+            ? wide
+              ? at - (at % wide) + wide - 1
+              : count - 1
+            : key === 'ArrowDown'
+              ? at + (wide ?? -1)
+              : key === 'ArrowUp'
+                ? at - (wide ?? -1)
+                : null;
+  if (to === null || to < 0 || to >= count) return null;
+  // On the neck a string ends where it ends.
+  if (
+    wide &&
+    (key === 'ArrowRight' || key === 'ArrowLeft') &&
+    Math.floor(to / wide) !== Math.floor(at / wide)
+  )
+    return null;
+  return to;
 }
 export interface Mark {
   n: number;
@@ -139,6 +169,8 @@ export function Board({
   const middle = ns.reduce((a, b) => a + b, 0) / notes.length;
   const { noteOn, noteOff } = useAudio();
   const touches = useRef(new Map<number, number>());
+  /** The key or fret the keyboard is on: the instrument is one stop of Tab, and the arrows go along it. */
+  const [focused, setFocused] = useState<string | null>(null);
   useEffect(() => {
     const active = touches.current;
     function release() {
@@ -166,6 +198,36 @@ export function Board({
       if (![...touches.current.values()].includes(k)) noteOff(k);
     });
   }
+  const idOf = (n: number, row?: number, fret?: number) => (row === undefined ? String(n) : row + '/' + fret);
+  /** Where Tab comes in: where it was, or on what is asked for, or on the first note shown. */
+  const tabStop = (() => {
+    const within = (n: number, stop?: { row: number; fret: number }) =>
+      stop ? frets.includes(stop.fret) : n >= visible[0] && n <= visible.at(-1)!;
+    const shown = [...notes.keys()].filter((i) => within(ns[i], piano ? undefined : stops[i]));
+    const i = shown.find((i) => wanted.includes(ns[i])) ?? shown[0];
+    const [row, fret] = (focused ?? '').split('/').map(Number);
+    if (focused && within(row, piano ? undefined : { row, fret })) return focused;
+    if (i !== undefined) return piano ? idOf(ns[i]) : idOf(ns[i], stops[i].row, stops[i].fret);
+    return piano ? idOf(visible[0]) : idOf(0, low ? 0 : 5, frets[0]);
+  })();
+  function walk(e: KeyboardEvent<HTMLElement>) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button[data-midi]')];
+    const to = stepFrom(
+      e.key,
+      all.indexOf(e.target as HTMLElement),
+      all.length,
+      piano ? undefined : frets.length,
+    );
+    if (to === null) return;
+    e.preventDefault();
+    all[to].focus();
+  }
+  const keys = {
+    onKeyDown: walk,
+    onBlur: (e: React.FocusEvent<HTMLElement>) =>
+      !e.currentTarget.contains(e.relatedTarget) && setFocused(null),
+  };
   const written = (note: PitchedNote) => (sol && solfegeName(note, lang)) || nameOf(note);
   const openAt = openLabel + (capo ? ' · Capo ' + capo : '');
   /** A key, or a place on the neck, in words. The name written on it comes first, when that is not the letter. */
@@ -189,6 +251,7 @@ export function Board({
     const open = fret === capo;
     const on = held.has(n) || sounding.includes(n);
     const marked = marks.find((m) => m.n === n);
+    const sign = marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
     const guide =
       !!again ||
       (!!guides &&
@@ -207,6 +270,8 @@ export function Board({
         data-target={(selected && wanted.includes(n)) || undefined}
         data-mark={marked ? (marked.wrong ? 'wrong' : marked.step ? 'step' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
+        tabIndex={idOf(n, row, fret) === tabStop ? 0 : -1}
+        onFocus={() => setFocused(idOf(n, row, fret))}
         aria-label={placeOf(note, row, fret)}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
@@ -228,9 +293,7 @@ export function Board({
         }}
       >
         {(selected && (canReveal || quiet)) || on || wanted.includes(n) || marked ? (
-          <span>
-            {fitted(marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '', piano && !white(n))}
-          </span>
+          <span data-long={sign.length > 2 || undefined}>{fitted(sign, piano && !white(n))}</span>
         ) : guide ? (
           <em>{text}</em>
         ) : open ? (
@@ -331,7 +394,13 @@ export function Board({
         </div>
       )}
       {piano ? (
-        <div className="ft-piano" style={{ '--keys': visible.length } as React.CSSProperties}>
+        <div
+          className="ft-piano"
+          role="group"
+          aria-label={w('Piano keys', 'Teclas do piano', 'Teclas del piano')}
+          style={{ '--keys': visible.length } as React.CSSProperties}
+          {...keys}
+        >
           {visible.map((n, i) => (
             <div key={n}>
               {key(n)}
@@ -348,7 +417,12 @@ export function Board({
               </span>
             ))}
           </div>
-          <div className="ft-neck">
+          <div
+            className="ft-neck"
+            role="group"
+            aria-label={w('Guitar neck', 'Braço da guitarra', 'Mástil de la guitarra')}
+            {...keys}
+          >
             {opens.map((_, i) => {
               const row = low ? i : 5 - i;
               return (

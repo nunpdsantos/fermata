@@ -146,7 +146,8 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
               : done(lesson)
                 ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
                 : begun
-                  ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${whole}`
+                  ? w('Carry on', 'Continuar', 'Continuar') +
+                    ` · ${lesson.open === 'tune' ? begun : begun + 1} / ${whole}`
                   : w('Start', 'Começar', 'Empezar')}
       </button>
     </section>

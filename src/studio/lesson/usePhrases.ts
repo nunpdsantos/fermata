@@ -23,6 +23,9 @@ export function usePhrases() {
     );
   };
   return {
+    /** After a wrong key the one to press is called by its name: its colour alone says nothing to some eyes. */
+    green: (name: string) =>
+      w('Tap the green ', 'Carrega no ', 'Pulsa el ') + name + w('', ' verde', ' verde'),
     watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
     follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),
     ears: w('Use your ears', 'De ouvido', 'De oído'),
