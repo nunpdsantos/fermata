@@ -468,6 +468,8 @@ export function layOut(
       lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0) - (leveled ? 0.3 : 0),
       stems && !part ? lowest - STEM - 1.5 : 0,
       ...(leveled ? reach.map((r) => r - 1.3) : []),
+      // A curve under the notes goes between them and what is written there.
+      ...(under === 'named' ? slursOf(rough).flatMap(({ peak, way }) => (way < 0 ? [peak - 1.7] : [])) : []),
     );
     return [
       Math.max(

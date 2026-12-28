@@ -1700,7 +1700,7 @@
     font-size: 18px;
   }
   .ft-paper[data-grand] .ft-clef .ft-guide-name {
-    transform: scale(1.4);
+    transform: scale(1.46);
     transform-box: fill-box;
     transform-origin: 15% 50%;
   }
@@ -1985,6 +1985,10 @@
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {
+  /* Beside the instrument, the line under the title takes the width there is. */
+  .ft-lesson .ft-copy {
+    max-width: none;
+  }
   /* Beside the instrument: a long name for the hands keeps its count in the row. */
   .ft-lesson .ft-overline {
     letter-spacing: 0.02em;
@@ -2052,7 +2056,7 @@
     font-size: 18px;
   }
   .ft-paper[data-grand]:not([data-size='big']) .ft-clef .ft-guide-name {
-    transform: scale(1.34);
+    transform: scale(1.54);
     transform-box: fill-box;
     transform-origin: 15% 50%;
   }
@@ -2171,6 +2175,14 @@
   }
   .ft-lesson .ft-copy {
     margin-top: 1px;
+  }
+  /* A narrow one: the line under the title stays one line, or it pushes the buttons out of sight. */
+  @media (max-width: 735px) {
+    .ft-lesson .ft-copy {
+      font-size: 14px;
+      line-height: 1.3;
+      text-wrap: wrap;
+    }
   }
   .ft-lesson .ft-shape {
     --room: 38px;

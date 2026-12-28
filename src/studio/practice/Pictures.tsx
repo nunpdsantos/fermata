@@ -84,7 +84,7 @@ const Dot = ({ x, y, text, faint }: { x: number; y: number; text: string; faint?
       x={x}
       y={y + 5}
       textAnchor="middle"
-      fontSize={15}
+      fontSize={16}
       fontWeight={700}
       fill={faint ? 'var(--ft-green)' : 'var(--bg)'}
     >
@@ -293,7 +293,7 @@ const Neck = ({ x, y, from }: Turned & { from?: number }) => (
     ))}
     {from !== undefined &&
       [0, 1, 2, 3].map((i) => (
-        <text key={i} x={x(28 + 62 * i + 31)} y={146} textAnchor="middle" fontSize={15} fill="currentColor">
+        <text key={i} x={x(28 + 62 * i + 31)} y={146} textAnchor="middle" fontSize={16} fill="currentColor">
           {from + i}
         </text>
       ))}
@@ -322,20 +322,19 @@ const Fret = ({ x, y, from }: Turned & { from?: number }) => (
 const Barre = ({ x, y }: Turned) => (
   <>
     <Neck x={x} y={y} />
-    <line
-      x1={x(before(1))}
-      x2={x(before(1))}
-      y1={y(4)}
-      y2={y(5)}
-      stroke="var(--ft-green)"
-      strokeWidth={24}
-      strokeLinecap="round"
+    <rect
+      x={x(before(1)) - 12}
+      y={Math.min(y(4), y(5)) - 12}
+      width={24}
+      height={Math.abs(y(5) - y(4)) + 24}
+      rx={12}
+      fill="var(--ft-green)"
     />
     <text
       x={x(before(1))}
       y={(y(4) + y(5)) / 2 + 5}
       textAnchor="middle"
-      fontSize={15}
+      fontSize={16}
       fontWeight={700}
       fill="var(--bg)"
     >
