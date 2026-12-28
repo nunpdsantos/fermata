@@ -113,7 +113,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     glossaryWord: 'Glossário',
     footer: 'Grátis. Sem conta. Abre a Fermatina uma vez com ligação à internet e, a partir daí, a app funciona offline; estas páginas de leitura precisam de ligação. O teu progresso fica neste navegador.',
     footerOpen: 'Abre a Fermatina',
-    bootOff: 'Para tocar é preciso o JavaScript, que está desligado neste browser. As lições podem ler-se sem ele:',
+    bootOff: 'Para tocar é preciso o JavaScript, que está desligado neste navegador. As lições podem ler-se sem ele:',
     bootSlow: 'A Fermatina está a demorar a arrancar. Entretanto, podes ler as lições:',
     notFoundTitle: 'Página não encontrada',
     notFoundLine: 'Não há nenhuma página neste endereço.',

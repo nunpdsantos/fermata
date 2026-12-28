@@ -155,7 +155,7 @@ for (const v of VIEWS) {
       // Hit-testing: the cell DRAWN on the second string from the top, under
       // the "3", sounds and names that string and fret.
       const samples: string[] = [];
-      page.on('request', (r) => { if (/\/samples\/guitar\//.test(r.url())) samples.push(r.url()); });
+      page.on('request', (r) => { if (/\/samples\/guitar2\//.test(r.url())) samples.push(r.url()); });
       const rowsByY = [...m.rows].sort((a, b) => a.row.top - b.row.top);
       const three = numbers.find((n) => n.n === 3)!;
       const x = three.x;
