@@ -677,6 +677,12 @@ html[data-metro-room] .ft-frame {
     min-height: 149px;
   }
 }
+/* The very lowest: the line above the title gives what the neck cannot. */
+@media (max-height: 560px) and (orientation: portrait) {
+  .ft-frame.ft-lesson:has(.ft-guitar) :is(.ft-context, .ft-overline) {
+    min-height: 22px;
+  }
+}
 .ft-guitar:not([data-nut]) .ft-string::after {
   left: 26px;
 }

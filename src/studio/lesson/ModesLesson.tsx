@@ -109,8 +109,8 @@ export default function ModesLesson() {
             ]}
             won={w(
               'Mixolydian: a softer major',
-              'Mixolídio: um maior mais suave',
-              'Mixolidio: un mayor más suave',
+              'Mixolídio: maior, mais suave',
+              'Mixolidio: mayor, más suave',
             )}
             wonCopy={whites + `${note(7)}: ${note(5)}, ` + w('not ', 'e não ', 'y no ') + `${note(6)}.`}
           />

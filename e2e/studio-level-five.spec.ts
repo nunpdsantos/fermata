@@ -22,7 +22,7 @@ const LESSONS: Record<string, readonly Step[]> = {
   count: [['do', count], ['quiz'], ['read', [4, 7, 5, 7, 4]], EAR],
   third: [['read', [4, 9, 11]], ['read', [3, 7, 12]], EAR, ['read', [4, 0, 4, 0, 7, 4, 7, 4]], ['quiz']],
   fifth: [['both'], ['read', [5, 7, 12, 9, 12]], EAR, ['quiz']],
-  wide: [['watch'], ['read', [9, 12, 11, 4, 0]], EAR, ['quiz']],
+  wide: [['watch'], ['read', [9, 11, 12, 4, 0]], EAR, ['quiz']],
   guess: [EAR, EAR, EAR, ['hunt', [0, 4], [0, 7], [0, 5], [0, 12]]],
   work: [...TUNE.map((line): Step => ['hunt', line]), ['read', TUNE.flat()]],
 };
