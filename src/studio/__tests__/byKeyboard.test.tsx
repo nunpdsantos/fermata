@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/store';
-import { stepFrom } from '../Board';
+import { stepFrom } from '../along';
 import FirstTune from '../front/FirstTune';
 import { useFront } from '../front/front';
 import NamesLesson from '../lesson/NamesLesson';

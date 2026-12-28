@@ -117,7 +117,7 @@
   padding: 10px 16px;
   background: var(--no);
   color: var(--bg);
-  font-size: 16px;
+  font-size: max(16px, 1rem);
   font-weight: 700;
   text-align: center;
 }
@@ -144,7 +144,7 @@
 /* Where in the course the screen is. */
 .ft-where {
   color: var(--ft-dim);
-  font-size: 14px;
+  font-size: max(14px, 0.875rem);
   white-space: nowrap;
 }
 .ft-lesson .ft-question:focus {
@@ -171,7 +171,7 @@
 /* Not about the exercise: what the microphone does, what it costs. */
 .ft-lesson .ft-copy small {
   display: block;
-  font: 400 15px/1.35 var(--ft-sans);
+  font: 400 max(15px, 0.9375rem)/1.35 var(--ft-sans);
   letter-spacing: 0;
 }
 .ft-count b {
@@ -205,7 +205,7 @@
   color: var(--ft-green);
 }
 .ft-lesson .ft-actions button span {
-  font-size: 13px;
+  font-size: max(13px, 0.8125rem);
 }
 .ft-lesson .ft-actions button::after {
   content: none;
@@ -218,7 +218,7 @@
   height: 20px;
   border: 1.5px solid currentColor;
   border-radius: 50%;
-  font: 700 13px/1 var(--ft-sans);
+  font: 700 max(13px, 0.8125rem)/1 var(--ft-sans);
 }
 .ft-lesson .ft-actions button[data-call] {
   background: var(--ft-green);
@@ -250,7 +250,7 @@
   opacity: 1;
 }
 .ft-ear button i {
-  font: 400 15px/1 var(--ft-sans);
+  font: 400 max(15px, 0.9375rem)/1 var(--ft-sans);
   vertical-align: 0.25em;
 }
 /* What can be tapped now, and how it went. */
@@ -306,7 +306,7 @@
   word-spacing: 0.25em;
   display: block;
   margin-top: 5px;
-  font: 560 14px/1.2 var(--ft-sans);
+  font: 560 max(14px, 0.875rem)/1.2 var(--ft-sans);
   letter-spacing: -0.01em;
 }
 .ft-ear[data-two] {
@@ -442,7 +442,7 @@
 }
 .ft-wave figcaption {
   margin-top: 6px;
-  font-size: 14px;
+  font-size: max(14px, 0.875rem);
   color: var(--ft-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -486,7 +486,7 @@
   min-width: 88px;
   padding: 0 14px;
   border-radius: 6px;
-  font-size: 16px;
+  font-size: max(16px, 1rem);
   font-weight: 650;
   color: var(--ft-green);
 }
@@ -509,7 +509,7 @@
 /* The way on from a screen that has not been done: the same word, and nothing that asks to be pressed. */
 .ft-foot button[data-skip] {
   color: var(--ft-dim);
-  font-size: 15px;
+  font-size: max(15px, 0.9375rem);
   font-weight: 500;
 }
 .ft-before {
@@ -931,7 +931,7 @@
   background: none;
   color: var(--ft-dim);
   font: inherit;
-  font-size: 14px;
+  font-size: max(14px, 0.875rem);
   cursor: pointer;
 }
 .ft-whose button[aria-pressed='true'] {
@@ -979,7 +979,7 @@
 .ft-keys p {
   margin: 0 0 8px;
   color: var(--ft-dim);
-  font-size: 13px;
+  font-size: max(13px, 0.8125rem);
   line-height: 1.2;
 }
 /* On two small keyboards a name or a sign is as large as the white of the key under the black ones. */

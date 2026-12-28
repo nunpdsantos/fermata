@@ -6,6 +6,7 @@ import { useAudio } from '../hooks/useAudio';
 import { useAppStore } from '../state/store';
 import { midi, nameOf, position, signsOf, tone, type Voicing } from './music';
 import type { PitchedNote } from '../core/types/music';
+import { stepFrom } from './along';
 import { useCapo } from './lesson/neck';
 import type { Sign } from './lesson/glyphs';
 import { usePlaces } from './lesson/usePlaces';
@@ -60,36 +61,6 @@ interface Props {
   guides?: Voicing;
   /** A scale: with "More frets", every place on the neck where one of its notes is. */
   whole?: boolean;
-}
-/** The key or fret an arrow leads to from `at`, on the piano by its number, on the neck by its place in the grid. */
-export function stepFrom(key: string, at: number, count: number, wide?: number): number | null {
-  const to =
-    key === 'ArrowRight'
-      ? at + 1
-      : key === 'ArrowLeft'
-        ? at - 1
-        : key === 'Home'
-          ? wide
-            ? at - (at % wide)
-            : 0
-          : key === 'End'
-            ? wide
-              ? at - (at % wide) + wide - 1
-              : count - 1
-            : key === 'ArrowDown'
-              ? at + (wide ?? -1)
-              : key === 'ArrowUp'
-                ? at - (wide ?? -1)
-                : null;
-  if (to === null || to < 0 || to >= count) return null;
-  // On the neck a string ends where it ends.
-  if (
-    wide &&
-    (key === 'ArrowRight' || key === 'ArrowLeft') &&
-    Math.floor(to / wide) !== Math.floor(at / wide)
-  )
-    return null;
-  return to;
 }
 export interface Mark {
   n: number;
@@ -343,7 +314,7 @@ export function Board({
     const bottom = plan.clef === 'treble' ? 30 : 18;
     const at = (x: PitchedNote) => ('CDEFGAB'.indexOf(x.natural) + 7 * x.octave - bottom) / 2;
     const sign = (x: PitchedNote) =>
-      signature ? undefined : (({ '#': '♯', b: '♭' }) as Record<string, Sign>)[x.accidental];
+      signature ? undefined : ({ '#': '♯', b: '♭' } as Record<string, Sign>)[x.accidental];
     return [
       w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
         (plan.clef === 'treble'
