@@ -119,7 +119,7 @@ const WALKS: Record<string, (v: Visit) => Promise<void>> = {
   },
   async page(v) {
     const { page, look } = v;
-    for (const line of [0, 1]) {
+    for (const line of [0, 1, 2]) {
       await look('line ' + (line + 1));
       await press(v, ...PAGE[line]);
       await ready(page);
