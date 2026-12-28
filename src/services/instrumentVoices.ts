@@ -21,14 +21,15 @@ import * as guitarSampler from './guitarSampler.ts';
 import * as ks from './karplusStrong.ts';
 import { getTuningById } from '../core/constants/guitarTunings.ts';
 import { getPitchClass } from '../core/constants/notes.ts';
+import { useBareNeck } from '../state/capo.ts';
 import { useAppStore, type AppState, type InstrumentType } from '../state/store.ts';
 
 /** Long enough for the page to come first. */
 const KNOW_AFTER_MS = 1500;
 
 const pianoVoice: InstrumentVoice = {
-  playNote: (midi, when, duration, velocity) =>
-    pianoSampler.playNote(midi, when, duration, velocity),
+  playNote: (midi, when, duration, velocity, _, own) =>
+    pianoSampler.playNote(midi, when, duration, velocity, undefined, own),
   startNote: (midi, velocity) => pianoSampler.startNote(midi, velocity),
   stopNote: (midi) => pianoSampler.stopNote(midi),
   setVolume: (volume) => pianoSampler.setVolume(volume),
@@ -43,8 +44,8 @@ const pianoVoice: InstrumentVoice = {
 // sustained note may live in either, and a no-op stop on the engine that does
 // not own it is harmless.
 const guitarVoice: InstrumentVoice = {
-  playNote: (midi, when, duration, velocity, string) => {
-    if (guitarSampler.playNote(midi, when, duration, velocity, string)) return true;
+  playNote: (midi, when, duration, velocity, string, own) => {
+    if (guitarSampler.playNote(midi, when, duration, velocity, string, own)) return true;
     ks.playNote(midi, when, duration, velocity);
     return true;
   },
@@ -85,19 +86,17 @@ export function registerInstrumentVoices(): () => void {
   // comes first — and only the selected instrument's bank (~2 MB each). They
   // used to download on the first idle slot of every visit, before any tap.
   // The synth / KS fallback covers notes until samples decode.
-  const warmedBanks = new Set<InstrumentType>();
+  // Asked at every note: only what is not there yet, or did not come the last time, is fetched.
   const warm = (instrument: InstrumentType) => {
-    if (warmedBanks.has(instrument)) return;
-    warmedBanks.add(instrument);
     void (instrument === 'guitar' ? guitarSampler.preload() : pianoSampler.preload());
   };
   const warmingVoice = (instrument: InstrumentType): InstrumentVoice => {
     const voice = voiceFor(instrument);
     return {
       ...voice,
-      playNote: (midi, when, duration, velocity, string) => {
+      playNote: (...note) => {
         warm(instrument);
-        return voice.playNote(midi, when, duration, velocity, string);
+        return voice.playNote(...note);
       },
       startNote: (midi, velocity, string) => {
         warm(instrument);
@@ -123,12 +122,18 @@ export function registerInstrumentVoices(): () => void {
   const waiting = setTimeout(know, KNOW_AFTER_MS);
 
   // Which note each string has, so that a note the app plays takes the string a hand would.
-  const tune = ({ guitarTuningId, capoFret }: AppState) =>
-    guitarSampler.tuned(getTuningById(guitarTuningId).strings.map((n) => 12 * (n.octave + 1) + getPitchClass(n)), capoFret);
+  // The capo is on Explore's guitar alone (state/capo.ts).
+  const capoOf = ({ view, capoFret }: AppState) => (view === 'explore' && !useBareNeck.getState().bare ? capoFret : 0);
+  const tune = (state: AppState) =>
+    guitarSampler.tuned(
+      getTuningById(state.guitarTuningId).strings.map((n) => 12 * (n.octave + 1) + getPitchClass(n)),
+      capoOf(state),
+    );
   tune(useAppStore.getState());
+  const unbare = useBareNeck.subscribe(() => tune(useAppStore.getState()));
 
   const unsubscribe = useAppStore.subscribe((state, before) => {
-    if (state.guitarTuningId !== before.guitarTuningId || state.capoFret !== before.capoFret) tune(state);
+    if (state.guitarTuningId !== before.guitarTuningId || capoOf(state) !== capoOf(before)) tune(state);
     if (state.instrument === current) return;
     current = state.instrument;
     const voice = warmingVoice(current);
@@ -145,6 +150,7 @@ export function registerInstrumentVoices(): () => void {
 
   return () => {
     clearTimeout(waiting);
+    unbare();
     unsubscribe();
     removeGestureListeners();
   };

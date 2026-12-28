@@ -54,7 +54,12 @@ describe('one way out for both', () => {
       async () => ({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) }) as never,
     );
     await openHall('/room.mp3');
+    // Not at every note: a while later.
+    expect(fetch).toHaveBeenCalledTimes(1);
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 10_001);
+    await openHall('/room.mp3');
     await openHall('/room.mp3');
     expect(fetch).toHaveBeenCalledTimes(2);
+    vi.restoreAllMocks();
   });
 });

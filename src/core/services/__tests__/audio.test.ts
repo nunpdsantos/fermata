@@ -116,7 +116,7 @@ describe('instrument voice seam — one-shot routing', () => {
     audio.playNote(N('C'), 4, 0.5);
 
     // C4 = MIDI 60; immediate → when offset 0; default velocity 0.5
-    expect(voice.playNote).toHaveBeenCalledWith(60, 0, 0.5, 0.5, undefined);
+    expect(voice.playNote).toHaveBeenCalledWith(60, 0, 0.5, 0.5, undefined, undefined);
     expect(mockCtx.createOscillator).not.toHaveBeenCalled();
   });
 

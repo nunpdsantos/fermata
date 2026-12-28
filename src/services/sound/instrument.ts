@@ -19,8 +19,10 @@ import { answering, STANDARD, stringFor, type Sounding } from './strings.ts';
 import { smallDevice, Store, type Unpacked } from './store.ts';
 
 interface Voice extends Sounding {
-  /** Held by a finger, or played by the app from beginning to end. */
+  /** Held by a finger, for as long as that takes, or played from beginning to end. */
   held: boolean;
+  /** The learner's hand; else the app's. The two never take a string from each other. */
+  own: boolean;
   /** A free string ringing with another's note. */
   answer?: boolean;
   loudness: number;
@@ -31,8 +33,10 @@ interface Voice extends Sounding {
   gain?: GainNode;
   /** Taken away before its recording was unpacked. */
   gone?: boolean;
-  /** Another note has its string, its key or its room, from its `end` on: it is never made to last longer. */
-  overtaken?: boolean;
+  /** From when another note has its string, its key or its room: it is never made to last longer. */
+  overtaken?: number;
+  /** The note a free string rings with, for as long as that sounds. */
+  cause?: Voice;
 }
 export interface Setting {
   numbers: InstrumentNumbers;
@@ -69,6 +73,8 @@ export class Instrument {
     this.capo = capo;
   }
   private now = () => this.with.context().currentTime;
+  /** The strings as they sound with no finger on them. */
+  private free = () => this.opens.map((open) => open + this.capo);
 
   /**
    * The recording a note gets: the right one if it can be ready in time; else one ready now, or on this device, that is
@@ -85,16 +91,26 @@ export class Instrument {
     return ready ?? closest(want, store.set.recordings, (r) => near(r) && store.has(r.file));
   }
 
-  /** `when` seconds from now, for `duration` seconds. `false`: there is no recording to play it with yet. */
-  playNote(midi: number, when: number, duration: number, loudness = 1, string?: number): boolean {
+  /**
+   * `when` seconds from now, for `duration` seconds; `own` is the learner's, of a length the app has given it.
+   * `false`: there is no recording to play it with yet.
+   */
+  playNote(
+    midi: number,
+    when: number,
+    duration: number,
+    loudness = 1,
+    string?: number,
+    own = false,
+  ): boolean {
     // Handed over at no loudness: a rest whose time is all that matters.
     if (loudness <= 0) return true;
     const at = this.now() + Math.max(0, when);
-    return this.strike({ midi, string, at, end: at + duration, held: false, loudness });
+    return this.strike({ midi, string, at, end: at + duration, held: false, own, loudness });
   }
   startNote(midi: number, loudness = 1, string?: number): boolean {
     const at = this.now();
-    return this.strike({ midi, string, at, end: Infinity, held: true, loudness });
+    return this.strike({ midi, string, at, end: Infinity, held: true, own: true, loudness });
   }
   stopNote(midi: number): void {
     for (const v of this.holding(midi)) this.letGo(v, Math.max(this.now(), v.at + this.with.numbers.tapS));
@@ -106,10 +122,10 @@ export class Instrument {
     const { store } = this;
     if (!store) return false;
     const { numbers, strings } = this.with;
-    const { at, midi, loudness, held } = note;
+    const { at, midi, loudness, own } = note;
     // Two players: the learner's hand does not stop the app's strings, nor the app's hand the learner's.
-    const same = [...this.voices].filter((v) => v.held === held && !v.answer);
-    const string = strings ? (note.string ?? stringFor(midi, at, this.opens, same)) : undefined;
+    const same = [...this.voices].filter((v) => v.own === own && !v.answer);
+    const string = strings ? (note.string ?? stringFor(midi, at, this.free(), same)) : undefined;
     const want: Wanted = { midi, string, strength: strengthFor(loudness, store.set.strengths) };
     const taken = this.choose(want, at);
     if (!taken) return false;
@@ -123,8 +139,8 @@ export class Instrument {
     else
       void store.get(taken.file).then((got) => {
         if (voice.gone) return;
-        // Its turn was over before it could begin.
-        if (voice.overtaken && voice.end <= this.now()) return void this.voices.delete(voice);
+        // Another has its place by now. One that is only late still sounds.
+        if ((voice.overtaken ?? Infinity) <= this.now()) return void this.voices.delete(voice);
         // It would not unpack: any other that is ready, rather than nothing.
         const other = got ? taken : closest(want, store.set.recordings, (r) => store.ready(r.file));
         const unpacked = got ?? (other && store.take(other.file));
@@ -154,7 +170,8 @@ export class Instrument {
     const late = Math.max(0, c.currentTime - voice.at);
     if (late > 0) {
       voice.at += late;
-      if (!voice.overtaken && voice.end < voice.at + numbers.tapS) voice.end = voice.at + numbers.tapS;
+      const least = Math.min(voice.at + numbers.tapS, voice.overtaken ?? Infinity);
+      if (voice.end < least) voice.end = least;
     }
     source.start(voice.at, begins);
     Object.assign(voice, { source, tone, gain });
@@ -166,6 +183,7 @@ export class Instrument {
     if (at >= voice.end) return;
     voice.end = at;
     if (voice.source) this.damp(voice);
+    for (const v of this.voices) if (v.cause === voice) this.letGo(v, at);
   }
   /** The finger or the damper comes back to the string: the high notes in it stop first. */
   private damp(voice: Voice): void {
@@ -229,11 +247,11 @@ export class Instrument {
     const there = (v: Voice) =>
       this.with.strings ? v.string !== undefined && v.string === voice.string : v.midi === voice.midi;
     for (const v of [...this.voices]) {
-      if (v.held !== voice.held || !there(v)) continue;
-      if (v.at <= voice.at) {
-        this.letGo(v, voice.at);
-        v.overtaken = true;
-      } else if (!v.answer) voice.end = Math.min(voice.end, v.at);
+      if (v.own !== voice.own || !there(v)) continue;
+      const [first, next] = v.at <= voice.at ? [v, voice] : [voice, v];
+      if (next.answer) continue;
+      this.letGo(first, next.at);
+      first.overtaken = Math.min(first.overtaken ?? Infinity, next.at);
     }
   }
 
@@ -241,18 +259,18 @@ export class Instrument {
   private answer(voice: Voice): void {
     const { numbers, strings, context, output } = this.with;
     const { store } = this;
-    const { at, midi, held } = voice;
+    const { at, midi, own } = voice;
     const busy = [...this.voices].filter(
-      (v) => !v.answer && v !== voice && v.held === held && v.at <= at && v.end > at,
+      (v) => !v.answer && v !== voice && v.own === own && v.at <= at && v.end > at,
     );
     const free = strings
-      ? this.opens
-          .map((open, string) => ({ midi: open + this.capo, string }))
+      ? this.free()
+          .map((midi, string) => ({ midi, string }))
           .filter(({ string }) => string !== voice.string && !busy.some((v) => v.string === string))
       : busy.filter((v) => at - v.at > 0.1).map((v) => ({ midi: v.midi }));
     for (const { hz, share, ...string } of answering(midi, free)) {
       const ringing = [...this.voices].some(
-        (v) => v.answer && v.midi === string.midi && v.held === held && v.over > at,
+        (v) => v.answer && v.midi === string.midi && v.own === own && v.over > at,
       );
       if (ringing) continue;
       const want = { ...string, strength: 0 };
@@ -288,8 +306,10 @@ export class Instrument {
         ...string,
         at,
         end,
-        held,
+        held: voice.held,
+        own,
         answer: true,
+        cause: voice,
         loudness: 0,
         over: end,
         source,
@@ -313,7 +333,7 @@ export class Instrument {
     quietest.end = Math.min(quietest.end, at);
     this.fade(quietest, at, LIMITS.stolenS);
     quietest.over = at;
-    quietest.overtaken = true;
+    quietest.overtaken = Math.min(quietest.overtaken ?? Infinity, at);
     this.hush(quietest);
   }
 

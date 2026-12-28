@@ -162,13 +162,14 @@ export function usePlayer() {
         finished,
       );
     },
-    /** A note at once, or a chord, over whatever is playing. */
+    /** What the learner plays: a note at once, or a chord, over whatever is playing. */
     strike: (struck: PitchedNote | readonly PitchedNote[], duration = 0.3, loudness = 0.6) => {
       const notes = [struck].flat().map((note, i) => ({
         note,
         at: piano ? 0 : i * 0.018,
         duration,
         volume: loudness,
+        own: true,
       }));
       setMasterVolume(volume);
       const asked = performance.now();

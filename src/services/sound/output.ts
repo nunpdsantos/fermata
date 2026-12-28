@@ -17,7 +17,9 @@ interface Output {
 }
 let out: Output | null = null;
 let volume = 0.9;
-let hallAsked = false;
+/** The hall is not asked for before this; after a failure it is, by the next note, once a while has passed. */
+let hallFrom = 0;
+const AGAIN_MS = 10_000;
 
 const TOP = 0.98;
 /** Untouched up to `from`; then it bends towards the top, without a corner. */
@@ -99,8 +101,8 @@ export const bus = (which: Which): AudioNode => output()[which];
 
 /** The hall as it was measured, once: the same for both instruments. Without it they are heard without a room. */
 export async function openHall(address: string): Promise<void> {
-  if (hallAsked) return;
-  hallAsked = true;
+  if (performance.now() < hallFrom) return;
+  hallFrom = Infinity;
   try {
     const answer = await fetch(address);
     if (!answer.ok) throw new Error(String(answer.status));
@@ -113,7 +115,7 @@ export async function openHall(address: string): Promise<void> {
     hall.buffer = buffer;
     hallLevel.gain.value = 1 / Math.sqrt(energy / buffer.numberOfChannels);
   } catch {
-    hallAsked = false;
+    hallFrom = performance.now() + AGAIN_MS;
   }
 }
 
@@ -128,5 +130,5 @@ export async function resumeContext(): Promise<void> {
 /** Everything through another engine of the browser: a test's, or one that writes to a file. */
 export function _outputForTesting(context: BaseAudioContext | null): void {
   out = context && build(context);
-  hallAsked = false;
+  hallFrom = 0;
 }

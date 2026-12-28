@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { ViewLoadingFallback } from '../components/ViewSlot';
 import { micOff } from '../services/microphone/micSwitch';
 import { useBackLayer } from '../state/appHistory';
+import { useBareNeck } from '../state/capo';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { useAppStore } from '../state/store';
 import { receiveSelection } from './actions';
@@ -180,6 +181,10 @@ export default function StudioView() {
   const kept = useStudio((s) => s.kept);
   const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
+  useEffect(() => {
+    useBareNeck.setState({ bare: path === 'learn' });
+    return () => useBareNeck.setState({ bare: false });
+  }, [path]);
   // A phone's Back: the map of the course and the steps of a skill lie over home, the lessons by name over either.
   useBackLayer(path === 'learn' && course, () => showCourse(false));
   useBackLayer(path === 'learn' && drills, () => showDrills(false));

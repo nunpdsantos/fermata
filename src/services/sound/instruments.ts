@@ -21,6 +21,7 @@ export function sampled(which: Which) {
   let instrument = make();
   let set: Promise<PackedSet> | null = null;
   let loading: Promise<void> | null = null;
+  let room: string | undefined;
   /** What was recorded, without fetching any of it: small, and one of the app's own files. */
   const know = () =>
     (set ??= SETS[which]().then(
@@ -32,25 +33,26 @@ export function sampled(which: Which) {
     ));
   return {
     know: () => void know().catch(() => undefined),
-    /** Settled once what comes first is there; the rest follows by itself. Safe to call again. */
-    preload: () =>
-      (loading ??= know().then(
-        (packed) => {
-          const { room } = packed;
-          return instrument
+    /** Settled once what comes first is there; the rest follows by itself. To be called again: what did not come is asked for once more. */
+    preload: () => {
+      if (room) void openHall(room);
+      return (loading ??= know().then(
+        (packed) =>
+          instrument
             .use(unpacked(packed))
             .load()
             .then(() => {
               // The notes first; the hall is the softest thing in them.
+              room = packed.room;
               if (room) void openHall(room);
-            });
-        },
+            }),
         () => {
           loading = null;
         },
-      )),
-    playNote: (midi: number, when: number, duration: number, loudness = 1, string?: number) =>
-      instrument.playNote(midi, when, duration, loudness, string),
+      ));
+    },
+    playNote: (midi: number, when: number, duration: number, loudness = 1, string?: number, own?: boolean) =>
+      instrument.playNote(midi, when, duration, loudness, string, own),
     startNote: (midi: number, loudness = 1, string?: number) => instrument.startNote(midi, loudness, string),
     stopNote: (midi: number) => instrument.stopNote(midi),
     stopAll: () => instrument.stopAll(),
@@ -61,6 +63,7 @@ export function sampled(which: Which) {
     _resetForTesting: () => {
       instrument = make();
       loading = null;
+      room = undefined;
       _outputForTesting(null);
       forgetUnpacked();
     },
