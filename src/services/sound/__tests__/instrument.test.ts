@@ -244,6 +244,21 @@ describe('what is not there yet', () => {
     expect(files()).toEqual(['5.00b1']);
     expect(last().starts![0]).toBe(NOW + 1);
   });
+  it('its key played again meanwhile, only the second is heard', async () => {
+    const { it: p, store } = await made(pianoSet(), {}, false, false);
+    await store.get('k60');
+    _resetForTesting();
+    let open = () => {};
+    context.hold = new Promise((done) => (open = done));
+    p.playNote(60, 0, 1, 0.6);
+    context.currentTime = NOW + 0.02;
+    p.playNote(60, 0, 1, 0.6);
+    context.currentTime = NOW + 0.05;
+    open();
+    await settle();
+    expect(context.sources).toHaveLength(1);
+    expect(ends(last())!).toBeCloseTo(NOW + 1.02, 9);
+  });
   it('stopped before it was unpacked, it never sounds', async () => {
     const { it: p, store } = await made(pianoSet(), {}, false, false);
     await store.get('k60');
@@ -311,6 +326,16 @@ describe('the sound of letting go', () => {
     expect(up.stops).toBe(0);
     const starts = context.sources.filter((s) => s.buffer!.file === 'up' && s.stops === undefined);
     expect(starts.map((s) => s.starts![0])).toEqual([NOW + 1, NOW + 3]);
+  });
+  it('does not come after the app was told to stop, though its note was already over', async () => {
+    const { it: p, store } = await made(set, { letGo: 0.1 }, false);
+    await store.get('up');
+    p.playNote(60, 0, 2, 0.6);
+    const [note, up] = context.sources;
+    // The recording is shorter than the note was held.
+    note.onended!();
+    p.cancelScheduled();
+    expect(up.stops).toBe(0);
   });
 });
 

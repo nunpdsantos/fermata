@@ -31,6 +31,8 @@ interface Voice extends Sounding {
   gain?: GainNode;
   /** Taken away before its recording was unpacked. */
   gone?: boolean;
+  /** Another note has its string, its key or its room, from its `end` on: it is never made to last longer. */
+  overtaken?: boolean;
 }
 export interface Setting {
   numbers: InstrumentNumbers;
@@ -121,6 +123,8 @@ export class Instrument {
     else
       void store.get(taken.file).then((got) => {
         if (voice.gone) return;
+        // Its turn was over before it could begin.
+        if (voice.overtaken && voice.end <= this.now()) return void this.voices.delete(voice);
         // It would not unpack: any other that is ready, rather than nothing.
         const other = got ? taken : closest(want, store.set.recordings, (r) => store.ready(r.file));
         const unpacked = got ?? (other && store.take(other.file));
@@ -150,7 +154,7 @@ export class Instrument {
     const late = Math.max(0, c.currentTime - voice.at);
     if (late > 0) {
       voice.at += late;
-      if (voice.end !== Infinity && voice.end < voice.at + numbers.tapS) voice.end = voice.at + numbers.tapS;
+      if (!voice.overtaken && voice.end < voice.at + numbers.tapS) voice.end = voice.at + numbers.tapS;
     }
     source.start(voice.at, begins);
     Object.assign(voice, { source, tone, gain });
@@ -192,13 +196,16 @@ export class Instrument {
     if (rest) gain.setTargetAtTime(0, turns, stopRestS);
     voice.source.stop(voice.over);
   }
-  /** The small noise of the key, or of the finger. */
   private noises = new Map<Voice, AudioBufferSourceNode>();
+  private hush(voice: Voice): void {
+    this.noises.get(voice)?.stop(0);
+    this.noises.delete(voice);
+  }
+  /** The small noise of the key, or of the finger. */
   private letGoSound(voice: Voice): void {
     const { numbers, context, output } = this.with;
     const { store } = this;
-    this.noises.get(voice)?.stop(0);
-    this.noises.delete(voice);
+    this.hush(voice);
     if (!store?.set.releases.length || numbers.letGo <= 0) return;
     const r = closest({ midi: voice.midi, strength: 0 }, store.set.releases)!;
     const got = store.take(r.file);
@@ -211,7 +218,9 @@ export class Instrument {
     source.connect(gain);
     gain.connect(output());
     source.start(voice.end, got.begins);
-    source.onended = () => this.noises.delete(voice);
+    source.onended = () => {
+      if (this.noises.get(voice) === source) this.noises.delete(voice);
+    };
     this.noises.set(voice, source);
   }
 
@@ -221,8 +230,10 @@ export class Instrument {
       this.with.strings ? v.string !== undefined && v.string === voice.string : v.midi === voice.midi;
     for (const v of [...this.voices]) {
       if (v.held !== voice.held || !there(v)) continue;
-      if (v.at <= voice.at) this.letGo(v, voice.at);
-      else if (!v.answer) voice.end = Math.min(voice.end, v.at);
+      if (v.at <= voice.at) {
+        this.letGo(v, voice.at);
+        v.overtaken = true;
+      } else if (!v.answer) voice.end = Math.min(voice.end, v.at);
     }
   }
 
@@ -302,6 +313,8 @@ export class Instrument {
     quietest.end = Math.min(quietest.end, at);
     this.fade(quietest, at, LIMITS.stolenS);
     quietest.over = at;
+    quietest.overtaken = true;
+    this.hush(quietest);
   }
 
   /** What the app was playing stops at once, without a click; what a finger holds goes on. */
@@ -312,13 +325,14 @@ export class Instrument {
     this.silence(() => true);
   }
   private silence(which: (v: Voice) => boolean): void {
-    if (!this.voices.size) return;
+    // A note may be over and its key still to come up: that small noise goes too.
+    const there = new Set([...this.voices, ...this.noises.keys()]);
+    if (!there.size) return;
     const now = this.now();
-    for (const v of [...this.voices]) {
+    for (const v of there) {
       if (!which(v)) continue;
       v.gone = true;
-      this.noises.get(v)?.stop(0);
-      this.noises.delete(v);
+      this.hush(v);
       this.fade(v, now, LIMITS.cancelledS);
       this.voices.delete(v);
     }
