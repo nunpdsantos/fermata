@@ -7,7 +7,9 @@ import {
   closePractice,
   openHome,
   showCourse,
+  showDrills,
   showNames,
+  showPlacing,
   showSkill,
   showSong,
   showTune,
@@ -107,6 +109,8 @@ const Songs = lazy(() => import('./front/Songs'));
 const Names = lazy(() => import('./front/Names'));
 const Home = lazy(() => import('./front/Home'));
 const Path = lazy(() => import('./front/Path'));
+const Exercises = lazy(() => import('./front/Exercises'));
+const Placement = lazy(() => import('./front/Placement'));
 const Skill = lazy(() => import('./front/Skill'));
 const ReadPractice = lazy(() => import('./practice/ReadPractice'));
 const RhythmPractice = lazy(() => import('./practice/RhythmPractice'));
@@ -152,6 +156,8 @@ export default function StudioView() {
   const names = useFront((s) => s.names);
   const skill = useFront((s) => s.skill);
   const practice = useFront((s) => s.practice);
+  const drills = useFront((s) => s.drills);
+  const placing = useFront((s) => s.placing);
   const path = useStudio((s) => s.path);
   const tools = useStudio((s) => s.tools);
   const kept = useStudio((s) => s.kept);
@@ -159,12 +165,15 @@ export default function StudioView() {
   useEffect(() => receiveSelection(), []);
   // A phone's Back: the map of the course and the steps of a skill lie over home, the lessons by name over either.
   useBackLayer(path === 'learn' && course, () => showCourse(false));
+  useBackLayer(path === 'learn' && drills, () => showDrills(false));
   useBackLayer(path === 'learn' && !!skill, () => showSkill(null));
   useBackLayer(path === 'learn' && names, () => showNames(false));
   // What was opened from there goes back there; every tool to the simple Explore, or to home if that opened it.
   useBackLayer(path === 'learn' && !!open, closeLesson);
   useBackLayer(path === 'learn' && !open && !!practice, closePractice);
   useBackLayer(path === 'learn' && !open && tune && past, () => showTune(false));
+  // "Find my level", back to the first tune or to home, wherever it was asked for.
+  useBackLayer(path === 'learn' && placing, () => showPlacing(false));
   // From a song to the list of them, and from the list home.
   useBackLayer(path === 'learn' && !open && !!song, () => showSong(null));
   useBackLayer(path === 'learn' && !open && !!song && song !== 'list', () => showSong('list'));
@@ -179,17 +188,21 @@ export default function StudioView() {
         ? SCREENS[open]
         : practice
           ? Practising
-          : tune
-            ? FirstTune
-            : song
-              ? Songs
-              : names
-                ? Names
-                : skill
-                  ? Skill
-                  : course
-                    ? Path
-                    : Home
+          : placing
+            ? Placement
+            : tune
+              ? FirstTune
+              : song
+                ? Songs
+                : names
+                  ? Names
+                  : skill
+                    ? Skill
+                    : drills
+                      ? Exercises
+                      : course
+                        ? Path
+                        : Home
       : path === 'explore' && !tools
         ? Playground
         : null;
@@ -202,6 +215,9 @@ export default function StudioView() {
   /** Songs, the exercises and their maps are reached from home; the first tune is the first lesson. */
   const at = open || Screen === Path || Screen === Names || Screen === FirstTune ? 'lessons' : 'home';
   useEffect(() => setStudio({ at }), [at]);
+  /** What "Copy link" in the menu copies (TopBar.tsx): a lesson, or a song; both open for anybody (state/bootView.ts). */
+  const link = open ? `try=${open}` : Screen === Songs && song !== 'list' ? `song=${song}` : '';
+  useEffect(() => setStudio({ link }), [link]);
   const grade = (g: Grade) => w('Grade ', 'Grau ', 'Grado ') + g;
   const level = LEVELS[COURSE.find((l) => l.open === open)?.level ?? -1];
   const step = PRACTICES.find((p) => p.id === practice);
@@ -219,7 +235,7 @@ export default function StudioView() {
           <Screen key={open && APART.has(open) ? instrument : undefined} />
         </InCourse.Provider>
       </Where>
-      <Arrived key={[path, open, practice, tune, song, names, skill, course].join()} />
+      <Arrived key={[path, open, practice, tune, song, names, skill, course, drills, placing].join()} />
     </Suspense>
   ) : (
     <Studio />

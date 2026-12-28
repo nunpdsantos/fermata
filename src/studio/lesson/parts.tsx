@@ -22,6 +22,7 @@ import {
   goToStep,
   keepNote,
   LESSONS,
+  Slips,
   tried,
   usePlace,
   type LessonId,
@@ -61,6 +62,10 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
   const { w } = useWords();
   const where = useContext(Where);
   const before = useContext(Before);
+  const slip = useContext(Slips);
+  useEffect(() => {
+    if (verdict === 'wrong') slip();
+  }, [verdict, slip]);
   /** By keyboard, what was pressed may be gone or off now ("Another note"): the way goes on from the question. */
   const kept = ({ detail, currentTarget }: MouseEvent<HTMLElement>) => {
     if (detail) return;

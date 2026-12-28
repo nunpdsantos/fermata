@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { COURSE, EARNED, gradeOf, LEVELS, type Lesson, type SongId } from '../front/course';
+import {
+  dayOf,
+  kept,
+  plan,
+  readDay,
+  readWhen,
+  rowsOf,
+  SPACES,
+  ticked,
+  type Learner,
+  type Thing,
+} from '../front/dayPlan';
+import { PRACTICES, STEPS } from '../practice/skills';
+
+const DAY = 20_000;
+const upTo = (n: number) => (l: Lesson) => COURSE.findIndex((x) => x.id === l.id) < n;
+/** Somebody who has done so many lessons, and all the exercises that go with them. */
+const learner = (lessons: number, more: Partial<Learner> = {}): Learner => {
+  const last = COURSE[Math.max(0, lessons - 1)];
+  return {
+    level: (COURSE[lessons] ?? COURSE.at(-1)!).level,
+    last: last.open,
+    done: upTo(lessons),
+    steps: Object.fromEntries(
+      STEPS.filter((s) => COURSE.findIndex((l) => l.open === s.after) < lessons).map((s) => [s.id, 1]),
+    ),
+    passed: [],
+    when: {},
+    known: [],
+    timed: [],
+    halfway: [],
+    way: 'piano',
+    ...more,
+  };
+};
+const slots = (things: readonly Thing[]) => things.map((t) => t.slot);
+
+describe('the day', () => {
+  it('is the one on the clock of the wall, whatever the hour', () => {
+    expect(dayOf(new Date(2026, 11, 28, 0, 5))).toBe(dayOf(new Date(2026, 11, 28, 23, 55)));
+    expect(dayOf(new Date(2026, 11, 29, 0, 5))).toBe(dayOf(new Date(2026, 11, 28, 12)) + 1);
+  });
+});
+
+describe('when an exercise comes back', () => {
+  it('waits longer each time it goes well, and never longer than the longest', () => {
+    let at = kept(undefined, DAY, 0, 6);
+    let day = DAY;
+    const waits = [];
+    for (let i = 0; i < 7; i++) {
+      waits.push(SPACES[at[1]]);
+      day += SPACES[at[1]];
+      at = kept(at, day, 1, 6);
+    }
+    expect(waits).toEqual([1, 3, 7, 16, 35, 35, 35]);
+  });
+  it('comes back tomorrow when it went badly, and as soon as before when it went so-so', () => {
+    expect(kept([DAY, 3], DAY + 16, 13, 6)).toEqual([DAY + 16, 0]);
+    expect(kept([DAY, 3], DAY + 16, 8, 6)).toEqual([DAY + 16, 3]);
+    expect(kept([DAY, 3], DAY + 16, 6, 6)).toEqual([DAY + 16, 4]);
+  });
+  it('done again before its time says nothing new', () => {
+    expect(kept([DAY, 2], DAY + 2, 0, 6)).toEqual([DAY + 2, 2]);
+  });
+});
+
+describe('the plan', () => {
+  it('has three or four things at every place of the course, each once, on both instruments', () => {
+    for (const way of ['piano', 'guitar'] as const)
+      for (let n = 1; n < COURSE.length; n++) {
+        const who = learner(n, { way });
+        const rows = rowsOf(plan(who, DAY), who);
+        const why = `${way} ${COURSE[n].id}`;
+        expect(rows.length, why).toBeGreaterThanOrEqual(3);
+        expect(rows.length, why).toBeLessThanOrEqual(4);
+        expect(new Set(rows.map((r) => r.id)).size, why).toBe(rows.length);
+        expect(rows.find((r) => r.slot === 'lesson')!.id, why).toBe(COURSE[n].open);
+        for (const { kind, id } of rows)
+          if (kind === 'song') expect(id, why).not.toMatch(way === 'piano' ? /^thumb-/ : /^hands-/);
+      }
+  });
+  it('begins with what has waited longest past its time, and leaves out what has not come yet', () => {
+    const ids = Object.keys(learner(8).steps) as (typeof STEPS)[number]['id'][];
+    const when = Object.fromEntries(ids.map((id) => [id, [DAY - 1, 2] as const]));
+    const of = (more: Learner['when']) =>
+      plan(learner(8, { when: { ...when, ...more } }), DAY).find((t) => t.slot === 'again')?.id;
+    expect(of({})).toBeUndefined();
+    expect(of({ [ids[0]]: [DAY - 2, 0], [ids[1]]: [DAY - 9, 0] })).toBe(ids[1]);
+    // One from before anybody wrote down when it was done waits behind the rest.
+    const { [ids[0]]: _, ...rest } = when;
+    expect(plan(learner(8, { when: rest }), DAY)[0].id).toBe(ids[0]);
+  });
+  it('has a song: one left half-way, else one still to play with the beat, else the next one earned', () => {
+    const who = learner(16);
+    const song = (more: Partial<Learner>) =>
+      plan({ ...who, ...more }, DAY).find((t) => t.slot === 'song')?.id as SongId;
+    const first = song({});
+    expect(gradeOf(first)).toBe(1);
+    expect(upTo(16)(COURSE.find((l) => l.open === EARNED[first])!)).toBe(true);
+    const [a, b] = (Object.keys(EARNED) as SongId[]).filter((id) => !/^(hands|thumb)-/.test(id));
+    expect(song({ known: [a], timed: [] })).toBe(a);
+    expect(song({ known: [a], timed: [], halfway: [b] })).toBe(b);
+    expect(song({ known: [first], timed: [first] })).not.toBe(first);
+  });
+  it('gives nothing once all of the grade has been done', () => {
+    const all = Object.fromEntries(PRACTICES.map((s) => [s.id, 1]));
+    expect(plan(learner(COURSE.length, { steps: all, level: LEVELS.length - 1 }), DAY)).toEqual([]);
+  });
+});
+
+describe('a thing that is done', () => {
+  const who = learner(1);
+  const things = plan(who, DAY);
+  it('has its tick, and the day keeps what it was', () => {
+    const at = slots(things).indexOf('lesson');
+    const now = ticked(things, 'lesson', 'high', who);
+    expect(now[at]).toEqual({ slot: 'lesson', id: 'high', done: true });
+    // The next lesson of the day is the one after it, not the same one again.
+    const after = { ...who, done: upTo(2), last: 'high' as const };
+    const rows = rowsOf(now, after).filter((r) => r.slot === 'lesson');
+    expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
+  });
+  it('is any lesson, if it was another; but not an exercise that is not in the day', () => {
+    expect(ticked(things, 'lesson', 'mood', who).filter((t) => t.done)).toHaveLength(1);
+    expect(ticked(things, 'practice', 'read.octave', who)).toBe(things);
+  });
+});
+
+describe('what was saved', () => {
+  it('comes back as it was, and anything else is left out', () => {
+    const who = learner(8);
+    const day = { day: DAY, of: { 1: ticked(plan(who, DAY), 'lesson', COURSE[8].open, who) } };
+    expect(readDay(JSON.parse(JSON.stringify(day)))).toEqual(day);
+    for (const bad of [null, 3, {}, { day: 'x', of: {} }, { day: 1 }]) expect(readDay(bad)).toBeNull();
+    expect(readDay({ day: DAY, of: { 1: [{ slot: 'again', id: 'gone.now' }], 2: 'x' } })).toEqual({
+      day: DAY,
+      of: {},
+    });
+    expect(readWhen({ 'read.five': [DAY, 2], 'gone.now': [DAY, 0], 'read.four': [DAY, 9] })).toEqual({
+      'read.five': [DAY, 2],
+    });
+    expect(readWhen('x')).toEqual({});
+  });
+});

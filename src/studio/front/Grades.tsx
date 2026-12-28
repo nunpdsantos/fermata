@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
-import { GRADES, READY, STEPS, type Grade } from '../practice/skills';
+import { GRADES, READY, type Grade } from '../practice/skills';
 import { useWords } from '../words';
-import { lessonsIn } from './course';
-import { offerChords, showGrade, useCourse, useFront } from './front';
+import { offerChords, showGrade, useCourse } from './front';
+import { useGraded } from './useWay';
 
 interface RowProps {
   now: Grade;
@@ -43,18 +43,12 @@ export function GradeRow({ now, count, pick }: RowProps) {
 
 /** On home and on every map: the grade the learner is in, its lessons and exercises counted. */
 export function Grades() {
-  const { grade, done } = useCourse();
-  const steps = useFront((s) => s.steps);
+  const { grade } = useCourse();
+  const count = useGraded();
   return (
     <GradeRow
       now={grade}
-      count={(g) => {
-        const [lessons, own] = [lessonsIn(g), STEPS.filter((s) => s.grade === g)];
-        return [
-          lessons.filter(done).length + own.filter((s) => steps[s.id]).length,
-          lessons.length + own.length,
-        ];
-      }}
+      count={count}
       pick={(g) => {
         offerChords(false);
         if (g !== grade) showGrade(g);

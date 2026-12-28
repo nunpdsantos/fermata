@@ -8,8 +8,10 @@ import { usePlayer } from '../lesson/usePlayer';
 import { atMidi, tone } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
-import { finishTune, showTune, skipTune, tuneAt, useFront } from './front';
+import { finishTune, showPlacing, showTune, tuneAt, useFront } from './front';
 import { ODE, ODE_BEATS } from './ode';
+import { requestYourData } from '../../state/settingsRequest';
+import { WholePiano } from './WholePiano';
 import './front.css';
 
 /** The first screen: no question, one lit key, and a tune everybody knows after fifteen taps. */
@@ -40,6 +42,9 @@ export default function FirstTune() {
     tuneAt(found + 1);
     if (found + 1 === tune.length) finishTune();
   }
+  /** The app shows an octave: where on a whole piano it is. */
+  const [whole, setWhole] = useState(false);
+  const real = whole && piano && finished;
   const hear = () => player.line('tune', tune.map(tone), { gap: 0.48, beats: ODE_BEATS, ring: 1.4 });
   return (
     <div className="ft-frame ft-lesson ft-front" data-step="first" data-finished={finished || undefined}>
@@ -69,12 +74,43 @@ export default function FirstTune() {
           }
           copy={
             finished ? (
-              <>
-                <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>, Beethoven, 1824.
-              </>
+              real ? (
+                w(
+                  'From the C in the middle, two white keys up.',
+                  'Do Dó do meio, duas teclas brancas acima.',
+                  'Desde el Do del medio, dos teclas blancas arriba.',
+                )
+              ) : (
+                <>
+                  <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>,{' '}
+                  {w(
+                    'its first line. Beethoven.',
+                    'a primeira linha. Beethoven.',
+                    'la primera línea. Beethoven.',
+                  )}
+                  <small>
+                    {w(
+                      'Kept on this device. Save a copy in Settings.',
+                      'Fica neste aparelho. Guarda uma cópia nas Definições.',
+                      'Queda en este aparato. Guarda una copia en Ajustes.',
+                    )}
+                  </small>
+                </>
+              )
             ) : (
               !found &&
-              !again && <small>{w('Free. No account.', 'Grátis. Sem conta.', 'Gratis. Sin cuenta.')}</small>
+              !again && (
+                <small>
+                  {w('Free. No account.', 'Grátis. Sem conta.', 'Gratis. Sin cuenta.')}{' '}
+                  <button className="ft-bring" onClick={requestYourData}>
+                    {w(
+                      'Already started? Bring your progress',
+                      'Já começaste? Traz o teu progresso',
+                      '¿Ya empezaste? Trae tu progreso',
+                    )}
+                  </button>
+                </small>
+              )
             )
           }
           call={!finished}
@@ -90,7 +126,18 @@ export default function FirstTune() {
             />
           }
         >
-          <Shape notes={tune} slots={tune.length} have={found} at={at} next={finished ? undefined : ''} />
+          {real ? (
+            <WholePiano
+              label={w(
+                'A whole piano, with the C in the middle and the E',
+                'Um piano inteiro, com o Dó do meio e o Mi',
+                'Un piano entero, con el Do del medio y el Mi',
+              )}
+              keys={[60, 64].map((n) => ({ n, name: noteName(atMidi(n)) }))}
+            />
+          ) : (
+            <Shape notes={tune} slots={tune.length} have={found} at={at} next={finished ? undefined : ''} />
+          )}
           {finished && (
             <Actions
               player={player}
@@ -100,13 +147,26 @@ export default function FirstTune() {
                   label: w('Hear it in time', 'Ouvir com ritmo', 'Oírla con ritmo'),
                   run: hear,
                 },
+                ...(piano
+                  ? [
+                      {
+                        id: 'whole',
+                        label: w('On a real piano', 'Num piano a sério', 'En un piano real'),
+                        sign: null,
+                        on: whole,
+                        run: () => setWhole(!whole),
+                      },
+                    ]
+                  : []),
               ]}
             />
           )}
         </Page>
       </div>
       <nav className="ft-foot" data-two aria-label={w('Where next', 'Para onde ir', 'Adónde ir')}>
-        <button onClick={skipTune}>{w('I already play', 'Já sei tocar', 'Ya sé tocar')}</button>
+        <button onClick={() => showPlacing(true)}>
+          {w('I already play', 'Já sei tocar', 'Ya sé tocar')}
+        </button>
         {finished && (
           <button data-ready onClick={() => showTune(false)}>
             {w('Next', 'Seguinte', 'Siguiente')} <span aria-hidden="true">›</span>

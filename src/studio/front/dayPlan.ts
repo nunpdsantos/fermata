@@ -1,0 +1,265 @@
+import {
+  gradeOf,
+  EARNED,
+  LEVELS,
+  levelAfter,
+  placeIn,
+  practiceNow,
+  COURSE,
+  type Lesson,
+  type SongId,
+} from './course';
+import {
+  GRADES,
+  PRACTICES,
+  STEPS,
+  type Grade,
+  type PracticeId,
+  type Practised,
+  type Step,
+} from '../practice/skills';
+import type { Way } from '../lesson/duet';
+
+/**
+ * Three or four things for today, about a quarter of an hour: something whose
+ * time to come back has come, the next lesson, the exercise that goes with it,
+ * a song. Made once a day and kept for that day. Pure: front.ts keeps it, and
+ * useToday.ts shows it.
+ */
+
+/** The day somebody is in, counted from 1 January 1970, by the clock on their wall. */
+export const dayOf = (now = new Date()) =>
+  Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
+
+/** So many days after the last time an exercise comes back, each time it goes well the next of them. */
+export const SPACES = [1, 3, 7, 16, 35] as const;
+/** The day an exercise was last done, and which of the spaces comes after it. */
+export type Kept = readonly [day: number, space: number];
+export type When = Partial<Record<PracticeId, Kept>>;
+/**
+ * It has been done today, with so many slips in so many screens. More than two
+ * a screen and it is back tomorrow; more than one, after as long as last time.
+ * Done again before its time says nothing new.
+ */
+export function kept(was: Kept | undefined, day: number, slips: number, screens: number): Kept {
+  if (!was || slips > 2 * screens) return [day, 0];
+  const early = day < was[0] + SPACES[was[1]];
+  return [day, early || slips > screens ? was[1] : Math.min(was[1] + 1, SPACES.length - 1)];
+}
+/** What was saved of it, each on its own. */
+export function readWhen(saved: unknown): When {
+  const all = Object.entries(saved && typeof saved === 'object' ? saved : {});
+  const good = (v: unknown): v is Kept =>
+    Array.isArray(v) && v.length === 2 && v.every(Number.isInteger) && v[0] > 0 && v[1] in SPACES;
+  return Object.fromEntries(all.filter(([id, v]) => good(v) && PRACTICES.some((s) => s.id === id)));
+}
+
+const SLOTS = ['warm', 'again', 'owed', 'lesson', 'with', 'song'] as const;
+type Slot = (typeof SLOTS)[number];
+/**
+ * One of them. `lesson` and `with` (what goes with that lesson) have no `id`
+ * until they are done: they follow the learner, who may go past one or begin
+ * another. The rest say from the start which exercise or song they are.
+ */
+export interface Thing {
+  slot: Slot;
+  id?: string;
+  done?: true;
+}
+export type Kind = 'lesson' | 'practice' | 'song';
+/** A thing with its name: what home draws. */
+export interface Row extends Thing {
+  id: string;
+  kind: Kind;
+}
+const kindOf = ({ slot, id }: Thing): Kind =>
+  slot === 'lesson' ? 'lesson' : slot === 'song' || (id && !id.includes('.')) ? 'song' : 'practice';
+
+/** What is known of the learner: all of it is kept in front.ts and place.ts. */
+export interface Learner {
+  level: number;
+  last: Lesson['open'] | null;
+  done: (l: Lesson) => boolean;
+  steps: Practised;
+  passed: readonly PracticeId[];
+  when: When;
+  known: readonly SongId[];
+  timed: readonly SongId[];
+  /** Songs left half-way, the latest one last. */
+  halfway: readonly SongId[];
+  way: Way;
+}
+/** Exercises for the fingers: one of them warms up (their ids begin so). */
+const isHand = ({ id }: Pick<Step, 'id'>) => id.startsWith('hand.');
+/** A piece for two hands is written for one of the two instruments. */
+const isFor = (id: string, way: Way) => !id.startsWith(way === 'piano' ? 'thumb-' : 'hands-');
+
+/** The lessons to come, as many as are asked for: of this level, then of the others of its grade. */
+export function ahead({ level, last, done }: Learner, many: number): Lesson[] {
+  const all: Lesson[] = [];
+  const gone = (l: Lesson) => done(l) || all.some((x) => x.id === l.id);
+  for (let at: number | undefined = level; all.length < many && at !== undefined; at = levelAfter(at, gone)) {
+    for (let next = placeIn(at, last, gone); next !== undefined && all.length < many;) {
+      all.push(COURSE[next]);
+      next = placeIn(at, COURSE[next].open, gone);
+    }
+  }
+  return all;
+}
+/** The exercise that goes with a lesson, still to do and not gone past. */
+const withOf = (lesson: Lesson | undefined, { steps, passed }: Learner): Step | undefined => {
+  const at = lesson && COURSE.find((l) => l.id === lesson.id);
+  return STEPS.find(
+    (s) =>
+      at &&
+      s.after === at.open &&
+      s.grade === LEVELS[at.level].grade &&
+      !steps[s.id] &&
+      !passed.includes(s.id) &&
+      !isHand(s),
+  );
+};
+/** How long ago the time of an exercise came; undefined before it has. One done before anybody wrote down when has waited least. */
+function waited({ id }: Step, { steps, when }: Learner, day: number) {
+  if (!steps[id]) return undefined;
+  const at = when[id];
+  if (!at) return -1;
+  const over = day - at[0] - SPACES[at[1]];
+  return over < 0 ? undefined : over;
+}
+/** Of some exercises, the one that has waited longest. */
+function dueIn(steps: readonly Step[], learner: Learner, day: number) {
+  return steps.reduce<{ step?: Step; by: number }>(
+    (best, step) => {
+      const by = waited(step, learner, day);
+      return by !== undefined && by > best.by ? { step, by } : best;
+    },
+    { by: -2 },
+  ).step;
+}
+function warmUp(learner: Learner, day: number) {
+  const { level, steps, done, when } = learner;
+  const own = STEPS.filter((s) => isHand(s) && s.grade === LEVELS[level].grade);
+  const did = own.filter((s) => steps[s.id]);
+  return (
+    dueIn(own, learner, day) ??
+    own.find((s) => !steps[s.id] && done(COURSE.find((l) => l.open === s.after)!)) ??
+    did.sort((a, b) => (when[a.id]?.[0] ?? 0) - (when[b.id]?.[0] ?? 0))[0]
+  );
+}
+/** One left half-way; one played whole, but not yet with the beat; or the next one a lesson has opened, of this grade first. */
+function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
+  const { grade } = LEVELS[level];
+  const open = (Object.keys(EARNED) as SongId[]).filter(
+    (id) => !known.includes(id) && done(COURSE.find((l) => l.open === EARNED[id])!),
+  );
+  const mine = open.filter((id) => gradeOf(id) === grade);
+  const all = [
+    ...[...halfway].reverse(),
+    ...known.filter((id) => !timed.includes(id)),
+    ...mine,
+    ...open.filter((id) => gradeOf(id) < grade).reverse(),
+  ];
+  return [...new Set(all)].filter((id) => isFor(id, way));
+}
+const FEW = 3;
+const MOST = 4;
+/** What gives way when there is too much for one day: it comes on another. */
+const WAITS: readonly Slot[] = ['with', 'owed', 'again'];
+/** Today's things for the grade the learner is in; none once all of it has been done. */
+export function plan(learner: Learner, day: number): Thing[] {
+  const { level, last, steps, passed, done } = learner;
+  const { grade } = LEVELS[level];
+  const owed = practiceNow(grade, last, steps, passed, done);
+  const [lesson] = ahead(learner, 1);
+  if (!lesson && !owed) return [];
+  const hand = owed && isHand(owed) ? owed : warmUp(learner, day);
+  const again = dueIn(
+    STEPS.filter((s) => !isHand(s)),
+    learner,
+    day,
+  );
+  const [song, other] = songs(learner);
+  // Played at one's own pace only, a song waits for its return as an exercise does.
+  const back = again ?? (other && learner.known.includes(other) ? { id: other } : undefined);
+  const things: Thing[] = [
+    ...(hand ? [{ slot: 'warm', id: hand.id } as const] : []),
+    ...(back ? [{ slot: 'again', id: back.id } as const] : []),
+    ...(owed && owed !== hand ? [{ slot: 'owed', id: owed.id } as const] : []),
+    ...(lesson ? [{ slot: 'lesson' } as const] : []),
+    ...(withOf(lesson, learner) ? [{ slot: 'with' } as const] : []),
+    ...(song ? [{ slot: 'song', id: song } as const] : []),
+  ];
+  for (const slot of WAITS)
+    if (things.length > MOST) {
+      const at = things.findIndex((t) => t.slot === slot);
+      if (at >= 0) things.splice(at, 1);
+    }
+  // Too little for a day: more lessons, or at the end of a grade more of its exercises, before the song.
+  const place = () => things.length - (song ? 1 : 0);
+  const more = ahead(learner, FEW).length - 1;
+  for (let i = 0; i < more && things.length < FEW; i++) things.splice(place(), 0, { slot: 'lesson' });
+  let then: Practised = owed ? { ...steps, [owed.id]: 1 } : steps;
+  while (!lesson && things.length < FEW) {
+    const next = practiceNow(grade, last, then, passed, done);
+    if (!next) break;
+    things.splice(place(), 0, { slot: 'owed', id: next.id });
+    then = { ...then, [next.id]: 1 };
+  }
+  return things;
+}
+/** The things as they stand now: the lesson the learner is at, and what goes with it. What is no longer there to do is left out. */
+export function rowsOf(things: readonly Thing[], learner: Learner): Row[] {
+  const next = ahead(learner, things.length);
+  const lessons = things.filter((t) => t.slot === 'lesson').map((t) => t.id ?? next.shift()?.open);
+  const first = COURSE.find((l) => l.open === lessons[0]);
+  return things.flatMap((thing) => {
+    const id =
+      thing.slot === 'lesson'
+        ? lessons.shift()
+        : (thing.id ?? (thing.slot === 'with' ? withOf(first, learner)?.id : undefined));
+    if (!id || (kindOf({ ...thing, id }) === 'song' && !isFor(id, learner.way))) return [];
+    return [{ ...thing, id, kind: kindOf({ ...thing, id }) }];
+  });
+}
+/** Something was done: the thing it was has its ✓. A lesson is the day's lesson, whichever it was. */
+export function ticked(things: readonly Thing[], kind: Kind, id: string, learner: Learner): readonly Thing[] {
+  const rows = rowsOf(things, learner);
+  const left = things.map((t, i) => ({ t, i })).filter(({ t }) => !t.done);
+  const its = left.find(({ t }) => t.id === id && kindOf(t) === kind);
+  const loose = left.find(({ t }) =>
+    kind === 'lesson'
+      ? t.slot === 'lesson' && !t.id
+      : kind === 'practice' &&
+        t.slot === 'with' &&
+        !t.id &&
+        rows.some((r) => r.slot === 'with' && r.id === id),
+  );
+  const at = (its ?? loose)?.i;
+  return at === undefined ? things : things.map((t, i) => (i === at ? { ...t, id, done: true } : t));
+}
+
+/** The things of a day, for each grade that was open on it. */
+export interface Day {
+  day: number;
+  of: Partial<Record<Grade, readonly Thing[]>>;
+}
+/** What was saved of the day; anything that cannot be read, and it is made anew. */
+export function readDay(saved: unknown): Day | null {
+  const { day, of } = (saved ?? {}) as { day?: unknown; of?: unknown };
+  if (!Number.isInteger(day) || !of || typeof of !== 'object') return null;
+  const known = (slot: Slot, id: unknown) =>
+    slot === 'lesson'
+      ? COURSE.some((l) => l.open === id)
+      : PRACTICES.some((s) => s.id === id) || (typeof id === 'string' && Object.hasOwn(EARNED, id));
+  const good = (t: Thing) =>
+    SLOTS.includes(t?.slot) &&
+    (t.id === undefined ? !t.done && (t.slot === 'lesson' || t.slot === 'with') : known(t.slot, t.id));
+  const grades = GRADES.flatMap((g) => {
+    const things = (of as Record<string, unknown>)[g];
+    return Array.isArray(things) && things.length && things.every(good)
+      ? [[g, things.map(({ slot, id, done }) => ({ slot, ...(id && { id }), ...(done && { done: true }) }))]]
+      : [];
+  });
+  return { day: day as number, of: Object.fromEntries(grades) as Day['of'] };
+}

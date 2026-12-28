@@ -107,6 +107,9 @@ export const trialIn = (search: string) =>
 /** `/?try=start`, the testers' link: Studio, on Learn (src/studio/front/). */
 export const frontIn = (search: string) => new URLSearchParams(search).get('try') === 'start';
 
+/** `/?song=<id>`, a song's own link: which one, for the course to know (src/studio/front/). */
+export const songIn = (search: string) => new URLSearchParams(search).get('song');
+
 /**
  * Resolve the boot view from a URL query string and the persisted lastView.
  * A valid ?view= param wins (PWA shortcut / deep link); then the view of this
@@ -115,7 +118,7 @@ export const frontIn = (search: string) => new URLSearchParams(search).get('try'
  */
 export function pickBootView(search: string, lastView: ViewMode, entry?: unknown): ViewMode {
   const params = new URLSearchParams(search);
-  if (trialIn(search) || frontIn(search)) return 'explore';
+  if (trialIn(search) || frontIn(search) || songIn(search)) return 'explore';
   const paramView = params.get('view');
   const kept = (entry as { v?: unknown } | null | undefined)?.v;
   return isViewMode(paramView) ? paramView : isViewMode(kept) ? kept : lastView;

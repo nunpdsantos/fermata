@@ -310,6 +310,8 @@ interface LineProps extends StepProps {
   short?: Tune['short'];
   slurs?: Tune['slurs'];
   levels?: Tune['levels'];
+  /** To find out how it is read: without help, and nothing to hear. */
+  alone?: boolean;
 }
 /** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
@@ -346,6 +348,7 @@ export function ReadLine({
   short,
   slurs,
   levels,
+  alone,
 }: LineProps) {
   const { w } = useWords();
   /** A key signature names its black keys as well as writes them. */
@@ -492,28 +495,30 @@ export function ReadLine({
       }
     >
       {(!finished || lines.length === 1) && score(line)}
-      <Actions
-        player={player}
-        items={[
-          {
-            id: 'line',
-            label: w('Hear it', 'Ouvir', 'Oírla'),
-            off: !finished && !known,
-            run: () =>
-              (other || ties || short || levels) && beats
-                ? player.phrase(
-                    'line',
-                    together(
-                      sung({ notes, beats, ties, short, levels }, octave.low, gap),
-                      ...besides({ other }, octave.low, gap),
-                    ),
-                  )
-                : player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
-          },
-          // While only up and down count, there is nothing to count from yet.
-          ...(way ? [] : [help.action]),
-        ]}
-      />
+      {!alone && (
+        <Actions
+          player={player}
+          items={[
+            {
+              id: 'line',
+              label: w('Hear it', 'Ouvir', 'Oírla'),
+              off: !finished && !known,
+              run: () =>
+                (other || ties || short || levels) && beats
+                  ? player.phrase(
+                      'line',
+                      together(
+                        sung({ notes, beats, ties, short, levels }, octave.low, gap),
+                        ...besides({ other }, octave.low, gap),
+                      ),
+                    )
+                  : player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
+            },
+            // While only up and down count, there is nothing to count from yet.
+            ...(way ? [] : [help.action]),
+          ]}
+        />
+      )}
     </Page>
   );
 }

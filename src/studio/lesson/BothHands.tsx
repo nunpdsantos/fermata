@@ -320,7 +320,13 @@ export function ReadHands({
   wonCopy,
   slow = 1,
   copy,
-}: PieceProps & { hands: readonly Hand[]; guided?: boolean }) {
+  alone,
+}: PieceProps & {
+  hands: readonly Hand[];
+  guided?: boolean;
+  /** To find out how it is read: without help, and nothing to hear. */
+  alone?: boolean;
+}) {
   const { w } = useWords();
   const names = useHandNames(player.piano);
   const place = usePlace(player, whole);
@@ -460,17 +466,19 @@ export function ReadHands({
         end={line === lines.length - 1}
         guides={help.guides}
       />
-      <Actions
-        player={player}
-        items={[
-          {
-            id: HEAR,
-            label: w('Hear it', 'Ouvir', 'Oírla'),
-            run: () => player.phrase(HEAR, heardFrom(whole, place.low, gap, { right: 0.75, left: 0.55 })),
-          },
-          help.action,
-        ]}
-      />
+      {!alone && (
+        <Actions
+          player={player}
+          items={[
+            {
+              id: HEAR,
+              label: w('Hear it', 'Ouvir', 'Oírla'),
+              run: () => player.phrase(HEAR, heardFrom(whole, place.low, gap, { right: 0.75, left: 0.55 })),
+            },
+            help.action,
+          ]}
+        />
+      )}
     </Page>
   );
 }
