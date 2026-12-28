@@ -42,6 +42,7 @@ import type { RawShareParams } from '../state/shareParams.ts';
 import { setCapoFret } from '../state/capo.ts';
 import { requestProgression } from '../state/progressionRequest.ts';
 import { selectChordAsWritten, inversionOfBass, exploreIsSimple } from '../utils/chordSelection.ts';
+import { noteToString } from '../core/types/music.ts';
 
 /** How often a held link checks whether the work is over. */
 export const HELD_LINK_POLL_MS = 1500;
@@ -103,7 +104,11 @@ export function describeShareTarget(target: ShareTarget): string {
     const scale = target.scale ?? s.selectedScale;
     parts.push(`${withGlyphs(key)} ${t(`scaleName.${scale}`)}`);
   }
-  if (target.chordSymbol) parts.push(t('share.target.chord', { chord: withGlyphs(target.chordSymbol) }));
+  if (target.chordSymbol) {
+    // An inversion is named by its bass, as a chord sheet does: "C/E".
+    const bass = target.chord && target.inversion && !target.chord.bassNote ? target.chord.notes[target.inversion] : undefined;
+    parts.push(t('share.target.chord', { chord: withGlyphs(`${target.chordSymbol}${bass ? `/${noteToString(bass)}` : ''}`) }));
+  }
   if (target.prog) parts.push(t('progression.target', { chords: target.prog.map((c) => withGlyphs(c)).join(' ') }));
   if (target.capo !== undefined && target.capo > 0) parts.push(t('progression.targetCapo', { fret: target.capo }));
   if (target.inst) parts.push(t(parts.length ? `share.target.${target.inst}` : `share.target.${target.inst}Alone`));

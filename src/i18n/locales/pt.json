@@ -17,10 +17,6 @@
     "quickSearchLabel": "Pesquisa rápida, Command+K",
     "languageLabel": "Idioma"
   },
-  "theme": {
-    "fermata": "Fermata",
-    "fermataNight": "Fermata Noite"
-  },
   "backup": {
     "section": {
       "preferences": "preferências",
@@ -29,7 +25,6 @@
       "guitarFingerings": "dedilhações da guitarra",
       "course": "progresso no curso"
     },
-    "menuLabel": "Backup",
     "export": "Exportar dados",
     "import": "Importar dados",
     "exported": "Backup transferido",
@@ -40,25 +35,16 @@
   "common": {
     "back": "Voltar",
     "close": "Fechar",
-    "play": "Tocar",
-    "stop": "Parar",
-    "start": "Iniciar",
     "clear": "Limpar",
     "submit": "Enviar",
     "reload": "Recarregar",
     "dismiss": "Fechar",
     "install": "Instalar",
     "continue": "Continuar",
-    "next": "Seguinte",
     "previous": "Anterior",
     "tryAgain": "Tentar novamente",
     "tryingAgain": "A tentar de novo\u2026",
-    "copy": "Copiar",
-    "copied": "Copiado!",
-    "print": "Imprimir",
-    "details": "Detalhes",
-    "replay": "Repetir",
-    "record": "Gravar"
+    "replay": "Repetir"
   },
   "status": {
     "completed": "Conclu\u00eddo",
@@ -72,9 +58,7 @@
     "minorVariant": "Variante da escala menor",
     "diatonicChordsGroup": "Acordes diatónicos",
     "chordButton": "Acorde de {{root}} {{quality}}, grau {{degree}}",
-    "scaleDegreesGroup": "Graus da escala",
     "degreeButton": "Grau {{degree}}, {{interval}}, {{note}}",
-    "scaleDegrees": "Graus da escala",
     "chords": "Acordes",
     "diatonic": "Diat\u00f3nicos",
     "allChords": "Todos os acordes",
@@ -97,7 +81,6 @@
     "sharedLegend": "Comuns",
     "onlyLegend": "Apenas {{name}}",
     "vs": "vs",
-    "staffNotation": "Notação em pauta",
     "noDiatonicChords": "Sem acordes diatónicos para este tipo de escala",
     "noDiatonicChordsHint": "Experimenta uma escala diferente para ver harmonia",
     "playScale": "Tocar escala",
@@ -162,61 +145,13 @@
     }
   },
   "play": {
-    "performanceMode": "Modo performance",
-    "sound": "Som",
-    "volume": "Volume",
-    "octave": "Oitava",
-    "nowPlaying": "A Tocar",
-    "playInstrumentBelow": "Toca o instrumento abaixo",
-    "scaleReference": "Referência da escala",
-    "activeNotes": "Notas ativas",
-    "synthPreset": "Preset do sintetizador",
-    "baseOctave": "Oitava base"
-  },
-  "preset": {
-    "piano": "Piano",
-    "pianoDesc": "S\u00edntese FM, percussivo",
-    "classic": "Cl\u00e1ssico",
-    "classicDesc": "Onda triangular, quente",
-    "organ": "\u00d3rg\u00e3o",
-    "organDesc": "Sinusoidal sustentada, harm\u00f3nico",
-    "strings": "Cordas",
-    "stringsDesc": "Dente de serra filtrado, ataque lento",
-    "pluck": "Pizzicato",
-    "pluckDesc": "Decaimento r\u00e1pido, ataque brilhante"
-  },
-  "chordProg": {
-    "title": "Progressão de acordes",
-    "clickToAdd": "Clica nos acordes abaixo para criar uma progress\u00e3o.",
-    "addChord": "Adicionar acorde \u00e0 progress\u00e3o",
-    "removeChord": "Remover acorde {{numeral}}",
-    "addChordLabel": "Adicionar acorde {{numeral}} {{root}}",
-    "clickToRemove": "Clica para remover"
-  },
-  "recording": {
-    "title": "Grava\u00e7\u00e3o",
-    "startRecording": "Iniciar grava\u00e7\u00e3o",
-    "stopRecording": "Parar grava\u00e7\u00e3o",
-    "recordingActive": "A gravar... Toca notas no instrumento.",
-    "emptyState": "Grava as tuas performances e reproduz-as.",
-    "playRecording": "Reproduzir grava\u00e7\u00e3o {{n}}",
-    "deleteRecording": "Apagar grava\u00e7\u00e3o {{n}}",
-    "take": "Take {{n}}"
+    "octave": "Oitava"
   },
   "midiInputEntry": {
     "mark": "Teclado MIDI ligado"
   },
   "songRef": {
     "title": "Músicas que usam isto"
-  },
-  "degree": {
-    "tonic": "T\u00f3nica",
-    "supertonic": "Supert\u00f3nica",
-    "mediant": "Mediante",
-    "subdominant": "Subdominante",
-    "dominant": "Dominante",
-    "submediant": "Submediante",
-    "leading": "Sens\u00edvel"
   },
   "circle": {
     "currentKey": "Tonalidade atual",
@@ -237,8 +172,6 @@
   "keySelector": {
     "root": "Fundamental",
     "scale": "Escala",
-    "moreScales": "Mais escalas\u2026 \u25be",
-    "less": "Menos \u25b4",
     "label": "Seletor de tonalidade e escala",
     "respellAs": "Grafar como {{note}}"
   },
@@ -262,10 +195,7 @@
     "reportMistake": "Encontraste um erro? Diz-me (formulário Google)",
     "unit": "Unidade {{n}}",
     "module": "M\u00f3dulo {{n}}",
-    "learningObjectives": "Objetivos de aprendizagem",
-    "practiceTasks": "Tarefas práticas",
     "tryThis": "Experimenta isto",
-    "markModuleComplete": "Marcar módulo como concluído",
     "exercisesLoadError": "N\u00e3o foi poss\u00edvel carregar os exerc\u00edcios deste m\u00f3dulo. A conclus\u00e3o fica bloqueada at\u00e9 carregarem.",
     "unitsModules": "{{units}} {{unitLabel}} \u00b7 {{modules}} m\u00f3dulos",
     "unitSingular": "unidade",
@@ -381,8 +311,6 @@
   },
   "toast": {
     "copiedToClipboard": "Copiado para a \u00e1rea de transfer\u00eancia",
-    "themeChanged": "Tema: {{mode}}",
-    "languageChanged": "Idioma atualizado",
     "moduleCompleted": "M\u00f3dulo conclu\u00eddo: {{title}}",
     "reviewPassed": "Revis\u00e3o aprovada: {{title}}",
     "reviewFailed": "Revis\u00e3o precisa de mais pr\u00e1tica: {{title}}",
@@ -436,124 +364,24 @@
     "modulesCompleted": "{{count}} m\u00f3dulos dominados",
     "continue": "Continuar"
   },
-  "gamification": {
-    "streakLabel": "Sequência de {{days}} dias",
-    "streakMilestone": "Sequência de {{days}} dias!",
-    "xpThisWeek": "Esta semana: +{{xp}} XP",
-    "xpTotal": "Total: {{xp}} XP",
-    "stats": "Estatísticas",
-    "dashboard": {
-      "title": "O teu progresso",
-      "back": "Voltar",
-      "xp": "XP",
-      "modules": "Módulos",
-      "streak": "Sequência",
-      "exercises": "Exercícios",
-      "accuracy": "Precisão",
-      "reviews": "Revisões",
-      "activity": "Atividade",
-      "thisWeek": "Esta semana",
-      "achievements": "Conquistas",
-      "weeks": "{{n}} semanas",
-      "noActivity": "Ainda sem atividade"
-    },
-    "ach": {
-      "firstStepsTitle": "Primeiros passos",
-      "firstStepsDesc": "Completa o teu primeiro módulo",
-      "level1CompleteTitle": "Nível 1 completo",
-      "level1CompleteDesc": "Completa todos os módulos do Nível 1",
-      "halfwayThereTitle": "A meio caminho",
-      "halfwayThereDesc": "Completa 59 módulos",
-      "theoryScholarTitle": "Estudioso da teoria",
-      "theoryScholarDesc": "Completa os Níveis 1 a 8",
-      "parallelPathTitle": "Caminho paralelo",
-      "parallelPathDesc": "Completa o Nível 9",
-      "completionistTitle": "Completista",
-      "completionistDesc": "Completa todos os 118 módulos",
-      "weekWarriorTitle": "Guerreiro da semana",
-      "weekWarriorDesc": "Mantém uma sequência de 7 dias",
-      "fortnightFocusTitle": "Foco quinzenal",
-      "fortnightFocusDesc": "Mantém uma sequência de 14 dias",
-      "monthlyMomentumTitle": "Impulso mensal",
-      "monthlyMomentumDesc": "Mantém uma sequência de 30 dias",
-      "centuryStreakTitle": "Sequência centenária",
-      "centuryStreakDesc": "Mantém uma sequência de 100 dias",
-      "firstPerfectTitle": "Pontuação perfeita",
-      "firstPerfectDesc": "Obtém a primeira pontuação perfeita",
-      "sharpEarTitle": "Ouvido apurado",
-      "sharpEarDesc": "Demonstra fortes competências de treino auditivo",
-      "perfectModuleTitle": "Módulo impecável",
-      "perfectModuleDesc": "Obtém 100% nos exercícios de um módulo",
-      "centuryClubTitle": "Clube dos cem",
-      "centuryClubDesc": "Tenta 100 exercícios",
-      "exerciseVeteranTitle": "Veterano dos exercícios",
-      "exerciseVeteranDesc": "Tenta 500 exercícios",
-      "goldenFiftyTitle": "Cinquenta dourados",
-      "goldenFiftyDesc": "Alcança 50 pontuações perfeitas",
-      "dedicatedLearnerTitle": "Aprendiz dedicado",
-      "dedicatedLearnerDesc": "Pratica em 5 dias diferentes numa semana",
-      "reviewerTitle": "Revisor",
-      "reviewerDesc": "Completa 10 revisões SRS",
-      "reviewBlitzTitle": "Blitz de revisão",
-      "reviewBlitzDesc": "Completa 5 revisões num único dia",
-      "reviewMasterTitle": "Mestre da revisão",
-      "reviewMasterDesc": "Completa 50 revisões SRS"
-    }
-  },
-  "concepts": {
-    "radarTitle": "Domínio de conceitos",
-    "needsWork": "A melhorar",
-    "noteReading": "Notas",
-    "intervals": "Intervalos",
-    "scales": "Escalas",
-    "chords": "Acordes",
-    "scaleDegrees": "Graus",
-    "earTraining": "Ouvido"
-  },
   "panel": {
     "learnMore": "Aprende sobre isto",
     "notes": "Notas",
-    "staff": "Pauta",
     "voicing": "Inversão",
     "formula": "Fórmula",
     "keyOwnNotes": "As notas da tonalidade",
     "compatibleScales": "Escalas compatíveis",
     "moreScales_one": "+{{count}} escala",
     "moreScales_other": "+{{count}} escalas",
-    "compatibleChords": "Acordes compatíveis",
     "degree": "Grau {{n}}",
     "chord": "Acorde",
     "arpeggio": "Arpejo",
-    "ascending": "Ascendente",
-    "upAndDown": "Subir e descer",
-    "closePanel": "Fechar painel",
     "slashBass": "Nota do baixo (acorde sobre baixo)",
-    "pianoRange": "Extensão do piano",
-    "mode": "Modo",
-    "mood": "Carácter:",
-    "modeDegree": "Grau {{n}} da escala maior de origem",
-    "noteCount": "{{count}} notas",
     "rootPos": "Fund.",
     "inv1": "1.ª Inv",
     "inv2": "2.ª Inv",
     "inv3": "3.ª Inv",
     "chordInversion": "Inversão do acorde"
-  },
-  "mode": {
-    "ionianDesc": "A escala maior — brilhante, aberta e resolvida",
-    "dorianDesc": "Menor com 6.ª maior — jazz, sofisticada",
-    "phrygianDesc": "Menor com 2.ª menor — escura, espanhola",
-    "lydianDesc": "Maior com 4.ª aumentada — etérea, flutuante",
-    "mixolydianDesc": "Maior com 7.ª menor — blues, rock",
-    "aeolianDesc": "A escala menor natural — mais escura, séria",
-    "locrianDesc": "Carácter diminuto — instável, tensa",
-    "ionianMood": "Brilhante, aberta, estável",
-    "dorianMood": "Jazz, soulful, sofisticada",
-    "phrygianMood": "Escura, exótica, espanhola",
-    "lydianMood": "Etérea, onírica, flutuante",
-    "mixolydianMood": "Blues, rock, dominante",
-    "aeolianMood": "Séria, reflexiva, escura",
-    "locrianMood": "Instável, tensa, escura"
   },
   "search": {
     "placeholder": "Tenta \"G D Em C\" ou \"Am\"",
@@ -655,16 +483,7 @@
     "noMatch": "sem correspondência exata — adiciona ou remove uma nota",
     "otherInterpretations": "Outras interpretações",
     "ofKey": "de {{key}}",
-    "staff": "Pauta",
-    "staffChord": "Acorde",
-    "staffArpeggio": "Arpejo",
-    "register": {
-      "low": "Grave",
-      "mid": "Médio",
-      "high": "Agudo"
-    },
     "inversion": {
-      "root": "Fund.",
       "nth": "{{n}}.\u00aa Inv"
     },
     "play": "Tocar"
@@ -719,23 +538,14 @@
       "byHeartTotal_other": "{{count}} factos de cor",
       "dueToday_one": "{{count}} para hoje",
       "dueToday_other": "{{count}} para hoje",
-      "counts": "{{byHeart}} de cor · {{total}} no total",
-      "tier": {
-        "new": "Novo",
-        "learning": "A aprender",
-        "review": "Revisão",
-        "byHeart": "De cor"
-      }
+      "counts": "{{byHeart}} de cor · {{total}} no total"
     },
     "sprint": {
-      "title": "Sprint",
-      "start": "Iniciar sprint",
       "timeLeft": "{{seconds}}s",
       "score_one": "{{count}} correta",
       "score_other": "{{count}} corretas",
       "best": "Melhor: {{count}}",
       "newBest": "Novo recorde!",
-      "again": "Outro sprint",
       "exit": "Concluir"
     },
     "reading": {
