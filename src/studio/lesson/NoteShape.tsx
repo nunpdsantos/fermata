@@ -84,6 +84,10 @@ export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, b
       {name}
     </text>
   );
+  /** What went wrong has a ring round it: red and green alone are the same to many eyes. */
+  const ring = look === 'wrong' && (
+    <circle className="ft-missed" cx={cx} cy={y(n === null ? base + 2 : at)} r={11} />
+  );
   if (n === null)
     return (
       <g className="ft-head ft-rest" data-look={look}>
@@ -99,6 +103,7 @@ export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, b
             transform={`translate(${cx - (beats === 1 ? 5.4 : 5)} ${y(base + 2)})`}
           />
         )}
+        {ring}
         {under}
       </g>
     );
@@ -189,6 +194,7 @@ export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, b
           transform={`translate(${three[0] - 4.8} ${y(three[1]) + (up ? -3 : 15)}) scale(0.82)`}
         />
       )}
+      {ring}
       {under}
     </g>
   );

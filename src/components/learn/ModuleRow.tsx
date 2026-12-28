@@ -4,12 +4,14 @@ import type { CurriculumModule } from '../../core/types/curriculum';
 import type { ContentLanguage } from '../../i18n/content/types';
 import { Badge } from '../ui/Badge';
 import { pairsWithLevel } from './lesson/levelPairs';
+import '../../i18n/learnWords/index.ts';
 
 interface ModuleRowProps {
   module: CurriculumModule;
   index: number;
   isCompleted: boolean;
-  isLocked: boolean;
+  /** The lesson this one builds on, still to do: every lesson opens, and this one says what to take first. */
+  after?: string;
   isComingSoon?: boolean;
   accentColor: string;
   onClick: () => void;
@@ -17,11 +19,11 @@ interface ModuleRowProps {
   badge?: ReactNode;
 }
 
-export function ModuleRow({ module, index, isCompleted, isLocked, isComingSoon, accentColor: _accentColor, onClick, badge }: ModuleRowProps) {
+export function ModuleRow({ module, index, isCompleted, after, isComingSoon, accentColor: _accentColor, onClick, badge }: ModuleRowProps) {
   const { t, i18n } = useTranslation();
   const disabled = isComingSoon;
   // Level 9 modules: the theory level each one goes with (D-10, W4-17).
-  const pairs = pairsWithLevel(module.id, (i18n.language || 'en').slice(0, 2) as ContentLanguage); // Only truly disable coming-soon modules; locked ones are browsable
+  const pairs = pairsWithLevel(module.id, (i18n.language || 'en').slice(0, 2) as ContentLanguage); // Only coming-soon modules are disabled.
 
   return (
     <button
@@ -30,9 +32,7 @@ export function ModuleRow({ module, index, isCompleted, isLocked, isComingSoon, 
       className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all duration-150 group ${
         disabled
           ? 'opacity-50 cursor-default'
-          : isLocked
-            ? 'opacity-70 hover:bg-white/[0.04]'
-            : 'hover:bg-white/[0.04]'
+          : 'hover:bg-white/[0.04]'
       }`}
     >
       <span
@@ -46,11 +46,6 @@ export function ModuleRow({ module, index, isCompleted, isLocked, isComingSoon, 
         {isCompleted ? (
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="20 6 9 17 4 12" />
-          </svg>
-        ) : isLocked ? (
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
         ) : (
           index + 1
@@ -67,6 +62,11 @@ export function ModuleRow({ module, index, isCompleted, isLocked, isComingSoon, 
         <span className="text-caption block" style={{ color: 'var(--text-dim)' }}>
           {module.subtitle}
         </span>
+        {after && !isCompleted && (
+          <span className="text-caption block italic" style={{ color: 'var(--text-dim)' }} data-testid="best-after">
+            {t('learnWords.bestAfter', { title: after })}
+          </span>
+        )}
       </div>
 
       {badge}

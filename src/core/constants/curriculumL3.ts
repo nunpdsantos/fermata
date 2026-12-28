@@ -1,5 +1,26 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { keyScale } from '../utils/demonstration';
+import type { DemoPitch } from '../types/demonstration';
+import { chord, demonstration, keyScale, note, rest } from '../utils/demonstration';
+
+/**
+ * Cadences, a bar for each: the chord that leads, the one it reaches, held, and a breath
+ * before the next. The right hand's notes low to high, then the bass.
+ */
+type CadenceChord = readonly [upper: readonly DemoPitch[], bass: DemoPitch];
+const cadences = (where: string, endings: readonly (readonly [CadenceChord, CadenceChord])[]) =>
+  demonstration(where, {
+    tempo: 66,
+    time: '4/4',
+    voices: [
+      { staff: 'treble', events: endings.flatMap(([from, to]) => [chord('q', from[0]), chord('h', to[0]), rest('q')]) },
+      { staff: 'bass', events: endings.flatMap(([from, to]) => [note('q', from[1]), note('h', to[1]), rest('q')]) },
+    ],
+  });
+const PERFECT: readonly [CadenceChord, CadenceChord] = [
+  [['D4', 'F4', 'G4', 'B4'], 'G2'],
+  [['C4', 'E4', 'G4', 'C5'], 'C3'],
+];
+const PERFECT_IN_C = cadences('l3u11m1t1', [PERFECT]);
 
 // ---------------------------------------------------------------------------
 // Level 3, Unit 9: Seventh Chords and Diatonic Harmony
@@ -498,7 +519,9 @@ const l3u11m1: CurriculumModule = {
         'The perfect authentic cadence (PAC) is V(7) to I, both in root position, with the soprano landing on scale degree 1. It is the strongest harmonic arrival — a full stop. The imperfect authentic cadence (IAC) also moves V to I but weakens the closure: one chord may be inverted, or the soprano lands on the 3rd or 5th of I instead of the root, or viio6 substitutes for V (leading-tone IAC). An IAC functions like a comma rather than a period.',
       tryThisQuery: 'G7',
       tryThisLabel:
-        'Hear V7 in C major — the departure point of authentic cadences',
+        'Hear G7 to C twice: a perfect ending with C at the top, then an imperfect one with E at the top',
+      // The same two chords, both in root position: only the top line differs.
+      demo: cadences('l3u11m1 c0', [PERFECT, [[['F4', 'G4', 'B4', 'D5'], 'G2'], [['E4', 'G4', 'C5', 'E5'], 'C3']]]),
     },
     {
       title: 'Half, Plagal, and Deceptive Cadences',
@@ -506,22 +529,29 @@ const l3u11m1: CurriculumModule = {
         'A half cadence ends on V, whatever chord comes before it. It sounds like an unanswered question, creating suspense at phrase boundaries. The plagal cadence (IV to I) is the gentle "Amen" cadence, softer than authentic. The deceptive cadence (V to vi) subverts the expected resolution: vi shares two tones with I (in C major, Am shares C and E with the C chord), producing a near-miss that surprises the listener and extends the phrase. In minor keys, the deceptive cadence is V to VI — a major chord (e.g., E7 to F in A minor). VI still shares two tones with i (F-A-C and A-C-E share A and C), but the bass now rises only a half step (E to F, scale degree 5 to \u266D6) and the target chord is major, giving the minor deceptive cadence a warmer, more dramatic surprise than its major-key counterpart.',
       tryThisQuery: 'C major chord',
       tryThisLabel:
-        'Hear the tonic — the destination of authentic and plagal cadences',
+        'Hear three endings in C major: half (C to G), plagal (F to C) and deceptive (G7 to Am)',
+      demo: cadences('l3u11m1 c1', [
+        [[['E4', 'G4', 'C5'], 'C3'], [['D4', 'G4', 'B4'], 'G2']],
+        [[['F4', 'A4', 'C5'], 'F3'], [['E4', 'G4', 'C5'], 'C3']],
+        [[['D4', 'F4', 'B4'], 'G2'], [['C4', 'E4', 'C5'], 'A2']],
+      ]),
     },
     {
       title: 'The Phrygian Half Cadence',
       explanation:
         'Characteristic of minor keys: iv6 resolving to V, with the bass descending by half step from scale degree b6 to 5. This half-step descent in the bass gives the cadence its name — it resembles the characteristic falling half step of the Phrygian mode. Common in Baroque music, the Phrygian half cadence has a distinctively dark, archaic quality that no other cadence replicates.',
       tryThisQuery: 'Dm/F',
-      tryThisLabel: 'Hear iv6 — the Phrygian HC approach in A minor',
+      tryThisLabel: 'Hear iv6–V in A minor: Dm/F to E, the bass falling a half step from F to E',
+      demo: cadences('l3u11m1 c2', [[[['D4', 'A4', 'D5'], 'F3'], [['B3', 'G#4', 'E5'], 'E3']]]),
     },
   ],
   tasks: [
     {
       id: 'l3u11m1t1',
       instruction:
-        "Play 'G7' then 'C major chord' — this is a perfect authentic cadence (V7-I) in C major. The strongest possible harmonic conclusion. Hear the complete sense of resolution",
+        "Play 'G7' then 'C major chord', with G and then C in the bass and C as the highest note at the end — this is a perfect authentic cadence (V7-I) in C major. With E or G at the top it would be imperfect",
       query: 'G7',
+      demos: { G7: PERFECT_IN_C, 'C major chord': PERFECT_IN_C },
     },
     {
       id: 'l3u11m1t2',

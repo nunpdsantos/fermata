@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import { frontIn } from '../../state/bootView';
 import { useAppStore } from '../../state/store';
-import { FRONT_KEY, readSteps } from '../courseSave';
-import { closeLesson, openLesson, useLesson } from '../lesson/place';
+import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
+import { closeLesson, openLesson, partOf, useLesson } from '../lesson/place';
 import { exploreFromMap, showPath, useStudio } from '../session';
 import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
 import {
@@ -18,6 +18,7 @@ import {
   type Lesson,
   type SongId,
 } from './course';
+import { OWN, SONG_LENGTH } from './band';
 import { ODE } from './ode';
 
 /**
@@ -66,12 +67,22 @@ interface Front {
   filled: Lesson['open'] | PracticeId | null;
   /** What the simple Explore shows. */
   free: 'along' | 'chords';
-  /** The learner's own song there, and the chord on the instrument, for as long as the app is open. */
+  /** The learner's own song there, kept; and the chord on the instrument, for as long as the app is open. */
   mine: readonly string[];
   shown: string | null;
-  /** Songs played whole. */
+  /** Songs played whole, and those of them that were played with the beat. */
   known: readonly SongId[];
+  timed: readonly SongId[];
+  /** Where the others were left: the way each was being played, and the note of it. */
+  places: Partial<Record<SongId, SongPlace>>;
+  /** What of each review has been done, a bit for each of its screens, until all of it has. */
+  parts: Practised;
 }
+interface SongPlace {
+  step: number;
+  note: number;
+}
+const isSong = (id: unknown): id is SongId => typeof id === 'string' && Object.hasOwn(EARNED, id);
 /** What was practised, as it was saved. */
 const practised = (saved: unknown): Practised => {
   const read = readSteps(saved);
@@ -100,6 +111,9 @@ function initial(): Front {
     mine: [],
     shown: null,
     known: [],
+    timed: [],
+    places: {},
+    parts: {},
   };
   const newcomer = useStudio.getState().welcome;
   try {
@@ -110,14 +124,26 @@ function initial(): Front {
     front.past = front.played || saved.past === true;
     if (Array.isArray(saved.known))
       front.known = (Object.keys(EARNED) as SongId[]).filter((id) => saved.known.includes(id));
+    // Added in release 41: what was played whole before nobody wrote down how.
+    const timed = Array.isArray(saved.timed) ? saved.timed : front.known;
+    front.timed = front.known.filter((id) => timed.includes(id));
+    if (Array.isArray(saved.mine))
+      front.mine = saved.mine.filter((s: string) => OWN.includes(s)).slice(-SONG_LENGTH);
     front.steps = practised(saved.steps);
     if (Array.isArray(saved.passed))
       front.passed = PRACTICES.map((s) => s.id).filter((id) => saved.passed.includes(id));
     front.left = practised(saved.left);
     if (Number.isInteger(saved.note) && saved.note > 0 && saved.note < ODE.length) front.note = saved.note;
-    // An exercise opens again where it was left, as a lesson does.
-    if (!useLesson.getState().open)
+    // Added in release 41: "I already play" is still said the day after.
+    if (Number.isInteger(saved.chords) && saved.chords === useLesson.getState().at.key.runs)
+      front.chords = saved.chords;
+    front.places = Object.fromEntries(Object.entries(readSongs(saved.songs)).filter(([id]) => isSong(id)));
+    front.parts = practised(saved.parts);
+    // An exercise, or a song, opens again where it was left, as a lesson does.
+    if (!useLesson.getState().open) {
       front.practice = PRACTICES.find((s) => s.id === saved.practice)?.id ?? null;
+      if (!front.practice && isSong(saved.song)) front.song = saved.song;
+    }
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
@@ -129,16 +155,30 @@ function initial(): Front {
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     useLesson.setState({ open: null });
     front.practice = null;
+    front.song = null;
   }
   return front;
 }
 export const useFront = create<Front>(() => initial());
 const keep = (change: Partial<Front>) => {
   useFront.setState(change);
-  const { played, past, level, last, known, passed, left, note, practice } = useFront.getState();
+  const now = useFront.getState();
+  const { level, last, passed, left, practice, chords, song, places, parts, mine } = now;
   try {
-    // Another tab may have practised since this one was opened.
-    const kept = practised(JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}')?.steps);
+    // Another tab may have played, or practised, since this one was opened: what is done stays done.
+    const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}') ?? {};
+    const kept = practised(saved.steps);
+    const played = now.played || saved.played === true;
+    const past = now.past || played || saved.past === true;
+    // Of the same go in two tabs, the one that is further; a new go begins at 0.
+    const there = typeof saved.note === 'number' ? saved.note : 0;
+    const note = now.played || !played ? (now.note && !now.played ? Math.max(now.note, there) : now.note) : 0;
+    const songs = Array.isArray(saved.known) ? saved.known : [];
+    const known = (Object.keys(EARNED) as SongId[]).filter(
+      (id) => now.known.includes(id) || songs.includes(id),
+    );
+    const beat = Array.isArray(saved.timed) ? saved.timed : songs;
+    const timed = known.filter((id) => now.timed.includes(id) || beat.includes(id));
     const steps: Practised = { ...kept };
     for (const [id, times] of Object.entries(useFront.getState().steps) as [PracticeId, number][])
       steps[id] = Math.max(times, kept[id] ?? 0);
@@ -149,12 +189,17 @@ const keep = (change: Partial<Front>) => {
         ...(past && !played && { past }),
         ...(level && levelSaved(level)),
         ...(last && { last }),
-        ...(known.length && { known }),
+        ...(known.length && { known, timed }),
+        ...(mine.length && { mine }),
         ...(Object.keys(steps).length && { steps }),
         ...(passed.length && { passed }),
         ...(Object.keys(left).length && { left }),
         ...(note && { note }),
         ...(practice && { practice }),
+        ...(song && song !== 'list' && { song }),
+        ...(Object.keys(places).length && { songs: places }),
+        ...(Object.keys(parts).length && { parts }),
+        ...(chords !== null && { chords }),
       }),
     );
   } catch {
@@ -167,8 +212,20 @@ export const stepAt = (id: PracticeId, screen: number) =>
   useFront.setState(({ left: { [id]: _, ...left } }) => ({
     left: screen ? { ...left, [id]: screen } : left,
   }));
+/** Where a song is, for as long as it has not been played to its end; nothing of it, and it begins anew. */
+export const songAt = (id: SongId, place?: SongPlace) =>
+  useFront.setState(({ places: { [id]: _, ...places } }) => ({
+    places: place && (place.step || place.note) ? { ...places, [id]: place } : places,
+  }));
+/** Of a review, what has been done: one screen more, or all of it and none is kept. */
+export const partDone = (id: PracticeId, screen?: number) =>
+  useFront.setState(({ parts: { [id]: was = 0, ...parts } }) => ({
+    parts: screen === undefined ? parts : { ...parts, [id]: was | (1 << screen) },
+  }));
+/** What is written down as soon as it changes. */
+const KEPT = ['practice', 'left', 'note', 'chords', 'song', 'places', 'parts', 'mine'] as const;
 useFront.subscribe((s, was) => {
-  if (s.practice !== was.practice || s.left !== was.left || s.note !== was.note) keep({});
+  if (KEPT.some((k) => s[k] !== was[k])) keep({});
 });
 export const finishTune = () => {
   if (!useFront.getState().played) useFront.setState({ filled: 'tune' });
@@ -285,6 +342,9 @@ export function useCourse() {
     grade,
     places,
     done,
+    /** Of a lesson with screens gone past, how many were played; and whether all of it was gone past. */
+    part: ({ open }: Lesson) => (open === 'tune' ? 0 : partOf(open, places[open])),
+    past: ({ open }: Lesson) => open !== 'tune' && !!places[open].runs && !places[open].done,
     next: placeIn(level, last, done),
     /** What to practise first, if anything. */
     practice: practiceNow(grade, last, steps, passed, done),
@@ -293,9 +353,13 @@ export function useCourse() {
 /** Opens a lesson, or the first tune, which is one of them. */
 export const begin = ({ open }: Pick<Lesson, 'open'>) =>
   open === 'tune' ? showTune(true) : openLesson(open);
-export const songPlayed = (id: SongId) => {
-  const { known } = useFront.getState();
-  if (!known.includes(id)) keep({ known: [...known, id] });
+export const songPlayed = (id: SongId, beat = true) => {
+  const { known, timed } = useFront.getState();
+  if (known.includes(id) && (!beat || timed.includes(id))) return;
+  keep({
+    known: known.includes(id) ? known : [...known, id],
+    timed: beat && !timed.includes(id) ? [...timed, id] : timed,
+  });
 };
 /** The button pressed is gone, or says something else: the keyboard goes on from the title. */
 export const toTitle = () => document.querySelector<HTMLElement>('.ft-front h1')?.focus();

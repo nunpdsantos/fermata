@@ -20,7 +20,7 @@ import { noteToString } from '../../../core/types/music';
 import { getPitchClass, areEnharmonic } from '../../../core/constants/notes';
 import { buildScale, SCALE_TYPE_NAMES } from '../../../core/constants/scales';
 import { buildChord, INTERVAL_LABELS, CHORD_QUALITY_NAMES } from '../../../core/constants/chords';
-import { translateScaleType, translateChordQuality } from '../../../i18n/content/musicTerms';
+import { intervalInSentence, translateChordQuality, translateInterval, translateScaleType } from '../../../i18n/content/musicTerms';
 import { spelledIntervalName, spelledIntervalValue, intervalNumberOf, melodyValue } from './exerciseHelpers';
 import type { ContentLanguage } from '../../../i18n/content/types';
 
@@ -36,8 +36,8 @@ function fallbackT(key: string, options?: Record<string, unknown>): string {
     'exerciseFeedback.noteCorrectExact': 'Correct! {{note}} is the right note.',
     'exerciseFeedback.noteCorrectAnswer': 'Correct! {{note}} is the right answer.',
     'exerciseFeedback.noteIncorrect': 'The correct note is {{note}}.',
-    'exerciseFeedback.intervalCorrect': "Correct! That's a {{interval}}.",
-    'exerciseFeedback.intervalIncorrect': 'That was a {{correctInterval}}, not a {{userInterval}}.',
+    'exerciseFeedback.intervalCorrect': "Correct! That's {{interval}}.",
+    'exerciseFeedback.intervalIncorrect': 'That was {{correctInterval}}, not {{userInterval}}.',
     'exerciseFeedback.scaleCorrect': 'Correct! You built the {{scale}} scale.',
     'exerciseFeedback.scaleIncorrect': 'Not quite — {{details}}. The {{scale}} scale has {{count}} notes.',
     'exerciseFeedback.chordCorrect': 'Correct! You built the {{chord}} chord.',
@@ -131,11 +131,9 @@ function getDegreeName(degree: number, t: TranslateFn): string {
   return t('exerciseFeedback.degreeNameFallback', { n: degree });
 }
 
-function getIntervalLabel(semitones: number, t: TranslateFn): string {
-  return (
-    INTERVAL_LABELS[semitones] ||
-    t('exerciseFeedback.semitones', { count: semitones })
-  );
+function getIntervalLabel(semitones: number, t: TranslateFn, lang: ContentLanguage): string {
+  const name = INTERVAL_LABELS[semitones];
+  return name ? translateInterval(name, lang) : t('exerciseFeedback.semitones', { count: semitones });
 }
 
 function buildMissingExtraParts(
@@ -182,7 +180,12 @@ function validateNoteId(config: NoteIdConfig, answer: string, t: TranslateFn): V
   };
 }
 
-function validateIntervalId(config: IntervalIdConfig, answer: string, t: TranslateFn): ValidationResult {
+function validateIntervalId(config: IntervalIdConfig, answer: string, t: TranslateFn, lang: ContentLanguage): ValidationResult {
+  const said = (name: string) => intervalInSentence(name, lang);
+  const spelled = (number: number, semitones: number) => {
+    const name = spelledIntervalName(number, semitones);
+    return name ? translateInterval(name, lang) : getIntervalLabel(semitones, t, lang);
+  };
   // L1 names an interval by number only, or as a half/whole step (W4-15).
   if (config.answer === 'number' || config.answer === 'step') {
     const label = (v: number) =>
@@ -193,40 +196,40 @@ function validateIntervalId(config: IntervalIdConfig, answer: string, t: Transla
     const user = parseInt(answer, 10);
     const correctLabel = label(expected);
     if (user === expected) {
-      return { correct: true, explanation: t('exerciseFeedback.intervalCorrect', { interval: correctLabel }), expected: correctLabel };
+      return { correct: true, explanation: t('exerciseFeedback.intervalCorrect', { interval: said(correctLabel) }), expected: correctLabel };
     }
     return {
       correct: false,
-      explanation: t('exerciseFeedback.intervalIncorrect', { correctInterval: correctLabel, userInterval: label(user) }),
+      explanation: t('exerciseFeedback.intervalIncorrect', { correctInterval: said(correctLabel), userInterval: said(label(user)) }),
       expected: correctLabel,
     };
   }
   // A spelled interval (W4-14) is graded by number AND size: A4 is not d5.
   if (config.intervalNumber !== undefined) {
-    const correctLabel = spelledIntervalName(config.intervalNumber, config.targetSemitones) ?? getIntervalLabel(config.targetSemitones, t);
+    const correctLabel = spelled(config.intervalNumber, config.targetSemitones);
     if (answer === spelledIntervalValue(config.intervalNumber, config.targetSemitones)) {
-      return { correct: true, explanation: t('exerciseFeedback.intervalCorrect', { interval: correctLabel }), expected: correctLabel };
+      return { correct: true, explanation: t('exerciseFeedback.intervalCorrect', { interval: said(correctLabel) }), expected: correctLabel };
     }
     const [n, st] = answer.split(':').map((x) => parseInt(x, 10));
-    const userLabel = spelledIntervalName(n, st) ?? getIntervalLabel(st, t);
+    const userLabel = spelled(n, st);
     return {
       correct: false,
-      explanation: t('exerciseFeedback.intervalIncorrect', { correctInterval: correctLabel, userInterval: userLabel }),
+      explanation: t('exerciseFeedback.intervalIncorrect', { correctInterval: said(correctLabel), userInterval: said(userLabel) }),
       expected: correctLabel,
     };
   }
   const correctSemitones = config.targetSemitones;
   const userSemitones = parseInt(answer, 10);
-  const correctLabel = getIntervalLabel(correctSemitones, t);
+  const correctLabel = getIntervalLabel(correctSemitones, t, lang);
 
   if (userSemitones === correctSemitones) {
-    return { correct: true, explanation: t('exerciseFeedback.intervalCorrect', { interval: correctLabel }), expected: correctLabel };
+    return { correct: true, explanation: t('exerciseFeedback.intervalCorrect', { interval: said(correctLabel) }), expected: correctLabel };
   }
 
-  const userLabel = getIntervalLabel(userSemitones, t);
+  const userLabel = getIntervalLabel(userSemitones, t, lang);
   return {
     correct: false,
-    explanation: t('exerciseFeedback.intervalIncorrect', { correctInterval: correctLabel, userInterval: userLabel }),
+    explanation: t('exerciseFeedback.intervalIncorrect', { correctInterval: said(correctLabel), userInterval: said(userLabel) }),
     expected: correctLabel,
   };
 }
@@ -273,7 +276,7 @@ function validateChordBuild(config: ChordBuildConfig, answer: Set<number>, t: Tr
   };
 }
 
-function validateEarTraining(config: EarTrainingConfig, answer: string, t: TranslateFn): ValidationResult {
+function validateEarTraining(config: EarTrainingConfig, answer: string, t: TranslateFn, lang: ContentLanguage): ValidationResult {
   // Authored options (any mode but melody; wave 2 adds them to note and
   // interval items): the answer is the option marked correct.
   if (config.mode !== 'melody' && config.choices) {
@@ -291,6 +294,7 @@ function validateEarTraining(config: EarTrainingConfig, answer: string, t: Trans
       { type: 'interval_id', root: config.root, rootAccidental: config.rootAccidental ?? '', rootOctave: config.rootOctave ?? 4, targetSemitones: config.targetSemitones, direction: config.direction ?? 'ascending' },
       answer,
       t,
+      lang,
     );
   }
   if (config.mode === 'melody' && config.melodyChoices) {
@@ -357,7 +361,7 @@ export function validateAnswer(
     case 'note_id':
       return validateNoteId(config, answer as string, translate);
     case 'interval_id':
-      return validateIntervalId(config, answer as string, translate);
+      return validateIntervalId(config, answer as string, translate, lang);
     case 'scale_build':
       return validateScaleBuild(config, answer as Set<number>, translate, lang);
     case 'chord_build':
@@ -365,7 +369,7 @@ export function validateAnswer(
     case 'multiple_choice':
       return validateMultipleChoice(config, answer as string, translate);
     case 'ear_training':
-      return validateEarTraining(config, answer as string, translate);
+      return validateEarTraining(config, answer as string, translate, lang);
     case 'scale_degree_id':
       return validateScaleDegreeId(config, answer as string, translate);
   }

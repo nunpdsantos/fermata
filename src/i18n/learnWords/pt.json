@@ -36,5 +36,15 @@
     },
     "counted": "As linhas e os espaços da pauta contam-se de baixo para cima.",
     "countedLedger": "As linhas suplementares contam-se a partir da pauta, para fora."
-  }
+  },
+  "practicePassed": "As respostas da prática não contam para a nota. Já passaste na verificação.",
+  "library": {
+    "title": "Biblioteca de teoria",
+    "subtitle": "Lições para ler a par do curso, por qualquer ordem. Contam-se à parte.",
+    "total": "{{done}} de {{count}} lições de teoria",
+    "goOn": "Continuar a teoria",
+    "crumb": "Teoria"
+  },
+  "bestAfter": "Melhor depois de: {{title}}",
+  "afterLevel": "Depois do nível {{n}}"
 }

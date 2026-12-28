@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { confirmMic } from '../../components/tuner/micAsk';
 import { micOff, useMic } from '../../services/microphone/micSwitch';
 import { microphoneSupported } from '../../services/microphone/support';
@@ -41,12 +41,17 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
   const [supported] = useState(microphoneSupported);
   const mic = useMic((s) => s.state.kind);
   const listening = mic === 'on';
+  /** Asked for once, and there was none: nobody is sent to it again. */
+  const none = useRef(false);
+  if (mic === 'problem') none.current = true;
   /** The notes heard so far: none, what was to be heard first, or the whole line. */
   const [heard, setHeard] = useState<'' | 'first' | 'all'>('');
   /** What the voice was on, for each note sung. */
   const [sung, setSung] = useState<readonly number[]>([]);
   const [go, setGo] = useState<'higher' | 'lower'>();
   const [good, setGood] = useState(false);
+  /** Compared, and not the same yet: how to get there. */
+  const [astray, setAstray] = useState(false);
   const last = round === lines.length - 1;
   const { now } = player;
   const at = now.id === 'line' ? now.at : null;
@@ -100,10 +105,15 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
   const staff = (
     <Score
       key={round}
-      notes={write({ notes, beats, ...line }).map((x) => ({
-        ...x,
-        name: read && !finished ? undefined : name(x.n!),
-      }))}
+      notes={
+        // By ear, nothing is to be read before it has been heard.
+        !read && !heard && at === null
+          ? [{ n: notes[0], hidden: true }]
+          : write({ notes, beats, ...line }).map((x) => ({
+              ...x,
+              name: read && !finished ? undefined : name(x.n!),
+            }))
+      }
       look={(i) =>
         i === at
           ? 'on'
@@ -142,7 +152,27 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
           </small>
         ) : compare ? (
           w('Then press Compare.', 'Depois carrega em Comparar.', 'Luego pulsa Comparar.')
-        ) : good && supported ? (
+        ) : judging ? (
+          astray ? (
+            w(
+              'Slide up or down until the two are one.',
+              'Desliza a voz até as duas serem uma só.',
+              'Desliza la voz hasta que sean una sola.',
+            )
+          ) : (
+            w(
+              'In any octave, where it feels easy.',
+              'Em qualquer oitava, onde te for fácil.',
+              'En cualquier octava, donde te sea fácil.',
+            )
+          )
+        ) : listening && !finished && !sounding && !go && beats ? (
+          w(
+            'It listens to the pitch, not the rhythm.',
+            'Ouve a altura, não o ritmo.',
+            'Escucha la altura, no el ritmo.',
+          )
+        ) : good && supported && !none.current ? (
           w(
             'The microphone can check it too.',
             'O microfone também pode confirmar.',
@@ -189,7 +219,14 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
           >
             {w('Yes', 'Sim', 'Sí')}
           </button>
-          <button data-call={judging || undefined} disabled={!judging} onClick={() => play(true)}>
+          <button
+            data-call={judging || undefined}
+            disabled={!judging}
+            onClick={() => {
+              setAstray(true);
+              play(true);
+            }}
+          >
             {w('Not yet', 'Ainda não', 'Aún no')}
           </button>
         </div>
@@ -208,6 +245,7 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
                   setHeard('');
                   setSung([]);
                   setGood(false);
+                  setAstray(false);
                 },
               }
             : {

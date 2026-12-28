@@ -44,13 +44,15 @@ export function reset() {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', Still);
     audio.now = 1e7;
-    vi.spyOn(performance, 'now').mockImplementation(() => audio.now);
+    // Not a spy: React reads the clock a thousand times for one key, and a spy keeps every answer until memory runs out.
+    Object.defineProperty(performance, 'now', { configurable: true, value: () => audio.now });
     audio.phrases = [];
     localStorage.clear();
     useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
   });
   afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(performance, 'now');
     vi.restoreAllMocks();
   });
 }
@@ -218,6 +220,12 @@ export const strum = async (
     on!.onComplete();
   });
 };
+/** What the way on is called, in each language. */
+export const ONWARD: Record<string, RegExp> = {
+  en: /^(Next|Done)/,
+  pt: /^(Seguinte|Concluir)/,
+  es: /^(Siguiente|Terminar)/,
+};
 /** What every screen owes, whatever it teaches: call it inside `describe.each` over the languages. */
 export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentType>, lang: string) {
   const open = opener(screens);
@@ -235,10 +243,8 @@ export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentTy
         asksOneThing(id + step);
         expect(all('.ft-scroll [data-call]').length, id + step).toBeGreaterThan(0);
         expect(ready(), id + step).toBe(false);
-        // Nothing looks like the way on until there is one.
-        expect(all('.ft-foot button').at(-1)!.textContent, id + step).toBe(
-          { en: 'Skip this', pt: 'Passar à frente', es: 'Saltar esto' }[lang],
-        );
+        // The way on is always called the same, and does not ask to be pressed yet (`ready`).
+        expect(all('.ft-foot button').at(-1)!.textContent, id + step).toMatch(ONWARD[lang]);
         count++;
         cleanup();
       }

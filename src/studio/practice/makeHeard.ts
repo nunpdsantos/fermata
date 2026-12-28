@@ -4,7 +4,7 @@
  * held to the rules written here by makeHeard.test.ts. Notes are half steps
  * from the lesson's C.
  */
-import { FLATTED, type Place } from '../lesson/chords';
+import type { Place } from '../lesson/chords';
 import { sizeOf, type Pair } from '../lesson/intervals';
 import { chordOf, HARMONIC, KINDS, turned, type Kind, type Position } from '../lesson/minors';
 import { DOMINANT, FAR, MODE, type Cadence, type Far, type Mode } from '../lesson/pieces';
@@ -16,6 +16,7 @@ import {
   WHOLES,
   type Kind as Four,
 } from '../lesson/sounds';
+import { flatsOver } from '../lesson/spelling';
 import { stepOf } from '../lesson/staff';
 import {
   dress,
@@ -314,7 +315,7 @@ export function fours(rnd: Random, count = 5) {
   const asked = [...shuffled(FOUR, rnd), one(['dim', 'aug'] as const, rnd)];
   return several(count, (i) => ({ kind: asked[i], root: one(FROM[asked[i]], rnd) }));
 }
-/** One of each, note by note, to play back; all of it within the octave. An augmented one has a sharp, the others flats. */
+/** One of each, note by note, to play back; all of it within the octave. */
 export const foursBack = (rnd: Random) =>
   shuffled(FOUR, rnd).map((kind) => ({
     kind,
@@ -370,9 +371,8 @@ export const FIVE: readonly Five[] = [...FOUR, 'dominant'];
 export const fiveOf = (root: number, kind: Five) =>
   kind === 'dominant' ? DOMINANT.map((n) => n + root) : four(root, kind);
 const ROOTS_OF: Record<Five, readonly number[]> = { ...FROM, dominant: [0, 2, 4, 5] };
-/** How its black keys are written: an augmented chord has a sharp, and so has the third of E7. */
-export const flatsOfFive = (root: number, kind: Five): readonly number[] =>
-  kind === 'aug' || (kind === 'dominant' && root === 4) ? [] : FLATTED;
+/** How its black keys are written: a third and a fifth over its own note, whatever they are. */
+export const flatsOfFive = (root: number, kind: Five): readonly number[] => flatsOver(fiveOf(root, kind));
 /** Each kind once, and the seventh a second time; with three others to choose from. */
 export function fives(rnd: Random, count = 6) {
   const asked = shuffled([...FIVE, 'dominant'] as Five[], rnd);

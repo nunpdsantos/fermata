@@ -5,7 +5,8 @@
  * Solfège survives only where a sentence is ABOUT solfège syllables (movable
  * do, "the syllable Mi"), in clef names ("clave de sol", "Clave de Fá"), and
  * in a few proper names. Spanish "La"/"Si" at a sentence start are the
- * article/conjunction, not notes.
+ * article/conjunction, not notes. And, since release 41, with its letter right
+ * after it, where a text sets two single notes side by side: "Si (B) e Si♭ (B♭)".
  *
  * The detector is proven on planted strings (the audit's own examples of
  * mixed sentences) before it runs on the real overlays.
@@ -23,10 +24,13 @@ const ABOUT_SOLFEGE = /solfej|solfeo|\bti\b|\bTi\b|[A-G]\((?:Do|Ti)\)|«Mi»|"Mi
 const NAMES = /La Monte|La Primavera|Where Do I|Dom\. Alt\.|Domin\./;
 const CLEF = /[Cc]laves? de (?:Sol|Fá|Fa|Dó|Do)(?: e de \S+)?(?!\s+(?:maior|menor|mayor))/g;
 
+/** A note's name with its own letter beside it: the bridge from one to the other, not a mixture of the two. */
+const BRIDGE = /(?<![\wÀ-ÿ])(?:D[óo] \(C\)|R[ée] \(D\)|Mi \(E\)|F[áa] \(F\)|Sol \(G\)|L[áa] \(A\)|Si \(B\)|D[óo]([♯♭]) \(C\1\)|R[ée]([♯♭]) \(D\2\)|Mi([♯♭]) \(E\3\)|F[áa]([♯♭]) \(F\4\)|Sol([♯♭]) \(G\5\)|L[áa]([♯♭]) \(A\6\)|Si([♯♭]) \(B\7\))/g;
+
 /** Solfège note tokens a string still contains (empty = none). */
 export function solfegeNotes(lang: 'pt' | 'es', text: string): string[] {
   if (ABOUT_SOLFEGE.test(text)) return [];
-  const t = text.replace(NAMES, ' ').replace(CLEF, ' ');
+  const t = text.replace(BRIDGE, ' ').replace(NAMES, ' ').replace(CLEF, ' ');
   const found: string[] = [];
   if (lang === 'pt') {
     // Accented forms are unambiguous; Mi/Sol/Si are not PT words when capitalised.
@@ -132,6 +136,7 @@ describe('detector proven on planted strings (audit examples)', () => {
     ['es', 'en La menor resuelve a G'],
     ['es', 'Si bemol y F'],
     ['es', 'Do–Mi–Sol sobre C'],
+    ['pt', 'diferem numa nota: Si (B♭) e Si♭ (B)'],
   ] as const)('%s "%s" is flagged as mixed', (lang, text) => {
     expect(solfegeNotes(lang, text).length).toBeGreaterThan(0);
     expect(letterNotes(text).length).toBeGreaterThan(0);
@@ -146,6 +151,7 @@ describe('detector proven on planted strings (audit examples)', () => {
     ['pt', 'No solfejo móvel, "Do" representa sempre a tónica. Em C maior, Do = C.'],
     ['es', 'El minimalismo de drone (La Monte Young) sostiene sonidos'],
     ['pt', 'Sim, repor'],
+    ['pt', 'A única diferença é uma nota: Si (B) e Si♭ (B♭).'],
   ] as const)('%s "%s" is not flagged', (lang, text) => {
     expect(solfegeNotes(lang, text)).toEqual([]);
   });

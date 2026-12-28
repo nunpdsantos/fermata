@@ -59,9 +59,9 @@ export const LESSONS = {
   lead: ['climb', 'two', 'ear', 'top', 'play', 'tune'],
   dim: ['lower', 'look', 'ear', 'home'],
   turn: ['flip', 'look', 'ear', 'play', 'time'],
-  dusk: ['hear', 'five', 'press', 'time', 'kings'],
+  dusk: ['hear', 'five', 'press', 'hand', 'time', 'kings'],
   swing: ['watch', 'ear', 'sign', 'tap', 'row'],
-  circle: ['round', 'back', 'key', 'minor', 'line', 'tune'],
+  circle: ['round', 'back', 'key', 'minor', 'line', 'jig', 'tune'],
   melodic: ['up', 'down', 'two', 'ear', 'play', 'bach'],
   tones: ['half', 'whole', 'ear', 'carmen'],
   aug: ['raise', 'look', 'ear', 'home'],
@@ -75,9 +75,9 @@ export const LESSONS = {
   ornament: ['two', 'more', 'look', 'ear', 'play', 'time'],
   whole: ['look', 'one', 'two', 'time', 'whole'],
   grand: ['meet', 'clef', 'name', 'play', 'tune', 'time'],
-  clefs: ['meet', 'find', 'name', 'play', 'tune', 'time'],
+  clefs: ['meet', 'find', 'name', 'play', 'tune', 'cello', 'time'],
   sixth: ['turn', 'ear', 'look', 'play', 'time'],
-  gallop: ['hear', 'lean', 'ear', 'gap', 'tap', 'play'],
+  gallop: ['hear', 'lean', 'ear', 'gap', 'tap', 'play', 'time'],
   trio: ['hear', 'ear', 'gap', 'tap', 'play', 'time'],
   off: ['hear', 'ear', 'look', 'tap', 'play', 'time'],
   touch: ['loud', 'short', 'look', 'ear', 'play', 'time'],
@@ -128,25 +128,27 @@ function initial(): Lessons {
   return lessons;
 }
 export const useLesson = create<Lessons>(() => initial());
-const save = ({ open, at }: Lessons) => {
+const written = ({ step, runs, done, did, screens, note, guitar, left }: Place) => ({
+  step,
+  runs,
+  ...(done && { done }),
+  ...((step || did) && { did: !!did }),
+  ...(screens && { screens }),
+  ...(left && { left }),
+  ...(note && { note, ...(guitar && { guitar }) }),
+});
+/**
+ * Another tab may have gone on with other lessons since this one was opened:
+ * only what has just changed here is written over what is kept.
+ */
+const save = ({ open, at }: Lessons, was?: Lessons) => {
   try {
-    // Another tab may have finished lessons since this one was opened.
     const kept = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
     const all = ids.map((id) => {
+      if (kept?.[id] && at[id] === was?.at[id]) return [id, written(readPlace(kept[id]))];
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
-      const done = at[id].done || other.done;
-      const { step, did, screens } = at[id];
-      return [
-        id,
-        {
-          step,
-          runs,
-          ...(done && { done }),
-          ...((step || did) && { did: !!did }),
-          ...(screens && { screens }),
-        },
-      ];
+      return [id, written({ ...at[id], runs, done: at[id].done || other.done })];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
@@ -160,8 +162,18 @@ export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
 /** Changes the place in the lesson that is open. */
 const move = (to: (place: Place) => Place) =>
   useLesson.setState((s) => (s.open ? { at: { ...s.at, [s.open]: to(s.at[s.open]) } } : s));
-export const goToStep = (step: number) => move((p) => ({ ...p, step }));
-export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }));
+export const goToStep = (step: number) => move((p) => ({ ...p, step, note: undefined }));
+export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1, note: undefined }));
+/** How far a long page has been read, kept line by line. */
+export const keepNote = (note: number) => {
+  const guitar = useAppStore.getState().instrument === 'guitar' || undefined;
+  move(({ guitar: _, ...p }) => ({ ...p, note: note || undefined, ...(note && guitar && { guitar }) }));
+};
+/** Where a page left half-way goes on from, and how to keep that: an exercise has neither. */
+export const Bookmark = createContext<{ from: number; keep: (note: number) => void }>({
+  from: 0,
+  keep: () => undefined,
+});
 export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
 /** Where in the course a screen is, said in its corner: StudioView knows. */
@@ -179,24 +191,36 @@ export const tried = () =>
     const screens = (place.screens ?? 0) | (1 << place.step);
     if (place.did && screens === place.screens) return s;
     const done = place.done || (!!bit(screens, LESSONS[id].length - 1) && mostOf(id, screens));
-    return { at: { ...s.at, [id]: { ...place, did: true, screens, ...(done && { done }) } } };
+    // Some were gone past: they wait until they have been played too.
+    const left = (place.left || (done && !place.done)) && gaps(id, screens);
+    const { left: _, ...rest } = place;
+    return {
+      at: {
+        ...s.at,
+        [id]: { ...rest, did: true, screens, ...(done && { done }), ...(left && { left }) },
+      },
+    };
   });
+const gaps = (id: LessonId, screens: number) => LESSONS[id].some((_, i) => !bit(screens, i));
+/** Of a lesson left with some of its screens still to play: how many have been. */
+export const partOf = (id: LessonId, { left, screens = 0 }: Place) =>
+  left ? LESSONS[id].filter((_, i) => bit(screens, i)).length : 0;
 /**
- * Left by its last screen. Done, if most of it was played; otherwise what was
- * gone past still waits: opened again, it begins at the first screen of that.
+ * Left by its last screen. Done, if most of it was played; what was gone past
+ * still waits, done or not: opened again, it begins at the first screen of that.
  */
 export const finishLesson = () =>
   useLesson.setState(({ open: id, at }) => {
     if (!id) return { open: id };
-    const { done, screens = 0 } = at[id];
+    const { done, screens = 0, left: was } = at[id];
     const runs = at[id].runs + 1;
-    const place: Place =
-      done || mostOf(id, screens)
-        ? { step: 0, runs, done: true }
-        : {
-            step: LESSONS[id].findIndex((_, i) => !bit(screens, i)),
-            runs,
-            ...(screens && { did: true, screens }),
-          };
+    // Played to the end before, all of it: gone through again, nothing of it is left to play.
+    const left = !!screens && (!done || !!was) && gaps(id, screens);
+    const place: Place = {
+      step: left ? LESSONS[id].findIndex((_, i) => !bit(screens, i)) : 0,
+      runs,
+      ...((done || mostOf(id, screens)) && { done: true }),
+      ...(left && { did: true, screens, left }),
+    };
     return { open: null, at: { ...at, [id]: place } };
   });

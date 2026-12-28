@@ -49,7 +49,7 @@ import {
 } from './helpers/lessonDriver';
 
 const LANGUAGES = ['en', 'pt', 'es'] as const;
-const SKIP = { en: 'Skip this', pt: 'Passar à frente', es: 'Saltar esto' };
+const SKIP = { en: /^(Next|Done)/, pt: /^(Seguinte|Concluir)/, es: /^(Siguiente|Terminar)/ };
 /** What is drawn at random is drawn from this. */
 const SEED = 0.5;
 const open = (id: PracticeId) => {
@@ -159,7 +159,7 @@ describe.each(LANGUAGES)('in %s', (lang) => {
         asksOneThing(at);
         expect(all('.ft-scroll [data-call]').length, at).toBeGreaterThan(0);
         expect(ready(), at).toBe(false);
-        expect(all('.ft-foot button').at(-1)!.textContent, at).toBe(SKIP[lang]);
+        expect(all('.ft-foot button').at(-1)!.textContent, at).toMatch(SKIP[lang]);
         for (const o of all('.ft-choices button'))
           expect(o.getAttribute('aria-label') ?? o.textContent, at).toBeTruthy();
         await click(SKIP[lang]);
@@ -265,7 +265,7 @@ describe('practising', () => {
     const guides = () => all('.ft-score .ft-guide-name').map((x) => x.textContent);
     const board = () => all('.ft-board em').map((x) => x.textContent);
     open('read.five');
-    for (let i = 0; i < 3; i++) await click('Skip this');
+    for (let i = 0; i < 3; i++) await click(/^(Next|Done)/);
     expect(heading()).toBe('Play these 8 notes');
     const page = () =>
       all('.ft-ask, .ft-paper, .ft-stage')
@@ -284,7 +284,7 @@ describe('practising', () => {
     // On the guitar every open string says its name too.
     act(() => useAppStore.setState({ instrument: 'guitar' }));
     open('read.five');
-    for (let i = 0; i < 3; i++) await click('Skip this');
+    for (let i = 0; i < 3; i++) await click(/^(Next|Done)/);
     expect(board()).toEqual([]);
     await click('Help');
     expect(board().sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'E', 'G']);
@@ -292,7 +292,7 @@ describe('practising', () => {
     act(() => useAppStore.setState({ instrument: 'piano' }));
     // The bass clef has its own.
     open('read.bass');
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     await click('Help');
     expect(copy()).toBe('F is between the two dots. Count from there.');
     expect(guides().slice(0, 2)).toEqual(['C', 'F']);
@@ -303,27 +303,27 @@ describe('practising', () => {
         .map((x) => x.textContent)
         .filter((x) => /\d/.test(x!));
     open('rhythm.long');
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     expect(names()).toEqual([]);
     await click('Help');
     expect(copy()).toBe('Count aloud as you go.');
     expect(names()[0]).toMatch(/^1/);
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     await click('Help');
     const bar = names().join(' ').replace(/[()]/g, '');
     expect(bar).toBe('1 2 3 4');
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     expect(screen.queryByRole('button', { name: 'Help' })).toBeNull();
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     expect(screen.getByRole('button', { name: 'Help' }).getAttribute('aria-pressed')).toBe('false');
   });
   it('a minor line says its key: the note it ends on', async () => {
     open('read.dark');
-    while (screenNow() !== 'line') await click('Skip this');
+    while (screenNow() !== 'line') await click(/^(Next|Done)/);
     const { notes } = line('dark', seeded(SEED * 2 ** 32));
     expect(notes).toHaveLength(8);
     expect(copy()).toMatch(/^(A|E|D) minor$/);
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     expect(copy()).toMatch(/^(A|E|D) minor$/);
   });
   it('an interval by ear shows its first note, and never what the second is called', async () => {
@@ -338,7 +338,7 @@ describe('practising', () => {
         expect(all('.ft-score .ft-name').length).toBeLessThanOrEqual(1);
         seen++;
       }
-      if (i < all('.ft-dots i').length - 1) await click('Skip this');
+      if (i < all('.ft-dots i').length - 1) await click(/^(Next|Done)/);
     }
     expect(seen).toBeGreaterThan(0);
   });

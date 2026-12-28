@@ -13,6 +13,8 @@
  * 2026): "toward" → "towards" in 20 explanations of the function family
  * (the two drillTerms clauses), nothing else; no question, chip or answer
  * changed, and the graded bank (drill-bank-graded-6de6c0e.json) is untouched.
+ * And by release 41: the explanations of the sevenths say what to do, those of
+ * the cadences what the cadence does; no question, chip or answer changed.
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';

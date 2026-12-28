@@ -133,15 +133,26 @@ export default function ClefsLesson() {
             end
           />
         ),
-        time: (props) => (
-          <InTime
+        cello: (props) => (
+          <ReadLine
             {...props}
-            {...say.time}
+            {...TENOR_STAR}
+            label={say.read}
             copy={w(
               'Now it points at the fourth line.',
               'Agora aponta para a quarta linha.',
               'Ahora señala la cuarta línea.',
             )}
+            won={w('You have the notes', 'Já tens as notas', 'Ya tienes las notas')}
+            wonCopy={w('Now with the beat.', 'Agora com a pulsação.', 'Ahora con el pulso.')}
+            meter
+            end
+          />
+        ),
+        time: (props) => (
+          <InTime
+            {...props}
+            {...say.time}
             tunes={[TENOR_STAR]}
             wonCopy={w(
               'A cello reads its high notes so.',

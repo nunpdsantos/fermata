@@ -2,6 +2,8 @@
   "title": "Tuner",
   "close": "Close the tuner",
   "why": "To tell you which note you play and whether it is in tune, Fermatina listens through the microphone; the sound never leaves this device.",
+  "stillOn": "The microphone is still on: Fermatina hears what you play.",
+  "turnOff": "Turn it off",
   "asking": "Your browser is asking whether Fermatina may use the microphone.",
   "problem": {
     "refused": "The microphone is blocked for Fermatina, so the tuner can't hear you.",

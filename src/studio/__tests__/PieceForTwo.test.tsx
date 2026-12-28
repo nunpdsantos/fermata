@@ -26,7 +26,15 @@ const learned = (...ids: SongId[]) =>
     },
   });
 beforeEach(() => {
-  useFront.setState({ played: true, tune: false, level: 0, song: 'list', shelf: null, known: [] });
+  useFront.setState({
+    played: true,
+    tune: false,
+    level: 0,
+    song: 'list',
+    shelf: null,
+    known: [],
+    places: {},
+  });
   learned(...(Object.keys(EARNED) as SongId[]));
 });
 const low = (id: string) => (id.startsWith('hands') ? 60 : 48);
@@ -111,7 +119,7 @@ describe('a piece for two hands', () => {
     await performTwo('Start', whole, pace('hands-star'), { wrong: (p) => p.at >= 16 && p.at < 32 });
     expect(heading()).toMatch(/^✗/);
     await click(/Just this line/);
-    expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Line 2 · /);
+    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toMatch(/^Line 2 · /);
     await read(lines[1], ['right', 'left'], 60);
     await click(/^With the beat/);
     await performTwo('Start', lines[1], pace('hands-star'));
@@ -125,7 +133,7 @@ describe('a piece for two hands', () => {
     open('hands-mary');
     await act(async () => all('.ft-foot button').at(-1)!.click());
     await click('Back');
-    expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Right hand/);
+    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toMatch(/^Right hand/);
     await click('Songs');
     expect(heading()).toBe('Pick a song');
     expect(screen.getByRole('heading', { name: 'Both hands' })).toBeTruthy();
@@ -139,11 +147,50 @@ describe('a piece for two hands', () => {
     expect(all('[data-target]').map((x) => x.dataset.midi)).toEqual(['74']);
     cleanup();
   });
-  it('belongs to its instrument: the list of the other does not have it', async () => {
+  it('belongs to its instrument: another one has it as it is written there, or the tune alone, or not at all', async () => {
+    const change = (instrument: 'piano' | 'guitar') => act(async () => useAppStore.setState({ instrument }));
     open('hands-minuet');
-    await act(async () => useAppStore.setState({ instrument: 'guitar' }));
+    await change('guitar');
+    expect([useFront.getState().song, document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')]).toEqual([
+      'thumb-minuet',
+      'Fingers · 0 / 64',
+    ]);
+    cleanup();
+    open('hands-elise');
+    await change('guitar');
+    expect([useFront.getState().song, heading()]).toEqual(['elise', 'Read and play']);
+    cleanup();
+    open('hands-minor');
+    await change('guitar');
     expect(heading()).toBe('Pick a song');
     expect(screen.queryByText('Minuet in G minor (Petzold)')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Both hands' })).toBeNull();
+  });
+  it('one hand with the beat is said to be one, and does not make the piece known', async () => {
+    const whole = wholeOf(piece('hands-mary').lines);
+    open('hands-mary');
+    for (let i = 0; i < 3; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
+    await click('Left');
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
+    expect([heading(), known()]).toEqual(['✓One part, in time!', []]);
+    // The way on is lit all the same: it is a step on the way.
+    expect(document.querySelector('.ft-foot [data-ready]')).toBeTruthy();
+  });
+  it('left half-way, it goes on from the line and the way of playing it was left in', async () => {
+    const { lines } = piece('hands-star');
+    open('hands-star');
+    await act(async () => all('.ft-foot button').at(-1)!.click());
+    // The first line of the left hand, and two notes of the second.
+    const left = momentsOf(pressesOf(wholeOf(lines), ['left']));
+    const first = momentsOf(pressesOf(lines[0], ['left'])).length;
+    for (const { notes } of left.slice(0, first + 2)) await press(...notes.map((n) => n + 60));
+    await click('Back');
+    expect(useFront.getState().places['hands-star']).toBeUndefined();
+    await act(async () => all('.ft-foot button').at(-1)!.click());
+    for (const { notes } of left.slice(0, first + 2)) await press(...notes.map((n) => n + 60));
+    expect(useFront.getState().places['hands-star']).toEqual({ step: 1, note: first });
+    cleanup();
+    open('hands-star');
+    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toBe(`Left hand · ${first} / ${left.length}`);
   });
 });

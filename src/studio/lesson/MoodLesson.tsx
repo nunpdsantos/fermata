@@ -44,12 +44,12 @@ export default function MoodLesson() {
                 ask: dark
                   ? w(
                       'Raise the middle note a half step',
-                      'Sobe a nota do meio meio-tom',
+                      'Sobe a do meio um meio-tom',
                       'Sube la nota del medio un semitono',
                     )
                   : w(
                       'Lower the middle note a half step',
-                      'Desce a nota do meio meio-tom',
+                      'Desce a do meio um meio-tom',
                       'Baja la nota del medio un semitono',
                     ),
 
@@ -86,7 +86,12 @@ export default function MoodLesson() {
             {...props}
             label={say.look}
             ask={ask}
-            copy={w('Minor: ', 'Menor: ', 'Menor: ') + inside + w(' at the bottom.', ' em baixo.', ' abajo.')}
+            copy={
+              // No sign on any of these cards: it holds for the plain notes only.
+              w('No ♯ or ♭, lower two hold ', 'Sem ♯ nem ♭, ', 'Sin ♯ ni ♭, ') +
+              inside +
+              w(': minor.', ' nas de baixo: menor.', ' en las de abajo: menor.')
+            }
             cards={deal(WHITE, runs, (root) => ({
               notes: [pile(triad(root, minorOnWhite(root)))],
               ...answer(minorOnWhite(root)),

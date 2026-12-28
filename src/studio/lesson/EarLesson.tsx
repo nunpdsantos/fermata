@@ -56,8 +56,12 @@ function Whole(props: StepProps) {
       ask={w('Now play the whole tune', 'Agora toca a melodia toda', 'Ahora toca toda la melodía')}
       notes={ONCE}
       beats={PHRASES.flatMap((p) => p.beats)}
-      won={w('A whole tune, by ear', 'Uma melodia inteira, de ouvido', 'Una melodía entera, de oído')}
-      after={w('Frère Jacques', 'Frère Jacques (Frei João)', 'Frère Jacques (Martinillo)')}
+      won={w('Four parts, one tune', 'Quatro partes, uma melodia', 'Cuatro partes, una melodía')}
+      after={w(
+        'Frère Jacques. Each part is sung twice.',
+        'Frei João. Cada parte canta-se duas vezes.',
+        'Martinillo. Cada parte se canta dos veces.',
+      )}
       whole={SUNG}
     />
   );

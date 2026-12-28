@@ -52,9 +52,9 @@ test.beforeEach(async ({ request }) => {
   test.skip(!(await res.text()).includes('<h1 class="hero">'), 'the not-found page and the 404 status exist only on the build (npm run build): run with playwright.preview.config.ts');
 });
 
-/** The page as a learner reads it: the name, and per language its heading, its sentence and its two links. */
+/** The page as a learner reads it: a way on in every language, then per language its heading, its sentence and its two links. */
 async function expectNotFoundPage(page: Page, where: string) {
-  await expect(page.locator('h1'), where).toHaveText('Fermatina');
+  await expect(page.locator('h1'), where).toHaveText('404');
   await expect(page.locator('meta[name="robots"]'), where).toHaveAttribute('content', 'noindex');
   await expect(page.locator('script'), where).toHaveCount(0);
   for (const lang of LANGS) {
@@ -85,7 +85,7 @@ test('an unknown address answers 404 with the site\'s own page, in English, Port
   }
   // Its links: the six pages answer 200, and the brand opens the app's home.
   const hrefs = await page.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs.sort()).toEqual(['/', '/en/', '/en/lessons/', '/es/', '/es/lecciones/', '/pt/', '/pt/licoes/'].sort());
+  expect(hrefs.sort()).toEqual(['/', '/en/', '/en/', '/en/lessons/', '/es/', '/es/', '/es/lecciones/', '/pt/', '/pt/', '/pt/licoes/'].sort());
   for (const href of hrefs) expect((await page.request.get(href!)).status(), href!).toBe(200);
   // Followed like a link from deep inside a mistyped address: absolute paths, so they work at any depth.
   await page.goto('/en/lessons/the-staff-and-clef/');

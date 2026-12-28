@@ -10,7 +10,22 @@ export function usePhrases() {
         beats +
         w(', tap each note', ', bate cada nota', ' y toca cada nota')
       : w('Count to ', 'Conta até ', 'Cuenta hasta ') + beats + w(', then play', ' e toca', ' y toca');
+  /** The same where the line begins between two counts: every count, and then the half of one. `bar`: the counts of a bar. */
+  const between = (counts: number, bar: number, tap?: boolean) => {
+    const all = Array.from({ length: Math.ceil(counts) }, (_, i) => (i % bar) + 1).join(' ');
+    return (
+      // Many counts say by themselves that they are to be counted, and the line has to fit a phone.
+      (all.length > 7 ? '' : w('Count ', 'Conta ', 'Cuenta ')) +
+      all +
+      (tap
+        ? w(', tap on “&”', ', bate no “e”', ', toca en “y”')
+        : w(', play on “&”', ', toca no “e”', ', toca en “y”'))
+    );
+  };
   return {
+    /** After a wrong key the one to press is called by its name: its colour alone says nothing to some eyes. */
+    green: (name: string) =>
+      w('Tap the green ', 'Carrega no ', 'Pulsa el ') + name + w('', ' verde', ' verde'),
     watch: w('Watch and listen', 'Vê e ouve', 'Mira y escucha'),
     follow: w('Follow the notes', 'Segue as notas', 'Sigue las notas'),
     ears: w('Use your ears', 'De ouvido', 'De oído'),
@@ -32,6 +47,8 @@ export function usePhrases() {
     hear: w('Hear them', 'Ouvir', 'Oírlas'),
     two: w('Two more', 'Outras duas', 'Otras dos'),
     other: w('Another note', 'Outra nota', 'Otra nota'),
+    /** Of a question that was missed. */
+    back: w('It comes back at the end.', 'Volta a aparecer no fim.', 'Vuelve a salir al final.'),
     /** Where the title is not the count, because something else has to be known. */
     each: w('Tap once for each note', 'Bate uma vez por nota', 'Da un toque por nota'),
     /** A line tapped on the drum as it goes by. */
@@ -45,6 +62,7 @@ export function usePhrases() {
       won: w('You read it in time', 'Leste a tempo', 'La has leído a tiempo'),
     },
     count,
+    between,
     /** The same, where one bar alone would leave next to nothing to count. */
     bars: w('Count two bars, then play', 'Conta dois compassos e toca', 'Cuenta dos compases y toca'),
     /** A button to press, by what is written on it; "Now" once another has been. */

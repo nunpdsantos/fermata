@@ -5,6 +5,7 @@ import { ScrollBody } from './ScrollBody';
 import { IconButton } from './Button';
 import { focusableIn, trapTab } from './focus';
 import { useBackLayer } from '../../state/appHistory';
+import { sheetOpened } from './sheetOpen';
 
 /**
  * SHEET (design system v2, D-28) — a modal panel: a bottom sheet on phones
@@ -52,6 +53,7 @@ export function Sheet({ open, onClose, title, closeLabel, children, actions, tes
 
   useEffect(() => {
     if (!open) return;
+    sheetOpened();
     const returnTo = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
     if (panel) (focusableIn(panel)[0] ?? panel).focus();

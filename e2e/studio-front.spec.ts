@@ -15,25 +15,42 @@ async function visit(
 ) {
   const w = opts.w ?? 390;
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] }, locale: LOCALE[opts.lang ?? 'en'],
-    viewport: { width: w, height: opts.h ?? 664 }, isMobile: w < 1000, hasTouch: w < 1000,
-    reducedMotion: 'reduce', serviceWorkers: 'block', colorScheme: opts.night ? 'dark' : 'light',
+    storageState: { cookies: [], origins: [] },
+    locale: LOCALE[opts.lang ?? 'en'],
+    viewport: { width: w, height: opts.h ?? 664 },
+    isMobile: w < 1000,
+    hasTouch: w < 1000,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+    colorScheme: opts.night ? 'dark' : 'light',
   });
   if (opts.guitar || opts.night)
-    await context.addInitScript(([guitar, night]) => {
-      if (localStorage.getItem('music-theory-app')) return;
-      localStorage.setItem('music-theory-app', JSON.stringify({
-        state: { instrument: guitar ? 'guitar' : 'piano', lastView: 'explore', ...(night ? { themeMode: 'fermata-night' } : {}) }, version: 6,
-      }));
-      // Chosen on an earlier visit that went no further: still a newcomer.
-      localStorage.setItem('fermata-welcome-v1', 'pending');
-    }, [opts.guitar, opts.night]);
+    await context.addInitScript(
+      ([guitar, night]) => {
+        if (localStorage.getItem('music-theory-app')) return;
+        localStorage.setItem(
+          'music-theory-app',
+          JSON.stringify({
+            state: {
+              instrument: guitar ? 'guitar' : 'piano',
+              lastView: 'explore',
+              ...(night ? { themeMode: 'fermata-night' } : {}),
+            },
+            version: 6,
+          }),
+        );
+        // Chosen on an earlier visit that went no further: still a newcomer.
+        localStorage.setItem('fermata-welcome-v1', 'pending');
+      },
+      [opts.guitar, opts.night],
+    );
   const page = await context.newPage();
   await page.goto(opts.url ?? '/');
   await expect(page.locator('.ft-frame').first()).toBeVisible();
   return { context, page };
 }
-const step = (page: Page, name: string) => expect(page.locator('.ft-front')).toHaveAttribute('data-step', name);
+const step = (page: Page, name: string) =>
+  expect(page.locator('.ft-front')).toHaveAttribute('data-step', name);
 const title = (page: Page) => page.locator('.ft-frame h1');
 const main = (page: Page) => page.locator('.ft-actions [data-main]');
 const topic = (page: Page, i: number) => page.locator('.ft-topics button').nth(i);
@@ -43,7 +60,8 @@ const course = async (page: Page) => {
   await step(page, 'path');
 };
 /** What home offers besides the lessons and the skills. */
-const more = (page: Page, name: string) => page.locator('.ft-more').getByRole('button', { name, exact: true });
+const more = (page: Page, name: string) =>
+  page.locator('.ft-more').getByRole('button', { name, exact: true });
 /** The lit key or fret, whichever it is. */
 const tapLit = (page: Page) => page.locator('.ft-board [data-target]').first().click();
 async function playTune(page: Page) {
@@ -54,25 +72,51 @@ async function playTune(page: Page) {
 }
 
 const SCREENS = [
-  ['en', 390, 664], ['pt', 390, 664], ['es', 390, 664], ['es', 320, 568], ['pt', 320, 568],
-  ['pt', 844, 390], ['es', 667, 375], ['en', 1440, 900], ['en', 390, 664, 'guitar'], ['pt', 320, 568, 'guitar'],
-  ['en', 390, 664, 'night'], ['pt', 1440, 900, 'guitar'], ['pt', 768, 720], ['es', 691, 600],
+  ['en', 390, 664],
+  ['pt', 390, 664],
+  ['es', 390, 664],
+  ['es', 320, 568],
+  ['pt', 320, 568],
+  ['pt', 844, 390],
+  ['es', 667, 375],
+  ['en', 1440, 900],
+  ['en', 390, 664, 'guitar'],
+  ['pt', 320, 568, 'guitar'],
+  ['en', 390, 664, 'night'],
+  ['pt', 1440, 900, 'guitar'],
+  ['pt', 768, 720],
+  ['es', 691, 600],
 ] as const;
 for (const [lang, w, h, how] of SCREENS) {
   test(`the way in fits and reads well: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
     test.setTimeout(90_000);
-    const { context, page } = await visit(browser, { lang, w, h, guitar: how === 'guitar', night: how === 'night' });
+    const { context, page } = await visit(browser, {
+      lang,
+      w,
+      h,
+      guitar: how === 'guitar',
+      night: how === 'night',
+    });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const look = async (name: string, scrolls = false) => {
-      const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
+      const audit = await auditPage(page, {
+        minFontPx: 12,
+        minTapPx: w < 1000 ? 43.5 : 36,
+        tapExempt: '[data-midi]',
+      });
       expect.soft(audit.fontViolations, name).toEqual([]);
       expect.soft(audit.contrastViolations, name).toEqual([]);
       expect.soft(audit.clipViolations, name).toEqual([]);
       expect.soft(audit.tapViolations, name).toEqual([]);
       expect.soft(audit.hScroll.scrollWidth, name).toBeLessThanOrEqual(audit.hScroll.clientWidth);
       // The page itself does not grow when a column runs off it: this does.
-      expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth), `${name}: nothing past the right edge`).toBeLessThanOrEqual(1);
+      expect
+        .soft(
+          await page.locator('.ft-scroll').evaluate((e) => e.scrollWidth - e.clientWidth),
+          `${name}: nothing past the right edge`,
+        )
+        .toBeLessThanOrEqual(1);
       // What to press is on screen before any scrolling.
       const floor = await page.locator('.ft-scroll').evaluate((e) => e.getBoundingClientRect().bottom);
       for (const box of await page.locator('.ft-scroll button[data-call]').all()) {
@@ -80,19 +124,28 @@ for (const [lang, w, h, how] of SCREENS) {
         expect.soft(b.y + b.height, name).toBeLessThanOrEqual(floor + 0.5);
       }
       if ((w === 390 && !scrolls) || name === 'home')
-        expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name).toBeLessThanOrEqual(1);
+        expect
+          .soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name)
+          .toBeLessThanOrEqual(1);
     };
     await step(page, 'first');
     await look('first');
     // An open string is there to be played: each has its ring beside the neck.
     if (how === 'guitar') {
       const rings = await page.locator('.ft-fret[data-open]').evaluateAll((all) =>
-        all.map((e) => { const s = getComputedStyle(e, '::before'); return s.content === 'none' ? 0 : parseFloat(s.width); }));
+        all.map((e) => {
+          const s = getComputedStyle(e, '::before');
+          return s.content === 'none' ? 0 : parseFloat(s.width);
+        }),
+      );
       expect(rings).toHaveLength(6);
       expect(rings.filter((r) => r >= 14).length).toBeGreaterThanOrEqual(5);
     }
     await tapLit(page);
-    await page.locator(`.ft-board [data-midi="${how === 'guitar' ? 59 : 71}"]`).first().click();
+    await page
+      .locator(`.ft-board [data-midi="${how === 'guitar' ? 59 : 71}"]`)
+      .first()
+      .click();
     await expect(page.locator('.ft-board [data-mark="wrong"]').first()).toBeVisible();
     await look('a wrong note');
     for (let i = 1; i < ODE.length; i++) await tapLit(page);
@@ -232,8 +285,13 @@ const USED = {
 };
 async function returning(browser: Browser, saved: Record<string, string>, url = '/') {
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] }, locale: LOCALE.en, viewport: { width: 390, height: 664 },
-    isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',
+    storageState: { cookies: [], origins: [] },
+    locale: LOCALE.en,
+    viewport: { width: 390, height: 664 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
   });
   await context.addInitScript((saved) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -246,8 +304,17 @@ async function returning(browser: Browser, saved: Record<string, string>, url = 
   return { context, page };
 }
 
-test('someone who has used the app is not greeted as new, and keeps every tool in Explore', async ({ browser }) => {
-  const nav = { 'fermatina.studio.navigation.v1': JSON.stringify({ topic: 'chords', path: 'learn', symbol: 'Em', index: 0 }) };
+test('someone who has used the app is not greeted as new, and keeps every tool in Explore', async ({
+  browser,
+}) => {
+  const nav = {
+    'fermatina.studio.navigation.v1': JSON.stringify({
+      topic: 'chords',
+      path: 'learn',
+      symbol: 'Em',
+      index: 0,
+    }),
+  };
   for (const saved of [USED, { ...USED, ...nav }]) {
     const { context, page } = await returning(browser, saved);
     await step(page, 'home');
@@ -268,9 +335,15 @@ test('someone who has used the app is not greeted as new, and keeps every tool i
 });
 
 test('a lesson is found by its name: Back goes to the list, then home', async ({ browser }) => {
-  const at = Object.fromEntries(['high', 'beat', 'long', 'names', 'ear', 'staff', 'guide', 'five', 'skip', 'time', 'page', 'eighth'].map((id) => [id, { step: 0, runs: 1, done: true }]));
+  const at = Object.fromEntries(
+    ['high', 'beat', 'long', 'names', 'ear', 'staff', 'guide', 'five', 'skip', 'time', 'page', 'eighth'].map(
+      (id) => [id, { step: 0, runs: 1, done: true }],
+    ),
+  );
   const { context, page } = await returning(browser, {
-    ...USED, 'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}', 'fermatina.studio.front.v1': '{"played":true,"level":2}',
+    ...USED,
+    'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}',
+    'fermatina.studio.front.v1': '{"played":true,"level":2}',
     'fermatina.studio.lesson.v1': JSON.stringify({ open: null, at }),
   });
   await page.locator('.ft-tonames').click();
@@ -316,7 +389,10 @@ test('the older lessons are one tap from home, at the one left open', async ({ b
 
 test('home opens everything, and Back or "Home" returns to it from everywhere', async ({ browser }) => {
   test.setTimeout(60_000);
-  const { context, page } = await returning(browser, { ...USED, 'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}' });
+  const { context, page } = await returning(browser, {
+    ...USED,
+    'fermatina.studio.navigation.v1': '{"path":"learn","tools":false}',
+  });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const home = page.locator('#tab-home');
@@ -339,7 +415,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
     await expect(page.locator(there)).toBeVisible();
     // The three places stand where they always do, with the one this belongs to marked.
     await expect(places).toHaveText(['Home', 'Lessons', 'Explore']);
-    await expect(page.locator('.ft-paths [aria-pressed="true"]')).toHaveText(place);
+    await expect(page.locator('.ft-paths [aria-current="page"]')).toHaveText(place);
     expect((await home.boundingBox())!.x, name).toBeCloseTo(at.x, 0);
     await home.click();
     await step(page, 'home');
@@ -377,17 +453,27 @@ for (const [w, h, lang] of [
   [390, 664, 'en'],
   [1366, 660, 'es'],
 ] as const)
-  test(`home, the lessons and Explore have room in the header, in a lesson too: ${lang} ${w}×${h}`, async ({ browser }) => {
+  test(`home, the lessons and Explore have room in the header, in a lesson too: ${lang} ${w}×${h}`, async ({
+    browser,
+  }) => {
     // A newcomer has the same header, in each language: over the first tune, over home, in a lesson and in the Quiz.
     const { context, page } = await visit(browser, { lang, w, h });
-    const names = { en: ['Home', 'Lessons', 'Explore'], pt: ['Início', 'Aulas', 'Explorar'], es: ['Inicio', 'Lecciones', 'Explorar'] }[lang];
+    const names = {
+      en: ['Home', 'Lessons', 'Explore'],
+      pt: ['Início', 'Aulas', 'Explorar'],
+      es: ['Inicio', 'Lecciones', 'Explorar'],
+    }[lang];
     const back = page.locator('#tab-home');
     const fits = async (where: string) => {
       await expect(page.locator('.ft-paths button')).toHaveText(names);
       const boxes = await page.locator('.app-topbar button:visible').evaluateAll((all) =>
-        all.map((x) => x.getBoundingClientRect()).map(({ left, right, height }) => ({ left, right, height })).sort((a, b) => a.left - b.left),
+        all
+          .map((x) => x.getBoundingClientRect())
+          .map(({ left, right, height }) => ({ left, right, height }))
+          .sort((a, b) => a.left - b.left),
       );
-      for (const [i, box] of boxes.entries()) if (i) expect(box.left, where).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
+      for (const [i, box] of boxes.entries())
+        if (i) expect(box.left, where).toBeGreaterThanOrEqual(boxes[i - 1].right - 0.5);
       expect(boxes[0].left, where).toBeGreaterThanOrEqual(0);
       expect(boxes.at(-1)!.right, where).toBeLessThanOrEqual(w);
       expect((await back.boundingBox())!.height, where).toBeGreaterThanOrEqual(43.5);
@@ -409,10 +495,21 @@ for (const [w, h, lang] of [
   });
 
 test('the first screen is there even where no animation ever starts', async ({ browser }) => {
-  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 402, height: 714 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    viewport: { width: 402, height: 714 },
+    serviceWorkers: 'block',
+  });
   await context.addInitScript(() => {
     window.requestAnimationFrame = () => 0;
-    Element.prototype.animate = () => ({ cancel() {}, finish() {}, play() {}, pause() {}, finished: new Promise(() => {}) }) as unknown as Animation;
+    Element.prototype.animate = () =>
+      ({
+        cancel() {},
+        finish() {},
+        play() {},
+        pause() {},
+        finished: new Promise(() => {}),
+      }) as unknown as Animation;
   });
   const page = await context.newPage();
   for (const [url, view] of [
@@ -443,7 +540,9 @@ test('"Home" shows home to a newcomer too, from Explore and from the first tune'
   await context.close();
 });
 
-test('a newcomer finds the older lessons, and no offer to install over the tune: it is at home', async ({ browser }) => {
+test('a newcomer finds the older lessons, and no offer to install over the tune: it is at home', async ({
+  browser,
+}) => {
   const { context, page } = await visit(browser);
   await page.evaluate(() => {
     const offer = Object.assign(new Event('beforeinstallprompt'), {
@@ -461,7 +560,9 @@ test('a newcomer finds the older lessons, and no offer to install over the tune:
   const install = page.locator('.ft-more button', { hasText: 'Install Fermatina' });
   // With one more thing to offer, home still fits the phone.
   await expect(install).toBeInViewport({ ratio: 1 });
-  expect(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  expect(
+    await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight),
+  ).toBeLessThanOrEqual(1);
   await install.click();
   await expect(install).toHaveCount(0);
   expect(await page.evaluate(() => (window as never as { asked: boolean }).asked)).toBe(true);
@@ -493,18 +594,20 @@ test('somebody who already plays is told what the chords are before they open', 
   await context.close();
 });
 
-test('"Next" is there once a screen is done; until then there is only a quiet way past it', async ({ browser }) => {
+test('"Next" is there once a screen is done; until then there is only a quiet way past it', async ({
+  browser,
+}) => {
   const { context, page } = await visit(browser, { url: '/?try=high' });
   const foot = page.locator('.ft-foot button').last();
-  await expect(foot).toHaveText('Skip this');
+  await expect(foot).toHaveText(/^(Next|Done)/);
   await page.locator('.ft-ear button').first().click();
   await expect(title(page)).toHaveText('Now tap “High”');
-  await expect(foot).toHaveText('Skip this');
+  await expect(foot).toHaveText(/^(Next|Done)/);
   await page.locator('.ft-ear button').last().click();
   await expect(foot).toHaveText('Next ›');
   await foot.click();
   await expect(title(page)).toHaveText('Listen to two notes');
-  await expect(foot).toHaveText('Skip this');
+  await expect(foot).toHaveText(/^(Next|Done)/);
   await context.close();
 });
 

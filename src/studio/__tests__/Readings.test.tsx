@@ -139,7 +139,7 @@ describe('Sixths', () => {
     expect(heading()).toBe('✓Yes, major 6th');
     cleanup();
     open('sixth', 'look');
-    expect(copy()).toBe('With E–F and B–C inside: minor.');
+    expect(copy()).toBe('No ♯ or ♭: E–F and B–C inside, minor.');
     await choose(0);
     expect(heading()).toBe('✗No, major 6th');
   });
@@ -197,7 +197,11 @@ describe('Four to a beat', () => {
     cleanup();
     open('gallop', 'play');
     await press(...toPress(joined(R.SUSANNA)));
-    expect(copy()).toBe('The whole song is in Songs.');
+    expect(copy()).toBe('Now with its gallop.');
+    cleanup();
+    open('gallop', 'time');
+    await perform('Start', { ...joined(R.SUSANNA), ...R.SUSANNA_BAR }, PACES[0]);
+    expect([allRight(), copy()]).toEqual([true, 'The whole song is in Songs.']);
   });
 });
 

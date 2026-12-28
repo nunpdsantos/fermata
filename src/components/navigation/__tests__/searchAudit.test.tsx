@@ -246,6 +246,8 @@ describe('A3 — every result of 6de6c0e is still there, in its order; the solf�
   /** What 6de6c0e recorded that a finding changed on purpose: Cmaj7/G opens as C major 7th, 2nd inversion (review item 7). */
   const CHANGED: Record<string, string> = { 'Chord|Cmajor7/G': 'Chord|Cmajor7 inv2' };
 
+  const CHORD_TOO = new Set(['Ré maior', 'Fá sustenido menor', 'Do mayor']);
+
   it.each(['en', 'pt', 'es'] as const)('%s: the recorded sample', async (lang) => {
     await speak(lang);
     expect(Object.keys(BASE).filter((k) => k.startsWith(`${lang} `)).length).toBe(SEARCH_SAMPLE.length);
@@ -263,7 +265,9 @@ describe('A3 — every result of 6de6c0e is still there, in its order; the solf�
       const raw = BASE[`${lang} ${q}`];
       const base = raw.filter((x, i, xs) => xs.indexOf(x) === i).map((x) => CHANGED[x] ?? x);
       const k = Math.min(now.length, base.length);
-      const same = JSON.stringify(now.slice(0, k)) === JSON.stringify(base.slice(0, k))
+      // "Ré maior" is the chord too since release 41 (Codex F28): one chord row more, nothing else.
+      const chordToo = now.length === 2 && base.length === 1 && now[0] === base[0] && now[1].startsWith('Chord|') && CHORD_TOO.has(q);
+      const same = chordToo || JSON.stringify(now.slice(0, k)) === JSON.stringify(base.slice(0, k))
         && (now.length === base.length || (now.length > base.length && raw.length === 10) || (now.length < base.length && full.length === 10));
       if (!same) lost.push(`${q}: ${JSON.stringify(raw)} → ${JSON.stringify(now)}`);
       expect(new Set(now).size, `${lang} "${q}": no row opens what another opens`).toBe(now.length);

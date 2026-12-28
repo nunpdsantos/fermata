@@ -3,8 +3,9 @@ import { OCTAVE } from '../lesson/highLow';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
 import { Shape } from '../lesson/Shape';
 import { useOctave } from '../lesson/useOctave';
+import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
-import { tone } from '../music';
+import { atMidi, tone } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import { finishTune, showTune, skipTune, tuneAt, useFront } from './front';
@@ -13,24 +14,27 @@ import './front.css';
 
 /** The first screen: no question, one lit key, and a tune everybody knows after fifteen taps. */
 export default function FirstTune() {
-  const { w } = useWords();
+  const { w, noteName } = useWords();
+  const say = usePhrases();
   const player = usePlayer();
   const octave = useOctave(player);
   /** Left half-way, it goes on from the same note. */
   const [found, setFound] = useState(() => useFront.getState().note);
-  const [miss, setMiss] = useState<number | null>(null);
+  const [slip, setMiss] = useState<{ n: number; piano: boolean } | null>(null);
   useNewcomerSolfege();
   /** Opened from home or the map of the course, which a newcomer has not seen yet. */
   const [again] = useState(() => useFront.getState().past);
   const tune = ODE.map(octave.at);
   const finished = found === tune.length;
   const { now, piano } = player;
+  /** A wrong key is not a wrong string: with the other instrument it is forgotten. */
+  const miss = slip?.piano === piano ? slip.n : null;
   const at = now.id === 'tune' ? now.at : null;
   function tap(n: number) {
     player.stop();
     if (finished) return;
     const right = n === tune[found];
-    setMiss(right ? null : n);
+    setMiss(right ? null : { n, piano });
     if (!right) return;
     setFound(found + 1);
     tuneAt(found + 1);
@@ -47,19 +51,21 @@ export default function FirstTune() {
               : w('Play a tune now', 'Toca já uma melodia', 'Toca ya una melodía')
           }
           corner={
-            again ? undefined : found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : null
+            found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : again ? undefined : null
           }
           verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
           title={
             finished
               ? w('You played it!', 'Tocaste-a!', '¡La has tocado!')
-              : miss !== null || !found
-                ? piano
-                  ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
-                  : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
-                : found < 7
-                  ? w('And the next', 'E a seguinte', 'Y la siguiente')
-                  : w('Know this one?', 'Conheces esta?', '¿La conoces?')
+              : miss !== null
+                ? say.green(noteName(atMidi(tune[found])))
+                : !found
+                  ? piano
+                    ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
+                    : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
+                  : found < 7
+                    ? w('And the next', 'E a seguinte', 'Y la siguiente')
+                    : w('Know this one?', 'Conheces esta?', '¿La conoces?')
           }
           copy={
             finished ? (

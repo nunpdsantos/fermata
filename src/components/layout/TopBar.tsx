@@ -15,7 +15,7 @@ import { TunerHost } from '../tuner/TunerHost.tsx';
 import { openTuner, useTunerRequest } from '../tuner/tunerRequest.ts';
 import { useMetronomeRequest } from '../../state/metronomeRequest.ts';
 import { MicSwitch } from '../tuner/MicSwitch.tsx';
-import { micOff, useMic } from '../../services/microphone/micSwitch.ts';
+import { micOff, tapMic, useMic } from '../../services/microphone/micSwitch.ts';
 import { microphoneSupported } from '../../services/microphone/support.ts';
 import { openReportForm, reportDetails, reportUrl } from '../../services/reportProblem.ts';
 
@@ -166,6 +166,8 @@ export function TopBar() {
   const [micWorks] = useState(microphoneSupported);
   const listening = useMic(s=>s.state.kind!=='off');
   const micShown = micWorks && offerMic;
+  // Studio, on a folded phone's outer screen: the three places keep their names, the instrument is chosen from "⋯".
+  const folded = useMediaQuery('(max-width: 319px)') && studio;
   const tiny = useMediaQuery('(max-width: 359px)');
   const phone = useMediaQuery('(max-width: 639px)');
   const tablet = useMediaQuery('(min-width: 640px) and (max-width: 1023px)');
@@ -201,7 +203,7 @@ export function TopBar() {
   return (
     <header className="app-topbar" data-testid="app-topbar">
       <div className="flex items-center gap-2 min-w-0">
-        <FermatinaMark size={22} className="shrink-0 app-mark" />
+        {!folded && <FermatinaMark size={22} className="shrink-0 app-mark" />}
         {/* The word is drawn from 744 px (2026-11-14): narrower, "Fermatina" ran
             under the tab strip in PT / ES. Below that the mark stands alone, as
             on phones; the name stays for screen readers. Tailwind's max-[N] is
@@ -216,9 +218,9 @@ export function TopBar() {
 
       {studio ? (
         <nav className="ft-paths" aria-label={t('nav.appViews')}>
-          <button id="tab-home" aria-pressed={at==='home'} onClick={()=>void toPlace('home')}><FermatinaMark size={22} className="app-mark" />{text('Home','Início','Inicio')}</button>
-          <button id="tab-lessons" aria-pressed={at==='lessons'} onClick={()=>void toPlace('lessons')}>{text('Lessons','Aulas','Lecciones')}</button>
-          <button id="tab-explore" aria-pressed={at==='explore'} onClick={openExplore}>{t('nav.explore')}</button>
+          <button id="tab-home" aria-current={at==='home'?'page':undefined} onClick={()=>void toPlace('home')}><FermatinaMark size={22} className="app-mark" />{text('Home','Início','Inicio')}</button>
+          <button id="tab-lessons" aria-current={at==='lessons'?'page':undefined} onClick={()=>void toPlace('lessons')}>{text('Lessons','Aulas','Lecciones')}</button>
+          <button id="tab-explore" aria-current={at==='explore'?'page':undefined} onClick={openExplore}>{t('nav.explore')}</button>
         </nav>
       ) : <Segment
         mode="tabs"
@@ -236,7 +238,7 @@ export function TopBar() {
       />}
 
       <div className="flex items-center gap-1 justify-end ft-tools">
-        {studio && view==='explore' && <button className="ft-voice" aria-label={`${text('Instrument','Instrumento','Instrumento')}: ${instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}`} onClick={()=>setStudio({panel:'instrument'})}>
+        {studio && !folded && view==='explore' && <button className="ft-voice" aria-label={`${text('Instrument','Instrumento','Instrumento')}: ${instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}`} onClick={()=>setStudio({panel:'instrument'})}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {instrument==='piano'?<path d="M2 5h20v14H2zM7 5v8M9 13v6M15 13v6M17 5v8M6 5h2v8H6zM16 5h2v8h-2z"/>:<><path d="M11.5 7a3.5 3.5 0 0 0-4 2.5Q7 11 5 11.6c-4.8 1.1-4.5 6-.8 8.6 2.8 2.1 6.5 1.8 7.4-1.9q.3-1.5 2-2.6 3.6-1.7 1-5.6L22 4l-2-2-6.7 6.5z"/><circle cx="10" cy="13" r="1.7"/></>}
           </svg><span>{instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}</span>
@@ -265,7 +267,10 @@ export function TopBar() {
           badge={updateDeferred}
           buttonLabel={updateDeferred ? t('nav.moreUpdateReady') : undefined}
           items={[
+            ...(folded && view==='explore' ? [{ id: 'instrument', label: `${text('Instrument','Instrumento','Instrumento')}: ${instrument==='piano'?'Piano':text('Guitar','Guitarra','Guitarra')}`, onSelect: ()=>setStudio({panel:'instrument'}) }] : []),
             ...(narrow ? [{ id: 'search', label: t('nav.search'), onSelect: openSearch }] : []),
+            // No room for the switch on an upright phone: it is turned on from here, and then stands in the bar.
+            ...(micShown && !micHere ? [{ id: 'microphone', label: t('micSwitchEntry.label'), onSelect: tapMic }] : []),
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
             ...(!tourPlaying && (!studio || usedClassic) ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Back to the new version','Voltar à versão nova','Volver a la versión nueva'),onSelect:()=>switchEdition(view)}] : []),
             ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [

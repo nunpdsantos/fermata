@@ -216,7 +216,7 @@ describe('Change in time', () => {
   it('another chord on the beat does not count', async () => {
     open('change', 'three');
     await strum('Start', { ...ALL_THREE, chords: ALL_THREE.chords.map((p) => (p === 1 ? 4 : 1)) }, PACES[0]);
-    expect(heading()).toBe('✗Nearly. Once more');
+    expect(heading()).toBe('✗In time. Now the chords');
   });
   it('a press without the beat sounds, and nothing more', async () => {
     open('change', 'one');

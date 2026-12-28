@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { HandsInTime, ReadHands } from '../lesson/BothHands';
-import { wholeOf, type Hand } from '../lesson/duet';
+import { needsPedal, wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
+import { Bookmark } from '../lesson/place';
 import { useHandNames } from '../lesson/useHandNames';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
@@ -10,7 +11,8 @@ import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
-import { songPlayed } from './front';
+import { songAt, songPlayed, useFront } from './front';
+import { PART } from './opening';
 import { useEarned, useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
 
@@ -30,7 +32,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const say = usePhrases();
   const player = usePlayer();
   const names = useHandNames(player.piano);
-  const [step, setStep] = useState(0);
+  /** Left half-way, it goes on from there. */
+  const [left] = useState(() => useFront.getState().places[piece.id]);
+  const [step, setStep] = useState(Math.min(left?.step ?? 0, STEPS.length - 1));
   const [part, setPart] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const id = STEPS[step];
@@ -41,15 +45,39 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const next = useNext(piece.id, shelf);
   useNewcomerSolfege();
   const { name } = piece;
-  const title = <cite>{typeof name === 'string' ? name : w(...name)}</cite>;
-  const lines = part === null ? piece.lines : [piece.lines[part]];
+  const only = PART[piece.id];
+  const title = (
+    <>
+      <cite>{typeof name === 'string' ? name : w(...name)}</cite>
+      {only && ', ' + w(...only)}
+    </>
+  );
+  /** Said before the hand that has to do it plays. */
+  const pedal =
+    player.piano &&
+    id !== 'right' &&
+    piece.lines.some(needsPedal) &&
+    w(
+      'On a real piano, the pedal holds the bass.',
+      'Num piano a sério, o pedal segura o baixo.',
+      'En un piano real, el pedal sostiene el bajo.',
+    );
+  const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
   const to = (step: number, part: number | null = null) => {
     player.stop();
     setDone(false);
     setStep(step);
     setPart(part);
+    if (part === null) songAt(piece.id, { step, note: 0 });
   };
+  const mark = useMemo(
+    () => ({
+      from: part === null && left?.step === step ? left.note : 0,
+      keep: (note: number) => part === null && songAt(piece.id, { step, note }),
+    }),
+    [part, step, left, piece.id],
+  );
   const label = (what: string) => (part === null ? '' : `${say.line}${part + 1} · `) + what;
   const props = {
     player,
@@ -58,13 +86,15 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     slow: piece.slow,
     done: () => {
       setDone(true);
-      if (part === null && step > 1) songPlayed(piece.id);
+      if (part !== null || step < 2) return;
+      songPlayed(piece.id);
+      if (step === STEPS.length - 1) songAt(piece.id);
     },
   };
   const last = step === STEPS.length - 1;
   // Short enough for the foot of the smallest phone.
-  const left = player.piano ? w('Left hand', 'Esquerda', 'Izquierda') : names.left;
-  const following = [left, names.both, say.time.label][step];
+  const second = player.piano ? w('Left hand', 'Esquerda', 'Izquierda') : names.left;
+  const following = [second, names.both, say.time.label][step];
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="hands" data-step={id}>
       <div className="ft-scroll" ref={page} key={screen}>
@@ -73,6 +103,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
             {...props}
             label={label(say.time.label)}
             guided={guided}
+            part={() => setDone(true)}
             missed={
               part === null && piece.lines.length > 1
                 ? (at) => ({
@@ -94,23 +125,25 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
             }
           />
         ) : (
-          <ReadHands
-            {...props}
-            label={label(names[id])}
-            hands={HANDS[id]}
-            guided={guided}
-            copy={title}
-            won={
-              id === 'both'
-                ? player.piano
-                  ? w('Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez')
-                  : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
-                : id === 'right'
-                  ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
-                  : w('That is what goes under it', 'É isso que vai por baixo', 'Eso es lo que va debajo')
-            }
-            wonCopy={title}
-          />
+          <Bookmark.Provider value={mark}>
+            <ReadHands
+              {...props}
+              label={label(names[id])}
+              hands={HANDS[id]}
+              guided={guided}
+              copy={pedal || title}
+              won={
+                id === 'both'
+                  ? player.piano
+                    ? w('Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez')
+                    : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
+                  : id === 'right'
+                    ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
+                    : w('That is what goes under it', 'É isso que vai por baixo', 'Eso es lo que va debajo')
+              }
+              wonCopy={title}
+            />
+          </Bookmark.Provider>
         )}
       </div>
       <Way

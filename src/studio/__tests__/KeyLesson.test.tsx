@@ -47,6 +47,12 @@ const click = async (name: string | RegExp) => {
     fireEvent.click(screen.getByRole('button', { name }));
   });
 };
+/** What is sounding is heard to its end. */
+const toTheEnd = async () => {
+  const spy = vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 60_000);
+  await act(async () => played.end!());
+  spy.mockRestore();
+};
 const open = (step: Step) => {
   goToStep(STEPS.indexOf(step));
   render(<KeyLesson />);
@@ -88,6 +94,10 @@ describe.each(['guitar', 'piano'] as const)('on the %s', (instrument) => {
       await click('Listen');
       expect(chordsIn(played.phrases[0])).toEqual(chords.map(pcs));
       const wrong = at === 0 ? 1 : 0;
+      // The odd one may be the last: nothing is answered before all four have been there.
+      await click(`Chord ${wrong + 1}`);
+      expect(heading()).toBe('Listen');
+      await toTheEnd();
       await click(`Chord ${wrong + 1}`);
       expect(heading()).toBe('✗No, that one fits');
       expect(document.querySelector('.ft-ear [data-verdict]')!.textContent).toBe(String(wrong + 1));
@@ -165,15 +175,18 @@ it('a wrong last answer says which note is not in the key; the right one ends th
 
 it('keeps its place, and says so to a screen reader', async () => {
   open('hear');
-  await click('Skip this');
-  await click('Skip this');
+  await click(/^(Next|Done)/);
+  await click(/^(Next|Done)/);
   expect(useLesson.getState().at.key.step).toBe(2);
   expect(JSON.parse(localStorage.getItem('fermatina.studio.lesson.v1')!)).toEqual({
     open: 'key',
     // Two screens gone past, none of them played.
     at: { ...placed(2, 0), key: { step: 2, runs: 0, did: false } },
   });
-  screen.getByRole('img', { name: 'Step 3 of 6' });
+  screen.getByRole('img', { name: 'Step 3 of 6, 2 not played yet' });
+  expect(
+    [...document.querySelectorAll('.ft-dots i')].filter((x) => x.hasAttribute('data-left')),
+  ).toHaveLength(2);
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
   await click(/Back/);
   expect(heading()).toBe('Play along');

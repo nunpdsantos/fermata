@@ -205,10 +205,11 @@ describe('boot order', () => {
     expect(imports).toEqual(["import { create } from 'zustand';"]);
   });
 
-  it('state/welcomeBoot.ts is the FIRST import of main.tsx (before any store can write)', () => {
+  it('state/welcomeBoot.ts comes FIRST in main.tsx (before any store can write), after what stands in for a store that is refused', () => {
     const main = readFileSync(join(__dirname, '..', '..', 'main.tsx'), 'utf8');
     const imports = main.split('\n').filter((l) => /^import\s/.test(l));
-    expect(imports[0]).toBe("import './state/welcomeBoot.ts'");
+    expect(imports.slice(0, 2)).toEqual(["import { lasting } from './state/storageBoot.ts'", "import './state/welcomeBoot.ts'"]);
+    expect(readFileSync(join(__dirname, '..', 'storageBoot.ts'), 'utf8')).not.toMatch(/^import\s/m);
     expect(imports.length).toBeGreaterThan(3); // a known positive: the scan sees the other imports
   });
 });

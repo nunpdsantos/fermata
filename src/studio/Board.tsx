@@ -1,12 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { StaffNotation } from '../components/notation/StaffNotation';
 import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
 import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers';
 import { useAudio } from '../hooks/useAudio';
 import { useAppStore } from '../state/store';
-import { midi, nameOf, position, tone, type Voicing } from './music';
+import { midi, nameOf, position, signsOf, tone, type Voicing } from './music';
 import type { PitchedNote } from '../core/types/music';
+import { stepFrom } from './along';
 import { useCapo } from './lesson/neck';
+import type { Sign } from './lesson/glyphs';
+import { usePlaces } from './lesson/usePlaces';
 import { useWords } from './words';
 import { useStudio, setStudio } from './session';
 import { solfegeName } from '../i18n/solfege';
@@ -32,7 +35,8 @@ interface Props {
   opens: number[];
   target?: number | readonly number[];
   changedPitch?: number;
-  tap: (n: number, staff: boolean) => void;
+  /** `silent`: chosen without a finger on it, by the keyboard or on the staff, so whoever listens has it to sound; `staff`: on the staff. */
+  tap: (n: number, silent: boolean, staff?: boolean) => void;
   /** The notes shown wear their names. */
   canReveal: boolean;
   /** A question waits for its answer: the notes shown are dots, and no key is named but the one being played. */
@@ -135,10 +139,12 @@ export function Board({
   const visible = whites.slice(start, start + count);
   const frets = Array.from({ length: count }, (_, i) => start + (flip ? count - 1 - i : i));
   const openVisible = !piano && start === capo;
-  const openLabel = w('Open', 'Solta', 'Aire');
+  const openLabel = w('Open', 'Solta', 'Al aire');
   const middle = ns.reduce((a, b) => a + b, 0) / notes.length;
   const { noteOn, noteOff } = useAudio();
   const touches = useRef(new Map<number, number>());
+  /** The key or fret the keyboard is on: the instrument is one stop of Tab, and the arrows go along it. */
+  const [focused, setFocused] = useState<string | null>(null);
   useEffect(() => {
     const active = touches.current;
     function release() {
@@ -166,6 +172,36 @@ export function Board({
       if (![...touches.current.values()].includes(k)) noteOff(k);
     });
   }
+  const idOf = (n: number, row?: number, fret?: number) => (row === undefined ? String(n) : row + '/' + fret);
+  /** Where Tab comes in: where it was, or on what is asked for, or on the first note shown. */
+  const tabStop = (() => {
+    const within = (n: number, stop?: { row: number; fret: number }) =>
+      stop ? frets.includes(stop.fret) : n >= visible[0] && n <= visible.at(-1)!;
+    const shown = [...notes.keys()].filter((i) => within(ns[i], piano ? undefined : stops[i]));
+    const i = shown.find((i) => wanted.includes(ns[i])) ?? shown[0];
+    const [row, fret] = (focused ?? '').split('/').map(Number);
+    if (focused && within(row, piano ? undefined : { row, fret })) return focused;
+    if (i !== undefined) return piano ? idOf(ns[i]) : idOf(ns[i], stops[i].row, stops[i].fret);
+    return piano ? idOf(visible[0]) : idOf(0, low ? 0 : 5, frets[0]);
+  })();
+  function walk(e: KeyboardEvent<HTMLElement>) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button[data-midi]')];
+    const to = stepFrom(
+      e.key,
+      all.indexOf(e.target as HTMLElement),
+      all.length,
+      piano ? undefined : frets.length,
+    );
+    if (to === null) return;
+    e.preventDefault();
+    all[to].focus();
+  }
+  const keys = {
+    onKeyDown: walk,
+    onBlur: (e: React.FocusEvent<HTMLElement>) =>
+      !e.currentTarget.contains(e.relatedTarget) && setFocused(null),
+  };
   const written = (note: PitchedNote) => (sol && solfegeName(note, lang)) || nameOf(note);
   const openAt = openLabel + (capo ? ' · Capo ' + capo : '');
   /** A key, or a place on the neck, in words. The name written on it comes first, when that is not the letter. */
@@ -187,8 +223,11 @@ export function Board({
           : named(n);
     const text = written(note);
     const open = fret === capo;
-    const on = held.has(n) || sounding.includes(n);
+    /** The same note, held at another place on the neck: only that one is heard. */
+    const elsewhere = row !== undefined && !selected && ns.includes(n);
+    const on = held.has(n) || (sounding.includes(n) && !elsewhere);
     const marked = marks.find((m) => m.n === n);
+    const sign = marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
     const guide =
       !!again ||
       (!!guides &&
@@ -207,6 +246,8 @@ export function Board({
         data-target={(selected && wanted.includes(n)) || undefined}
         data-mark={marked ? (marked.wrong ? 'wrong' : marked.step ? 'step' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
+        tabIndex={idOf(n, row, fret) === tabStop ? 0 : -1}
+        onFocus={() => setFocused(idOf(n, row, fret))}
         aria-label={placeOf(note, row, fret)}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
@@ -228,8 +269,8 @@ export function Board({
         }}
       >
         {(selected && (canReveal || quiet)) || on || wanted.includes(n) || marked ? (
-          <span>
-            {fitted(marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '', piano && !white(n))}
+          <span data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}>
+            {fitted(sign, piano && !white(n))}
           </span>
         ) : guide ? (
           <em>{text}</em>
@@ -267,6 +308,40 @@ export function Board({
     return Math.max(0, staveY + staffInkBounds(plan.written, plan.clef, ink).top - 4);
   }, [tight, score, clef, instrument, duration, signature, asChord]);
   const playNote = w('Hear', 'Ouvir', 'Escuchar');
+  const place = usePlaces();
+  /** The staff, for whoever hears the screen: its clef, its signs, and where each note stands. */
+  const described = useMemo(() => {
+    const plan = staffPlan(score, clef, instrument, true);
+    const signs = signsOf(signature);
+    const bottom = plan.clef === 'treble' ? 30 : 18;
+    const at = (x: PitchedNote) => ('CDEFGAB'.indexOf(x.natural) + 7 * x.octave - bottom) / 2;
+    const sign = (x: PitchedNote) =>
+      signature ? undefined : ({ '#': '♯', b: '♭' } as Record<string, Sign>)[x.accidental];
+    return [
+      w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
+        (plan.clef === 'treble'
+          ? w('treble clef', 'clave de Sol', 'clave de Sol')
+          : w('bass clef', 'clave de Fá', 'clave de Fa')),
+      plan.annotation &&
+        w(
+          'sounds an octave lower than written',
+          'soa uma oitava abaixo do que está escrito',
+          'suena una octava por debajo de lo escrito',
+        ),
+      !!signs &&
+        Math.abs(signs) +
+          ' ' +
+          (signs > 0
+            ? w('sharp', 'sustenido', 'sostenido') + (signs > 1 ? 's' : '')
+            : signs < -1
+              ? w('flats', 'bemóis', 'bemoles')
+              : w('flat', 'bemol', 'bemol')),
+      plan.written.map((x) => place(at(x), sign(x))).join(asChord ? ' + ' : ', '),
+    ]
+      .filter(Boolean)
+      .join('. ');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `w` and `place` change with the language only
+  }, [score, clef, instrument, signature, asChord, lang]);
   const sideways = !piano && flip ? -1 : 1;
   /** The place to play next, for whoever does not see it lit. */
   const asked = notes.findIndex((x) => wanted.includes(midi(x)));
@@ -286,6 +361,7 @@ export function Board({
             style={{ minWidth: Math.min(700, 46 + notes.length * 33), marginTop: -trim }}
           >
             <StaffNotation
+              described={described}
               notes={score}
               height={STAFF_HEIGHT}
               clef={clef}
@@ -321,7 +397,7 @@ export function Board({
                   data-change={(!free && midi(note) % 12 === changedPitch) || undefined}
                   aria-label={playNote + ' ' + position(note)}
                   style={{ left: x, width: Math.max(23, step) }}
-                  onClick={() => tap(midi(note), true)}
+                  onClick={() => tap(midi(note), true, true)}
                 >
                   <span>{quiet && !canReveal ? '' : (sol && solfegeName(note, lang)) || nameOf(note)}</span>
                 </button>
@@ -331,7 +407,13 @@ export function Board({
         </div>
       )}
       {piano ? (
-        <div className="ft-piano" style={{ '--keys': visible.length } as React.CSSProperties}>
+        <div
+          className="ft-piano"
+          role="group"
+          aria-label={w('Piano keys', 'Teclas do piano', 'Teclas del piano')}
+          style={{ '--keys': visible.length } as React.CSSProperties}
+          {...keys}
+        >
           {visible.map((n, i) => (
             <div key={n}>
               {key(n)}
@@ -348,7 +430,12 @@ export function Board({
               </span>
             ))}
           </div>
-          <div className="ft-neck">
+          <div
+            className="ft-neck"
+            role="group"
+            aria-label={w('Guitar neck', 'Braço da guitarra', 'Mástil de la guitarra')}
+            {...keys}
+          >
             {opens.map((_, i) => {
               const row = low ? i : 5 - i;
               return (

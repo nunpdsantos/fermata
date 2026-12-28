@@ -61,14 +61,14 @@ export default function PulseLesson() {
               gap: (GAP * 0.85) / tune.unit!,
             }))}
             won={w(
-              'The same tune, written three ways',
-              'A mesma melodia, escrita de três maneiras',
-              'La misma melodía, escrita de tres maneras',
+              'One tune, written three ways',
+              'Uma melodia, três escritas',
+              'Una melodía, tres escrituras',
             )}
             wonCopy={w(
-              'The lower number says which note is the beat.',
-              'O número de baixo diz que figura é o tempo.',
-              'El número de abajo dice qué figura vale un tiempo.',
+              'In these, the lower number says the beat.',
+              'Nestes, o número de baixo diz o tempo.',
+              'En estos, el número de abajo dice el tiempo.',
             )}
             meter
           />
@@ -78,7 +78,11 @@ export default function PulseLesson() {
             {...props}
             label={say.look}
             ask={w('Which note is the beat?', 'Que figura vale um tempo?', '¿Qué figura vale un tiempo?')}
-            copy={w('Look at the lower number.', 'Olha para o número de baixo.', 'Mira el número de abajo.')}
+            copy={w(
+              'The lower number. But 6/8 goes in two.',
+              'O número de baixo. Mas o 6/8 vai a dois.',
+              'El número de abajo. Pero el 6/8 va a dos.',
+            )}
             cards={deal(LOWER, runs, (tune) => ({
               notes: written(tune),
               rhythm: tune,

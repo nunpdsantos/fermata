@@ -34,6 +34,7 @@
     "import": "Import backup",
     "exported": "Backup downloaded",
     "invalidFile": "Not a valid Fermatina backup file",
+    "kept": "Your data has not changed.",
     "confirmImport": "Replace current data with this backup ({{sections}})? The app will reload."
   },
   "common": {
@@ -257,7 +258,6 @@
     "subtitle": "A structured path from the basics to advanced harmony",
     "parallelTrack": "Parallel Track",
     "level": "Level {{n}}",
-    "lockedBy": "Complete Level {{n}}",
     "unit": "Unit {{n}}",
     "module": "Module {{n}}",
     "reportMistake": "Found a mistake? Tell me (Google form)",
@@ -323,8 +323,8 @@
     "noteCorrectExact": "Correct! {{note}} is the right note.",
     "noteCorrectAnswer": "Correct! {{note}} is the right answer.",
     "noteIncorrect": "The correct note is {{note}}.",
-    "intervalCorrect": "Correct! That's a {{interval}}.",
-    "intervalIncorrect": "That was a {{correctInterval}}, not a {{userInterval}}.",
+    "intervalCorrect": "Correct! That's {{interval}}.",
+    "intervalIncorrect": "That was {{correctInterval}}, not {{userInterval}}.",
     "scaleCorrect": "Correct! You built the {{scale}} scale.",
     "scaleMissing_one": "missing {{count}} note",
     "scaleMissing_other": "missing {{count}} notes",
@@ -370,8 +370,13 @@
     "somethingWentWrong": "Something went wrong",
     "unexpectedError": "An unexpected error occurred.",
     "viewError": "This view encountered an error.",
+    "slow": "This is taking longer than usual.",
     "resetViewSettings": "Reset view settings (keeps your progress)",
-    "resetAppData": "Reset app data — clears saved progress"
+    "resetAppData": "Reset app data — clears saved progress",
+    "resetAsk": "This clears everything saved in this browser: the course, the theory lessons, what the Quiz remembers, your guitar fingerings and your settings. It cannot be undone.",
+    "resetBackup": "Save a backup first",
+    "resetYes": "Clear everything",
+    "resetNo": "Keep everything"
   },
   "toast": {
     "copiedToClipboard": "Copied to clipboard",
@@ -730,9 +735,7 @@
       "best": "Best: {{count}}",
       "newBest": "New best!",
       "again": "Sprint again",
-      "exit": "Done",
-      "empty": "Nothing mastered yet to sprint on",
-      "emptyHint": "Drill some facts to review first, then come back."
+      "exit": "Done"
     },
     "reading": {
       "board": "Guitar reading fretboard",
@@ -859,7 +862,7 @@
       "scaleDegree": "The {{scale}} scale is {{notes}}, so degree {{num}} is {{answer}}. Key signature: {{accs}}.",
       "scaleDegreeNoAccidentals": "The {{scale}} scale is {{notes}}, so degree {{num}} is {{answer}}. No sharps or flats.",
       "harmonicRaise": "The {{scale}} scale raises {{raised}} relative to the natural minor.",
-      "seventhLadder": "Build from the major 7th, then {{step}}. That gives {{chord}}.",
+      "seventhLadder": "{{step}} That gives {{chord}}.",
       "diatonicMember": "{{chord}} is the diatonic chord built on that degree of {{key}}.",
       "notDiatonic": "{{chord}} is not diatonic in {{key}}: it needs a note from outside the key. The diatonic triad on that root is {{diatonic}} ({{numeral}}).",
       "romanPattern": "In any {{mode}} key, the triad on degree {{num}} is {{chord}} — the quality pattern never changes.",
@@ -1244,7 +1247,9 @@
   },
   "solfege": {
     "setting": "Also show Do, Re, Mi",
-    "hint": "Adds Do, Re, Mi beside the letters. Chord names and the lessons keep the letters (C = Do)."
+    "hint": "Adds Do, Re, Mi beside the letters. Chord names and the lessons keep the letters (C = Do).",
+    "studio": "Notes as Do, Re, Mi",
+    "studioHint": "Keys, frets, the staff and the lessons show Do, Re, Mi in place of C, D, E. Chords keep their letters (Dm), except in practice (Rem)."
   },
   "progression": {
     "open": "Progression",
@@ -1320,6 +1325,7 @@
   "capo": {
     "setting": "Capo",
     "settingHint": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it; lessons, Drill and Practise on the guitar show the neck without it.",
+    "settingHintStudio": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it. The lessons, the Quiz and Practise on the guitar show the neck without it, so take it off there.",
     "none": "No capo",
     "onFret": "Capo {{fret}}",
     "controlLabel": "Capo",

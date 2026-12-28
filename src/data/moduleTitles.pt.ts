@@ -3,7 +3,7 @@
 // edit the overlay, then run `npm run i18n:module-titles`.
 
 const titles: Record<string, readonly [title: string, subtitle: string]> = {
-  l1u1m1: ["A pauta e as claves", "A grelha de cinco linhas que mapeia a altura no papel"],
+  l1u1m1: ["A pauta e as claves", "A pauta mostra se as notas são mais graves ou mais agudas"],
   l1u1m2: ["Linhas suplementares e a pauta dupla", "Estender a pauta e ligar a clave de sol à clave de fá"],
   l1u1m3: ["Meios-tons, tons e acidentes", "As menores distâncias na música e os símbolos que modificam a altura"],
   l1u1m4: ["A escala cromática", "Todas as 12 notas em ordem — o vocabulário completo de alturas"],
@@ -16,7 +16,7 @@ const titles: Record<string, readonly [title: string, subtitle: string]> = {
   l1u33m1: ["Notação de guitarra: clave e cordas", "Lê a altura sonora e os números de corda em círculo"],
   l1u33m2: ["Notação de guitarra: as duas mãos", "Mão esquerda 0–4 e mão direita p-i-m-a"],
   l1u33m3: ["Notação de guitarra: posições e pestanas", "Algarismos romanos, C e ½C no braço"],
-  l1u34m1: ["Agudo e grave", "Cada nota é mais aguda ou mais grave do que outra"],
+  l1u34m1: ["Agudo e grave", "A segunda nota pode ser mais aguda, mais grave ou igual"],
   l1u34m2: ["As sete letras", "As notas chamam-se de A a G e depois os nomes recomeçam"],
   l1u34m3: ["Meios-tons e tons", "As menores distâncias entre notas e as notas que ficam pelo meio"],
   l1u34m4: ["Uma escala é uma escada", "A escala maior: tom, tom, meio-tom, tom, tom, tom, meio-tom"],

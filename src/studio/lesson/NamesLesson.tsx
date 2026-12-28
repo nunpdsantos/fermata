@@ -6,7 +6,9 @@ import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts'
 import { usePlace } from './place';
 import { GAP, LINE, TWINKLE } from './pulse';
 import { useOctave } from './useOctave';
+import { usePhrases } from './usePhrases';
 import { usePlayer, type Player } from './usePlayer';
+import { useRounds } from './useRounds';
 
 /** Room above the upper C for the two black keys that point at it. */
 const TWO_BLACK = 16;
@@ -45,6 +47,7 @@ function Up({ player, done }: StepProps) {
   const { w, noteName, lang } = useWords();
   const octave = useOctave(player);
   const green = useGreen(player);
+  const say = usePhrases();
   const [found, setFound] = useState(0);
   const [miss, setMiss] = useState<number | null>(null);
   const run = UP.map(octave.at);
@@ -68,9 +71,11 @@ function Up({ player, done }: StepProps) {
       title={
         finished
           ? w('Seven names, then ', 'Sete nomes, e outra vez ', 'Siete nombres, y otra vez ') + c
-          : miss !== null || !found
-            ? green
-            : w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(run[found - 1]))
+          : miss !== null
+            ? say.green(noteName(atMidi(run[found])))
+            : !found
+              ? green
+              : w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(run[found - 1]))
       }
       copy={
         finished
@@ -253,26 +258,28 @@ function Say({ player, done }: StepProps) {
   const { w, noteName } = useWords();
   const octave = useOctave(player);
   const { runs } = usePlace('names');
-  const [round, setRound] = useState(0);
+  const { back } = usePhrases();
+  const rounds = useRounds(ASKED);
   const [answer, setAnswer] = useState<number | null>(null);
-  const { note, from } = SAY[(round + runs * ASKED) % SAY.length];
+  const { note, from } = SAY[(rounds.at + runs * ASKED) % SAY.length];
   const right = answer === note;
-  const last = round === ASKED - 1;
+  const { last } = rounds;
   const name = noteName(atMidi(note));
   function pick(n: number) {
     setAnswer(n);
     player.line('it', [tone(octave.at(note))], { ring: 1 });
-    if (last) done();
+    if (rounds.answer(n === note)) done();
   }
   return (
     <Page
-      label={`${w('Name it', 'Diz o nome', 'Di el nombre')} · ${round + 1} / ${ASKED}`}
+      label={`${w('Name it', 'Diz o nome', 'Di el nombre')} · ${rounds.known} / ${ASKED}`}
       verdict={answer === null ? undefined : right ? 'right' : 'wrong'}
       title={
         answer === null
           ? w('What is this note?', 'Que nota é esta?', '¿Qué nota es esta?')
           : (right ? w('Yes, ', 'Sim, ', 'Sí, ') : w('No, this is ', 'Não, é ', 'No, es ')) + name
       }
+      copy={answer !== null && !right && back}
       stage={
         <Instrument
           player={player}
@@ -307,7 +314,7 @@ function Say({ player, done }: StepProps) {
                 label: w('Another note', 'Outra nota', 'Otra nota'),
                 run: () => {
                   player.stop();
-                  setRound(round + 1);
+                  rounds.go();
                   setAnswer(null);
                 },
               }
@@ -336,7 +343,8 @@ function Read({ player, done }: StepProps) {
   function tap(n: number) {
     player.stop();
     if (finished) return;
-    const ok = same(n, tune[found]);
+    // A tune has its own octave: the name alone is not the note.
+    const ok = n === tune[found];
     setLast({ n, ok });
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
@@ -344,6 +352,7 @@ function Read({ player, done }: StepProps) {
     if (found + 1 === tune.length) done();
   }
   const slip = last && !last.ok;
+  const octaveOff = slip && !finished && same(last.n, tune[found]);
   return (
     <Page
       label={`${w('Read and play', 'Lê e toca', 'Lee y toca')} · ${found} / ${tune.length}`}
@@ -358,10 +367,16 @@ function Read({ player, done }: StepProps) {
           <cite>
             {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
           </cite>
+        ) : octaveOff ? (
+          last.n > tune[found] ? (
+            w('The right name, too high.', 'O nome certo, agudo demais.', 'El nombre sí, demasiado agudo.')
+          ) : (
+            w('The right name, too low.', 'O nome certo, grave demais.', 'El nombre sí, demasiado grave.')
+          )
         ) : slip ? (
           w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(last.n)) + '.'
         ) : (
-          !found && w('Then follow the names.', 'Depois segue os nomes.', 'Luego sigue los nombres.')
+          !found && w('The low one; then follow.', 'O grave; depois segue.', 'El grave; luego sigue.')
         )
       }
       call={!finished}

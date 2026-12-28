@@ -15,7 +15,7 @@ import { useCadences } from '../lesson/useCadences';
 import { useChords } from '../lesson/useChords';
 import { useIntervals } from '../lesson/useIntervals';
 import { useKeyNames } from '../lesson/useKeyNames';
-import { useModes } from '../lesson/useModes';
+import { useInside, useModes } from '../lesson/useModes';
 import { useOctave } from '../lesson/useOctave';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
@@ -54,6 +54,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
   const gaps = useIntervals(player);
   const keyName = useKeyNames();
   const modes = useModes();
+  const inside = useInside();
   const cadence = useCadences();
   const octave = useOctave(player);
   const [made] = useState(() => BUILT[step](seeded(Math.random() * 2 ** 32)));
@@ -364,7 +365,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             {...props}
             label={say.find}
             cards={x.cards.map(({ scale, plain, notes, right }): Card => {
-              const it = w(called[scale.kind], lower(called[scale.kind]), lower(called[scale.kind]));
+              const it = inside(called[scale.kind]);
               return {
                 ask:
                   w('Tap what is not in ', 'Carrega na que não é de ', 'Pulsa la que no es de ') +
@@ -563,14 +564,14 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             copy={
               turned
                 ? w(
-                    'The note above the wide gap names it.',
-                    'O nome está acima do espaço largo.',
-                    'El nombre está sobre el hueco ancho.',
+                    'Here it is the note above the wide gap.',
+                    'Aqui é a nota acima do espaço largo.',
+                    'Aquí es la nota sobre el hueco ancho.',
                   )
                 : w(
-                    'The lowest note names it.',
-                    'A nota de baixo dá-lhe o nome.',
-                    'La nota de abajo le da nombre.',
+                    'Stacked like this, the lowest note names it.',
+                    'Empilhado assim, a nota de baixo dá o nome.',
+                    'Apilado así, la nota de abajo le da nombre.',
                   )
             }
             cards={x.cards.map(({ chord, from }): Card => ({
@@ -621,7 +622,11 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             {...props}
             label={say.look}
             ask={w('Which position is it?', 'Em que posição está?', '¿En qué posición está?')}
-            copy={w('Where is the wide gap?', 'Onde está o espaço largo?', '¿Dónde está el hueco ancho?')}
+            copy={w(
+              'Is there a wide gap, and where?',
+              'Há um espaço largo? Onde?',
+              '¿Hay un hueco ancho? ¿Dónde?',
+            )}
             cards={x.cards.map((chord): Card => ({
               notes: [pile(chord.notes, chord.flats)],
               options: names.map(([label, small], i) => ({
@@ -758,7 +763,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             <PadTime
               {...props}
               label={say.time.label}
-              ask={w('Press once in every bar', 'Um toque em cada compasso', 'Un toque en cada compás')}
+              ask={w('Press once in every bar', 'Um toque por compasso', 'Un toque por compás')}
               line={x.line}
               pads={x.pads}
               won={w('Eight bars, all in time', 'Oito compassos, a tempo', 'Ocho compases, a tiempo')}

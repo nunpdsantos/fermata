@@ -32,6 +32,8 @@ export interface StaffNotationProps {
   /** Notehead centres after each render (see useStaffNotation). */
   onLayout?: (layout: StaffLayoutInfo) => void;
   className?: string;
+  /** What is written, in words: the drawing is then one image with this for a name. */
+  described?: string;
 }
 
 export function StaffNotation({
@@ -49,6 +51,7 @@ export function StaffNotation({
   noteDim,
   onLayout,
   className,
+  described,
 }: StaffNotationProps) {
   const { containerRef, loading, height: fittedHeight } = useStaffNotation({
     notes,
@@ -79,6 +82,8 @@ export function StaffNotation({
     <div
       ref={containerRef}
       className={className}
+      role={described ? 'img' : undefined}
+      aria-label={described}
       style={{ width: width ?? '100%', height: fittedHeight, minHeight: fittedHeight }}
     />
   );

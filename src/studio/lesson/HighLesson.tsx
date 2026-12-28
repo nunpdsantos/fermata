@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { tone } from '../music';
 import { showPath } from '../session';
 import { useWords } from '../words';
 import { HIGH, LOW, moveTo, OCTAVE, PAIRS, speed, TUNE, wavePath, type Move } from './highLow';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
-import { finishLesson, startAgain, usePlace } from './place';
+import { Bookmark, finishLesson, startAgain, usePlace } from './place';
 import { Shape } from './Shape';
 import { ARROW, useHunt } from './useHunt';
 import { useOctave } from './useOctave';
@@ -73,10 +73,14 @@ function Ear({ player, done }: StepProps) {
   const { w } = useWords();
   const octave = useOctave(player);
   const { runs } = usePlace('high');
-  const [level, setLevel] = useState(0);
+  /** Left half-way, it goes on from the pair that was next. */
+  const mark = useContext(Bookmark);
+  const [level, setLevel] = useState(mark.from < PAIRS.length ? mark.from : 0);
   /** Which pair of the level: a miss brings another. */
   const [turn, setTurn] = useState(runs);
   const [listened, listen] = useState(false);
+  /** Both notes have been there: before that there is nothing to compare. */
+  const [heard, setHeard] = useState(false);
   const [answer, setAnswer] = useState<number | null>(null);
   const pairAt = (l: number, t: number) => PAIRS[l][t % PAIRS[l].length].map(octave.at);
   const pair = pairAt(level, turn);
@@ -88,16 +92,17 @@ function Ear({ player, done }: StepProps) {
   const { now } = player;
   const on = now.id === 'pair' ? now.at : now.id === 'first' ? 0 : now.id === 'second' ? 1 : null;
   /** Heard to the end, and not answered yet. */
-  const asking = listened && !answered && now.id !== 'pair';
+  const asking = heard && !answered && now.id !== 'pair';
   const play = (notes: number[]) => {
     listen(true);
-    player.line('pair', notes.map(tone), PAIR);
+    player.line('pair', notes.map(tone), PAIR, () => setHeard(true));
   };
   function more() {
     const to = right ? { l: level + 1, t: runs } : { l: level, t: turn + 1 };
     setLevel(to.l);
     setTurn(to.t);
     setAnswer(null);
+    setHeard(false);
     play(pairAt(to.l, to.t));
   }
   function pick(i: number) {
@@ -107,10 +112,13 @@ function Ear({ player, done }: StepProps) {
     }
     player.stop();
     setAnswer(i);
-    if (i === higher && level === PAIRS.length - 1) done();
+    if (i !== higher) return;
+    const all = level === PAIRS.length - 1;
+    mark.keep(all ? 0 : level + 1);
+    if (all) done();
   }
   const closer = [
-    '',
+    w('Which one is higher?', 'Qual delas é a mais aguda?', '¿Cuál de las dos es más aguda?'),
     w('A little closer together now.', 'Agora um pouco mais próximas.', 'Ahora un poco más juntas.'),
     w('Closer still.', 'Ainda mais próximas.', 'Aún más juntas.'),
     w(
@@ -169,7 +177,7 @@ function Ear({ player, done }: StepProps) {
             data-call={asking || undefined}
             data-verdict={answered && i === answer ? (right ? 'right' : 'wrong') : undefined}
             data-answer={(answered && !right && i === higher) || undefined}
-            disabled={!listened}
+            disabled={!heard}
             onClick={() => pick(i)}
           >
             {name}
@@ -228,7 +236,7 @@ function Climb({ player, done }: StepProps) {
   }
   const slip = tight ? undefined : last?.slip;
   const title = finished
-    ? w('Up and down, by ear', 'Subiste e desceste', 'Has subido y bajado')
+    ? w('Up, and down again', 'Subiste e desceste', 'Has subido y bajado')
     : full
       ? w('Great! Now ', 'Boa! Agora ', '¡Bien! Ahora ') + CLIMB + w(' going down', ' a descer', ' bajando')
       : slip === 'same'
@@ -524,7 +532,7 @@ function Use({ player, done }: StepProps) {
       sign={go && ARROW[go]}
       title={
         finished
-          ? w('You played it by ear', 'Tocaste de ouvido', 'La has tocado de oído')
+          ? w('You found all seven', 'Encontraste as sete', 'Has encontrado las siete')
           : go
             ? go === 'higher'
               ? w('Go higher', 'Mais agudo', 'Más agudo')

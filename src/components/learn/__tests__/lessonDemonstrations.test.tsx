@@ -358,6 +358,48 @@ describe('Round one’s carried chord list — l1u35m3 "The Whole Family": the c
   });
 });
 
+describe('Codex F14 / F15 — "Cadences: The Complete Set": whole endings, and a perfect one that is perfect', () => {
+  const chords = (notes: Heard[]) => onsets(notes).map(names);
+  it('G7 to C twice, both in root position: C at the top, then E', async () => {
+    renderLesson(L3_UNITS, 'l3u11m1');
+    const panel = conceptPanel(0);
+    const played = await hear(panel);
+    const [g7, c, g7b, cb] = chords(played);
+    for (const chord of [g7, g7b]) expect([chord[0], new Set(chord.map((n) => n.slice(0, -1)))]).toEqual(['G2', new Set(['G', 'B', 'D', 'F'])]);
+    for (const chord of [c, cb]) expect([chord[0], new Set(chord.map((n) => n.slice(0, -1)))]).toEqual(['C3', new Set(['C', 'E', 'G'])]);
+    expect([c.at(-1), cb.at(-1)]).toEqual(['C5', 'E5']);
+    expectDrawnAsPlayed(await drawn(panel), played);
+  });
+  it('half (C to G), plagal (F to C) and deceptive (G7 to Am), then the Phrygian one in A minor with its falling bass', async () => {
+    renderLesson(L3_UNITS, 'l3u11m1');
+    const three = chords(await hear(conceptPanel(1)));
+    expect(three.map((x) => x[0])).toEqual(['C3', 'G2', 'F3', 'C3', 'G2', 'A2']);
+    expect(three.map((x) => [...new Set(x.map((n) => n.slice(0, -1)))].sort().join(''))).toEqual(['CEG', 'BDG', 'ACF', 'CEG', 'BDFG', 'ACE']);
+    const phrygian = await hear(conceptPanel(2));
+    expect(chords(phrygian)).toEqual([['F3', 'D4', 'A4', 'D5'], ['E3', 'B3', 'Ab4', 'E5']]);
+    expectDrawnAsPlayed(await drawn(conceptPanel(2)), phrygian); // written G♯
+  });
+  it('the task’s two chords open the whole perfect ending, named by both; the upper parts and the bass never move in parallel fifths or octaves', async () => {
+    renderLesson(L3_UNITS, 'l3u11m1');
+    const chip = screen.getAllByRole('button', { name: '‘C major chord’' }).find((b) => !b.closest('[data-testid="inline-try-this"]'))!;
+    await act(async () => { fireEvent.click(chip); });
+    const panel = screen.getAllByTestId('inline-try-this').find((p) => within(p).queryByText('‘G7’ → ‘C major chord’'))!;
+    expect(chords(await hear(panel)).map((x) => [x[0], x.at(-1)])).toEqual([['G2', 'B4'], ['C3', 'C5']]);
+    for (const at of [0, 1, 2]) {
+      const line = onsets(await hear(conceptPanel(at))).map((g) => g.map((n) => n.midi));
+      for (let i = 0; i + 1 < line.length; i += 2) {
+        const [from, to] = [line[i], line[i + 1]];
+        if (from.length !== to.length) continue;
+        for (let lo = 0; lo < from.length; lo++) for (let hi = lo + 1; hi < from.length; hi++) {
+          const gap = (from[hi] - from[lo]) % 12;
+          const moved = to[lo] !== from[lo];
+          if (moved && (gap === 0 || gap === 7) && (to[hi] - to[lo]) % 12 === gap) throw new Error(`parallel at ${at}: ${from} → ${to}`);
+        }
+      }
+    }
+  });
+});
+
 describe('"Show on the piano" and "Open in Explore" only where the query shows the notes the demonstration plays (fix pass, item 8)', () => {
   it.each([
     ['l1u3m2', 0, L1_UNITS, true, 'key of G: G major, the notes heard'],

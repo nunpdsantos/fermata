@@ -1,7 +1,19 @@
 import { useWords } from '../words';
 import { deal } from './cards';
-import { FLATTED, pile } from './chords';
-import { chordOf, EARS, KIND, KINDS, LEADS, LOOKS, LOWERED, type Kind } from './minors';
+import { pile } from './chords';
+import {
+  chordOf,
+  EARS,
+  GUITAR_SPAN,
+  KIND,
+  KINDS,
+  LEADS,
+  LEADS_ON_GUITAR,
+  LOOKS,
+  LOWERED,
+  LOWERED_ON_GUITAR,
+  type Kind,
+} from './minors';
 import { kindOptions } from './kindOptions';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
@@ -39,7 +51,7 @@ export default function DimLesson() {
           <Stack
             {...props}
             label={w('One note', 'Uma nota', 'Una nota')}
-            rounds={LOWERED.map((root) => {
+            rounds={(player.piano ? LOWERED : LOWERED_ON_GUITAR).map((root) => {
               const [given, chord] = [chordOf(root, 'minor'), chordOf(root, 'dim')];
               return {
                 ask: w(
@@ -50,7 +62,6 @@ export default function DimLesson() {
                 given,
                 want: [chord[2]],
                 chord,
-                flats: FLATTED,
                 won: note(root) + ' ' + dim,
                 wonCopy: w(
                   'Minor, with its top note lowered.',
@@ -59,6 +70,7 @@ export default function DimLesson() {
                 ),
               };
             })}
+            span={player.piano ? undefined : GUITAR_SPAN}
             more={more}
           />
         ),
@@ -96,7 +108,7 @@ export default function DimLesson() {
           <Stack
             {...props}
             label={w('The way home', 'O caminho para casa', 'El camino a casa')}
-            rounds={LEADS.map(({ from, to, home }) => ({
+            rounds={(player.piano ? LEADS : LEADS_ON_GUITAR).map(({ from, to, home }) => ({
               ask: w('Now play ', 'Agora toca ', 'Ahora toca ') + to.map(note).join(and),
               copy:
                 `${note(from[0])} → ${note(to[0])}, ${note(from[2])} → ${note(to[1])}: ` +
@@ -111,7 +123,7 @@ export default function DimLesson() {
                 'Un acorde disminuido quiere seguir.',
               ),
             }))}
-            span={AROUND}
+            span={player.piano ? AROUND : GUITAR_SPAN}
             more={more}
           />
         ),

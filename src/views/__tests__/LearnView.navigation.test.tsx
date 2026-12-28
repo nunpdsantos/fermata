@@ -43,6 +43,7 @@ vi.mock('../../components/notation/StaffNotation.tsx', async () => {
   return { StaffNotation: () => React.createElement('div', { 'data-testid': 'staff-mock' }) };
 });
 
+import i18n from '../../i18n';
 import { LearnView } from '../LearnView';
 import { useAppStore } from '../../state/store';
 import { useProgressStore } from '../../state/progressStore';
@@ -165,5 +166,22 @@ describe('LearnView navigation (W9-20)', () => {
     render(<LearnView />);
     await h1(first.title);
     expect(useLearnSessionStore.getState().screen).toMatchObject({ unitId: L1_UNITS[2].id });
+  });
+
+  it('another language while a lesson is open: the same page stays, in the new words (its place with it: Codex F42)', async () => {
+    useLearnSessionStore.setState({ screen: { type: 'module', levelId: 'l1', unitId: UNIT1.id, moduleId: MOD1.id, section: null, at: Date.now() }, check: null });
+    render(<LearnView />);
+    const title = await h1(MOD1.title);
+    const second = document.querySelector('[data-section="c1"]')!;
+    try {
+      await act(async () => { useAppStore.setState({ language: 'pt' }); await i18n.changeLanguage('pt'); });
+      expect(document.contains(second)).toBe(true);
+      await h1('A pauta e as claves');
+      expect(document.contains(title)).toBe(true);
+      expect(document.querySelector('[data-section="c1"]')).toBe(second);
+      expect(second.textContent).toContain('A clave de sol (𝄞) indica o sol (G)');
+    } finally {
+      await act(async () => { useAppStore.setState({ language: 'en' }); await i18n.changeLanguage('en'); });
+    }
   });
 });

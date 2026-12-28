@@ -130,23 +130,23 @@ describe('Cadences in a real piece', () => {
   });
   it('is told by the last two bass notes, and by ear', async () => {
     open('close', 'bass');
-    expect(choices()).toEqual(['Authentic5 → 1', 'Plagal4 → 1', 'Half1 → 5', 'Deceptive5 → 6']);
+    expect(choices()).toEqual(['Authentic5 → 1', 'Plagal4 → 1', 'Half… → 5', 'Deceptive5 → 6']);
     await choose(0);
-    expect(heading()).toBe('✓Yes, authentic');
+    expect(heading()).toBe('✓Yes, authentic: 5 goes home');
     await click('Another ending');
     await choose(0);
-    expect(heading()).toBe('✗No, half');
+    expect(heading()).toBe('✗No, half: it stops on 5');
     cleanup();
     open('close', 'ear');
     await click('Listen');
     await finish();
     await choose(0);
-    expect(heading()).toBe('✓Yes, authentic');
+    expect(heading()).toBe('✓Yes, authentic: 5 goes home');
   });
   it('is read, and played over Mozart’s left hand', async () => {
     open('close', 'play');
     await press(...played(joined(THEME).notes));
-    expect([heading(), copy()]).toEqual(['✓A question, and its answer', 'Sonata in A, theme, Mozart']);
+    expect([heading(), copy()]).toEqual(['✓A question, and its answer', 'Sonata in A, theme, Mozart: here in C.']);
     cleanup();
     open('close', 'time');
     await perform('Start', { ...joined(THEME), bar: 3, unit: 1.5 }, PACES[0] * FEELS[1.5].pace);
@@ -178,14 +178,14 @@ describe('Modes', () => {
     open('modes', 'look');
     expect(choices()).toEqual(['MajorC', 'DorianD', 'MixolydianG', 'MinorA']);
     await choose(1);
-    expect(heading()).toBe('✓Yes, dorian');
+    expect(heading()).toBe('✓Yes, Dorian');
     cleanup();
     open('modes', 'ear');
     await click('Listen');
     expect(heard()).toEqual([60, 62, 64, 65, 67, 69, 70, 72]);
     await finish();
     await choose(0);
-    expect(heading()).toBe('✗No, mixolydian');
+    expect(heading()).toBe('✗No, Mixolydian');
   });
   it('carry a sailors’ song', async () => {
     open('modes', 'play');
@@ -218,14 +218,14 @@ describe('Scales from elsewhere', () => {
     open('travel', 'look');
     expect(choices()).toEqual(['Harmonic minor', 'Spanish-Arab', 'Hungarian']);
     await choose(1);
-    expect(heading()).toBe('✓Yes, spanish-arab');
+    expect(heading()).toBe('✓Yes, Spanish-Arab');
     cleanup();
     open('travel', 'ear');
     await click('Listen');
     expect(heard()).toEqual([60, 61, 64, 65, 67, 68, 70, 72]);
     await finish();
     await choose(2);
-    expect(heading()).toBe('✗No, spanish-arab');
+    expect(heading()).toBe('✗No, Spanish-Arab');
   });
   it('carry a wedding dance', async () => {
     open('travel', 'play');
@@ -331,7 +331,10 @@ describe('A whole piece', () => {
       const pace = PACES[0] * piece.slow! * FEELS[piece.lines[0].unit ?? 1].pace;
       open('whole', 'whole');
       await performTwo('Start', wholeOf(piece.lines), pace, { low });
-      expect([ready(), heading()]).toEqual([true, '✓You played a whole piece!']);
+      expect([ready(), heading()]).toEqual([
+        true,
+        instrument === 'piano' ? '✓You played a whole theme!' : '✓You played sixteen bars!',
+      ]);
     }, 30_000);
   });
 });

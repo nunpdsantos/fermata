@@ -1,5 +1,5 @@
 import { useWords } from '../words';
-import { FALLING, JINGLE, POINTING, POINTING_SPAN, SECOND_PADS, SECONDS, TWO_FIFTHS } from './building';
+import { FALLING, IN_G, JINGLE, pointing, POINTING_SPAN, SECOND_PADS, SECONDS, TWO_FIFTHS } from './building';
 import { deal, type Card } from './cards';
 import { strummed } from './chords';
 import { Journey } from './Journey';
@@ -24,6 +24,8 @@ export default function SecondaryLesson() {
   const { name, shape, piano } = useChords(player);
   const note = useNames();
   const and = w(' and ', ' e ', ' y ');
+  /** The guitar's chords are those of G, here as in every lesson with three chords: its fifth of the fifth is A7. */
+  const by = piano ? 0 : IN_G;
   return (
     <LessonFrame
       id="secondary"
@@ -33,10 +35,11 @@ export default function SecondaryLesson() {
           <Stack
             {...props}
             label={w('Build it', 'Constrói-o', 'Constrúyelo')}
-            rounds={POINTING.map(({ given, want, chord }, i) => ({
+            rounds={pointing(piano).map(({ given, want, chord }, i) => ({
               ask: w('Now play ', 'Agora toca ', 'Ahora toca ') + want.map(note).join(and),
               copy: [
-                `${[2, 5, 9].map(note).join('–')}` + w(', but major.', ', mas maior.', ', pero mayor.'),
+                `${[2, 5, 9].map((n) => note(n + by)).join('–')}` +
+                  w(', but major.', ', mas maior.', ', pero mayor.'),
                 w('And its seventh on top.', 'E a sétima por cima.', 'Y la séptima encima.'),
                 w('It points a fifth down.', 'Aponta uma quinta abaixo.', 'Apunta una quinta abajo.'),
               ][i],
@@ -45,14 +48,14 @@ export default function SecondaryLesson() {
               chord,
               flats: [],
               won: [
-                note(2) + w(' major', ' maior', ' mayor'),
-                note(2) + '7',
-                note(7) + w(' major', ' maior', ' mayor'),
+                note(2 + by) + w(' major', ' maior', ' mayor'),
+                note(2 + by) + '7',
+                note(7 + by) + w(' major', ' maior', ' mayor'),
               ][i],
               wonCopy: [
-                note(6) +
+                note(6 + by) +
                   w(' is not in the key of ', ' não é do tom de ', ' no es del tono de ') +
-                  note(0) +
+                  note(by) +
                   '.',
                 w(
                   'A dominant, but not of home.',
@@ -66,7 +69,7 @@ export default function SecondaryLesson() {
                 ),
               ][i],
             }))}
-            span={POINTING_SPAN}
+            span={piano ? POINTING_SPAN : { under: -by }}
             more={w('The next step', 'O passo seguinte', 'El paso siguiente')}
           />
         ),
@@ -128,7 +131,7 @@ export default function SecondaryLesson() {
             line={FALLING}
             pads={[1, 6, 2, 7]}
             won={w(
-              'Four fifths, down to home',
+              'Three fifths, down to home',
               'De quinta em quinta, até casa',
               'De quinta en quinta, a casa',
             )}
@@ -138,12 +141,12 @@ export default function SecondaryLesson() {
           <PadTime
             {...props}
             label={say.time.label}
-            ask={w('Press once in every bar', 'Um toque em cada compasso', 'Un toque en cada compás')}
+            ask={w('Press once in every bar', 'Um toque por compasso', 'Un toque por compás')}
             copy={w('Listen for ', 'Repara no ', 'Escucha el ') + name(2) + '.'}
             line={JINGLE}
             pads={[1, 4, 2, 7]}
             won={w('You played the whole refrain', 'Tocaste o refrão todo', 'Has tocado el estribillo')}
-            wonCopy="Jingle Bells"
+            wonCopy={w('Jingle Bells', 'Jingle Bells', 'Navidad, Navidad')}
           />
         ),
       }}

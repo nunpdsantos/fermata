@@ -1,13 +1,14 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m, AnimatePresence } from 'framer-motion';
-import type { CurriculumModule, CurriculumUnit, CurriculumLevel } from '../../core/types/curriculum';
+import type { CurriculumModule, CurriculumTask, CurriculumUnit, CurriculumLevel } from '../../core/types/curriculum';
 import type { ExerciseDefinition } from '../../core/types/exercise';
 import { getNextModuleInLevel, getPreviousModuleInLevel } from '../../data/curriculumLoader';
 import { findQuotedQueries } from '../../utils/theoryQuery';
 import { queryLabel, taskText } from '../../utils/queryLabel';
 import { useNoteLabel } from '../../hooks/useSolfege';
 import { LearnBreadcrumb } from './LearnBreadcrumb';
+import { LEARN_CRUMB } from './learnCrumb';
 import { Button, IconButton } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Menu } from '../ui/Menu';
@@ -46,6 +47,7 @@ import {
 import { useWorkKeeper } from '../../state/appHistory';
 import { learnPlace } from '../../views/learnPlaces';
 import { getModuleTitle, loadModuleIndex } from '../../data/moduleIndexI18n';
+import { studio } from '../../studio/session';
 
 /** Wide enough for the rail beside the text (below it, the phone picker). */
 const RAIL_QUERY = '(min-width: 1024px)';
@@ -79,6 +81,12 @@ function renderTaskInstruction(instruction: string, onTryQuery: (query: string) 
   }
   if (lastIndex < instruction.length) parts.push(instruction.slice(lastIndex));
   return parts.length > 0 ? parts : [instruction];
+}
+
+/** The quoted words that open the same demonstration as this one, in order: a cadence is named by both its chords. */
+function demoQueries(task: CurriculumTask, query: string): string[] {
+  const demo = task.demos?.[query];
+  return demo ? Object.keys(task.demos!).filter((q) => task.demos![q] === demo) : [query];
 }
 
 /**
@@ -420,6 +428,19 @@ export function ModuleView({
     if (concept && !concept.rhythm) showLessonQuery(lessonInstrumentQuery(concept.tryThisQuery));
   }, [currentSection, mode, module, isReviewMode]);
 
+  // The lesson's words in another language, while it is open: the same place in
+  // the same section, whatever the new text's length (Codex F42).
+  const readingAt = useRef<{ id: string; share: number } | null>(null);
+  const wordsIn = useRef(module);
+  useLayoutEffect(() => {
+    const other = wordsIn.current !== module && wordsIn.current.id === module.id;
+    wordsIn.current = module;
+    const at = readingAt.current;
+    const scroller = scrollerOf(rootRef.current);
+    const box = at && rootRef.current?.querySelector<HTMLElement>(`[data-section="${at.id}"]`)?.getBoundingClientRect();
+    if (other && mode === 'lesson' && at && scroller && box) scroller.scrollTop += box.top + at.share * box.height - scroller.getBoundingClientRect().top;
+  }, [module, mode]);
+
   // ── Scroll-spy: the section being read ────────────────────────────────────
   useEffect(() => {
     if (mode !== 'lesson') return;
@@ -437,6 +458,9 @@ export function ModuleView({
       if (scroller.scrollHeight > h && scroller.scrollTop + h >= scroller.scrollHeight - 4) cur = ids[ids.length - 1];
       setCurrentSection(cur);
       setReached((r) => Math.max(r, ids.indexOf(cur)));
+      const el = rootRef.current?.querySelector<HTMLElement>(`[data-section="${cur}"]`);
+      const box = el?.getBoundingClientRect();
+      readingAt.current = box && box.height > 0 ? { id: cur, share: (top - box.top) / box.height } : null;
     };
     scroller.addEventListener('scroll', onScroll, { passive: true });
     return () => scroller.removeEventListener('scroll', onScroll);
@@ -460,9 +484,11 @@ export function ModuleView({
   // tap from sound: when the intro pushes "Hear it" below what the scroller
   // shows (a phone), the lesson opens at its first concept instead. Only on
   // opening (not a restored section), before the learner has done anything.
+  // Classic's: in Studio the first sound is the course's, and a theory lesson
+  // opens at its beginning, title and all.
   const openedAtSound = useRef(false);
   useLayoutEffect(() => {
-    if (!soundFirst || isReviewMode || initialSection || mode !== 'lesson' || openedAtSound.current) return;
+    if (studio || !soundFirst || isReviewMode || initialSection || mode !== 'lesson' || openedAtSound.current) return;
     openedAtSound.current = true;
     requestAnimationFrame(() => {
       const scroller = scrollerOf(rootRef.current);
@@ -621,8 +647,10 @@ export function ModuleView({
     const practise = missedList.length > 0
       ? { label: t('lesson.practiseMissed', { count: missedList.length }), onClick: () => startRun('practice', missedList) }
       : null;
-    const kindPassed = result.kind !== 'practice' && result.passed;
-    if (result.kind === 'practice') {
+    // Practice after a check already passed goes on from there: there is nothing to take again.
+    const kept = result.kind === 'practice' && !isReviewMode && exercisesPassed;
+    const kindPassed = kept || (result.kind !== 'practice' && result.passed);
+    if (result.kind === 'practice' && !kept) {
       actions.push({ label: t('lesson.startCheck'), onClick: () => startRun(isReviewMode ? 'review' : 'check', exercises), variant: 'primary' });
       if (practise) actions.push({ ...practise, variant: 'secondary' });
     } else if (!kindPassed) {
@@ -646,7 +674,7 @@ export function ModuleView({
           title={title}
           outcomes={result.outcomes}
           kind={result.kind}
-          passed={result.passed}
+          passed={kept || result.passed}
           rereadFor={rereadFor}
           note={note}
           actions={actions}
@@ -709,11 +737,11 @@ export function ModuleView({
               <LearnBreadcrumb
                 accentColor={accent}
                 segments={track ? [
-                  { label: t('nav.learn'), onClick: onBackToLevels },
+                  { label: t(LEARN_CRUMB), onClick: onBackToLevels },
                   { label: unit.title, onClick: onBack },
                   { label: t('tracks.lesson', { n: moduleIndex + 1 }) },
                 ] : [
-                  { label: t('nav.learn'), onClick: onBackToLevels },
+                  { label: t(LEARN_CRUMB), onClick: onBackToLevels },
                   { label: t('learn.level', { n: level.number }), onClick: onBack },
                   { label: unit.title, onClick: onBack },
                   { label: t('learn.module', { n: moduleIndex + 1 }) },
@@ -830,7 +858,7 @@ export function ModuleView({
                       </div>
                       {openQuery && (
                         <div className="px-4 pb-3">
-                          <InlineTryThis compact query={openQuery} label={`‘${phraseLabel(openQuery)}’`} demo={task.demos?.[openQuery]} names={noStaff} accent={accent} />
+                          <InlineTryThis compact query={openQuery} label={demoQueries(task, openQuery).map((q) => `‘${phraseLabel(q)}’`).join(' → ')} demo={task.demos?.[openQuery]} names={noStaff} accent={accent} />
                         </div>
                       )}
                     </div>

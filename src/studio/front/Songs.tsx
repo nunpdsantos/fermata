@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../state/store';
 import { band, MARCH, moved } from '../lesson/chords';
 import { useFresh } from '../lesson/fresh';
 import { Voice, type StepProps } from '../lesson/parts';
+import { Bookmark, useLesson } from '../lesson/place';
 import { GAP } from '../lesson/pulse';
 import { InTime, ReadLine } from '../lesson/reading';
 import { beside } from '../lesson/sounds';
@@ -16,8 +17,9 @@ import { useWords } from '../words';
 import { COURSE, EARNED, gradeOf, type SongId } from './course';
 import { DUETS } from './duets';
 import { lineOf, lineWith } from './excerpt';
-import { showShelf, showSong, songPlayed, useCourse, useFront } from './front';
+import { showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
+import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
 import { PieceForTwo } from './PieceForTwo';
 import { useEarned, useNext, useTitleFirst } from './useWay';
@@ -47,9 +49,11 @@ const shelfOf = (id: SongId, of: readonly { id: SongId }[]) =>
 function List() {
   const { w } = useWords();
   const title = useTitle();
+  const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('songs');
   const earned = useEarned();
   const known = useFront((s) => s.known);
+  const timed = useFront((s) => s.timed);
   const { grade } = useCourse();
   const shelf = useFront((s) => s.shelf) ?? grade;
   const { songs, duets, way } = useBook();
@@ -57,6 +61,18 @@ function List() {
   const played = (of: readonly { id: SongId }[]) => of.filter(({ id }) => known.includes(id)).length;
   const inGrade = <T extends { id: SongId }>(of: readonly T[], g: Grade) =>
     of.filter(({ id }) => gradeOf(id) === g);
+  /** Under its name: that it is not all of it, and what is still to come of it. */
+  const about = (id: SongId) => {
+    const part = PART[id];
+    return [
+      part && w(...part).replace(/^\p{L}/u, (c) => c.toUpperCase()),
+      known.includes(id)
+        ? !timed.includes(id) && w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso')
+        : !earned(id) && w('Lesson: ', 'Aula: ', 'Lección: ') + w(...lessonOf(id).name),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
   const kinds = [
     {
       name:
@@ -104,12 +120,7 @@ function List() {
                           {known.includes(song.id) && (
                             <i aria-label={w(', played whole', ', tocada inteira', ', tocada entera')}> ✓</i>
                           )}
-                          {!earned(song.id) && (
-                            <small>
-                              {w('Lesson: ', 'Aula: ', 'Lección: ')}
-                              {w(...lessonOf(song.id).name)}
-                            </small>
-                          )}
+                          {about(song.id) && <small>{about(song.id)}</small>}
                         </span>
                         <span aria-hidden="true">›</span>
                       </button>
@@ -126,6 +137,7 @@ function List() {
           <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
       </nav>
+      <Voice player={player} />
     </div>
   );
 }
@@ -140,14 +152,25 @@ function Whole({ song }: { song: Song }) {
   const say = usePhrases();
   const player = usePlayer();
   const { home, signature, octave } = useChords(player);
-  const [timed, setTimed] = useState(false);
+  // A rhythm of notes shorter than the learner has met is written once the lesson on them has been done.
+  const quick = useLesson((s) => !!s.at.gallop.done);
+  const loose = !!song.loose && !quick;
+  /** Left half-way, it goes on from there. */
+  const [left] = useState(() => useFront.getState().places[song.id]);
+  const [timed, setTimed] = useState(!loose && !!left?.step);
   /** The line being played by itself. */
   const [part, setPart] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const screen = `${part}/${timed}`;
   const page = useTitleFirst(screen);
   const frame = useFresh<HTMLDivElement>(screen);
-  const name = <cite>{useTitle()(song)}</cite>;
+  const only = PART[song.id];
+  const name = (
+    <>
+      <cite>{useTitle()(song)}</cite>
+      {only && ', ' + w(...only)}
+    </>
+  );
   /** Not read yet: the green key shows the way. */
   const guided = !useEarned()(song.id);
   const next = useNext(song.id, shelfOf(song.id, SONGS));
@@ -161,9 +184,20 @@ function Whole({ song }: { song: Song }) {
     player,
     done: () => {
       setDone(true);
-      if (part === null) songPlayed(song.id);
+      if (part !== null) return;
+      // Its notes at any pace are one thing, with the beat another: the list says which.
+      songPlayed(song.id, timed || loose);
+      // Both ways of playing it are done: the next time it begins anew.
+      if (timed || loose) songAt(song.id);
     },
   };
+  const mark = useMemo(
+    () => ({
+      from: part === null && !timed && left && !left.step ? left.note : 0,
+      keep: (note: number) => part === null && songAt(song.id, { step: 0, note }),
+    }),
+    [part, timed, left, song.id],
+  );
   const both = { meter: true, end: part === null } as const;
   const won =
     part === null
@@ -171,7 +205,13 @@ function Whole({ song }: { song: Song }) {
       : w('That line is yours', 'Essa linha já é tua', 'Esa línea ya es tuya');
   const wonCopy =
     part === null || !timed
-      ? name
+      ? loose
+        ? w(
+            'Its written rhythm comes in grade 4.',
+            'O ritmo escrito chega no grau 4.',
+            'Su ritmo escrito llega en el grado 4.',
+          )
+        : name
       : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.');
   const label = (what: string) => (part === null ? '' : `${say.line}${part + 1} · `) + what;
   const to = (timed: boolean, part: number | null = null) => {
@@ -179,6 +219,7 @@ function Whole({ song }: { song: Song }) {
     setDone(false);
     setTimed(timed);
     setPart(part);
+    if (part === null) songAt(song.id, { step: Number(timed), note: 0 });
   };
   const tap = player.piano
     ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
@@ -215,23 +256,25 @@ function Whole({ song }: { song: Song }) {
             wonCopy={wonCopy}
           />
         ) : (
-          <ReadLine
-            {...props}
-            {...(song.loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
-            label={label(w('At your pace', 'Ao teu ritmo', 'A tu ritmo'))}
-            ask={guided ? tap : say.read}
-            guided={guided}
-            gap={GAP * 0.8 * slow}
-            copy={name}
-            lines={played.lines.map((l) => l.notes.length)}
-            won={won}
-            wonCopy={wonCopy}
-            known
-          />
+          <Bookmark.Provider value={mark}>
+            <ReadLine
+              {...props}
+              {...(loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
+              label={label(w('At your pace', 'Ao teu ritmo', 'A tu ritmo'))}
+              ask={guided ? tap : say.read}
+              guided={guided}
+              gap={GAP * 0.8 * slow}
+              copy={name}
+              lines={played.lines.map((l) => l.notes.length)}
+              won={won}
+              wonCopy={wonCopy}
+              known
+            />
+          </Bookmark.Provider>
         )}
       </div>
       <Way
-        steps={song.loose ? 1 : 2}
+        steps={loose ? 1 : 2}
         step={timed ? 1 : 0}
         back={timed ? () => to(false, part) : part === null ? undefined : () => to(true)}
         next={
@@ -240,7 +283,7 @@ function Whole({ song }: { song: Song }) {
                 label: w('Whole song', 'Canção inteira', 'Canción entera'),
                 go: () => to(true),
               }
-            : timed || song.loose
+            : timed || loose
               ? next
               : { label: say.time.label, go: () => to(true, part) }
         }
@@ -255,8 +298,16 @@ function Whole({ song }: { song: Song }) {
 export default function Songs() {
   const id = useFront((s) => s.song);
   const { songs, duets } = useBook();
-  const song = songs.find((s) => s.id === id);
-  const duet = duets.find((s) => s.id === id);
+  // Another instrument: the same music as it is written for that one, or the tune alone.
+  const was = DUETS.find((s) => s.id === id);
+  const same = <T extends Pick<Song, 'id' | 'name'>>(all: readonly T[]) =>
+    all.find((s) => s.id === id) ?? all.find((s) => was && String(s.name) === String(was.name));
+  const duet = same(duets);
+  const song = duet ? undefined : same(songs);
+  const shown = (duet ?? song)?.id;
+  useEffect(() => {
+    if (shown && shown !== id) showSong(shown);
+  }, [shown, id]);
   if (song) return <Whole key={song.id} song={song} />;
   if (duet) return <PieceForTwo key={duet.id} piece={duet} shelf={shelfOf(duet.id, duets)} />;
   return <List />;

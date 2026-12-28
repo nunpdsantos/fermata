@@ -82,9 +82,11 @@ export default function AwayLesson() {
                 gap: GAP * 0.7,
               },
             ]}
-            won={w('The third line moves house', 'A terceira linha muda de casa', 'La tercera línea se muda')}
+            won={w('The third line changes key', 'A terceira muda de tom', 'La tercera cambia de tono')}
             wonCopy={
-              w('One new note does it: ', 'Basta uma nota nova: ', 'Basta una nota nueva: ') + note(6) + '.'
+              w('The new note is the clue: ', 'A nota nova é a pista: ', 'La nota nueva es la pista: ') +
+              note(6) +
+              '.'
             }
           />
         ),
@@ -93,22 +95,22 @@ export default function AwayLesson() {
             {...props}
             {...quiz}
             label={say.ears}
-            ask={w('Does it come home?', 'Volta a casa?', '¿Vuelve a casa?')}
+            ask={w('Does it change key?', 'Muda de tom?', '¿Cambia de tono?')}
             first={w('Listen to how it ends', 'Ouve como acaba', 'Escucha cómo acaba')}
             cards={deal(GOINGS, runs, (going) => ({
               ...card(going),
               notes: [{ n: 4, hidden: true }],
               options: [
-                { label: w('It stays', 'Fica', 'Se queda') },
-                { label: w('It moves', 'Muda', 'Se muda') },
+                { label: w('Same key', 'Mesmo tom', 'Mismo tono') },
+                { label: w('New key', 'Outro tom', 'Otro tono') },
               ],
               right: going.to ? 1 : 0,
               yes: going.to
                 ? w('Yes, to ', 'Sim, para ', 'Sí, a ') + major(going.to)
                 : w('Yes, still ', 'Sim, sempre em ', 'Sí, sigue en ') + major(0),
               no: going.to
-                ? no + w('it moves to ', 'muda para ', 'se va a ') + major(going.to)
-                : no + w('it stays in ', 'fica em ', 'se queda en ') + major(0),
+                ? no + w('it moves to ', 'muda para ', 'cambia a ') + major(going.to)
+                : no + w('it stays in ', 'fica em ', 'sigue en ') + major(0),
             }))}
             byEar
           />
@@ -149,7 +151,11 @@ export default function AwayLesson() {
             {...quiz}
             label={say.look}
             ask={w('Where does it end up?', 'Em que tom acaba?', '¿En qué tono acaba?')}
-            copy={w('One new note gives it away.', 'Uma nota nova diz qual é.', 'Una nota nueva lo delata.')}
+            copy={w(
+              'The new note is a clue; so is the end.',
+              'A nota nova é uma pista; o fim também.',
+              'La nota nueva es una pista; el final, otra.',
+            )}
             cards={deal(GOINGS.slice(2).concat(GOINGS.slice(0, 2)), runs, (going) => ({
               ...card(going),
               notes: card(going).shown,
@@ -165,7 +171,7 @@ export default function AwayLesson() {
             {...props}
             {...HALLS[2]}
             label={say.read}
-            ask={w('Play the line that moves', 'Toca a linha que muda', 'Toca la línea que se muda')}
+            ask={w('Play the line in a new key', 'Toca a que muda de tom', 'Toca la que cambia de tono')}
             copy={carol}
             span={HALLS_SPAN}
             won={w('And you are in ', 'E estás em ', 'Y estás en ') + major(7)}

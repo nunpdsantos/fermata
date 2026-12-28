@@ -32,8 +32,12 @@ const TURNS = [11, 9, 8, 9, 12, null, 14, 12, 11, 12, 16];
 const TURCA = [...TURNS, null, 17, 16, 15, 16, 23, 21, 20, 21, 23, 21, 20, 21, 24];
 /** A quarter note at the pace a line begins with: 72 beats a minute, in 6/8 a little faster. */
 const QUARTER = 60_000 / 72;
+const dominant = (sevenths: readonly number[], homes: readonly (readonly number[])[]): readonly Step[] =>
+  [['stack', ...sevenths.map((n) => [n])], ['quiz'], EAR, ['stack', ...homes], ['strum', [1, 7, 7, 1, 1, 4, 1, 7, 1]]];
+/** On the guitar the chords that one hand can hold near the nut. */
+const ON_GUITAR: Record<string, readonly Step[]> = { dominant: dominant([12, 7, 17], [[7, 11], [12, 16]]) };
 const LESSONS: Record<string, readonly Step[]> = {
-  dominant: [['stack', [5], [10], [12]], ['quiz'], EAR, ['stack', [0, 4], [5, 9]], ['strum', [1, 7, 7, 1, 1, 4, 1, 7, 1]]],
+  dominant: dominant([5, 10, 12], [[0, 4], [5, 9]]),
   close: [['both'], ['quiz'], EAR, ['read', THEME], ['clock', THEME, THEME_BEATS, QUARTER * 0.8]],
   modes: [['both'], ['both'], ['quiz'], EAR, ['read', SAILOR], ['clock', SAILOR, SAILOR_BEATS, QUARTER]],
   travel: [
@@ -53,7 +57,7 @@ for (const lesson of Object.keys(LESSONS))
     test(`"${lesson}" from start to end: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
       test.setTimeout(300_000);
       const v = await visit(browser, '/?try=' + lesson, size);
-      await walk(v, LESSONS[lesson], i > 0);
+      await walk(v, (how === 'guitar' && ON_GUITAR[lesson]) || LESSONS[lesson], i > 0);
       expect(v.errors).toEqual([]);
       await v.context.close();
     });

@@ -104,7 +104,9 @@ export default function WholeLesson() {
             {...props}
             label={w('First, look', 'Primeiro, olha', 'Primero, mira')}
             cards={cards}
-            hear={(card, finished) => player.phrase('card', heardFrom(seen.get(card)!, low, gap, { right: 0.7, left: 0.5 }), finished)}
+            hear={(card, finished) =>
+              player.phrase('card', heardFrom(seen.get(card)!, low, gap, { right: 0.7, left: 0.5 }), finished)
+            }
             more={w('What else?', 'E que mais?', '¿Y qué más?')}
           />
         ),
@@ -148,17 +150,30 @@ export default function WholeLesson() {
             {...say.time}
             whole={wholeOf(first)}
             slow={piece.slow}
-            wonCopy={w('Now the whole piece.', 'Agora a peça inteira.', 'Ahora la pieza entera.')}
+            wonCopy={w('Now all of it.', 'Agora tudo seguido.', 'Ahora todo seguido.')}
           />
         ),
         whole: (props) => (
           <HandsInTime
             {...props}
-            label={w('The whole piece', 'A peça inteira', 'La pieza entera')}
+            label={w('All of it', 'Tudo seguido', 'Todo seguido')}
             whole={whole}
             slow={piece.slow}
-            won={w('You played a whole piece!', 'Tocaste uma peça inteira!', '¡Has tocado una pieza entera!')}
-            wonCopy={title}
+            won={
+              piano
+                ? w('You played a whole theme!', 'Tocaste um tema inteiro!', '¡Has tocado un tema entero!')
+                : w('You played sixteen bars!', 'Dezasseis compassos!', '¡Dieciséis compases!')
+            }
+            wonCopy={
+              piano ? (
+                title
+              ) : (
+                <>
+                  {title}
+                  {w(': its first part.', ': a primeira parte.', ': la primera parte.')}
+                </>
+              )
+            }
           />
         ),
       }}

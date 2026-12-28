@@ -13,8 +13,10 @@ interface About {
   clef?: Clef;
   /** Another clef on the way: the names stand on the instrument only. */
   turns?: Tune['turns'];
-  /** Only the lengths matter: the help is how they are counted. */
+  /** Lengths to be kept: the help is how they are counted. */
   rhythm?: Tune<Sound>;
+  /** And which notes they are, on the instrument. */
+  played?: boolean;
 }
 export interface Help {
   /** What the clef says, or how to count, in one sentence. */
@@ -33,7 +35,10 @@ export interface Help {
  * the course on the staff and on the instrument, or how a rhythm is counted.
  * The page stays as it was for everybody else.
  */
-export function useHelp(octave: ReturnType<typeof useOctave>, { notes, clef, turns, rhythm }: About): Help {
+export function useHelp(
+  octave: ReturnType<typeof useOctave>,
+  { notes, clef, turns, rhythm, played }: About,
+): Help {
   const { w } = useWords();
   const name = useNames();
   const [on, set] = useState(false);
@@ -45,14 +50,15 @@ export function useHelp(octave: ReturnType<typeof useOctave>, { notes, clef, tur
     run: () => set(!on),
   };
   if (!on) return { action };
-  if (rhythm)
-    return {
-      action,
-      copy: w('Count aloud as you go.', 'Vai contando em voz alta.', 'Ve contando en voz alta.'),
-      counts: countsOf(rhythm, w('&', 'e', 'y')),
-    };
+  const counting = rhythm && {
+    copy: w('Count aloud as you go.', 'Vai contando em voz alta.', 'Ve contando en voz alta.'),
+    counts: countsOf(rhythm, w('&', 'e', 'y')),
+  };
+  if (counting && !played) return { action, ...counting };
   // Across two clefs: middle C, and the F and the G on either side of it.
   const from = turns ? [5, 12, 19] : guidesFor(notes, clef);
+  // With a beat to keep, the staff has the counts and the instrument the notes to find one's way from.
+  if (counting) return { action, ...counting, board: octave.show(from.map(octave.at)) };
   const count = w('. Count from there.', '. Conta a partir daí.', '. Cuenta desde ahí.');
   const curls = w('The clef curls round ', 'A clave enrola-se no ', 'La clave se enrosca en el ') + name(7);
   const dots =
@@ -74,9 +80,9 @@ export function useHelp(octave: ReturnType<typeof useOctave>, { notes, clef, tur
       return (
         name(0) +
         w(
-          ' is one line above the bass clef, one below the treble.',
-          ' fica uma linha acima da clave de Fá e uma abaixo da de Sol.',
-          ' está una línea sobre la clave de Fa y una bajo la de Sol.',
+          ' has a short line of its own: above the bass staff, below the treble.',
+          ' tem uma linha curta só sua: por cima da pauta de Fá, por baixo da de Sol.',
+          ' tiene una línea corta propia: sobre el pentagrama de Fa, bajo el de Sol.',
         )
       );
     if (clef === 'bass') return dots + count;

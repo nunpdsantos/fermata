@@ -10,13 +10,14 @@
  */
 import type { Phrase } from './earTune';
 import { LINE, TWINKLE } from './pulse';
-import { F, FLATS, MAJOR, RAG } from './scales';
+import { F, MAJOR, RAG } from './scales';
+import { pairFlats } from './spelling';
 import { stepOf, type Tune } from './staff';
 import { mod } from '../music';
 
 export type Pair = readonly [from: number, to: number];
 /** How far from one note to another as musicians say it: both ends count, so a note and the next make a second. */
-export const sizeOf = (pair: Pair) => sizeIn(pair, FLATS);
+export const sizeOf = (pair: Pair) => sizeIn(pair, pairFlats(pair));
 /** The same where other black keys are written as flats. */
 export const sizeIn = ([a, b]: Pair, flats: readonly number[]) => {
   const step = (n: number) => stepOf(n, flats.includes(mod(n)));
@@ -120,8 +121,9 @@ export const JUMP: Pair = [4, 12];
 export const JUMPY = RAG;
 export const WIDE: readonly Pair[] = [
   [0, 9],
+  // A seventh is asked about at the end: it is played first.
+  [0, 11],
   [0, 12],
-  [2, 11],
   [12, 4],
   [12, 0],
 ];

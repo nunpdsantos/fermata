@@ -50,9 +50,9 @@ export default function WalkLesson() {
             whole={ANSWERS[way]}
             hands={BOTH}
             copy={w(
-              'The tune holds, and the bass answers.',
-              'A melodia segura, e o baixo responde.',
-              'La melodía aguanta y el bajo responde.',
+              'The tune holds its note, the bass answers.',
+              'A melodia sustém a nota, o baixo responde.',
+              'La melodía sostiene la nota y el bajo sigue.',
             )}
             won={w('Now one leads, now the other', 'Ora manda uma, ora outra', 'Ahora manda una, ahora otra')}
             wonCopy={saints}

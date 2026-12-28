@@ -182,9 +182,9 @@ describe('the head of every page', () => {
 
   it('the landing pages: the reviewed title; a description of whole sentences; "What is inside" as bold names, no colon', () => {
     const want = {
-      en: { title: 'Fermatina: learn music theory on a piano or guitar in your browser', description: 'Learn how music works, on a piano or guitar you can play right here. Free. No account.', names: ['Explore', 'Learn', 'Drill', 'Tuner', 'Metronome'] },
-      pt: { title: 'Fermatina: aprende teoria musical num piano ou numa guitarra', description: 'Aprende como funciona a música, num piano ou numa guitarra que podes tocar aqui mesmo. Grátis. Sem conta.', names: ['Explorar', 'Aprender', 'Treino', 'Afinador', 'Metrónomo'] },
-      es: { title: 'Fermatina: aprende teoría musical en un piano o una guitarra', description: 'Aprende cómo funciona la música, en un piano o una guitarra que puedes tocar aquí mismo. Gratis. Sin cuenta.', names: ['Explorar', 'Aprender', 'Práctica', 'Afinador', 'Metrónomo'] },
+      en: { title: 'Fermatina: learn music theory on a piano or guitar in your browser', description: 'Learn how music works, on a piano or guitar you can play right here. Free. No account.', names: ['Lessons', 'Explore', 'Theory', 'Quiz', 'Tuner', 'Metronome'] },
+      pt: { title: 'Fermatina: aprende teoria musical num piano ou numa guitarra', description: 'Aprende como funciona a música, num piano ou numa guitarra que podes tocar aqui mesmo. Grátis. Sem conta.', names: ['Aulas', 'Explorar', 'Teoria', 'Quiz', 'Afinador', 'Metrónomo'] },
+      es: { title: 'Fermatina: aprende teoría musical en un piano o una guitarra', description: 'Aprende cómo funciona la música, en un piano o una guitarra que puedes tocar aquí mismo. Gratis. Sin cuenta.', names: ['Lecciones', 'Explorar', 'Teoría', 'Quiz', 'Afinador', 'Metrónomo'] },
     } as const;
     for (const lang of SITE_LANGS) {
       const d = doc(`/${lang}/`);
@@ -201,8 +201,8 @@ describe('the head of every page', () => {
         expect(rest.slice(0, 20), text(li)).not.toMatch(/^[^ ]+: /);
       }
     }
-    expect(text(doc('/en/').querySelectorAll('ul.inside li')[4])).toBe('Metronome Steady clicks from 30 to 240 beats a minute, with 2, 3, 4 or 6 beats in a bar.');
-    expect(text(doc('/pt/').querySelectorAll('ul.inside li')[4])).toBe('Metrónomo Cliques regulares de 30 a 240 pulsações por minuto, com 2, 3, 4 ou 6 pulsações por compasso.');
+    expect(text(doc('/en/').querySelectorAll('ul.inside li')[5])).toBe('Metronome Steady clicks from 30 to 240 beats a minute, with 2, 3, 4 or 6 beats in a bar.');
+    expect(text(doc('/pt/').querySelectorAll('ul.inside li')[5])).toBe('Metrónomo Cliques regulares de 30 a 240 pulsações por minuto, com 2, 3, 4 ou 6 pulsações por compasso.');
   });
 
   it('the glossary\'s description opens on the word people type, its count computed', () => {

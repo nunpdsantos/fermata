@@ -27,6 +27,12 @@ export default function BrokenLesson() {
   const octave = useOctave(player);
   const name = useNames();
   const mozart = <cite>Sonata K. 545, Mozart</cite>;
+  const begins = (
+    <>
+      {w('The first four bars of ', 'Os primeiros quatro compassos: ', 'Los primeros cuatro compases: ')}
+      <cite>K. 545</cite>
+    </>
+  );
   return (
     <LessonFrame
       id="broken"
@@ -115,8 +121,20 @@ export default function BrokenLesson() {
             {...props}
             {...joined(LEFT)}
             label={say.read}
-            ask={w('Play Mozart’s left hand', 'Toca a mão esquerda', 'Toca la mano izquierda')}
-            copy={mozart}
+            ask={
+              player.piano
+                ? w('Play Mozart’s left hand', 'Toca a mão esquerda', 'Toca la mano izquierda')
+                : w('Play the broken chords', 'Toca os acordes arpejados', 'Toca los acordes arpegiados')
+            }
+            copy={
+              player.piano
+                ? mozart
+                : w(
+                    'On the piano the left hand plays this.',
+                    'No piano é a mão esquerda que o toca.',
+                    'En el piano lo toca la mano izquierda.',
+                  )
+            }
             lines={LEFT.map((l) => l.notes.length)}
             span={LEFT_SPAN}
             won={w('Low, high, middle, high', 'Grave, aguda, média, aguda', 'Grave, aguda, media, aguda')}
@@ -133,11 +151,11 @@ export default function BrokenLesson() {
             copy={mozart}
             span={RIGHT_SPAN}
             won={w('That is Mozart’s melody', 'É a melodia de Mozart', 'Es la melodía de Mozart')}
-            wonCopy={w(
-              'Now with the left hand.',
-              'Agora com a mão esquerda.',
-              'Ahora con la mano izquierda.',
-            )}
+            wonCopy={
+              player.piano
+                ? w('Now with the left hand.', 'Agora com a mão esquerda.', 'Ahora con la mano izquierda.')
+                : w('Now with the chords.', 'Agora com os acordes.', 'Ahora con los acordes.')
+            }
             meter
           />
         ),
@@ -148,22 +166,22 @@ export default function BrokenLesson() {
               {...say.time}
               whole={SONATA}
               slow={1.5}
-              won={w('You played a sonata', 'Tocaste uma sonata', 'Has tocado una sonata')}
-              wonCopy={mozart}
+              won={w('Mozart, with both hands', 'Mozart, com as duas mãos', 'Mozart, con las dos manos')}
+              wonCopy={begins}
             />
           ) : (
             <InTime
               {...props}
               {...say.time}
               copy={w(
-                'The left hand plays with you.',
-                'A mão esquerda toca contigo.',
-                'La mano izquierda toca contigo.',
+                'The broken chords play with you.',
+                'Os acordes arpejados tocam contigo.',
+                'Los acordes arpegiados tocan contigo.',
               )}
               tunes={[{ ...RIGHT, span: RIGHT_SPAN }]}
               band={(gap, lead) => beside(joined(LEFT), octave.low, gap, lead)}
-              won={w('You played a sonata', 'Tocaste uma sonata', 'Has tocado una sonata')}
-              wonCopy={mozart}
+              won={w('You played Mozart’s tune', 'Tocaste a melodia de Mozart', 'Has tocado a Mozart')}
+              wonCopy={begins}
               meter
             />
           ),

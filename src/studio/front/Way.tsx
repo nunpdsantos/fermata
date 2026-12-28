@@ -28,7 +28,7 @@ export function Way({ back, steps, step, next, ready }: Props) {
           aria-label={w('Step ', 'Passo ', 'Paso ') + (step + 1) + w(' of ', ' de ', ' de ') + steps}
         >
           {Array.from({ length: steps }, (_, i) => (
-            <i key={i} data-on={i <= step || undefined} />
+            <i key={i} data-on={i < step || undefined} data-here={i === step || undefined} />
           ))}
         </span>
       ) : (

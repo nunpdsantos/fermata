@@ -3,6 +3,8 @@ import { Rhythm } from '../lesson/Rhythm';
 import { nextIn, SKILLS, stepsIn, type Step } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { launchLesson } from '../actions';
+import { Voice } from '../lesson/parts';
+import { usePlayer } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import { openPractice, showSkill, useCourse, useFilled, useFront } from './front';
 import { Grades } from './Grades';
@@ -11,6 +13,7 @@ import './front.css';
 /** The steps of a skill in the learner's grade: the next one on the button, and any of them by its name. */
 export default function Skill() {
   const { w } = useWords();
+  const player = usePlayer();
   const stepName = useStepName();
   const frame = useFresh<HTMLDivElement>('skill');
   const id = useFront((s) => s.skill);
@@ -79,7 +82,7 @@ export default function Skill() {
                   <b aria-hidden="true">♪</b>
                   <span>
                     {w('All the 7th chords', 'Todos os acordes de 7.ª', 'Todos los acordes de 7.ª')}
-                    <small>{w('Theory lesson', 'Aula de teoria', 'Lección de teoría')}</small>
+                    <small>{w('Extra: a theory lesson', 'Extra: aula de teoria', 'Extra: lección de teoría')}</small>
                   </span>
                   <span aria-hidden="true">›</span>
                 </button>
@@ -93,6 +96,7 @@ export default function Skill() {
           <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
       </nav>
+      <Voice player={player} />
     </div>
   );
 }

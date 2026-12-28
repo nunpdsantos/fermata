@@ -146,7 +146,8 @@ describe('Both together', () => {
     await click('Left');
     expect(heading()).toMatch(/^Count to 4/);
     await performTwo('Start', T.UNDER.piano, PACES[0] * 1.3, { hands: ['left'] });
-    expect(ready()).toBe(true);
+    // One part is praised as one: the screen asks for the two.
+    expect([heading(), ready()]).toEqual(['✓One part, in time!', false]);
     // The right hand was heard, though nobody played it.
     expect(sounded()).toContain(64);
   });

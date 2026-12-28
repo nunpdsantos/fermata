@@ -94,12 +94,12 @@ describe('Changing key', () => {
       await click(name);
       await finish();
     }
-    expect([heading(), copy()]).toEqual(['The third line moves house', 'One new note does it: F♯.']);
+    expect([heading(), copy()]).toEqual(['The third line changes key', 'The new note is the clue: F♯.']);
     cleanup();
     open('away', 'ear');
     await click('Listen');
     await finish();
-    expect([heading(), ...choices()]).toEqual(['Does it come home?', 'It stays', 'It moves']);
+    expect([heading(), ...choices()]).toEqual(['Does it change key?', 'Same key', 'New key']);
     await choose(B.GOINGS[0].to ? 1 : 0);
     expect(heading()).toMatch(/^✓/);
     cleanup();
@@ -156,7 +156,7 @@ describe('The fifth of the fifth', () => {
   it('falls by fifths to home, and is in a song everyone knows', async () => {
     open('secondary', 'line');
     await chord(...B.FALLING.chords);
-    expect(heading()).toBe('✓Four fifths, down to home');
+    expect(heading()).toBe('✓Three fifths, down to home');
     cleanup();
     open('secondary', 'song');
     expect(all('.ft-pads button').map((x) => x.textContent)).toEqual(['C', 'F', 'D7', 'G7']);
@@ -225,7 +225,7 @@ describe('Two more modes', () => {
     open('colours', 'look');
     expect(choices()).toEqual(['DorianD', 'PhrygianE', 'LydianF', 'MixolydianG']);
     await choose(2);
-    expect(heading()).toBe('✓Yes, lydian');
+    expect(heading()).toBe('✓Yes, Lydian');
     cleanup();
     open('colours', 'ear');
     await click('Listen');
@@ -233,7 +233,7 @@ describe('Two more modes', () => {
     await finish();
     expect(choices()).toHaveLength(3);
     await choose(B.COLOURS.indexOf('phrygian'));
-    expect(heading()).toBe('✗No, lydian');
+    expect(heading()).toBe('✗No, Lydian');
   });
   it('each has its tune', async () => {
     open('colours', 'read');

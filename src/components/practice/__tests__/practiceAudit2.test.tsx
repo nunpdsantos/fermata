@@ -158,22 +158,22 @@ describe('M38: Position walk keeps a teacher\'s finger', () => {
     expect(screen.getByRole('button', { name: 'Reset to suggested' })).toHaveProperty('disabled', true);
     fireEvent.change(fingerSelect(/Finger for C, string 5/), { target: { value: '3' } });
     expect(fingerSelect(/Finger for C, string 5/).value).toBe('3');
-    expect(current()).toContain('Left hand 3');
+    expect(current()).toContain('Fretting hand 3');
     expect(screen.getByRole('button', { name: 'Reset to suggested' })).toHaveProperty('disabled', false);
     expect(JSON.parse(localStorage.getItem(FINGERING_STORE_KEY)!).state.overrides).toEqual({ [key]: 3 });
     // Leave the tab and come back.
     fireEvent.click(screen.getByRole('tab', { name: 'Scales' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Position walk' }));
-    expect(current()).toContain('Left hand 3');
+    expect(current()).toContain('Fretting hand 3');
     // Reload.
     view.unmount();
     await useFingeringStore.persist.rehydrate();
     render(<GuitarPractice />);
     fireEvent.click(screen.getByRole('tab', { name: 'Position walk' }));
-    expect(current()).toContain('Left hand 3');
+    expect(current()).toContain('Fretting hand 3');
     fireEvent.click(screen.getByRole('button', { name: 'Edit fingering' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reset to suggested' }));
-    expect(current()).toContain('Left hand 2');
+    expect(current()).toContain('Fretting hand 2');
     expect(JSON.parse(localStorage.getItem(FINGERING_STORE_KEY)!).state.overrides).toEqual({});
   });
 });
@@ -184,7 +184,7 @@ describe('M39: the stroke keeps the step and the tempo', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Tempo' }), { target: { value: '60' } });
     goTo(7);
     expect(step()).toEqual([7, 29]);
-    expect(current()).toMatch(/B · Left hand 0 · string 2 fret 0/);
+    expect(current()).toMatch(/B · Fretting hand 0 · string 2 fret 0/);
     for (const stroke of ['apoyando', 'tirando', 'apoyando']) {
       fireEvent.click(screen.getByRole('radio', { name: stroke }));
       expect([step(), tempo()]).toEqual([[7, 29], '60']);
@@ -227,7 +227,7 @@ describe('M40: one string, one note at a time, on the schedule the audio engine 
   it('C major, p i m i at 60 BPM: the open G (string 3) played at 1.0 s ends at 2.9 s, before its next pluck at 3.0 s; other strings ring on', async () => {
     const route = rightHandPractice(C, 'major', TUNING_STANDARD, 'p-i-m-i')!;
     render(<GuitarPractice />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Right hand' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     fireEvent.change(screen.getByTestId('practice-pattern'), { target: { value: 'p-i-m-i' } });
     fireEvent.change(screen.getByRole('combobox', { name: 'Tempo' }), { target: { value: '60' } });
     await act(async () => fireEvent.click(screen.getByRole('button', { name: '▶ Play' })));
@@ -250,10 +250,10 @@ describe('M41: the barré cue, printed and spoken', () => {
   it('B major (p+a) i m i, step 1: finger 1 across strings 1 to 5 at fret 2, on the notes, the step and the neck', () => {
     useAppStore.setState({ selectedKey: B });
     render(<GuitarPractice />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Right hand' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     fireEvent.change(screen.getByTestId('practice-pattern'), { target: { value: 'p+a-i-m-i' } });
-    expect(current()).toContain('p · B · Left hand 1 · string 5 fret 2 · Partial barré');
-    expect(current()).toContain('a · F♯ · Left hand 1 · string 1 fret 2 · Partial barré');
+    expect(current()).toContain('p · B · Fretting hand 1 · string 5 fret 2 · Partial barré');
+    expect(current()).toContain('a · F♯ · Fretting hand 1 · string 1 fret 2 · Partial barré');
     expect(screen.getByTestId('practice-barre').textContent).toBe('Barré: finger 1 across strings 1 to 5, fret 2');
     const steps = screen.getAllByRole('button', { name: /^Step / });
     expect(steps[0].getAttribute('aria-label')).toBe('Step 1: B + F#. Barré: finger 1 across strings 1 to 5, fret 2');
@@ -262,32 +262,32 @@ describe('M41: the barré cue, printed and spoken', () => {
     const neck = screen.getByTestId('practice-neck');
     // The dots' own description (their title) on the two strings under the index.
     const titles = [...neck.querySelectorAll('[data-dot="position"]')].map((d) => [d.closest('[data-string-row]')!.getAttribute('data-string-row'), d.getAttribute('title')]);
-    expect(titles.filter(([, title]) => title?.includes('Partial barré'))).toEqual([['1', 'Left hand 1 · Partial barré'], ['5', 'Left hand 1 · Partial barré']]);
+    expect(titles.filter(([, title]) => title?.includes('Partial barré'))).toEqual([['1', 'Fretting hand 1 · Partial barré'], ['5', 'Fretting hand 1 · Partial barré']]);
     // Step 2 plucks string 3 at fret 4, not under the index: the line stays, the note's own word does not.
     fireEvent.click(screen.getByRole('button', { name: 'Next note or chord' }));
     expect(screen.getByTestId('practice-barre').textContent).toBe('Barré: finger 1 across strings 1 to 5, fret 2');
     const lines = [...screen.getByTestId('practice-current').querySelectorAll('p')].map((x) => x.textContent);
-    expect(lines).toEqual(['2 of 12 · I', expect.stringMatching(/^i · B · Left hand \d · string 3 fret 4$/), 'Barré: finger 1 across strings 1 to 5, fret 2']);
+    expect(lines).toEqual(['2 of 12 · I', expect.stringMatching(/^i · B · Fretting hand \d · string 3 fret 4$/), 'Barré: finger 1 across strings 1 to 5, fret 2']);
   });
 
   it('across all six strings it is a full barré, not a partial one (C♯ major p i m a, step 5: the V7 on the E shape at fret 4)', () => {
     useAppStore.setState({ selectedKey: { natural: 'C', accidental: '#' } });
     render(<GuitarPractice />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Right hand' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     goTo(5);
     expect(current()).toContain('5 of 12 · V7');
-    expect(current()).toContain('Left hand 1 · string 6 fret 4 · Full barré');
+    expect(current()).toContain('Fretting hand 1 · string 6 fret 4 · Full barré');
     expect(current()).not.toContain('Partial');
     expect(screen.getByTestId('practice-barre').textContent).toBe('Barré: finger 1 across strings 1 to 6, fret 4');
     const titles = [...screen.getByTestId('practice-neck').querySelectorAll('[data-dot="position"]')].map((d) => d.getAttribute('title'));
-    expect(titles).toContain('Left hand 1 · Full barré');
-    expect(titles).not.toContain('Left hand 1 · Partial barré');
+    expect(titles).toContain('Fretting hand 1 · Full barré');
+    expect(titles).not.toContain('Fretting hand 1 · Partial barré');
   });
 
   it('a pattern that plucks one string under the index needs no cue (B major p i m)', () => {
     useAppStore.setState({ selectedKey: B });
     render(<GuitarPractice />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Right hand' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     fireEvent.change(screen.getByTestId('practice-pattern'), { target: { value: 'p-i-m' } });
     expect(current()).not.toContain('barré');
     expect(screen.queryAllByTestId('practice-barre')).toHaveLength(0);
@@ -350,15 +350,15 @@ describe('the review of 19 November 2026: what the first tests left unpinned', (
 
   describe.each([
     ['pt', {
-      full: 'p · G♯ · Mão esquerda 1 · corda 6 traste 4 · Pestana completa', fullLine: 'Pestana: dedo 1 sobre as cordas 1 a 6, traste 4',
-      partial: 'p · B · Mão esquerda 1 · corda 5 traste 2 · Pestana parcial',
+      full: 'p · G♯ · Mão que pisa 1 · corda 6 traste 4 · Pestana completa', fullLine: 'Pestana: dedo 1 sobre as cordas 1 a 6, traste 4',
+      partial: 'p · B · Mão que pisa 1 · corda 5 traste 2 · Pestana parcial',
       busy: ['O dedo 2 não está disponível para C na corda 5: ao mesmo tempo, já está em E, na corda 4, traste 2, e um dedo não pode estar em dois trastes.',
         'O dedo 3 não está disponível para E na corda 4: ao mesmo tempo, já está em C, na corda 5, traste 3, e um dedo não pode estar em dois trastes.'],
       clash: 'O dedo 3 está em C, na corda 5, traste 3, e em E, na corda 4, traste 2, ao mesmo tempo: um dedo não pode estar em dois trastes. Muda um deles.',
     }],
     ['es', {
-      full: 'p · G♯ · Mano izquierda 1 · cuerda 6 traste 4 · Cejilla completa', fullLine: 'Cejilla: dedo 1 sobre las cuerdas 1 a 6, traste 4',
-      partial: 'p · B · Mano izquierda 1 · cuerda 5 traste 2 · Cejilla parcial',
+      full: 'p · G♯ · Mano que pisa 1 · cuerda 6 traste 4 · Cejilla completa', fullLine: 'Cejilla: dedo 1 sobre las cuerdas 1 a 6, traste 4',
+      partial: 'p · B · Mano que pisa 1 · cuerda 5 traste 2 · Cejilla parcial',
       busy: ['El dedo 2 no está disponible para C en la cuerda 5: a la vez ya está en E, en la cuerda 4, traste 2, y un dedo no puede estar en dos trastes.',
         'El dedo 3 no está disponible para E en la cuerda 4: a la vez ya está en C, en la cuerda 5, traste 3, y un dedo no puede estar en dos trastes.'],
       clash: 'El dedo 3 está en C, en la cuerda 5, traste 3, y en E, en la cuerda 4, traste 2, a la vez: un dedo no puede estar en dos trastes. Cambia uno de los dos.',
@@ -472,14 +472,14 @@ describe('the review of 19 November 2026: what the first tests left unpinned', (
     it('the barré word goes only to the notes its finger holds: a note at its fret under another finger has none (review mutant 41-11)', () => {
       const route = make(n(2, 2, 1, 'E'), n(3, 2, 2, 'A'), n(4, 2, 1, 'C'));
       render(<PracticePlayer route={route} root={C} scale="major" tuning={TUNING_STANDARD} />);
-      expect(lines()).toContain('p · E · Left hand 1 · string 4 fret 2 · Partial barré');
+      expect(lines()).toContain('p · E · Fretting hand 1 · string 4 fret 2 · Partial barré');
       next();
       // The A, on string 3 at fret 2 under finger 2: the group's barré line stands, the word does not.
-      expect(lines()).toContain('p · A · Left hand 2 · string 3 fret 2');
+      expect(lines()).toContain('p · A · Fretting hand 2 · string 3 fret 2');
       expect(lines()).toContain('Barré: finger 1 across strings 2 to 4, fret 2');
       const titles = [...screen.getByTestId('practice-neck').querySelectorAll('[data-dot="position"]')].map((d) => d.getAttribute('title'));
-      expect(titles).toContain('Left hand 2');
-      expect(titles.filter((x) => x?.includes('barré'))).toEqual(['Left hand 1 · Partial barré', 'Left hand 1 · Partial barré']);
+      expect(titles).toContain('Fretting hand 2');
+      expect(titles.filter((x) => x?.includes('barré'))).toEqual(['Fretting hand 1 · Partial barré', 'Fretting hand 1 · Partial barré']);
     });
   });
 });

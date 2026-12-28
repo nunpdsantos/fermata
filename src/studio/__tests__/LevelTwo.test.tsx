@@ -53,7 +53,7 @@ describe('The staff', () => {
     expect(heading()).toBe('Tap the green key');
     expect(all('.ft-unknown')).toHaveLength(5);
     await press(60, 65);
-    expect(heading()).toBe('✗Tap the green key');
+    expect(heading()).toBe('✗Tap the green D');
     expect(all('.ft-head')).toHaveLength(1);
     await press(62, 64, 65, 67);
     expect(all('.ft-unknown')).toHaveLength(0);
@@ -81,6 +81,10 @@ describe('The staff', () => {
       await click('Two more');
       await column(r);
     }
+    // The one that was missed comes back, and only then is it done.
+    expect(ready()).toBe(false);
+    await click('Two more');
+    await column(right[1]);
     expect(ready()).toBe(true);
   });
   it('points the way from a wrong note, and shows the right one after three', async () => {
@@ -199,7 +203,8 @@ describe('Notes in time', () => {
   it('is played with the beat; a miss shows where, and the next try is slower', async () => {
     open('time', 'play');
     await perform('Start', CLAIR, PACES[0], { wrong: (i) => i % 2 === 1 });
-    expect(heading()).toBe('✗Nearly. Once more');
+    // Every other note was a wrong one, on the beat: it is not the beat that is to be mended.
+    expect(heading()).toBe('✗In time. Now the notes');
     expect(looks()).toEqual(CLAIR.notes.map((_, i) => (i % 2 ? 'wrong' : 'right')));
     expect(ready()).toBe(false);
     const first = audio.phrases.find((p) => p.length > 1)!;

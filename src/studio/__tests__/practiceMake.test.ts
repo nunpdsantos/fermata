@@ -641,7 +641,7 @@ describe('on paper', () => {
     expect(beamsOf([0.5, 0.5, 0.5, 0.5, 0.5, 0.5], 1.5)).toEqual(['0', '', '', '0', '', '']);
     const [first] = layOut(written({ notes: [4, 4, 4], beats: [THIRD, THIRD, THIRD] }), 'plain').placed;
     expect('three' in first && first.three).toBeTruthy();
-    expect(gridOf({ notes: [4, 4, 4, 4], beats: [1, THIRD, THIRD, THIRD] })).toBe(THIRD);
+    expect(gridOf({ beats: [1, THIRD, THIRD, THIRD] })).toBe(THIRD);
     expect(starts([THIRD, THIRD, THIRD, 1, THIRD, THIRD, THIRD])).toEqual([
       0,
       1 / 3,

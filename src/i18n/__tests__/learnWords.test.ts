@@ -56,6 +56,14 @@ const PINNED: [key: string, en: string, pt: string, es: string][] = [
   ["staff.acc.natural", "with a natural sign", "com um bequadro", "con un becuadro"],
   ["staff.counted", "The staff's lines and spaces are counted from the bottom.", "As linhas e os espaços da pauta contam-se de baixo para cima.", "Las líneas y los espacios del pentagrama se cuentan de abajo arriba."],
   ["staff.countedLedger", "Ledger lines are counted outwards from the staff.", "As linhas suplementares contam-se a partir da pauta, para fora.", "Las líneas adicionales se cuentan desde el pentagrama hacia fuera."],
+  ["practicePassed", "Practice answers are not scored. You have already passed the check.", "As respostas da prática não contam para a nota. Já passaste na verificação.", "Las respuestas de la práctica no puntúan. Ya has aprobado la comprobación."],
+  ["library.title", "Theory library", "Biblioteca de teoria", "Biblioteca de teoría"],
+  ["library.subtitle", "Lessons to read beside the course, in any order. They are counted apart from it.", "Lições para ler a par do curso, por qualquer ordem. Contam-se à parte.", "Lecciones para leer junto al curso, en cualquier orden. Se cuentan aparte."],
+  ["library.total", "{{done}} of {{count}} theory lessons", "{{done}} de {{count}} lições de teoria", "{{done}} de {{count}} lecciones de teoría"],
+  ["library.goOn", "Continue theory", "Continuar a teoria", "Seguir con la teoría"],
+  ["library.crumb", "Theory", "Teoria", "Teoría"],
+  ["bestAfter", "Best after: {{title}}", "Melhor depois de: {{title}}", "Mejor después de: {{title}}"],
+  ["afterLevel", "After Level {{n}}", "Depois do nível {{n}}", "Después del nivel {{n}}"],
 ];
 
 describe('learnWords', () => {

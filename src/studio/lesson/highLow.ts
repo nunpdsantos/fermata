@@ -47,26 +47,30 @@ export interface Span {
   over?: number;
   /** Notes found by counting frets: from which note, and how many up the same string. */
   count?: readonly (readonly [number, number])[];
+  /** Chords that one hand is to hold there. */
+  chords?: readonly (readonly number[])[];
 }
 /** The frets the lesson keeps in view: those its octave needs, or its `span`, and at least four. */
 export const fretsFor = (
   low: number,
   opens: readonly number[],
   capo: number,
-  { under = 0, over = OCTAVE, count = [] }: Span = {},
+  { under = 0, over = OCTAVE, count = [], chords = [] }: Span = {},
   /** Only what the span says, even if it is less than the octave. */
   only = false,
 ): [number, number] => {
   const top = only ? over : Math.max(over, OCTAVE);
   const needed = Array.from({ length: under + top + 1 }, (_, i) => low - under + i);
-  return [
-    capo,
-    Math.max(
-      capo + 4,
-      ...needed.map((n) => lowestFret(n, opens, capo)),
-      ...count.map(([from, by]) => lowestFret(low + from, opens, capo) + by),
-    ),
-  ];
+  const least = Math.max(
+    capo + 4,
+    ...needed.map((n) => lowestFret(n, opens, capo)),
+    ...count.map(([from, by]) => lowestFret(low + from, opens, capo) + by),
+  );
+  return fretsToHold(
+    chords.map((c) => c.map((n) => low + n)),
+    opens,
+    [capo, least],
+  );
 };
 
 /** Notes on the board: each key, or every place in view where a string sounds that note; `once`: only the nearest the nut. */
@@ -87,6 +91,58 @@ export function placed(
   );
   return { notes: stops.map((s) => named(s.n)), stops };
 }
+
+/** From one finger to another a hand reaches so many frets near the nut. */
+const REACH = 4;
+/**
+ * Notes held together: a string for each, no further apart than a hand reaches
+ * and as near the nut as they lie; undefined where no hand can hold them so.
+ */
+export function heldAt(
+  notes: readonly number[],
+  opens: readonly number[],
+  [from, to]: readonly [number, number],
+): Stop[] | undefined {
+  const all = [...new Set(notes)].sort((a, b) => a - b);
+  let best: Stop[] | undefined;
+  let least = Infinity;
+  const go = (stops: readonly Stop[]) => {
+    if (stops.length === all.length) {
+      const held = stops.map((s) => s.fret).filter((f) => f > from);
+      const top = Math.max(from, ...held);
+      if (held.length && top - Math.min(...held) > REACH) return;
+      // First by how far up the neck, then by how little is held down.
+      const cost = 100 * top + held.reduce((a, b) => a + b, 0);
+      if (cost < least) [best, least] = [[...stops], cost];
+      return;
+    }
+    const n = all[stops.length];
+    opens.forEach((open, row) => {
+      const fret = n - open;
+      if (fret >= from && fret <= to && stops.every((s) => s.row !== row)) go([...stops, { row, fret, n }]);
+    });
+  };
+  go([]);
+  return best;
+}
+/** With more frets than this a phone has none wide enough to touch. */
+const IN_VIEW = 5;
+/** So many frets that each of these chords can be held in view, and at least those there are; one that no hand can hold there asks for nothing. */
+export const fretsToHold = (
+  chords: readonly (readonly number[])[],
+  opens: readonly number[],
+  [from, to]: readonly [number, number],
+): [number, number] => [
+  from,
+  Math.max(
+    to,
+    ...chords.map((notes) => {
+      for (let top = to; top <= Math.max(to, from + IN_VIEW); top++)
+        if (heldAt(notes, opens, [from, top])) return top;
+      return to;
+    }),
+  ),
+];
 
 /** How many times a second the note's sound wave repeats (A above middle C is 440). */
 export const speed = (n: number) => 440 * 2 ** ((n - 69) / 12);

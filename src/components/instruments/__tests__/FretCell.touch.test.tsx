@@ -60,6 +60,19 @@ describe('FretCell touch (mobile)', () => {
     expect(cell.style.touchAction).toBe('none');
   });
 
+  it('the click of a tap that lands on another cell, the neck having moved, plays nothing (Codex D020)', () => {
+    const [first, second] = [vi.fn(), vi.fn()];
+    const a = within(renderCell({ mobile: true, onClick: first }).container).getByRole('button');
+    const b = within(renderCell({ mobile: true, onClick: second }).container).getByRole('button');
+    fireEvent(a, pointer('pointerdown'));
+    fireEvent(b, pointer('pointerup'));
+    fireEvent.click(b);
+    expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 0]);
+    // A click with no touch before it, a screen reader's, still plays.
+    fireEvent.click(b);
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+
   it('a second tap fires again (pointer guard resets after each click)', () => {
     const onClick = vi.fn();
     const { container } = renderCell({ mobile: true, onClick });

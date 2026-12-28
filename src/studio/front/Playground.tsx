@@ -7,7 +7,7 @@ import { setStudio } from '../session';
 import { useAppStore } from '../../state/store';
 import { useWords } from '../words';
 import { qualityName } from '../../utils/qualityName';
-import { BAND, BAND_BPM, FIVE, SONG_LENGTH } from './band';
+import { BAND, BAND_BPM, FIVE, OWN, SONG_LENGTH } from './band';
 import { showFree, useFront } from './front';
 import './front.css';
 
@@ -84,7 +84,6 @@ function Along({ player }: { player: Player }) {
 /** Five chords that go together. The last four tapped are a song, ready to play. */
 function Chords({ player }: { player: Player }) {
   const { w, lang, noteLabel, noteName } = useWords();
-  // Kept while the app is open: a look at another tool does not cost anybody their song.
   const song = useFront((s) => s.mine);
   const shown = useFront((s) => s.shown);
   const capo = useAppStore((s) => s.capoFret);
@@ -127,7 +126,7 @@ function Chords({ player }: { player: Player }) {
       }
     >
       <div className="ft-song" role="group" aria-label={w('Chords', 'Acordes', 'Acordes')}>
-        {['G', 'Em', 'C', 'D', 'Am'].map((s) => (
+        {OWN.map((s) => (
           <button key={s} aria-pressed={symbol === s} data-call={!shown || undefined} onClick={() => hear(s)}>
             {written(s)}
           </button>

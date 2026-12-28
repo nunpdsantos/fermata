@@ -4,6 +4,7 @@ import { m } from 'framer-motion';
 import type { CurriculumLevel, CurriculumProgress } from '../../core/types/curriculum';
 import { findNextIncompleteModule, getLevelModuleCount, getLevelCompletedModuleCount } from '../../data/curriculumLoader';
 import { LearnBreadcrumb } from './LearnBreadcrumb';
+import { LEARN_CRUMB } from './learnCrumb';
 import { IconButton } from '../ui/Button';
 import { ContinueBanner } from './ContinueBanner';
 import { DifficultyBadge } from './DifficultyBadge';
@@ -63,7 +64,7 @@ export function LevelDetail({
         <LearnBreadcrumb
           accentColor={accent}
           segments={[
-            { label: t('nav.learn'), onClick: onBack },
+            { label: t(LEARN_CRUMB), onClick: onBack },
             { label: t('learn.level', { n: level.number }) },
           ]}
         />

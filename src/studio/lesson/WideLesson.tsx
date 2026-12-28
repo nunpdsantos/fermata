@@ -55,9 +55,9 @@ export default function WideLesson() {
             label={say.ears}
             ask={ask}
             copy={w(
-              'An octave sounds like one note.',
-              'A oitava soa a uma nota só.',
-              'La octava suena como una sola nota.',
+              'The two notes of an octave sound alike.',
+              'As duas notas de uma oitava são parecidas.',
+              'Las dos notas de una octava se parecen.',
             )}
             cards={deal(WIDE_HEARD, runs, (pair) => card(pair, [3, 6, 8], true))}
             byEar

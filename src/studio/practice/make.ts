@@ -1420,7 +1420,8 @@ export interface Named {
 }
 /** Notes one after another, the new ones more often, never the same twice running; with their neighbours, no name twice. */
 export function names(step: LineStep, rnd: Random, count: number, inOrder: boolean): Named[] {
-  const kind = kindsOf(step, rnd);
+  // One sharp or one flat first, as the lesson had them, and then two.
+  const kind = step === 'keys' ? (i: number) => NOTES.keys[i % NOTES.keys.length] : kindsOf(step, rnd);
   let last: number | undefined;
   return Array.from({ length: count }, (_, i) => {
     const { pool, fresh, clef, signature, span } = kind(i);

@@ -119,7 +119,7 @@ for (const [lang, w, h, words] of [
   });
 
 for (const [w, h] of [[320, 568], [844, 390], [820, 1106], [1440, 789]] as const)
-  test(`the first time the guitar is chosen, the neck is shown both ways round: ${w}×${h}`, async ({ browser }) => {
+  test(`the first time the guitar is chosen, the neck is shown every way round: ${w}×${h}`, async ({ browser }) => {
     const v = await visit(browser, '/?try=names', { w, h });
     const { page } = v;
     const sheet = page.locator('.ft-sheet');
@@ -128,14 +128,15 @@ for (const [w, h] of [[320, 568], [844, 390], [820, 1106], [1440, 789]] as const
     await page.locator('.ft-voice').click();
     await guitar.click();
     const ways = page.locator('.ft-necks button');
-    await expect(ways).toHaveCount(2);
+    // As on somebody facing you, as in books, and left-handed.
+    await expect(ways).toHaveCount(3);
     for (const way of await ways.all()) await expect(way).toBeInViewport({ ratio: 1 });
     // How it is drawn unless somebody says otherwise: the nut on the right.
     await expect(ways.first()).toHaveAttribute('aria-pressed', 'true');
     await expect(nut).toHaveAttribute('data-nut', 'right');
     await page.waitForTimeout(300);
     await v.look('the neck both ways round');
-    await ways.last().click();
+    await ways.nth(1).click();
     await expect(sheet).toHaveCount(0);
     await expect(nut).toHaveAttribute('data-nut', 'left');
     // Asked once: from then on the guitar is one press, and the pictures are in the panel to turn it back.

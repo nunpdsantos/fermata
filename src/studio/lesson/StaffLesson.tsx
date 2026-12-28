@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { tone } from '../music';
+import { atMidi, tone } from '../music';
 import { useWords } from '../words';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
 import { usePlace } from './place';
@@ -9,10 +9,12 @@ import { Quiz, ReadLine } from './reading';
 import { Score } from './Score';
 import { FIVE, FOLLOW, HIGHER, LINES, onLine } from './staff';
 import { useEight, useOctave } from './useOctave';
+import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
 function Write({ player, done }: StepProps) {
-  const { w } = useWords();
+  const { w, noteName } = useWords();
+  const say = usePhrases();
   const octave = useOctave(player);
   const eight = useEight(player);
   const [found, setFound] = useState(0);
@@ -39,9 +41,11 @@ function Write({ player, done }: StepProps) {
           ? w('Higher sound, higher place', 'Mais agudo, mais acima', 'Más agudo, más arriba')
           : found && miss === null
             ? w('And the next', 'E a seguinte', 'Y la siguiente')
-            : player.piano
-              ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
-              : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
+            : miss !== null
+              ? say.green(noteName(atMidi(run[found])))
+              : player.piano
+                ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
+                : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde')
       }
       copy={
         finished

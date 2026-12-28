@@ -15,8 +15,9 @@ import {
 } from './layOut';
 import { NoteShape, Slurs, Ties } from './NoteShape';
 import type { Change } from './pulse';
-import { sizeOf, type Clef, type OneClef } from './staff';
+import type { Clef, OneClef } from './staff';
 import { usePlaces } from './usePlaces';
+import { useStaffWords } from './useStaffWords';
 
 interface Props {
   notes: readonly Written[];
@@ -109,6 +110,7 @@ export function Score({
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
+  const staffWords = useStaffWords();
   const under = named ? 'named' : eight && !clef ? 'eight' : 'plain';
   const more = {
     bar,
@@ -158,22 +160,8 @@ export function Score({
   /** From the top line to the bottom one. */
   const [high, deep] = [y(4), y(staves.at(-1)!)];
   const sharps = signs.length / staves.length;
-  const lasts = (beats?: number) =>
-    beats === undefined
-      ? ''
-      : ' · ' +
-        sizeOf(beats) +
-        ' ' +
-        (beats <= 1 ? w('beat', 'tempo', 'tiempo') : w('beats', 'tempos', 'tiempos'));
-  const key =
-    sharps &&
-    w('key signature: ', 'armação de clave: ', 'armadura: ') +
-      sharps +
-      ' ' +
-      (signature! < 0
-        ? w('flat', 'bemol', 'bemol') + (sharps > 1 ? w('s', '', 'es') : '')
-        : w('sharp', 'sustenido', 'sostenido') + (sharps > 1 ? 's' : '')) +
-      '. ';
+  const lasts = (beats?: number) => (beats === undefined ? '' : ' · ' + staffWords.figure(beats));
+  const key = sharps && staffWords.signature(signature) + '. ';
   const clefs: Record<Clef | 'treble', string> = {
     treble: w('treble clef', 'clave de Sol', 'clave de Sol'),
     bass: w('bass clef', 'clave de Fá', 'clave de Fa'),
@@ -200,7 +188,7 @@ export function Score({
     f: w('loud', 'forte', 'fuerte'),
     ff: w('very loud', 'muito forte', 'muy fuerte'),
   };
-  const said = placed.map((n) =>
+  const said = placed.map((n, i) =>
     n.hidden
       ? '?'
       : (n.turned ? clefs[n.turned.clef] + ', ' : '') +
@@ -215,7 +203,8 @@ export function Score({
         (n.slur ? ' · ' + w('joined up', 'ligado', 'ligado') : '') +
         (n.level ? ' · ' + loud[n.level] : '') +
         (n.name ? ' (' + n.name + ')' : '') +
-        lasts(n.beats),
+        lasts(n.beats) +
+        (look(i) === 'wrong' ? ' ✗' : ''),
   );
   const window = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
@@ -230,8 +219,10 @@ export function Score({
     const here = placed[follow];
     const ahead = placed[Math.min(follow + 2, placed.length - 1)];
     const to = (here.left - room) * space;
-    if ((ahead.left + ahead.wide) * space > el.scrollLeft + el.clientWidth || to < el.scrollLeft)
-      el.scrollTo({ left: to });
+    if ((ahead.left + ahead.wide) * space > el.scrollLeft + el.clientWidth) return el.scrollTo({ left: to });
+    // Back to what went wrong: from the beginning of the line, if it is in sight from there.
+    if (to < el.scrollLeft)
+      el.scrollTo({ left: (ahead.left + ahead.wide) * space <= el.clientWidth ? 0 : to });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the note to follow is another
   }, [follow]);
   /** Where the question mark stands for what is hidden: clear of another voice, on its own side of the staff. */

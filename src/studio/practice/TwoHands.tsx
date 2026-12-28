@@ -5,7 +5,7 @@ import { Drum } from '../lesson/Drum';
 import type { Look } from '../lesson/layOut';
 import { Actions, Page, type StepProps } from '../lesson/parts';
 import { beatUnder, countedIn, FEELS, starts, sung, together, type Score } from '../lesson/pulse';
-import { gridOf, judgeTune, lengthOf, PACES, type Played, type Reading } from '../lesson/staff';
+import { gridOf, judgeTune, lengthOf, PACES, toldIn, type Played, type Reading } from '../lesson/staff';
 import { useNearly } from '../lesson/useNearly';
 import { useOctave } from '../lesson/useOctave';
 import { Duo, type Duet, type Hand } from './Duo';
@@ -106,7 +106,7 @@ export function TwoHands({
     setGap(pace);
     const beats = Math.max(lengthOf(d.high), lengthOf(d.low));
     const others = (['high', 'low'] as const).filter((h) => heard && !taps.includes(h));
-    const grid = Math.min(gridOf(d.high), gridOf(d.low));
+    const grid = toldIn({ beats: [...d.high.beats, ...d.low.beats] });
     player.phrase(
       'round',
       together(

@@ -68,7 +68,7 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
 };
 
 const RAW: Array<[string, string, string]> = [
-  ['l1u1m1', 'The Staff and Clefs', 'The five-line grid that maps pitch to paper'],
+  ['l1u1m1', 'The Staff and Clefs', 'The staff shows which notes are lower and which are higher'],
   ['l1u1m2', 'Ledger Lines and the Grand Staff', 'Extending the staff and connecting treble and bass'],
   ['l1u1m3', 'Half Steps, Whole Steps, and Accidentals', 'The smallest distances in music and the symbols that modify pitch'],
   ['l1u1m4', 'The Chromatic Scale', 'All 12 notes in order — the complete pitch vocabulary'],
@@ -83,7 +83,7 @@ const RAW: Array<[string, string, string]> = [
   ['l1u33m3', 'Guitar Notation: Positions and Barres', 'Roman numerals, C and ½C on the neck'],
   // The starting tracks (wave 2, src/data/tracks.ts), in curriculum order:
   // "Start with sound", then "From the chords you know".
-  ['l1u34m1', 'High and Low', 'Every note is higher or lower than another'],
+  ['l1u34m1', 'High and Low', 'A second note can be higher, lower or the same'],
   ['l1u34m2', 'The Seven Letters', 'Notes are named A to G, then the names start again'],
   ['l1u34m3', 'Half Steps and Whole Steps', 'The smallest distances between notes, and the notes in between'],
   ['l1u34m4', 'A Scale Is a Ladder', 'The major scale: whole, whole, half, whole, whole, whole, half'],

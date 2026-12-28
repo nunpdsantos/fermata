@@ -34,6 +34,12 @@ const click = async (name: string | RegExp) => {
     fireEvent.click(screen.getByRole('button', { name }));
   });
 };
+/** What is sounding is heard to its end: before that a question about it takes no answer. */
+const toTheEnd = async () => {
+  const spy = vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 60_000);
+  await act(async () => played.end!());
+  spy.mockRestore();
+};
 /** A key or fret, as the keyboard presses it. */
 const press = async (n: number) => {
   await act(async () => {
@@ -96,6 +102,10 @@ describe.each([
         expect(screen.getByText(`Use your ears · ${level + 1} / 4`)).toBeTruthy();
         // Nothing shows where the notes are before the answer.
         expect(named()).toEqual([]);
+        // Nor can it be answered before both have been there.
+        await click(b > a ? 'Second' : 'First');
+        expect(heading()).toBe('Listen');
+        await toTheEnd();
         await click(b > a ? 'Second' : 'First');
         expect(heading()).toBe(b > a ? '✓Yes, it went up' : '✓Yes, it went down');
         expect(copy()).toBe(b > a ? 'The second is higher.' : 'The first is higher.');
@@ -111,6 +121,7 @@ describe.each([
   it('a miss says why and asks the same distance again, with other notes', async () => {
     open('ear');
     await click('Listen');
+    await toTheEnd();
     await click('First');
     expect(heading()).toBe('✗No, it went up');
     expect(verdicts()).toEqual(['wrong First']);
@@ -212,7 +223,7 @@ describe.each([
     expect(copy()).toBe('Or tap the marked note.');
     expect(marked()).toBe(String(low + 7));
     for (const n of TUNE.slice(2)) await press(low + n);
-    expect(heading()).toBe('✓You played it by ear');
+    expect(heading()).toBe('✓You found all seven');
     // The screens before this one were played too.
     act(() => useLesson.setState((s) => ({ at: { ...s.at, high: { ...s.at.high, screens: 63 } } })));
     await click(/Done/);

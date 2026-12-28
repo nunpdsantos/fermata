@@ -101,6 +101,8 @@ describe('SettingsSheet', () => {
 
     fireEvent.change(input, { target: { files: [file('{not json')] } });
     await waitFor(() => expect(useToastStore.getState().toasts.at(-1)?.message).toBe('Not a valid Fermatina backup file'));
+    // The open sheet covers a phone's toasts: said in it too, and that nothing changed.
+    expect((await screen.findByTestId('data-note')).textContent).toBe('Not a valid Fermatina backup file. Your data has not changed.');
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const backup = {
