@@ -15,7 +15,7 @@ function track(page: Page, pattern: RegExp): string[] {
 }
 
 test('no piano samples download until the first key press', async ({ page }) => {
-  const samples = track(page, /\/samples\/(piano|guitar)\//);
+  const samples = track(page, /\/samples\//);
   await page.goto('/');
   await expect(page.getByRole('button', { name: /^C4$/ }).first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(4000); // the old code fetched all 30 on the first idle slot (≤ 3 s)
@@ -23,7 +23,7 @@ test('no piano samples download until the first key press', async ({ page }) => 
 
   await page.getByRole('button', { name: /^C4$/ }).first().click();
   await expect.poll(() => samples.length, { timeout: 10_000 }).toBeGreaterThan(0);
-  expect(samples.every((u) => u.includes('/samples/piano/'))).toBe(true); // only the selected instrument
+  expect(samples.every((u) => u.includes('/samples/piano2/'))).toBe(true); // only the selected instrument
 });
 
 test('opening Learn downloads one curriculum level for the Continue banner, not nine', async ({ page }) => {

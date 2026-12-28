@@ -397,7 +397,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const playFretNote = useCallback(
     (fn: FretNote) => {
       const pitched = midiToNote(fn.midiNumber);
-      noteOn(pitched, pitched.octave).then(
+      noteOn(pitched, pitched.octave, fn.stringIndex).then(
         (midi) => {
           const t = setTimeout(() => {
             noteOff(midi);

@@ -3,7 +3,7 @@
  * (language, theme, data, footer), the instrument dock and the toast region.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act, waitFor, within } from '@testing-library/react';
 import { useAppStore } from '../../../state/store';
 import { useToastStore } from '../../../state/toastStore';
 import { useDockContextStore } from '../../../state/dockContextStore';
@@ -113,6 +113,20 @@ describe('SettingsSheet', () => {
     await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
     expect(confirm.mock.calls[0][0]).toContain('preferences');
     expect(JSON.parse(localStorage.getItem('music-theory-app')!).state.dockDetents).toEqual({ explore: 'full', learn: 'half' });
+  });
+
+  it('names whose sounds it plays, with their licences (two of them ask for it)', () => {
+    render(<SettingsSheet open onClose={() => {}} />);
+    const credits = within(screen.getByTestId('sound-credits'));
+    credits.getByText(/Alexander Holm/);
+    credits.getByText(/Amengual Gari/);
+    expect(credits.getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'Salamander Grand Piano',
+      'CC BY 3.0',
+      'University of Iowa Electronic Music Studios',
+      'Brahmssaal, Hochschule für Musik Detmold',
+      'CC BY 4.0',
+    ]);
   });
 
   it('footer: "works offline" only while a service worker controls the page', () => {

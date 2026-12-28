@@ -323,6 +323,13 @@ export function heardFrom(
   };
 }
 
+/** Its beat and its bars, in seconds: for a hand that plays it only to be heard. */
+export const barsOf = ({ bar = BAR, up = 0 }: Pick<Duet, 'bar' | 'up'>, gap: number) => ({
+  beat: gap,
+  bar,
+  from: up * gap,
+});
+
 /** The finest step any of its voices takes, in beats. */
 export const gridOf = ({ parts }: Duet) => {
   const all = parts.flatMap((p) => p.events.map((e) => e.beats));

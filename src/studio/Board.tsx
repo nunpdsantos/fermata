@@ -156,13 +156,13 @@ export function Board({
     touches.current.delete(id);
     if (n !== undefined && ![...touches.current.values()].includes(n)) noteOff(n);
   };
-  function hit(id: number, n: number) {
+  function hit(id: number, n: number, row?: number) {
     if (touches.current.get(id) === n) return;
     release(id);
     touches.current.set(id, n);
     const note = tone(n);
     tap(n, false);
-    void noteOn(note, note.octave).then((k) => {
+    void noteOn(note, note.octave, row).then((k) => {
       if (![...touches.current.values()].includes(k)) noteOff(k);
     });
   }
@@ -200,6 +200,7 @@ export function Board({
         type="button"
         key={n}
         data-midi={n}
+        data-row={row}
         data-chosen={selected || undefined}
         data-open={open || undefined}
         data-change={(selected && n % 12 === changedPitch) || undefined}
@@ -211,14 +212,14 @@ export function Board({
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          hit(e.pointerId, n);
+          hit(e.pointerId, n, row);
         }}
         onPointerMove={(e) => {
           if (still || !touches.current.has(e.pointerId)) return;
           const b = document
             .elementFromPoint(e.clientX, e.clientY)
             ?.closest<HTMLButtonElement>('button[data-midi]');
-          if (b) hit(e.pointerId, Number(b.dataset.midi));
+          if (b) hit(e.pointerId, Number(b.dataset.midi), row === undefined ? row : Number(b.dataset.row));
         }}
         onPointerUp={(e) => release(e.pointerId)}
         onLostPointerCapture={(e) => release(e.pointerId)}

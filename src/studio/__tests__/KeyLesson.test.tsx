@@ -27,11 +27,11 @@ type Step = (typeof STEPS)[number];
 const placed = (step: number, runs: number) => ({ ...unplayed(), key: { step, runs } });
 
 const BEAT = 60 / 72;
-/** The chords in a phrase, two beats each, as sets of pitch classes. */
+/** The chords in a phrase, two beats each, as sets of pitch classes; a hand is a few milliseconds off (sound/human.ts). */
 const chordsIn = (notes: TimedNote[]) => {
   const chords: string[] = [];
   for (const n of notes) {
-    const i = Math.floor((n.at + 0.001) / (2 * BEAT));
+    const i = Math.floor((n.at + 0.01) / (2 * BEAT));
     const set = new Set((chords[i] ?? '').split(' ').filter(Boolean).map(Number)).add(pc(n.note));
     chords[i] = [...set].sort((a, b) => a - b).join(' ');
   }

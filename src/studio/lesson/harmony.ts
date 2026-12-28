@@ -87,7 +87,7 @@ export const handful = (symbol: string): PitchedNote[] =>
 
 export const TEMPO = 72;
 export const SLOW = 54;
-const BEATS = 2;
+export const BEATS = 2;
 export const COUNT = 4;
 
 interface Strum {

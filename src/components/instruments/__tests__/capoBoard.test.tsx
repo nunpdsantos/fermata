@@ -103,9 +103,9 @@ describe('the capo is drawn, and nothing behind it plays', () => {
     // String 5 (A2 = MIDI 45): at the capo, fret 3 = C3; fret 7 = E3.
     const cell = (fret: number) => [...rowOf(1)].find((c) => c.getAttribute('data-fret') === String(fret))!;
     fireEvent.click(cell(3));
-    expect(noteOn).toHaveBeenLastCalledWith(expect.objectContaining({ natural: 'C', accidental: '', octave: 3 }), 3);
+    expect(noteOn).toHaveBeenLastCalledWith(expect.objectContaining({ natural: 'C', accidental: '', octave: 3 }), 3, expect.any(Number));
     fireEvent.click(cell(7));
-    expect(noteOn).toHaveBeenLastCalledWith(expect.objectContaining({ natural: 'E', accidental: '', octave: 3 }), 3);
+    expect(noteOn).toHaveBeenLastCalledWith(expect.objectContaining({ natural: 'E', accidental: '', octave: 3 }), 3, expect.any(Number));
     expect(cell(3).getAttribute('aria-label')).toBe('C, fret 3, string 5, at the capo');
     expect(cell(7).getAttribute('aria-label')).toBe('E, fret 7, string 5, 4 frets above the capo');
   });
@@ -286,7 +286,7 @@ describe('keyboard movement around the capo', () => {
     expect(said()).toBe('String 6, fret 3, at the capo, G');
     fireEvent.keyDown(g, { key: 'Enter' });
     // String 6 at fret 3: G2, never the F2 behind the capo.
-    expect(noteOn).toHaveBeenLastCalledWith(expect.objectContaining({ natural: 'G', accidental: '', octave: 2 }), expect.anything());
+    expect(noteOn).toHaveBeenLastCalledWith(expect.objectContaining({ natural: 'G', accidental: '', octave: 2 }), expect.anything(), expect.any(Number));
     fireEvent.keyDown(g, { key: nutAway() });
     expect(said()).toMatch(/^String 6, fret 4, 1 fret above the capo/);
   });

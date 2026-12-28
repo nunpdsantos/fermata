@@ -140,7 +140,7 @@ export function TunerSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
   const hear = (index: number) => {
     const midi = stringMidi(tuning.strings[index]);
-    playGuitarString(midi);
+    playGuitarString(midi, index);
     // The tuner must not read the app's own string as the learner's, nor report it as a note played.
     const ms = REFERENCE_SECONDS * 1000 + 500;
     muteUntil.current = deadlineIn(ms);

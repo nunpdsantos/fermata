@@ -143,7 +143,11 @@ describe('in Explore', () => {
     expect(v[0]).toBeLessThan(v[1]);
     expect(v[1]).toBeLessThan(v[2]);
     expect(velocityGain(undefined)).toBe(1);
-    expect(velocityGain(100 / 127)).toBeCloseTo(1, 1);
+    expect(velocityGain(100 / 127)).toBeCloseTo(1, 9);
+    // From the soft recordings to the strong ones, and never silent.
+    expect(velocityGain(0.2)).toBeLessThan(0.25);
+    expect(velocityGain(1)).toBeGreaterThan(1.3);
+    expect(velocityGain(1 / 127)).toBe(0.15);
   });
 
   it('the loudness is the preset\'s note volume × the velocity gain, and the learner\'s Volume applies', () => {

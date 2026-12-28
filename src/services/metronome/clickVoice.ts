@@ -5,28 +5,33 @@
  * on an audio clock of its own, at its own level.
  *
  * Its own AudioContext, like each of the app's sound engines (core's synth,
- * the piano and guitar samplers, Karplus-Strong each have one): so core
+ * the recorded instruments, Karplus-Strong each have one): so core
  * `cancelScheduledAudio()` / `stopPlayback()` — which every other Play calls
  * first, and which cancel every one-shot the instrument voices and the synth
  * hold — never reach these clicks, and nothing about how other playback is
  * cancelled changes. Only the metronome takes its clicks back
  * (`clickSink.cancel`, called by the clock on ■ and on a tempo or bar change).
  *
- * The piano's own C5 and F♯5 samples (G5 = F♯5 a half step up, as the
- * sampler plays it) are fetched when the bar opens (~120 kB, through the
+ * Two files of its own (public/samples/click/: the first second of the piano's
+ * C5 and F♯5 of before release 42, so the click is the one it always was) are
+ * fetched when the bar opens (~10 kB, through the
  * service worker's sample cache); until they are decoded, or offline before
  * they were ever cached, a short synthesized click of the same pitch sounds.
  * A load that left a sample missing is tried again on the next open or ▶.
  */
-import { resolveSample } from '../pianoSampler';
 import { noteAppSound } from '../../core/services/audio';
 import { wakeContext } from '../../core/services/wakeAudio';
 import type { ClickSink } from './clock';
 
-const SAMPLE_BASE_URL = '/samples/piano';
+const SAMPLE_BASE_URL = '/samples/click';
 /** MIDI: the first beat (G5, the count-in's pitch) and the others (C5, the rhythm's). */
 export const ACCENT_MIDI = 79;
 export const BEAT_MIDI = 72;
+/** The file of each, and how fast it is played: G5 is F♯5 a half step up. */
+const CLICKS: Record<number, { file: string; rate: number }> = {
+  [ACCENT_MIDI]: { file: 'Fs5', rate: 2 ** (1 / 12) },
+  [BEAT_MIDI]: { file: 'C5', rate: 1 },
+};
 /** Velocities: the first beat stronger. */
 export const ACCENT_VELOCITY = 1;
 export const BEAT_VELOCITY = 0.7;
@@ -86,7 +91,7 @@ export function prepareClicks(): Promise<void> {
   loading = Promise.all(
     [ACCENT_MIDI, BEAT_MIDI].map(async (midi) => {
       try {
-        const { file, rate } = resolveSample(midi);
+        const { file, rate } = CLICKS[midi];
         const resp = await fetch(`${SAMPLE_BASE_URL}/${file}.mp3`);
         if (!resp.ok) return;
         const buffer = await c.decodeAudioData(await resp.arrayBuffer());

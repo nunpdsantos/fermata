@@ -1,6 +1,6 @@
 /**
- * Builds the two instrument voices — sampled Salamander piano and sampled
- * classical guitar — registers the one matching the store's selected instrument
+ * Builds the two instrument voices — the recorded piano and the recorded
+ * classical guitar (`sound/`) — registers the one matching the store's selected instrument
  * into core audio, and keeps the registration in sync when the instrument
  * changes. With the guitar voice active, every one-shot path (Explore play
  * buttons, Circle of Fifths, ear training, celebration, drill answer audio)
@@ -19,7 +19,12 @@ import { setInstrumentVoice, type InstrumentVoice } from '../core/services/audio
 import * as pianoSampler from './pianoSampler.ts';
 import * as guitarSampler from './guitarSampler.ts';
 import * as ks from './karplusStrong.ts';
-import { useAppStore, type InstrumentType } from '../state/store.ts';
+import { getTuningById } from '../core/constants/guitarTunings.ts';
+import { getPitchClass } from '../core/constants/notes.ts';
+import { useAppStore, type AppState, type InstrumentType } from '../state/store.ts';
+
+/** Long enough for the page to come first. */
+const KNOW_AFTER_MS = 1500;
 
 const pianoVoice: InstrumentVoice = {
   playNote: (midi, when, duration, velocity) =>
@@ -38,13 +43,13 @@ const pianoVoice: InstrumentVoice = {
 // sustained note may live in either, and a no-op stop on the engine that does
 // not own it is harmless.
 const guitarVoice: InstrumentVoice = {
-  playNote: (midi, when, duration, velocity) => {
-    if (guitarSampler.playNote(midi, when, duration, velocity)) return true;
+  playNote: (midi, when, duration, velocity, string) => {
+    if (guitarSampler.playNote(midi, when, duration, velocity, string)) return true;
     ks.playNote(midi, when, duration, velocity);
     return true;
   },
-  startNote: (midi, velocity) => {
-    if (guitarSampler.startNote(midi, velocity)) return true;
+  startNote: (midi, velocity, string) => {
+    if (guitarSampler.startNote(midi, velocity, string)) return true;
     ks.startNote(midi);
     return true;
   },
@@ -90,13 +95,13 @@ export function registerInstrumentVoices(): () => void {
     const voice = voiceFor(instrument);
     return {
       ...voice,
-      playNote: (midi, when, duration, velocity) => {
+      playNote: (midi, when, duration, velocity, string) => {
         warm(instrument);
-        return voice.playNote(midi, when, duration, velocity);
+        return voice.playNote(midi, when, duration, velocity, string);
       },
-      startNote: (midi, velocity) => {
+      startNote: (midi, velocity, string) => {
         warm(instrument);
-        return voice.startNote(midi, velocity);
+        return voice.startNote(midi, velocity, string);
       },
     };
   };
@@ -113,8 +118,17 @@ export function registerInstrumentVoices(): () => void {
   window.addEventListener('keydown', onFirstGesture, true);
 
   setInstrumentVoice(warmingVoice(current));
+  // What was recorded is one small file of the app itself, read once the page is up: the first tap finds it there.
+  const know = () => (current === 'guitar' ? guitarSampler : pianoSampler).know();
+  const waiting = setTimeout(know, KNOW_AFTER_MS);
 
-  const unsubscribe = useAppStore.subscribe((state) => {
+  // Which note each string has, so that a note the app plays takes the string a hand would.
+  const tune = ({ guitarTuningId, capoFret }: AppState) =>
+    guitarSampler.tuned(getTuningById(guitarTuningId).strings.map((n) => 12 * (n.octave + 1) + getPitchClass(n)), capoFret);
+  tune(useAppStore.getState());
+
+  const unsubscribe = useAppStore.subscribe((state, before) => {
+    if (state.guitarTuningId !== before.guitarTuningId || state.capoFret !== before.capoFret) tune(state);
     if (state.instrument === current) return;
     current = state.instrument;
     const voice = warmingVoice(current);
@@ -130,6 +144,7 @@ export function registerInstrumentVoices(): () => void {
   });
 
   return () => {
+    clearTimeout(waiting);
     unsubscribe();
     removeGestureListeners();
   };

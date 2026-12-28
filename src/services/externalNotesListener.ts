@@ -62,14 +62,15 @@ let soundNoticeShown = false;
 const DEFAULT_VOLUME = 0.5;
 
 /**
- * Key velocity (0–1) to the note's volume: about a tap's at a medium key
- * press (velocity ≈ 100 of 127), quieter below, a little louder above. A note
- * without a velocity sounds as a tap does.
+ * Key velocity (0–1) to the note's volume: a tap's at a firm key press
+ * (velocity 100 of 127), and as far below and above as a piano goes, so that a
+ * soft touch reaches the soft recordings and a hard one the strong ones. A
+ * note without a velocity sounds as a tap does.
  */
 export function velocityGain(velocity: number | undefined): number {
   if (velocity === undefined || !Number.isFinite(velocity)) return 1;
   const v = Math.min(1, Math.max(0, velocity));
-  return 0.3 + 0.9 * v;
+  return Math.max(0.15, (v / (100 / 127)) ** 1.3);
 }
 
 function modalOpen(): boolean {

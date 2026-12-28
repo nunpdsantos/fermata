@@ -114,9 +114,14 @@ describe('fresh start, nothing in progress: the waiting update applies silently'
     const { stub, PWAPrompts } = await freshApp();
     render(<PWAPrompts />);
     act(() => stub.lastOptions!.onNeedRefresh!());
+    const { backgroundFree } = await import('../../services/background');
+    let free = false;
     await settle();
 
     expect(stub.updateCalls).toEqual([true]); // the waiting worker was activated
+    void backgroundFree().then(() => (free = true));
+    await settle(1);
+    expect(free).toBe(false); // nothing is loaded ahead meanwhile: it would start the old worker again
     expect(screen.queryByText(/new version/i)).toBeNull(); // never asked
     expect(sessionStorage.getItem('fermata-pwa-auto-updated')).toMatch(/"reason":"fresh-start"/);
     expect(reloadPage).not.toHaveBeenCalled();
@@ -595,7 +600,7 @@ describe('old code caches', () => {
     vi.stubGlobal('caches', { delete: del });
     const { PWAPrompts, pwa } = await freshApp();
     render(<PWAPrompts />);
-    expect(del.mock.calls.map((c) => (c as unknown[])[0]).sort()).toEqual([...pwa.LEGACY_CODE_CACHES].sort());
+    expect(del.mock.calls.map((c) => (c as unknown[])[0]).sort()).toEqual([...pwa.LEGACY_CACHES].sort());
   });
 
   it('…and left alone on an uncontrolled page (first visit)', async () => {

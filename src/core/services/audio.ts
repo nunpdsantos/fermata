@@ -161,18 +161,21 @@ function connectWithReverb(node: AudioNode): void {
 // ============================================================================
 // Pluggable instrument voice
 // ============================================================================
-// The app registers the active melodic voice here — the sampled Salamander
-// piano or the Karplus-Strong guitar, following the instrument selected in
+// The app registers the active melodic voice here — the recorded
+// piano or guitar, following the instrument selected in
 // the UI. When the voice handles a note it returns true and the FM synth
 // stays silent; when it declines (piano samples still loading/offline) the
 // synth plays exactly as before. Registration keeps this module
 // framework-agnostic — core never imports app code.
 
 export interface InstrumentVoice {
-  /** One-shot at `when` seconds from now, released after `duration`. */
-  playNote(midi: number, when: number, duration: number, velocity: number): boolean;
+  /**
+   * One-shot at `when` seconds from now, released after `duration`. `string`: which of a guitar's strings it is on,
+   * 0 = the lowest; left out, the voice chooses.
+   */
+  playNote(midi: number, when: number, duration: number, velocity: number, string?: number): boolean;
   /** Sustained note-on; pairs with stopNote. */
-  startNote(midi: number, velocity: number): boolean;
+  startNote(midi: number, velocity: number, string?: number): boolean;
   stopNote(midi: number): void;
   setVolume(volume: number): void;
   resume(): Promise<void>;
@@ -290,7 +293,7 @@ function fadeOutAndStop(entry: { oscillator: OscillatorNode; gainNode: GainNode 
  * frames with. Nothing is heard or kept here: it is the app's own schedule.
  */
 
-/** How long a voice may still ring after a note's written end (the piano's 0.25 s release time-constant is about 35 dB down after 1 s). */
+/** How long a voice may still ring after a note's written end (measured on every recording: 31 dB down or more after 1 s, the piano's undamped top included). */
 export const APP_SOUND_RELEASE_S = 1.0;
 /** What is left of a one-shot after it was cancelled (the voices fade in 30–40 ms). */
 const CANCELLED_TAIL_MS = 100;
@@ -529,6 +532,9 @@ interface SynthConfig {
   filterQ?: number; // Resonance (default 1)
 }
 
+/** The synth only stands in for a recording that is not there yet: as loud as that will be (measured), not four times louder. */
+const STAND_IN = 0.26;
+
 // Default piano-like sound
 const DEFAULT_SYNTH_CONFIG: SynthConfig = {
   waveform: 'triangle',
@@ -545,7 +551,8 @@ export function playNote(
   octave: number = 4,
   duration: number = 0.5,
   config: Partial<SynthConfig> = {},
-  startTime?: number // Optional: schedule at specific AudioContext time
+  startTime?: number, // Optional: schedule at specific AudioContext time
+  string?: number, // Optional: the guitar's string, 0 = the lowest
 ): void {
   const ctx = getAudioContext();
   const frequency = getNoteFrequency(note, octave);
@@ -556,7 +563,7 @@ export function playNote(
   const whenOffset = startTime !== undefined ? Math.max(0, startTime - ctx.currentTime) : 0;
   // The app is sounding (wave 3): whichever voice plays it, from its start.
   addSoundSpan(whenOffset, duration + APP_SOUND_RELEASE_S, true);
-  if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume)) {
+  if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume, string)) {
     return;
   }
 
@@ -642,16 +649,16 @@ export function playNote(
   // ADSR envelope
   gainNode.gain.setValueAtTime(0, now);
   // Attack
-  gainNode.gain.linearRampToValueAtTime(synthConfig.volume, now + synthConfig.attack);
+  gainNode.gain.linearRampToValueAtTime(synthConfig.volume * STAND_IN, now + synthConfig.attack);
   // Decay to sustain
   gainNode.gain.linearRampToValueAtTime(
-    synthConfig.volume * synthConfig.sustain,
+    synthConfig.volume * STAND_IN * synthConfig.sustain,
     now + synthConfig.attack + synthConfig.decay
   );
   // Sustain (hold at level)
   const sustainEnd = now + duration - synthConfig.release;
   gainNode.gain.setValueAtTime(
-    synthConfig.volume * synthConfig.sustain,
+    synthConfig.volume * STAND_IN * synthConfig.sustain,
     Math.max(sustainEnd, now + synthConfig.attack + synthConfig.decay)
   );
   // Release - use setTargetAtTime for smooth exponential decay to near-zero
@@ -720,7 +727,9 @@ const sustainedNotes: Map<number, SustainedNoteEntry> = new Map();
 export function startSustainedNote(
   note: Note,
   octave: number,
-  config: Partial<SynthConfig> = {}
+  config: Partial<SynthConfig> = {},
+  /** The guitar's string it is played on, 0 = the lowest. */
+  string?: number,
 ): number {
   const ctx = getAudioContext();
   const frequency = getNoteFrequency(note, octave);
@@ -733,7 +742,7 @@ export function startSustainedNote(
   if (sustainedNotes.has(midiNumber)) return midiNumber;
 
   // The registered voice takes over when it can handle this note
-  if (instrumentVoice?.startNote(midiNumber, synthConfig.volume)) {
+  if (instrumentVoice?.startNote(midiNumber, synthConfig.volume, string)) {
     return midiNumber;
   }
 
@@ -825,10 +834,10 @@ export function startSustainedNote(
 
   // Attack envelope (masterVolume applied via masterGainNode in signal chain)
   gainNode.gain.setValueAtTime(0, now);
-  gainNode.gain.linearRampToValueAtTime(synthConfig.volume, now + synthConfig.attack);
+  gainNode.gain.linearRampToValueAtTime(synthConfig.volume * STAND_IN, now + synthConfig.attack);
   // Decay to sustain level
   gainNode.gain.linearRampToValueAtTime(
-    synthConfig.volume * synthConfig.sustain,
+    synthConfig.volume * STAND_IN * synthConfig.sustain,
     now + synthConfig.attack + synthConfig.decay
   );
 
@@ -1216,6 +1225,8 @@ export interface TimedNote {
   duration: number;
   /** 0–1; defaults to the config's volume. */
   volume?: number;
+  /** The guitar's string it is on, 0 = the lowest; left out, the first a hand would use. */
+  string?: number;
 }
 
 /**
@@ -1233,7 +1244,7 @@ export function playTimedNotes(
   const ctx = getAudioContext();
   const now = ctx.currentTime;
   for (const n of notes) {
-    playNote(n.note, n.note.octave, n.duration, { ...config, volume: n.volume ?? config.volume ?? DEFAULT_SYNTH_CONFIG.volume }, now + n.at);
+    playNote(n.note, n.note.octave, n.duration, { ...config, volume: n.volume ?? config.volume ?? DEFAULT_SYNTH_CONFIG.volume }, now + n.at, n.string);
   }
   if (callbacks && notes.length) {
     const end = Math.max(...notes.map((n) => n.at + n.duration));

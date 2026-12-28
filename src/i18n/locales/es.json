@@ -884,6 +884,11 @@
     "export": "Exportar",
     "import": "Importar",
     "build": "versión del {{date}}",
+    "sounds": "Sonidos",
+    "soundsPiano": "Piano",
+    "soundsGuitar": "Guitarra",
+    "soundsHall": "Sala",
+    "soundsMeta": "Recortados, afinados y comprimidos para esta aplicación.",
     "worksOffline": "funciona sin conexión",
     "loadError": "Los Ajustes no se han cargado. Comprueba la conexión y vuelve a intentarlo."
   },

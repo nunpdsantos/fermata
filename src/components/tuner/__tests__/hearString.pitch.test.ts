@@ -48,6 +48,9 @@ function stubAudio(rate: number) {
     createGain() { return { gain: param(), connect: vi.fn() }; }
     createDynamicsCompressor() { return { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect: vi.fn() }; }
     createConvolver() { return { buffer: null, connect: vi.fn() }; }
+    createWaveShaper() { return { curve: null, connect: vi.fn() }; }
+    createChannelSplitter() { return { connect: vi.fn() }; }
+    createChannelMerger() { return { connect: vi.fn() }; }
     createBuffer(channels: number, length: number, sampleRate: number) {
       const data = Array.from({ length: channels }, () => new Float32Array(length));
       return { length, sampleRate, data: data[0], getChannelData: (c: number) => data[c] };

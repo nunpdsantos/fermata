@@ -1,0 +1,10 @@
+The hall both instruments are heard in: the Brahmssaal of the Detmold University
+of Music, from the "Open Database of Spatial Room Impulse Responses at Detmold
+University of Music" by S. V. Amengual Gari, B. Sahin, D. Eddy and M. Kob
+(149th AES Convention, 2020), licensed under Creative Commons Attribution 4.0
+(CC BY 4.0).
+https://zenodo.org/records/4007388
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: the direct sound taken out, shortened, two places in the hall made into
+left and right, packed as MP3.

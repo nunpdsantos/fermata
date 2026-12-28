@@ -7,6 +7,7 @@ import { useWords } from '../words';
 import {
   eventsRead,
   gridOf,
+  barsOf,
   heardFrom,
   judgeDuet,
   leadOf,
@@ -253,11 +254,12 @@ export function HearHands({
                 ...(id !== 'left' && { right: 0.75 }),
                 ...(id !== 'right' && { left: 0.6 }),
               };
-              player.phrase(id, heardFrom(whole, place.low, GAP, loud), () => {
+              const finished = () => {
                 if (heard.includes(id)) return;
                 setHeard([...heard, id]);
                 if (heard.length + 1 === all.length) done();
-              });
+              };
+              player.phrase(id, heardFrom(whole, place.low, GAP, loud), finished, barsOf(whole, GAP));
             }}
           >
             {names[id]}
@@ -421,7 +423,13 @@ export function ReadHands({
           {
             id: HEAR,
             label: w('Hear it', 'Ouvir', 'Oírla'),
-            run: () => player.phrase(HEAR, heardFrom(whole, place.low, gap, { right: 0.75, left: 0.55 })),
+            run: () =>
+              player.phrase(
+                HEAR,
+                heardFrom(whole, place.low, gap, { right: 0.75, left: 0.55 }),
+                undefined,
+                barsOf(whole, gap),
+              ),
           },
           help.action,
         ]}

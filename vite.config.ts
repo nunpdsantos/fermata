@@ -381,27 +381,25 @@ export default defineConfig({
         // precached file with an import that is not.
         manifestTransforms: [addStaticImportClosure],
         runtimeCaching: [
-          // Salamander piano samples (~2 MB total): immutable, fetched lazily,
-          // cached forever so the sampled piano works offline after first use.
+          // The recordings of the piano and the guitar, the hall they stand in
+          // and the metronome's two clicks: fetched as they are needed, kept
+          // for a year, so what was heard once is heard offline too. A file's
+          // name carries what is in it (scripts/sounds/pack.mjs), so a new
+          // recording is a new address. maxEntries holds every file of both
+          // instruments with room to spare: check:sw counts them.
           {
-            urlPattern: /\/samples\/piano\/.*\.mp3$/,
+            urlPattern: /\/samples\/(?:piano2|guitar2|hall|click)\/.*\.mp3$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'piano-samples',
-              expiration: { maxEntries: 40, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheName: 'recordings',
+              expiration: { maxEntries: 1200, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true },
             },
           },
-          // FreePats classical-guitar samples (~1.7 MB, 39 notes): immutable,
-          // fetched lazily, cached forever so the sampled guitar works offline
-          // after first use. Mirrors the piano-samples entry.
-          {
-            urlPattern: /\/samples\/guitar\/.*\.mp3$/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'guitar-samples',
-              expiration: { maxEntries: 45, maxAgeSeconds: 365 * 24 * 60 * 60 },
-            },
-          },
+          // (The caches of the recordings before release 42, piano-samples and
+          // guitar-samples, are deleted by usePWA once this worker controls the
+          // page. Their files stay on the server for one release, for a page
+          // still running the version before: then public/samples/piano and
+          // public/samples/guitar can go.)
           // (The code-chunk runtime caches of before W9b — vexflow-cache,
           // content-cache, app-chunks — are gone: every chunk is precached.
           // usePWA deletes the old caches once this worker controls the page.)

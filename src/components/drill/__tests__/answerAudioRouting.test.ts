@@ -32,6 +32,8 @@ vi.mock('../../../services/pianoSampler', () => ({
   setVolume: vi.fn(),
   resumeContext: vi.fn().mockResolvedValue(undefined),
   preload: vi.fn().mockResolvedValue(undefined),
+  know: vi.fn(),
+  tuned: vi.fn(),
 }));
 vi.mock('../../../services/guitarSampler', () => ({
   cancelScheduled: vi.fn(),
@@ -41,6 +43,8 @@ vi.mock('../../../services/guitarSampler', () => ({
   setVolume: vi.fn(),
   resumeContext: vi.fn().mockResolvedValue(undefined),
   preload: vi.fn().mockResolvedValue(undefined),
+  know: vi.fn(),
+  tuned: vi.fn(),
 }));
 vi.mock('../../../services/karplusStrong', () => ({
   cancelScheduled: vi.fn(),

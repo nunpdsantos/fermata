@@ -38,9 +38,9 @@ if (studio) {
 // removeItem is a harmless no-op.
 ['music-theory-gamification', 'music-theory-concept-tracking'].forEach((k) => localStorage.removeItem(k));
 
-// The active instrument voice (sampled Salamander piano or Karplus-Strong
-// guitar) follows the selected instrument; the FM synth remains the piano
-// fallback while samples load.
+// The active instrument voice (the recorded piano or the recorded
+// guitar: services/sound/) follows the selected instrument; a synthesized one
+// stands in while its recordings load.
 registerInstrumentVoices();
 
 // A waiting app update never applies itself while a Drill session or Sprint
