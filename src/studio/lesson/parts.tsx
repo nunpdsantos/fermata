@@ -1,3 +1,4 @@
+import { Choice } from './choice';
 import {
   createContext,
   useContext,
@@ -54,8 +55,6 @@ interface PageProps {
   /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
 }
-/** What else there is to choose on it: which line of a piece. */
-export const Choice = createContext<ReactNode>(null);
 /** The screen was done on an earlier visit, and is there to be done again. */
 const Before = createContext(false);
 const COUNTED = /\d+ \/ \d+$/;
