@@ -99,17 +99,17 @@ export default function BluesLesson() {
             {...props}
             label={word.blues}
             copy={w(
-              'A blues goes round these twelve.',
-              'Um blues dá a volta a estes doze.',
-              'Un blues da la vuelta a estos doce.',
+              'Many blues go round these twelve.',
+              'Muitos blues dão a volta a estes doze.',
+              'Muchos blues dan la vuelta a estos doce.',
             )}
             line={TWELVE}
             pads={PADS}
-            won={w('That is every blues', 'É assim que se faz um blues', 'Así se hace un blues')}
+            won={w('That is a blues', 'Isto é um blues', 'Eso es un blues')}
             wonCopy={w(
-              'Three chords, twelve bars.',
-              'Três acordes, doze compassos.',
-              'Tres acordes, doce compases.',
+              'One common pattern, in twelve bars.',
+              'Um dos mais comuns, em doze compassos.',
+              'Uno de los más comunes, en doce compases.',
             )}
           />
         ),
@@ -117,7 +117,7 @@ export default function BluesLesson() {
           <PadTime
             {...props}
             label={say.time.label}
-            ask={w('Press once in every bar', 'Um toque em cada compasso', 'Un toque en cada compás')}
+            ask={w('Press once in every bar', 'Um toque por compasso', 'Un toque por compás')}
             copy={w('It begins and ends on ', 'Começa e acaba em ', 'Empieza y acaba en ') + name(1) + '.'}
             line={TWELVE}
             pads={PADS}

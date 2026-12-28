@@ -12,6 +12,8 @@ export interface Reaching {
   from: number;
   to: number;
   ask: string;
+  /** What is said of this one, instead of the page's own copy. */
+  copy?: string;
 }
 interface Props extends StepProps {
   label: string;
@@ -80,6 +82,8 @@ export function Reach({
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
     setFound(found + 1);
+    // The next one begins in another octave: what was played last is no longer where to count from.
+    if (asks[found + 1] && asks[found + 1].from !== ask.to) setLast(null);
     if (found + 1 === asks.length) done();
   }
   const slip = last && !last.ok;
@@ -101,7 +105,7 @@ export function Reach({
               ? w('That is ', 'Já contaste ', 'Llevas ') +
                 last.step +
                 w('. Keep going.', '. Continua.', '. Sigue.')
-              : copy
+              : (ask?.copy ?? copy)
       }
       call={!finished}
       stage={

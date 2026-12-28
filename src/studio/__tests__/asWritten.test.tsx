@@ -42,7 +42,7 @@ vi.mock('../lesson/chords', async (original) => {
 
 /** How many letters lie between two notes so many half steps apart: a minor sixth is six letters, never five. */
 const LETTERS: Record<number, readonly number[]> = {
-  0: [0], 1: [1, 0], 2: [1], 3: [2, 1], 4: [2], 5: [3], 6: [3, 4], 7: [4], 8: [5], 9: [5], 10: [6], 11: [6], 12: [7],
+  0: [0], 1: [1, 0], 2: [1], 3: [2, 1], 4: [2], 5: [3], 6: [3, 4], 7: [4], 8: [5], 9: [5, 6], 10: [6], 11: [6], 12: [7],
 }; // prettier-ignore
 /** In a line a third can be a wide step, and a half step can keep its letter; two notes by themselves, and those of a chord, cannot. */
 const wrongIn = (notes: Written, together = notes.length === 2) =>

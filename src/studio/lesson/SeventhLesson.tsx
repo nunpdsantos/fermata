@@ -138,7 +138,7 @@ export default function SeventhLesson() {
           <Stack
             {...props}
             label={w('The way home', 'O caminho para casa', 'El camino a casa')}
-            rounds={OUTWARDS.map(({ from, to, home }) => {
+            rounds={OUTWARDS.map(({ from, to, home, root }) => {
               // The note that goes up, and the one that goes down.
               const moves = to.map((n) => [from.find((x) => Math.abs(x - n) === 1)!, n]);
               return {
@@ -150,11 +150,11 @@ export default function SeventhLesson() {
                 want: to,
                 chord: home,
                 flats: [],
-                won: w('Home at last', 'Enfim em casa', 'Por fin en casa'),
+                won: w('Home: ', 'Em casa: ', 'En casa: ') + note(root),
                 wonCopy: w(
-                  'A tritone never stays where it is.',
-                  'Um trítono nunca fica quieto.',
-                  'Un tritono nunca se queda quieto.',
+                  'A tritone likes to move by half steps.',
+                  'O trítono gosta de andar por meios-tons.',
+                  'Al tritono le gusta ir por semitonos.',
                 ),
               };
             })}

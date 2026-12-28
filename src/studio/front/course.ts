@@ -103,7 +103,7 @@ const READING: readonly Lesson[] = [
   { id: 'sixth', name: ['Sixths', 'Sextas', 'Sextas'], open: 'sixth' },
   { id: 'gallop', name: ['Four to a beat', 'Quatro por tempo', 'Cuatro por tiempo'], open: 'gallop' },
   { id: 'trio', name: ['Three to a beat', 'Três por tempo', 'Tres por tiempo'], open: 'trio' },
-  { id: 'off', name: ['Off the beat', 'Fora do tempo', 'A contratiempo'], open: 'off' },
+  { id: 'off', name: ['Off the beat', 'Entre pulsações', 'A contratiempo'], open: 'off' },
 ];
 const EIGHTH: readonly Lesson[] = [
   { id: 'melodic', name: ['Melodic minor', 'A menor melódica', 'La menor melódica'], open: 'melodic' },

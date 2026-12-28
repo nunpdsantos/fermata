@@ -203,7 +203,7 @@ describe('Sevenths and the tritone', () => {
     open('seventh', 'home');
     expect([heading(), copy()]).toEqual(['Now play E and C', 'F → E, B → C: a half step each.']);
     await press(64, 72);
-    expect(heading()).toBe('✓Home at last');
+    expect(heading()).toBe('✓Home: C');
     await click('Another one');
     await press(67, 71);
     expect(ready()).toBe(true);
@@ -221,7 +221,7 @@ describe('Which note is the beat', () => {
     }
     expect(at[1]).toEqual(at[0]);
     expect(at[2]).toEqual(at[0]);
-    expect(copy()).toBe('The lower number says which note is the beat.');
+    expect(copy()).toBe('In these, the lower number says the beat.');
   });
   it('is read from the lower number, and the time signature from the notes', async () => {
     open('pulse', 'lower');

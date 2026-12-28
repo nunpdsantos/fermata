@@ -130,9 +130,9 @@ export default function ThirdLesson() {
             label={say.look}
             ask={w('Major or minor third?', 'Terceira maior ou menor?', '¿Tercera mayor o menor?')}
             copy={
-              w('With ', 'Com ', 'Con ') +
+              w('No ♯ or ♭: ', 'Sem ♯ nem ♭: ', 'Sin ♯ ni ♭: ') +
               inside.join(w(' or ', ' ou ', ' o ')) +
-              w(' inside: minor.', ' lá dentro: menor.', ' dentro: menor.')
+              w(' inside, minor.', ' dentro, menor.', ' dentro, menor.')
             }
             cards={deal(WHITE_THIRDS, runs, (pair) => card(pair, false))}
           />

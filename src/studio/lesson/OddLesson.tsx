@@ -161,7 +161,10 @@ export default function OddLesson() {
               say.time.won,
               w('Five, then six: a walk', 'Cinco e seis: um passeio', 'Cinco y seis: un paseo'),
             ]}
-            wonCopy={<cite>{w('Promenade, Mussorgsky', 'Passeio, Mussorgsky', 'Paseo, Músorgski')}</cite>}
+            wonCopies={[
+              limping,
+              <cite key="walk">{w('Promenade, Mussorgsky', 'Passeio, Mussorgsky', 'Paseo, Músorgski')}</cite>,
+            ]}
             more={w('Another piece', 'Outra peça', 'Otra pieza')}
             meter
           />

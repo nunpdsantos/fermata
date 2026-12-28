@@ -132,7 +132,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
     ],
     across: [
       w('Listen between the beats', 'Ouve entre os tempos', 'Escucha entre los tiempos'),
-      w('Off the beat all the way', 'Sempre fora do tempo', 'Siempre fuera del tiempo'),
+      w('Off the beat all the way', 'Sempre entre pulsações', 'Siempre entre los pulsos'),
     ],
     beat: [
       w('Follow the eighth notes', 'Segue as colcheias', 'Sigue las corcheas'),
@@ -313,7 +313,11 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
             step === 'halves'
               ? w('The half note is the beat.', 'A mínima é o tempo.', 'La blanca es el tiempo.')
               : step === 'meters'
-                ? w('The lower number says.', 'O número de baixo diz.', 'Lo dice el número de abajo.')
+                ? w(
+                    'In these, the lower number says.',
+                    'Nestes, o número de baixo diz.',
+                    'En estos, lo dice el número de abajo.',
+                  )
                 : step === 'ties' && w('Add up the two notes.', 'Soma as duas notas.', 'Suma las dos notas.')
           }
           hear={hear}

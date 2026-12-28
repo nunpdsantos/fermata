@@ -27,8 +27,8 @@ export default function OffLesson() {
   const { runs } = usePlace('off');
   const say = usePhrases();
   const { written, hidden, hear } = useRhythms(player);
-  const on = w('On the beat', 'No tempo', 'A tiempo');
-  const off = w('Off the beat', 'Fora do tempo', 'A contratiempo');
+  const on = w('On the beat', 'Na pulsação', 'En el pulso');
+  const off = w('Off the beat', 'Entre pulsações', 'Entre pulsos');
   const rag = <cite>The Entertainer, Joplin</cite>;
   return (
     <LessonFrame
@@ -45,8 +45,8 @@ export default function OffLesson() {
                 tune: ON_BEAT,
                 copy: w(
                   'The long notes fall with the beat.',
-                  'As notas longas caem no tempo.',
-                  'Las notas largas caen a tiempo.',
+                  'As notas longas começam na pulsação.',
+                  'Las notas largas empiezan en el pulso.',
                 ),
                 spot: [],
               },
@@ -55,8 +55,8 @@ export default function OffLesson() {
                 tune: OFF_BEAT,
                 copy: w(
                   'A long note begins between two beats.',
-                  'Uma nota longa começa entre dois.',
-                  'Una nota larga empieza entre dos.',
+                  'Uma nota longa começa entre pulsações.',
+                  'Una nota larga empieza entre dos pulsos.',
                 ),
                 spot: [],
               },
@@ -69,8 +69,8 @@ export default function OffLesson() {
           <Quiz
             {...props}
             label={say.ears}
-            ask={w('On the beat or off it?', 'No tempo ou fora dele?', '¿A tiempo o a contratiempo?')}
-            first={w('Listen: on or off the beat?', 'Ouve: no tempo ou fora?', 'Escucha: ¿a tiempo o no?')}
+            ask={w('On the beat or off it?', 'Onde começa a nota longa?', '¿Dónde empieza la larga?')}
+            first={w('Listen for the long note', 'Ouve onde começa a longa', 'Oye dónde empieza la larga')}
             copy={w(
               'Tap your foot with the clicks.',
               'Bate o pé com os cliques.',

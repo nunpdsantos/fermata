@@ -21,16 +21,16 @@ export default function FormLesson() {
   const octave = useOctave(player, LOW);
   const no = w('No, ', 'Não, ', 'No, ');
   const lines = [
-    w('Beginning', 'Início', 'Principio'),
-    w('Middle', 'Meio', 'Medio'),
-    w('End', 'Fim', 'Final'),
+    w('First part', 'Primeira parte', 'Primera parte'),
+    w('Middle part', 'Parte do meio', 'Parte central'),
+    w('Last part', 'Parte final', 'Parte final'),
   ];
   const copies = [
     w('Call this one A.', 'Chama-lhe A.', 'Llámala A.'),
     w('Something new: B.', 'Uma coisa nova: B.', 'Algo nuevo: B.'),
     w('A comes back.', 'O A volta.', 'Vuelve la A.'),
   ];
-  const ode = <cite>{w('Ode to Joy', 'Hino à Alegria', 'Himno de la alegría')}</cite>;
+  const ode = <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>;
   const susanna = <cite>Oh! Susanna</cite>;
   const the = w('the ', 'o ', 'la ');
   return (
@@ -50,7 +50,17 @@ export default function FormLesson() {
               gap: GAP * 0.6,
             }))}
             won={w('Its shape is A B A', 'A forma é A B A', 'Su forma es A B A')}
-            wonCopy={(<cite>Twinkle, Twinkle, Little Star</cite>) as never}
+            wonCopy={
+              (
+                <cite>
+                  {w(
+                    'Twinkle, Twinkle, Little Star',
+                    'Brilha, brilha, estrelinha',
+                    'Estrellita, ¿dónde estás?',
+                  )}
+                </cite>
+              ) as never
+            }
           />
         ),
         ear: (props) => (
@@ -103,7 +113,12 @@ export default function FormLesson() {
             )}
             cards={deal(SHAPES, runs, ({ letters, hidden }) => ({
               notes: [],
-              chart: { chords: [], names: letters, hidden: [hidden] },
+              chart: {
+                chords: [],
+                names: letters,
+                hidden: [hidden],
+                label: w('Parts of the tune', 'Partes da música', 'Partes de la música'),
+              },
               options: [{ label: 'A' }, { label: 'B' }],
               right: letters[hidden] === 'A' ? 0 : 1,
               yes: say.yes + letters.join(' '),

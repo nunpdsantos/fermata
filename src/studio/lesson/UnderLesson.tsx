@@ -107,7 +107,7 @@ export default function UnderLesson() {
           <PadTime
             {...props}
             {...pads}
-            ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
+            ask={w('Press once for each box', 'Um toque para cada caixa', 'Un toque por cada casilla')}
             line={PARTY}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}
             wonCopy={w('Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz')}
