@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { DUETS, WHOLE } from '../front/duets';
+import { BIRTHDAY_CHORDS, SLEIGH, WALKING, type OwnSong } from '../lesson/accompany';
 import * as B from '../lesson/building';
 import { linesOf, momentsOf, played, pressesOf, wholeOf, type Duet } from '../lesson/duet';
 import { joined } from '../lesson/pieces';
@@ -29,6 +30,19 @@ const bonnie = (lines: number) => ({
   ties: R.tiesOf(R.BONNIE.slice(0, lines)),
 });
 const one = (notes: readonly (readonly number[])[]) => notes.map((n) => even(n));
+/** The chords of a song under one hand: the piano's are read an octave lower than the other screens of the lesson. */
+const lower = (t: Line): Line => ({ ...t, notes: t.notes.map((n) => n! - 12) });
+const ownOf = (
+  lesson: string,
+  once: string,
+  whole: string,
+  song: OwnSong,
+): Record<string, readonly Line[]> => ({
+  [`${lesson}.${once}`]: [lower(song.once.piano.tune)],
+  [`${lesson}.${once}, guitar`]: [song.once.guitar.tune],
+  [`${lesson}.${whole}`]: [lower(song.whole.piano.tune)],
+  [`${lesson}.${whole}, guitar`]: [song.whole.guitar.tune],
+});
 const TUNES: Record<string, readonly Line[]> = {
   'grand.meet': [even(R.POSTS)],
   'grand.play': [even(R.ACROSS)],
@@ -61,6 +75,7 @@ const TUNES: Record<string, readonly Line[]> = {
   'penta.time': [P.GRACE_TUNE],
   'blues.climb': [even(P.BLUES_SCALE.slice(1))],
   'blues.bars': [even(P.TWELVE.chords)],
+  ...ownOf('blues', 'walk', 'time', WALKING),
   'blues.read': [P.BLUES[0]],
   'blues.solo': [P.BLUES_TUNE],
   'soft.add': one(B.ADDED.map((x) => [x.root + B.SEVENTH[x.kind][3]])),
@@ -70,7 +85,8 @@ const TUNES: Record<string, readonly Line[]> = {
   'secondary.raise': one(B.POINTING.map((x) => x.want)),
   'secondary.raise, guitar': one(B.pointing(false).map((x) => x.want)),
   'secondary.line': [even(B.FALLING.chords)],
-  'secondary.song': [even(B.JINGLE.chords)],
+  ...ownOf('secondary', 'hand', 'song', SLEIGH),
+  ...ownOf('dominant', 'hand', 'party', BIRTHDAY_CHORDS),
   'odd.tap': B.ODD_TAPS,
   'odd.play': [B.LIMPING_TUNE],
   'odd.time': [B.LIMPING_TUNE, B.PROMENADE],
@@ -132,7 +148,8 @@ const duetsOf = (way: Way) => {
   };
 };
 /** How many times slower than a quarter note of the course each piece goes, what is felt as its beat with it. */
-const paceOf = ({ slow = 1, lines }: (typeof DUETS)[number]) => +(slow * FEELS[lines[0].unit ?? 1].pace).toFixed(3);
+const paceOf = ({ slow = 1, lines }: (typeof DUETS)[number]) =>
+  +(slow * FEELS[lines[0].unit ?? 1].pace).toFixed(3);
 const slowOf = (way: Way) => ({
   piece: paceOf(songOf(way === 'piano' ? 'hands-cuckoo' : 'thumb-waltz')),
   whole: paceOf(WHOLE[way].piece),

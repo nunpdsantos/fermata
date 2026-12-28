@@ -6,5 +6,5 @@ import type { LessonId } from './place';
  * the one tune is no place in the other. apart.test.tsx finds one that is missing.
  */
 export const APART: ReadonlySet<LessonId> = new Set<LessonId>([
-  'bass', 'turns', 'both', 'walk', 'waltz', 'piece', 'dim', 'dusk', 'broken', 'dominant', 'secondary', 'whole',
+  'bass', 'turns', 'both', 'walk', 'waltz', 'piece', 'dim', 'dusk', 'broken', 'blues', 'dominant', 'secondary', 'whole',
 ]); // prettier-ignore

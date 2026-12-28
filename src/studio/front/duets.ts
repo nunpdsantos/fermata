@@ -53,8 +53,7 @@ export interface Piece {
 }
 
 /** A song of the course, from the lesson's C on the piano and an octave above it on the guitar, as a hand plays it. */
-function tuneOf(id: string, way: Way): Event[][] {
-  const by = way === 'piano' ? 0 : 12;
+function tuneOf(id: string, by: number): Event[][] {
   return SONGS.find((s) => s.id === id)!.lines.map((line) => played(line, by));
 }
 /** The songs' own bass, a voice to a line. */
@@ -62,6 +61,9 @@ const BASSES: readonly {
   song: string;
   slow: number;
   bar?: number;
+  up?: number;
+  /** So many half steps from where the song is read alone, for one in another key: it goes to C, where its chords are easiest. */
+  by?: number;
   piano: readonly string[];
   guitar?: readonly string[];
 }[] = [
@@ -111,6 +113,37 @@ const BASSES: readonly {
       'C,2 [E,G,]2 [E,G,]2 | C,2 [E,G,]2 [E,G,]2 | B,,2 [F,G,]2 [F,G,]2 | C,2 [E,G,]2 z2',
       'B,,2 [F,G,]2 [F,G,]2 | B,,2 [F,G,]2 [F,G,]2 | C,2 [E,G,]2 [E,G,]2 | C,2 [E,G,]2 [E,G,]2',
       'C,2 [E,G,]2 [E,G,]2 | C,2 [E,G,]2 [E,G,]2 | B,,2 [F,G,]2 [F,G,]2 | C,2 [E,G,]2 z2',
+    ],
+  },
+  // The left hands of "The dominant seventh" and "The fifth of the fifth" (lesson/accompany.ts), under their tunes.
+  {
+    song: 'birthday',
+    slow: 1.3,
+    bar: 3,
+    up: 1,
+    by: 7,
+    piano: [
+      'z2 | C,2 E,2 G,2 | B,,2 F,2',
+      'G,2 | B,,2 F,2 G,2 | C,2 E,2',
+      'G,2 | C,2 E,2 G,2 | C,2 F,2',
+      'A,2 | C,2 G,2 B,,2 | C,4',
+    ],
+    guitar: ['z2 | C6 | G,4', 'z2 | G,6 | C4', 'z2 | C6 | F4', 'z2 | C4 G,2 | C4'],
+  },
+  {
+    song: 'jingle',
+    slow: 1,
+    piano: [
+      'C,4 E,4 | G,4 E,4 | C,4 E,4 | G,4 E,4',
+      'F,4 C,4 | G,4 E,4 | D,4 ^F,4 | G,4 F,4',
+      'E,4 C,4 | G,4 E,4 | C,4 E,4 | G,4 E,4',
+      'F,4 C,4 | G,4 E,4 | B,,4 G,4 | C,4 z4',
+    ],
+    guitar: [
+      'C4 G,4 | C4 G,4 | C4 G,4 | C4 G,4',
+      'F4 C4 | C4 G,4 | D4 ^F4 | G,4 F4',
+      'C4 G,4 | C4 G,4 | C4 G,4 | C4 G,4',
+      'F4 C4 | C4 G,4 | G,4 B,4 | C4 z4',
     ],
   },
 ];
@@ -869,10 +902,10 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
   },
 ];
 
-const own = ({ song, slow, bar, ...basses }: (typeof BASSES)[number], way: Way): Piece[] => {
+const own = ({ song, slow, bar, up, by, ...basses }: (typeof BASSES)[number], way: Way): Piece[] => {
   if (!basses[way]) return [];
   const { name } = SONGS.find((s) => s.id === song)!;
-  const lines = tuneOf(song, way).map((right, i) => ({
+  const lines = tuneOf(song, by ?? (way === 'piano' ? 0 : 12)).map((right, i) => ({
     right,
     left: voice(basses[way]![i]),
   }));
@@ -881,7 +914,7 @@ const own = ({ song, slow, bar, ...basses }: (typeof BASSES)[number], way: Way):
     name,
     for: way,
     slow,
-    lines: linesOf(lines, way, { bar }),
+    lines: linesOf(lines, way, { bar, up }),
   };
   return [piece];
 };

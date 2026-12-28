@@ -1,4 +1,4 @@
-import { COLUMN, EAR, level, LISTEN, pads, read, stack, strum, time } from './helpers/studioLevel';
+import { COLUMN, EAR, level, LISTEN, onWay, pads, read, stack, time } from './helpers/studioLevel';
 
 /**
  * "New colours", the second level of grade 5 (release 38): `/?try=soft`,
@@ -10,7 +10,11 @@ level({
   // On the guitar A7 to D, which one hand can hold.
   secondary: (way) => [
     stack(way === 'piano' ? 'secondary.raise' : 'secondary.raise, guitar'),
-    LISTEN, EAR, pads('secondary.line'), strum('secondary.song'),
+    LISTEN,
+    EAR,
+    pads('secondary.line'),
+    read(onWay(way, 'secondary.hand')),
+    time(onWay(way, 'secondary.song')),
   ],
   odd: [['both'], EAR, ['quiz'], time('odd.tap'), read('odd.play'), time('odd.time')],
   colours: [['both'], ['both'], ['quiz'], EAR, read('colours.read'), time('colours.time')],

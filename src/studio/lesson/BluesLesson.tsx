@@ -1,8 +1,9 @@
 import { useWords } from '../words';
 import { deal, type Card } from './cards';
 import { band } from './chords';
+import { InHand, UnderSong } from './OwnChords';
+import { WALKING } from './accompany';
 import { PadLine } from './PadLine';
-import { PadTime } from './PadTime';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { BLUES, BLUES_EARS, BLUES_FLATS, BLUES_SCALE, BLUES_TUNE, SCALES, TWELVE } from './playing';
@@ -113,15 +114,31 @@ export default function BluesLesson() {
             )}
           />
         ),
-        time: (props) => (
-          <PadTime
+        walk: (props) => (
+          <InHand
             {...props}
-            label={say.time.label}
-            ask={w('Press once in every bar', 'Um toque por compasso', 'Un toque por compás')}
+            song={WALKING}
+            ask={w('Walk up each chord', 'Sobe por cada acorde', 'Sube por cada acorde')}
+            won={w('The bass walks', 'O baixo anda', 'El bajo camina')}
+            wonCopy={w(
+              'Four notes to a bar, one a beat.',
+              'Quatro notas por compasso.',
+              'Cuatro notas por compás.',
+            )}
+          />
+        ),
+        time: (props) => (
+          <UnderSong
+            {...props}
+            song={WALKING}
+            ask={w('Walk the twelve bars', 'Anda pelos doze compassos', 'Recorre los doce compases')}
             copy={w('It begins and ends on ', 'Começa e acaba em ', 'Empieza y acaba en ') + name(1) + '.'}
-            line={TWELVE}
-            pads={PADS}
             won={w('Twelve bars, all in time', 'Doze compassos, a tempo', 'Doce compases, a tiempo')}
+            wonCopy={w(
+              'Next, the tune you heard.',
+              'A seguir, a melodia que ouviste.',
+              'Ahora, la melodía que has oído.',
+            )}
           />
         ),
         read: (props) => (

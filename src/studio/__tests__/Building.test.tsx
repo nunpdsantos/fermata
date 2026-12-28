@@ -8,6 +8,7 @@ vi.mock('../../core/services/audio', async (original) =>
 
 import i18n from '../../i18n';
 import AwayLesson from '../lesson/AwayLesson';
+import { SLEIGH } from '../lesson/accompany';
 import * as B from '../lesson/building';
 import ColoursLesson from '../lesson/ColoursLesson';
 import FormLesson from '../lesson/FormLesson';
@@ -36,7 +37,6 @@ import {
   reset,
   sounded,
   speaksPlainly,
-  strum,
   toPress,
 } from './helpers/lessonDriver';
 
@@ -158,9 +158,13 @@ describe('The fifth of the fifth', () => {
     await chord(...B.FALLING.chords);
     expect(heading()).toBe('✓Three fifths, down to home');
     cleanup();
+    open('secondary', 'hand');
+    expect(copy()).toBe('C · F · D7 · G7 · C');
+    await press(...toPress(SLEIGH.once.piano.tune, 48));
+    expect(heading()).toBe('✓Four chords, one hand');
+    cleanup();
     open('secondary', 'song');
-    expect(all('.ft-pads button').map((x) => x.textContent)).toEqual(['C', 'F', 'D7', 'G7']);
-    await strum('Start', B.JINGLE, PACES[0]);
+    await perform('Start', SLEIGH.whole.piano.tune, PACES[0], { low: 48 });
     expect([heading(), copy()]).toEqual(['✓You played the whole refrain', 'Jingle Bells']);
   });
 });
