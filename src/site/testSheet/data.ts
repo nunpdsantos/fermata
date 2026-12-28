@@ -309,9 +309,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Cierra Fermatina del todo. Vuelve a abrirla con el botón de arriba y sigue donde lo dejaste.',
         },
         hint: {
-          en: '“{{studio:home}}”, at the top of the screen, always shows your next lesson, with one big button.',
-          pt: '«{{studio:home}}», no topo do ecrã, mostra sempre a tua próxima lição, com um só botão grande.',
-          es: '«{{studio:home}}», arriba, muestra siempre tu próxima lección, con un solo botón grande.',
+          en: '“{{studio:home}}”, at the top of the screen, always shows what to do next, with one big button.',
+          pt: '«{{studio:home}}», no topo do ecrã, mostra sempre o que fazer a seguir, com um só botão grande.',
+          es: '«{{studio:home}}», arriba, muestra siempre qué hacer ahora, con un solo botón grande.',
         },
       },
     ],
@@ -333,9 +333,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Abre Fermatina con el botón de arriba. Busca la entrada para quien ya toca y haz la lección que abre.',
         },
         hint: {
-          en: '“{{studio:iPlay}}”, at the foot of the first screen.',
-          pt: '«{{studio:iPlay}}», ao fundo do primeiro ecrã.',
-          es: '«{{studio:iPlay}}», al pie de la primera pantalla.',
+          en: '“{{studio:iPlay}}”, at the foot of the first screen, then “{{studio:byEar}}”.',
+          pt: '«{{studio:iPlay}}», ao fundo do primeiro ecrã, e depois «{{studio:byEar}}».',
+          es: '«{{studio:iPlay}}», al pie de la primera pantalla, y luego «{{studio:byEar}}».',
         },
       },
       {

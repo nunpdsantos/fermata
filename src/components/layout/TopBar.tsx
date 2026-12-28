@@ -15,7 +15,7 @@ import { TunerHost } from '../tuner/TunerHost.tsx';
 import { openTuner, useTunerRequest } from '../tuner/tunerRequest.ts';
 import { useMetronomeRequest } from '../../state/metronomeRequest.ts';
 import { useSettingsRequest } from '../../state/settingsRequest.ts';
-import { deliverLink } from '../../services/shareLinkMake.ts';
+import { deliverLink } from '../../services/deliverLink.ts';
 import { useShareLinkLabel } from '../../hooks/useShareLinkLabel.ts';
 import { MicSwitch } from '../tuner/MicSwitch.tsx';
 import { micOff, tapMic, useMic } from '../../services/microphone/micSwitch.ts';
