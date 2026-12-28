@@ -708,9 +708,12 @@
   height: calc(60px + env(safe-area-inset-bottom));
   font-size: clamp(16px, 1rem, 4.6vw);
 }
-/* A low screen: the title and the button say it, and home stays one screen. */
+/* A low screen at the end of a grade: the concert is asked for, and what today has ticked off gives it the room. */
 @media (max-height: 640px) {
-  .ft-front[data-step='home'] .ft-page:has(.ft-today) .ft-copy {
+  .ft-front[data-step='home'] .ft-go + .ft-go {
+    margin-top: 0;
+  }
+  .ft-front[data-step='home'] .ft-page:has(.ft-go + .ft-go) .ft-today:not(:has(button:not([data-done='true']))) {
     display: none;
   }
 }
