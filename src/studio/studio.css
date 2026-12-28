@@ -31,6 +31,12 @@
     gap: 10px;
   }
 }
+/* Wide: the longest words (Spanish) still leave the instrument apart from the places. */
+@media (min-width: 800px) {
+  .ft-studio .app-topbar {
+    column-gap: 22px;
+  }
+}
 .ft-studio .app-topbar .app-brand {
   font: italic 500 28px/1 var(--ft-serif);
   letter-spacing: -1.4px;
