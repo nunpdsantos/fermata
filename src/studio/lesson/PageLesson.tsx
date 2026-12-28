@@ -32,9 +32,9 @@ export default function PageLesson() {
             {...props}
             label={line + 3}
             ask={w(
-              'Now one with many the same',
-              'Agora uma com muitas iguais',
-              'Ahora una con muchas iguales',
+              'Now one with repeated notes',
+              'Agora uma com notas repetidas',
+              'Ahora una con notas repetidas',
             )}
             {...HANS[2]}
             won={w('You know every line', 'Já conheces as linhas todas', 'Ya conoces todas las líneas')}

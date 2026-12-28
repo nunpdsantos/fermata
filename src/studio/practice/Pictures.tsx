@@ -218,7 +218,7 @@ interface Turned {
   y: (n: number) => number;
 }
 const STRINGS = [0, 1, 2, 3, 4, 5];
-/** Over the strings, as one looks down on them: each finger on its own, the thumb ahead of the rest. */
+/** Over the strings, as one looks down on them: each finger on its own, the thumb ahead of the rest, on the side of the neck. */
 const Pluck = ({ x, y }: Turned) => (
   <>
     <circle cx={x(150)} cy={75} r={62} fill="color-mix(in srgb, var(--ft-rule) 45%, transparent)" />
@@ -226,10 +226,10 @@ const Pluck = ({ x, y }: Turned) => (
       <line key={i} x1={14} x2={286} y1={y(i)} y2={y(i)} stroke="currentColor" strokeWidth={3.4 - i * 0.45} />
     ))}
     {[
-      ['p', 206, 1],
+      ['p', 94, 1],
       ['i', 150, 3],
-      ['m', 128, 4],
-      ['a', 108, 5],
+      ['m', 172, 4],
+      ['a', 192, 5],
     ].map(([name, at, row]) => (
       <Dot key={name} x={x(at as number)} y={y(row as number)} text={name as string} />
     ))}
@@ -242,9 +242,9 @@ const Tremolo = ({ x, y }: Turned) => (
     {STRINGS.map((i) => (
       <line key={i} x1={14} x2={286} y1={y(i)} y2={y(i)} stroke="currentColor" strokeWidth={3.4 - i * 0.45} />
     ))}
-    <Dot x={x(206)} y={y(1)} text="p" />
+    <Dot x={x(94)} y={y(1)} text="p" />
     {['a', 'm', 'i'].map((name, i) => (
-      <Dot key={name} x={x(106 + i * 32)} y={y(5)} text={name} />
+      <Dot key={name} x={x(194 - i * 32)} y={y(5)} text={name} />
     ))}
   </>
 );

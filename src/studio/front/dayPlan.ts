@@ -90,6 +90,8 @@ export interface Learner {
   level: number;
   last: Lesson['open'] | null;
   done: (l: Lesson) => boolean;
+  /** Left half-way: it is gone on with before anything else is begun. */
+  begun?: (l: Lesson) => boolean;
   steps: Practised;
   passed: readonly PracticeId[];
   when: When;
@@ -260,7 +262,7 @@ export function plan(learner: Learner, day: number): Thing[] {
   const owed = late[0] ?? practiceNow(grade, last, steps, passed, done);
   const [next] = ahead(learner, 1);
   if (!next && !owed) return grade === GRADES.at(-1) ? daily(learner, day) : [];
-  const lesson = late.length < BEHIND ? next : undefined;
+  const lesson = late.length < BEHIND || (next && learner.begun?.(next)) ? next : undefined;
   const hand = owed && isHand(owed) ? owed : warmUp(learner, day);
   const again = dueIn(
     STEPS.filter((s) => !isHand(s)),

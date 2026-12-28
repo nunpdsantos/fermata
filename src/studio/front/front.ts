@@ -451,7 +451,7 @@ export const passPractice = (id: PracticeId) => {
 };
 /** What today's things are made from. */
 export function learner(): Learner {
-  const { level, last, played, steps, passed, when, known, timed, places } = useFront.getState();
+  const { level, last, played, note, steps, passed, when, known, timed, places } = useFront.getState();
   const { at } = useLesson.getState();
   const guitar = onGuitar();
   return {
@@ -464,6 +464,7 @@ export function learner(): Learner {
     known,
     timed,
     done: ({ open }) => (open === 'tune' ? played : !!at[open].done),
+    begun: ({ open }) => (open === 'tune' ? note : at[open].step) > 0,
     halfway: Object.keys(places) as SongId[],
     way: guitar ? 'guitar' : 'piano',
   };

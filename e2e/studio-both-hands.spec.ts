@@ -68,14 +68,15 @@ test('a line that goes wrong is played by itself, and then the whole song again'
   await look('missed');
   await line.click();
   await on(page, 'both');
-  await expect(page.locator('.ft-overline')).toContainText('Line 2');
+  const asked = page.getByRole('combobox', { name: 'What to practise' }).locator('option:checked');
+  await expect(asked).toHaveText('Line 2');
   await look('one line');
   await next(page).click();
   await on(page, 'time');
   await expect(next(page)).toContainText('Whole song');
   await next(page).click();
   await on(page, 'time');
-  await expect(page.locator('.ft-overline')).not.toContainText('Line');
+  await expect(asked).toHaveText('All of it');
   await v.context.close();
 });
 test('both together is enough for the mark: the beat may come later', async ({ browser }) => {

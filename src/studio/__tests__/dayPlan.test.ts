@@ -213,6 +213,16 @@ describe('after the last grade', () => {
     expect(days.filter((x) => x === id)).toHaveLength(1);
     expect(plan({ ...who, days: { [id]: [DAY - 3, 2] } }, DAY + 1).some((t) => t.id === id)).toBe(false);
   });
+  it('with several exercises waiting has no new lesson, but one left half-way stays', () => {
+    const n = COURSE.findIndex(
+      (_, i) => i && !slots(plan(learner(i, { steps: {} }), DAY)).includes('lesson'),
+    );
+    expect(n).toBeGreaterThan(0);
+    const who = learner(n, { steps: {} });
+    const day = plan({ ...who, begun: (l) => l.id === COURSE[n].id }, DAY);
+    expect(slots(day)).toContain('lesson');
+    expect(day.length).toBeLessThanOrEqual(4);
+  });
   it('never has the same thing twice', () => {
     const songs = Object.keys(EARNED) as SongId[];
     const days = Object.fromEntries(songs.map((id) => [id, [DAY, 0] as const]));
