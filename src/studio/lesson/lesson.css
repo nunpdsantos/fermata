@@ -1912,6 +1912,23 @@
   .ft-lesson .ft-actions button {
     min-height: 46px;
   }
+  .ft-lesson :is(.ft-seven, .ft-shape) {
+    margin-top: 4px;
+  }
+  /* Every pixel counts for what is pressed: the line over the title is only read. */
+  .ft-lesson .ft-overline {
+    min-height: 32px;
+  }
+  .ft-lesson .ft-context .ft-link {
+    margin-block: -6px;
+  }
+  .ft-lesson .ft-board:has(> .ft-guitar) {
+    margin-top: -6px;
+  }
+  .ft-lesson .ft-numbers {
+    padding-bottom: 0;
+    line-height: 1.2;
+  }
 }
 @media (max-height: 600px) and (orientation: portrait), (max-height: 525px) and (min-width: 555px) {
   /* The lines are closer than the letters are high: on one staff the highest goes without its name. */
