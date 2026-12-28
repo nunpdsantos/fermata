@@ -17,7 +17,7 @@ import { SYNTH_PRESETS } from '../core/services/audio.ts';
 // FM synthesis is inherently metallic — these overrides aggressively tame
 // sidebands and add lowpass filtering for warm, round tones.
 const WARMTH_OVERRIDES: Record<string, Record<string, number | string>> = {
-  // NOTE: since the sampled Salamander piano (src/services/pianoSampler.ts)
+  // NOTE: since the recorded piano (src/services/sound/)
   // took over as the piano voice, this FM config is only the fallback for the
   // first seconds before samples decode (or offline on a first visit). Tuned
   // softer than the old "bright hammer" setting, which read as percussion.

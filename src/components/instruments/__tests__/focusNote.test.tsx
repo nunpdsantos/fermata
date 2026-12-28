@@ -148,7 +148,7 @@ describe('fretboard', () => {
       fireEvent.click(cell); // the click the same touch ends in
     }
     expect(useFocusNoteStore.getState()[input === 'hover' ? 'hover' : 'pinned']).toMatchObject({ pc: 9, midi: 45, source: 'fret' });
-    if (input === 'tap') expect(noteOn).toHaveBeenCalledWith(expect.objectContaining({ natural: 'A' }), 2);
+    if (input === 'tap') expect(noteOn).toHaveBeenCalledWith(expect.objectContaining({ natural: 'A' }), 2, 0);
     expect(cell.hasAttribute('data-focus-note')).toBe(true);
     expect(useFocusNoteStore.getState().locations?.items[0]).toBe('string 6 fret 5');
     expect(screen.getByTestId('dock-readout').textContent).toContain('string 6 fret 5');

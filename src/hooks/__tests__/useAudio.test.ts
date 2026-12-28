@@ -97,7 +97,13 @@ describe('useAudio — noteOn', () => {
       noteC,
       4,
       expect.objectContaining({ volume: expect.any(Number) }),
+      undefined,
     );
+    // The string a fret was pressed on goes with it.
+    await act(async () => {
+      await result.current.noteOn(noteC, 4, 3);
+    });
+    expect(mockStartSustainedNote).toHaveBeenLastCalledWith(noteC, 4, expect.anything(), 3);
   });
 
   it('NEVER calls Karplus-Strong directly — the regression that hid the guitar sampler', async () => {

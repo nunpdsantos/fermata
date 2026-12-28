@@ -14,6 +14,8 @@ const audio = vi.hoisted(() => ({
   now: 0,
 }));
 
+// The hand's small differences have their own test (human.test.ts): here every note is on its beat.
+vi.mock('../../../../services/sound/human', () => ({ byHand: <T,>(notes: T) => notes }));
 vi.mock('../../../../core/services/audio', () => ({
   resumeAudio: () => Promise.resolve(),
   playTimedNotes: (notes: never, _c: unknown, cb?: Callbacks) => { audio.calls.push({ notes, cb, at: audio.now }); },

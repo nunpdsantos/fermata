@@ -225,6 +225,8 @@ export default function Studio() {
         note,
         at: line ? i * 0.44 : piano ? 0 : i * 0.022,
         duration: line ? 0.72 : 1.4,
+        // The shape on the neck: each note on the string it is shown on.
+        string: g.stops[kind === 'down' ? pitches.length - 1 - i : i]?.row,
       })),
       getSynthConfig(preset),
       {

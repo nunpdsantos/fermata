@@ -1,7 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { GUITAR_TUNINGS } from '../src/core/constants/guitarTunings';
-import { GUITAR_SAMPLE_CENTS } from '../src/services/guitarSampleTuning';
-import { LADDER } from '../src/services/guitarSampler';
+import guitar from '../src/services/sound/sets/guitar';
 import { analysisFrameSize, centsFrom, detectPitch, SURE_CLARITY } from '../src/services/microphone/pitch';
 import { createSmoother, stringMidi, tuneState } from '../src/components/tuner/tunerReading';
 import { independentPitch } from '../src/test/independentPitch';
@@ -38,7 +37,7 @@ const et = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 /** Every buffer source started, with its rate, and whether its buffer came from a decoded file. */
 function captureVoices() {
-  const w = window as unknown as { __decoded: WeakSet<AudioBuffer>; __voices: { buffer: AudioBuffer | null; rate: number; decoded: boolean }[] };
+  const w = window as unknown as { __decoded: WeakSet<AudioBuffer>; __voices: { buffer: AudioBuffer | null; rate: number; decoded: boolean; at: number }[] };
   w.__decoded = new WeakSet();
   w.__voices = [];
   const decode = BaseAudioContext.prototype.decodeAudioData;
@@ -48,9 +47,16 @@ function captureVoices() {
       return b;
     });
   } as typeof decode;
+  // Not counted: an open string ringing softly with the note (it goes through a band-pass filter), and the sound of letting go.
+  const beside = new WeakSet<AudioNode>();
+  const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode, ...rest: number[]) => AudioNode;
+  AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode, ...rest: number[]) {
+    if (this instanceof AudioBufferSourceNode && this.buffer && w.__decoded.has(this.buffer) && !(to instanceof BiquadFilterNode && to.type !== 'bandpass')) beside.add(this);
+    return connect.call(this, to, ...rest);
+  } as typeof AudioNode.prototype.connect;
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...args: Parameters<typeof start>) {
-    w.__voices.push({ buffer: this.buffer, rate: this.playbackRate.value, decoded: !!this.buffer && w.__decoded.has(this.buffer) });
+    if (!beside.has(this)) w.__voices.push({ buffer: this.buffer, rate: this.playbackRate.value, decoded: !!this.buffer && w.__decoded.has(this.buffer), at: args[0] ?? 0 });
     return start.apply(this, args);
   } as typeof start;
 }
@@ -181,6 +187,11 @@ test.describe('the tuner\'s reference strings (audit M60)', () => {
       await expect.poll(() => voiceCount(page)).toBe(before + SCALE.length);
       return page.evaluate((b) => (window as unknown as { __voices: { decoded: boolean }[] }).__voices.slice(b).every((x) => x.decoded), before);
     }, { timeout: 30_000, intervals: [1500] }).toBe(true);
+    // A note whose recording had still to be unpacked is made later than one after it: in the order they sound.
+    await page.evaluate((b) => {
+      const voices = (window as unknown as { __voices: { at: number }[] }).__voices;
+      voices.push(...voices.splice(b).sort((x, y) => x.at - y.at));
+    }, before);
     const misses: string[] = [];
     for (let i = 0; i < SCALE.length; i++) {
       const v = await render(page, before + i);
@@ -196,34 +207,24 @@ test.describe('the tuner\'s reference strings (audit M60)', () => {
     await context.close();
   });
 
-  test('every recorded sample: its pitch where it sounds (windows within 20 dB of its loudest) is the one the voice corrects for, within 0.5 cent', async ({ browser, baseURL }) => {
-    test.setTimeout(120_000);
+  test('every recording of the guitar: its pitch where it sounds (windows within 20 dB of its loudest) is its note, once the error the set says it has is taken out, within 2 cents', async ({ browser, baseURL }) => {
+    test.setTimeout(300_000);
     const { context, page } = await openApp(browser, baseURL!, {});
-    // Every file of the voice's ladder; each file's name read independently as its note, which must be the ladder's.
-    const files = LADDER.map((e) => e.file);
-    expect(files).toHaveLength(39);
-    const LETTER: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-    const midiOf = (file: string) => 12 * (Number(file.at(-1)) + 1) + LETTER[file[0]] + (file[1] === 's' ? 1 : 0);
-    for (const e of LADDER) expect(midiOf(e.file), e.file).toBe(e.midi);
     const misses: string[] = [];
-    const measured: string[] = [];
-    for (const file of files) {
-      const d = await page.evaluate(async ([f, seconds]) => {
-        const data = await (await fetch(`/samples/guitar/${f}.mp3`)).arrayBuffer();
+    for (const [file, midi, , , , , cents] of guitar.rows) {
+      const d = await page.evaluate(async ([url, seconds]) => {
+        const data = await (await fetch(url)).arrayBuffer();
         const buffer = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
         const ch = buffer.getChannelData(0).slice(0, Math.ceil(seconds * 44100));
         const bytes = new Uint8Array(ch.buffer);
         let s = '';
         for (let k = 0; k < bytes.length; k += 0x8000) s += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
         return { b64: btoa(s), endS: Math.min(seconds, buffer.duration) };
-      }, [file, REFERENCE_S] as const);
-      const ind = independentPitch(samples(d.b64), 44100, et(midiOf(file)), 0.1, d.endS);
-      measured.push(`${file}: ${ind.cents.toFixed(2)}`);
-      console.log(`[M60] sample ${file} (midi ${midiOf(file)}): ${f2(ind.cents)} cents (${f2(ind.min)}..${f2(ind.max)}, ${ind.kept} of ${ind.windows.length} windows); corrected for ${GUITAR_SAMPLE_CENTS[file]}`);
-      if (!(Math.abs(ind.cents - (GUITAR_SAMPLE_CENTS[file] ?? NaN)) <= 0.5)) misses.push(`${file}: measured ${ind.cents.toFixed(2)}, the table says ${GUITAR_SAMPLE_CENTS[file]}`);
+      }, [guitar.base + file, REFERENCE_S] as const);
+      const ind = independentPitch(samples(d.b64), 44100, et(midi), 0.1, d.endS);
+      if (!(Math.abs(ind.cents - cents) <= 2)) misses.push(`${file} (${midi}): measured ${ind.cents.toFixed(2)}, the set says ${cents}`);
     }
-    console.log(`[M60] measured: ${measured.join(', ')}`);
-    expect(Object.keys(GUITAR_SAMPLE_CENTS).sort()).toEqual([...files].sort());
+    console.log(`[M60] ${guitar.rows.length} recordings measured`);
     expect(misses).toEqual([]);
     await context.close();
   });

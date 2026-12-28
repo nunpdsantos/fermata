@@ -18,6 +18,8 @@ vi.mock('../pianoSampler', () => ({
   setVolume: vi.fn(),
   resumeContext: vi.fn().mockResolvedValue(undefined),
   preload: vi.fn().mockResolvedValue(undefined),
+  know: vi.fn(),
+  tuned: vi.fn(),
 }));
 
 // Guitar sampler defaults to "ready" (returns true). Individual tests override
@@ -30,6 +32,8 @@ vi.mock('../guitarSampler', () => ({
   setVolume: vi.fn(),
   resumeContext: vi.fn().mockResolvedValue(undefined),
   preload: vi.fn().mockResolvedValue(undefined),
+  know: vi.fn(),
+  tuned: vi.fn(),
 }));
 
 vi.mock('../karplusStrong', () => ({
@@ -80,13 +84,13 @@ describe('registerInstrumentVoices', () => {
     const voice = mockedSetVoice.mock.calls[0][0]!;
     // Sampler is ready → it handles the note, KS stays silent, no synth leak.
     expect(voice.playNote(60, 0, 0.5, 0.5)).toBe(true);
-    expect(guitarSampler.playNote).toHaveBeenCalledWith(60, 0, 0.5, 0.5);
+    expect(guitarSampler.playNote).toHaveBeenCalledWith(60, 0, 0.5, 0.5, undefined);
     expect(ks.playNote).not.toHaveBeenCalled();
     expect(pianoSampler.playNote).not.toHaveBeenCalled();
 
     // Sustained path: sampler owns the note — KS must NOT double-pluck.
     expect(voice.startNote(64, 0.5)).toBe(true);
-    expect(guitarSampler.startNote).toHaveBeenCalledWith(64, 0.5);
+    expect(guitarSampler.startNote).toHaveBeenCalledWith(64, 0.5, undefined);
     expect(ks.startNote).not.toHaveBeenCalled();
   });
 
@@ -195,6 +199,28 @@ describe('registerInstrumentVoices', () => {
     await voice.resume();
     expect(guitarSampler.resumeContext).toHaveBeenCalled();
     expect(ks.resumeContext).toHaveBeenCalled();
+  });
+
+  it('passes the string that was pressed on to the guitar, and keeps it told of the tuning and the capo', () => {
+    useAppStore.setState({ instrument: 'guitar', guitarTuningId: 'standard', capoFret: 0 });
+    unsubscribe = registerInstrumentVoices();
+    expect(guitarSampler.tuned).toHaveBeenLastCalledWith([40, 45, 50, 55, 59, 64], 0);
+    const voice = mockedSetVoice.mock.calls[0][0]!;
+    voice.startNote(64, 0.5, 4);
+    expect(guitarSampler.startNote).toHaveBeenLastCalledWith(64, 0.5, 4);
+    voice.playNote(64, 1, 2, 0.5, 3);
+    expect(guitarSampler.playNote).toHaveBeenLastCalledWith(64, 1, 2, 0.5, 3);
+    useAppStore.setState({ guitarTuningId: 'drop-d', capoFret: 2 });
+    expect(guitarSampler.tuned).toHaveBeenLastCalledWith([38, 45, 50, 55, 59, 64], 2);
+    useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0 });
+  });
+
+  it('reads what was recorded once the page is up, without fetching any of it', () => {
+    unsubscribe = registerInstrumentVoices();
+    expect(pianoSampler.know).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5000);
+    expect(pianoSampler.know).toHaveBeenCalledTimes(1);
+    expect(pianoSampler.preload).not.toHaveBeenCalled();
   });
 
   // Audit W0-04 review B1: core stopPlayback() reaches the engines through

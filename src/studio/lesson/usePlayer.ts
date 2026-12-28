@@ -10,11 +10,12 @@ import {
 import type { PitchedNote } from '../../core/types/music';
 import { onSheetOpened } from '../../components/ui/sheetOpen';
 import { getSynthConfig } from '../../services/synthConfig';
+import { byHand } from '../../services/sound/human';
 import { registerWorkInProgress } from '../../services/workInProgress';
 import { useAppStore } from '../../state/store';
 import { rhythmStarting } from '../../utils/rhythmStart';
 import { fromSymbol, guitarVoicings, tuningFor, type Voicing } from '../music';
-import { ALL_CHORDS, handful, strummed, TEMPO } from './harmony';
+import { ALL_CHORDS, BEATS, handful, strummed, TEMPO } from './harmony';
 import { useCapo } from './neck';
 
 /** What is sounding: which control started it, and the chord it has reached. */
@@ -27,6 +28,21 @@ const REST: PitchedNote = { natural: 'C', accidental: '', octave: 4 };
 const SILENT: Now = { id: '', at: null };
 /** A phone may refuse sound, or never say whether it will start. */
 const PATIENCE_MS = 3000;
+/** The string each note of a guitar's shape is on. */
+const strings = new WeakMap<PitchedNote, number>();
+function placed(shape: Voicing): Voicing {
+  shape.stops.forEach((s, i) => strings.set(shape.notes[i], s.row));
+  return shape;
+}
+const onStrings = (cycle: Cycle): Cycle => ({
+  ...cycle,
+  notes: cycle.notes.map((n) => ({ ...n, string: n.string ?? strings.get(n.note) })),
+});
+/** Chords as someone would strum them, their count-in exact. */
+const strummedByHand = (cycle: Cycle, bpm: number): Cycle => ({
+  ...cycle,
+  notes: byHand(cycle.notes, { beat: 60 / bpm, bar: BEATS, from: cycle.chordStarts[0] }),
+});
 const awake = () =>
   Promise.race([
     resumeAudio(),
@@ -51,7 +67,7 @@ export function usePlayer() {
     (symbol: string): Voicing =>
       piano
         ? { notes: handful(symbol), stops: [] }
-        : guitarVoicings(fromSymbol(symbol).actual, tuning, capo)[0],
+        : placed(guitarVoicings(fromSymbol(symbol).actual, tuning, capo)[0]),
     [piano, tuning, capo],
   );
   const shapes = useMemo(() => new Map(ALL_CHORDS.map((symbol) => [symbol, made(symbol)])), [made]);
@@ -98,7 +114,7 @@ export function usePlayer() {
     // It is over when its last note is, which a phrase that says how long it is may put later: a chord cut short.
     const last = Math.max(...cycle.notes.map((n) => n.at + n.duration));
     const ends = began.current + Math.min(cycle.length, last) * 1000 - 400;
-    playTimedNotes(cycle.notes, getSynthConfig(preset), {
+    playTimedNotes(onStrings(cycle).notes, getSynthConfig(preset), {
       onNotePlay: (i) => {
         const at = cycle.chordAt[i];
         if (token === run.current && at !== undefined) setNow({ id, at });
@@ -133,9 +149,15 @@ export function usePlayer() {
       id: string,
       { notes, at, length }: { notes: TimedNote[]; at: (number | undefined)[]; length: number },
       finished?: () => void,
+      /** Only to be listened to, no time judged by it: the beat in seconds, and its bar. */
+      heard?: { beat: number; bar?: number; from?: number },
     ) => {
       rhythmStarting();
-      void once(id, { notes, chordAt: at, chordStarts: [], length }, finished);
+      void once(
+        id,
+        { notes: heard ? byHand(notes, heard) : notes, chordAt: at, chordStarts: [], length },
+        finished,
+      );
     },
     /** A note at once, or a chord, over whatever is playing. */
     strike: (struck: PitchedNote | readonly PitchedNote[], duration = 0.3, loudness = 0.6) => {
@@ -189,17 +211,15 @@ export function usePlayer() {
       finished?: () => void,
     ) => {
       rhythmStarting();
-      void once(
-        id,
-        strummed({
-          chords: voices(symbols),
-          bpm: TEMPO,
-          guitar: !piano,
-          plain: opts.plain,
-          end: opts.end ? shape(opts.end).notes : undefined,
-        }),
-        finished,
-      );
+      const cycle = strummed({
+        chords: voices(symbols),
+        bpm: TEMPO,
+        guitar: !piano,
+        plain: opts.plain,
+        end: opts.end ? shape(opts.end).notes : undefined,
+      });
+      // Played plain it may be a question, and is the same every time.
+      void once(id, opts.plain ? cycle : strummedByHand(cycle, TEMPO), finished);
     },
     loop: (id: string, symbols: readonly string[], bpm: number) => {
       rhythmStarting();
@@ -210,7 +230,8 @@ export function usePlayer() {
         beats: 0,
         bpm,
         pitches: () => [],
-        cycle: (countIn) => strummed({ chords, bpm, guitar: !piano, plain: true, countIn }),
+        cycle: (countIn) =>
+          onStrings(strummedByHand(strummed({ chords, bpm, guitar: !piano, plain: true, countIn }), bpm)),
         config: getSynthConfig(preset),
         onChord: (at) => token === run.current && setNow({ id, at }),
         onStop: () => token === run.current && setNow(SILENT),

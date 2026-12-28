@@ -17,6 +17,7 @@
  * loop no longer owns the audio.
  */
 import type { Chord, PitchedNote } from '../../../core/types/music';
+import { byHand } from '../../../services/sound/human';
 import { cancelScheduledAudio, playTimedNotes, resumeAudio, type TimedNote } from '../../../core/services/audio';
 import { COUNT_IN_PITCH } from '../../../utils/rhythmPlayback';
 
@@ -170,9 +171,11 @@ export class ProgressionLoop {
     const opts = this.current;
     if (!opts || token !== this.gen) return;
     const cycle = opts.cycle?.(countIn) ?? loopCycle({ chords: opts.chords, bpm: opts.bpm, beats: opts.beats, pitches: opts.pitches, countIn });
+    // Played by a hand, small differences and all; the count-in stays exact.
+    const played = opts.cycle ? cycle.notes : byHand(cycle.notes, { beat: 60 / opts.bpm, bar: opts.beats, from: cycle.chordStarts[0] });
     const calledAt = this.clock.now();
     const offset = Math.max(0, startAt - calledAt);
-    const notes = cycle.notes.map((n) => ({ ...n, at: n.at + offset }));
+    const notes = played.map((n) => ({ ...n, at: n.at + offset }));
     const naturalEnd = calledAt + Math.max(...notes.map((n) => n.at + n.duration));
     this.cycles++;
     playTimedNotes(notes, opts.config, {

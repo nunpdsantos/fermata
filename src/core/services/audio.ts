@@ -71,11 +71,7 @@ function setupMasterGain(ctx: AudioContext): void {
 }
 
 // Create a more natural reverb impulse response with early reflections
-function createReverbImpulse(
-  ctx: AudioContext,
-  duration: number = 1.5,
-  decay: number = 2
-): AudioBuffer {
+function createReverbImpulse(ctx: AudioContext, duration: number = 1.5, decay: number = 2): AudioBuffer {
   const sampleRate = ctx.sampleRate;
   const length = sampleRate * duration;
   const impulse = ctx.createBuffer(2, length, sampleRate);
@@ -161,18 +157,21 @@ function connectWithReverb(node: AudioNode): void {
 // ============================================================================
 // Pluggable instrument voice
 // ============================================================================
-// The app registers the active melodic voice here — the sampled Salamander
-// piano or the Karplus-Strong guitar, following the instrument selected in
+// The app registers the active melodic voice here — the recorded
+// piano or guitar, following the instrument selected in
 // the UI. When the voice handles a note it returns true and the FM synth
 // stays silent; when it declines (piano samples still loading/offline) the
 // synth plays exactly as before. Registration keeps this module
 // framework-agnostic — core never imports app code.
 
 export interface InstrumentVoice {
-  /** One-shot at `when` seconds from now, released after `duration`. */
-  playNote(midi: number, when: number, duration: number, velocity: number): boolean;
+  /**
+   * One-shot at `when` seconds from now, released after `duration`. `string`: which of a guitar's strings it is on,
+   * 0 = the lowest; left out, the voice chooses.
+   */
+  playNote(midi: number, when: number, duration: number, velocity: number, string?: number): boolean;
   /** Sustained note-on; pairs with stopNote. */
-  startNote(midi: number, velocity: number): boolean;
+  startNote(midi: number, velocity: number, string?: number): boolean;
   stopNote(midi: number): void;
   setVolume(volume: number): void;
   resume(): Promise<void>;
@@ -290,7 +289,7 @@ function fadeOutAndStop(entry: { oscillator: OscillatorNode; gainNode: GainNode 
  * frames with. Nothing is heard or kept here: it is the app's own schedule.
  */
 
-/** How long a voice may still ring after a note's written end (the piano's 0.25 s release time-constant is about 35 dB down after 1 s). */
+/** How long a voice may still ring after a note's written end (measured on every recording: 31 dB down or more after 1 s, the piano's undamped top included). */
 export const APP_SOUND_RELEASE_S = 1.0;
 /** What is left of a one-shot after it was cancelled (the voices fade in 30–40 ms). */
 const CANCELLED_TAIL_MS = 100;
@@ -529,6 +528,9 @@ interface SynthConfig {
   filterQ?: number; // Resonance (default 1)
 }
 
+/** The synth only stands in for a recording that is not there yet: as loud as that will be (measured), not four times louder. */
+const STAND_IN = 0.26;
+
 // Default piano-like sound
 const DEFAULT_SYNTH_CONFIG: SynthConfig = {
   waveform: 'triangle',
@@ -545,7 +547,8 @@ export function playNote(
   octave: number = 4,
   duration: number = 0.5,
   config: Partial<SynthConfig> = {},
-  startTime?: number // Optional: schedule at specific AudioContext time
+  startTime?: number, // Optional: schedule at specific AudioContext time
+  string?: number, // Optional: the guitar's string, 0 = the lowest
 ): void {
   const ctx = getAudioContext();
   const frequency = getNoteFrequency(note, octave);
@@ -556,7 +559,7 @@ export function playNote(
   const whenOffset = startTime !== undefined ? Math.max(0, startTime - ctx.currentTime) : 0;
   // The app is sounding (wave 3): whichever voice plays it, from its start. Not with a note of no volume, which only tells the screen the time.
   if (synthConfig.volume !== 0) addSoundSpan(whenOffset, duration + APP_SOUND_RELEASE_S, true);
-  if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume)) {
+  if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume, string)) {
     return;
   }
 
@@ -642,17 +645,17 @@ export function playNote(
   // ADSR envelope
   gainNode.gain.setValueAtTime(0, now);
   // Attack
-  gainNode.gain.linearRampToValueAtTime(synthConfig.volume, now + synthConfig.attack);
+  gainNode.gain.linearRampToValueAtTime(synthConfig.volume * STAND_IN, now + synthConfig.attack);
   // Decay to sustain
   gainNode.gain.linearRampToValueAtTime(
-    synthConfig.volume * synthConfig.sustain,
-    now + synthConfig.attack + synthConfig.decay
+    synthConfig.volume * STAND_IN * synthConfig.sustain,
+    now + synthConfig.attack + synthConfig.decay,
   );
   // Sustain (hold at level)
   const sustainEnd = now + duration - synthConfig.release;
   gainNode.gain.setValueAtTime(
-    synthConfig.volume * synthConfig.sustain,
-    Math.max(sustainEnd, now + synthConfig.attack + synthConfig.decay)
+    synthConfig.volume * STAND_IN * synthConfig.sustain,
+    Math.max(sustainEnd, now + synthConfig.attack + synthConfig.decay),
   );
   // Release - use setTargetAtTime for smooth exponential decay to near-zero
   // timeConstant controls decay rate (smaller = faster)
@@ -720,7 +723,9 @@ const sustainedNotes: Map<number, SustainedNoteEntry> = new Map();
 export function startSustainedNote(
   note: Note,
   octave: number,
-  config: Partial<SynthConfig> = {}
+  config: Partial<SynthConfig> = {},
+  /** The guitar's string it is played on, 0 = the lowest. */
+  string?: number,
 ): number {
   const ctx = getAudioContext();
   const frequency = getNoteFrequency(note, octave);
@@ -733,7 +738,7 @@ export function startSustainedNote(
   if (sustainedNotes.has(midiNumber)) return midiNumber;
 
   // The registered voice takes over when it can handle this note
-  if (instrumentVoice?.startNote(midiNumber, synthConfig.volume)) {
+  if (instrumentVoice?.startNote(midiNumber, synthConfig.volume, string)) {
     return midiNumber;
   }
 
@@ -825,11 +830,11 @@ export function startSustainedNote(
 
   // Attack envelope (masterVolume applied via masterGainNode in signal chain)
   gainNode.gain.setValueAtTime(0, now);
-  gainNode.gain.linearRampToValueAtTime(synthConfig.volume, now + synthConfig.attack);
+  gainNode.gain.linearRampToValueAtTime(synthConfig.volume * STAND_IN, now + synthConfig.attack);
   // Decay to sustain level
   gainNode.gain.linearRampToValueAtTime(
-    synthConfig.volume * synthConfig.sustain,
-    now + synthConfig.attack + synthConfig.decay
+    synthConfig.volume * STAND_IN * synthConfig.sustain,
+    now + synthConfig.attack + synthConfig.decay,
   );
 
   oscillator.start(now);
@@ -882,11 +887,7 @@ export function stopSustainedNote(midiNumber: number): void {
   oscillator.onended = () => {
     // Remove entries matching this oscillator and its associated oscillators
     for (const entry of activeOscillators) {
-      if (
-        entry.oscillator === oscillator ||
-        entry.oscillator === modOsc ||
-        entry.oscillator === detuneOsc
-      ) {
+      if (entry.oscillator === oscillator || entry.oscillator === modOsc || entry.oscillator === detuneOsc) {
         activeOscillators.delete(entry);
       }
     }
@@ -908,7 +909,7 @@ function scheduleNote(
   octave: number,
   startTime: number,
   duration: number,
-  config: Partial<SynthConfig> = {}
+  config: Partial<SynthConfig> = {},
 ): void {
   playNote(note, octave, duration, config, startTime);
 }
@@ -917,7 +918,7 @@ function scheduleNote(
 export function playPitchedNote(
   note: PitchedNote,
   duration: number = 0.5,
-  config: Partial<SynthConfig> = {}
+  config: Partial<SynthConfig> = {},
 ): void {
   playNote(note, note.octave, duration, config);
 }
@@ -934,7 +935,7 @@ export function playChord(
   notes: Note[],
   octave: number = 4,
   duration: number = 1,
-  config: Partial<SynthConfig> = {}
+  config: Partial<SynthConfig> = {},
 ): void {
   // Reduce volume per note to prevent clipping
   const adjustedConfig = {
@@ -958,7 +959,7 @@ export function playSequence(
   gap: number = 0.05,
   config: Partial<SynthConfig> = {},
   onNotePlay?: NotePlayCallback,
-  onComplete?: () => void
+  onComplete?: () => void,
 ): void {
   const ctx = getAudioContext();
   const startTime = ctx.currentTime;
@@ -1001,7 +1002,7 @@ export function playScale(
   onNotePlay?: ScaleNotePlayCallback,
   onComplete?: () => void,
   synthConfig: Partial<SynthConfig> = {},
-  descendingNotes: Note[] = notes
+  descendingNotes: Note[] = notes,
 ): void {
   const ctx = getAudioContext();
   const audioStartTime = ctx.currentTime;
@@ -1043,8 +1044,7 @@ export function playScale(
     // An explicit pool supports classical melodic minor without changing jazz callers.
     // Descending: go back down from where ascending ended
     // Start from the note before the octave and go down
-    let currentOctave =
-      sequence.length > 0 ? sequence[sequence.length - 1].octave : startOctave + 1;
+    let currentOctave = sequence.length > 0 ? sequence[sequence.length - 1].octave : startOctave + 1;
     let lastPitchClass = getPitchClass(notes[0]); // We just played the octave (root)
 
     for (let i = descendingNotes.length - 1; i >= 0; i--) {
@@ -1090,7 +1090,7 @@ export function playArpeggio(
   octave: number = 4,
   noteDuration: number = 0.3,
   onNotePlay?: NotePlayCallback,
-  onComplete?: () => void
+  onComplete?: () => void,
 ): void {
   // Slightly reduced volume for arpeggios
   const config = {
@@ -1110,7 +1110,7 @@ export function playArpeggioAscending(
   noteDuration: number = 0.3,
   onNotePlay?: PitchedNotePlayCallback,
   onComplete?: () => void,
-  synthConfig: Partial<SynthConfig> = {}
+  synthConfig: Partial<SynthConfig> = {},
 ): void {
   // Calculate octaves for each note to ensure ascending pitch
   const notesWithOctaves: { note: Note; octave: number }[] = [];
@@ -1130,7 +1130,13 @@ export function playArpeggioAscending(
     lastPitchClass = pitchClass;
   }
 
-  playPitchedArpeggio(notesWithOctaves.map(({ note, octave }) => ({ ...note, octave })), noteDuration, onNotePlay, onComplete, synthConfig);
+  playPitchedArpeggio(
+    notesWithOctaves.map(({ note, octave }) => ({ ...note, octave })),
+    noteDuration,
+    onNotePlay,
+    onComplete,
+    synthConfig,
+  );
 }
 
 /** Play an exact voicing in order without recomputing octave placement.
@@ -1182,7 +1188,7 @@ export function playPitchedArpeggio(
 export function playPitchedNotes(
   notes: PitchedNote[],
   duration: number = 1,
-  config: Partial<SynthConfig> = {}
+  config: Partial<SynthConfig> = {},
 ): void {
   const adjustedConfig = {
     ...config,
@@ -1216,6 +1222,8 @@ export interface TimedNote {
   duration: number;
   /** 0–1; defaults to the config's volume. */
   volume?: number;
+  /** The guitar's string it is on, 0 = the lowest; left out, the first a hand would use. */
+  string?: number;
 }
 
 /**
@@ -1233,7 +1241,14 @@ export function playTimedNotes(
   const ctx = getAudioContext();
   const now = ctx.currentTime;
   for (const n of notes) {
-    playNote(n.note, n.note.octave, n.duration, { ...config, volume: n.volume ?? config.volume ?? DEFAULT_SYNTH_CONFIG.volume }, now + n.at);
+    playNote(
+      n.note,
+      n.note.octave,
+      n.duration,
+      { ...config, volume: n.volume ?? config.volume ?? DEFAULT_SYNTH_CONFIG.volume },
+      now + n.at,
+      n.string,
+    );
   }
   if (callbacks && notes.length) {
     const end = Math.max(...notes.map((n) => n.at + n.duration));
@@ -1250,8 +1265,8 @@ export function playTimedNotes(
 export function isAudioAvailable(): boolean {
   return (
     typeof AudioContext !== 'undefined' ||
-    typeof (window as typeof window & { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext !== 'undefined'
+    typeof (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext !==
+      'undefined'
   );
 }
 

@@ -257,10 +257,34 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           }}
         />
       </SettingRow>
+      <SoundCredits />
       <p className="text-ui pt-3" style={{ color: 'var(--text-dim)' }} data-testid="settings-footer">
         {footer}
       </p>
     </Sheet>
+  );
+}
+
+/** Whose sounds these are: two of the licences ask for the name, a link and that changes are said (public/samples/). */
+const SOUNDS = [
+  { key: 'soundsPiano', name: 'Salamander Grand Piano', url: 'https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html', by: 'Alexander Holm', licence: 'CC BY 3.0', terms: 'https://creativecommons.org/licenses/by/3.0/' },
+  { key: 'soundsGuitar', name: 'University of Iowa Electronic Music Studios', url: 'https://theremin.music.uiowa.edu/MIS.html', by: 'Brian Penkrot' },
+  { key: 'soundsHall', name: 'Brahmssaal, Hochschule für Musik Detmold', url: 'https://zenodo.org/records/4007388', by: 'S. V. Amengual Gari, B. Sahin, D. Eddy, M. Kob', licence: 'CC BY 4.0', terms: 'https://creativecommons.org/licenses/by/4.0/' },
+] as const;
+function SoundCredits() {
+  const { t } = useTranslation();
+  const link = (href: string, text: string) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="address-link">{text}</a>
+  );
+  return (
+    <SettingRow label={t('settings.sounds')} meta={t('settings.soundsMeta')} testId="sound-credits">
+      {SOUNDS.map((s) => (
+        <p key={s.key} className="text-ui" style={{ color: 'var(--text-muted)' }}>
+          {t(`settings.${s.key}`)}: {link(s.url, s.name)}, {s.by}
+          {'licence' in s && <>, {link(s.terms, s.licence)}</>}
+        </p>
+      ))}
+    </SettingRow>
   );
 }
 

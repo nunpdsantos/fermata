@@ -17,6 +17,8 @@ import { setCapoFret, getCapoFret } from '../../../../state/capo';
 import { setLoopClock, stopLoop } from '../loopController';
 import { playTimedNotes } from '../../../../core/services/audio';
 
+// The hand's small differences have their own test (human.test.ts): here every note is on its beat.
+vi.mock('../../../../services/sound/human', () => ({ byHand: <T,>(notes: T) => notes }));
 vi.mock('../../../../core/services/audio', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   resumeAudio: vi.fn(async () => {}),

@@ -5,6 +5,7 @@ import { reloadPage } from '../utils/pageReload';
 import { APP_RELEASE } from '../buildInfo';
 import type { ReleaseNoteText } from '../release/releaseNotes';
 import { hasWorkInProgress } from '../services/workInProgress';
+import { holdBackground } from '../services/background';
 import { getInteractionCount, isFreshStart, startFreshStartTracking } from '../services/freshStart';
 import { countAppWindows, listenForBusyQuestions, otherTabsBusy } from '../services/otherTabs';
 import {
@@ -112,9 +113,10 @@ let incomingFetchedAt = Number.NEGATIVE_INFINITY;
 /**
  * Runtime caches of code chunks from before W9b. Every JS/CSS file is
  * precached now, so these only take space; deleted once this version's
- * worker controls the page.
+ * worker controls the page. So are the recordings of before release 42: the
+ * piano and the guitar have new ones, at new addresses, in a cache of their own.
  */
-export const LEGACY_CODE_CACHES = ['content-cache', 'app-chunks', 'vexflow-cache'] as const;
+export const LEGACY_CACHES = ['content-cache', 'app-chunks', 'vexflow-cache', 'piano-samples', 'guitar-samples'] as const;
 
 /** Bounds for the "Try again" / Reload path (review items 1 and 5). */
 export const UPDATE_CHECK_TIMEOUT_MS = 5_000;
@@ -314,6 +316,7 @@ function applySilently(): void {
   silentInteractionCount = getInteractionCount();
   markAutoUpdate(usePwaUpdateStore.getState().incoming?.critical ? 'critical' : 'fresh-start');
   reloadWhenControllerChanges();
+  holdBackground(TAKEOVER_FALLBACK_MS);
   void updateServiceWorker?.(true);
   // The new worker never took over: never reload into the same old version
   // behind the learner's back — ask instead. A takeover that still comes
@@ -391,9 +394,9 @@ function startUpdatedNoticeClock(): void {
   onVisibility();
 }
 
-function deleteLegacyCodeCaches(): void {
+function deleteLegacyCaches(): void {
   if (typeof caches === 'undefined' || typeof navigator === 'undefined' || !navigator.serviceWorker?.controller) return;
-  for (const name of LEGACY_CODE_CACHES) caches.delete(name).catch(() => {});
+  for (const name of LEGACY_CACHES) caches.delete(name).catch(() => {});
 }
 
 /**
@@ -421,7 +424,7 @@ export function startPwaRegistration(): void {
   }
 
   showUpdatedNotice();
-  deleteLegacyCodeCaches();
+  deleteLegacyCaches();
   listenForBusyQuestions();
   // Shown for the first time / back after a long absence: a waiting update
   // may go in now (the foreground check below may also find a new one).
@@ -488,6 +491,7 @@ export async function applyUpdateOrReload(): Promise<void> {
 
   const waiting = usePwaUpdateStore.getState().needRefresh || !!registration?.waiting;
   if (waiting && updateServiceWorker) {
+    holdBackground(TAKEOVER_FALLBACK_MS);
     await updateServiceWorker(true);
     setTimeout(reloadOnce, TAKEOVER_FALLBACK_MS); // never stuck if the takeover is lost
     return;

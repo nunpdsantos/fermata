@@ -26,8 +26,10 @@ npm run build    # production build to dist/
 
 ## Credits
 
-Piano sound: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm (CC-BY-3.0), via the [Tone.js audio collection](https://tonejs.github.io/audio/salamander/).
+Piano sound: [Salamander Grand Piano V3](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), changed: cut, tuned, levelled, its tone evened out and packed as MP3 (`public/samples/piano2/LICENSE.txt`). The metronome's click is two of its notes.
 
 Accidental signs (♭ ♮ ♯ 𝄪 𝄫): a subset of [Bravura Text](https://github.com/steinbergmedia/bravura) by Steinberg Media Technologies (SIL Open Font License 1.1), renamed "Fermata Accidentals" as the licence requires for a modified version; licence and provenance in `public/fonts/`.
 
-Guitar sound: [Spanish Classical Guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) (nylon-string) from the [FreePats project](https://freepats.zenvoid.org/), recorded by Roberto (CC0 / public domain).
+Guitar sound: guitar Raimundo 118 played by Brian Penkrot, from the [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa Electronic Music Studios ("may be downloaded and used for any projects, without restrictions"), changed in the same way (`public/samples/guitar2/LICENSE.txt`).
+
+The hall both are heard in: the Brahmssaal, from the [Open Database of Spatial Room Impulse Responses at Detmold University of Music](https://zenodo.org/records/4007388) by S. V. Amengual Gari, B. Sahin, D. Eddy and M. Kob ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), changed: the direct sound taken out, shortened, packed as MP3.

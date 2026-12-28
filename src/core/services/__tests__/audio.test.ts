@@ -116,7 +116,7 @@ describe('instrument voice seam — one-shot routing', () => {
     audio.playNote(N('C'), 4, 0.5);
 
     // C4 = MIDI 60; immediate → when offset 0; default velocity 0.5
-    expect(voice.playNote).toHaveBeenCalledWith(60, 0, 0.5, 0.5);
+    expect(voice.playNote).toHaveBeenCalledWith(60, 0, 0.5, 0.5, undefined);
     expect(mockCtx.createOscillator).not.toHaveBeenCalled();
   });
 
@@ -174,7 +174,7 @@ describe('instrument voice seam — sustained + controls', () => {
 
     const midi = audio.startSustainedNote(N('C'), 4);
     expect(midi).toBe(60);
-    expect(voice.startNote).toHaveBeenCalledWith(60, 0.5);
+    expect(voice.startNote).toHaveBeenCalledWith(60, 0.5, undefined);
 
     audio.stopSustainedNote(60);
     expect(voice.stopNote).toHaveBeenCalledWith(60);

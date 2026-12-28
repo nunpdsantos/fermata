@@ -80,6 +80,12 @@ describe('app update flow (W9-06)', () => {
     });
 
     expect(stub.updateCalls).toEqual([true]);
+    // Nothing is loaded ahead meanwhile: a fetch would start the old worker again.
+    const { backgroundFree } = await import('../../services/background');
+    const free = vi.fn();
+    void backgroundFree().then(free);
+    await act(async () => {});
+    expect(free).not.toHaveBeenCalled();
     expect(reloadPage).not.toHaveBeenCalled();
   });
 

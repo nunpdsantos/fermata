@@ -13,8 +13,8 @@ import { getSynthConfig } from '../services/synthConfig.ts';
 /**
  * Sustained note-on/off for the instrument components (Piano keys, Fretboard
  * frets). EVERY note routes through core audio's sustained-note path, which
- * tries the registered InstrumentVoice first (piano → sampled Salamander;
- * guitar → sampled FreePats classical, Karplus-Strong while loading/offline)
+ * tries the registered InstrumentVoice first (the recorded piano or guitar;
+ * Karplus-Strong for the guitar while it loads, or offline)
  * and only then falls back to the FM synth.
  *
  * Do NOT call an engine (karplusStrong, samplers) directly from here — the
@@ -40,7 +40,8 @@ export function useAudio() {
   const woken = useRef(new Map<number, number>());
 
   const noteOn = useCallback(
-    async (note: Note, octave: number) => {
+    /** `string`: the one a fret was pressed on, 0 = the lowest. */
+    async (note: Note, octave: number, string?: number) => {
       const asked = performance.now();
       const midi = 12 + octave * 12 + getPitchClass(note);
       // Still ringing for a finger that has gone: this touch is a new note, and is seen as one.
@@ -55,7 +56,7 @@ export function useAudio() {
       }
       setMasterVolume(volume);
 
-      startSustainedNote(note, octave, getSynthConfig(synthPreset));
+      startSustainedNote(note, octave, getSynthConfig(synthPreset), string);
       addActiveNote(midi);
       const now = performance.now();
       if (now - asked > ASLEEP_MS) woken.current.set(midi, now + WOKEN_MS);

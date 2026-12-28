@@ -46,7 +46,8 @@ afterEach(() => {
 });
 
 function expectAllStoppedNow(scheduled: MockSource[]) {
-  expect(scheduled.length).toBe(8); // 7 scale notes + octave
+  // 7 scale notes + octave; on the sampled voices also what rings with them and the sound of letting go.
+  expect(scheduled.length).toBeGreaterThanOrEqual(8);
   for (const s of scheduled) {
     const stopAt = lastStopAt(s);
     expect(stopAt).toBeDefined();
@@ -62,6 +63,8 @@ describe('stopPlayback silences a scale scheduled on the real voices', () => {
     const before = sources.length;
 
     playScale(C_MAJOR, 4, true, false, 0.35);
+    // A recording not yet unpacked is unpacked when it is asked for.
+    await vi.advanceTimersByTimeAsync(10);
     const scheduled = sources.slice(before);
     // Known positive: the notes really were scheduled into the future.
     const lastStart = scheduled[scheduled.length - 1].start.mock.calls[0][0] as number;
@@ -78,6 +81,7 @@ describe('stopPlayback silences a scale scheduled on the real voices', () => {
     const before = sources.length;
 
     playScale(C_MAJOR, 4, true, false, 0.35);
+    await vi.advanceTimersByTimeAsync(10);
     stopPlayback();
     expectAllStoppedNow(sources.slice(before));
   });

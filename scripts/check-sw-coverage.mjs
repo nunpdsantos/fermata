@@ -60,8 +60,8 @@ if (precached.size === 0) {
   console.error('check-sw-coverage: found no precache entries in sw.js — parser out of date?');
   process.exit(2);
 }
-// Known positives for the route parser: the two sample caches must be found.
-for (const name of ['piano-samples', 'guitar-samples']) {
+// Known positive for the route parser: the recordings' cache must be found.
+for (const name of ['recordings']) {
   if (!routeList.some((r) => r.cacheName === name)) {
     console.error(`check-sw-coverage: runtime route "${name}" not found in sw.js — parser out of date?`);
     process.exit(2);
@@ -122,9 +122,18 @@ const otherProblems = [];
 for (const u of precached) {
   if (/\.mp3$/.test(u) || u.startsWith('samples/')) otherProblems.push(`${u}: an audio sample is precached (they load on first use)`);
 }
-for (const [dir, name] of [['piano', 'piano-samples'], ['guitar', 'guitar-samples']]) {
-  const route = routeList.find((r) => r.cacheName === name);
-  if (route && !route.re.test(`https://host/samples/${dir}/C4.mp3`)) otherProblems.push(`route "${name}" no longer matches /samples/${dir}/*.mp3`);
+{
+  const dirs = ['piano2', 'guitar2', 'hall', 'click'];
+  const route = routeList.find((r) => r.cacheName === 'recordings');
+  let recordings = 0;
+  for (const dir of dirs) {
+    if (route && !route.re.test(`https://host/samples/${dir}/C4.mp3`)) otherProblems.push(`route "recordings" no longer matches /samples/${dir}/*.mp3`);
+    recordings += fs.readdirSync(path.join(dist, 'samples', dir)).filter((f) => f.endsWith('.mp3')).length;
+  }
+  // A cache smaller than the set throws away what an offline learner needs.
+  const most = Number(sw.match(/cacheName:"recordings"[^;]*?maxEntries:([\d.e]+)/)?.[1] ?? 0);
+  if (!(most >= recordings)) otherProblems.push(`the cache "recordings" holds ${most} files, and there are ${recordings}`);
+  else console.log(`check-sw-coverage: recordings: ${recordings} files, room for ${most}`);
 }
 
 // version.json: published, well-formed, not precached.
