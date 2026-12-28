@@ -1,3 +1,4 @@
+import { midi, tone } from '../music';
 import { useWords } from '../words';
 import { deal, type Card } from './cards';
 import { FITTING, later, MATCH, OF, PARTY, STAR, strummed, type Place } from './chords';
@@ -26,8 +27,10 @@ export default function UnderLesson() {
   /** The bit of tune with the chord under it. */
   const hear = ({ notes, under }: Card, finished?: () => void) => {
     const tune = { notes: notes.map((x) => x.n), beats: notes.map((x) => x.beats!) };
-    const chord = strummed([shape(under!).notes], [4], GAP, { guitar: !piano, told: false });
-    player.phrase('card', together(sung(tune, octave.low + 12, GAP), later(chord, 0)), finished);
+    // The tune sounds where it is written; on the piano its chord then goes below it, as a left hand would play it.
+    const low = shape(under!).notes.map((n) => (piano ? tone(midi(n) - 12) : n));
+    const chord = strummed([low], [4], GAP, { guitar: !piano, told: false });
+    player.phrase('card', together(sung(tune, octave.low, GAP), later(chord, 0)), finished);
   };
   const quiz = { hear, more: w('Another one', 'Outra', 'Otra') };
   const pads = { pads: THREE, label: say.time.label };
@@ -42,7 +45,11 @@ export default function UnderLesson() {
             {...quiz}
             label={say.look}
             ask={w('Which chord fits?', 'Que acorde encaixa?', '¿Qué acorde encaja?')}
-            copy={w('It has the same notes.', 'Tem as mesmas notas.', 'Tiene las mismas notas.')}
+            copy={w(
+              'The chord has the tune’s notes in it.',
+              'O acorde tem lá dentro as notas da melodia.',
+              'El acorde contiene las notas de la melodía.',
+            )}
             cards={deal(MATCH, runs, ({ notes, chord }) => ({
               notes: bit(notes),
               signature,

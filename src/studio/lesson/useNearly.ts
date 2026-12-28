@@ -31,7 +31,7 @@ export function useNearly() {
     if (slip === 'none')
       return {
         title: early
-          ? w('Too soon. Once more', 'Cedo demais. Mais uma vez', 'Muy pronto. Otra vez')
+          ? w('Too soon. Once more', 'Cedo demais. Mais uma vez', 'Antes de tiempo. Otra vez')
           : w('Nothing yet. Once more', 'Ainda nada. Mais uma vez', 'Aún nada. Otra vez'),
         why: w(
           'After the count, it is your turn.',
@@ -46,6 +46,17 @@ export function useNearly() {
           'Tap with the clicks, not between.',
           'Bate com os cliques, não entre eles.',
           'Toca con los clics, no entre ellos.',
+        ),
+      };
+    const { kept, asked } = read!;
+    // Less than half of it is not nearly: said as it is, and how much there was.
+    if (kept * 2 < asked)
+      return {
+        title: w('Not yet. Once more', 'Ainda não. Mais uma vez', 'Todavía no. Otra vez'),
+        why: w(
+          `${kept} of ${asked} came in time.`,
+          `${kept} de ${asked} a tempo.`,
+          `${kept} de ${asked} a tiempo.`,
         ),
       };
     const title = w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez');

@@ -62,7 +62,7 @@ const SCREENS = {
 const open = async (id: keyof typeof SCREENS, screens = 0) => {
   act(() => openPractice(id));
   render(SCREENS[id]);
-  for (let i = 0; i < screens; i++) await click('Skip this');
+  for (let i = 0; i < screens; i++) await click(/^(Next|Done)/);
 };
 const steps = () => useFront.getState().steps;
 const choices = () => all('.ft-choices button').map((x) => x.textContent!);
@@ -219,7 +219,7 @@ describe('rhythm', () => {
     await open('rhythm.beat', 1);
     expect(choices()).toEqual(['2/4', '3/4', '6/8']);
     expect(metered('beat', dice())).toHaveLength(5);
-    await click('Skip this');
+    await click(/^(Next|Done)/);
     expect(choices()).toEqual(['2/4 → 6/8', '6/8 → 2/4', '3/4 → 6/8']);
     expect(orders('beat', dice())).toHaveLength(4);
     expect(taps('beat', dice())[0].changes!.length).toBeGreaterThan(0);

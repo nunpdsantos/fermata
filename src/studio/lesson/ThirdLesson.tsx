@@ -46,8 +46,16 @@ export default function ThirdLesson() {
       label={w('Half steps', 'Meios-tons', 'Semitonos')}
       copy={
         player.piano
-          ? w('The next key is 1.', 'A tecla a seguir é a 1.', 'La tecla de al lado es la 1.')
-          : w('The next fret is 1.', 'O traste a seguir é o 1.', 'El traste de al lado es el 1.')
+          ? w(
+              'The next key counts as 1.',
+              'A tecla a seguir conta como 1.',
+              'La tecla de al lado cuenta como 1.',
+            )
+          : w(
+              'One fret up counts as 1.',
+              'Um traste acima conta como 1.',
+              'Un traste más arriba cuenta como 1.',
+            )
       }
       asks={pairs.map(([from, to]) => ({
         from,
@@ -130,9 +138,10 @@ export default function ThirdLesson() {
             label={say.look}
             ask={w('Major or minor third?', 'Terceira maior ou menor?', '¿Tercera mayor o menor?')}
             copy={
-              w('With ', 'Com ', 'Con ') +
+              // No sign on any of these cards: it holds for the plain notes only.
+              w('No ♯ or ♭: minor holds ', 'Sem ♯ nem ♭: a menor tem ', 'Sin ♯ ni ♭: la menor tiene ') +
               inside.join(w(' or ', ' ou ', ' o ')) +
-              w(' inside: minor.', ' lá dentro: menor.', ' dentro: menor.')
+              '.'
             }
             cards={deal(WHITE_THIRDS, runs, (pair) => card(pair, false))}
           />

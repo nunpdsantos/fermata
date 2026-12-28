@@ -47,7 +47,7 @@ export default function FirstTune() {
               : w('Play a tune now', 'Toca já uma melodia', 'Toca ya una melodía')
           }
           corner={
-            again ? undefined : found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : null
+            found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : again ? undefined : null
           }
           verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
           title={

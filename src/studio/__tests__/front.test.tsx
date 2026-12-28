@@ -177,6 +177,8 @@ describe('somebody who already plays', () => {
     expect(JSON.parse(localStorage.getItem('fermatina.studio.front.v1')!)).toEqual({
       played: false,
       past: true,
+      // Said once: the day after, home still offers it.
+      chords: 0,
     });
     unmount();
     const home = render(<Home />);
@@ -210,7 +212,7 @@ describe('home', () => {
     expect(calls()).toBe(1);
     const lines = [...document.querySelectorAll('.ft-line')];
     expect(lines.map((x) => x.getAttribute('aria-label'))).toEqual([
-      'Lessons, 1 of 24',
+      'Lessons, 1 of 6',
       'Reading, 1 of 4',
       'Rhythm, 2 of 5',
       'Ear, 0 of 4',

@@ -32,6 +32,8 @@ export function usePhrases() {
     hear: w('Hear them', 'Ouvir', 'Oírlas'),
     two: w('Two more', 'Outras duas', 'Otras dos'),
     other: w('Another note', 'Outra nota', 'Otra nota'),
+    /** Of a question that was missed. */
+    back: w('It comes back at the end.', 'Volta a aparecer no fim.', 'Vuelve a salir al final.'),
     /** Where the title is not the count, because something else has to be known. */
     each: w('Tap once for each note', 'Bate uma vez por nota', 'Da un toque por nota'),
     /** A line tapped on the drum as it goes by. */

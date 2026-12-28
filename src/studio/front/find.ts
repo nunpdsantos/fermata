@@ -41,10 +41,11 @@ const LESSON_WORDS: Record<string, string> = {
   dance: '3/4 cuckoo cuco',
   more: 'read reading a b c ler leitura la si do leer lectura nota notas',
   half: 'semitone tone interval semitom meio tom intervalo semitono',
-  black: 'accidentals black keys alterations acidentes alteracoes teclas pretas teclas negras alteraciones',
+  black:
+    '♯ ♭ # accidentals black keys alterations acidentes alteracoes teclas pretas teclas negras alteraciones',
   scale: 'c major scale escala do maior mayor escalas',
   minor: 'happy sad alegre triste acorde escala',
-  sign: 'key signature g f armacao clave armadura tonalidade tonalidades sol fa tonalidad',
+  sign: '♯ ♭ # key signature g f armacao clave armadura tonalidade tonalidades sol fa tonalidad',
   count: 'interval intervals intervalo intervalos',
   third: 'interval major minor intervalo maior menor mayor terca terceira tercera',
   fifth: 'interval perfect intervalo justa',

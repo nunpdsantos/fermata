@@ -82,6 +82,13 @@ const play = async (button: string, taps: number[], beats: number, lead = 4) => 
     on!.onComplete();
   });
 };
+/** What sounds is heard to its end. */
+const finish = async () => {
+  await act(async () => {
+    audio.now += Math.max(...audio.phrases.at(-1)!.map((n) => n.at + n.duration)) * 1000;
+    audio.on!.onComplete();
+  });
+};
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
 const copy = () => document.querySelector('.ft-copy')!.textContent;
@@ -170,7 +177,10 @@ describe('Long and short', () => {
     for (const round of range(3)) {
       const long = audio.phrases.at(-1)!.find((n) => n.volume === 0.75)!;
       const beats = Math.round(long.duration / GAP);
-      await act(async () => audio.on!.onComplete());
+      // It cannot be answered before it has been heard to its end.
+      await click(String(beats));
+      expect(heading()).toBe('Listen and count');
+      await finish();
       // Before the answer the picture does not give it away.
       expect(document.querySelector('.ft-bars [data-hidden]')).toBeTruthy();
       await click(String(beats));
@@ -268,7 +278,8 @@ describe.each([
   it('echoes are heard and played back, one note longer at a time', async () => {
     open('ear', 'echo');
     for (const [i, echo] of ECHOES.entries()) {
-      await click('Listen');
+      // The next ones sound as soon as they are asked for.
+      if (!i) await click('Listen');
       expect(heard()).toEqual(echo.map((n) => low + n));
       await all(echo);
       expect(ready()).toBe(i === ECHOES.length - 1);
@@ -285,6 +296,10 @@ describe.each([
   });
   it('then the whole tune, heard at the end as it is sung', async () => {
     open('ear', 'whole');
+    // Not by ear without having heard it.
+    await all([ONCE[0]]);
+    expect(ready()).toBe(false);
+    await click('Listen');
     await all(ONCE);
     expect(heading()).toBe('✓A whole tune, by ear');
     await click('Hear it all');

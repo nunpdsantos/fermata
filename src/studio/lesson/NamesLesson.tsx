@@ -6,7 +6,9 @@ import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts'
 import { usePlace } from './place';
 import { GAP, LINE, TWINKLE } from './pulse';
 import { useOctave } from './useOctave';
+import { usePhrases } from './usePhrases';
 import { usePlayer, type Player } from './usePlayer';
+import { useRounds } from './useRounds';
 
 /** Room above the upper C for the two black keys that point at it. */
 const TWO_BLACK = 16;
@@ -253,26 +255,28 @@ function Say({ player, done }: StepProps) {
   const { w, noteName } = useWords();
   const octave = useOctave(player);
   const { runs } = usePlace('names');
-  const [round, setRound] = useState(0);
+  const { back } = usePhrases();
+  const rounds = useRounds(ASKED);
   const [answer, setAnswer] = useState<number | null>(null);
-  const { note, from } = SAY[(round + runs * ASKED) % SAY.length];
+  const { note, from } = SAY[(rounds.at + runs * ASKED) % SAY.length];
   const right = answer === note;
-  const last = round === ASKED - 1;
+  const { last } = rounds;
   const name = noteName(atMidi(note));
   function pick(n: number) {
     setAnswer(n);
     player.line('it', [tone(octave.at(note))], { ring: 1 });
-    if (last) done();
+    if (rounds.answer(n === note)) done();
   }
   return (
     <Page
-      label={`${w('Name it', 'Diz o nome', 'Di el nombre')} · ${round + 1} / ${ASKED}`}
+      label={`${w('Name it', 'Diz o nome', 'Di el nombre')} · ${rounds.known} / ${ASKED}`}
       verdict={answer === null ? undefined : right ? 'right' : 'wrong'}
       title={
         answer === null
           ? w('What is this note?', 'Que nota é esta?', '¿Qué nota es esta?')
           : (right ? w('Yes, ', 'Sim, ', 'Sí, ') : w('No, this is ', 'Não, é ', 'No, es ')) + name
       }
+      copy={answer !== null && !right && back}
       stage={
         <Instrument
           player={player}
@@ -307,7 +311,7 @@ function Say({ player, done }: StepProps) {
                 label: w('Another note', 'Outra nota', 'Otra nota'),
                 run: () => {
                   player.stop();
-                  setRound(round + 1);
+                  rounds.go();
                   setAnswer(null);
                 },
               }

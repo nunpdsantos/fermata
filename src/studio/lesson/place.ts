@@ -136,7 +136,7 @@ const save = ({ open, at }: Lessons) => {
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
       const done = at[id].done || other.done;
-      const { step, did, screens } = at[id];
+      const { step, did, screens, note } = at[id];
       return [
         id,
         {
@@ -145,6 +145,7 @@ const save = ({ open, at }: Lessons) => {
           ...(done && { done }),
           ...((step || did) && { did: !!did }),
           ...(screens && { screens }),
+          ...(note && { note }),
         },
       ];
     });
@@ -160,8 +161,15 @@ export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
 /** Changes the place in the lesson that is open. */
 const move = (to: (place: Place) => Place) =>
   useLesson.setState((s) => (s.open ? { at: { ...s.at, [s.open]: to(s.at[s.open]) } } : s));
-export const goToStep = (step: number) => move((p) => ({ ...p, step }));
-export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1 }));
+export const goToStep = (step: number) => move((p) => ({ ...p, step, note: undefined }));
+export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1, note: undefined }));
+/** How far a long page has been read, kept line by line. */
+export const keepNote = (note: number) => move((p) => ({ ...p, note: note || undefined }));
+/** Where a page left half-way goes on from, and how to keep that: an exercise has neither. */
+export const Bookmark = createContext<{ from: number; keep: (note: number) => void }>({
+  from: 0,
+  keep: () => undefined,
+});
 export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
 export const closeLesson = () => useLesson.setState({ open: null });
 /** Where in the course a screen is, said in its corner: StudioView knows. */

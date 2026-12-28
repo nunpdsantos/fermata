@@ -43,7 +43,7 @@ const SCREENS = {
 const open = async (id: keyof typeof SCREENS, screens = 0) => {
   act(() => openPractice(id));
   render(SCREENS[id]);
-  for (let i = 0; i < screens; i++) await click('Skip this');
+  for (let i = 0; i < screens; i++) await click(/^(Next|Done)/);
 };
 const steps = () => useFront.getState().steps;
 const names = () => all('.ft-score .ft-name').map((x) => x.textContent);

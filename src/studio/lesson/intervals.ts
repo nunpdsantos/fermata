@@ -120,8 +120,9 @@ export const JUMP: Pair = [4, 12];
 export const JUMPY = RAG;
 export const WIDE: readonly Pair[] = [
   [0, 9],
+  // A seventh is asked about at the end: it is played first.
+  [0, 11],
   [0, 12],
-  [2, 11],
   [12, 4],
   [12, 0],
 ];

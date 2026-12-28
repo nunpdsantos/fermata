@@ -1,9 +1,10 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactNode } from 'react';
 import { useWords } from '../words';
 import { Chart } from './Chart';
 import { Circle } from './Circle';
 import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
+import { Bookmark } from './place';
 import { Actions, Instrument, Page, type Action, type StepProps } from './parts';
 import {
   barAt,
@@ -44,6 +45,7 @@ import { useNearly } from './useNearly';
 import { usePhrases } from './usePhrases';
 import { useHelp } from './useHelp';
 import { useEight, useOctave } from './useOctave';
+import { useRounds } from './useRounds';
 import { useSlip } from './useSlip';
 
 /** The other voice on the same staff, as it is written there. */
@@ -93,13 +95,14 @@ export function Quiz({
   help: helps,
 }: QuizProps) {
   const { w } = useWords();
+  const { back } = usePhrases();
   const eight = useEight(player);
-  const [round, setRound] = useState(0);
+  const rounds = useRounds(cards.length);
   const [heard, setHeard] = useState(!byEar);
   const [answer, setAnswer] = useState<number | null>(null);
-  const card = cards[round];
+  const card = cards[rounds.at];
   const { options } = card;
-  const last = round === cards.length - 1;
+  const { last } = rounds;
   const answered = answer !== null;
   const right = answer === card.right;
   const { now } = player;
@@ -124,7 +127,7 @@ export function Quiz({
     if (!open) return;
     setAnswer(i);
     hear(card);
-    if (last) done();
+    if (rounds.answer(i === card.right)) done();
   }
   function look(i: number): Look | undefined {
     // While something is hidden the page may have fewer notes than what sounds.
@@ -134,7 +137,7 @@ export function Quiz({
   }
   return (
     <Page
-      label={`${label} · ${round + 1} / ${cards.length}`}
+      label={`${label} · ${rounds.known} / ${cards.length}`}
       verdict={answered ? (right ? 'right' : 'wrong') : undefined}
       title={
         answered
@@ -149,7 +152,7 @@ export function Quiz({
                 w('Listen: ', 'Ouve: ', 'Escucha: ') +
                   (card.ask ?? ask ?? '').replace(/\p{L}/u, (c) => c.toLowerCase()))
       }
-      copy={!answered && (help.copy ?? copy)}
+      copy={answered ? !right && back : (help.copy ?? copy)}
       stage={
         card.sheet ? (
           card.sheet
@@ -165,7 +168,7 @@ export function Quiz({
           />
         ) : (
           <Score
-            key={round}
+            key={rounds.round}
             notes={notes}
             look={look}
             eight={eight}
@@ -227,11 +230,11 @@ export function Quiz({
                 label: more,
                 run: () => {
                   player.stop();
-                  setRound(round + 1);
+                  rounds.go();
                   setAnswer(null);
                   if (!byEar) return;
                   setHeard(false);
-                  hear(cards[round + 1], () => setHeard(true));
+                  hear(cards[rounds.then!], () => setHeard(true));
                 },
               }
             : {
@@ -350,7 +353,8 @@ export function ReadLine({
   const octave = useOctave(player, span, clef);
   const eight = useEight(player);
   const help = useHelp(octave, { notes, clef, turns });
-  const [found, setFound] = useState(0);
+  const mark = useContext(Bookmark);
+  const [found, setFound] = useState(lines.length > 1 ? mark.from : 0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
   /** Where the notes to play stand in the line, rests left out, and what is tied to the note before. */
@@ -413,7 +417,11 @@ export function ReadLine({
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
     setFound(found + 1);
-    if (found + 1 === tune.length) done();
+    // Left now, a page goes on from the line one is in.
+    if (begins.includes(spots[found + 1])) mark.keep(found + 1);
+    if (found + 1 < tune.length) return;
+    mark.keep(0);
+    done();
   }
   const slip = last && !last.ok && want !== undefined ? last.n : null;
   const higher = slip !== null && want! > slip;
@@ -551,7 +559,7 @@ export function InTime({
   const tune = tunes[round];
   const octave = useOctave(player, tune.span ?? span, tune.clef);
   const eight = useEight(player);
-  const help = useHelp(octave, { ...tune, rhythm: drum ? tune : undefined });
+  const help = useHelp(octave, { ...tune, rhythm: tune, played: !drum });
   const played = useRef<Played[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
   const [over, setOver] = useState(false);

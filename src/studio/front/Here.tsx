@@ -88,7 +88,11 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
                   ? w('Played', 'Já tocada', 'Ya tocada')
                   : at === next
                     ? w('You are here', 'Estás aqui', 'Estás aquí')
-                    : w('Later', 'Mais à frente', 'Más adelante')}
+                    : begun
+                      ? w('Half-way', 'A meio', 'A medias')
+                      : at! < (next ?? COURSE.length)
+                        ? w('Not played yet', 'Ainda por tocar', 'Aún sin tocar')
+                        : w('Later', 'Mais à frente', 'Más adelante')}
         </p>
         {tally && (
           <span className="ft-tally">

@@ -154,8 +154,11 @@ describe('Wide jumps', () => {
     open('wide', 'play');
     expect(heading()).toBe('Go up a 6th from C');
     await press(69);
+    // A seventh is asked about at the end: it is played first.
+    expect(heading()).toBe('Go up a 7th from C');
+    await press(71);
     expect(heading()).toBe('Go up an octave from C');
-    await press(...up(WIDE.slice(1).map(([, to]) => to)));
+    await press(...up(WIDE.slice(2).map(([, to]) => to)));
     expect(ready()).toBe(true);
   });
 });
@@ -208,6 +211,11 @@ describe('Work out a tune', () => {
   });
   it('says so when the note stays the same', async () => {
     open('work', 'four');
+    // Before it has been heard a key only sounds.
+    await press(70);
+    expect(heading()).toBe('Listen to these 6 notes');
+    await click('Listen');
+    await finish();
     await press(70, 69, 69);
     expect(heading()).toBe('✗The same note again');
   });

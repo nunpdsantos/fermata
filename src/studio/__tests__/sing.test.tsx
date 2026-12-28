@@ -161,8 +161,8 @@ describe('a step of singing', () => {
     useFront.setState({ steps: {}, passed: [], practice: null, skill: 'sing' });
     act(() => openPractice('sing.one'));
     const { unmount } = render(<SingPractice step="one" />);
-    await click('Skip this');
-    await click('Skip this');
+    await click(/^(Next|Done)/);
+    await click(/^(Next|Done)/);
     const lines = all('.ft-overline')[0].textContent!.match(/\/ (\d+)/)![1];
     for (let i = 0; i < Number(lines); i++) {
       if (i) await click('Another one');

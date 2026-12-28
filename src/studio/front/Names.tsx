@@ -9,13 +9,15 @@ import './front.css';
 export default function Names() {
   const { w } = useWords();
   const frame = useFresh<HTMLDivElement>('names');
-  const { grade, done, next } = useCourse();
+  const { grade, level: mine, done, next } = useCourse();
   const course = useFront((s) => s.course);
   const here = next === undefined ? undefined : COURSE[next].id;
   // The list opens at the learner's level, with the lesson they are at in sight.
   const row = useRef<HTMLButtonElement>(null);
+  const own = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    const level = row.current?.closest('section');
+    // With all of them played there is no such lesson: at the level itself.
+    const level = row.current?.closest('section') ?? own.current;
     // At the first one there is nothing to go past: scrolled to, its name was half under the title.
     if (level?.previousElementSibling) level.scrollIntoView?.();
     row.current?.scrollIntoView?.({ block: 'nearest' });
@@ -43,7 +45,7 @@ export default function Names() {
           </section>
           <div className="ft-names">
             {LEVELS.map(({ name, lessons, grade }, l) => (
-              <section key={l}>
+              <section key={l} ref={l === mine ? own : undefined}>
                 <h2>
                   {w(...name)}
                   <span>

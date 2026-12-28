@@ -75,7 +75,7 @@ const play = async (
 describe('two hands', () => {
   const to = async (screens: number) => {
     open('rhythm.hands');
-    for (let i = 0; i < screens; i++) await click('Skip this');
+    for (let i = 0; i < screens; i++) await click(/^(Next|Done)/);
   };
   it('are first only heard, both lines at once', async () => {
     await to(0);
@@ -124,7 +124,7 @@ describe('two hands', () => {
 describe('two hands that both have more to do', () => {
   it('are tapped in 4/4 and then in 6/8, and the step has been done', async () => {
     open('rhythm.both');
-    for (let i = 0; i < 3; i++) await click('Skip this');
+    for (let i = 0; i < 3; i++) await click(/^(Next|Done)/);
     expect(all('.ft-drums button')).toHaveLength(2);
     const made = twoHands(seeded(SEED * 2 ** 32), 3, 'both');
     for (const [i, duet] of made.entries()) {
@@ -139,7 +139,7 @@ describe('two hands that both have more to do', () => {
 describe('singing one line and tapping the other', () => {
   it('has one drum, gives the first note alone when sung without help, and keeps the tune to itself', async () => {
     open('sing.two');
-    for (let i = 0; i < 3; i++) await click('Skip this');
+    for (let i = 0; i < 3; i++) await click(/^(Next|Done)/);
     expect(all('.ft-drums button')).toHaveLength(1);
     expect(copy()).toBe('Only the first note is given.');
     await click('Start');

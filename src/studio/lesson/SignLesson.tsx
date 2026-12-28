@@ -100,7 +100,7 @@ export default function SignLesson() {
           <Quiz
             {...props}
             label={w('Where is home?', 'Onde é a casa?', '¿Dónde está la casa?')}
-            ask={w('Which note is home?', 'Que nota é a casa?', '¿Qué nota es la casa?')}
+            ask={w('Major: which note is home?', 'Maior: que nota é a casa?', 'Mayor: ¿cuál es la casa?')}
             copy={KEYS.map(
               ({ signature, home }) =>
                 (signature ? (signature < 0 ? '♭' : '♯') : w('No sign', 'Sem sinal', 'Sin signo')) +

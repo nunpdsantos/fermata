@@ -11,6 +11,7 @@ import { usePlace } from './place';
 import { useNearly } from './useNearly';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
+import { useRounds } from './useRounds';
 
 const SHORT = 1;
 const LONG = 2;
@@ -183,24 +184,27 @@ function Hold({ player, done }: StepProps) {
 function Count({ player, done, runs }: StepProps & { runs: number }) {
   const { w } = useWords();
   const beats = useBeats();
-  const [round, setRound] = useState(0);
+  const { back } = usePhrases();
+  const order = COUNT[runs % COUNT.length];
+  const rounds = useRounds(order.length);
+  /** It has been heard to its end: before that there is nothing to count. */
+  const [heard, setHeard] = useState(false);
   const [listened, listen] = useState(false);
   const [answer, setAnswer] = useState<number | null>(null);
-  const order = COUNT[runs % COUNT.length];
-  const size = order[round];
+  const size = order[rounds.at];
   const right = answer === size;
   const { now } = player;
   const playing = now.id === 'size';
-  const asking = listened && answer === null && !playing;
-  const last = round === order.length - 1;
+  const asking = heard && answer === null && !playing;
+  const { last } = rounds;
   const play = (n: number) => {
     listen(true);
-    player.phrase('size', held(n, ROOM + 1));
+    player.phrase('size', held(n, ROOM + 1), () => setHeard(true));
   };
   function pick(n: number) {
     player.stop();
     setAnswer(n);
-    if (last) done();
+    if (rounds.answer(n === size)) done();
   }
   const again = {
     id: 'size',
@@ -213,14 +217,15 @@ function Count({ player, done, runs }: StepProps & { runs: number }) {
     id: 'more',
     label: w('Another note', 'Outra nota', 'Otra nota'),
     run: () => {
-      setRound(round + 1);
+      rounds.go();
       setAnswer(null);
-      play(order[round + 1]);
+      setHeard(false);
+      play(order[rounds.then!]);
     },
   };
   return (
     <Page
-      label={`${w('Use your ears', 'De ouvido', 'De oído')} · ${round + 1} / ${order.length}`}
+      label={`${w('Use your ears', 'De ouvido', 'De oído')} · ${rounds.known} / ${order.length}`}
       verdict={answer === null ? undefined : right ? 'right' : 'wrong'}
       title={
         answer !== null
@@ -234,8 +239,9 @@ function Count({ player, done, runs }: StepProps & { runs: number }) {
             : w('Listen and count', 'Ouve e conta', 'Escucha y cuenta')
       }
       copy={
-        answer === null &&
-        w('The clicks are the beat.', 'Os cliques marcam os tempos.', 'Los clics marcan los tiempos.')
+        answer === null
+          ? w('The clicks are the beat.', 'Os cliques marcam os tempos.', 'Los clics marcan los tiempos.')
+          : !right && back
       }
       stage={
         <Bars
@@ -256,7 +262,7 @@ function Count({ player, done, runs }: StepProps & { runs: number }) {
             data-call={asking || undefined}
             data-verdict={answer === n ? (right ? 'right' : 'wrong') : undefined}
             data-answer={(answer !== null && !right && n === size) || undefined}
-            disabled={!listened || answer !== null}
+            disabled={!heard || answer !== null}
             onClick={() => pick(n)}
           >
             {n}

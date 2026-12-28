@@ -568,9 +568,9 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
                     'El nombre está sobre el hueco ancho.',
                   )
                 : w(
-                    'The lowest note names it.',
-                    'A nota de baixo dá-lhe o nome.',
-                    'La nota de abajo le da nombre.',
+                    'Stacked like this, the lowest note names it.',
+                    'Empilhado assim, a nota de baixo dá o nome.',
+                    'Apilado así, la nota de abajo le da nombre.',
                   )
             }
             cards={x.cards.map(({ chord, from }): Card => ({

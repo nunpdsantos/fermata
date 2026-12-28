@@ -77,6 +77,8 @@ function Ear({ player, done }: StepProps) {
   /** Which pair of the level: a miss brings another. */
   const [turn, setTurn] = useState(runs);
   const [listened, listen] = useState(false);
+  /** Both notes have been there: before that there is nothing to compare. */
+  const [heard, setHeard] = useState(false);
   const [answer, setAnswer] = useState<number | null>(null);
   const pairAt = (l: number, t: number) => PAIRS[l][t % PAIRS[l].length].map(octave.at);
   const pair = pairAt(level, turn);
@@ -88,16 +90,17 @@ function Ear({ player, done }: StepProps) {
   const { now } = player;
   const on = now.id === 'pair' ? now.at : now.id === 'first' ? 0 : now.id === 'second' ? 1 : null;
   /** Heard to the end, and not answered yet. */
-  const asking = listened && !answered && now.id !== 'pair';
+  const asking = heard && !answered && now.id !== 'pair';
   const play = (notes: number[]) => {
     listen(true);
-    player.line('pair', notes.map(tone), PAIR);
+    player.line('pair', notes.map(tone), PAIR, () => setHeard(true));
   };
   function more() {
     const to = right ? { l: level + 1, t: runs } : { l: level, t: turn + 1 };
     setLevel(to.l);
     setTurn(to.t);
     setAnswer(null);
+    setHeard(false);
     play(pairAt(to.l, to.t));
   }
   function pick(i: number) {
@@ -169,7 +172,7 @@ function Ear({ player, done }: StepProps) {
             data-call={asking || undefined}
             data-verdict={answered && i === answer ? (right ? 'right' : 'wrong') : undefined}
             data-answer={(answered && !right && i === higher) || undefined}
-            disabled={!listened}
+            disabled={!heard}
             onClick={() => pick(i)}
           >
             {name}

@@ -506,11 +506,16 @@
   background: var(--ft-green);
   color: var(--bg);
 }
-/* The way past a screen that has not been done: there, and nothing like the way on. */
+/* The way on from a screen that has not been done: the same word, and nothing that asks to be pressed. */
 .ft-foot button[data-skip] {
   color: var(--ft-dim);
   font-size: 15px;
   font-weight: 500;
+}
+.ft-before {
+  margin-right: 5px;
+  color: var(--ft-green);
+  font-style: normal;
 }
 .ft-dots {
   display: flex;
@@ -524,6 +529,16 @@
 }
 .ft-dots i[data-on] {
   background: var(--ft-dim);
+}
+/* Where one is. */
+.ft-dots i[data-here] {
+  outline: 2px solid var(--ft-green);
+  outline-offset: 2px;
+}
+/* Gone past without being played: it stays empty, in the colour of what is still to do. */
+.ft-dots i[data-left] {
+  background: none;
+  border-color: var(--ft-fire);
 }
 /* One thing to tap, as big as the room. */
 .ft-drum {
@@ -1683,7 +1698,7 @@
   .ft-seven li {
     font-size: 16px;
   }
-  /* "Passar à frente" and six dots: each takes the width it needs. */
+  /* A long word and six dots: each takes the width it needs. */
   .ft-foot {
     grid-template-columns: auto auto auto;
     justify-content: space-between;

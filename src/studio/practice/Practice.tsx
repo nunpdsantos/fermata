@@ -22,6 +22,7 @@ export function Practice({ id, player, screens }: Props) {
   const steps = Object.keys(screens).filter((s) => screens[s]);
   const [step, setStep] = useState(() => Math.min(useFront.getState().left[id] ?? 0, steps.length - 1));
   const counted = useRef(false);
+  const [played, setPlayed] = useState<readonly number[]>([]);
   const go = (to: number) => {
     setStep(to);
     if (!counted.current) stepAt(id, to);
@@ -35,7 +36,9 @@ export function Practice({ id, player, screens }: Props) {
       screens={screens as Record<string, (props: StepProps) => ReactNode>}
       label={w('Steps', 'Passos', 'Pasos')}
       go={(to) => (to < steps.length ? go(to) : counted.current ? closePractice() : passPractice(id))}
+      played={(i) => played.includes(i)}
       done={(last) => {
+        if (!played.includes(step)) setPlayed([...played, step]);
         if (!last || counted.current) return;
         counted.current = true;
         practise(id);

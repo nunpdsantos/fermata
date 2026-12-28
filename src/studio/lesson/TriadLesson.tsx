@@ -20,9 +20,9 @@ export default function TriadLesson() {
   const [c, e, g] = triad(0).map(note);
   const skip = w('Take one, skip one.', 'Uma sim, outra não.', 'Una sí, otra no.');
   const rule = w(
-    'Its lowest note names it.',
-    'A nota mais grave dá-lhe o nome.',
-    'La nota más grave le da nombre.',
+    'Stacked like this, the lowest note names it.',
+    'Empilhado assim, a nota de baixo dá o nome.',
+    'Apilado así, la nota de abajo le da nombre.',
   );
   const many = [
     w('one note', 'uma nota', 'una nota'),

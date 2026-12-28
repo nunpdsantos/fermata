@@ -81,6 +81,10 @@ describe('The staff', () => {
       await click('Two more');
       await column(r);
     }
+    // The one that was missed comes back, and only then is it done.
+    expect(ready()).toBe(false);
+    await click('Two more');
+    await column(right[1]);
     expect(ready()).toBe(true);
   });
   it('points the way from a wrong note, and shows the right one after three', async () => {

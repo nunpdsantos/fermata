@@ -19,6 +19,8 @@ export interface Place {
   did?: boolean;
   /** Which of them, a bit for each; added in release 33. */
   screens?: number;
+  /** Notes played of a page of several lines, at the beginning of the line it was left in; added in release 41. */
+  note?: number;
 }
 type Saved = Record<string, unknown>;
 const isObj = (v: unknown): v is Saved => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -38,6 +40,7 @@ export function readPlace(v: unknown): Place {
     ...(p.done === true && { done: true }),
     ...(did && { did }),
     ...(screens && { screens }),
+    ...(count(p.note) && { note: count(p.note) }),
   };
 }
 
@@ -69,6 +72,8 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       // Added in release 34: what was left half-way.
       left: readSteps(saved.left),
       note: count(saved.note),
+      // Added in release 41: the lesson for players is offered, and how often it had been finished by then.
+      ...(Number.isInteger(saved.chords) && { chords: count(saved.chords) }),
     };
     const begun = read.played || read.past || read.level > 0 || read.known.length > 0;
     return { read, begun: begun || Object.values(read.steps).some((n) => n > 0) };

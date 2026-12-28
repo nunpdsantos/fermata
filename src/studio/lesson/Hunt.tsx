@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { tone } from '../music';
 import { useWords } from '../words';
 import { Actions, Instrument, Page, type StepProps } from './parts';
@@ -32,6 +32,8 @@ export interface HuntProps extends StepProps {
   whole?: { notes: readonly number[]; beats: readonly number[] };
   /** Already known: nothing to listen to first. */
   known?: boolean;
+  /** It was asked for with the button that led here: it sounds at once. */
+  asked?: boolean;
   /** What of the instrument is needed, from the lesson's C. */
   span?: Span;
   /** Which of several rounds this is, told instead of how many notes are found. */
@@ -58,12 +60,12 @@ export function Hunt(props: HuntProps) {
   const { from } = useIntervals(player);
   const notes = props.notes.map(octave.at);
   const { found, finished, shown, misses, last, go, tap } = useHunt(notes, player, done);
-  const [listened, listen] = useState(false);
+  const [listened, listen] = useState(!!props.asked);
   const { now } = player;
   const at = now.id === 'tune' ? now.at : null;
   const song = finished && whole ? whole : { notes: props.notes, beats };
   const playing = at === null ? null : octave.at(song.notes[at]);
-  const start = known || listened || found > 0;
+  const start = known || listened;
   const many = notes.length + w(' notes', ' notas', ' notas');
   /** After a second miss: how far the note asked for lies from the last one found. */
   const jump = [props.notes[found - 1], props.notes[found]] as const;
@@ -73,6 +75,36 @@ export function Hunt(props: HuntProps) {
         ? w('The same note again', 'A mesma nota outra vez', 'La misma nota otra vez')
         : from(jump, staff.flats)
       : undefined;
+  const sound = () => {
+    if (other && song.beats)
+      return player.phrase(
+        'tune',
+        together(
+          sung({ notes: song.notes, beats: song.beats }, octave.low, VOICES),
+          // Only the voice that is asked for tells where it is.
+          later(sung(other, octave.low, VOICES, 0.5), 0),
+        ),
+      );
+    player.line(
+      'tune',
+      song.notes.map((n) => tone(octave.at(n))),
+      {
+        gap: PACE,
+        ring: song.beats ? 1.4 : 0.5,
+        beats: song.beats,
+      },
+    );
+  };
+  const play = () => {
+    listen(true);
+    sound();
+  };
+  const begun = useRef(!props.asked);
+  useEffect(() => {
+    if (begun.current) return;
+    begun.current = true;
+    sound();
+  });
   return (
     <Page
       label={`${label} · ${tally ?? `${found} / ${notes.length}`}`}
@@ -119,7 +151,8 @@ export function Hunt(props: HuntProps) {
           mark={
             last && now.id !== 'tune' ? { n: last.n, sign: go ? ARROW[go] : '✓', wrong: !!go } : undefined
           }
-          onTap={tap}
+          // Before it has been heard there is nothing to find by ear: a key only sounds.
+          onTap={start ? tap : undefined}
         />
       }
     >
@@ -160,27 +193,7 @@ export function Hunt(props: HuntProps) {
                 : listened
                   ? w('Listen again', 'Ouvir outra vez', 'Escuchar otra vez')
                   : w('Listen', 'Ouvir', 'Escuchar'),
-            run: () => {
-              listen(true);
-              if (other && song.beats)
-                return player.phrase(
-                  'tune',
-                  together(
-                    sung({ notes: song.notes, beats: song.beats }, octave.low, VOICES),
-                    // Only the voice that is asked for tells where it is.
-                    later(sung(other, octave.low, VOICES, 0.5), 0),
-                  ),
-                );
-              player.line(
-                'tune',
-                song.notes.map((n) => tone(octave.at(n))),
-                {
-                  gap: PACE,
-                  ring: song.beats ? 1.4 : 0.5,
-                  beats: song.beats,
-                },
-              );
-            },
+            run: play,
           },
         ]}
       />
@@ -218,6 +231,7 @@ export function Echoes({ rounds, lengths, staves, others, unseen, ask, won, afte
     <Hunt
       key={round}
       {...props}
+      asked={round > 0}
       done={() => last && props.done()}
       notes={rounds[round]}
       beats={lengths?.[round]}
