@@ -71,7 +71,7 @@ export default function PieceLesson() {
             hands={['right', 'left']}
             copy={title}
             won={w('Your first piece', 'A tua primeira peça', 'Tu primera pieza')}
-            wonCopy={title}
+            wonCopy={last}
           />
         ),
         time: (props) => <HandsInTime {...props} {...say.time} whole={whole} slow={slow} wonCopy={last} />,

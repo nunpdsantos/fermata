@@ -301,7 +301,7 @@ describe.each([
     expect(ready()).toBe(false);
     await click('Listen');
     await all(ONCE);
-    expect(heading()).toBe('✓A whole tune, by ear');
+    expect(heading()).toBe('✓Four parts, one tune');
     await click('Hear it all');
     expect(heard()).toEqual(SUNG.notes.map((n) => low + n));
   });

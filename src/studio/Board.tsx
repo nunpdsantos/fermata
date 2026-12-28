@@ -223,7 +223,9 @@ export function Board({
           : named(n);
     const text = written(note);
     const open = fret === capo;
-    const on = held.has(n) || sounding.includes(n);
+    /** The same note, held at another place on the neck: only that one is heard. */
+    const elsewhere = row !== undefined && !selected && ns.includes(n);
+    const on = held.has(n) || (sounding.includes(n) && !elsewhere);
     const marked = marks.find((m) => m.n === n);
     const sign = marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
     const guide =

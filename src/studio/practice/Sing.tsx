@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { confirmMic } from '../../components/tuner/micAsk';
 import { micOff, useMic } from '../../services/microphone/micSwitch';
 import { microphoneSupported } from '../../services/microphone/support';
@@ -41,6 +41,9 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
   const [supported] = useState(microphoneSupported);
   const mic = useMic((s) => s.state.kind);
   const listening = mic === 'on';
+  /** Asked for once, and there was none: nobody is sent to it again. */
+  const none = useRef(false);
+  if (mic === 'problem') none.current = true;
   /** The notes heard so far: none, what was to be heard first, or the whole line. */
   const [heard, setHeard] = useState<'' | 'first' | 'all'>('');
   /** What the voice was on, for each note sung. */
@@ -169,7 +172,7 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
             'Ouve a altura, não o ritmo.',
             'Escucha la altura, no el ritmo.',
           )
-        ) : good && supported && mic !== 'problem' ? (
+        ) : good && supported && !none.current ? (
           w(
             'The microphone can check it too.',
             'O microfone também pode confirmar.',

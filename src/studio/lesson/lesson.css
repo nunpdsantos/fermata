@@ -1819,7 +1819,11 @@
 /* All seven notes are in: their row says it, and on a small screen the room goes
    to hearing them. Once the last answer is in, that row has done its work too. */
 @media (max-height: 600px) {
-  .ft-lesson .ft-seven:not(:has(li:not([data-have]))) + .ft-song,
+  .ft-lesson .ft-seven:not(:has(li:not([data-have]))) + .ft-song {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
   .ft-lesson:has(.ft-links) .ft-seven {
     display: none;
   }
