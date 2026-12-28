@@ -85,13 +85,13 @@ describe('thirds', () => {
       expect(named([a, b])).toBe(inside ? 'm3' : 'M3');
     }
   });
-  it('are what the cuckoo of Level 3 sings, one of each kind', () => {
+  it('are what two cuckoos sing, one of each kind; the one of Level 3 sings the minor one', () => {
     const calls: Pair[] = [
       [CUCKOOS[0], CUCKOOS[1]],
       [CUCKOOS[4], CUCKOOS[5]],
     ];
     expect(calls.map(named)).toEqual(['M3', 'm3']);
-    expect(CUCKOO[0].notes.slice(0, 2)).toEqual(calls[0]);
+    expect(CUCKOO[0].notes.slice(0, 2)).toEqual(calls[1]);
     expect(CUCKOO[2].notes.slice(0, 4)).toEqual([...calls[1], ...calls[1]]);
   });
 });

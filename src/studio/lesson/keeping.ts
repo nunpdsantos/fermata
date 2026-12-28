@@ -129,7 +129,7 @@ export const MISSING: readonly { beats: readonly number[]; gap: number }[] = [
 
 // 6. A little dance
 export const CUCKOO: readonly Tune<Sound>[] = [
-  { notes: [4, 0, null, 4, 0, null, 2, 0, 2, 0], beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 3], bar: 3 },
+  { notes: [7, 4, null, 7, 4, null, 2, 0, 2, 0], beats: [1, 1, 1, 1, 1, 1, 1, 1, 1, 3], bar: 3 },
   { notes: [2, 2, 4, 5, 2, 4, 4, 5, 7, 4], beats: [1, 1, 1, 2, 1, 1, 1, 1, 2, 1], bar: 3 },
   { notes: [7, 4, 7, 4, 5, 4, 2, 0], beats: [2, 1, 2, 1, 1, 1, 1, 3], bar: 3 },
 ];

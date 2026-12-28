@@ -49,11 +49,11 @@ const LINES = { SHARED, BUNS, HOLES, HOLE, WALTZ, TURN, LEAN, JOY, DANCE };
 
 describe('the tunes', () => {
   // Letter by letter from the scores on Wikipedia, moved to C: "Hot Cross Buns" (en, the alternative one),
-  // "Kuckuck, Kuckuck, ruft’s aus dem Wald" (de, the upper part).
+  // "Kuckuck, Kuckuck, ruft’s aus dem Wald" (de, the upper part, read by a program).
   it('are the ones they are said to be', () => {
     expect(BUNS).toEqual(read('E D C- | E D C- | c c c c d d d d | E D C-'));
     expect(CUCKOO).toEqual([
-      read('E C r | E C r | D C D | C--', 3),
+      read('G E r | G E r | D C D | C--', 3),
       read('D D E | F- D | E E F | G- E', 3),
       read('G- E | G- E | F E D | C--', 3),
     ]);

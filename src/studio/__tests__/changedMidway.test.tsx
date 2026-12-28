@@ -31,7 +31,7 @@ describe('Another instrument in the middle of a screen', () => {
   reset();
   it('begins a piece again that is another one there, and it can be played', async () => {
     await open('piece', 'right');
-    await press(64, 60, 64, 60);
+    await press(67, 64, 67, 64);
     expect(count()).toMatch(/ 4 \/ 26$/);
     act(() => useAppStore.setState({ instrument: 'guitar' }));
     expect(count()).toMatch(/ 0 \/ 17$/);

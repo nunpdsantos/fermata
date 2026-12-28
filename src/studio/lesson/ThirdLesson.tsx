@@ -115,7 +115,7 @@ export default function ThirdLesson() {
             {...props}
             label={say.read}
             ask={
-              w('Play the cuckoo: ', 'Toca o cuco: ', 'Toca el cuco: ') +
+              w('Play two cuckoos: ', 'Toca dois cucos: ', 'Toca dos cucos: ') +
               CUCKOOS.length +
               w(' notes', ' notas', ' notas')
             }

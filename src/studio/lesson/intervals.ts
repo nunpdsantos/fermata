@@ -88,7 +88,7 @@ export const WHITE_THIRDS: readonly Pair[] = [
   [4, 7],
   [7, 11],
 ];
-/** The cuckoo of Level 3 (keeping.ts): its first call falls by a major third, its last by a minor one. */
+/** Two cuckoos: one falls by a major third, the other by a minor one, as the song of Level 3 does (keeping.ts). */
 export const CUCKOOS: readonly number[] = [4, 0, 4, 0, 7, 4, 7, 4];
 
 // 3. Fourths and fifths
