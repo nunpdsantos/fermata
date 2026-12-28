@@ -715,6 +715,9 @@
 }
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
   /* The smallest phones: home is still one screen. */
+  .ft-front .ft-today {
+    padding-block: 3px;
+  }
   .ft-front[data-step='home'] .ft-page {
     padding-bottom: 4px;
   }

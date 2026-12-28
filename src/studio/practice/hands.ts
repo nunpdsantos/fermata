@@ -27,7 +27,8 @@ export interface Look {
   picture: Picture;
   points: readonly Said[];
 }
-export type Picture = 'piano-sit' | 'piano-hand' | 'thumb' | 'guitar-sit' | 'pluck' | 'fret' | 'slow';
+export type Picture =
+  'piano-sit' | 'piano-hand' | 'pedal' | 'thumb' | 'guitar-sit' | 'pluck' | 'fret' | 'slow';
 /** Which finger is this one? */
 export interface Which {
   is: 'which';
@@ -1080,7 +1081,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['The right pedal', 'O pedal direito', 'El pedal derecho'],
-        picture: 'piano-sit',
+        picture: 'pedal',
         points: [
           ['The heel stays on the floor', 'O calcanhar fica no chão', 'El talón se queda en el suelo'],
           [

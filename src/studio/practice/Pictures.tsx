@@ -132,6 +132,28 @@ const PianoHand = () => (
     <Hint d="M20 52 H112" />
   </>
 );
+/** From the side: the heel on the floor, the ball of the foot on the pedal, and the way it goes. */
+const Pedal = () => (
+  <>
+    <Thing>
+      <path d="M20 138 H284" />
+      <path d="M212 138 V34 H268 V138" />
+      <path d="M212 112 H176 Q160 112 152 118 Q146 123 152 126 Q160 129 178 122 H212" />
+    </Thing>
+    <Limb d="M84 14 L92 98" wide={20} />
+    <Limb d="M88 126 L94 104 L160 104" wide={16} />
+    <Limb d="M94 118 L122 110" wide={18} />
+    <circle cx={86} cy={130} r={5} fill="var(--ft-green)" />
+    <Hint d="M176 92 V56" />
+    <path
+      d="M168 64 L176 52 L184 64 M168 84 L176 96 L184 84"
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+  </>
+);
 /** The keys from above: 1 2 3, and the thumb on its way under them to the next. */
 const Thumb = () => (
   <>
@@ -293,6 +315,8 @@ export function Drawing({ name }: { name: Picture }) {
         <PianoSit />
       ) : name === 'piano-hand' ? (
         <PianoHand />
+      ) : name === 'pedal' ? (
+        <Pedal />
       ) : name === 'thumb' ? (
         <Thumb />
       ) : name === 'guitar-sit' ? (

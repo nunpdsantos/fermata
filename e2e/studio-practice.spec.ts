@@ -75,7 +75,7 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
   test.setTimeout(120_000);
   const v = await open(browser);
   const { page, look } = v;
-  await skill(page, 2);
+  await skill(page, 1);
   await page.locator('.ft-go').click();
   await main(page).click();
   await ready(page);
@@ -113,7 +113,7 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
 test('Back goes from a step to its skill and then home; "Home" goes there at once', async ({ browser }) => {
   const v = await open(browser);
   const { page } = v;
-  await skill(page, 1);
+  await skill(page, 0);
   await page.locator('.ft-grades button').nth(1).click();
   await page.locator('.ft-steps button').nth(1).click();
   await on(page, 'meet');
@@ -124,7 +124,7 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   await page.locator('.ft-steps button').nth(1).click();
   await page.locator('#tab-home').click();
   await on(page, 'home');
-  await skill(page, 1);
+  await skill(page, 0);
   await page.locator('.ft-foot button').first().click();
   await on(page, 'home');
   await v.context.close();
@@ -143,7 +143,7 @@ for (const how of ['piano', 'guitar'])
       const [, way, wide] = words.match(/Go (up|down) a (half|whole) step/)!;
       return (way === 'up' ? 1 : -1) * (wide === 'half' ? 1 : 2);
     };
-    await skill(page, 5);
+    await skill(page, 4);
     await page.locator('.ft-steps button').first().click();
     for (const step of ['up', 'down']) {
       await on(page, step);

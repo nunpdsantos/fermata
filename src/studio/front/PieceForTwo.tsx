@@ -67,6 +67,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     );
   /** Further apart than many hands open: nobody has to hurt themselves over it. */
   const wide =
+    id !== 'right' &&
     isWide(piece.id, player.piano) &&
     w(
       'Wide chords can roll, lowest note first.',
