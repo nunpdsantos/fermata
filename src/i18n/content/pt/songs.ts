@@ -2,7 +2,7 @@ import type { SongOverlay } from '../types';
 
 // ---------------------------------------------------------------------------
 // European Portuguese translations for song reference context strings (L1–L3 + l4u14m2)
-// Only the `context` field is translated — song titles and artist names are
+// Only the `context` field stands here; old works have their names in workTitles.ts, other titles are
 // kept in their original language.
 // ---------------------------------------------------------------------------
 

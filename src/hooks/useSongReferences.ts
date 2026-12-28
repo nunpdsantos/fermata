@@ -28,6 +28,6 @@ export function useSongReferences(moduleId: string): SongReference[] {
   return useMemo(() => {
     const refs = getSongReferences(moduleId);
     if (language === 'en' || loaded?.lang !== language || !loaded.overlay) return refs;
-    return applySongOverlay({ [moduleId]: refs }, loaded.overlay)[moduleId];
+    return applySongOverlay({ [moduleId]: refs }, loaded.overlay, language)[moduleId];
   }, [moduleId, language, loaded]);
 }

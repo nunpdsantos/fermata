@@ -1,3 +1,5 @@
+import { getAllSongReferences } from '../../../data/songReferences';
+import { WORKS } from '../workTitles';
 import { describe, it, expect } from 'vitest';
 import {
   applyCurriculumOverlay,
@@ -366,6 +368,15 @@ describe('applySongOverlay', () => {
     const result = applySongOverlay(refs, overlay);
     expect(result.l1u1m1[0].song).toBe('Für Elise');
     expect(result.l1u1m1[0].artist).toBe('Beethoven');
+  });
+
+  it('gives an old work the name it has in the language, and every name of the list is still a lesson\'s', () => {
+    const overlay: SongOverlay = { l1u1m1: ['Contexto PT', 'Outro contexto'] };
+    expect(applySongOverlay(refs, overlay, 'pt').l1u1m1.map((s) => s.song)).toEqual(['Para Elisa', 'Ode à Alegria']);
+    expect(applySongOverlay(refs, overlay, 'es').l1u1m1[1].song).toBe('Himno de la alegría');
+    const all = Object.values(getAllSongReferences()).flat();
+    expect(WORKS.titles.filter((t) => !all.some((s) => s.song === t))).toEqual([]);
+    expect(WORKS.by.filter((t) => !all.some((s) => s.artist === t))).toEqual([]);
   });
 
   it('does not mutate original', () => {

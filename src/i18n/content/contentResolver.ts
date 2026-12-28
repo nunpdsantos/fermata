@@ -9,12 +9,14 @@ import type { CurriculumLevel, CurriculumUnit, CurriculumModule } from '../../co
 import type { ExerciseDefinition } from '../../core/types/exercise';
 import type { ModuleTemplateConfig, ExerciseTemplate } from '../../data/exercises/exerciseTemplates';
 import type {
+  ContentLanguage,
   CurriculumLevelOverlay,
   ExerciseLevelOverlay,
   TemplateLevelOverlay,
   SongOverlay,
 } from './types';
 import type { SongReference } from '../../data/songReferences';
+import { workBy, workTitle } from './workTitles';
 
 // ─── Curriculum ─────────────────────────────────────────────────────────────
 
@@ -186,10 +188,11 @@ export function applyTemplateOverlay(
 
 // ─── Song references ────────────────────────────────────────────────────────
 
-/** Apply a song overlay to song references (translates context strings). */
+/** Apply a song overlay to song references: the context strings and, of old works, their titles (workTitles.ts). */
 export function applySongOverlay(
   refs: Record<string, SongReference[]>,
   overlay: SongOverlay | null,
+  lang: ContentLanguage = 'en',
 ): Record<string, SongReference[]> {
   if (!overlay) return refs;
 
@@ -202,6 +205,8 @@ export function applySongOverlay(
     }
     result[moduleId] = songs.map((song, i) => ({
       ...song,
+      song: workTitle(song.song, lang),
+      artist: workBy(song.artist, lang),
       context: contexts[i] ?? song.context,
     }));
   }

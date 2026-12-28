@@ -63,7 +63,7 @@ describe('the pages read what the app reads', () => {
       const overlay = await loadSongOverlay(lang);
       for (const { module } of siteLessons(lang)) {
         const refs = getSongReferences(module.id);
-        const app = lang === 'en' || !overlay ? refs : applySongOverlay({ [module.id]: refs }, overlay)[module.id];
+        const app = lang === 'en' || !overlay ? refs : applySongOverlay({ [module.id]: refs }, overlay, lang)[module.id];
         expect(siteSongs(module.id, lang)).toEqual(app);
         songs += app.length;
       }
