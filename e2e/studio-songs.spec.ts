@@ -31,7 +31,7 @@ const WIDE = /^(Too wide|Muito aberto|¿Muy abierto)\?/;
 const SONGS = { en: 'Songs', pt: 'Canções', es: 'Canciones' } as const;
 /** How many each grade has: the songs, and before them the pieces for two hands, on each instrument. */
 const SHELVES = [13, 14, 16, 9, 8];
-const FOR_TWO = { piano: [0, 5, 5, 5, 4], guitar: [0, 5, 5, 3, 5] };
+const FOR_TWO = { piano: [0, 5, 7, 5, 4], guitar: [0, 5, 7, 3, 5] };
 const ALL = SHELVES.reduce((a, b) => a + b) + FOR_TWO.piano.reduce((a, b) => a + b);
 for (const size of SIZES) {
   const { lang = 'en', w = 390, h = 664, how } = size;
