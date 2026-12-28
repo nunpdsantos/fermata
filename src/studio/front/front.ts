@@ -209,6 +209,10 @@ function initial(): Front {
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     useLesson.setState({ open: null });
     Object.assign(front, { tune: false, practice: null, song, shelf: gradeOf(song) });
+    // A piece for the guitar is a guitar's: whoever follows the link has asked for it.
+    const { instrument, setInstrument } = useAppStore.getState();
+    const way = song.startsWith('thumb-') ? 'guitar' : song.startsWith('hands-') ? 'piano' : instrument;
+    if (way !== instrument) setInstrument(way);
   }
   return front;
 }

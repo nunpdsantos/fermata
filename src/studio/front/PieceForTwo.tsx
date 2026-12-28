@@ -12,6 +12,7 @@ import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
+import { isWide } from './hard';
 import { LinePick } from './LinePick';
 import { performed, songAt, songPlayed, useFront } from './front';
 import { PART } from './opening';
@@ -63,6 +64,14 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
       'On a real piano, the pedal holds the bass.',
       'Num piano a sério, o pedal segura o baixo.',
       'En un piano real, el pedal sostiene el bajo.',
+    );
+  /** Further apart than many hands open: nobody has to hurt themselves over it. */
+  const wide =
+    isWide(piece.id, player.piano) &&
+    w(
+      'Wide chords can roll, lowest note first.',
+      'Acordes largos: começa na nota mais grave.',
+      'Acordes amplios: empieza por la más grave.',
     );
   const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
@@ -139,7 +148,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                 label={names[id]}
                 hands={HANDS[id]}
                 guided={guided}
-                copy={pedal || title}
+                copy={pedal || wide || title}
                 won={
                   id === 'both'
                     ? player.piano

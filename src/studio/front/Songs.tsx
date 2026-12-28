@@ -17,6 +17,7 @@ import type { Grade } from '../practice/skills';
 import { useWords } from '../words';
 import { COURSE, EARNED, gradeOf, type SongId } from './course';
 import { DUETS } from './duets';
+import { inTurn, warningOf } from './hard';
 import { lineOf, lineWith } from './excerpt';
 import { LinePick } from './LinePick';
 import { performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
@@ -63,14 +64,25 @@ function List() {
   const played = (of: readonly { id: SongId }[]) => of.filter(({ id }) => known.includes(id)).length;
   const inGrade = <T extends { id: SongId }>(of: readonly T[], g: Grade) =>
     of.filter(({ id }) => gradeOf(id) === g);
-  /** Under its name: that it is not all of it, and what is still to come of it. */
+  /** Of those whose lesson has been done, the easiest not played yet. */
+  const [first] = inTurn(
+    inGrade(all, shelf)
+      .map(({ id }) => id)
+      .filter((id) => !known.includes(id) && earned(id)),
+    known.filter((id) => gradeOf(id) === shelf),
+  );
+  /** Under its name: that it is not all of it, what is still to come of it, and what is hard in it. */
   const about = (id: SongId) => {
     const part = PART[id];
+    const hard = warningOf(id, way === 'piano');
     return [
       part && w(...part).replace(/^\p{L}/u, (c) => c.toUpperCase()),
       known.includes(id)
         ? !timed.includes(id) && w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso')
-        : !earned(id) && w('Lesson: ', 'Aula: ', 'Lección: ') + w(...lessonOf(id).name),
+        : earned(id)
+          ? id === first && w('Next for you', 'A seguir, para ti', 'La siguiente para ti')
+          : w('Lesson: ', 'Aula: ', 'Lección: ') + w(...lessonOf(id).name),
+      !known.includes(id) && hard && w(...hard),
     ]
       .filter(Boolean)
       .join(' · ');

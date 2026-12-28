@@ -19,6 +19,7 @@ import {
   type Step,
 } from '../practice/skills';
 import type { Way } from '../lesson/duet';
+import { inTurn } from './hard';
 
 /**
  * Three or four things for today, about a quarter of an hour: something whose
@@ -151,13 +152,17 @@ function warmUp(learner: Learner, day: number) {
     did.sort((a, b) => (when[a.id]?.[0] ?? 0) - (when[b.id]?.[0] ?? 0))[0]
   );
 }
-/** One left half-way; one played whole, but not yet with the beat; or the next one a lesson has opened, of this grade first. */
+/** One left half-way; one played whole, but not yet with the beat; or the easiest of those a lesson has opened, of this grade first. */
 function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
   const { grade } = LEVELS[level];
   const open = (Object.keys(EARNED) as SongId[]).filter(
     (id) => !known.includes(id) && done(COURSE.find((l) => l.open === EARNED[id])!),
   );
-  const mine = open.filter((id) => gradeOf(id) === grade);
+  const played = known.filter((id) => gradeOf(id) === grade && isFor(id, way));
+  const mine = inTurn(
+    open.filter((id) => gradeOf(id) === grade && isFor(id, way)),
+    played,
+  );
   const all = [
     ...[...halfway].reverse(),
     ...known.filter((id) => !timed.includes(id)),

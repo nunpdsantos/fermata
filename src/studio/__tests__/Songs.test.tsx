@@ -63,13 +63,18 @@ describe('the list', () => {
     expect(heading()).toBe('Pick a song');
     expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
     expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
-      ...Array(3).fill(null),
+      null,
+      // The easiest of those that can be played whole.
+      'Next for you',
+      null,
       'Lesson: The dot',
       // Of this one the app has the refrain, and says so.
       'Refrain · Lesson: The dot',
       'Lesson: A little dance',
       ...Array(2).fill('Lesson: Three more notes'),
-      ...Array(5).fill('Lesson: Two keys'),
+      ...Array(2).fill('Lesson: Two keys'),
+      'Lesson: Two keys · Wide leaps',
+      ...Array(2).fill('Lesson: Two keys'),
     ]);
     // Its notes at any pace are one thing: what is still to do is said, and it counts as played.
     act(() => useFront.setState({ timed: ['romance'] }));
