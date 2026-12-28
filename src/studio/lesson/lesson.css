@@ -1985,6 +1985,10 @@
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {
+  /* Beside the instrument: a long name for the hands keeps its count in the row. */
+  .ft-lesson .ft-overline {
+    letter-spacing: 0.02em;
+  }
   .ft-shape {
     --room: 52px;
   }
