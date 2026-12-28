@@ -6,6 +6,7 @@ import { LOCALE, type Lang } from './helpers/wave1';
 import { MODULE_INDEX } from '../src/data/moduleIndex';
 import { REPORT_FORMS } from '../src/services/feedbackForms';
 import { ANALYTICS_SRC } from '../src/site/analytics';
+import { PUBLIC_WORDS } from '../src/site/publicWords';
 import ptTitles from '../src/data/moduleTitles.pt';
 import esTitles from '../src/data/moduleTitles.es';
 import { CLASSIC_ONLY } from './helpers/welcome';
@@ -17,10 +18,15 @@ import { CLASSIC_ONLY } from './helpers/welcome';
  * (playwright.preview.config.ts, the production headers) and skips, with a
  * note, on the dev server.
  *
- *  - with JavaScript OFF, a landing page, the lesson index, a lesson and the
- *    glossary in each language show their text and pass the design audit
- *    (font sizes, tap sizes, contrast, no sideways scroll, nothing cut off)
- *    at 320 (touch), 390 (touch) and 1440 px (mouse), day and night;
+ *  - with JavaScript OFF, the landing page, the course, a grade, the songs,
+ *    the theory index, a lesson and the glossary in each language show their
+ *    text and pass the design audit (font sizes, tap sizes, contrast, no
+ *    sideways scroll, nothing cut off) at 280 (touch), 390 (touch) and
+ *    1440 px (mouse), day and night;
+ *  - the landing page's first screen holds the title, the button and the
+ *    whole picture on a small phone (360 × 640), and every picture arrives;
+ *  - its button gives a newcomer the first tune, a grade page's lesson opens
+ *    that lesson;
  *  - they ask nothing of any other origin;
  *  - the JSON-LD data block and (2026-12-06) the visit counter's script
  *    raise no CSP report and no console message under the production CSP
@@ -31,7 +37,7 @@ import { CLASSIC_ONLY } from './helpers/welcome';
  *    visitor, and leaves a saved language alone — fermatina.com is answered
  *    from this run's own server (`relay`) and resolved to this machine, so
  *    the live site is never contacted;
- *  - `?lang=pt` alone opens the start screen, in Portuguese;
+ *  - `?lang=pt` alone opens Classic's start screen, in Portuguese;
  *  - (2026-11-14) the only links to another host are the foot's feedback
  *    form of the page's language, its details box naming the page; the link
  *    opens that form (a stub: docs.google.com is routed, never contacted) in
@@ -45,18 +51,25 @@ test.use({ launchOptions: { args: ['--host-resolver-rules=MAP fermatina.com 127.
 
 const SLUGS = JSON.parse(fs.readFileSync('scripts/pages/slugs.json', 'utf8')) as Record<string, Record<Lang, string>>;
 const json = <T,>(file: string) => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
-type Words = { start: { tagline: string; doorsHeading: string }; learn: { title: string }; nav: { musicTheory: string }; report: { menuItem: string } };
+type Words = { start: { tagline: string; doorsHeading: string }; report: { menuItem: string } };
 const WORDS: Record<Lang, Words> = { en: json('src/i18n/locales/en.json'), pt: json('src/i18n/locales/pt.json'), es: json('src/i18n/locales/es.json') };
 const LANGS: Lang[] = ['en', 'pt', 'es'];
-const PATHS: Record<Lang, { lessons: string; words: string }> = { en: { lessons: 'lessons', words: 'words' }, pt: { lessons: 'licoes', words: 'palavras' }, es: { lessons: 'lecciones', words: 'palabras' } };
+const PATHS: Record<Lang, { lessons: string; words: string; grades: string; songs: string }> = {
+  en: { lessons: 'lessons', words: 'words', grades: 'grades', songs: 'songs' },
+  pt: { lessons: 'licoes', words: 'palavras', grades: 'graus', songs: 'cancoes' },
+  es: { lessons: 'lecciones', words: 'palabras', grades: 'grados', songs: 'canciones' },
+};
 const LESSON = 'l1u3m1';
 const titleOf = (id: string, lang: Lang) => (lang === 'en' ? MODULE_INDEX.find((m) => m.id === id)!.title : (lang === 'pt' ? ptTitles : esTitles)[id][0]);
 const lessonPath = (lang: Lang, id = LESSON) => `/${lang}/${PATHS[lang].lessons}/${SLUGS[id][lang]}/`;
 
-/** The four kinds of page in a language, and the h1 each shows. */
+/** The kinds of page in a language, and the h1 each shows. */
 const pagesOf = (lang: Lang) => [
-  { name: 'landing', path: `/${lang}/`, h1: WORDS[lang].nav.musicTheory, has: WORDS[lang].start.tagline },
-  { name: 'index', path: `/${lang}/${PATHS[lang].lessons}/`, h1: WORDS[lang].learn.title, has: titleOf('l9u32m5', lang) },
+  { name: 'landing', path: `/${lang}/`, h1: PUBLIC_WORDS[lang].h1, has: PUBLIC_WORDS[lang].sub },
+  { name: 'course', path: `/${lang}/${PATHS[lang].grades}/`, h1: PUBLIC_WORDS[lang].grades, has: PUBLIC_WORDS[lang].songsLink },
+  { name: 'grade', path: `/${lang}/${PATHS[lang].grades}/2/`, h1: PUBLIC_WORDS[lang].grade.replace('{{n}}', '2'), has: PUBLIC_WORDS[lang].played.guitar },
+  { name: 'songs', path: `/${lang}/${PATHS[lang].songs}/`, h1: PUBLIC_WORDS[lang].songsH1, has: PUBLIC_WORDS[lang].free },
+  { name: 'index', path: `/${lang}/${PATHS[lang].lessons}/`, h1: PUBLIC_WORDS[lang].library, has: titleOf('l9u32m5', lang) },
   { name: 'lesson', path: lessonPath(lang), h1: titleOf(LESSON, lang), has: titleOf('l1u3m2', lang) },
   { name: 'glossary', path: `/${lang}/${PATHS[lang].words}/`, h1: null, has: '' },
 ];
@@ -81,15 +94,15 @@ async function auditStatic(page: Page, touch: boolean, where: string) {
 }
 
 const VIEWS = [
-  { width: 320, height: 568, touch: true },
+  { width: 280, height: 653, touch: true },
   { width: 390, height: 844, touch: true },
   { width: 1440, height: 900, touch: false },
 ];
 
 for (const lang of LANGS) {
   for (const scheme of ['light', 'dark'] as const) {
-    test(`${lang}, ${scheme === 'light' ? 'day' : 'night'}: with JavaScript off, landing, index, lesson and glossary show their text and pass the design audit at 320, 390 and 1440 px`, async ({ browser }) => {
-      test.setTimeout(120_000);
+    test(`${lang}, ${scheme === 'light' ? 'day' : 'night'}: with JavaScript off, every kind of page shows its text and passes the design audit at 280, 390 and 1440 px`, async ({ browser }) => {
+      test.setTimeout(180_000);
       for (const v of VIEWS) {
         const context = await browser.newContext({
           viewport: { width: v.width, height: v.height }, isMobile: v.touch, hasTouch: v.touch,
@@ -103,7 +116,7 @@ for (const lang of LANGS) {
           if (p.h1) await expect(page.locator('h1'), where).toHaveText(p.h1);
           else await expect(page.locator('h1'), where).toBeVisible();
           if (p.has) await expect(page.locator('main'), where).toContainText(p.has);
-          expect((await page.locator('main').innerText()).length, where).toBeGreaterThan(p.name === 'landing' ? 400 : 1000);
+          expect((await page.locator('main').innerText()).length, where).toBeGreaterThan(p.name === 'course' ? 400 : 1000);
           expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang === 'en' ? 'en' : LOCALE[lang]);
           // The page is the page: no app shell (its module script), only the data block and (2026-12-06) the visit counter.
           await expect(page.locator('script[type="module"]'), where).toHaveCount(0);
@@ -111,7 +124,7 @@ for (const lang of LANGS) {
           await expect(page.locator(`script[defer][src="${ANALYTICS_SRC}"]`), where).toHaveCount(1);
           // Night by the system setting, as the app's tokens draw it.
           const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-          expect(bg, where).toBe(scheme === 'light' ? 'rgb(245, 239, 226)' : 'rgb(24, 18, 8)');
+          expect(bg, where).toBe(scheme === 'light' ? 'rgb(250, 247, 239)' : 'rgb(24, 18, 8)');
           await auditStatic(page, v.touch, where);
         }
         await context.close();
@@ -120,7 +133,7 @@ for (const lang of LANGS) {
   }
 }
 
-test('the pages load only files of their own site: zero requests to another origin (landing, index, lesson, glossary, each language)', async ({ browser, baseURL }) => {
+test('the pages load only files of their own site: zero requests to another origin (every kind of page, each language)', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   const requests: string[] = [];
@@ -140,7 +153,7 @@ test('the pages load only files of their own site: zero requests to another orig
 const FORMS = REPORT_FORMS;
 const STUB = '<!doctype html><title>Feedback form (stub)</title><p>stub</p>';
 
-test('the only links to another host are the foot\'s feedback form of the page\'s language, carrying the page\'s path (landing, index, lesson, glossary, each language)', async ({ browser, baseURL }) => {
+test('the only links to another host are the foot\'s feedback form of the page\'s language, carrying the page\'s path (every kind of page, each language)', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   const own = new URL(baseURL!).host;
@@ -241,8 +254,8 @@ async function relay(route: Route, local: string) {
 }
 
 /** A browser whose fermatina.com is this run's server; storage as given (empty = a first visit). */
-async function browserWithAddress(browser: Browser, baseURL: string, locale: string, stores: Record<string, string>): Promise<{ context: BrowserContext; page: Page; asked: string[] }> {
-  const context = await browser.newContext({ serviceWorkers: 'block', locale, storageState: CLASSIC_ONLY, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+async function browserWithAddress(browser: Browser, baseURL: string, locale: string, stores: Record<string, string>, edition: 'classic' | 'studio' = 'classic'): Promise<{ context: BrowserContext; page: Page; asked: string[] }> {
+  const context = await browser.newContext({ serviceWorkers: 'block', locale, storageState: edition === 'classic' ? CLASSIC_ONLY : { cookies: [], origins: [] }, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const local = new URL(baseURL).origin;
   const asked: string[] = [];
   await context.route(/^https?:\/\/(www\.)?fermatina\.com(\/|$)/, (route) => {
@@ -250,13 +263,13 @@ async function browserWithAddress(browser: Browser, baseURL: string, locale: str
     return relay(route, local);
   });
   await context.routeWebSocket(/fermatina\.com/, (ws) => ws.close());
-  await context.addInitScript((seed) => {
+  await context.addInitScript(([seed, classic]) => {
     if (location.hostname !== 'fermatina.com' || sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic');
+    if (classic) localStorage.setItem('fermatina.edition', 'classic');
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
-  }, stores);
+  }, [stores, edition === 'classic'] as const);
   return { context, page: await context.newPage(), asked };
 }
 
@@ -314,15 +327,53 @@ test('a task\'s quoted phrase (2026-11-19): on the page it is an ordinary link, 
   await context.close();
 });
 
-test('?lang=pt alone (the landing page\'s "Abrir a Fermatina") shows the start screen, in Portuguese, to a first-time visitor', async ({ browser, baseURL }) => {
+test('?lang=pt alone (the landing page\'s button) shows Classic\'s start screen, in Portuguese, to a first-time visitor there', async ({ browser, baseURL }) => {
   const { context, page } = await browserWithAddress(browser, baseURL!, 'en-GB', {});
   await page.goto('https://fermatina.com/pt/');
-  await page.locator('a.button').click();
+  await page.locator('a.button').first().click();
   await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(WORDS.pt.start.tagline)).toBeVisible();
   await expect(page.getByRole('heading', { name: WORDS.pt.start.doorsHeading })).toBeVisible();
   await expect.poll(() => page.evaluate(() => location.search)).toBe('');
   await context.close();
+});
+
+// What the site opens for somebody new: Studio, which is what the landing page and the course's pages are about.
+for (const lang of LANGS) {
+  test(`${lang}: the landing page's button gives a newcomer the first tune, and a grade page's lesson opens that lesson, in the page's language`, async ({ browser, baseURL }) => {
+    const { context, page, asked } = await browserWithAddress(browser, baseURL!, 'en-GB', {}, 'studio');
+    await page.goto(`https://fermatina.com/${lang}/`);
+    await page.locator('a.button').first().click();
+    await expect(page.locator('.ft-piano, .ft-key, .ft-board').first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'en' ? 'en' : LOCALE[lang]);
+    await page.goto(`https://fermatina.com/${lang}/${PATHS[lang].grades}/1/`);
+    await page.locator('a[href*="?try=beat&"]').click();
+    await expect(page.locator('.ft-drum')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'en' ? 'en' : LOCALE[lang]);
+    expect(asked).toContain(`https://fermatina.com/?try=beat&lang=${lang}`);
+    await context.close();
+  });
+}
+
+test('the landing page on a small phone: title, button and the whole picture in the first screen, in each language; every picture arrives, by day and by night, on a phone and on a laptop', async ({ browser }) => {
+  for (const [lang, colorScheme, width, height] of [...LANGS.map((l) => [l, 'light', 360, 640] as const), ['en', 'dark', 1440, 900] as const]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme, javaScriptEnabled: true });
+    const page = await context.newPage();
+    await page.goto(`/${lang}/`);
+    const hero = page.locator('.first img');
+    for (const part of [page.locator('h1'), page.locator('a.button').first(), hero]) {
+      const box = (await part.boundingBox())!;
+      expect(box.y + box.height, `${lang} ${width}`).toBeLessThanOrEqual(height);
+    }
+    expect(await hero.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(width > 900 ? /\/pictures\/wide-en-night\.webp$/ : new RegExp(`/pictures/hero-${lang}-day\\.webp$`));
+    const pictures = page.locator('img');
+    for (let i = 0; i < (await pictures.count()); i++) {
+      await pictures.nth(i).scrollIntoViewIfNeeded();
+      await expect.poll(() => pictures.nth(i).evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: `${lang} picture ${i}` }).toBe(true);
+    }
+    expect(await pictures.count()).toBe(11);
+    await context.close();
+  }
 });
 
 // ─── The service worker ───────────────────────────────────────────────────────
@@ -343,7 +394,7 @@ test('with the app\'s service worker installed, a lesson page is still the page,
       expect(res!.fromServiceWorker(), target).toBe(false);
       expect(res!.status(), target).toBe(200);
       await expect(page.locator('script[type="module"]'), target).toHaveCount(0);
-      await expect(page.locator('h1'), target).toHaveText(target.endsWith(`/${lang}/`) ? WORDS[lang].nav.musicTheory : titleOf(LESSON, lang));
+      await expect(page.locator('h1'), target).toHaveText(target.endsWith(`/${lang}/`) ? PUBLIC_WORDS[lang].h1 : titleOf(LESSON, lang));
       expect(await page.evaluate(() => !!navigator.serviceWorker.controller), target).toBe(true);
     }
   }
@@ -353,14 +404,14 @@ test('with the app\'s service worker installed, a lesson page is still the page,
     return out;
   });
   expect(cached).toContain('/index.html'); // known positive: the precache is there and readable
-  expect(cached.filter((u) => /^\/(en|pt|es)\/|^\/pages\.css$|^\/og\.png$|^\/sitemap\.xml$/.test(u))).toEqual([]);
+  expect(cached.filter((u) => /^\/(en|pt|es|pictures|notation)\/|^\/pages\.css$|^\/og\.png$|^\/sitemap\.xml$/.test(u))).toEqual([]);
 });
 
 // ─── Screenshots for the seat and the owner (PAGES_SHOTS=<dir>) ─────────────
 const SHOTS = process.env.PAGES_SHOTS;
 test.describe('screenshots', () => {
   test.skip(!SHOTS, 'PAGES_SHOTS not set');
-  test('landing, index, a lesson and the glossary at 390 and 1440 px, EN and PT by day, one set by night; the preview image', async ({ browser }) => {
+  test('every kind of page at 390 and 1440 px, EN and PT by day, one set by night; the preview image', async ({ browser }) => {
     test.setTimeout(120_000);
     fs.mkdirSync(SHOTS!, { recursive: true });
     const shots: [Lang, 'light' | 'dark', number][] = [['en', 'light', 390], ['en', 'light', 1440], ['pt', 'light', 390], ['pt', 'light', 1440], ['pt', 'dark', 390], ['es', 'dark', 1440]];

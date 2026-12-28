@@ -19,6 +19,7 @@ import indexHtml from '../../../index.html?raw';
 import registry from '../../../scripts/pages/slugs.json';
 import { buildSite, type Site } from '../render';
 import type { SlugRegistry } from '../slugs';
+import { PAGE_COUNT } from './served';
 
 const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as {
   readFileSync: (path: string) => Uint8Array;
@@ -119,6 +120,6 @@ describe('the public pages (src/site/render.ts)', () => {
     const home = iconLinks(indexHtml).map(show);
     expect(home[0]).toBe('icon image/png 192x192 /icon-192.png');
     for (const page of site.pages) expect(iconLinks(page.html).map(show), page.path).toEqual(home);
-    expect(site.pages).toHaveLength(417);
+    expect(site.pages).toHaveLength(PAGE_COUNT);
   });
 });

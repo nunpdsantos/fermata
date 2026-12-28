@@ -56,7 +56,7 @@ export function verifyDist(dist: string, slugs: SlugRegistry): CheckReport {
 
 export function printReport(report: CheckReport, label: string): void {
   const c = report.counts;
-  console.log(`${label}: ${c.landing} landing + ${c.index} index + ${c.lesson} lesson + ${c.glossary} glossary pages, ${report.links} links checked, ${report.totalBytes} B in all, largest ${report.largest.path} ${report.largest.bytes} B`);
+  console.log(`${label}: ${c.landing} landing + ${c.course} course + ${c.grade} grade + ${c.songs} songs + ${c.index} index + ${c.lesson} lesson + ${c.glossary} glossary pages, ${report.links} links checked, ${report.totalBytes} B in all, largest ${report.largest.path} ${report.largest.bytes} B`);
   for (const p of report.problems) console.error(`  PROBLEM ${p}`);
   console.log(`${label}: ${report.problems.length} problem(s)`);
 }

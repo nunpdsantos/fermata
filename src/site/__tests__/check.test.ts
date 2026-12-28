@@ -1,19 +1,19 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import registry from '../../../scripts/pages/slugs.json';
 import indexHtml from '../../../index.html?raw';
-import { buildSite, STYLESHEET, type Site } from '../render';
+import { buildSite, type Site } from '../render';
 import { checkSite, MAX_PAGE_BYTES, pageKindOf, type SiteFiles } from '../check';
 import { ANALYTICS_SCRIPT, ANALYTICS_SRC } from '../analytics';
 import { appText } from '../content';
 import type { SlugRegistry } from '../slugs';
 import { REPORT_FORMS, TEST_FORM } from '../../services/feedbackForms';
+import { PAGE_COUNT, servedFiles } from './served';
 
 /**
  * Each whole-output check can fail: one planted fault at a time in the real
  * output, and the checker names it. (The clean output passes: render.test.ts.)
  */
 let site: Site;
-const publicFiles = Object.keys(import.meta.glob('../../../public/**/*', { query: '?url', import: 'default', eager: true })).map((f) => f.replace('../../../public', ''));
 beforeAll(() => {
   site = buildSite(registry as SlugRegistry);
 });
@@ -21,7 +21,7 @@ beforeAll(() => {
 const LESSON = '/en/lessons/the-major-scale/';
 function files(edit: (pages: Map<string, string>, rest: { sitemap: string; home: string; files: Set<string> }) => void = () => {}): SiteFiles {
   const pages = new Map(site.pages.map((p) => [p.path, p.html]));
-  const rest = { sitemap: site.sitemap, home: indexHtml, files: new Set(['/', STYLESHEET, ...publicFiles]) };
+  const rest = { sitemap: site.sitemap, home: indexHtml, files: new Set(servedFiles()) };
   edit(pages, rest);
   return { pages, ...rest };
 }
@@ -115,14 +115,14 @@ describe('the whole-output checks catch', () => {
       replaceIn(pages, LESSON, '<link rel="stylesheet" href="/pages.css">', '<link rel="stylesheet" href="https://fonts.example.com/x.css">');
       replaceIn(pages, '/pt/', '</body>', '<script src="/x.js"></script>\n</body>');
       replaceIn(pages, '/en/lessons/', '<title>Learn Music Theory · Fermatina</title>', '<title>The Major Scale · Fermatina</title>');
-      replaceIn(pages, '/es/', 'id="inside"', 'id="doors"');
+      replaceIn(pages, '/es/', 'id="begin"', 'id="grades"');
     }));
     expect(p.some((x) => x.startsWith('/en/words/: ') && x.includes(`above ${MAX_PAGE_BYTES} B`))).toBe(true);
     expect(p).toContain(`${LESSON}: loads https://fonts.example.com/x.css (not this site)`);
     // The data block, the visit counter and the planted one.
     expect(p.some((x) => x.startsWith('/pt/: 3 <script> element(s), 1 JSON-LD block(s), 1 visit counter(s)'))).toBe(true);
     expect(p.some((x) => x.includes('title "The Major Scale · Fermatina" is also'))).toBe(true);
-    expect(p).toContain('/es/: id "doors" twice');
+    expect(p).toContain('/es/: id "grades" twice');
   });
 
   it('icons other than the PNG, then the SVG, then the apple-touch icon, on a page or on the home (2026-11-15)', () => {
@@ -207,7 +207,7 @@ describe('the whole-output checks catch', () => {
         expect(url.searchParams.get(`entry.${form.detailsEntry}`), page.path).toBe(`page · ${page.path} · ${page.lang}`);
         expect(text, page.path).toBe(appText(page.lang, 'report.menuItem'));
       }
-      expect(site.pages).toHaveLength(417);
+      expect(site.pages).toHaveLength(PAGE_COUNT);
     });
 
     it('a link to any other host (and the test sheet\'s form, which is not for these pages)', () => {
@@ -269,14 +269,68 @@ describe('the whole-output checks catch', () => {
   });
 });
 
+describe('the course\'s own pages (release 43): each rule with a planted fault', () => {
+  it('a picture that says nothing, has no size, or does not wait', () => {
+    const src = (html: string) => html.match(/<img src="([^"]*)"/)![1];
+    const songs = src(site.pages.find((p) => p.path === '/en/songs/')!.html);
+    const p = problems(files((pages) => {
+      replaceIn(pages, '/en/songs/', / alt="[^"]*" loading/, ' alt="" loading');
+      replaceIn(pages, '/pt/cancoes/', /(<img src="[^"]*") width="\d+"/, '$1');
+      replaceIn(pages, '/es/canciones/', ' loading="lazy"', '');
+      replaceIn(pages, '/es/', ' fetchpriority="high"', ' loading="lazy"');
+    }));
+    expect(p).toContain(`/en/songs/: picture ${songs} says nothing to someone who cannot see it (alt)`);
+    expect(p).toContain(`/pt/cancoes/: picture ${songs} has no size: the page would move when it comes`);
+    expect(p).toContain(`/es/canciones/: picture ${songs}: loading="undefined" (the first on the landing page at once, every other lazy)`);
+    expect(p.some((x) => x.startsWith('/es/: picture /pictures/hero-es-day.webp: loading="lazy"'))).toBe(true);
+    expect(p).toHaveLength(4);
+  });
+
+  it('a picture that is not in the build, also the one for the night or for a wide screen', () => {
+    const p = problems(files((pages, rest) => {
+      replaceIn(pages, '/en/', '/pictures/wide-en-night.webp', '/pictures/wide-en-dusk.webp');
+      rest.files.delete('/notation/joy.svg');
+    }));
+    expect(p).toContain('/en/: loads /pictures/wide-en-dusk.webp, which is not in the build');
+    expect(p).toContain('/pt/cancoes/: loads /notation/joy.svg, which is not in the build');
+  });
+
+  it('a lesson or a song the pages do not open, one the app does not have, and either on a theory page', () => {
+    const p = problems(files((pages) => {
+      replaceIn(pages, '/en/grades/1/', '/?try=beat&amp;', '/?try=beet&amp;');
+      replaceIn(pages, '/pt/cancoes/', '/?song=joy&amp;', '/?song=joyful&amp;');
+      replaceIn(pages, '/es/lecciones/', 'href="https://fermatina.com/?lang=es"', 'href="https://fermatina.com/?song=joy&amp;lang=es"');
+    }));
+    expect(p).toContain('/en/grades/1/: does not open the lesson "beat"');
+    expect(p).toContain('/en/grades/1/: app link https://fermatina.com/?try=beet&lang=en');
+    expect(p).toContain('/pt/cancoes/: 0 link(s) to the song "joy", expected 1');
+    expect(p).toContain('/pt/cancoes/: app link https://fermatina.com/?song=joyful&lang=pt');
+    expect(p).toContain('/es/lecciones/: app link https://fermatina.com/?song=joy&lang=es');
+  });
+
+  it('a grade that is missing, and an answer a search engine would be told that is not on the page', () => {
+    const p = problems(files((pages) => {
+      pages.delete('/es/grados/4/');
+      replaceIn(pages, '/en/', 'There is nothing to buy, no account and no ads.</dd>', 'There is nothing to buy.</dd>');
+    }));
+    expect(p).toContain('14 grade page(s), expected 15');
+    expect(p).toContain('/en/: the questions in its JSON-LD are not the ones on the page');
+  });
+});
+
 describe('pageKindOf', () => {
-  it('knows the four kinds of address in each language, and nothing else', () => {
+  it('knows the kinds of address in each language, and nothing else', () => {
     expect(pageKindOf('/pt/')).toEqual({ kind: 'landing', lang: 'pt' });
+    expect(pageKindOf('/pt/graus/')).toEqual({ kind: 'course', lang: 'pt' });
+    expect(pageKindOf('/es/grados/3/')).toEqual({ kind: 'grade', lang: 'es' });
+    expect(pageKindOf('/en/songs/')).toEqual({ kind: 'songs', lang: 'en' });
     expect(pageKindOf('/es/lecciones/')).toEqual({ kind: 'index', lang: 'es' });
     expect(pageKindOf('/en/lessons/the-major-scale/')).toEqual({ kind: 'lesson', lang: 'en' });
     expect(pageKindOf('/pt/palavras/')).toEqual({ kind: 'glossary', lang: 'pt' });
     expect(pageKindOf('/pt/lessons/the-major-scale/')).toBeNull();
     expect(pageKindOf('/en/lessons/The-Major-Scale/')).toBeNull();
     expect(pageKindOf('/fr/')).toBeNull();
+    expect(pageKindOf('/en/grades/6/')).toBeNull();
+    expect(pageKindOf('/pt/songs/')).toBeNull();
   });
 });

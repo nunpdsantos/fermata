@@ -100,7 +100,7 @@ for (const lang of LANGS) {
         await expect(page.locator('h1')).toHaveText(ui(lang).title);
         expect(await page.evaluate(() => document.documentElement.lang)).toBe(LOCALE[lang] === 'en-GB' ? 'en' : LOCALE[lang]);
         // Night by the system setting, as the app's tokens draw it.
-        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(scheme === 'light' ? 'rgb(245, 239, 226)' : 'rgb(24, 18, 8)');
+        expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(scheme === 'light' ? 'rgb(250, 247, 239)' : 'rgb(24, 18, 8)');
         await choose(page, 'n1', 'ok');
         await page.locator('#hint-n2 summary').click();
         await page.locator('#copy-btn').click(); // no clipboard permission: the copy box and its notice show

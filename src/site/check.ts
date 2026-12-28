@@ -9,7 +9,11 @@
 import { htmlLangFor } from '../i18n/language';
 import { REPORT_FORMS } from '../services/feedbackForms';
 import { SITE_LANGS, appText, siteLessons, type SiteLang } from './content';
-import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appDoorUrl, appUrl, sitePath, type PageKind } from './render';
+import { EARNED } from '../studio/front/course';
+import { trialIn } from '../state/bootView';
+import { GRADES, partsOf, songsOf } from './courseData';
+import { PUBLIC_WORDS } from './publicWords';
+import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appDoorUrl, appLessonUrl, appSongUrl, appUrl, sitePath, type PageKind } from './render';
 import { ANALYTICS_SCRIPT, ANALYTICS_SRC } from './analytics';
 import type { SlugRegistry } from './slugs';
 import { esc } from './html';
@@ -45,11 +49,11 @@ export interface CheckReport {
 /** Above this a page is not "a page of text" any more. */
 export const MAX_PAGE_BYTES = 250_000;
 
-const ALLOWED_TAGS = ['html', 'head', 'meta', 'title', 'link', 'script', 'body', 'a', 'header', 'nav', 'main', 'footer', 'section', 'div', 'h1', 'h2', 'h3', 'p', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'dfn', 'span', 'strong', 'svg', 'path', 'circle'];
+const ALLOWED_TAGS = ['html', 'head', 'meta', 'title', 'link', 'script', 'body', 'a', 'header', 'nav', 'main', 'footer', 'section', 'div', 'h1', 'h2', 'h3', 'p', 'ul', 'ol', 'li', 'dl', 'dt', 'dd', 'dfn', 'span', 'strong', 'svg', 'path', 'circle', 'picture', 'source', 'img', 'figure', 'figcaption'];
 const STRAY_LT = new RegExp(`<(?!!doctype html>|/?(?:${ALLOWED_TAGS.join('|')})[\\s>/])`, 'i');
 const BAD_AMP = /&(?!(?:amp|lt|gt|quot|#39|#\d+|#x[0-9a-f]+);)/i;
 const JSON_LD = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
-const EXPECTED_TYPE: Record<PageKind, string> = { landing: 'WebApplication', index: 'Course', lesson: 'LearningResource', glossary: 'DefinedTermSet' };
+const EXPECTED_TYPE: Record<PageKind, string> = { landing: 'WebApplication', course: 'Course', grade: 'LearningResource', songs: 'CollectionPage', index: 'Course', lesson: 'LearningResource', glossary: 'DefinedTermSet' };
 
 /** What kind of page a path is, and its language; null for a path that is no page. */
 export function pageKindOf(path: string): { kind: PageKind; lang: SiteLang } | null {
@@ -58,6 +62,9 @@ export function pageKindOf(path: string): { kind: PageKind; lang: SiteLang } | n
     if (path === `/${lang}/`) return { kind: 'landing', lang };
     if (path === `/${lang}/${w.lessons}/`) return { kind: 'index', lang };
     if (path === `/${lang}/${w.words}/`) return { kind: 'glossary', lang };
+    if (path === sitePath.course(lang)) return { kind: 'course', lang };
+    if (path === sitePath.songs(lang)) return { kind: 'songs', lang };
+    if (GRADES.some((grade) => path === sitePath.grade(lang, grade))) return { kind: 'grade', lang };
     if (new RegExp(`^/${lang}/${w.lessons}/[a-z0-9]+(?:-[a-z0-9]+)*/$`).test(path)) return { kind: 'lesson', lang };
   }
   return null;
@@ -123,6 +130,8 @@ interface Parsed {
   loads: string[];
   jsonLd: string[];
   scripts: number;
+  /** The pictures: every <img>, with its attributes. */
+  pictures: Record<string, string>[];
   /** The visit counter's tag (`ANALYTICS_SCRIPT`, exactly as written): in the whole document, and in its <head>. */
   analytics: number;
   analyticsInHead: number;
@@ -167,7 +176,10 @@ function parse(html: string): Parsed {
       // The visit counter's script is Vercel's, served on the deployment, not a file of the build: its exact
       // tag is counted apart (`analytics`); any other mention of its address is a load like any other.
       ...[...html.replaceAll(ANALYTICS_SCRIPT, '').matchAll(/\ssrc="([^"]*)"/g)].map((m) => decode(m[1])),
+      // A picture's other files (by night, for a wide screen): `address 2x`, one or more.
+      ...tagsOf(html, 'source').flatMap((t) => (t.srcset ?? '').split(',').map((one) => one.trim().split(/\s+/)[0])),
     ],
+    pictures: tagsOf(html, 'img'),
     jsonLd: [...html.matchAll(JSON_LD)].map((m) => m[1]),
     scripts: (html.match(/<script\b/g) ?? []).length,
     analytics: html.split(ANALYTICS_SCRIPT).length - 1,
@@ -418,7 +430,7 @@ export function checkNotFoundPage(site: NotFoundFiles): string[] {
 /** Every check over every page. `problems` empty = good. */
 export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
   const problems: string[] = [];
-  const counts: Record<PageKind, number> = { landing: 0, index: 0, lesson: 0, glossary: 0 };
+  const counts: Record<PageKind, number> = { landing: 0, course: 0, grade: 0, songs: 0, index: 0, lesson: 0, glossary: 0 };
   const parsed = new Map<string, Parsed>();
   let totalBytes = 0;
   let largest = { path: '', bytes: 0 };
@@ -541,6 +553,30 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
     // A task that says to tap ‘C major scale’ can be tapped on the page too:
     // read structurally, in the task list every ‘…’ is the whole text of an
     // <a class="query" href> and nothing else; no other mark of a phrase is left.
+    // A picture says what it shows, keeps its place while it loads, and waits until it is near; only the
+    // landing page's first one is wanted at once.
+    for (const [i, img] of p.pictures.entries()) {
+      if (!img.alt?.trim()) where(`picture ${img.src} says nothing to someone who cannot see it (alt)`);
+      if (!/^[1-9]\d*$/.test(img.width ?? '') || !/^[1-9]\d*$/.test(img.height ?? '')) where(`picture ${img.src} has no size: the page would move when it comes`);
+      if ((img.loading === 'lazy') === (kind.kind === 'landing' && i === 0)) where(`picture ${img.src}: loading="${img.loading}" (the first on the landing page at once, every other lazy)`);
+    }
+    // The course's pages open the app on what they name: every lesson of the grade, every song of the course, each once.
+    const opens = (href: string) => p.hrefs.filter((h) => h === href).length;
+    if (kind.kind === 'grade') {
+      const grade = GRADES.find((g) => path === sitePath.grade(kind.lang, g))!;
+      for (const { open } of partsOf(grade).flatMap((part) => part.lessons)) if (!opens(appLessonUrl(kind.lang, open))) where(`does not open the lesson "${open}"`);
+      for (const { id } of songsOf(kind.lang).filter((song) => song.grade === grade)) if (opens(appSongUrl(kind.lang, id)) !== 1) where(`${opens(appSongUrl(kind.lang, id))} link(s) to the song "${id}", expected 1`);
+    }
+    if (kind.kind === 'songs') {
+      for (const { id } of songsOf(kind.lang)) if (opens(appSongUrl(kind.lang, id)) !== 1) where(`${opens(appSongUrl(kind.lang, id))} link(s) to the song "${id}", expected 1`);
+    }
+    // The landing page's questions, as a search engine is told them, are the ones on the page, word for word.
+    if (kind.kind === 'landing') {
+      const faq = PUBLIC_WORDS[kind.lang].faq;
+      const told = ((JSON.parse(p.jsonLd[0] ?? '{}').subjectOf?.mainEntity ?? []) as { name: string; acceptedAnswer: { text: string } }[]).map((q) => `${q.name} ${q.acceptedAnswer.text}`);
+      if (told.length !== faq.length || told.some((q) => !text.includes(q))) where('the questions in its JSON-LD are not the ones on the page');
+    }
+
     // A landing page's "I know some theory" door opens the app with that door
     // chosen (audit A19): its plain entrance made the app ask again.
     if (kind.kind === 'landing' && p.hrefs.filter((h) => h === appDoorUrl(kind.lang, 'theory')).length !== 1) {
@@ -586,7 +622,10 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
         // app takes `new` and `player` too, but the pages do not offer them).
         const here = pageKindOf(path);
         const theoryDoor = keys === 'start,lang' && here?.kind === 'landing' && href === appDoorUrl(here.lang, 'theory');
-        if (!(keys === 'lang' || keys === 'lesson,lang' || theoryDoor) || !SITE_LANGS.includes(q.get('lang') as SiteLang) || (q.has('lesson') && !/^l\du\d+m\d+$/.test(q.get('lesson')!))) where(`app link ${href}`);
+        // The course: a lesson the app opens by its name (state/bootView.ts), a song it has.
+        const inCourse = here && ['landing', 'course', 'grade', 'songs'].includes(here.kind);
+        const ofCourse = inCourse && ((keys === 'try,lang' && trialIn(`?${q}`) !== undefined) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));
+        if (!(keys === 'lang' || keys === 'lesson,lang' || theoryDoor || ofCourse) || !SITE_LANGS.includes(q.get('lang') as SiteLang) || (q.has('lesson') && !/^l\du\d+m\d+$/.test(q.get('lesson')!))) where(`app link ${href}`);
         continue;
       }
       if (href.startsWith(ORIGIN)) target = href.slice(ORIGIN.length);
@@ -672,7 +711,7 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
   for (const loc of entries.keys()) if (loc !== `${ORIGIN}/` && !parsed.has(loc.slice(ORIGIN.length))) problems.push(`sitemap.xml: ${loc} is no page`);
 
   // Counts.
-  const want: Record<PageKind, number> = { landing: 3, index: 3, lesson: 3 * expect.lessons, glossary: 3 };
+  const want: Record<PageKind, number> = { landing: 3, course: 3, grade: 3 * GRADES.length, songs: 3, index: 3, lesson: 3 * expect.lessons, glossary: 3 };
   for (const k of Object.keys(want) as PageKind[]) if (counts[k] !== want[k]) problems.push(`${counts[k]} ${k} page(s), expected ${want[k]}`);
 
   return { problems, counts, totalBytes, largest, links };
