@@ -20,9 +20,13 @@
  * Learn, Drill's reading board and the practice sheet draw the neck without
  * it, and switching to the piano leaves it as it is.
  */
+import { create } from 'zustand';
 import { useAppStore } from './store.ts';
 
 export const MAX_CAPO_FRET = 9;
+
+/** Studio's course is on screen: its neck has no capo, to be seen or to be heard (studio/StudioView.tsx). Never saved. */
+export const useBareNeck = create(() => ({ bare: false }));
 
 function clampCapo(fret: number): number {
   if (!Number.isFinite(fret)) return 0;

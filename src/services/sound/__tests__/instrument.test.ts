@@ -108,9 +108,41 @@ describe('one string, one note', () => {
     const { it: g } = await guitar();
     g.playNote(64, 0, 4, 0.6, 5);
     g.startNote(67, 0.65, 5);
-    const [app, mine] = context.sources;
-    expect(ends(app)).toBe(NOW + 4);
-    expect(ends(mine)).toBeUndefined();
+    const [tune, held] = context.sources;
+    expect(ends(tune)).toBe(NOW + 4);
+    expect(ends(held)).toBeUndefined();
+    // Nor a chord of theirs whose length the app has set: only their own hand moves their fingers.
+    g.stopNote(67);
+    g.playNote(65, 1, 2, 0.6, 5, true);
+    const chord = last();
+    g.playNote(79, 2, 0.1, 0.6);
+    expect([ends(tune), ends(chord)]).toEqual([NOW + 2, NOW + 3]);
+    g.playNote(67, 1.5, 1, 0.6, 5, true);
+    expect(ends(chord)).toBe(NOW + 1.5);
+  });
+  it('with a capo a note goes to the string that has it above it', async () => {
+    const { it: g } = await guitar();
+    g.tuned([40, 45, 50, 55, 59, 64], 3);
+    g.playNote(59, 0, 1, 0.6);
+    expect(g._voices().find((v) => !v.answer)!.string).toBe(3);
+  });
+  it('of several short ones on one string, unpacked late, each is heard that still has its place', async () => {
+    const { it: g, store } = await made(guitarSet(), {}, true, false);
+    await store.get('5.03a1');
+    _resetForTesting();
+    let open = () => {};
+    context.hold = new Promise((done) => (open = done));
+    for (let i = 0; i < 4; i++) g.playNote(67, i * 0.4, 0.12, 0.6, 5);
+    context.currentTime = NOW + 0.15;
+    open();
+    await settle();
+    const starts = context.sources.map((s) => s.starts![0]).sort((a, b) => a - b);
+    expect(starts).toHaveLength(4);
+    expect(starts[0]).toBeCloseTo(NOW + 0.15, 9);
+    // Whole, but over before the next one has the string.
+    const first = context.sources.find((s) => s.starts![0] === starts[0])!;
+    expect(ends(first)!).toBeGreaterThan(NOW + 0.2);
+    expect(ends(first)!).toBeLessThanOrEqual(NOW + 0.4);
   });
   it('a chord without strings takes one each, and none is lost when they run out', async () => {
     const { it: g } = await guitar();
@@ -299,8 +331,11 @@ describe('strings that ring with it', () => {
     context.currentTime = NOW + 1;
     p.startNote(60, 0.65);
     expect(answers()).toHaveLength(1);
+    // For as long as the note it rings with, and no longer.
     p.stopNote(48);
+    expect(ends(answers()[0])!).toBeGreaterThan(NOW + 2);
     p.stopNote(60);
+    expect(ends(answers()[0])!).toBeLessThan(NOW + 1.5);
     context.currentTime = NOW + 4;
     p.startNote(72, 0.65);
     expect(answers()).toHaveLength(1);

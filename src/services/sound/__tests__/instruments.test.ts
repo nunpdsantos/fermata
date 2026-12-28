@@ -30,3 +30,26 @@ describe.each([['piano', piano], ['guitar', guitar]] as const)('the %s', (which,
     voice._resetForTesting();
   });
 }); // prettier-ignore
+it('a list of recordings, or a hall, that did not come is asked for again', async () => {
+  installMockAudioContext(0);
+  const asked: string[] = [];
+  let online = false;
+  vi.stubGlobal('fetch', async (address: string) => {
+    asked.push(address);
+    if (!online && address === piano.room) throw new Error('offline');
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+  });
+  const voice = sampled('piano');
+  voice._resetForTesting();
+  const halls = () => asked.filter((a) => a === piano.room).length;
+  await voice.preload();
+  await vi.waitFor(() => expect(halls()).toBe(1));
+  online = true;
+  const later = performance.now() + 10_001;
+  vi.spyOn(performance, 'now').mockReturnValue(later);
+  await voice.preload();
+  await voice.preload();
+  expect(halls()).toBe(2);
+  vi.restoreAllMocks();
+  voice._resetForTesting();
+});

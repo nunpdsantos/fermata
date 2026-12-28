@@ -171,9 +171,16 @@ function connectWithReverb(node: AudioNode): void {
 export interface InstrumentVoice {
   /**
    * One-shot at `when` seconds from now, released after `duration`. `string`: which of a guitar's strings it is on,
-   * 0 = the lowest; left out, the voice chooses.
+   * 0 = the lowest; left out, the voice chooses. `own`: the learner's hand played it, not the app.
    */
-  playNote(midi: number, when: number, duration: number, velocity: number, string?: number): boolean;
+  playNote(
+    midi: number,
+    when: number,
+    duration: number,
+    velocity: number,
+    string?: number,
+    own?: boolean,
+  ): boolean;
   /** Sustained note-on; pairs with stopNote. */
   startNote(midi: number, velocity: number, string?: number): boolean;
   stopNote(midi: number): void;
@@ -559,6 +566,7 @@ export function playNote(
   config: Partial<SynthConfig> = {},
   startTime?: number, // Optional: schedule at specific AudioContext time
   string?: number, // Optional: the guitar's string, 0 = the lowest
+  own?: boolean, // Optional: the learner's hand, which takes no string from what the app plays
 ): void {
   const ctx = getAudioContext();
   const frequency = getNoteFrequency(note, octave);
@@ -569,7 +577,7 @@ export function playNote(
   const whenOffset = startTime !== undefined ? Math.max(0, startTime - ctx.currentTime) : 0;
   // The app is sounding (wave 3): whichever voice plays it, from its start.
   addSoundSpan(whenOffset, duration + APP_SOUND_RELEASE_S, true);
-  if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume, string)) {
+  if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume, string, own)) {
     return;
   }
 
@@ -1234,6 +1242,8 @@ export interface TimedNote {
   volume?: number;
   /** The guitar's string it is on, 0 = the lowest; left out, the first a hand would use. */
   string?: number;
+  /** Played by the learner over what the app plays: neither stops the other's strings. */
+  own?: boolean;
 }
 
 /**
@@ -1251,7 +1261,7 @@ export function playTimedNotes(
   const ctx = getAudioContext();
   const now = ctx.currentTime;
   for (const n of notes) {
-    playNote(n.note, n.note.octave, n.duration, { ...config, volume: n.volume ?? config.volume ?? DEFAULT_SYNTH_CONFIG.volume }, now + n.at, n.string);
+    playNote(n.note, n.note.octave, n.duration, { ...config, volume: n.volume ?? config.volume ?? DEFAULT_SYNTH_CONFIG.volume }, now + n.at, n.string, n.own);
   }
   if (callbacks && notes.length) {
     const end = Math.max(...notes.map((n) => n.at + n.duration));
