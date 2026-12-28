@@ -10,6 +10,25 @@ export type ViewLoader = () => Promise<{ default: ComponentType }>;
 /** For so long only a sign that something is on its way is shown. */
 const SLOW_MS = 8000;
 
+/** The page starts again within 17 s of a tap (hooks/usePWA.ts); if it has not by then, the button can be tapped once more. */
+const AGAIN_MS = 20_000;
+
+/** "Try again" may ask the server first, which takes seconds: the button says that it is trying. */
+function TryAgain({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  const [trying, setTrying] = useState(false);
+  useEffect(() => {
+    if (!trying) return;
+    const timer = setTimeout(() => setTrying(false), AGAIN_MS);
+    return () => clearTimeout(timer);
+  }, [trying]);
+  return (
+    <Button variant="primary" loading={trying} onClick={() => { setTrying(true); onClick(); }}>
+      {t(trying ? 'common.tryingAgain' : 'common.tryAgain')}
+    </Button>
+  );
+}
+
 /**
  * A view's loading sign; App.tsx also shows it while a shared link's own code
  * is on its way, and Studio (`quiet`: nothing at all for the first second, so
@@ -33,9 +52,7 @@ export function ViewLoadingFallback({ sizeClassName, quiet }: { sizeClassName?: 
         {stage > 1 && (
           <div className="p-6">
             <p className="text-ui mb-4" style={{ color: 'var(--text-muted)' }}>{t('error.slow')}</p>
-            <Button variant="primary" onClick={() => void applyUpdateOrReload()}>
-              {t('common.tryAgain')}
-            </Button>
+            <TryAgain onClick={() => void applyUpdateOrReload()} />
           </div>
         )}
       </div>
@@ -48,12 +65,10 @@ function ViewErrorFallback({ onRetry, sizeClassName }: { onRetry: () => void; si
   return (
     // index.html looks for this mark: no screen yet, so it may start the page again (e2e/start-again.spec.ts).
     <div className={`flex-1 flex items-center justify-center ${sizeClassName ?? ''}`} data-view-missing="">
-      <div className="text-center p-8">
+      <div role="status" className="text-center p-8">
         {/* Tokens, not the stray Tailwind blue / zinc (W11-A). */}
         <p className="text-ui mb-4" style={{ color: 'var(--text-muted)' }}>{t('error.viewError')}</p>
-        <Button variant="primary" onClick={onRetry}>
-          {t('common.tryAgain')}
-        </Button>
+        <TryAgain onClick={onRetry} />
       </div>
     </div>
   );

@@ -179,7 +179,12 @@ export const FretCell = memo(function FretCell({
       data-fret={fret}
       data-string-row={stringIdx}
       role="button"
-      aria-label={exercise?.label ?? ariaLabel ?? t('fretboard.cellLabel', { note: noteLabel, fret, string: 6 - stringIdx })}
+      aria-label={
+        exercise?.label ??
+        ariaLabel ??
+        // Which finger, too, where the dot says it.
+        [t('fretboard.cellLabel', { note: noteLabel, fret, string: 6 - stringIdx }), !positionDot?.context && positionDot?.description].filter(Boolean).join(', ')
+      }
       aria-disabled={exercise?.disabled}
       tabIndex={exercise?.tabIndex}
       onFocus={exercise?.onFocus}

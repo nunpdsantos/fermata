@@ -94,7 +94,7 @@ export function describeShareTarget(target: ShareTarget): string {
   const lang = i18n.language || 'en';
   if (target.lesson) {
     const title = getModuleTitle(target.lesson.moduleId, lang) ?? target.lesson.moduleId;
-    return t('share.target.lesson', { title });
+    return [t('share.target.lesson', { title }), target.inst && t(`share.target.${target.inst}`)].filter(Boolean).join(', ');
   }
   const parts: string[] = [];
   if (target.key || target.scale) {

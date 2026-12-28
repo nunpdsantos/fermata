@@ -492,6 +492,11 @@ body {
     font-size: 18px;
     line-height: 1;
   }
+  /* The hidden word below stays in its button: without this it stood 300 px under
+     the screen, held sideways, and a lesson's check scrolled the page there. */
+  .flip-neck {
+    position: relative;
+  }
   @media (min-width: 440px) and (max-width: 1279px) {
     .flip-neck {
       flex: none;
@@ -1195,6 +1200,18 @@ body {
   .drill-run--read .drill-thumb { gap: 8px; }
   .drill-run--read .feedback { padding: 8px 12px; }
   .drill-run--read .drill-thumb > .drill-feedback { order: 0; }
+  /* Upright on a phone the neck stays at the foot, asked or answered: what was
+     right, and Continue, come into the room above it. On a low screen they take
+     the place of the question's words (release 46). */
+  @media (max-width: 639px) {
+    .drill-run--read .drill-thumb { flex: 1; margin-top: 0; }
+    .drill-run--read .drill-thumb > .drill-feedback { order: -2; }
+    .drill-run--read .drill-thumb > button { order: -1; }
+    .drill-run--read .reading-board { margin-top: auto; }
+  }
+  @media (max-width: 639px) and (max-height: 740px) {
+    .drill-run--read:has(.drill-feedback) .drill-question-prompt > p { display: none; }
+  }
   @media (max-height: 500px) and (min-width: 640px) {
     .drill-content--read { max-width: 1100px; padding-top: 4px; padding-bottom: 4px !important; }
     .drill-run--read { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr); column-gap: 12px; align-content: start; }
