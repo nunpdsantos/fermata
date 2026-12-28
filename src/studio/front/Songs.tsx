@@ -4,7 +4,7 @@ import { band, MARCH, moved } from '../lesson/chords';
 import { useFresh } from '../lesson/fresh';
 import { Choice } from '../lesson/choice';
 import { Voice, type StepProps } from '../lesson/parts';
-import { Bookmark, useLesson } from '../lesson/place';
+import { Bookmark, Slips, useLesson, useSlips } from '../lesson/place';
 import { GAP } from '../lesson/pulse';
 import { InTime, ReadLine } from '../lesson/reading';
 import { beside } from '../lesson/sounds';
@@ -20,7 +20,17 @@ import { DUETS } from './duets';
 import { inTurn, warningOf } from './hard';
 import { lineOf, lineWith } from './excerpt';
 import { LinePick } from './LinePick';
-import { beatIsNext, concertDue, performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
+import {
+  opensInTime,
+  concertDue,
+  performed,
+  showShelf,
+  showSong,
+  songAt,
+  songPlayed,
+  useCourse,
+  useFront,
+} from './front';
 import { GradeRow } from './Grades';
 import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
@@ -176,7 +186,7 @@ function Whole({ song }: { song: Song }) {
   const loose = !!song.loose && !quick;
   /** Left half-way, it goes on from there. */
   const [left] = useState(() => useFront.getState().places[song.id]);
-  const [timed, setTimed] = useState(() => !loose && (left ? !!left.step : beatIsNext(song.id)));
+  const [timed, setTimed] = useState(() => !loose && (left ? !!left.step : opensInTime(song.id)));
   /** The line being played by itself. */
   const [part, setPart] = useState<number | null>(null);
   const [done, setDone] = useState(false);
@@ -191,6 +201,7 @@ function Whole({ song }: { song: Song }) {
     </>
   );
   const { guided, show } = useShown(song.id);
+  const { count, slip } = useSlips();
   const concert = useConcert(song.id);
   const onwards = useNext(song.id, shelfOf(song.id, SONGS));
   const next = concert?.next ?? onwards;
@@ -206,7 +217,7 @@ function Whole({ song }: { song: Song }) {
       setDone(true);
       if (part !== null) return;
       // Its notes at any pace are one thing, with the beat another: the list says which.
-      songPlayed(song.id, timed || loose);
+      songPlayed(song.id, timed || loose, count.of);
       // Both ways of playing it are done: the next time it begins anew.
       if (!timed && !loose) return;
       songAt(song.id);
@@ -251,54 +262,56 @@ function Whole({ song }: { song: Song }) {
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="songs" data-step={timed ? 'time' : 'pace'}>
       <div className="ft-scroll" ref={page} key={screen}>
-        <Choice.Provider value={choice}>
-          {timed ? (
-            <InTime
-              {...props}
-              {...both}
-              label={say.time.label}
-              tunes={[tune]}
-              paces={PACES.map((p) => p * slow)}
-              band={
-                song.band
-                  ? part === null
-                    ? (gap, lead) => band(MARCH, home, gap, lead)
-                    : undefined
-                  : played.bass &&
-                    ((gap, lead) => beside(played.bass!.line, played.bass!.low(octave.low), gap, lead))
-              }
-              guided={guided}
-              missed={
-                part === null && song.lines.length > 1
-                  ? (i) => ({
-                      id: 'part',
-                      label: w('Just this line', 'Só esta linha', 'Solo esta línea'),
-                      run: () => to(false, lineWith(song, i)),
-                    })
-                  : undefined
-              }
-              won={won}
-              wonCopy={wonCopy}
-            />
-          ) : (
-            <Bookmark.Provider value={mark}>
-              <ReadLine
+        <Slips.Provider value={slip}>
+          <Choice.Provider value={choice}>
+            {timed ? (
+              <InTime
                 {...props}
-                {...(loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
-                label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
-                ask={guided ? tap : say.read}
+                {...both}
+                label={say.time.label}
+                tunes={[tune]}
+                paces={PACES.map((p) => p * slow)}
+                band={
+                  song.band
+                    ? part === null
+                      ? (gap, lead) => band(MARCH, home, gap, lead)
+                      : undefined
+                    : played.bass &&
+                      ((gap, lead) => beside(played.bass!.line, played.bass!.low(octave.low), gap, lead))
+                }
                 guided={guided}
-                show={show}
-                gap={GAP * 0.8 * slow}
-                copy={name}
-                lines={played.lines.map((l) => l.notes.length)}
+                missed={
+                  part === null && song.lines.length > 1
+                    ? (i) => ({
+                        id: 'part',
+                        label: w('Just this line', 'Só esta linha', 'Solo esta línea'),
+                        run: () => to(false, lineWith(song, i)),
+                      })
+                    : undefined
+                }
                 won={won}
                 wonCopy={wonCopy}
-                known
               />
-            </Bookmark.Provider>
-          )}
-        </Choice.Provider>
+            ) : (
+              <Bookmark.Provider value={mark}>
+                <ReadLine
+                  {...props}
+                  {...(loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
+                  label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
+                  ask={guided ? tap : say.read}
+                  guided={guided}
+                  show={show}
+                  gap={GAP * 0.8 * slow}
+                  copy={name}
+                  lines={played.lines.map((l) => l.notes.length)}
+                  won={won}
+                  wonCopy={wonCopy}
+                  known
+                />
+              </Bookmark.Provider>
+            )}
+          </Choice.Provider>
+        </Slips.Provider>
       </div>
       <Way
         steps={loose ? 1 : 2}

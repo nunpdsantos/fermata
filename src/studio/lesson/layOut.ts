@@ -43,6 +43,8 @@ export interface Head {
 }
 /** One staff space, in the drawing's own units. */
 export const S = 10;
+/** A score of more bars than this is too long to be heard in one breath: it is said a bar at a time (SpokenBars.tsx). */
+export const MANY_BARS = 4;
 export const CLEF_ROOM = 4;
 /** Two staves: from the bottom line of the upper to that of the lower, in staff spaces. */
 export const LOWER = -8.5;

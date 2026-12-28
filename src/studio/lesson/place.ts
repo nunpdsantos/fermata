@@ -1,6 +1,7 @@
-import { createContext } from 'react';
+import { createContext, useState } from 'react';
 import { create } from 'zustand';
 import { trialIn, type TrialLesson } from '../../state/bootView';
+import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { LESSON_KEY, readPlace, type Place } from '../courseSave';
 import { useStudio } from '../session';
@@ -152,7 +153,7 @@ const save = ({ open, at }: Lessons, was?: Lessons) => {
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
-    /* Optional */
+    lost();
   }
 };
 if (useLesson.getState().open) save(useLesson.getState());
@@ -171,6 +172,12 @@ export const keepNote = (note: number) => {
 };
 /** Told of every time a screen says that something was wrong: how well an exercise went (practice/Practice.tsx), and what grade somebody reads in (front/Placement.tsx). */
 export const Slips = createContext<() => void>(() => undefined);
+/** To count them: how many so far, and what to hand to `Slips.Provider`. */
+export function useSlips() {
+  const [count] = useState(() => ({ of: 0 }));
+  const [slip] = useState(() => () => void count.of++);
+  return { count, slip };
+}
 /** Where a page left half-way goes on from, and how to keep that: an exercise has neither. */
 export const Bookmark = createContext<{ from: number; keep: (note: number) => void }>({
   from: 0,

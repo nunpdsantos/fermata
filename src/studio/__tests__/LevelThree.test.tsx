@@ -141,7 +141,7 @@ describe('The dot', () => {
     await click('1½ beats');
     expect(heading()).toBe('✗No, 3 beats');
     // Whoever hears the page is told the figure, not the answer.
-    expect(staff()).toBe('Staff: on line 1 · dotted half note');
+    expect(staff()).toBe('Staff: treble clef. on line 1 · dotted half note');
   });
   it('gives "Ode to Joy" its own rhythm', async () => {
     open('dot', 'play');

@@ -9,6 +9,7 @@ import {
   isLong,
   layOut,
   LOWER,
+  MANY_BARS,
   S,
   type Look,
   type Size,
@@ -17,6 +18,7 @@ import {
 import { NoteShape, Slurs, Ties } from './NoteShape';
 import type { Change } from './pulse';
 import type { Clef, OneClef } from './staff';
+import { SpokenBars } from './SpokenBars';
 import { usePlaces } from './usePlaces';
 import { useStaffWords } from './useStaffWords';
 
@@ -189,6 +191,12 @@ export function Score({
         lasts(n.beats) +
         (look(i) === 'wrong' ? ' ✗' : ''),
   );
+  /** What is too long to be heard in one breath is said a bar at a time. */
+  const bars = said.reduce<string[]>((all, one, i) => {
+    if (!i || placed[i].bar) return [...all, one];
+    return [...all.slice(0, -1), all.at(-1) + ', ' + one];
+  }, []);
+  const byBar = !pick && !beside && bars.length > MANY_BARS;
   const window = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
   // The clef stays; the notes move up to it when the next ones are about to run out of sight.
@@ -251,14 +259,18 @@ export function Score({
                 : undefined,
           } as CSSProperties
         }
-        role={pick ? 'group' : 'img'}
+        role={pick || byBar ? 'group' : 'img'}
         tabIndex={long ? 0 : undefined}
         aria-label={
           w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
-          (clef ? clefs[grand ? clef : first[0]] + '. ' : '') +
+          clefs[grand ? clef : first[0]] +
+          (eight && !grand && first[0] === 'treble'
+            ? w(', an octave lower', ', uma oitava abaixo', ', una octava más abajo')
+            : '') +
+          '. ' +
           (key || '') +
           (meter ? figures.join('/') + '. ' : '') +
-          said.join(', ') +
+          (byBar ? bars.length + w(' bars', ' compassos', ' compases') : said.join(', ')) +
           (beside
             ? '. ' +
               (other.low
@@ -269,6 +281,7 @@ export function Score({
           (guides ? '. ' + guides.map((g, i) => `${g.name}: ${where(found.guides[i])}`).join(', ') : '')
         }
       >
+        {byBar && <SpokenBars bars={bars} />}
         <div>
           <svg viewBox={`0 0 ${width * S} ${height * S}`} aria-hidden="true">
             {placed.map(({ left, wide }, i) => {

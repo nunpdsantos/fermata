@@ -523,7 +523,7 @@ describe('home', () => {
       performed('joy');
       openHome();
     });
-    expect(screen.getByText(/You ended it with/).textContent).toBe('You ended it with Ode to Joy.');
+    expect(screen.getByText(/You ended it with/).textContent).toBe('You ended it with Ode to Joy, first half.');
     expect(calls()).toBe(1);
     expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).concerts).toEqual({ 1: 'joy' });
     await click('Go on to grade 2');

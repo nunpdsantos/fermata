@@ -20,6 +20,7 @@ import {
 import { Grades } from './Grades';
 import { LESSONS } from '../lesson/place';
 import { rowsOf } from './dayPlan';
+import { PART } from './opening';
 import { SONGS } from './tunes';
 import { useThing, useToday, useWon } from './useToday';
 
@@ -43,11 +44,12 @@ export function Today() {
   const next = open.find((r) => thing(r).on) ?? open[0];
   const now = next && thing(next);
   const ticks = rows.filter((r) => r.done).length;
-  /** Everything in the grade has been done, today or before. */
-  const all = lessonsIn(grade).every(done) && !practice;
   const up = READY.find((g) => g > grade);
   /** The piece it ends with, played already or still to choose. */
   const concert = useFront((s) => s.concerts)[grade];
+  /** Everything in the grade has been done, today or before. After the last concert there is still something for each day (`daily` in dayPlan.ts). */
+  const all = lessonsIn(grade).every(done) && !practice && !(concert && !up && rows.length);
+  const part = concert && PART[concert];
   const ending = [...SONGS, ...DUETS].find((s) => s.id === concert)?.name;
   /** The way in for those who play: how far that lesson was left. */
   const { step, runs, done: played } = places.key;
@@ -135,13 +137,14 @@ export function Today() {
             {ending ? (
               <>
                 {w('You ended it with ', 'Acabaste-o com ', 'Lo has terminado con ')}
-                <cite>{typeof ending === 'string' ? ending : w(...ending)}</cite>.
+                <cite>{typeof ending === 'string' ? ending : w(...ending)}</cite>
+                {part && ', ' + w(...part)}.
               </>
             ) : (
               w(
-                'End it with a concert: one piece, whole, for someone.',
-                'Acaba com um concerto: uma peça inteira, para alguém.',
-                'Termina con un concierto: una pieza entera, para alguien.',
+                'End it with a concert: one piece, played for someone.',
+                'Acaba com um concerto: uma peça, tocada para alguém.',
+                'Termina con un concierto: una pieza, tocada para alguien.',
               )
             )}
           </p>

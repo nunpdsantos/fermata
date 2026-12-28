@@ -235,6 +235,19 @@ const Pluck = ({ x, y }: Turned) => (
     ))}
   </>
 );
+/** The tremolo: the thumb on a low string, and the three fingers one after another on the thinnest. */
+const Tremolo = ({ x, y }: Turned) => (
+  <>
+    <circle cx={x(150)} cy={75} r={62} fill="color-mix(in srgb, var(--ft-rule) 45%, transparent)" />
+    {STRINGS.map((i) => (
+      <line key={i} x1={14} x2={286} y1={y(i)} y2={y(i)} stroke="currentColor" strokeWidth={3.4 - i * 0.45} />
+    ))}
+    <Dot x={x(206)} y={y(1)} text="p" />
+    {['a', 'm', 'i'].map((name, i) => (
+      <Dot key={name} x={x(106 + i * 32)} y={y(5)} text={name} />
+    ))}
+  </>
+);
 /** Along the strings, the guitar cut across: the forearm on its edge, the wrist straight and off the wood. */
 const Arm = () => (
   <>
@@ -435,6 +448,8 @@ export function Drawing({ name }: { name: Picture }) {
         <GuitarSit />
       ) : name === 'pluck' ? (
         <Pluck {...turned} />
+      ) : name === 'tremolo' ? (
+        <Tremolo {...turned} />
       ) : name === 'arm' ? (
         <Arm />
       ) : name === 'fret' ? (

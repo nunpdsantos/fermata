@@ -47,6 +47,7 @@ export function useThing() {
   const left = useFront((s) => s.left);
   const guitar = useAppStore((s) => s.instrument !== 'piano');
   const songs = useFront((s) => s.places);
+  const timed = useFront((s) => s.timed);
   const note = useFront((s) => s.note);
   const { places, part } = useCourse();
   const on = w('Carry on', 'Continuar', 'Continuar');
@@ -58,7 +59,7 @@ export function useThing() {
       return {
         name: typeof name === 'string' ? name : w(...name),
         kind: what,
-        over: slot === 'again' ? `${what} · ${again}` : what,
+        over: slot === 'again' || timed.includes(id as SongId) ? `${what} · ${again}` : what,
         on: songs[id as SongId]
           ? on
           : beatIsNext(id as SongId) && w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso'),

@@ -6,6 +6,10 @@
  */
 import { soundingOf, type Duet } from './duet';
 
+/** The open strings of a guitar as it is mostly tuned, from the thickest: the sixth. Places that are written down are for these. */
+export const STRINGS = [40, 45, 50, 55, 59, 64];
+export const isStandard = (opens: readonly number[]) => opens.every((n, i) => n === STRINGS[i]);
+
 interface Place {
   row: number;
   fret: number;

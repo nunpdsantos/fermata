@@ -10,6 +10,7 @@ import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import { finishTune, showPlacing, showTune, tuneAt, useFront } from './front';
 import { ODE, ODE_BEATS } from './ode';
+import { useLost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { requestYourData } from '../../state/settingsRequest';
 import { WholePiano } from './WholePiano';
@@ -30,6 +31,7 @@ export default function FirstTune() {
   const tune = ODE.map(octave.at);
   const finished = found === tune.length;
   const { now, piano } = player;
+  const refused = useLost((s) => s.lost);
   const setInstrument = useAppStore((s) => s.setInstrument);
   /** A wrong key is not a wrong string: with the other instrument it is forgotten. */
   const miss = slip?.piano === piano ? slip.n : null;
@@ -91,11 +93,12 @@ export default function FirstTune() {
                     'la primera línea. Beethoven.',
                   )}
                   <small>
-                    {w(
-                      'Kept on this device. Save a copy in Settings.',
-                      'Fica neste aparelho. Guarda uma cópia nas Definições.',
-                      'Queda en este aparato. Guarda una copia en Ajustes.',
-                    )}
+                    {!refused &&
+                      w(
+                        'Kept on this device. Save a copy in Settings.',
+                        'Fica neste aparelho. Guarda uma cópia nas Definições.',
+                        'Queda en este aparato. Guarda una copia en Ajustes.',
+                      )}
                   </small>
                 </>
               )

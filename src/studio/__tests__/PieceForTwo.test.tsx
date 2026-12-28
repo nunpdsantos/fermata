@@ -14,7 +14,7 @@ import { FEELS } from '../lesson/pulse';
 import { momentsOf, pressesOf, wholeOf, type Duet, type Hand } from '../lesson/duet';
 import { unplayed, useLesson } from '../lesson/place';
 import { PACES } from '../lesson/staff';
-import { all, click, heading, performTwo, press, reset } from './helpers/lessonDriver';
+import { all, click, copy, heading, performTwo, press, reset } from './helpers/lessonDriver';
 
 reset();
 const learned = (...ids: SongId[]) =>
@@ -201,8 +201,29 @@ describe('a piece for two hands', () => {
     await click('Left');
     await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
     expect([heading(), known()]).toEqual(['✓One part, in time!', []]);
-    // The way on is lit all the same: it is a step on the way.
-    expect(document.querySelector('.ft-foot [data-ready]')).toBeTruthy();
+    // What is lit is what comes next in this piece, never the way out of it.
+    expect(document.querySelector('.ft-foot [data-ready]')).toBeNull();
+    const lit = () => document.querySelector('.ft-actions [data-call]')!.textContent;
+    expect(lit()).toBe('Right hand');
+    await click('Right hand');
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['right'] });
+    expect([lit(), known()]).toEqual(['Both hands', []]);
+    await click('Both hands');
+    await performTwo('Start', whole, pace('hands-mary'));
+    expect(known()).toEqual(['hands-mary']);
+    cleanup();
+  });
+  it('with a mouse, where two keys cannot be pressed at once, one hand and then the other is the piece', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const whole = wholeOf(piece('hands-mary').lines);
+    open('hands-mary');
+    for (let i = 0; i < 3; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['right'] });
+    expect([copy(), known()]).toEqual(['Now the other one.', []]);
+    await click('Left hand');
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
+    expect([heading(), known()]).toEqual(['✓You played it!', ['hands-mary']]);
+    vi.unstubAllGlobals();
   });
   it('left half-way, it goes on from the line and the way of playing it was left in', async () => {
     const { lines } = piece('hands-star');

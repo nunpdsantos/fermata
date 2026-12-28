@@ -15,9 +15,6 @@ import type { Said } from '../front/course';
 import type { Tune, Sound } from '../lesson/staff';
 import type { HandStep } from './skills';
 
-/** The open strings, from the thickest: the sixth. The places below are written down for these. */
-export const STRINGS = [40, 45, 50, 55, 59, 64];
-export const isStandard = (opens: readonly number[]) => opens.every((n, i) => n === STRINGS[i]);
 /** A string, counted from the lowest, and a fret. */
 export interface Stop {
   row: number;
@@ -38,6 +35,7 @@ export type Picture =
   | 'guitar-sit'
   | 'arm'
   | 'pluck'
+  | 'tremolo'
   | 'fret'
   | 'barre'
   | 'fifth'
@@ -870,7 +868,11 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           beats: quarters(12),
           under: 'pimapimapima',
           on: '301030013010',
-          ask: ['C, G7, and back to C', 'C, G7, e de volta a C', 'C, G7, y vuelta a C'],
+          ask: [
+            'C, G7, and back to C',
+            'Dó (C), Sol7 (G7), e volta a Dó',
+            'Do (C), Sol7 (G7), y vuelta a Do',
+          ],
           copy: [
             'Move the fingers together, not one by one.',
             'Muda os dedos juntos, não um a um.',
@@ -907,9 +909,9 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           ],
           ask: ['Soft, then loud', 'Suave, depois forte', 'Suave, luego fuerte'],
           copy: [
-            'Loud comes from weight, not from speed.',
-            'O forte vem do peso, não da pressa.',
-            'Lo fuerte viene del peso, no de la prisa.',
+            'p is soft, f is loud. Keep the same beat.',
+            'p é suave, f é forte. A pulsação não muda.',
+            'p es suave, f es fuerte. El pulso no cambia.',
           ],
         },
         {
@@ -979,9 +981,9 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           ],
           ask: ['Free and soft, rest and loud', 'Sem apoio, e com apoio', 'Tirando, luego apoyando'],
           copy: [
-            'A rest stroke sings out over the others.',
-            'O toque apoiado ouve-se por cima dos outros.',
-            'El apoyado se oye por encima de los demás.',
+            'Here p is soft and f is loud, not a finger.',
+            'Aqui p é suave e f é forte, não é um dedo.',
+            'Aquí p es suave y f es fuerte, no un dedo.',
           ],
         },
         {
@@ -1468,10 +1470,14 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['Once more, and look', 'Outra vez, e repara', 'Otra vez, y fíjate'],
-        picture: 'pluck',
+        picture: 'tremolo',
         points: [
           ['a, m and i were all as loud', 'a, m e i soaram todos igual', 'a, m e i sonaron todos igual'],
-          ['The thumb did not wait', 'O polegar não fez esperar', 'El pulgar no hizo esperar'],
+          [
+            'The thumb came in time after i',
+            'O polegar entrou a tempo depois do i',
+            'El pulgar entró a tiempo tras la i',
+          ],
         ],
       },
     ],
@@ -1572,7 +1578,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       },
       {
         is: 'look',
-        ask: ['And the next day', 'E no dia seguinte', 'Y al día siguiente'],
+        ask: ['And tomorrow, this', 'E amanhã, isto', 'Y mañana, esto'],
         picture: 'slow',
         points: [
           [
@@ -1636,7 +1642,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       },
       {
         is: 'look',
-        ask: ['And the next day', 'E no dia seguinte', 'Y al día siguiente'],
+        ask: ['And tomorrow, this', 'E amanhã, isto', 'Y mañana, esto'],
         picture: 'slow',
         points: [
           [

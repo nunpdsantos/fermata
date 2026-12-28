@@ -10,7 +10,7 @@ import { useAppStore } from '../../state/store';
 import { Actions, Page, type Action, type StepProps } from '../lesson/parts';
 import { tone } from '../music';
 import { useWords } from '../words';
-import { STRINGS } from './hands';
+import { STRINGS } from '../lesson/strings';
 import './hands.css';
 
 /** The last few notes heard, the newest last. */

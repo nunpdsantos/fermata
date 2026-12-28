@@ -458,9 +458,10 @@ export const EARNED = {
   'thumb-scales': 'ground',
   'thumb-minor': 'broken',
   'thumb-study': 'broken',
-  'thumb-landler': 'round',
   'thumb-dark': 'dominant',
   'thumb-carcassi': 'close',
+  // Its top notes are at the seventh fret: with the exercise in the fifth position (hand.far).
+  'thumb-landler': 'close',
   'thumb-study14': 'travel',
   'thumb-minuet': 'whole',
 } as const satisfies Record<string, LessonId>;

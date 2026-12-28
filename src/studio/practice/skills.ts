@@ -866,6 +866,13 @@ export const SKILLS: readonly Skill[] = [
         guitar: ['Thumb and finger at once', 'Polegar e dedo juntos', 'Pulgar y dedo a la vez'],
       },
       {
+        id: 'hand.plan',
+        once: true,
+        grade: 2,
+        after: 'turns',
+        name: ['How to learn a piece', 'Como estudar uma peça', 'Cómo estudiar una pieza'],
+      },
+      {
         id: 'hand.quiet',
         grade: 2,
         after: 'piece',
@@ -945,13 +952,6 @@ export const SKILLS: readonly Skill[] = [
         after: 'travel',
         name: ['Leaps', 'Saltos', 'Saltos'],
         guitar: ['Changing position', 'Mudar de posição', 'Cambiar de posición'],
-      },
-      {
-        id: 'hand.plan',
-        once: true,
-        grade: 5,
-        after: 'whole',
-        name: ['How to learn a piece', 'Como estudar uma peça', 'Cómo estudiar una pieza'],
       },
     ],
   },

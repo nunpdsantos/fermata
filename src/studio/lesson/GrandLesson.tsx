@@ -86,7 +86,7 @@ export default function GrandLesson() {
                 shown: [{ n, name: name(n) }],
                 options: all.map((label) => ({ label })),
                 right,
-                yes: say.yes + name(n),
+                yes: all[right] + ': ' + name(n),
                 no:
                   w('No, ', 'Não, ', 'No, ') +
                   (right
@@ -135,7 +135,11 @@ export default function GrandLesson() {
             ask={w('Play it high, then low', 'Toca no agudo e no grave', 'Toca en agudo y en grave')}
             copy={song}
             lines={ANSWERED.map((l) => l.notes.length)}
-            won={w('One tune, two hands', 'Uma melodia, duas mãos', 'Una melodía, dos manos')}
+            won={
+              props.player.piano
+                ? w('One tune, two hands', 'Uma melodia, duas mãos', 'Una melodía, dos manos')
+                : w('One tune, two staves', 'Uma melodia, duas pautas', 'Una melodía, dos pentagramas')
+            }
             wonCopy={song}
             meter
             end

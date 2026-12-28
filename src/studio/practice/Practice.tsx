@@ -17,16 +17,20 @@ interface Props {
    * or on another, and a last screen says which have been.
    */
   parts?: readonly string[];
+  /** The part that only the learner can judge, by its place. */
+  own?: number;
   /** The screens that have to be done for the step to count, on the day or on another, where the last one does not put the rest together. */
   needs?: readonly string[];
 }
 /** What a review ends with: its parts, those done with a ✓, and any of them to go back to. */
 function Account({
   names,
+  own,
   played,
   go,
 }: {
   names: readonly string[];
+  own?: number;
   played: readonly number[];
   go: (to: number) => void;
 }) {
@@ -60,7 +64,9 @@ function Account({
                   {name}
                   <small>
                     {done
-                      ? w('Done', 'Feita', 'Hecha')
+                      ? i === own
+                        ? w('Done, by your own ear', 'Feita, pelo teu ouvido', 'Hecha, según tu oído')
+                        : w('Done', 'Feita', 'Hecha')
                       : w('Not done yet', 'Ainda por fazer', 'Aún sin hacer')}
                   </small>
                 </span>
@@ -73,21 +79,23 @@ function Account({
     </Page>
   );
 }
+/** What went wrong in an exercise that was left before its end: it still counts when that is played. */
+const unfinished = new Map<PracticeId, number>();
 /**
  * One step of a skill, made fresh each time. Its last screen puts together what
  * the others ask for: once that has been done the step has, however it is left.
  * Left before that, it opens again at the same screen. With `parts`, or with
  * `needs`, it is done when those have been, and opens again at the first still to do.
  */
-export function Practice({ id, player, screens, parts, needs }: Props) {
+export function Practice({ id, player, screens, parts, own, needs }: Props) {
   const { w } = useWords();
   const asked = Object.keys(screens).filter((s) => screens[s]);
   const steps = parts ? [...asked, 'account'] : asked;
   const must = asked.map((_, i) => i).filter((i) => parts || needs?.includes(asked[i]));
   const counted = useRef(false);
   /** How often it went wrong: that is when it comes back (front/dayPlan.ts). */
-  const slips = useRef(0);
-  const slip = useCallback(() => void slips.current++, []);
+  const slips = useRef(unfinished.get(id) ?? 0);
+  const slip = useCallback(() => void unfinished.set(id, ++slips.current), [id]);
   const [played, setPlayed] = useState<readonly number[]>(() => {
     const was = partsOf(id);
     return must.filter((i) => (was >> i) & 1);
@@ -110,7 +118,7 @@ export function Practice({ id, player, screens, parts, needs }: Props) {
         screens={
           {
             ...screens,
-            account: () => <Account names={parts!} played={played} go={go} />,
+            account: () => <Account names={parts!} own={own} played={played} go={go} />,
           } as Record<string, (props: StepProps) => ReactNode>
         }
         label={w('Steps', 'Passos', 'Pasos')}
@@ -134,6 +142,7 @@ export function Practice({ id, player, screens, parts, needs }: Props) {
             partDone(id);
           } else if (!last) return;
           counted.current = true;
+          unfinished.delete(id);
           practise(id, slips.current, asked.length);
         }}
       />

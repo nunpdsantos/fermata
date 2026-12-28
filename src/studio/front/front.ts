@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { create } from 'zustand';
 import { frontIn, levelIn, songIn } from '../../state/bootView';
+import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, openLesson, partOf, useLesson } from '../lesson/place';
@@ -38,6 +39,7 @@ import {
   plan,
   readDay,
   readWhen,
+  songKept,
   ticked,
   type Day,
   type Kind,
@@ -282,7 +284,7 @@ const keep = (change: Partial<Front>) => {
       }),
     );
   } catch {
-    /* Optional */
+    lost();
   }
 };
 /** How far the first tune is, and the screen a step is at: where they go on from, opened again. */
@@ -381,6 +383,7 @@ export function learner(): Learner {
     steps: ofInstrument(steps, guitar),
     passed: PRACTICES.map((s) => s.id).filter((id) => passed.includes(ownId(id, guitar))),
     when: ofInstrument(when, guitar),
+    days: when,
     known,
     timed,
     done: ({ open }) => (open === 'tune' ? played : !!at[open].done),
@@ -522,13 +525,24 @@ export function useCourse() {
 /** Opens a lesson, or the first tune, which is one of them. */
 export const begin = ({ open }: Pick<Lesson, 'open'>) =>
   open === 'tune' ? showTune(true) : openLesson(open);
+/** A song opens with the beat when that is what is left of it, or when it comes back: from cold, as at a concert. */
+export const opensInTime = (id: SongId) =>
+  beatIsNext(id) || (isToday(id) && useFront.getState().timed.includes(id));
+/** One of today's things. */
+export const isToday = (id: SongId) => {
+  const { today } = useFront.getState();
+  return today?.day === dayOf() && Object.values(today.of).some((of) => of.some((t) => t.id === id));
+};
+/** Enough of a long piece for one day: the rest of it is another day's. */
+export const songToday = (id: SongId) => tick('song', id);
 /** Played whole at one's own pace: what is still to come of it is the beat. */
 export const beatIsNext = (id: SongId) => {
   const { known, timed } = useFront.getState();
   return known.includes(id) && !timed.includes(id);
 };
-export const songPlayed = (id: SongId, beat = true) => {
-  const { known, timed } = useFront.getState();
+export const songPlayed = (id: SongId, beat = true, slips = 0) => {
+  const { known, timed, when } = useFront.getState();
+  if (beat) keep({ when: { ...when, [id]: songKept(when[id], dayOf(), slips) } });
   // Played whole before at one's own pace, it is the beat that was still to come.
   if (beat || !known.includes(id)) tick('song', id);
   if (known.includes(id) && (!beat || timed.includes(id))) return;
@@ -540,7 +554,13 @@ export const songPlayed = (id: SongId, beat = true) => {
 /** A piece was played whole, with the beat: once all the rest of its grade is done, the first such piece is what the grade ends with. */
 export const performed = (id: SongId) => {
   const grade = gradeOf(id);
-  if (concertDue(grade)) keep({ concerts: { ...useFront.getState().concerts, [grade]: id } });
+  if (!concertDue(grade)) return;
+  const { concerts, today } = useFront.getState();
+  // That was the day: what there still is after the last grade begins tomorrow.
+  keep({
+    concerts: { ...concerts, [grade]: id },
+    ...(today && { today: { ...today, of: { ...today.of, [grade]: [] } } }),
+  });
 };
 /** Everything in a grade has been done but the piece it ends with. */
 export function concertDue(grade: Grade) {

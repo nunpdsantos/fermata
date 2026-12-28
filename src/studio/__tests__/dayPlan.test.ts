@@ -7,6 +7,7 @@ import {
   readDay,
   readWhen,
   rowsOf,
+  songKept,
   SPACES,
   ticked,
   type Learner,
@@ -118,10 +119,6 @@ describe('the plan', () => {
     expect(song({ known: [a], timed: [], halfway: [b] })).toBe(b);
     expect(song({ known: [first], timed: [first] })).not.toBe(first);
   });
-  it('gives nothing once all of the grade has been done', () => {
-    const all = Object.fromEntries(PRACTICES.map((s) => [s.id, 1]));
-    expect(plan(learner(COURSE.length, { steps: all, level: LEVELS.length - 1 }), DAY)).toEqual([]);
-  });
 });
 
 describe('followed day after day', () => {
@@ -137,7 +134,11 @@ describe('followed day after day', () => {
         const from = day;
         who = { ...who, level: LEVELS.findIndex((l) => l.grade === grade) };
         const warm: (string | undefined)[] = [];
-        for (let things = plan(who, day); things.length; things = plan(who, ++day)) {
+        /** All of the grade: after the last one the days go on. */
+        const over = () =>
+          PRACTICES.every((s) => s.grade !== grade || s.extra || who.steps[s.id]) &&
+          COURSE.every((l) => LEVELS[l.level].grade !== grade || done.has(l.open));
+        for (let things = plan(who, day); !over(); things = plan(who, ++day)) {
           expect(things.length, `grade ${grade}, day ${day - from}`).toBeGreaterThanOrEqual(3);
           expect(things.length).toBeLessThanOrEqual(4);
           expect(day - from, `grade ${grade} has an end`).toBeLessThan(40);
@@ -176,6 +177,49 @@ describe('followed day after day', () => {
       }
     },
   );
+});
+
+describe('after the last grade', () => {
+  const steps = Object.fromEntries(PRACTICES.map((s) => [s.id, 1]));
+  const all: Learner = { ...learner(1), level: LEVELS.length - 1, steps, done: () => true };
+  it('there is still something each day: the hands, something to read, something else, and a piece', () => {
+    const seen = new Set<string | undefined>();
+    let { when } = all;
+    for (let day = DAY; day < DAY + 14; day++) {
+      const things = plan({ ...all, when }, day);
+      const of = (slot: string) => things.find((t) => t.slot === slot)?.id;
+      expect(of('warm')).toMatch(/^hand\./);
+      expect(of('owed')).toMatch(/^read\./);
+      expect(of('again')).toMatch(/^(rhythm|ear|sing|build)\./);
+      expect(of('song')).toBeTruthy();
+      expect(new Set(things.map((t) => t.id)).size).toBe(4);
+      for (const { id } of things.slice(0, 3))
+        when = { ...when, [id!]: kept(when[id as PracticeId], day, 0, 4) };
+      seen.add(of('owed'));
+    }
+    // A fortnight reads more than a handful of things.
+    expect(seen.size).toBeGreaterThan(5);
+  });
+  it('a song played with the beat comes back: after a week, or sooner if it did not go at the first try', () => {
+    expect(songKept(undefined, DAY, 0)).toEqual([DAY, 2]);
+    expect(songKept(undefined, DAY, 2)).toEqual([DAY, 1]);
+    const [id] = (Object.keys(EARNED) as SongId[]).filter((id) => gradeOf(id) === 5 && !/^(hands|thumb)-/.test(id));
+    const who: Learner = { ...all, known: [id], timed: [id], days: { [id]: [DAY - 7, 2] } };
+    const song = (day: number) => plan(who, day).find((t) => t.slot === 'song')!.id;
+    // One day in three is for one of those; the others for what is new.
+    const days = [0, 1, 2].map((i) => song(DAY + i));
+    expect(days.filter((x) => x === id)).toHaveLength(1);
+    expect(plan({ ...who, days: { [id]: [DAY - 3, 2] } }, DAY + 1).some((t) => t.id === id)).toBe(false);
+  });
+  it('an earlier grade has no such days: the next one is there', () => {
+    const level = LEVELS.findIndex((l) => l.grade === 2);
+    expect(plan({ ...all, level }, DAY)).toEqual([]);
+  });
+  it('what came back well three times leaves its place to what is harder', () => {
+    const old = { 'read.five': [DAY - 60, 3], 'ear.duet': [DAY - 40, 0] } as Learner['when'];
+    const when = { ...Object.fromEntries(PRACTICES.map((s) => [s.id, [DAY, 4]])), ...old };
+    expect(plan({ ...all, when }, DAY).find((t) => t.slot === 'again')!.id).toBe('ear.duet');
+  });
 });
 
 describe('a thing that is done', () => {

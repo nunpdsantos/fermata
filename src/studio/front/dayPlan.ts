@@ -39,6 +39,11 @@ export const SPACES = [1, 3, 7, 16, 35] as const;
 /** The day an exercise was last done, and which of the spaces comes after it. */
 export type Kept = readonly [day: number, space: number];
 export type When = Partial<Record<PracticeId, Kept>>;
+/** The same of a song, from the day it was played with the beat. */
+export type SongDays = Partial<Record<SongId, Kept>>;
+/** A song comes back after a week, or after three days if it did not go at the first try; then as an exercise does. */
+export const songKept = (was: Kept | undefined, day: number, slips: number): Kept =>
+  was ? kept(was, day, slips, 1) : [day, slips ? 1 : 2];
 /**
  * It has been done today, with so many slips in so many screens. More than two
  * a screen and it is back tomorrow; more than one, after as long as last time.
@@ -50,11 +55,13 @@ export function kept(was: Kept | undefined, day: number, slips: number, screens:
   return [day, early || slips > screens ? was[1] : Math.min(was[1] + 1, SPACES.length - 1)];
 }
 /** What was saved of it, each on its own. */
-export function readWhen(saved: unknown): Written<Kept> {
+export function readWhen(saved: unknown): Written<Kept> & SongDays {
   const all = Object.entries(saved && typeof saved === 'object' ? saved : {});
   const good = (v: unknown): v is Kept =>
     Array.isArray(v) && v.length === 2 && v.every(Number.isInteger) && v[0] > 0 && v[1] in SPACES;
-  return Object.fromEntries(all.filter(([id, v]) => good(v) && OWN_IDS.some((own) => own === id)));
+  return Object.fromEntries(
+    all.filter(([id, v]) => good(v) && (OWN_IDS.some((own) => own === id) || Object.hasOwn(EARNED, id))),
+  );
 }
 
 const SLOTS = ['warm', 'again', 'owed', 'lesson', 'with', 'song'] as const;
@@ -91,6 +98,8 @@ export interface Learner {
   /** Songs left half-way, the latest one last. */
   halfway: readonly SongId[];
   way: Way;
+  /** When each song was last played with the beat. */
+  days?: SongDays;
 }
 /** Exercises for the fingers: one of them warms up (their ids begin so). */
 const isHand = ({ id }: Pick<Step, 'id'>) => id.startsWith('hand.');
@@ -123,11 +132,16 @@ const withOf = (lesson: Lesson | undefined, { steps, passed }: Learner): Step | 
       !isHand(s),
   );
 };
-/** How long ago the time of an exercise came; undefined before it has. One done before anybody wrote down when has waited least. */
-function waited({ id }: Step, { steps, when }: Learner, day: number) {
+/**
+ * How long ago the time of an exercise came; undefined before it has. One done before anybody wrote down when has waited
+ * least. One from two grades down that has come back well three times is known: it leaves its place to what is harder.
+ */
+const KNOWN = 3;
+function waited({ id, grade }: Step, { steps, when, level }: Learner, day: number) {
   if (!steps[id]) return undefined;
   const at = when[id];
   if (!at) return -1;
+  if (grade <= LEVELS[level].grade - 2 && at[1] >= KNOWN) return undefined;
   const over = day - at[0] - SPACES[at[1]];
   return over < 0 ? undefined : over;
 }
@@ -193,8 +207,43 @@ function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
   ];
   return [...new Set(all)].filter((id) => isFor(id, way));
 }
+/** A song played before, of this grade or the one below, whose time to come back has come: the one that has waited longest. */
+function returning({ level, timed, way, days = {} }: Learner, day: number): SongId | undefined {
+  const { grade } = LEVELS[level];
+  const over = (id: SongId) => day - days[id]![0] - SPACES[days[id]![1]];
+  return timed
+    .filter((id) => days[id] && isFor(id, way) && gradeOf(id) >= grade - 1 && over(id) >= 0)
+    .sort((a, b) => over(b) - over(a))[0];
+}
+/** One day in three the song is one that comes back, unless another was left half-way. */
+const RETURN = 3;
+function songOf(learner: Learner, day: number): SongId | undefined {
+  const [song] = songs(learner);
+  const back = returning(learner, day);
+  return !song || (back && day % RETURN === 0 && !learner.halfway.includes(song)) ? (back ?? song) : song;
+}
 const FEW = 3;
 const MOST = 4;
+/** After the last grade, for as long as somebody likes: the hands, something to read, something whose time has come, and a piece. */
+function daily(learner: Learner, day: number): Thing[] {
+  const { steps, when } = learner;
+  const on = (s: Step) => when[s.id]?.[0] ?? 0;
+  const own = STEPS.filter((s) => steps[s.id] && !s.once && !isHand(s) && on(s) < day).sort(
+    (a, b) => on(a) - on(b),
+  );
+  const late = own.filter((s) => s.grade >= GRADES.length - 1);
+  const read = late.find((s) => s.id.startsWith('read.'));
+  const rest = own.filter((s) => !s.id.startsWith('read.'));
+  const back = dueIn(rest, learner, day) ?? rest.find((s) => late.includes(s));
+  const hand = warmUp(learner, day);
+  const song = songOf(learner, day);
+  return [
+    ...(hand ? [{ slot: 'warm', id: hand.id } as const] : []),
+    ...(read ? [{ slot: 'owed', id: read.id } as const] : []),
+    ...(back ? [{ slot: 'again', id: back.id } as const] : []),
+    ...(song ? [{ slot: 'song', id: song } as const] : []),
+  ];
+}
 /** So many exercises behind the lessons, and the day has another of them instead of a new lesson. */
 const BEHIND = 3;
 /** Today's things for the grade the learner is in; none once all of it has been done. */
@@ -204,7 +253,7 @@ export function plan(learner: Learner, day: number): Thing[] {
   const late = waiting(learner);
   const owed = late[0] ?? practiceNow(grade, last, steps, passed, done);
   const [next] = ahead(learner, 1);
-  if (!next && !owed) return [];
+  if (!next && !owed) return grade === GRADES.at(-1) ? daily(learner, day) : [];
   const lesson = late.length < BEHIND ? next : undefined;
   const hand = owed && isHand(owed) ? owed : warmUp(learner, day);
   const again = dueIn(
@@ -212,7 +261,8 @@ export function plan(learner: Learner, day: number): Thing[] {
     learner,
     day,
   );
-  const [song, other] = songs(learner);
+  const song = songOf(learner, day);
+  const other = songs(learner).find((id) => id !== song);
   // Played at one's own pace only, a song waits for its return as an exercise does.
   const back = again ?? (other && learner.known.includes(other) ? { id: other } : undefined);
   const things: Thing[] = [

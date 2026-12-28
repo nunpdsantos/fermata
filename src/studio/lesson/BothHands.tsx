@@ -517,14 +517,14 @@ export function HandsInTime({
   slow = 1,
   guided,
   missed,
-  part,
+  piece,
 }: Omit<PieceProps, 'lines'> & {
   /** Every note is shown on the instrument as its turn comes. */
   guided?: boolean;
   /** Another way on after a miss: `at` is the beat of the first thing that went wrong. */
   missed?: (at: number) => Action | undefined;
-  /** Played well, but only one of the two: without it that is enough where two keys cannot be pressed at once. */
-  part?: () => void;
+  /** A piece, not an exercise: one of the two is not enough. Where two keys cannot be pressed at once, one after the other is. */
+  piece?: boolean;
 }) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -539,6 +539,10 @@ export function HandsInTime({
   const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() || mic ? 'right' : 'both'));
   const asked = mine === 'both' ? BOTH : [mine];
   const other = BOTH.find((h) => !asked.includes(h));
+  /** One key, or one note, at a time: the two together cannot be asked for. */
+  const single = oneAtATime() || mic;
+  /** Those played in time by themselves, while the app played the other. */
+  const [alone, setAlone] = useState<readonly Hand[]>([]);
   const presses = pressesOf(whole, asked);
   const [read, setRead] = useState<DuetRead | null>(null);
   const [over, setOver] = useState(false);
@@ -576,8 +580,11 @@ export function HandsInTime({
       setOver(true);
       if (!tell(pace).good) setMisses(tried + 1);
       else if (mine === 'both') done();
-      else if (part) part();
-      else if (oneAtATime() || mic) done();
+      else {
+        const now = alone.includes(mine) ? alone : [...alone, mine];
+        setAlone(now);
+        if (single && (!piece || now.length === BOTH.length)) done();
+      }
     });
   }
   function hit(n: number, when: number) {
@@ -621,6 +628,15 @@ export function HandsInTime({
         both: w('Both', 'Ambos', 'Los dos'),
         left: w('Thumb', 'Polegar', 'Pulgar'),
       };
+  /** One of the two came out: what to play after it. Nothing, once that is all that can be asked for here. */
+  const after = !good || !other ? undefined : !alone.includes(other) ? other : single ? undefined : 'both';
+  const pick = (id: Hand | 'both') => {
+    player.stop();
+    setMine(id);
+    setRead(null);
+    setOver(false);
+    setMisses(0);
+  };
   const last = over ? first : at !== null && at >= 0 ? at : listening ? 0 : undefined;
   const hands = useHandNames(player.piano);
   return (
@@ -629,18 +645,7 @@ export function HandsInTime({
       corner={
         <div className="ft-whose" role="group" aria-label={w('What you play', 'O que tocas', 'Lo que tocas')}>
           {(['right', 'both', 'left'] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={mine === id}
-              onClick={() => {
-                player.stop();
-                setMine(id);
-                setRead(null);
-                setOver(false);
-                setMisses(0);
-              }}
-            >
+            <button key={id} type="button" aria-pressed={mine === id} onClick={() => pick(id)}>
               {short[id]}
             </button>
           ))}
@@ -650,7 +655,7 @@ export function HandsInTime({
       title={
         over ? (
           good ? (
-            other ? (
+            after ? (
               w('One part, in time!', 'Uma parte, a tempo!', '¡Una parte, a tiempo!')
             ) : (
               won
@@ -683,13 +688,17 @@ export function HandsInTime({
       }
       copy={
         good
-          ? other
-            ? w(
-                'Now the other, then the two.',
-                'Agora a outra, depois as duas.',
-                'Ahora la otra, luego las dos.',
-              )
-            : nearlyAll || wonCopy
+          ? after === 'both'
+            ? w('Now the two together.', 'Agora as duas juntas.', 'Ahora las dos juntas.')
+            : after
+              ? single
+                ? w('Now the other one.', 'Agora a outra.', 'Ahora la otra.')
+                : w(
+                    'Now the other, then the two.',
+                    'Agora a outra, depois as duas.',
+                    'Ahora la otra, luego las dos.',
+                  )
+              : nearlyAll || wonCopy
           : !on &&
             // What went wrong comes before what "Help" has to say.
             (!over
@@ -736,8 +745,9 @@ export function HandsInTime({
       />
       <Actions
         player={player}
-        call={!good}
+        call={!good || !!after}
         items={[
+          ...(after ? [{ id: 'after', sign: null, label: hands[after], run: () => pick(after) }] : []),
           {
             id: 'round',
             label: !over
@@ -747,7 +757,7 @@ export function HandsInTime({
                 : w('Again, slower', 'Outra vez, mais devagar', 'Otra vez, más despacio'),
             run: () => start(good ? 0 : misses),
           },
-          mend ?? help.action,
+          ...(after ? [] : [mend ?? help.action]),
         ]}
       />
     </Page>

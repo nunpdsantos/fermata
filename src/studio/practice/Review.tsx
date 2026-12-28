@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { micOff } from '../../services/microphone/micSwitch';
+import { micOff, useMic } from '../../services/microphone/micSwitch';
 import { useFront } from '../front/front';
 import { usePlayer } from '../lesson/usePlayer';
 import { useWords } from '../words';
@@ -36,6 +36,8 @@ export default function Review({ grade }: { grade: Grade }) {
   const { w } = useWords();
   const player = usePlayer();
   useEffect(() => micOff, []);
+  /** Heard by the app, and not only by whoever sang. */
+  const sung = useMic((s) => s.state.kind === 'on');
   const [[read, rhythm, ear, sing, build, hand]] = useState(() =>
     picksFor(grade, useFront.getState().steps[`review.${grade}`] ?? 0),
   );
@@ -53,6 +55,7 @@ export default function Review({ grade }: { grade: Grade }) {
       player={player}
       screens={screens}
       parts={SKILLS.map((s) => w(...s.name))}
+      own={sung ? undefined : SKILLS.findIndex((s) => s.id === 'sing')}
     />
   );
 }
