@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Sheet } from '../components/ui/Sheet';
 import { ChordBuilderPanel } from '../components/theory/ChordBuilderPanel';
 import { ScaleComparison } from '../components/theory/ScaleComparison';
@@ -9,6 +9,8 @@ import { setCapoFret } from '../state/capo';
 import { buildChord, CHORD_FORMULAS } from '../core/constants/chords';
 import { preferredRootSpelling } from '../core/utils/degreeSpelling';
 import { getPitchClass as pc } from '../core/constants/notes';
+import { buildScale } from '../core/constants/scales';
+import { getKeyScaleSuggestions } from '../core/constants/chordScaleRelationships';
 import { SCALE_GROUPS } from '../components/navigation/keyChoice';
 
 import { MODULE_INDEX } from '../data/moduleIndex';
@@ -48,6 +50,7 @@ const GuitarPractice = lazy(() => import('../components/practice/GuitarPractice'
 const qualities = Array.from(
   new Set<ChordQuality>([...CHORD_KINDS, ...(Object.keys(CHORD_FORMULAS) as ChordQuality[])]),
 );
+const SCALES = SCALE_GROUPS.flatMap((g) => g.options);
 const close = () => setStudio({ panel: null });
 type PanelProps = {
   chord: Chord;
@@ -436,6 +439,39 @@ const NECKS = [
   { nut: 'left', top: 'high', name: ['As in guitar books', 'Como nos livros', 'Como en los libros'] },
   { nut: 'left', top: 'low', name: ['Left-handed', 'Para canhotos', 'Para zurdos'] },
 ] as const;
+/** The scales that go with a chord, from its own root, the nearest first: Classic had them beside the chord. */
+function ScalesOver({ chord }: { chord: Chord }) {
+  const { w, keyName } = useWords();
+  const key = useAppStore((s) => s.selectedKey);
+  const scale = useAppStore((s) => s.selectedScale);
+  const found = useMemo(() => {
+    const near = { primary: 0, secondary: 1, color: 2 };
+    return [...getKeyScaleSuggestions(chord, buildScale(key, scale), SCALES)].sort(
+      (a, b) => Number(!!b.keyNotes) - Number(!!a.keyNotes) || near[a.fit] - near[b.fit],
+    );
+  }, [chord, key, scale]);
+  return found.length ? (
+    <>
+      <h3>{w('Scales that go with it', 'Escalas que combinam', 'Escalas que combinan')}</h3>
+      <div className="ft-pairs" data-testid="scales-over">
+        {found.map((s) => {
+          const root = preferredRootSpelling(pc(chord.root), s.scale);
+          return (
+            <button
+              key={s.scale}
+              onClick={() => {
+                selectScale(root, s.scale);
+                jump('scales');
+              }}
+            >
+              {keyName(root, s.scale)}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  ) : null;
+}
 /** The neck both ways round, to choose by looking: one press turns the frets and the strings. */
 function NeckWays() {
   const { w } = useWords();
@@ -661,6 +697,7 @@ export function Panels(props: PanelProps) {
                       )}
                     </p>
                   )}
+                  <ScalesOver chord={actual} />
                   {sym && (
                     <button
                       className="ft-list"

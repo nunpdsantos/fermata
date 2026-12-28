@@ -173,3 +173,18 @@ test('open strings are playable outside the nut on either side and follow the ca
   await page.getByRole('button', { name: 'Move right' }).tap();
   await expect(open).toHaveCount(0);
 });
+
+// Classic had these beside the chord: brought over when it went (release 47).
+test('a chord says which scales go with it, and one of them opens as a scale', async ({ page }) => {
+  await page.goto('/');
+  await allTools(page);
+  await page.locator('.ft-topics button').filter({ hasText: 'Chords' }).tap();
+  await page.getByRole('button', { name: /^Keys and scales/ }).tap();
+  const scales = page.getByTestId('scales-over');
+  await expect(scales.getByRole('button').first()).toHaveText('C major');
+  expect(await scales.getByRole('button').count()).toBeGreaterThanOrEqual(3);
+  await scales.getByRole('button', { name: 'C Lydian', exact: true }).tap();
+  await expect(page.locator('.ft-frame')).toHaveAttribute('data-topic', 'scales');
+  await expect(page.getByTestId('studio-title')).toContainText('C Lydian');
+  await checkNotes(page);
+});
