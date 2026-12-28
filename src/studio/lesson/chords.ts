@@ -17,7 +17,7 @@
  * notes of the tune it stands under.
  */
 import type { PitchedNote } from '../../core/types/music';
-import { mod, tone } from '../music';
+import { mod, tone } from '../pitch';
 import { BIRTHDAY, HOME as BIRTHDAY_HOME } from './intervals';
 import type { Written } from './layOut';
 import { starts, TWINKLE, type Score } from './pulse';

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
+import { Brace, Figure } from './Figure';
 import { CLEFS, SIGN } from './glyphs';
 import type { Duet, Hand } from './duet';
 import { figuresOf, middle, S, type Look, type Placed, type Size } from './layOut';
 import { NoteShape, Tie } from './NoteShape';
 import { starts } from './pulse';
 import { sheetOf } from './pageOf';
-import { Brace, Figure } from './Score';
 import { usePlaces } from './usePlaces';
 import { useStaffWords } from './useStaffWords';
 

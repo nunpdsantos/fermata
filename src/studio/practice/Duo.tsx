@@ -1,8 +1,8 @@
+import { Figure } from '../lesson/Figure';
 import { NoteShape, Ties } from '../lesson/NoteShape';
 import { CLEF } from '../lesson/glyphs';
 import { columnsOf, figuresOf, layOut, S, type Look } from '../lesson/layOut';
 import { countedIn, exact, starts } from '../lesson/pulse';
-import { Figure } from '../lesson/Score';
 import { write } from '../lesson/spelling';
 import type { Sound, Tune } from '../lesson/staff';
 import { useWords } from '../words';

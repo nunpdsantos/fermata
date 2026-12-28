@@ -9,7 +9,7 @@
  * Wald", printed with this tune in 1842, as the German Wikipedia's score has
  * its upper part, in C. The rest are exercises written for the lessons.
  */
-import { tone } from '../music';
+import { tone } from '../pitch';
 import { ODE, ODE_BEATS } from '../front/ode';
 import { countedIn, exact, MIDDLE_C, starts, type Score } from './pulse';
 import type { Sound, Tune } from './staff';

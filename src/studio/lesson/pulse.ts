@@ -3,7 +3,7 @@
  * it. levelOneFacts.test.ts checks every number the lessons on rhythm rely on.
  */
 import type { TimedNote } from '../../core/services/audio';
-import { tone } from '../music';
+import { tone } from '../pitch';
 import type { Level } from './glyphs';
 
 /** One beat in seconds: 92 a minute, a walking pace. */

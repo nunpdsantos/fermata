@@ -1,5 +1,5 @@
 import type { Note } from '../../core/types/music';
-import { mod, pitch } from '../music';
+import { mod, pitch } from '../pitch';
 import type { Sign } from './glyphs';
 import type { Written } from './layOut';
 import { barAt, starts } from './pulse';

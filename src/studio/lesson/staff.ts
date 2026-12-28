@@ -8,7 +8,7 @@
  * tune of "Lightly Row"), both note for note as Wikipedia's scores have them,
  * the second in C and with its note values doubled.
  */
-import { mod } from '../music';
+import { mod } from '../pitch';
 import type { Level } from './glyphs';
 import type { Change, Hit, Judged } from './pulse';
 import { barAt, countedIn, cutIn, exact, judge, LAGS, starts } from './pulse';
