@@ -410,6 +410,9 @@ function RunningQuestion({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/** A session left for longer than this was put away, not reloaded: its clock counts from when it is opened again. */
+const AWAY_MS = 30 * 60_000;
+
 /**
  * Tick once a second and derive elapsed whole-seconds from a session start time.
  *
@@ -420,7 +423,8 @@ function RunningQuestion({
  */
 function useElapsedSeconds(startedAt: number | null): number {
   // Opened again, a session shows its time at once, and not 0:00 until the first tick.
-  const [now, setNow] = useState(() => Date.now());
+  const [opened] = useState(() => Date.now());
+  const [now, setNow] = useState(opened);
 
   useEffect(() => {
     if (startedAt === null) return;
@@ -429,7 +433,8 @@ function useElapsedSeconds(startedAt: number | null): number {
   }, [startedAt]);
 
   if (startedAt === null) return 0;
-  return Math.max(0, Math.floor((now - startedAt) / 1000));
+  const from = opened - startedAt > AWAY_MS ? opened : startedAt;
+  return Math.max(0, Math.floor((now - from) / 1000));
 }
 
 /**

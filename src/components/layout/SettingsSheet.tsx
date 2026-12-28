@@ -218,7 +218,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </div>
       </SettingRow>
       <MidiRow />
-      <SettingRow label={t('settings.yourData')} meta={t('settings.yourDataMeta')}>
+      <SettingRow label={t('settings.yourData')} meta={t(studio ? 'settings.yourDataMetaStudio' : 'settings.yourDataMeta')}>
         <div className="flex gap-2 flex-wrap">
           <Button onClick={handleExport} aria-label={t('backup.export')}>
             {t('settings.export')}
