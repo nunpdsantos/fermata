@@ -947,8 +947,12 @@ html[data-metro-room] .ft-frame {
   max-height: 84px;
 }
 @media (max-height: 420px) {
+  .ft-necks button {
+    gap: 4px;
+    padding-block: 6px;
+  }
   .ft-necks svg {
-    max-height: 54px;
+    max-height: 50px;
   }
 }
 .ft-wood {
