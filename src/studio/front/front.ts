@@ -5,7 +5,14 @@ import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, openLesson, partOf, useLesson } from '../lesson/place';
 import { exploreFromMap, showPath, useStudio } from '../session';
-import { PRACTICES, type Grade, type PracticeId, type Practised, type SkillId } from '../practice/skills';
+import {
+  GRADES,
+  PRACTICES,
+  type Grade,
+  type PracticeId,
+  type Practised,
+  type SkillId,
+} from '../practice/skills';
 import {
   COURSE,
   EARNED,
@@ -13,6 +20,7 @@ import {
   levelSaved,
   LEVELS,
   placeIn,
+  lessonsIn,
   practiceNow,
   savedLevel,
   type Lesson,
@@ -97,6 +105,8 @@ interface Front {
   /** When each exercise was last done, and how soon it comes back; and the things of today. Added in release 43. */
   when: When;
   today: Day | null;
+  /** The piece each grade ended with, played whole and in time once everything else in it was done. Added in release 43. */
+  concerts: Partial<Record<Grade, SongId>>;
 }
 interface SongPlace {
   step: number;
@@ -107,6 +117,13 @@ const isSong = (id: unknown): id is SongId => typeof id === 'string' && Object.h
 const practised = (saved: unknown): Practised => {
   const read = readSteps(saved);
   return Object.fromEntries(PRACTICES.flatMap(({ id }) => (read[id] ? [[id, read[id]]] : [])));
+};
+/** The piece of each grade, if it is one of that grade. */
+const readConcerts = (saved: unknown): Front['concerts'] => {
+  const all = (saved ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    GRADES.flatMap((g) => (isSong(all[g]) && gradeOf(all[g]) === g ? [[g, all[g]]] : [])),
+  );
 };
 function initial(): Front {
   const front: Front = {
@@ -138,6 +155,7 @@ function initial(): Front {
     placing: false,
     when: {},
     today: null,
+    concerts: {},
   };
   const newcomer = useStudio.getState().welcome;
   try {
@@ -165,6 +183,7 @@ function initial(): Front {
     front.parts = practised(saved.parts);
     front.when = readWhen(saved.when);
     front.today = readDay(saved.today);
+    front.concerts = readConcerts(saved.concerts);
     // An exercise, or a song, opens again where it was left, as a lesson does.
     if (!useLesson.getState().open) {
       front.practice = PRACTICES.find((s) => s.id === saved.practice)?.id ?? null;
@@ -214,6 +233,7 @@ const keep = (change: Partial<Front>) => {
     const steps: Practised = { ...kept };
     for (const [id, times] of Object.entries(useFront.getState().steps) as [PracticeId, number][])
       steps[id] = Math.max(times, kept[id] ?? 0);
+    const concerts = { ...readConcerts(saved.concerts), ...now.concerts };
     // Done in two tabs, the later day counts.
     const when: Record<string, readonly [number, number]> = { ...readWhen(saved.when) };
     for (const [id, at] of Object.entries(now.when)) if (!(when[id]?.[0] > at[0])) when[id] = at;
@@ -237,6 +257,7 @@ const keep = (change: Partial<Front>) => {
         ...(chords !== null && { chords }),
         ...(Object.keys(when).length && { when }),
         ...(today && { today }),
+        ...(Object.keys(concerts).length && { concerts }),
       }),
     );
   } catch {
@@ -467,6 +488,14 @@ export const songPlayed = (id: SongId, beat = true) => {
     known: known.includes(id) ? known : [...known, id],
     timed: beat && !timed.includes(id) ? [...timed, id] : timed,
   });
+};
+/** A piece was played whole, with the beat: once all the rest of its grade is done, it is what the grade ends with. */
+export const performed = (id: SongId) => {
+  const { concerts } = useFront.getState();
+  const { last, steps, passed, done } = learner();
+  const grade = gradeOf(id);
+  if (!lessonsIn(grade).every(done) || practiceNow(grade, last, steps, passed, done)) return;
+  if (concerts[grade] !== id) keep({ concerts: { ...concerts, [grade]: id } });
 };
 /** The button pressed is gone, or says something else: the keyboard goes on from the title. */
 export const toTitle = () => document.querySelector<HTMLElement>('.ft-front h1')?.focus();

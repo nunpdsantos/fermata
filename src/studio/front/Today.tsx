@@ -2,12 +2,15 @@ import type { CSSProperties } from 'react';
 import { READY } from '../practice/skills';
 import { useWords } from '../words';
 import { COURSE, FOR_PLAYERS, lessonsIn, LEVELS } from './course';
+import { DUETS } from './duets';
 import {
   begin,
   learner,
   makeToday,
   play,
   showGrade,
+  showShelf,
+  showSong,
   toTitle,
   useCourse,
   useForPlayers,
@@ -16,6 +19,7 @@ import {
 import { Grades } from './Grades';
 import { LESSONS } from '../lesson/place';
 import { rowsOf } from './dayPlan';
+import { SONGS } from './tunes';
 import { useThing, useToday, useWon } from './useToday';
 
 /**
@@ -39,15 +43,23 @@ export function Today() {
   /** Everything in the grade has been done, today or before. */
   const all = lessonsIn(grade).every(done) && !practice;
   const up = READY.find((g) => g > grade);
+  /** The piece it ends with, played already or still to choose. */
+  const concert = useFront((s) => s.concerts)[grade];
+  const ending = [...SONGS, ...DUETS].find((s) => s.id === concert)?.name;
   /** The way in for those who play: how far that lesson was left. */
   const { step, runs, done: played } = places.key;
   const carry = w('Carry on', 'Continuar', 'Continuar');
+  const onwards = () => {
+    if (!up) return play('along');
+    showGrade(up, true);
+    toTitle();
+  };
   const start = () => {
     if (players) return begin(FOR_PLAYERS);
     if (all) {
-      if (!up) return play('along');
-      showGrade(up, true);
-      return toTitle();
+      if (concert) return onwards();
+      showSong('list');
+      return showShelf(grade);
     }
     if (now) return now.open();
     // Whoever wants more: the next few things, and straight into the first.
@@ -57,6 +69,9 @@ export function Today() {
   /** Nothing but the first tune has been played yet: one thing to do is enough. */
   const fresh = !level && !Object.keys(steps).length && COURSE.every((l) => l.open === 'tune' || !done(l));
   const listed = !players && !fresh && rows.length > 1;
+  const further = up
+    ? w('Go on to grade ', 'Seguir para o grau ', 'Pasar al grado ') + up
+    : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda');
   const title = players
     ? w(...FOR_PLAYERS.name)
     : all
@@ -112,6 +127,22 @@ export function Today() {
             )}
           </p>
         )}
+        {!players && all && (
+          <p className="ft-copy">
+            {ending ? (
+              <>
+                {w('You ended it with ', 'Acabaste-o com ', 'Lo has terminado con ')}
+                <cite>{typeof ending === 'string' ? ending : w(...ending)}</cite>.
+              </>
+            ) : (
+              w(
+                'End it with a concert: one piece, whole, for someone.',
+                'Acaba com um concerto: uma peça inteira, para alguém.',
+                'Termina con un concierto: una pieza entera, para alguien.',
+              )
+            )}
+          </p>
+        )}
         <button className="ft-go" data-call={!players || !played || undefined} onClick={start}>
           {players
             ? played
@@ -120,13 +151,18 @@ export function Today() {
                 ? `${carry} · ${step + 1} / ${LESSONS.key.length}`
                 : w('Start', 'Começar', 'Empezar')
             : all
-              ? up
-                ? w('Go on to grade ', 'Seguir para o grau ', 'Pasar al grado ') + up
-                : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
+              ? concert
+                ? further
+                : w('Choose a concert piece', 'Escolher a peça do concerto', 'Elegir la pieza del concierto')
               : now
                 ? now.on || w('Start', 'Começar', 'Empezar')
                 : carry}
         </button>
+        {!players && all && !concert && (
+          <button className="ft-go" onClick={onwards}>
+            {further}
+          </button>
+        )}
       </section>
       {!players && fresh && (
         <div className="ft-map" aria-hidden="true">

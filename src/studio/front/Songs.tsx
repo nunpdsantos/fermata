@@ -19,7 +19,7 @@ import { COURSE, EARNED, gradeOf, type SongId } from './course';
 import { DUETS } from './duets';
 import { lineOf, lineWith } from './excerpt';
 import { LinePick } from './LinePick';
-import { showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
+import { performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
 import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
@@ -190,7 +190,9 @@ function Whole({ song }: { song: Song }) {
       // Its notes at any pace are one thing, with the beat another: the list says which.
       songPlayed(song.id, timed || loose);
       // Both ways of playing it are done: the next time it begins anew.
-      if (timed || loose) songAt(song.id);
+      if (!timed && !loose) return;
+      songAt(song.id);
+      performed(song.id);
     },
   };
   const mark = useMemo(

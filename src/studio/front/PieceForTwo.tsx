@@ -13,7 +13,7 @@ import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
 import { LinePick } from './LinePick';
-import { songAt, songPlayed, useFront } from './front';
+import { performed, songAt, songPlayed, useFront } from './front';
 import { PART } from './opening';
 import { useEarned, useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
@@ -90,7 +90,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
       setDone(true);
       if (part !== null || step < 2) return;
       songPlayed(piece.id);
-      if (step === STEPS.length - 1) songAt(piece.id);
+      if (step !== STEPS.length - 1) return;
+      songAt(piece.id);
+      performed(piece.id);
     },
   };
   const last = step === STEPS.length - 1;

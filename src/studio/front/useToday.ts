@@ -70,7 +70,7 @@ export function useThing() {
         name: stepName(step),
         kind: what,
         over:
-          slot === 'warm'
+          slot === 'warm' && !step.once
             ? w('To warm up', 'Para aquecer', 'Para calentar')
             : slot === 'again'
               ? `${what} · ${again}`

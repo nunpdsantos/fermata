@@ -36,6 +36,7 @@ import FirstTune from '../front/FirstTune';
 import {
   finishTune,
   openHome,
+  performed,
   passPractice,
   practise,
   showGrade,
@@ -130,6 +131,7 @@ beforeEach(() => {
     placing: false,
     when: {},
     today: null,
+    concerts: {},
     note: 0,
     mine: [],
     shown: null,
@@ -483,6 +485,33 @@ describe('home', () => {
     expect(heading()).toBe('✓Grade done!');
     await click('Now play with a band');
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
+  });
+  it('ends a grade with a concert: a piece of it, whole and in time, kept from then on', async () => {
+    const steps = Object.fromEntries(PRACTICES.map((s) => [s.id, 1]));
+    const when = Object.fromEntries(PRACTICES.map((s) => [s.id, [dayOf(), 0] as const]));
+    useFront.setState({ played: true, tune: false, steps, when });
+    // Before the rest of the grade is done, a piece is a piece.
+    act(() => performed('joy'));
+    expect(useFront.getState().concerts).toEqual({});
+    act(() => [0, 1, 2, 3].forEach(finish));
+    const home = render(<Home />);
+    expect(heading()).toBe('✓Grade done!');
+    expect(calls()).toBe(1);
+    await click('Choose a concert piece');
+    expect(useFront.getState()).toMatchObject({ song: 'list', shelf: 1 });
+    // One of another grade is not its concert.
+    act(() => performed('danny'));
+    expect(useFront.getState().concerts).toEqual({});
+    act(() => {
+      performed('joy');
+      openHome();
+    });
+    expect(screen.getByText(/You ended it with/).textContent).toBe('You ended it with Ode to Joy.');
+    expect(calls()).toBe(1);
+    expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).concerts).toEqual({ 1: 'joy' });
+    await click('Go on to grade 2');
+    expect(screen.getByRole('button', { name: /^Grade 2, / }).getAttribute('aria-pressed')).toBe('true');
+    home.unmount();
   });
   it('opens everything else there is from Explore, and "Home" comes back to it, for a newcomer too', async () => {
     const home = render(<Home />);
