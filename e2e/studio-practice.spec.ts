@@ -1,5 +1,5 @@
-import { test, expect, type Browser, type Page } from '@playwright/test';
-import { answerAll, CHOICES, main, next, on, perform, ready, type Opts, visit } from './helpers/studioLessons';
+import { test, expect, type Browser } from '@playwright/test';
+import { answerAll, CHOICES, main, next, on, perform, ready, skill, type Opts, visit } from './helpers/studioLessons';
 
 /**
  * Reading, rhythm, ear, singing, and chords and scales, the five skills under the lessons at home:
@@ -18,14 +18,10 @@ async function open(browser: Browser, size: Opts = {}) {
   await on(v.page, 'home');
   return v;
 }
-const skill = async (page: Page, i: number) => {
-  await page.locator('.ft-line').nth(i).click();
-  await on(page, 'skill');
-};
 /** The third and the fourth by themselves: two together take a test as long as it may. */
 const GRADES = [[1, 2], [3], [4], [5]] as const;
 for (const size of SIZES)
-  for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing'], [5, 'chords and scales']] as const)
+  for (const [i, name] of [[0, 'reading'], [1, 'rhythm'], [2, 'ear'], [3, 'singing'], [4, 'chords and scales']] as const)
     for (const grades of GRADES)
     test(`${name}, grade ${grades.join(' and ')}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
       test.setTimeout(180_000);

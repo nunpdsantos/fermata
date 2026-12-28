@@ -14,6 +14,9 @@ import { resumeAudio } from '../../core/services/audio.ts';
 import { TunerHost } from '../tuner/TunerHost.tsx';
 import { openTuner, useTunerRequest } from '../tuner/tunerRequest.ts';
 import { useMetronomeRequest } from '../../state/metronomeRequest.ts';
+import { useSettingsRequest } from '../../state/settingsRequest.ts';
+import { deliverLink } from '../../services/deliverLink.ts';
+import { useShareLinkLabel } from '../../hooks/useShareLinkLabel.ts';
 import { MicSwitch } from '../tuner/MicSwitch.tsx';
 import { micOff, tapMic, useMic } from '../../services/microphone/micSwitch.ts';
 import { microphoneSupported } from '../../services/microphone/support.ts';
@@ -115,6 +118,12 @@ export function TopBar() {
     setSettingsOpen(true);
   };
   const [closeSettings] = useState(() => () => setSettingsOpen(false));
+  // The first screen's "Bring your progress" asks for the same opening (state/settingsRequest.ts).
+  const openSettingsRef = useRef(openSettings);
+  useEffect(() => { openSettingsRef.current = openSettings; });
+  useEffect(() => useSettingsRequest.subscribe((now, before) => {
+    if (now.asked !== before.asked) openSettingsRef.current();
+  }), []);
   const [metronomeOpen, setMetronomeOpen] = useState(false);
   // Mounted from the first open on (a running metronome lives in it).
   const [metronomeMounted, setMetronomeMounted] = useState(false);
@@ -178,6 +187,9 @@ export function TopBar() {
   const at = useStudio(s=>view!=='explore'?'home':s.path==='learn'?s.at:'explore');
   const usedClassic = useStudio(s=>s.classic);
   const instrument = useAppStore(s=>s.instrument);
+  // Studio's lesson or song on screen: an address of its own, for a pupil or a friend.
+  const link = useStudio(s=>view==='explore'&&s.path==='learn'?s.link:'');
+  const linkLabel = useShareLinkLabel();
   const text = (en:string, pt:string, es:string) => i18n.language.startsWith('pt') ? pt : i18n.language.startsWith('es') ? es : en;
   const micSlot = micWorks && !offerMic && (tiny || tablet);
   const updateReady = usePwaUpdateStore((s) => s.needRefresh);
@@ -271,6 +283,7 @@ export function TopBar() {
             ...(narrow ? [{ id: 'search', label: t('nav.search'), onSelect: openSearch }] : []),
             // No room for the switch on an upright phone: it is turned on from here, and then stands in the bar.
             ...(micShown && !micHere ? [{ id: 'microphone', label: t('micSwitchEntry.label'), onSelect: tapMic }] : []),
+            ...(link ? [{ id: 'ft-link', label: linkLabel, onSelect: () => void deliverLink(`${window.location.origin}/?${link}`) }] : []),
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
             ...(!tourPlaying && (!studio || usedClassic) ? [{id:'ft-switch',label:studio?text('Return to Classic','Voltar à versão clássica','Volver a la versión clásica'):text('Back to the new version','Voltar à versão nova','Volver a la versión nueva'),onSelect:()=>switchEdition(view)}] : []),
             ...(!studio ? [{ id: 'show-me', label: t('showMe.menuItem'), onSelect: showMeAround }] : [

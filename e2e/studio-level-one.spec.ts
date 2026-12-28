@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
+import { course } from './helpers/studioLessons';
 
 /**
  * The four lessons that complete Level 1 while they are being tried (23
@@ -270,19 +271,18 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await expect(page.locator('.ft-frame h1')).toHaveText('C D E');
   await page.locator('.ft-go').click();
   for (let i = 0; i < 3; i++) await next(page).click();
-  await expect(page.locator('.ft-frame h1')).toHaveText('✓You did all six');
-  await expect(page.locator('.ft-line').first().locator('.ft-climb [data-done]')).toHaveCount(6);
-  await expect(page.locator('.ft-go')).toHaveText('Next: First notes');
-  await page.locator('.ft-go').click();
+  // Home goes straight on to the next level; the map says that this one is done.
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
   await expect(page.locator('.ft-frame h1')).toBeFocused();
   // It opens on the level it was left on, and the first is still in sight, to play again.
   await page.reload();
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
-  await page.locator('.ft-line').first().click();
-  await expect(page.locator('.ft-climb [data-done]')).toHaveCount(6);
-  await page.getByRole('button', { name: 'A tune by ear, done' }).click();
+  await course(page);
+  // Its last screen was gone past: five are whole, and that one says what is left of it.
+  await expect(page.locator('.ft-climb [data-done]')).toHaveCount(5);
+  await expect(page.locator('.ft-climb [data-part]')).toHaveCount(1);
+  await page.getByRole('button', { name: /^A tune by ear/ }).click();
   await expect(page.locator('.ft-frame h1')).toHaveText('A tune by ear');
-  await expect(page.locator('.ft-go')).toHaveText('Play it again');
+  await expect(page.locator('.ft-go')).toHaveText('Finish it · 5 of 6 played');
   await context.close();
 });

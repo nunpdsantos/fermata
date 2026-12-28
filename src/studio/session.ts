@@ -9,7 +9,7 @@ const params = new URLSearchParams(typeof location === 'undefined' ? '' : locati
 const editionKey = 'fermatina.edition';
 function isStudioPreferred() {
   if (params.get('classic') === '1' || params.get('studio') === '0') return false;
-  if (params.get('studio') === '1' || params.has('try')) return true;
+  if (params.get('studio') === '1' || params.has('try') || params.has('song')) return true;
   try {
     return localStorage.getItem(editionKey) !== 'classic';
   } catch {
@@ -63,6 +63,8 @@ interface Session {
   map: boolean;
   /** Which of the bar's places a screen of the course belongs to. Never saved. */
   at: 'home' | 'lessons';
+  /** The address of the lesson or the song on screen, without its `/?`; empty elsewhere. Never saved. */
+  link: string;
   /** A first visit: Learn opens on the first tune, and the notes get their Dó Ré Mi. Never saved. */
   welcome: boolean;
 }
@@ -87,6 +89,7 @@ function initial(): Session {
     kept: false,
     map: false,
     at: 'home',
+    link: '',
     welcome: false,
   };
   if (!studio) return s;
@@ -126,7 +129,7 @@ function initial(): Session {
   if (start === 'player' || start === 'theory') s.tools = true;
   if (start === 'theory') s.path = 'explore';
   if (params.get('view') === 'explore' && !params.has('studio')) s.path = 'explore';
-  if (params.has('try')) s.path = 'learn';
+  if (params.has('try') || params.has('song')) s.path = 'learn';
   if (params.has('prog')) s.topic = 'progressions';
   else if (params.has('chord')) {
     s.topic = 'chords';

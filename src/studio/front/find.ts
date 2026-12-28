@@ -15,7 +15,11 @@ export type Found =
   | { kind: 'skill'; id: SkillId; name: Said }
   /** `of`: a piece for two hands, written for that instrument alone. */
   | { kind: 'song'; id: SongId; name: Said; grade: Grade; of?: Way }
-  | { kind: 'room'; id: 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list'; name: Said };
+  | {
+      kind: 'room';
+      id: 'drills' | 'level' | 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list';
+      name: Said;
+    };
 
 /** Words nobody would find in a name, but would type. */
 const LESSON_WORDS: Record<string, string> = {
@@ -138,6 +142,16 @@ const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] =
     'songs',
     ['Songs', 'Canções', 'Canciones'],
     'song tunes pieces music musica musicas cançao cancao melodias pecas cancion piezas repertorio',
+  ],
+  [
+    'drills',
+    ['Exercises', 'Exercícios', 'Ejercicios'],
+    'exercise practice practise training skills exercicio treinar treino praticar ejercicio entrenar practicar',
+  ],
+  [
+    'level',
+    ['Find my level', 'Encontrar o meu nível', 'Encontrar mi nivel'],
+    'level placement already grade nivel grau grado ya',
   ],
   [
     'band',

@@ -32,7 +32,7 @@ export default function Path() {
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="path">
       <div className="ft-scroll">
         <div className="ft-page">
-          <Here picked={picked} tally />
+          <Here picked={picked} />
           <div className="ft-map" style={{ '--lines': levels.length } as CSSProperties}>
             {levels.map(({ name, lessons, l }, i) => {
               const played = lessons.filter(done).length;

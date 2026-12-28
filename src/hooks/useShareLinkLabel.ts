@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from './useMediaQuery.ts';
-import { COARSE_POINTER_QUERY } from '../services/shareLinkMake.ts';
+import { COARSE_POINTER_QUERY } from '../services/deliverLink.ts';
 
 /**
  * The "Copy link" / "Share link" menu item's words, kept in step with the

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { next, on, visit } from './helpers/studioLessons';
+import { course, door, next, on, skill, visit } from './helpers/studioLessons';
 
 /**
  * What a second reviewer found on 26 December 2026 and was still true of
@@ -15,7 +15,8 @@ for (const [w, lang] of [[320, 'en'], [375, 'pt'], [390, 'en'], [412, 'en'], [43
     const { context, page } = await visit(browser, '/', { w, h: 760, lang });
     await been(page);
     await page.goto('/');
-    await page.locator('.ft-more').getByRole('button', { name: 'Quiz', exact: true }).click();
+    await door(page, 3).click();
+    await page.locator('.ft-topics').getByRole('button', { name: 'Quiz', exact: true }).click();
     await expect(page.locator('#drill-panel')).toBeVisible();
     const over = await page.locator('.app-topbar').evaluate((bar) => {
       const parts = Array.from(bar.querySelectorAll(':scope > div > .app-mark, .app-brand, button'))
@@ -38,7 +39,7 @@ test('the first tune and an exercise go on from where they were left, after a re
 
   await been(page);
   await page.goto('/');
-  await page.locator('.ft-line').nth(1).tap();
+  await skill(page, 0);
   await page.locator('.ft-go').tap();
   const lesson = page.locator('.ft-lesson');
   const first = await lesson.getAttribute('data-step');
@@ -51,7 +52,7 @@ test('the first tune and an exercise go on from where they were left, after a re
   await on(page, 'home');
   await page.reload();
   await on(page, 'home');
-  await page.locator('.ft-line').nth(1).tap();
+  await skill(page, 0);
   await page.locator('.ft-steps button').first().tap();
   await on(page, second);
   expect(errors).toEqual([]);
@@ -62,7 +63,8 @@ test('four chords of one\'s own are still there after a chord was looked up', as
   const { context, page } = await visit(browser, '/');
   await been(page);
   await page.goto('/');
-  await page.locator('.ft-more').getByRole('button', { name: 'Chords', exact: true }).tap();
+  await door(page, 3).tap();
+  await page.locator('.ft-topics').getByRole('button', { name: 'Chords', exact: true }).tap();
   for (const c of ['Am', 'C', 'Em', 'D']) await page.locator('.ft-song').getByRole('button', { name: c, exact: true }).tap();
   await page.keyboard.press('Control+k');
   await page.getByRole('dialog').locator('input').fill('Fmaj7');
@@ -78,8 +80,7 @@ for (const [w, h] of [[320, 568], [375, 667], [667, 375], [1280, 720]] as const)
     const { context, page } = await visit(browser, '/', { w, h });
     await been(page);
     await page.goto('/');
-    await page.locator('.ft-line').first().click();
-    await on(page, 'path');
+    await course(page);
     await page.locator('.ft-climb button').first().click();
     const ring = await page.locator('.ft-climb [data-here]').evaluate((b) => {
       const s = getComputedStyle(b, '::after');
@@ -95,7 +96,7 @@ test('the ear of grade 5 leads to the theory lesson on every kind of 7th chord, 
   const { context, page, errors } = await visit(browser, '/');
   await page.evaluate(() => localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true, past: true })));
   await page.goto('/');
-  await page.locator('.ft-line').nth(3).tap();
+  await skill(page, 2);
   await page.locator('.ft-grades button').nth(4).tap();
   await page.getByRole('button', { name: /^All the 7th chords/ }).tap();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seventh Chord Quality Recognition');

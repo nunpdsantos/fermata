@@ -1,6 +1,7 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { closePractice, partDone, passPractice, practise, stepAt, useFront } from '../front/front';
 import { Page, Steps, type StepProps } from '../lesson/parts';
+import { Slips } from '../lesson/place';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import type { PracticeId } from './skills';
@@ -80,6 +81,9 @@ export function Practice({ id, player, screens, parts }: Props) {
   const asked = Object.keys(screens).filter((s) => screens[s]);
   const steps = parts ? [...asked, 'account'] : asked;
   const counted = useRef(false);
+  /** How often it went wrong: that is when it comes back (front/dayPlan.ts). */
+  const slips = useRef(0);
+  const slip = useCallback(() => void slips.current++, []);
   const [played, setPlayed] = useState<readonly number[]>(() => {
     const was = parts ? (useFront.getState().parts[id] ?? 0) : 0;
     return asked.map((_, i) => i).filter((i) => (was >> i) & 1);
@@ -95,38 +99,40 @@ export function Practice({ id, player, screens, parts }: Props) {
     if (!counted.current) stepAt(id, to);
   };
   return (
-    <Steps
-      lesson={id}
-      steps={steps}
-      step={step}
-      player={player}
-      screens={
-        {
-          ...screens,
-          account: () => <Account names={parts!} played={played} go={go} />,
-        } as Record<string, (props: StepProps) => ReactNode>
-      }
-      label={w('Steps', 'Passos', 'Pasos')}
-      go={(to) =>
-        to < steps.length
-          ? go(to)
-          : counted.current || (parts && played.length)
-            ? closePractice()
-            : passPractice(id)
-      }
-      played={(i) => (i < asked.length ? played.includes(i) : played.length === asked.length)}
-      done={(last) => {
-        const now = played.includes(step) ? played : [...played, step];
-        setPlayed(now);
-        if (counted.current) return;
-        if (parts) {
-          partDone(id, step);
-          if (now.length < asked.length) return;
-          partDone(id);
-        } else if (!last) return;
-        counted.current = true;
-        practise(id);
-      }}
-    />
+    <Slips.Provider value={slip}>
+      <Steps
+        lesson={id}
+        steps={steps}
+        step={step}
+        player={player}
+        screens={
+          {
+            ...screens,
+            account: () => <Account names={parts!} played={played} go={go} />,
+          } as Record<string, (props: StepProps) => ReactNode>
+        }
+        label={w('Steps', 'Passos', 'Pasos')}
+        go={(to) =>
+          to < steps.length
+            ? go(to)
+            : counted.current || (parts && played.length)
+              ? closePractice()
+              : passPractice(id)
+        }
+        played={(i) => (i < asked.length ? played.includes(i) : played.length === asked.length)}
+        done={(last) => {
+          const now = played.includes(step) ? played : [...played, step];
+          setPlayed(now);
+          if (counted.current) return;
+          if (parts) {
+            partDone(id, step);
+            if (now.length < asked.length) return;
+            partDone(id);
+          } else if (!last) return;
+          counted.current = true;
+          practise(id, slips.current, asked.length);
+        }}
+      />
+    </Slips.Provider>
   );
 }

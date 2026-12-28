@@ -88,9 +88,10 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     test.setTimeout(60_000);
     const { page, context, errors } = await visit(browser, openAppHref(lang), { lang });
     // p1: the other way in.
-    says('player', 'p1', label('iPlay'));
+    says('player', 'p1', label('iPlay'), label('byEar'));
     await page.locator('.ft-foot').getByRole('button', { name: label('iPlay') }).click();
-    await expect(page.locator('.ft-lesson[data-step="first"]')).toHaveCount(0);
+    await page.locator('.ft-ways').getByRole('button', { name: label('byEar') }).click();
+    await on(page, 'home');
     // p2: four chords, then the song.
     says('player', 'p2', app('nav.explore'), label('chords'), label('playSong'));
     await explore(page);

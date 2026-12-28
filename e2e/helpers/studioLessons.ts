@@ -409,3 +409,18 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
     await look(name + ', done');
   }
 }
+
+/** Home's four doors: the lessons, the exercises, the songs, Explore. */
+export const door = (page: Page, i: 0 | 1 | 2 | 3) => page.locator('.ft-more button').nth(i);
+/** From home to the map of the course. */
+export async function course(page: Page) {
+  await door(page, 0).click();
+  await on(page, 'path');
+}
+/** From home to the steps of a skill, the first of them nought. */
+export async function skill(page: Page, i: number) {
+  await door(page, 1).click();
+  await on(page, 'drills');
+  await page.locator('.ft-line').nth(i).click();
+  await on(page, 'skill');
+}

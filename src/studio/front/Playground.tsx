@@ -176,11 +176,15 @@ export default function Playground() {
       <div className="ft-scroll">{chords ? <Chords player={player} /> : <Along player={player} />}</div>
       <nav className="ft-topics" aria-label={w('Explore', 'Explorar', 'Explorar')}>
         <button aria-pressed={!chords} onClick={() => go('along')}>
-          {w('Play along', 'Com a banda', 'Con la banda')}
+          {w('Band', 'Banda', 'Banda')}
         </button>
         <button aria-pressed={chords} onClick={() => go('chords')}>
           {w('Chords', 'Acordes', 'Acordes')}
         </button>
+        <button onClick={() => useAppStore.getState().setView('learn')}>
+          {w('Theory', 'Teoria', 'Teoría')}
+        </button>
+        <button onClick={() => useAppStore.getState().setView('drill')}>Quiz</button>
         <button onClick={() => setStudio({ tools: true })}>
           {w('All tools', 'Tudo', 'Todo')} <span aria-hidden="true">›</span>
         </button>

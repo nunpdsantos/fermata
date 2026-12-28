@@ -75,7 +75,18 @@
     },
     async players() {
       document.querySelector('.ft-foot button').click();
-      await shown('.ft-climb');
+      await shown('.ft-ways button');
+    },
+    /** Find my level: the first line to read, and what it says when that was too hard. */
+    async line() {
+      await ACTS.players();
+      document.querySelector('.ft-ways button').click();
+      await shown('.ft-front[data-screen="line.1"] .ft-board');
+    },
+    async level() {
+      await ACTS.line();
+      document.querySelector('.ft-foot [data-skip]').click();
+      await shown('.ft-front[data-screen="level"] .ft-go');
     },
     async grade(n) {
       const button = all('.ft-grades button')[n - 1];
@@ -84,13 +95,18 @@
     },
     /** From home to the map of the course, in the grade they are in or the one asked for. */
     async course() {
-      document.querySelector('.ft-line').click();
+      document.querySelector('.ft-more button').click();
       await shown('.ft-front[data-step="path"]');
       if (JOB.at) await ACTS.grade(JOB.at[0]);
     },
     /** The steps of a skill; and one of its steps, at one of its screens. */
+    async drills() {
+      all('.ft-more button')[1].click();
+      await shown('.ft-front[data-step="drills"]');
+    },
     async skill() {
-      all('.ft-line')[JOB.at[0]].click();
+      await ACTS.drills();
+      all('.ft-line')[JOB.at[0] - 1].click();
       await shown('.ft-front[data-step="skill"]');
     },
     async practice() {

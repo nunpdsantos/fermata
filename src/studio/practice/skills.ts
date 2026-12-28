@@ -23,6 +23,8 @@ export interface Step {
   guitar?: Said;
   /** Written music that neither instrument is read from: there for who wants it, and never what comes next. */
   extra?: true;
+  /** Seen once, it is known: it does not come back another day. */
+  once?: true;
   /** The figures it is about, below nought rests: what stands beside its name. */
   sign?: readonly number[];
 }
@@ -765,12 +767,14 @@ export const SKILLS: readonly Skill[] = [
     steps: [
       {
         id: 'hand.sit',
+        once: true,
         grade: 1,
         after: 'high',
         name: ['How to sit', 'Como te sentas', 'Cómo te sientas'],
       },
       {
         id: 'hand.fingers',
+        once: true,
         grade: 1,
         after: 'five',
         name: ['Right hand, five fingers', 'Mão direita, cinco dedos', 'Mano derecha, cinco dedos'],
@@ -893,6 +897,7 @@ export const SKILLS: readonly Skill[] = [
       },
       {
         id: 'hand.plan',
+        once: true,
         grade: 5,
         after: 'whole',
         name: ['How to learn a piece', 'Como estudar uma peça', 'Cómo estudiar una pieza'],

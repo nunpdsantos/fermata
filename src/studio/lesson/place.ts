@@ -169,6 +169,8 @@ export const keepNote = (note: number) => {
   const guitar = useAppStore.getState().instrument === 'guitar' || undefined;
   move(({ guitar: _, ...p }) => ({ ...p, note: note || undefined, ...(note && guitar && { guitar }) }));
 };
+/** Told of every time a screen says that something was wrong: how well an exercise went (practice/Practice.tsx), and what grade somebody reads in (front/Placement.tsx). */
+export const Slips = createContext<() => void>(() => undefined);
 /** Where a page left half-way goes on from, and how to keep that: an exercise has neither. */
 export const Bookmark = createContext<{ from: number; keep: (note: number) => void }>({
   from: 0,

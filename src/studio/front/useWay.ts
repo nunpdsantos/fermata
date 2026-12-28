@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useWords } from '../words';
 import { after } from './excerpt';
-import { EARNED, type SongId } from './course';
-import { showSong, useFront } from './front';
+import { EARNED, lessonsIn, type SongId } from './course';
+import { showSong, useCourse, useFront } from './front';
+import { STEPS, type Grade } from '../practice/skills';
 import { useLesson } from '../lesson/place';
 
 /** The lesson that teaches the last of what it needs has been done. */
@@ -11,6 +12,18 @@ export const useEarned = () => {
   return (id: SongId) => !!places[EARNED[id]].done;
 };
 
+/** Of a grade's lessons and exercises, how many have been done, and how many there are. */
+export function useGraded() {
+  const { done } = useCourse();
+  const steps = useFront((s) => s.steps);
+  return (g: Grade) => {
+    const [lessons, own] = [lessonsIn(g), STEPS.filter((s) => s.grade === g)];
+    return [
+      lessons.filter(done).length + own.filter((s) => steps[s.id]).length,
+      lessons.length + own.length,
+    ] as const;
+  };
+}
 export interface Going {
   label: string;
   go: () => void;

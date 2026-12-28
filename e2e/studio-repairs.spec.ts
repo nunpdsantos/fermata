@@ -32,7 +32,8 @@ test('Back returns to the lesson Explore was opened from; "Home" is home, with t
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await page.locator('#tab-home').tap();
   await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'home');
-  await page.locator('.ft-more').getByRole('button', { name: 'Theory' }).tap();
+  await page.locator('.ft-more').getByRole('button', { name: 'Explore' }).tap();
+  await page.locator('.ft-topics').getByRole('button', { name: 'Theory' }).tap();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await context.close();
 });
