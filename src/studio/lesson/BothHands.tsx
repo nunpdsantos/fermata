@@ -176,6 +176,7 @@ function Keys({
         named={spelled(place.flats)}
         canReveal
         guides={guides}
+        finger={(n) => presses.find((p) => p.at === at && place.at(p.n) === n && of.includes(p.hand))?.finger}
         tap={(n, asked) => {
           touch(of[0]);
           tap(n);

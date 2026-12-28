@@ -40,6 +40,7 @@ import {
 } from '../lesson/duet';
 import { starts } from '../lesson/pulse';
 import { EARNED, type DuetId, type Said } from './course';
+import { withFingers } from './fingers';
 import { SONGS } from './tunes';
 
 export interface Piece {
@@ -920,7 +921,7 @@ const own = ({ song, slow, bar, up, by, ...basses }: (typeof BASSES)[number], wa
 };
 const read = ({ lines, bar, up, unit, signature, ...piece }: (typeof PRINTED)[number]): Piece => ({
   ...piece,
-  lines: linesOf(lines.map(typed), piece.for, { bar, up, unit, signature }),
+  lines: withFingers(piece.id, linesOf(lines.map(typed), piece.for, { bar, up, unit, signature })),
 });
 const ORDER = Object.keys(EARNED);
 export const DUETS: readonly Piece[] = [

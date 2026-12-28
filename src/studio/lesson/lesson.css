@@ -977,6 +977,21 @@
   text-align: center;
   transform: translate(-50%, -50%);
 }
+/* The fingers a printed score gives, by the notes: never under 12 px, however small the staves are drawn. */
+.ft-finger-tags {
+  grid-area: 1 / 1;
+  position: relative;
+  pointer-events: none;
+}
+.ft-finger-tags span {
+  position: absolute;
+  color: var(--text);
+  font: 650 clamp(12px, calc(var(--h) / var(--rows) * 1.5), 19px) / 1 var(--ft-sans);
+  transform: translate(-50%, -50%);
+}
+.ft-finger-tags span[data-beside] {
+  opacity: 0.4;
+}
 /* The hand that is not asked for now. */
 .ft-paper[data-hands] .ft-beside {
   opacity: 0.4;

@@ -39,8 +39,8 @@ interface Props {
   tap: (n: number, silent: boolean, staff?: boolean, at?: { row: number; fret: number }) => void;
   /** The notes shown wear their names. */
   canReveal: boolean;
-  /** The finger for the note to press, on its key instead of the name. */
-  finger?: string;
+  /** The finger for the note to press, on its key instead of the name; for several notes, whose is which. */
+  finger?: string | ((n: number) => string | undefined);
   /** A question waits for its answer: the notes shown are dots, and no key is named but the one being played. */
   quiet?: boolean;
   /** The notes sound together: written as one stacked chord. */
@@ -82,7 +82,7 @@ export function Board({
   changedPitch,
   tap,
   canReveal,
-  finger,
+  finger: fingers,
   quiet,
   stacked,
   signature,
@@ -234,6 +234,7 @@ export function Board({
     const elsewhere = row !== undefined && !selected && ns.includes(n);
     const on = held.has(n) || (sounding.includes(n) && !elsewhere);
     const marked = marks.find((m) => m.n === n && !(m.elsewhere && selected));
+    const finger = typeof fingers === 'function' ? fingers(n) : fingers;
     // With a finger to it, a note stands in one place only: where that finger goes.
     const asked = wanted.includes(n) && (finger === undefined || selected);
     // Struck again, a key says the next finger, and not the name it just had.
