@@ -2160,7 +2160,7 @@
   }
   /* Many keys in half the width are narrow: no longer than a real one here either. */
   .ft-lesson[data-step] .ft-piano {
-    max-height: max(150px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
+    max-height: max(140px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
   }
   .ft-foot {
     height: calc(50px + env(safe-area-inset-bottom));
@@ -2192,6 +2192,44 @@
       font-size: 14px;
       line-height: 1.3;
       text-wrap: wrap;
+    }
+  }
+  /* The lowest phone there is, held sideways: the gaps, the pads and the boxes give way, never the instrument. */
+  @media (max-height: 340px) {
+    .ft-lesson .ft-page {
+      padding-block: 2px;
+    }
+    .ft-lesson .ft-copy {
+      margin-top: 0;
+    }
+    .ft-lesson .ft-overline {
+      white-space: nowrap;
+    }
+    .ft-where {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ft-lesson .ft-controls > :is(.ft-paper, .ft-actions) {
+      margin-top: 2px;
+    }
+    .ft-lesson .ft-chart[data-rows] {
+      --box: 31px;
+      gap: 4px;
+    }
+    .ft-lesson .ft-pads:not([data-timed]) {
+      margin-top: 9px;
+      & button {
+        min-height: 50px;
+      }
+    }
+    .ft-lesson[data-step='hear'] .ft-choices button {
+      padding-inline: 4px;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .ft-lesson .ft-fifths:not([data-big]) {
+      height: 146px;
     }
   }
   .ft-lesson .ft-shape {

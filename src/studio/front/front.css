@@ -841,6 +841,18 @@
     margin-top: 6px;
   }
 }
+/* The lowest phone there is, held sideways. */
+@media (max-height: 340px) and (min-width: 555px) {
+  .ft-front .ft-today li {
+    flex: 0 1 56px;
+  }
+  .ft-front[data-screen='level'] .ft-level {
+    min-height: 42px;
+  }
+  .ft-front[data-screen='level'] .ft-level small {
+    display: none;
+  }
+}
 /* A phone held sideways: the three ways to play stand side by side. */
 @media (max-height: 480px) and (min-width: 560px) {
   .ft-front[data-screen='ask'] .ft-page {

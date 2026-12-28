@@ -86,9 +86,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const wide =
     isWide(piece.id, player.piano, id === 'right' || id === 'left' ? id : undefined) &&
     w(
-      'Too wide? One note after another, from the lowest.',
-      'Muito aberto? Uma nota a seguir à outra, da mais grave.',
-      '¿Muy abierto? Una nota tras otra, desde la más grave.',
+      'Too wide? One by one, from the lowest.',
+      'Muito aberto? Uma a uma, da mais grave.',
+      '¿Muy abierto? Una a una, desde la más grave.',
     );
   /** In another tuning a bass and its tune may lie further apart than a hand reaches. */
   const retune =
