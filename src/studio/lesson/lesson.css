@@ -1990,8 +1990,27 @@
   .ft-choices button {
     font-size: 27px;
   }
+  .ft-paper {
+    --tall: 88px;
+  }
   .ft-paper[data-size='big'] {
     --tall: 122px;
+  }
+  .ft-lesson .ft-actions {
+    margin-top: 5px;
+  }
+  .ft-lesson .ft-page:not(:has(.ft-keys[data-two])) .ft-choices {
+    margin-top: 7px;
+  }
+}
+/* A phone of 360 × 640: a title, two lines under it and a neck leave nothing to spare. */
+@media (min-height: 601px) and (max-height: 660px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson .ft-overline {
+    min-height: 34px;
+  }
+  .ft-lesson .ft-page {
+    gap: 10px;
+    padding-bottom: 6px;
   }
 }
 @media (max-height: 525px) and (min-width: 555px) {
