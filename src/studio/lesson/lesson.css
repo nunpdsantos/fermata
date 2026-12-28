@@ -1810,6 +1810,10 @@
 }
 /* The folding phone alone: a wide keyboard needs height too, or its keys are square. */
 @media (min-width: 641px) and (max-width: 735px) and (min-height: 526px) and (max-height: 770px) {
+  /* The line under the title has the width for one line, and no height for two. */
+  .ft-lesson .ft-copy {
+    max-width: none;
+  }
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: clamp(120px, 100cqh - 366px, 230px);
   }
