@@ -660,7 +660,7 @@ html[data-metro-room] .ft-frame {
 .ft-lesson .ft-board:has(> .ft-guitar) {
   min-height: 173px;
 }
-@media (max-height: 700px) and (orientation: portrait) {
+@media (min-height: 501px) and (max-height: 700px) {
   .ft-lesson .ft-board > .ft-guitar .ft-neck {
     min-height: 138px;
   }
@@ -675,6 +675,12 @@ html[data-metro-room] .ft-frame {
   }
   .ft-lesson .ft-board:has(> .ft-guitar) {
     min-height: 149px;
+  }
+}
+/* The very lowest: the line above the title gives what the neck cannot. */
+@media (max-height: 560px) and (orientation: portrait) {
+  .ft-frame.ft-lesson:has(.ft-guitar) :is(.ft-context, .ft-overline) {
+    min-height: 22px;
   }
 }
 .ft-guitar:not([data-nut]) .ft-string::after {
@@ -947,8 +953,12 @@ html[data-metro-room] .ft-frame {
   max-height: 84px;
 }
 @media (max-height: 420px) {
+  .ft-necks button {
+    gap: 4px;
+    padding-block: 6px;
+  }
   .ft-necks svg {
-    max-height: 54px;
+    max-height: 50px;
   }
 }
 .ft-wood {

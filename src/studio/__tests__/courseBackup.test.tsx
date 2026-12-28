@@ -117,6 +117,20 @@ describe('the course in a backup', () => {
     expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).steps).toEqual({ 'read.five': 2, 'rhythm.long': 1 });
   });
 
+  it('two tabs, a lesson in each: neither takes the other back', async () => {
+    const one = await page();
+    const other = await page();
+    one.openLesson('high');
+    one.tried();
+    one.goToStep(1);
+    other.openLesson('long');
+    other.goToStep(1);
+    expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at).toMatchObject({
+      high: { step: 1, did: true, screens: 1 },
+      long: { step: 1 },
+    });
+  });
+
   it('is not in the file of someone who never began it, although the Learn tab has saved every lesson; importing that file leaves the course as it is', async () => {
     const here = await page();
     here.closeLesson(); // what the Learn tab does

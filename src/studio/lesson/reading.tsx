@@ -498,7 +498,8 @@ export function ReadLine({
           {
             id: 'line',
             label: w('Hear it', 'Ouvir', 'Oírla'),
-            off: !finished && !known,
+            // Whoever asks for help may hear it too.
+            off: !finished && !known && !help.action.on,
             run: () =>
               (other || ties || short || levels) && beats
                 ? player.phrase(

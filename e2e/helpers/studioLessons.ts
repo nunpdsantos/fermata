@@ -87,7 +87,8 @@ export async function tryIt(page: Page) {
 export type Visit = Awaited<ReturnType<typeof visit>>;
 export const main = (page: Page) => page.locator('.ft-actions [data-main]');
 export const next = (page: Page) => page.locator('.ft-foot button').last();
-export const ready = (page: Page) => expect(next(page)).toHaveAttribute('data-ready', 'true');
+/** What sounds is heard to its end before a screen is done: a whole song along with the app takes a while. */
+export const ready = (page: Page) => expect(next(page)).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
 export const on = (page: Page, step: string) => expect(page.locator('.ft-lesson')).toHaveAttribute('data-step', step);
 export const press = async ({ page, low }: Visit, ...notes: number[]) => {
   for (const n of notes) await page.locator(`.ft-board [data-midi="${low + n}"]`).first().click();
@@ -109,7 +110,8 @@ export async function answerAll(page: Page, answers: string, { then = 0, seen }:
     await expect(answer).toHaveAttribute('data-verdict', /right|wrong/);
     // Right or wrong, one answer is marked as the right one.
     await expect(page.locator(right)).toHaveCount(1);
-    if ((await answer.getAttribute('data-verdict')) === 'wrong')
+    // The title says it for as long as it is there: a note that sounds is lit instead of marked.
+    if ((await page.locator('.ft-frame h1').getAttribute('data-verdict')) === 'wrong')
       missed.push(await page.locator(answers).evaluateAll((all) => all.findIndex((x) => x.matches('[data-answer], [data-verdict="right"]'))));
     await seen?.(round);
   }

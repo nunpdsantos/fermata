@@ -170,7 +170,9 @@ const keep = (change: Partial<Front>) => {
     const kept = practised(saved.steps);
     const played = now.played || saved.played === true;
     const past = now.past || played || saved.past === true;
-    const note = now.played || !played ? now.note : 0;
+    // Of the same go in two tabs, the one that is further; a new go begins at 0.
+    const there = typeof saved.note === 'number' ? saved.note : 0;
+    const note = now.played || !played ? (now.note && !now.played ? Math.max(now.note, there) : now.note) : 0;
     const songs = Array.isArray(saved.known) ? saved.known : [];
     const known = (Object.keys(EARNED) as SongId[]).filter(
       (id) => now.known.includes(id) || songs.includes(id),
