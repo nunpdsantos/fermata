@@ -19,6 +19,8 @@ export interface Step {
   after: LessonId;
   /** `{F}` stands for the note, by its letter or as Dó Ré Mi. */
   name: Said;
+  /** On the guitar, where the hands do something else. */
+  guitar?: Said;
   /** The figures it is about, below nought rests: what stands beside its name. */
   sign?: readonly number[];
 }
@@ -29,7 +31,7 @@ export interface Skill {
   short?: Said;
   steps: readonly Step[];
 }
-export type SkillId = 'read' | 'rhythm' | 'ear' | 'sing' | 'build';
+export type SkillId = 'read' | 'rhythm' | 'ear' | 'sing' | 'build' | 'hand';
 export type ReadStep =
   | 'five'
   | 'octave'
@@ -142,12 +144,35 @@ export type BuildStep =
   | 'modes'
   | 'cadences'
   | 'every';
+/** What the hands do, on each instrument (hands.ts). */
+export type HandStep =
+  | 'sit'
+  | 'fingers'
+  | 'left'
+  | 'turns'
+  | 'scale'
+  | 'broken'
+  | 'both'
+  | 'quiet'
+  | 'keys'
+  | 'turned'
+  | 'loud'
+  | 'minor'
+  | 'arpeggio'
+  | 'pedal'
+  | 'chromatic'
+  | 'alberti'
+  | 'far'
+  | 'repeat'
+  | 'leap'
+  | 'plan';
 export type PracticeId =
   | `read.${ReadStep}`
   | `rhythm.${RhythmStep}`
   | `ear.${EarStep}`
   | `sing.${SingStep}`
   | `build.${BuildStep}`
+  | `hand.${HandStep}`
   | `review.${Grade}`;
 
 export const SKILLS: readonly Skill[] = [
@@ -698,6 +723,147 @@ export const SKILLS: readonly Skill[] = [
         grade: 5,
         after: 'away',
         name: ['Many keys', 'Muitas tonalidades', 'Muchas tonalidades'],
+      },
+    ],
+  },
+  {
+    // Last: a review keeps what was done by the place of each skill here.
+    id: 'hand',
+    name: ['Hands', 'Mãos', 'Manos'],
+    steps: [
+      {
+        id: 'hand.sit',
+        grade: 1,
+        after: 'high',
+        name: ['How to sit', 'Como te sentas', 'Cómo te sientas'],
+      },
+      {
+        id: 'hand.fingers',
+        grade: 1,
+        after: 'five',
+        name: ['Right hand, five fingers', 'Mão direita, cinco dedos', 'Mano derecha, cinco dedos'],
+        guitar: ['Thumb and three fingers', 'Polegar e três dedos', 'Pulgar y tres dedos'],
+      },
+      {
+        id: 'hand.left',
+        grade: 1,
+        after: 'page',
+        name: ['Left hand, five fingers', 'Mão esquerda, cinco dedos', 'Mano izquierda, cinco dedos'],
+        guitar: ['Index and middle in turn', 'Indicador e médio à vez', 'Índice y medio por turnos'],
+      },
+      {
+        id: 'hand.turns',
+        grade: 1,
+        after: 'dance',
+        name: ['One hand, then the other', 'Uma mão, depois a outra', 'Una mano, luego la otra'],
+        guitar: ['A finger for each fret', 'Um dedo para cada traste', 'Un dedo para cada traste'],
+      },
+      {
+        id: 'hand.scale',
+        grade: 2,
+        after: 'count',
+        name: ['The thumb goes under', 'O polegar passa por baixo', 'El pulgar pasa por debajo'],
+        guitar: ['A scale, finger by finger', 'Uma escala, dedo a dedo', 'Una escala, dedo a dedo'],
+      },
+      {
+        id: 'hand.broken',
+        grade: 2,
+        after: 'triad',
+        name: ['Chords, note by note', 'Acordes, nota a nota', 'Acordes, nota a nota'],
+      },
+      {
+        id: 'hand.both',
+        grade: 2,
+        after: 'both',
+        name: ['Both hands, a mirror', 'As duas mãos, em espelho', 'Las dos manos, en espejo'],
+        guitar: ['Thumb and finger at once', 'Polegar e dedo juntos', 'Pulgar y dedo a la vez'],
+      },
+      {
+        id: 'hand.quiet',
+        grade: 2,
+        after: 'piece',
+        name: ['Joined and short', 'Ligado e curto', 'Ligado y corto'],
+        guitar: ['Stopping a string', 'Calar uma corda', 'Apagar una cuerda'],
+      },
+      {
+        id: 'hand.keys',
+        grade: 3,
+        after: 'lead',
+        name: ['New keys, by finger', 'Tons novos, dedo a dedo', 'Tonos nuevos, dedo a dedo'],
+      },
+      {
+        id: 'hand.turned',
+        grade: 3,
+        after: 'turn',
+        name: ['The shapes of a chord', 'As formas de um acorde', 'Las formas de un acorde'],
+        guitar: ['Changing chords', 'Mudar de acorde', 'Cambiar de acorde'],
+      },
+      {
+        id: 'hand.loud',
+        grade: 3,
+        after: 'gallop',
+        name: ['Soft and loud', 'Suave e forte', 'Suave y fuerte'],
+        guitar: ['Free and rest strokes', 'Com e sem apoio', 'Tirando y apoyando'],
+      },
+      {
+        id: 'hand.minor',
+        grade: 3,
+        after: 'dusk',
+        name: ['The minor scale', 'A escala menor', 'La escala menor'],
+        guitar: ['The thumb leads', 'O polegar manda', 'El pulgar manda'],
+      },
+      {
+        id: 'hand.arpeggio',
+        grade: 4,
+        after: 'broken',
+        name: ['Arpeggios', 'Arpejos', 'Arpegios'],
+      },
+      {
+        id: 'hand.pedal',
+        grade: 4,
+        after: 'touch',
+        name: ['The pedal', 'O pedal', 'El pedal'],
+        guitar: ['A small barre', 'A meia pestana', 'La media cejilla'],
+      },
+      {
+        id: 'hand.chromatic',
+        grade: 4,
+        after: 'melodic',
+        name: ['The chromatic scale', 'A escala cromática', 'La escala cromática'],
+      },
+      {
+        id: 'hand.alberti',
+        grade: 4,
+        after: 'ground',
+        name: ['A rocking left hand', 'A esquerda a balançar', 'La izquierda se balancea'],
+        guitar: ['Slurs', 'Ligados', 'Ligados'],
+      },
+      {
+        id: 'hand.far',
+        grade: 5,
+        after: 'close',
+        name: ['Scales on black keys', 'Escalas nas teclas pretas', 'Escalas en teclas negras'],
+        guitar: ['Fifth position', 'A quinta posição', 'La quinta posición'],
+      },
+      {
+        id: 'hand.repeat',
+        grade: 5,
+        after: 'ornament',
+        name: ['Repeated notes', 'Notas repetidas', 'Notas repetidas'],
+        guitar: ['Tremolo', 'Trémulo', 'Trémolo'],
+      },
+      {
+        id: 'hand.leap',
+        grade: 5,
+        after: 'travel',
+        name: ['Leaps', 'Saltos', 'Saltos'],
+        guitar: ['Changing position', 'Mudar de posição', 'Cambiar de posición'],
+      },
+      {
+        id: 'hand.plan',
+        grade: 5,
+        after: 'whole',
+        name: ['How to learn a piece', 'Como estudar uma peça', 'Cómo estudiar una pieza'],
       },
     ],
   },

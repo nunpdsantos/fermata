@@ -25,7 +25,7 @@ import { later } from './chords';
 import type { Card } from './cards';
 import { isLong, layOut, type Look } from './layOut';
 import { Score } from './Score';
-import { flatsIn, write } from './spelling';
+import { flatsIn, spelled, write } from './spelling';
 import {
   BAR,
   gridOf,
@@ -55,6 +55,34 @@ const beside = (tune: Tune<Sound>) =>
 /** The other voice as it sounds, after so many beats, softer than the learner's own. */
 const besides = ({ other }: Pick<Tune<Sound>, 'other'>, low: number, gap: number, lead = 0): Sounds[] =>
   other ? [later(sung(other, low, gap, 0.45), lead * gap)] : [];
+
+/** Which finger plays each note of a line, by the note's place in it: under the staff, and on the key or the fret. */
+export interface Fingers {
+  under: readonly string[];
+  /** On the guitar the hand on the neck has numbers, and the one that plucks its letters. */
+  on?: readonly string[];
+  /** Where on the neck, when that is not the place nearest the nut. */
+  stops?: readonly { row: number; fret: number }[];
+}
+/** The note to press now, in the one place its finger goes to; without fingers, wherever it is. */
+const pressed = (
+  octave: ReturnType<typeof useOctave>,
+  n: number,
+  i: number,
+  flats?: readonly number[],
+  fingers?: Fingers,
+) => {
+  const stop = fingers?.stops?.[i];
+  return stop ? { notes: [spelled(flats)(n)], stops: [{ ...stop, n }] } : octave.show([n], flats, !!fingers);
+};
+/** The frets the hand is over, where the line says so. */
+const inHand = (octave: ReturnType<typeof useOctave>, fingers?: Fingers) => {
+  const frets = fingers?.stops?.map((s) => s.fret);
+  return frets ? ([Math.min(...frets), Math.max(...frets)] as const) : octave.hold;
+};
+const fingerAt = (i: number, fingers?: Fingers) => (i < 0 ? undefined : (fingers?.on ?? fingers?.under)?.[i]);
+const fingered = <T extends object>(notes: readonly T[], fingers?: Fingers) =>
+  fingers ? notes.map((x, i) => ({ ...x, name: fingers.under[i]?.trim() || undefined })) : [...notes];
 
 /** What the lessons on reading are made of: a tune to watch, a question about the staff, a line to read at your own pace, a line to read with the beat. */
 
@@ -310,6 +338,7 @@ interface LineProps extends StepProps {
   short?: Tune['short'];
   slurs?: Tune['slurs'];
   levels?: Tune['levels'];
+  fingers?: Fingers;
 }
 /** One line to play from the staff. It waits for each note, and passes over the rests. */
 export function ReadLine({
@@ -346,13 +375,14 @@ export function ReadLine({
   short,
   slurs,
   levels,
+  fingers,
 }: LineProps) {
   const { w } = useWords();
   /** A key signature names its black keys as well as writes them. */
   const named = flatsIn({ flats, signature });
   const called = useNames(named);
   const say = useSlip(named);
-  const written = write({
+  const plain = write({
     notes,
     beats,
     bar,
@@ -366,6 +396,7 @@ export function ReadLine({
     slurs,
     levels,
   });
+  const written = fingered(plain, fingers);
   const octave = useOctave(player, span, clef);
   const eight = useEight(player);
   const help = useHelp(octave, { notes, clef, turns });
@@ -408,6 +439,7 @@ export function ReadLine({
         }
         follow={now >= from && now < from + lines[i] ? now - from : undefined}
         eight={eight}
+        named={!!fingers}
         end={end && i === lines.length - 1}
         size={size}
         bar={bar}
@@ -476,9 +508,14 @@ export function ReadLine({
           <Instrument
             player={player}
             flats={named}
-            hold={octave.hold}
-            grip={octave.show(finished ? tune : shown ? [want] : [], named)}
+            hold={inHand(octave, fingers)}
+            grip={
+              shown
+                ? pressed(octave, want, next, named, fingers)
+                : octave.show(finished ? tune : [], named, !!fingers)
+            }
             target={shown ? want : undefined}
+            finger={shown ? fingerAt(next, fingers) : undefined}
             lit={at !== null && notes[at] !== null ? [octave.at(notes[at])] : []}
             guides={help.board}
             mark={
@@ -550,6 +587,7 @@ interface TimeProps extends StepProps {
   missed?: (i: number) => Action | undefined;
   /** To be read at first sight: what is said when it took more than once, and another page, which has not been seen. */
   unseen?: { won: string; other?: Action };
+  fingers?: Fingers;
 }
 /** One line to play as it goes by: a bar to get ready, then a note each time its turn comes. */
 export function InTime({
@@ -573,6 +611,7 @@ export function InTime({
   guided,
   missed,
   unseen,
+  fingers,
 }: TimeProps) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -686,7 +725,9 @@ export function InTime({
   /** What is counted: beats, or in 6/8 eighth notes. */
   const here = at === null ? null : barAt(at, tune);
   const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
-  const notes = write(tune).map((x, i) => (help.counts ? { ...x, name: help.counts[i] } : x));
+  const notes = help.counts
+    ? write(tune).map((x, i) => ({ ...x, name: help.counts![i] }))
+    : fingered(write(tune), fingers);
   const across = tunes.some((t) =>
     isLong(layOut(write(t), 'plain', 'line', { ...t, key: t.signature, meter })),
   );
@@ -750,9 +791,12 @@ export function InTime({
           <Instrument
             player={player}
             flats={flatsIn(tune)}
-            hold={octave.hold}
-            grip={octave.show(wanted === undefined ? [] : [wanted], flatsIn(tune))}
+            hold={inHand(octave, fingers)}
+            grip={
+              wanted === undefined ? octave.show([]) : pressed(octave, wanted, turn, flatsIn(tune), fingers)
+            }
             target={wanted}
+            finger={fingerAt(turn, fingers)}
             lit={[]}
             guides={help.board}
             onTap={(n) => hit(n, performance.now())}
@@ -775,7 +819,7 @@ export function InTime({
         clef={tune.clef}
         up={tune.up}
         changes={tune.changes}
-        named={!!help.counts}
+        named={!!help.counts || !!fingers}
         guides={help.guides}
         other={beside(tune)}
         across={across}

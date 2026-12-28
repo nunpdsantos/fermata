@@ -1,0 +1,309 @@
+import type { ReactNode } from 'react';
+import { useAppStore } from '../../state/store';
+import { fingertips, KNUCKLES } from './fingertips';
+import type { Picture } from './hands';
+import './hands.css';
+
+/**
+ * The drawings of "Hands": plain shapes in the course's own ink, and in green
+ * what the words beside them are about. They say nothing the words do not, so
+ * whoever hears the screen misses nothing.
+ */
+
+/** A hand seen from above, open: the outline first, then the inside over it. */
+export function HandShape({ left }: { left: boolean }) {
+  const tips = fingertips(false);
+  const layer = (outline: boolean) => (
+    <g
+      stroke={outline ? 'var(--ft-dim)' : 'var(--ft-skin)'}
+      fill={outline ? 'var(--ft-dim)' : 'var(--ft-skin)'}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {tips.map(([x, y], i) => (
+        <line
+          key={i}
+          x1={KNUCKLES[i][0]}
+          y1={KNUCKLES[i][1]}
+          x2={x}
+          y2={y}
+          strokeWidth={(i === 4 ? 24 : 28) - (outline ? 0 : 3)}
+        />
+      ))}
+      <path d="M72 128 L148 134 L142 186 L86 186 Z" strokeWidth={26 - (outline ? 0 : 3)} />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <g transform={left ? 'translate(200 0) scale(-1 1)' : undefined}>
+        {layer(true)}
+        {layer(false)}
+      </g>
+    </svg>
+  );
+}
+
+/** A limb, or anything else that is one thick line. */
+const Limb = ({ d, wide = 9 }: { d: string; wide?: number }) => (
+  <path
+    d={d}
+    fill="none"
+    stroke="var(--ft-dim)"
+    strokeWidth={wide}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  />
+);
+const Hint = ({ d }: { d: string }) => (
+  <path
+    d={d}
+    fill="none"
+    stroke="var(--ft-green)"
+    strokeWidth={2.5}
+    strokeDasharray="6 5"
+    strokeLinecap="round"
+  />
+);
+const Thing = ({ children }: { children: ReactNode }) => (
+  <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+    {children}
+  </g>
+);
+const Dot = ({ x, y, text, faint }: { x: number; y: number; text: string; faint?: boolean }) => (
+  <>
+    <circle
+      cx={x}
+      cy={y}
+      r={12}
+      fill={faint ? 'var(--bg)' : 'var(--ft-green)'}
+      stroke="var(--ft-green)"
+      strokeWidth={2}
+      strokeDasharray={faint ? '4 3' : undefined}
+    />
+    <text
+      x={x}
+      y={y + 5}
+      textAnchor="middle"
+      fontSize={15}
+      fontWeight={700}
+      fill={faint ? 'var(--ft-green)' : 'var(--bg)'}
+    >
+      {text}
+    </text>
+  </>
+);
+
+/** From the side: the front half of the seat, feet flat, forearms level with the keys. */
+const PianoSit = () => (
+  <>
+    <Thing>
+      <path d="M206 20 H262 V138 M206 20 V84 M176 84 H262 M176 84 V94 H206 V138" />
+      <path d="M54 104 H116 M62 104 V138 M108 104 V138" />
+      <path d="M20 138 H280" />
+    </Thing>
+    <circle cx={104} cy={24} r={12} fill="var(--ft-dim)" />
+    <Limb d="M103 46 L100 96" wide={16} />
+    <Limb d="M103 50 L112 80 L176 79" />
+    <Limb d="M101 98 L150 99 L150 132 L164 132" wide={11} />
+    <Hint d="M112 68 H196" />
+  </>
+);
+/** From the side: a round hand on the tips of its fingers, as if it held a ball. */
+const PianoHand = () => (
+  <>
+    <Thing>
+      <path d="M130 118 H284 V138 H130 Z" />
+      <path d="M168 118 V138 M206 118 V138 M244 118 V138" />
+    </Thing>
+    <Limb d="M18 72 L112 70" wide={26} />
+    <Limb d="M112 68 Q150 40 182 58" wide={24} />
+    <Limb d="M182 58 Q208 72 208 110" wide={14} />
+    <Limb d="M150 60 Q176 84 176 110" wide={14} />
+    <Limb d="M128 76 Q142 96 146 110" wide={13} />
+    <circle
+      cx={160}
+      cy={84}
+      r={22}
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeDasharray="6 5"
+    />
+    <Hint d="M20 52 H112" />
+  </>
+);
+/** The keys from above: 1 2 3, and the thumb on its way under them to the next. */
+const Thumb = () => (
+  <>
+    <Thing>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={45 + i * 42} y={14} width={42} height={92} rx={3} />
+      ))}
+    </Thing>
+    <g fill="currentColor">
+      <rect x={75} y={14} width={24} height={52} rx={2} />
+      <rect x={117} y={14} width={24} height={52} rx={2} />
+      <rect x={201} y={14} width={24} height={52} rx={2} />
+    </g>
+    <Hint d="M66 102 Q66 138 118 138 Q182 138 188 112" />
+    <path
+      d="M181 114 L189 103 L196 115"
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+    <Dot x={66} y={88} text="1" faint />
+    <Dot x={108} y={88} text="2" />
+    <Dot x={150} y={88} text="3" />
+    <Dot x={192} y={88} text="1" />
+  </>
+);
+/** From the front: one foot raised, the guitar on that thigh, its head as high as the eyes. */
+const GuitarSit = () => (
+  <>
+    <Thing>
+      <path d="M40 142 H260" />
+      <path d="M176 142 V126 H214 V142" />
+    </Thing>
+    <circle cx={140} cy={20} r={12} fill="var(--ft-dim)" />
+    <Limb d="M140 42 L140 92" wide={18} />
+    <Limb d="M136 98 L102 106 L100 136" wide={11} />
+    <Limb d="M144 98 L186 92 L192 120" wide={11} />
+    <g transform="translate(142 82) rotate(-32)">
+      <path
+        d="M-44 0 C-44 -24 -18 -26 -10 -14 C0 -22 20 -18 20 0 C20 18 0 22 -10 14 C-18 26 -44 24 -44 0 Z"
+        fill="var(--bg)"
+        stroke="currentColor"
+        strokeWidth={2}
+      />
+      <circle cx={-6} cy={0} r={6} fill="none" stroke="currentColor" strokeWidth={2} />
+      <path
+        d="M20 -4 H86 V4 H20 Z M86 -6 H104 V6 H86 Z"
+        fill="var(--bg)"
+        stroke="currentColor"
+        strokeWidth={2}
+      />
+    </g>
+    <Limb d="M130 48 L104 76 L132 92" />
+    <Limb d="M150 48 L188 74 L196 46" />
+    <Hint d="M158 20 H246" />
+  </>
+);
+interface Turned {
+  /** The nut on the right, or on the left, and which string is on top: as the learner has the neck. */
+  x: (n: number) => number;
+  y: (n: number) => number;
+}
+const STRINGS = [0, 1, 2, 3, 4, 5];
+/** Over the strings, as one looks down on them: each finger on its own, the thumb ahead of the rest. */
+const Pluck = ({ x, y }: Turned) => (
+  <>
+    <circle cx={x(150)} cy={75} r={62} fill="color-mix(in srgb, var(--ft-rule) 45%, transparent)" />
+    {STRINGS.map((i) => (
+      <line key={i} x1={14} x2={286} y1={y(i)} y2={y(i)} stroke="currentColor" strokeWidth={3.4 - i * 0.45} />
+    ))}
+    {[
+      ['p', 206, 1],
+      ['i', 150, 3],
+      ['m', 128, 4],
+      ['a', 108, 5],
+    ].map(([name, at, row]) => (
+      <Dot key={name} x={x(at as number)} y={y(row as number)} text={name as string} />
+    ))}
+  </>
+);
+/** The first frets: a finger just before each, and the thumb behind the neck, across from the second. */
+const Fret = ({ x, y }: Turned) => (
+  <>
+    <Thing>
+      <path d={`M${x(28)} ${y(0)} V${y(5)}`} strokeWidth={6} />
+      {[1, 2, 3, 4].map((i) => (
+        <path key={i} d={`M${x(28 + 62 * i)} ${y(0)} V${y(5)}`} />
+      ))}
+    </Thing>
+    {STRINGS.map((i) => (
+      <line
+        key={i}
+        x1={x(28)}
+        x2={x(290)}
+        y1={y(i)}
+        y2={y(i)}
+        stroke="currentColor"
+        strokeWidth={3.4 - i * 0.45}
+      />
+    ))}
+    <ellipse
+      cx={x(134)}
+      cy={75}
+      rx={22}
+      ry={14}
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeDasharray="6 5"
+    />
+    {[1, 2, 3, 4].map((i) => (
+      <Dot key={i} x={x(28 + 62 * i - 17)} y={y(4)} text={String(i)} />
+    ))}
+  </>
+);
+/** Four bars, two of them in hand, and three times round. */
+const Slow = () => (
+  <>
+    <rect
+      x={20}
+      y={46}
+      width={130}
+      height={62}
+      rx={6}
+      fill="color-mix(in srgb, var(--ft-green) 16%, transparent)"
+    />
+    <Thing>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path key={i} d={`M20 ${58 + i * 10} H280`} strokeWidth={1.4} />
+      ))}
+      {[20, 85, 150, 215, 280].map((at) => (
+        <path key={at} d={`M${at} 58 V98`} />
+      ))}
+    </Thing>
+    <Hint d="M142 40 Q142 18 85 18 Q30 18 30 36" />
+    <path
+      d="M23 29 L30 40 L38 30"
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+    <text x={86} y={134} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--ft-green)">
+      3×
+    </text>
+  </>
+);
+export function Drawing({ name }: { name: Picture }) {
+  const right = useAppStore((s) => s.neckNutSide === 'right');
+  const low = useAppStore((s) => s.neckTopString === 'low');
+  const turned: Turned = {
+    x: (n) => (right ? 300 - n : n),
+    y: (n) => 25 + (low ? n : 5 - n) * 20,
+  };
+  return (
+    <svg className="ft-drawing" viewBox="0 0 300 150" aria-hidden="true">
+      {name === 'piano-sit' ? (
+        <PianoSit />
+      ) : name === 'piano-hand' ? (
+        <PianoHand />
+      ) : name === 'thumb' ? (
+        <Thumb />
+      ) : name === 'guitar-sit' ? (
+        <GuitarSit />
+      ) : name === 'pluck' ? (
+        <Pluck {...turned} />
+      ) : name === 'fret' ? (
+        <Fret {...turned} />
+      ) : (
+        <Slow />
+      )}
+    </svg>
+  );
+}

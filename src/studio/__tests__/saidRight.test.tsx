@@ -52,7 +52,8 @@ describe('What a screen says is so', () => {
       const lines = source.split('\n');
       lines.forEach((line, i) => {
         if (!/['"`][^'"`]*(\bteclas?\b|notas (brancas|blancas|pretas|negras))/i.test(line)) return;
-        if (/find\.ts$/.test(path)) return;
+        // What the hands do is written for each instrument apart, and seen above; a name for the guitar follows its own.
+        if (/(find|hands)\.ts$/.test(path) || /^\s*guitar:/.test(lines[i + 1] ?? '')) return;
         const before = lines.slice(Math.max(0, i - 14), i + 1).join('\n');
         if (!/piano/i.test(before)) said.push(`${path}:${i + 1} ${line.trim()}`);
       });

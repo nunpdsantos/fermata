@@ -219,6 +219,7 @@ describe('home', () => {
       'Ear, 0 of 4',
       'Singing, 0 of 4',
       'Chords and scales, 0 of 4',
+      'Hands, 0 of 4',
     ]);
     const notes = (i: number, look: string) => lines[i].querySelectorAll(`.ft-climb [data-${look}]`).length;
     expect(lines.map((x) => x.querySelectorAll('.ft-climb > *').length)).toEqual([6, 4, 5, 4, 4, 4]);

@@ -17,7 +17,7 @@ interface Props {
    */
   parts?: readonly string[];
 }
-/** What a review ends with: its five parts, those done with a ✓, and any of them to go back to. */
+/** What a review ends with: its parts, those done with a ✓, and any of them to go back to. */
 function Account({
   names,
   played,
@@ -36,7 +36,7 @@ function Account({
       verdict={all ? 'right' : undefined}
       title={
         all
-          ? w('All five done!', 'As cinco feitas!', '¡Las cinco hechas!')
+          ? w('All of them done!', 'Todas feitas!', '¡Todas hechas!')
           : count + w(' of ', ' de ', ' de ') + names.length + w(' done', ' feitas', ' hechas')
       }
       copy={

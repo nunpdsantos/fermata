@@ -39,6 +39,8 @@ interface Props {
   tap: (n: number, silent: boolean, staff?: boolean) => void;
   /** The notes shown wear their names. */
   canReveal: boolean;
+  /** The finger for the note to press, on its key instead of the name. */
+  finger?: string;
   /** A question waits for its answer: the notes shown are dots, and no key is named but the one being played. */
   quiet?: boolean;
   /** The notes sound together: written as one stacked chord. */
@@ -78,6 +80,7 @@ export function Board({
   changedPitch,
   tap,
   canReveal,
+  finger,
   quiet,
   stacked,
   signature,
@@ -225,7 +228,11 @@ export function Board({
     const open = fret === capo;
     const on = held.has(n) || sounding.includes(n);
     const marked = marks.find((m) => m.n === n);
-    const sign = marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
+    // With a finger to it, a note stands in one place only: where that finger goes.
+    const asked = wanted.includes(n) && (finger === undefined || selected);
+    // Struck again, a key says the next finger, and not the name it just had.
+    const byFinger = asked && !!finger && !marked?.wrong;
+    const sign = byFinger ? finger : marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
     const guide =
       !!again ||
       (!!guides &&
@@ -246,7 +253,9 @@ export function Board({
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
         tabIndex={idOf(n, row, fret) === tabStop ? 0 : -1}
         onFocus={() => setFocused(idOf(n, row, fret))}
-        aria-label={placeOf(note, row, fret)}
+        aria-label={
+          placeOf(note, row, fret) + (asked && finger ? ` · ${w('finger', 'dedo', 'dedo')} ${finger}` : '')
+        }
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -266,8 +275,11 @@ export function Board({
           if (e.detail === 0) tap(n, true);
         }}
       >
-        {(selected && (canReveal || quiet)) || on || wanted.includes(n) || marked ? (
-          <span data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}>
+        {(selected && (canReveal || quiet)) || on || asked || marked ? (
+          <span
+            data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}
+            data-finger={byFinger || undefined}
+          >
             {fitted(sign, piano && !white(n))}
           </span>
         ) : guide ? (

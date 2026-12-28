@@ -17,7 +17,7 @@ import { COURSE, LEVELS } from './front/course';
 import { APART } from './lesson/apart';
 import { InCourse } from './lesson/neck';
 import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
-import { isTwo, PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
+import { isTwo, PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type HandStep, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
@@ -113,6 +113,7 @@ const RhythmPractice = lazy(() => import('./practice/RhythmPractice'));
 const EarPractice = lazy(() => import('./practice/EarPractice'));
 const SingPractice = lazy(() => import('./practice/SingPractice'));
 const BuildPractice = lazy(() => import('./practice/BuildPractice'));
+const HandPractice = lazy(() => import('./practice/HandPractice'));
 const Review = lazy(() => import('./practice/Review'));
 /** One step of a skill. */
 function Practising() {
@@ -124,6 +125,8 @@ function Practising() {
   if (skill === 'ear') return <EarPractice key={id} step={step as EarStep} />;
   if (skill === 'build') return <BuildPractice key={id} step={step as BuildStep} />;
   if (skill === 'sing') return <SingPractice key={id} step={step as SingStep} />;
+  // Another instrument is another hand: it begins again.
+  if (skill === 'hand') return <HandPractice key={id + instrument} step={step as HandStep} />;
   return skill === 'read' ? (
     <ReadPractice key={isTwo(step as ReadStep) ? id + instrument : id} step={step as ReadStep} />
   ) : (

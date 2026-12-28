@@ -53,7 +53,7 @@ export function courseRows(query: string, lang: string): SearchResult[] {
     return {
       type: 'Course' as const,
       source: 'course' as const,
-      label: noted(w(found.name)),
+      label: noted(w((!piano && 'guitar' in found && found.guitar) || found.name)),
       badge: what + grade,
       action: () => open(found),
     };

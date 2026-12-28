@@ -11,7 +11,7 @@ import { SONGS } from './tunes';
  */
 export type Found =
   | { kind: 'lesson'; lesson: Lesson; name: Said; grade?: Grade }
-  | { kind: 'practice'; id: PracticeId; name: Said; grade: Grade; skill?: SkillId }
+  | { kind: 'practice'; id: PracticeId; name: Said; guitar?: Said; grade: Grade; skill?: SkillId }
   | { kind: 'skill'; id: SkillId; name: Said }
   /** `of`: a piece for two hands, written for that instrument alone. */
   | { kind: 'song'; id: SongId; name: Said; grade: Grade; of?: Way }
@@ -128,6 +128,7 @@ const SKILL_WORDS: Record<SkillId, string> = {
   sing: 'sing solfege sight singing voice cantar canto solfejo voz solfeo do re mi',
   build:
     'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
+  hand: 'hands fingers fingering technique posture thumb arpeggio tremolo barre pedal maos dedos dedilhaçao digitaçao tecnica postura polegar arpejo tremulo pestana manos digitacion pulgar arpegio cejilla postura',
 };
 const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] = [
   [
@@ -203,11 +204,13 @@ const ENTRIES: readonly Entry[] = [
     ),
   ),
   entry({ kind: 'lesson', lesson: FOR_PLAYERS, name: FOR_PLAYERS.name }, LESSON_WORDS.key),
-  ...PRACTICES.map(({ id, name, grade }) => {
+  ...PRACTICES.map(({ id, name, guitar, grade }) => {
     const skill = skillOf(id);
     return entry(
-      { kind: 'practice', id, name, grade, skill: skill?.id },
+      { kind: 'practice', id, name, guitar, grade, skill: skill?.id },
       (PRACTICE_WORDS[id] ?? '') +
+        ' ' +
+        (guitar?.join(' ') ?? '') +
         ' ' +
         (skill?.name.join(' ') ?? 'review test exam revisao teste exame repaso examen'),
     );

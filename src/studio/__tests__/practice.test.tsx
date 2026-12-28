@@ -17,6 +17,7 @@ import RhythmPractice from '../practice/RhythmPractice';
 import Review from '../practice/Review';
 import SingPractice from '../practice/SingPractice';
 import BuildPractice from '../practice/BuildPractice';
+import HandPractice from '../practice/HandPractice';
 import {
   PRACTICES,
   READY,
@@ -25,6 +26,7 @@ import {
   stepsIn,
   type BuildStep,
   type EarStep,
+  type HandStep,
   type Grade,
   type PracticeId,
   type ReadStep,
@@ -62,6 +64,7 @@ const open = (id: PracticeId) => {
       ear: <EarPractice step={step as EarStep} />,
       sing: <SingPractice step={step as SingStep} />,
       build: <BuildPractice step={step as BuildStep} />,
+      hand: <HandPractice step={step as HandStep} />,
       review: <Review grade={Number(step) as Grade} />,
     }[skill]!,
   );

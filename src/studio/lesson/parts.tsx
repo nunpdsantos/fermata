@@ -112,6 +112,7 @@ export function Instrument({
   blank,
   hold,
   target,
+  finger,
   mark,
   flats,
   guides,
@@ -127,6 +128,8 @@ export function Instrument({
   hold?: readonly [number, number];
   /** The note to play next. */
   target?: number;
+  /** And the finger for it. */
+  finger?: string;
   /** How the last note played went. */
   mark?: Mark;
   /** The black keys, from C, that are named after the note above. */
@@ -160,6 +163,7 @@ export function Instrument({
       sounding={lit}
       changedPitch={changed}
       target={target}
+      finger={finger}
       mark={mark}
       named={spelled(flats)}
       canReveal={!blank}

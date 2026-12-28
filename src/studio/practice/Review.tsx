@@ -9,12 +9,14 @@ import {
   type BuildStep,
   type EarStep,
   type Grade,
+  type HandStep,
   type ReadStep,
   type RhythmStep,
   type SingStep,
 } from './skills';
 import { useBuilding } from './useBuilding';
 import { useEar } from './useEar';
+import { useHands } from './useHands';
 import { useRhythm } from './useRhythm';
 import { useSinging } from './useSinging';
 import { useRead } from './useTwoParts';
@@ -22,14 +24,21 @@ import { useRead } from './useTwoParts';
 /** What a step ends with: the screen that puts it all together. */
 const end = (screens: Screens) => Object.values(screens).filter(Boolean).at(-1)!;
 
-/** The end of a grade: one thing to read, to tap, to tell by ear, to sing and to build, each from any step of it. */
+/** Of the hands, the last thing that is played: a review asks nobody what their own look like. */
+const last = (screens: Screens) =>
+  Object.entries(screens)
+    .filter(([id]) => /time/i.test(id))
+    .at(-1)![1];
+
+/** The end of a grade: one thing to read, to tap, to tell by ear, to sing, to build and to play by the fingers, each from any step of it. */
 export default function Review({ grade }: { grade: Grade }) {
   const { w } = useWords();
   const player = usePlayer();
   useEffect(() => micOff, []);
-  const [[read, rhythm, ear, sing, build]] = useState(() =>
+  const [[read, rhythm, ear, sing, build, hand]] = useState(() =>
     SKILLS.map((skill) => {
-      const steps = stepsIn(skill, grade);
+      // How to learn a piece is read, and not played.
+      const steps = stepsIn(skill, grade).filter((s) => s.id !== 'hand.plan');
       return steps[Math.floor(Math.random() * steps.length)].id.split('.')[1];
     }),
   );
@@ -39,6 +48,7 @@ export default function Review({ grade }: { grade: Grade }) {
     ear: end(useEar(ear as EarStep, player)),
     sing: end(useSinging(sing as SingStep)),
     build: end(useBuilding(build as BuildStep, player)),
+    hand: last(useHands(hand as HandStep, player)),
   };
   return (
     <Practice
