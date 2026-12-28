@@ -128,27 +128,27 @@ function initial(): Lessons {
   return lessons;
 }
 export const useLesson = create<Lessons>(() => initial());
-const save = ({ open, at }: Lessons) => {
+const written = ({ step, runs, done, did, screens, note, guitar, left }: Place) => ({
+  step,
+  runs,
+  ...(done && { done }),
+  ...((step || did) && { did: !!did }),
+  ...(screens && { screens }),
+  ...(left && { left }),
+  ...(note && { note, ...(guitar && { guitar }) }),
+});
+/**
+ * Another tab may have gone on with other lessons since this one was opened:
+ * only what has just changed here is written over what is kept.
+ */
+const save = ({ open, at }: Lessons, was?: Lessons) => {
   try {
-    // Another tab may have finished lessons since this one was opened.
     const kept = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
     const all = ids.map((id) => {
+      if (kept?.[id] && at[id] === was?.at[id]) return [id, written(readPlace(kept[id]))];
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
-      const done = at[id].done || other.done;
-      const { step, did, screens, note, guitar, left } = at[id];
-      return [
-        id,
-        {
-          step,
-          runs,
-          ...(done && { done }),
-          ...((step || did) && { did: !!did }),
-          ...(screens && { screens }),
-          ...(left && { left }),
-          ...(note && { note, ...(guitar && { guitar }) }),
-        },
-      ];
+      return [id, written({ ...at[id], runs, done: at[id].done || other.done })];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {

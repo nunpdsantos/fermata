@@ -102,12 +102,10 @@ describe.each(['piano', 'guitar'] as const)('find my level on the %s', (way) => 
     await press(wrong(first, 0));
     for (const n of first) await press(n);
     await click(/^Next/);
-    // Tried twice, it is still the one note that was missed.
+    // Tried twice on the same note is two: it is not for guessing one key after another.
     await press(wrong(second, 0));
-    await press(wrong(second, 0));
-    await press(second[0]);
     expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Grade 2/);
-    await press(wrong(second, 1));
+    await press(wrong(second, 0));
     expect(heading()).toBe('✓You read grade 1');
     expect(screen.getByText('Lines like the last one are grade 2.')).toBeTruthy();
     // The other grades are there to choose.
@@ -126,6 +124,31 @@ describe('find my level', () => {
     await click('Start in grade 1');
     expect(LEVELS[useFront.getState().level].lessons.map((l) => l.open)).toContain('staff');
     expect(useFront.getState()).toMatchObject({ placing: false, tune: false });
+  });
+  it('asks for the other instrument from its first note, whatever was played on this one', async () => {
+    render(<Placement />);
+    await click(/^I read music/);
+    for (const n of lines('piano')[0]) await press(n);
+    expect(heading()).toBe('✓That is grade 1');
+    act(() => useAppStore.setState({ instrument: 'guitar' }));
+    expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Grade 1.*0/);
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Too hard' })).toBeTruthy();
+  });
+  it('sends whoever wants to read straight into the lesson on the staff', async () => {
+    render(<Placement />);
+    await click(/want to read/);
+    expect(useLesson.getState().open).toBe('staff');
+    expect(useFront.getState()).toMatchObject({ placing: false, tune: false });
+  });
+  it('begins with the staff also when grade 1 was pressed again by hand', async () => {
+    render(<Placement />);
+    await click(/^I read music/);
+    await click('Too hard');
+    await click(/^Grade 2/);
+    await click(/^Grade 1/);
+    await click('Start in grade 1');
+    expect(useLesson.getState().open).toBe('staff');
   });
   it('is left by Back, a step at a time, with nothing saved', async () => {
     render(<Placement />);

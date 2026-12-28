@@ -231,8 +231,18 @@ export function rowsOf(things: readonly Thing[], learner: Learner): Row[] {
     return [{ ...thing, id, kind: kindOf({ ...thing, id }) }];
   });
 }
-/** Something was done: the thing it was has its ✓. A lesson is the day's lesson, whichever it was. */
-export function ticked(things: readonly Thing[], kind: Kind, id: string, learner: Learner): readonly Thing[] {
+/**
+ * Something was done: the thing it was has its ✓. A lesson is the day's lesson,
+ * whichever it was, in the day of its own grade (`own`); on another grade's
+ * nothing is ticked but what stands there by its name.
+ */
+export function ticked(
+  things: readonly Thing[],
+  kind: Kind,
+  id: string,
+  learner: Learner,
+  own = true,
+): readonly Thing[] {
   const rows = rowsOf(things, learner);
   const left = things.map((t, i) => ({ t, i })).filter(({ t }) => !t.done);
   const its = left.find(({ t }) => t.id === id && kindOf(t) === kind);
@@ -244,7 +254,7 @@ export function ticked(things: readonly Thing[], kind: Kind, id: string, learner
         !t.id &&
         rows.some((r) => r.slot === 'with' && r.id === id),
   );
-  const at = (its ?? loose)?.i;
+  const at = (its ?? (own ? loose : undefined))?.i;
   return at === undefined ? things : things.map((t, i) => (i === at ? { ...t, id, done: true } : t));
 }
 

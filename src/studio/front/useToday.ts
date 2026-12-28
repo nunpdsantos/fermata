@@ -99,7 +99,11 @@ export function useWon() {
   const { w } = useWords();
   const stepName = useStepName();
   const filled = useFront((s) => s.filled);
+  const { part, places } = useCourse();
   const over = [...COURSE, FOR_PLAYERS].find((l) => l.open === filled);
   const drilled = PRACTICES.find((s) => s.id === filled);
-  return over ? w(...over.name) : drilled && stepName(drilled);
+  if (!over) return drilled && stepName(drilled);
+  // Some of its screens were gone past: it says how many were played.
+  const some = over.open !== 'tune' && places[over.open].left && part(over);
+  return w(...over.name) + (some && over.open !== 'tune' ? ` · ${some} / ${LESSONS[over.open].length}` : '');
 }

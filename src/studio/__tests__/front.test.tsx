@@ -409,11 +409,16 @@ describe('home', () => {
     useFront.setState({ past: true, tune: false });
     act(() => showGrade(3));
     expect(saved()).toBe('lead');
-    useFront.setState({ played: true, level: 0 });
+    useFront.setState({ played: true, level: 0, settled: 0 });
     act(() => finishTune());
     act(() => showGrade(5));
     expect(LEVELS[useFront.getState().level].lessons[0].open).toBe('dominant');
     expect(saved()).toBeUndefined();
+    // Nor does home, which makes its plan for the day as soon as it is seen.
+    const home = render(<Home />);
+    expect(useFront.getState().today!.of[5]).toBeTruthy();
+    expect(saved()).toBeUndefined();
+    home.unmount();
     // What is played there says that they are there.
     act(() => practise('read.four'));
     expect(saved()).toBe('dominant');

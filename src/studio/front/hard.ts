@@ -3,7 +3,7 @@
  * by what can be counted in it: how many notes, how far the hand jumps or has
  * to open, how close together they come. Pure; hard.test.ts.
  */
-import { pressesOf, wholeOf } from '../lesson/duet';
+import { pressesOf, wholeOf, type Hand } from '../lesson/duet';
 import { exact } from '../lesson/pulse';
 import type { Said, SongId } from './course';
 import { DUETS, type Piece } from './duets';
@@ -19,8 +19,9 @@ interface Weight {
   notes: number;
   /** The longest way from one note to the next, in half steps. */
   leap: number;
-  /** The widest a hand opens at once. */
+  /** The widest a hand opens at once, and each of the two. */
   reach: number;
+  hands?: Record<Hand, number>;
   /** How hard it is, to compare with others of its kind. */
   load: number;
 }
@@ -34,12 +35,21 @@ function ofPiece({ lines }: Piece): Weight {
   const presses = pressesOf(wholeOf(lines), ['right', 'left']);
   const held = new Map<string, number[]>();
   for (const { hand, at, n } of presses) held.set(hand + at, [...(held.get(hand + at) ?? []), n]);
-  const reach = Math.max(...[...held.values()].map((all) => Math.max(...all) - Math.min(...all)));
+  const widest = (hand: Hand) =>
+    Math.max(
+      0,
+      ...[...held]
+        .filter(([at]) => at.startsWith(hand))
+        .map(([, all]) => Math.max(...all) - Math.min(...all)),
+    );
+  const hands = { right: widest('right'), left: widest('left') };
+  const reach = Math.max(hands.right, hands.left);
   const often = presses.length / exact(Math.max(...presses.map((p) => p.at)) + 1);
   return {
     notes: presses.length,
     leap: 0,
     reach,
+    hands,
     load: presses.length / 70 + reach / 6 + often / 2,
   };
 }
@@ -50,7 +60,11 @@ export function weightOf(id: SongId): Weight {
   weights.set(id, its);
   return its;
 }
-export const isWide = (id: SongId, piano: boolean) => piano && weightOf(id).reach >= REACH;
+/** Whether a hand has to open wide in it: either of them, or one. */
+export function isWide(id: SongId, piano: boolean, hand?: Hand) {
+  const { reach, hands } = weightOf(id);
+  return piano && (hand && hands ? hands[hand] : reach) >= REACH;
+}
 
 /** What there is to know before it is chosen, if there is anything. */
 export function warningOf(id: SongId, piano: boolean): Said | undefined {

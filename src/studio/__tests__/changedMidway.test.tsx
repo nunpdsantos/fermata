@@ -45,7 +45,7 @@ describe('Another instrument in the middle of a screen', () => {
     await press(64);
     expect(heading()).toBe('Now the other one');
     act(() => useAppStore.setState({ instrument: 'guitar' }));
-    expect(heading()).toBe('Both together');
+    expect(heading()).toBe('Melody and bass at once');
   });
   it('keeps the place where the tune is the same', async () => {
     await open('five', 'tune');

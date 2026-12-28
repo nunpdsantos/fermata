@@ -20,11 +20,12 @@ import { DUETS } from './duets';
 import { inTurn, warningOf } from './hard';
 import { lineOf, lineWith } from './excerpt';
 import { LinePick } from './LinePick';
-import { performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
+import { concertDue, performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
 import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
 import { PieceForTwo } from './PieceForTwo';
+import { useConcert } from './useConcert';
 import { useShown } from './useShown';
 import { useEarned, useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
@@ -70,7 +71,8 @@ function List() {
     inGrade(all, shelf)
       .map(({ id }) => id)
       .filter((id) => !known.includes(id) && earned(id)),
-    known.filter((id) => gradeOf(id) === shelf),
+    // What was played as the other instrument has it says nothing here.
+    known.filter((id) => gradeOf(id) === shelf && all.some((s) => s.id === id)),
   );
   /** Under its name: that it is not all of it, what is still to come of it, and what is hard in it. */
   const about = (id: SongId) => {
@@ -83,7 +85,7 @@ function List() {
         : earned(id)
           ? id === first && w('Next for you', 'A seguir, para ti', 'La siguiente para ti')
           : w('Lesson: ', 'Aula: ', 'Lección: ') + w(...lessonOf(id).name),
-      !known.includes(id) && hard && w(...hard),
+      !timed.includes(id) && hard && w(...hard),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -111,7 +113,9 @@ function List() {
               <span className="ft-tally">{`${played(all)} / ${all.length}`}</span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
-              {w('Pick a song', 'Escolhe uma canção', 'Elige una canción')}
+              {concertDue(shelf)
+                ? w('Choose a concert piece', 'Escolhe a peça do concerto', 'Elige la pieza del concierto')
+                : w('Pick a song', 'Escolhe uma canção', 'Elige una canción')}
             </h1>
             <GradeRow
               now={shelf}
@@ -187,7 +191,9 @@ function Whole({ song }: { song: Song }) {
     </>
   );
   const { guided, show } = useShown(song.id);
-  const next = useNext(song.id, shelfOf(song.id, SONGS));
+  const concert = useConcert(song.id);
+  const onwards = useNext(song.id, shelfOf(song.id, SONGS));
+  const next = concert?.next ?? onwards;
   useNewcomerSolfege();
   const played = part === null ? song : lineOf(song, part);
   const plain = whole(played);
@@ -217,7 +223,7 @@ function Whole({ song }: { song: Song }) {
   const both = { meter: true, end: part === null } as const;
   const won =
     part === null
-      ? w('You played it!', 'Tocaste-a!', '¡La has tocado!')
+      ? ((timed || loose) && concert?.won) || w('You played it!', 'Tocaste-a!', '¡La has tocado!')
       : w('That line is yours', 'Essa linha já é tua', 'Esa línea ya es tuya');
   const wonCopy =
     part === null || !timed
@@ -227,7 +233,7 @@ function Whole({ song }: { song: Song }) {
             'O ritmo escrito chega no grau 4.',
             'Su ritmo escrito llega en el grado 4.',
           )
-        : name
+        : (!timed && part === null && concert?.soon) || name
       : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.');
   const to = (timed: boolean, part: number | null = null) => {
     player.stop();

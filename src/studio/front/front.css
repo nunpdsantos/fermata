@@ -709,7 +709,7 @@
 }
 /* A low screen: the title and the button say it, and home stays one screen. */
 @media (max-height: 640px) {
-  .ft-front[data-step='home'] .ft-copy {
+  .ft-front[data-step='home'] .ft-page:has(.ft-today) .ft-copy {
     display: none;
   }
 }

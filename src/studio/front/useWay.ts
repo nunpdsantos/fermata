@@ -3,7 +3,7 @@ import { useWords } from '../words';
 import { after } from './excerpt';
 import { EARNED, lessonsIn, type SongId } from './course';
 import { showSong, useCourse, useFront } from './front';
-import { STEPS, type Grade } from '../practice/skills';
+import { PRACTICES, type Grade } from '../practice/skills';
 import { useLesson } from '../lesson/place';
 
 /** The lesson that teaches the last of what it needs has been done. */
@@ -17,7 +17,8 @@ export function useGraded() {
   const { done } = useCourse();
   const steps = useFront((s) => s.steps);
   return (g: Grade) => {
-    const [lessons, own] = [lessonsIn(g), STEPS.filter((s) => s.grade === g)];
+    // What the grade asks for, its review too; what is extra counts on its own list.
+    const [lessons, own] = [lessonsIn(g), PRACTICES.filter((s) => s.grade === g && !s.extra)];
     return [
       lessons.filter(done).length + own.filter((s) => steps[s.id]).length,
       lessons.length + own.length,

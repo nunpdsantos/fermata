@@ -67,7 +67,7 @@ describe('the list', () => {
       // The easiest of those that can be played whole.
       'Next for you',
       null,
-      'Lesson: The dot',
+      'First half · Lesson: The dot',
       // Of this one the app has the refrain, and says so.
       'Refrain · Lesson: The dot',
       'Lesson: A little dance',

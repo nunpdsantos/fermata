@@ -5,7 +5,7 @@ import { Chart } from './Chart';
 import { Circle } from './Circle';
 import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
-import { Bookmark } from './place';
+import { Bookmark, Slips } from './place';
 import { Actions, Instrument, Page, type Action, type StepProps } from './parts';
 import {
   barAt,
@@ -409,6 +409,7 @@ export function ReadLine({
   const eight = useEight(player);
   const help = useHelp(octave, { notes, clef, turns });
   const mark = useContext(Bookmark);
+  const slipped = useContext(Slips);
   const [found, setFound] = useState(lines.length > 1 ? mark.from : 0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
@@ -419,7 +420,7 @@ export function ReadLine({
   /** The note to play, as the line counts them; past its end once all are played. */
   const next = finished ? notes.length : spots[found];
   const want = finished ? undefined : tune[found];
-  const shown = want !== undefined && (guided || misses > 2 || (first && !found));
+  const shown = want !== undefined && (guided || (misses > 2 && !alone) || (first && !found));
   const { now } = player;
   const at = now.id === 'line' ? now.at : null;
   const here = at ?? Math.min(next, notes.length - 1);
@@ -469,6 +470,8 @@ export function ReadLine({
     player.stop();
     if (want === undefined) return;
     const ok = n === want;
+    // `Page` tells of the first miss in a row; to find a level each of them counts.
+    if (!ok && misses && alone) slipped();
     setLast({ n, ok });
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
@@ -544,7 +547,8 @@ export function ReadLine({
             {
               id: 'line',
               label: w('Hear it', 'Ouvir', 'Oírla'),
-              off: !finished && !known,
+              // Whoever asks for help may hear it too.
+              off: !finished && !known && !(show ?? help.action).on,
               run: () =>
                 (other || ties || short || levels) && beats
                   ? player.phrase(

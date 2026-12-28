@@ -58,6 +58,8 @@ interface Front {
   tune: boolean;
   /** The level the learner is in, counted from nought. */
   level: number;
+  /** The one they are in: another may be on screen to be looked at, and is not kept. */
+  settled: number;
   /** The last lesson they began: where home says they are, or, once it is finished, goes on from. */
   last: Lesson['open'] | null;
   /** The list of songs, or one of them, is on screen. */
@@ -131,6 +133,7 @@ function initial(): Front {
     past: false,
     tune: true,
     level: 0,
+    settled: 0,
     last: null,
     song: null,
     shelf: null,
@@ -161,7 +164,7 @@ function initial(): Front {
   try {
     const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}');
     front.played = saved.played === true;
-    front.level = savedLevel(saved);
+    front.level = front.settled = savedLevel(saved);
     front.last = COURSE.find((l) => l.open === saved.last)?.open ?? null;
     front.past = front.played || saved.past === true;
     if (Array.isArray(saved.known))
@@ -225,9 +228,9 @@ function initial(): Front {
 }
 export const useFront = create<Front>(() => initial());
 const keep = (change: Partial<Front>) => {
-  useFront.setState(change);
+  useFront.setState({ ...change, ...(change.level !== undefined && { settled: change.level }) });
   const now = useFront.getState();
-  const { level, last, passed, left, practice, chords, song, places, parts, mine, today } = now;
+  const { settled, last, passed, left, practice, chords, song, places, parts, mine, today } = now;
   try {
     // Another tab may have played, or practised, since this one was opened: what is done stays done.
     const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}') ?? {};
@@ -253,7 +256,7 @@ const keep = (change: Partial<Front>) => {
       JSON.stringify({
         played,
         ...(past && !played && { past }),
-        ...(level && levelSaved(level)),
+        ...(settled && levelSaved(settled)),
         ...(last && { last }),
         ...(known.length && { known, timed }),
         ...(mine.length && { mine }),
@@ -328,12 +331,14 @@ export const skipTune = () => {
   keep({ past: true, tune: false, placing: false });
   offerChords(true);
 };
-/** Where "Find my level" ends: at a grade, or at the lesson on the staff for whoever wants to read. Nothing before it is locked, or marked. */
+/** Where "Find my level" ends: at a grade, or in the lesson on the staff for whoever wants to read. Nothing before it is locked, or marked. */
 export const startAt = (grade: Grade, first?: Lesson['open']) => {
   keep({ past: true, tune: false, placing: false });
   offerChords(false);
-  if (first) keep({ level: LEVELS.findIndex(({ lessons }) => lessons.some((l) => l.open === first)) });
-  else showGrade(grade, true);
+  if (!first) return showGrade(grade, true);
+  keep({ level: LEVELS.findIndex(({ lessons }) => lessons.some((l) => l.open === first)) });
+  // What they asked for is what they get: straight into it.
+  begin({ open: first });
 };
 export const showTune = (tune: boolean) => useFront.setState({ tune });
 export const showSong = (song: Front['song']) =>
@@ -372,15 +377,19 @@ export function learner(): Learner {
   };
 }
 /** Today's things, of every grade that was open today, changed. */
-function change(to: (things: readonly Thing[]) => readonly Thing[]) {
+function change(to: (things: readonly Thing[], grade: Grade) => readonly Thing[]) {
   const { today } = useFront.getState();
   if (today?.day !== dayOf()) return;
-  const of = Object.fromEntries(Object.entries(today.of).map(([g, things]) => [g, to(things)]));
+  const of = Object.fromEntries(
+    Object.entries(today.of).map(([g, things]) => [g, to(things, Number(g) as Grade)]),
+  );
   keep({ today: { ...today, of } });
 }
 const tick = (kind: Kind, id: string) => {
   const now = learner();
-  change((things) => ticked(things, kind, id, now));
+  const lesson = kind === 'lesson' && COURSE.find((l) => l.open === id);
+  const grade = lesson ? LEVELS[lesson.level].grade : PRACTICES.find((s) => s.id === id)?.grade;
+  change((things, g) => ticked(things, kind, id, now, g === grade));
 };
 /** Today's things for the grade on screen, made: the first time it is seen that day, or for whoever wants more. */
 export function makeToday() {
@@ -394,10 +403,12 @@ export function makeToday() {
 /** A step was practised to its end, with so many slips in so many screens: its note fills in. */
 export const practise = (id: PracticeId, slips = 0, screens = 1) => {
   tick('practice', id);
-  const { steps, when } = useFront.getState();
+  const { steps, when, level } = useFront.getState();
   useFront.setState({ filled: id });
   stepAt(id, 0);
+  // Practised in the grade that is on screen: that is where they are now.
   keep({
+    level,
     steps: { ...steps, [id]: (steps[id] ?? 0) + 1 },
     ...(!id.startsWith('review.') && { when: { ...when, [id]: keptNow(when[id], dayOf(), slips, screens) } }),
   });
@@ -500,14 +511,17 @@ export const songPlayed = (id: SongId, beat = true) => {
     timed: beat && !timed.includes(id) ? [...timed, id] : timed,
   });
 };
-/** A piece was played whole, with the beat: once all the rest of its grade is done, it is what the grade ends with. */
+/** A piece was played whole, with the beat: once all the rest of its grade is done, the first such piece is what the grade ends with. */
 export const performed = (id: SongId) => {
-  const { concerts } = useFront.getState();
-  const { last, steps, passed, done } = learner();
   const grade = gradeOf(id);
-  if (!lessonsIn(grade).every(done) || practiceNow(grade, last, steps, passed, done)) return;
-  if (concerts[grade] !== id) keep({ concerts: { ...concerts, [grade]: id } });
+  if (concertDue(grade)) keep({ concerts: { ...useFront.getState().concerts, [grade]: id } });
 };
+/** Everything in a grade has been done but the piece it ends with. */
+export function concertDue(grade: Grade) {
+  const { last, steps, passed, done } = learner();
+  const { concerts } = useFront.getState();
+  return !concerts[grade] && lessonsIn(grade).every(done) && !practiceNow(grade, last, steps, passed, done);
+}
 /** The button pressed is gone, or says something else: the keyboard goes on from the title. */
 export const toTitle = () => document.querySelector<HTMLElement>('.ft-front h1')?.focus();
 export const play = (free: 'along' | 'chords') => {

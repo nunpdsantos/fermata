@@ -8,6 +8,7 @@ import type { Said, SongId } from './course';
 const OPENING: Said = ['opening', 'início', 'comienzo'];
 const FIRST: Said = ['first part', '1.ª parte', '1.ª parte'];
 const HALF: Said = ['first half', '1.ª metade', '1.ª mitad'];
+const THEME: Said = ['theme', 'tema', 'tema'];
 const REFRAIN: Said = ['refrain', 'refrão', 'estribillo'];
 const of = (what: Said, ids: readonly SongId[]) => ids.map((id) => [id, what] as const);
 export const PART: Partial<Record<SongId, Said>> = Object.fromEntries([
@@ -30,6 +31,9 @@ export const PART: Partial<Record<SongId, Said>> = Object.fromEntries([
     'prelude',
     'moonlight',
     'gymno',
+    'elise',
+    'canon',
+    'turca',
   ]),
   ...of(FIRST, [
     'hands-arabesque',
@@ -42,7 +46,11 @@ export const PART: Partial<Record<SongId, Said>> = Object.fromEntries([
     'thumb-landler',
     'romance',
     'vito',
+    'bourree',
+    'mozart',
+    'hava',
   ]),
-  ...of(HALF, ['hands-minuet', 'hands-minor', 'hands-chopin', 'thumb-minuet']),
+  ...of(HALF, ['hands-minuet', 'hands-minor', 'hands-chopin', 'thumb-minuet', 'minuet', 'joy']),
+  ...of(THEME, ['largo', 'mountain']),
   ...of(REFRAIN, ['jingle']),
 ]);

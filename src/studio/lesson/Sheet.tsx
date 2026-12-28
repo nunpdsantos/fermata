@@ -80,15 +80,26 @@ export function Sheet({
       el.scrollTo({ left: to });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the beat to look at is another
   }, [at]);
-  const names: Record<Hand, string> = grand
-    ? {
-        right: w('Right hand', 'Mão direita', 'Mano derecha'),
-        left: w('Left hand', 'Mão esquerda', 'Mano izquierda'),
-      }
-    : {
-        right: w('Fingers', 'Dedos', 'Dedos'),
-        left: w('Thumb', 'Polegar', 'Pulgar'),
-      };
+  /** With one of them asked about, whose it is would be the answer: where it stands is said instead. */
+  const names: Record<Hand, string> = ring
+    ? grand
+      ? {
+          right: w('Upper staff', 'Pauta de cima', 'Pentagrama de arriba'),
+          left: w('Lower staff', 'Pauta de baixo', 'Pentagrama de abajo'),
+        }
+      : {
+          right: w('Stems up', 'Hastes para cima', 'Plicas hacia arriba'),
+          left: w('Stems down', 'Hastes para baixo', 'Plicas hacia abajo'),
+        }
+    : grand
+      ? {
+          right: w('Right hand', 'Mão direita', 'Mano derecha'),
+          left: w('Left hand', 'Mão esquerda', 'Mano izquierda'),
+        }
+      : {
+          right: w('Fingers', 'Dedos', 'Dedos'),
+          left: w('Thumb', 'Polegar', 'Pulgar'),
+        };
   const said =
     [staffWords.signature(duet.signature), meter ? figures.join('/') : '']
       .map((x) => x && x + '. ')

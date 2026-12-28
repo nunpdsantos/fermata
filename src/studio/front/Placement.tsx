@@ -34,7 +34,8 @@ export default function Placement() {
   const [read, setRead] = useState<number | null>(null);
   const [picked, pick] = useState<Grade | null>(null);
   const [done, setDone] = useState(false);
-  const slips = useRef(0);
+  /** Notes missed in the line that is on. */
+  const slips = useRef({ of: '', n: 0 });
   const [rnd] = useState(() => seeded(Math.random() * 2 ** 32));
   const way = player.piano ? 'piano' : 'guitar';
   const [asked, ask] = useState<{ of: string; its: ReturnType<typeof lineFor> } | null>(null);
@@ -45,7 +46,7 @@ export default function Placement() {
   /** To the line of a grade, or past the last of them to the answer. */
   const to = (next: number) => {
     player.stop();
-    slips.current = 0;
+    slips.current = { of: '', n: 0 };
     setDone(false);
     if (next > GRADES.length) return end(GRADES.length);
     setGrade(next as Grade);
@@ -57,12 +58,18 @@ export default function Placement() {
     setRead(read);
   };
   // The other instrument was asked for on the way: the same grade, written for that one.
-  if (grade && asked && asked.of !== way + grade) ask({ of: way + grade, its: lineFor(grade, way, rnd) });
+  if (grade && asked && asked.of !== way + grade) {
+    setDone(false);
+    ask({ of: way + grade, its: lineFor(grade, way, rnd) });
+  }
   const slip = useCallback(() => {
-    if (++slips.current > MISSES && grade) end(grade - 1);
+    const { of, n } = slips.current;
+    const line = way + grade;
+    slips.current = { of: line, n: of === line ? n + 1 : 1 };
+    if (slips.current.n > MISSES && grade) end(grade - 1);
     // `end` only sets what is said here and stops the sound.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [grade]);
+  }, [grade, way]);
   const word = w('Grade ', 'Grau ', 'Grado ');
   const title = w('Find my level', 'Encontrar o meu nível', 'Encontrar mi nivel');
   const start = picked ?? startsIn(read ?? 0);
@@ -167,7 +174,7 @@ export default function Placement() {
               <button
                 className="ft-go"
                 data-call
-                onClick={() => (read || picked ? startAt(start) : startAt(1, 'staff'))}
+                onClick={() => (read || start > 1 ? startAt(start) : startAt(1, 'staff'))}
               >
                 {w('Start in grade ', 'Começar no grau ', 'Empezar en el grado ') + start}
               </button>

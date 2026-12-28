@@ -236,7 +236,7 @@ function Climb({ player, done }: StepProps) {
   }
   const slip = tight ? undefined : last?.slip;
   const title = finished
-    ? w('Up and down, by ear', 'Subiste e desceste', 'Has subido y bajado')
+    ? w('Up, and down again', 'Subiste e desceste', 'Has subido y bajado')
     : full
       ? w('Great! Now ', 'Boa! Agora ', '¡Bien! Ahora ') + CLIMB + w(' going down', ' a descer', ' bajando')
       : slip === 'same'
@@ -532,7 +532,7 @@ function Use({ player, done }: StepProps) {
       sign={go && ARROW[go]}
       title={
         finished
-          ? w('You played it by ear', 'Tocaste de ouvido', 'La has tocado de oído')
+          ? w('You found all seven', 'Encontraste as sete', 'Has encontrado las siete')
           : go
             ? go === 'higher'
               ? w('Go higher', 'Mais agudo', 'Más agudo')

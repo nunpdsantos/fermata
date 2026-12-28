@@ -25,7 +25,7 @@ import {
 import { placed } from './highLow';
 import type { Look } from './layOut';
 import { Actions, Page, type Action, type StepProps } from './parts';
-import { Bookmark } from './place';
+import { Bookmark, Slips } from './place';
 import { barAt, beatUnder, countedIn, FEELS, GAP, hushed, starts, together } from './pulse';
 import { later } from './chords';
 import { Sheet } from './Sheet';
@@ -348,6 +348,7 @@ export function ReadHands({
   const inTurn = !presses.some(
     (p) => p.hand === 'left' && presses.some((q) => q.hand === 'right' && q.at === p.at),
   );
+  const slipped = useContext(Slips);
   const mark = useContext(Bookmark);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((s, l) => s + lengthOf(l.parts[0].events), 0));
   // Left half-way, it goes on from the line it was left in.
@@ -366,13 +367,15 @@ export function ReadHands({
   const line = begins.filter((b) => b <= here).length - 1;
   const other = hands.length > 1 ? undefined : BOTH.find((h) => !hands.includes(h));
   const eight = !player.piano;
-  const shown = !!moment && (guided || misses > 2);
+  const shown = !!moment && (guided || (misses > 2 && !alone));
   function tap(n: number) {
     if (!moment) return player.stop();
     const its = n - place.low;
     if (got.includes(its)) return;
     if (!left.includes(its)) {
       player.stop();
+      // As in one line (reading.tsx): `Page` tells of the first miss in a row.
+      if (misses && alone) slipped();
       setWrong(n);
       return setMisses(misses + 1);
     }
@@ -421,7 +424,9 @@ export function ReadHands({
                 : hands.length > 1
                   ? inTurn
                     ? w('Take turns', 'Uma de cada vez', 'Una cada vez')
-                    : w('Both together', 'As duas juntas', 'Las dos juntas')
+                    : player.piano
+                      ? w('Both together', 'As duas juntas', 'Las dos juntas')
+                      : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
                   : names[hands[0]]
             : w('And the next', 'E a seguinte', 'Y la siguiente')
       }

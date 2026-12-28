@@ -223,7 +223,7 @@ describe.each([
     expect(copy()).toBe('Or tap the marked note.');
     expect(marked()).toBe(String(low + 7));
     for (const n of TUNE.slice(2)) await press(low + n);
-    expect(heading()).toBe('✓You played it by ear');
+    expect(heading()).toBe('✓You found all seven');
     // The screens before this one were played too.
     act(() => useLesson.setState((s) => ({ at: { ...s.at, high: { ...s.at.high, screens: 63 } } })));
     await click(/Done/);

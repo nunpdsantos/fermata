@@ -87,9 +87,10 @@ export default function MoodLesson() {
             label={say.look}
             ask={ask}
             copy={
-              w('Between the lower two, ', 'Entre as duas de baixo, ', 'Entre las dos de abajo, ') +
+              // No sign on any of these cards: it holds for the plain notes only.
+              w('No ♯ or ♭, lower two hold ', 'Sem ♯ nem ♭, ', 'Sin ♯ ni ♭, ') +
               inside +
-              w(': minor.', ': menor.', ': menor.')
+              w(': minor.', ' nas de baixo: menor.', ' en las de abajo: menor.')
             }
             cards={deal(WHITE, runs, (root) => ({
               notes: [pile(triad(root, minorOnWhite(root)))],

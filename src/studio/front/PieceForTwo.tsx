@@ -16,6 +16,7 @@ import { isWide } from './hard';
 import { LinePick } from './LinePick';
 import { performed, songAt, songPlayed, useFront } from './front';
 import { PART } from './opening';
+import { useConcert } from './useConcert';
 import { useShown } from './useShown';
 import { useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
@@ -46,7 +47,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const page = useTitleFirst(screen);
   const frame = useFresh<HTMLDivElement>(screen);
   const { guided, show } = useShown(piece.id);
-  const next = useNext(piece.id, shelf);
+  const concert = useConcert(piece.id);
+  const onwards = useNext(piece.id, shelf);
+  const next = concert?.next ?? onwards;
   useNewcomerSolfege();
   const { name } = piece;
   const only = PART[piece.id];
@@ -68,12 +71,11 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     );
   /** Further apart than many hands open: nobody has to hurt themselves over it. */
   const wide =
-    id !== 'right' &&
-    isWide(piece.id, player.piano) &&
+    isWide(piece.id, player.piano, id === 'right' || id === 'left' ? id : undefined) &&
     w(
-      'Wide chords can roll, lowest note first.',
-      'Acordes largos: começa na nota mais grave.',
-      'Acordes amplios: empieza por la más grave.',
+      'Too wide? One note after another, from the lowest.',
+      'Muito aberto? Uma nota a seguir à outra, da mais grave.',
+      '¿Muy abierto? Una nota tras otra, desde la más grave.',
     );
   const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
@@ -100,7 +102,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     done: () => {
       setDone(true);
       if (part !== null || step < 2) return;
-      songPlayed(piece.id);
+      songPlayed(piece.id, step === STEPS.length - 1);
       if (step !== STEPS.length - 1) return;
       songAt(piece.id);
       performed(piece.id);
@@ -133,7 +135,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
             }
             won={
               part === null
-                ? w('You played it!', 'Tocaste-a!', '¡La has tocado!')
+                ? (concert?.won ?? w('You played it!', 'Tocaste-a!', '¡La has tocado!'))
                 : w('That line is yours', 'Essa linha já é tua', 'Esa línea ya es tuya')
             }
             wonCopy={
@@ -161,7 +163,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                       ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
                       : w('That is what goes under it', 'É isso que vai por baixo', 'Eso es lo que va debajo')
                 }
-                wonCopy={title}
+                wonCopy={(id === 'both' && part === null && concert?.soon) || title}
               />
             </Choice.Provider>
           </Bookmark.Provider>
