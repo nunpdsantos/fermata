@@ -226,6 +226,12 @@
   background: var(--ft-green);
   border-color: var(--ft-green);
 }
+/* Some of its screens were gone past: half a note. */
+.ft-climb [data-part] i,
+.ft-names .ft-level > i[data-part] {
+  background: linear-gradient(90deg, var(--ft-green) 50%, transparent 50%);
+  border-color: var(--ft-green);
+}
 /* Just played: the note comes in with a bounce. */
 @keyframes ft-filled {
   0% {
@@ -616,7 +622,8 @@
   }
 }
 /* Not high enough for four lines, with the offer to install or without it: three lines of two. */
-@media (min-height: 526px) and (max-height: 663px) and (max-width: 735px), (max-height: 525px) and (max-width: 554px) {
+@media (min-height: 526px) and (max-height: 663px) and (max-width: 735px),
+  (max-height: 525px) and (max-width: 554px) {
   .ft-front[data-step='home'] .ft-map {
     --lines: 3;
     --pair: auto;

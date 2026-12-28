@@ -511,6 +511,43 @@ describe('the map of the course', () => {
     expect(heading()).toBe('Counting in three');
     expect(document.querySelector('[data-filled]')).toBeNull();
   });
+  it('says what is still to play of a lesson that is done, opens it there, and forgets it once it has been played', () => {
+    useFront.setState({ played: true, tune: false });
+    // Its second screen gone past, all the others played.
+    act(() => {
+      openLesson('staff');
+      tried();
+      for (const i of [2, 3]) {
+        goToStep(i);
+        tried();
+      }
+      finishLesson();
+    });
+    expect(useLesson.getState().at.staff).toEqual({
+      step: 1,
+      runs: 1,
+      done: true,
+      did: true,
+      screens: 0b1101,
+      left: true,
+    });
+    const list = render(<Names />);
+    expect(screen.getByRole('button', { name: 'The staff, 3 of 4 played' })).toBeTruthy();
+    list.unmount();
+    act(() => {
+      openLesson('staff');
+      tried();
+      finishLesson();
+    });
+    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 2, done: true });
+    // Gone through again in part: it was played whole before.
+    act(() => {
+      openLesson('staff');
+      tried();
+      finishLesson();
+    });
+    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 3, done: true });
+  });
   it('leaves the note of a lesson empty when every screen of it was gone past, and goes on from the next one', () => {
     useFront.setState({ played: true, tune: false });
     const past = (id: LessonId) =>
@@ -533,28 +570,48 @@ describe('the map of the course', () => {
     second.unmount();
     // Half of its four screens is not most of it: not done, and opened again it begins at the first that waits.
     playLesson('staff', 2);
-    expect(useLesson.getState().at.staff).toEqual({ step: 2, runs: 1, did: true, screens: 0b11 });
+    expect(useLesson.getState().at.staff).toEqual({
+      step: 2,
+      runs: 1,
+      did: true,
+      screens: 0b11,
+      left: true,
+    });
     expect(JSON.parse(localStorage.getItem(LESSON_KEY)!).at.staff).toEqual({
       step: 2,
       runs: 1,
       did: true,
       screens: 3,
+      left: true,
     });
     const third = render(<Path />);
     expect(heading()).toBe('Two guide notes');
     expect(document.querySelector('[data-filled]')).toBeNull();
     third.unmount();
-    // One more, and it is, though the last one is gone past again.
+    // One more, and it is, though the last one is gone past again: that one still waits.
     act(() => {
       openLesson('staff');
       tried();
       goToStep(3);
       finishLesson();
     });
-    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 2, done: true });
+    expect(useLesson.getState().at.staff).toEqual({
+      step: 3,
+      runs: 2,
+      done: true,
+      did: true,
+      screens: 0b111,
+      left: true,
+    });
+    act(() => {
+      openLesson('staff');
+      tried();
+      finishLesson();
+    });
+    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 3, done: true });
     // Played once, it stays so, however it is gone through again.
     past('staff');
-    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 3, done: true });
+    expect(useLesson.getState().at.staff).toEqual({ step: 0, runs: 4, done: true });
     // Left half-way with nothing played, that is remembered; a save from before release 26 says nothing, and counts as played in.
     act(() => {
       openLesson('five');

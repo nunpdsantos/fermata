@@ -80,9 +80,9 @@ export function useHelp(
       return (
         name(0) +
         w(
-          ' is one line above the bass clef, one below the treble.',
-          ' fica uma linha acima da clave de Fá e uma abaixo da de Sol.',
-          ' está una línea sobre la clave de Fa y una bajo la de Sol.',
+          ' has a short line of its own: above the bass staff, below the treble.',
+          ' tem uma linha curta só sua: por cima da pauta de Fá, por baixo da de Sol.',
+          ' tiene una línea corta propia: sobre el pentagrama de Fa, bajo el de Sol.',
         )
       );
     if (clef === 'bass') return dots + count;

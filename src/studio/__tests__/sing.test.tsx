@@ -112,8 +112,10 @@ describe('singing with the microphone', () => {
     await start();
     // Not its turn before it has been heard.
     await sing(60);
-    expect(looks()).toEqual([undefined, undefined]);
+    // Nor is there anything to read: it is to be sung by ear.
+    expect(document.querySelectorAll('.ft-head')).toHaveLength(0);
     await listen();
+    expect(looks()).toHaveLength(2);
     expect(heading()).toBe('Sing C');
     // A tone too low: it says which way, and nothing is done.
     await sing(58, 900);
@@ -135,6 +137,17 @@ describe('singing with the microphone', () => {
     await listen();
     await sing(55, 600);
     expect(done).toHaveBeenCalledTimes(1);
+  });
+  it('the right note reached the wrong way round is another tune', async () => {
+    await start();
+    await listen();
+    await sing(60, 600);
+    expect(heading()).toBe('Sing E');
+    // From C down to E, a sixth below, is not up to it.
+    await sing(52, 1200);
+    expect(heading()).toMatch(/Higher$/);
+    await sing(64, 600);
+    expect(heading()).toBe('✓You sang it!');
   });
   it('does not listen while the app itself is playing', async () => {
     await start();
@@ -163,7 +176,7 @@ describe('a step of singing', () => {
     const { unmount } = render(<SingPractice step="one" />);
     await click(/^(Next|Done)/);
     await click(/^(Next|Done)/);
-    const lines = all('.ft-overline')[0].textContent!.match(/\/ (\d+)/)![1];
+    const lines = all('.ft-overline')[0].textContent!.match(/\/\s(\d+)/)![1];
     for (let i = 0; i < Number(lines); i++) {
       if (i) await click('Another one');
       await listen();

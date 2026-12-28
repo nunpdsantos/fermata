@@ -102,6 +102,8 @@ export function Quiz({
   const [answer, setAnswer] = useState<number | null>(null);
   const card = cards[rounds.at];
   const { options } = card;
+  // Names that come with the answer have their room from the start.
+  const hasNames = named || cards.some((c) => c.shown?.some((x) => x.name));
   const { last } = rounds;
   const answered = answer !== null;
   const right = answer === card.right;
@@ -172,7 +174,7 @@ export function Quiz({
             notes={notes}
             look={look}
             eight={eight}
-            named={named || !!help.counts}
+            named={hasNames || !!help.counts}
             guides={help.guides}
             size="big"
             bar={card.bar}
@@ -244,6 +246,16 @@ export function Quiz({
                 run: () => hear(card, () => setHeard(true)),
               },
           ...(helps ? [help.action] : []),
+          // What was missed can be heard once more before going on.
+          ...(byEar && answered && !right && !last && !helps
+            ? [
+                {
+                  id: 'card',
+                  label: w('Listen again', 'Ouvir outra vez', 'Oír otra vez'),
+                  run: () => hear(card),
+                },
+              ]
+            : []),
         ]}
       />
     </Page>
@@ -530,6 +542,8 @@ interface TimeProps extends StepProps {
   guided?: boolean;
   /** Another way on after a miss, instead of the help: `i` is the first note that went wrong. */
   missed?: (i: number) => Action | undefined;
+  /** To be read at first sight: what is said when it took more than once, and another page, which has not been seen. */
+  unseen?: { won: string; other?: Action };
 }
 /** One line to play as it goes by: a bar to get ready, then a note each time its turn comes. */
 export function InTime({
@@ -551,6 +565,7 @@ export function InTime({
   paces = PACES,
   guided,
   missed,
+  unseen,
 }: TimeProps) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -562,6 +577,8 @@ export function InTime({
   const help = useHelp(octave, { ...tune, rhythm: tune, played: !drum });
   const played = useRef<Played[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
+  /** The notes that have come out so far, of this time through. */
+  const [seen, see] = useState<readonly number[]>([]);
   const [over, setOver] = useState(false);
   const [misses, setMisses] = useState(0);
   const [gap, setGap] = useState(paces[0]);
@@ -588,6 +605,7 @@ export function InTime({
     setRound(to);
     setMisses(tried);
     setRead(null);
+    see([]);
     setOver(false);
     setGap(pace);
     const model = echo && sung(t, octave.low, pace);
@@ -615,7 +633,9 @@ export function InTime({
     const early = !on || t < (leadOf(tune) - 0.5 * gridOf(tune)) * gap;
     if (!early) {
       played.current = [...played.current, { t, n: n - octave.low }];
-      const beat = tell(tune, gap).hits.at(-1)?.beat ?? 0;
+      const result = tell(tune, gap);
+      see((was) => [...new Set([...was, ...result.notes.flatMap((ok, i) => (ok ? [i] : []))])]);
+      const beat = result.hits.at(-1)?.beat ?? 0;
       if (!drum) return;
       const i = from.filter((b) => b <= beat).length - 1;
       // In a rest the drum still answers, shortly.
@@ -628,6 +648,8 @@ export function InTime({
   }
   function look(i: number): Look | undefined {
     const how = read?.notes[i];
+    // While it goes by, a note once seen green stays green: the account is at the end.
+    if (on && seen.includes(i)) return 'right';
     if (how !== undefined) return how ? 'right' : 'wrong';
     if (over) return tune.notes[i] === null ? undefined : 'wrong';
     if (echo) return undefined;
@@ -668,7 +690,9 @@ export function InTime({
       title={
         over ? (
           good ? (
-            typeof won === 'string' ? (
+            unseen && misses ? (
+              unseen.won
+            ) : typeof won === 'string' ? (
               won
             ) : (
               won[round]
@@ -705,7 +729,7 @@ export function InTime({
             : say.count(Math.ceil(leadIn(tune) / countedIn(tune.unit)), drum)))
         )
       }
-      copy={good ? wonCopy : !on && (help.copy ?? (over ? nearly.say(read).why : copy))}
+      copy={good ? wonCopy : !on && (over ? nearly.say(read).why : (help.copy ?? copy))}
       call={on && !drum}
       stage={
         drum ? (
@@ -762,7 +786,7 @@ export function InTime({
                 run: () => start(round, good ? 0 : misses),
               },
           // An echo is for the ear.
-          ...(mend ? [mend] : echo ? [] : [help.action]),
+          ...(over && unseen?.other ? [unseen.other] : mend ? [mend] : echo ? [] : [help.action]),
         ]}
       />
     </Page>

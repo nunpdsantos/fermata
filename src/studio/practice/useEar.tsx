@@ -167,7 +167,8 @@ export function useEar(step: EarStep, player: Player): Screens {
       (shown ?? notes).map((x) => x.n!),
       finished,
     );
-  const named = (notes: readonly number[]) => write({ notes }).map((x) => ({ ...x, name: note(x.n!) }));
+  const named = (notes: readonly number[], flats?: readonly number[]) =>
+    write({ notes, flats }).map((x) => ({ ...x, name: note(x.n!) }));
   const options = (all: readonly string[]) => all.map((label) => ({ label }));
   const capital = (x: string) => x[0].toUpperCase() + x.slice(1);
   /** Major or minor. */
@@ -190,7 +191,8 @@ export function useEar(step: EarStep, player: Player): Screens {
         const notes = triad(root, dark);
         return {
           notes: HIDDEN,
-          shown: broken ? named([...notes, notes[1], root]) : [pile(notes)],
+          // C minor is written with E flat, as it is called.
+          shown: broken ? named([...notes, notes[1], root], FLATTED) : [pile(notes)],
           ...shade(dark),
         };
       })}
@@ -420,7 +422,7 @@ export function useEar(step: EarStep, player: Player): Screens {
   });
   const chords = {
     ...ears,
-    more: w('Another one', 'Outra vez', 'Otra vez'),
+    more: another,
     hear: ({ chart }: Card, finished?: () => void) =>
       player.phrase(
         'card',
@@ -526,7 +528,11 @@ export function useEar(step: EarStep, player: Player): Screens {
       {...props}
       {...ears}
       ask={w('Which note changed?', 'Que nota mudou?', '¿Qué nota cambia?')}
-      copy={w('One is not as written.', 'Uma não está como escrita.', 'Una no está como escrita.')}
+      copy={w(
+        'One does not sound as written.',
+        'Uma não soa como está escrita.',
+        'Una no suena como está escrita.',
+      )}
       cards={made.changed.map(({ line, other, at }) => ({
         notes: write({ notes: line }),
         shown: named(other),
@@ -744,7 +750,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           rounds={made.tunes.map((t) => t.notes)}
           lengths={made.tunes.map((t) => t.beats)}
           staff={{ timed: true }}
-          won={w('You wrote two tunes', 'Escreveste duas melodias', 'Has escrito dos melodías')}
+          won={w('The notes of two tunes!', 'As notas de duas melodias!', '¡Las notas de dos melodías!')}
         />
       ),
     },
@@ -842,7 +848,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           staves={made.dark.map(({ bar }) => ({ bar }))}
           staff={{ timed: true }}
           span={{ under: 5, over: 9 }}
-          won={w('You wrote two tunes', 'Escreveste duas melodias', 'Has escrito dos melodías')}
+          won={w('The notes of two tunes!', 'As notas de duas melodias!', '¡Las notas de dos melodías!')}
         />
       ),
       long: (props) => (

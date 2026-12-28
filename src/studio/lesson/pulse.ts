@@ -93,6 +93,22 @@ export function barAt(beat: number, { bar = 4, up = 0, unit = 1, changes = [] }:
   const past = Math.floor(exact(beat - now.at) / now.bar);
   return { from: exact(now.at + (past && past * now.bar)), bar: now.bar, unit: now.unit ?? 1 };
 }
+/**
+ * Whether a stretch of it was left out, however well the rest went: the last
+ * bar, or two in a row, with nothing right in them. `asked` are the beats on
+ * which something was to be played, in order; a bar with nothing in it is no loss.
+ */
+export function cutIn(asked: readonly number[], right: ReadonlySet<number>, bars: Bars): Judged['cut'] {
+  const all = new Map<number, boolean>();
+  for (const beat of asked) {
+    const { from } = barAt(beat, bars);
+    all.set(from, all.get(from) || right.has(beat));
+  }
+  const met = [...all.values()];
+  if (met.length < 3) return undefined;
+  if (!met.at(-1)) return 'end';
+  return met.some((was, i) => i && !was && !met[i - 1]) ? 'bars' : undefined;
+}
 /** Does a bar begin here, `b` beats after the first tick? A tune may begin `up` beats before its first whole bar. */
 const barsAt = (lead: number, up: number, bar: number) => (b: number) => exact(b - lead - up) % bar === 0;
 /** Does a group of beats begin here, where a bar is made of unequal ones: 3 and 2? */
@@ -304,6 +320,10 @@ export interface Judged {
   /** Beats that were met, of those asked for. */
   kept: number;
   asked: number;
+  /** In time, but another note than the one written: the fingers went wrong, not the beat. */
+  other?: number;
+  /** The last bar was left out, or two bars one after the other: that is not the piece. */
+  cut?: 'end' | 'bars';
   good: boolean;
   /** Where the last tap stood against its beat, in beats: below nought, the learner had sped up. */
   drift: number;

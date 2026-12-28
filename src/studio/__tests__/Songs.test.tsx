@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emitExternalNote } from '../../services/externalNotes';
 import { useAppStore } from '../../state/store';
@@ -11,7 +11,7 @@ import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
 import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
-import { useStudio } from '../session';
+import { setStudio, useStudio } from '../session';
 import { midi } from '../music';
 import { all, audio, click, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
 
@@ -40,7 +40,15 @@ const open = (id: SongId) => {
   render(<Songs />);
 };
 beforeEach(() => {
-  useFront.setState({ played: true, tune: false, level: 0, song: 'list', shelf: null, known: [] });
+  useFront.setState({
+    played: true,
+    tune: false,
+    level: 0,
+    song: 'list',
+    shelf: null,
+    known: [],
+    places: {},
+  });
   learned(...(Object.keys(EARNED) as SongId[]));
 });
 
@@ -50,7 +58,7 @@ describe('the list', () => {
   const grades = () => all('.ft-grades button');
   it('has every song of a grade open, and says which lesson teaches the others', async () => {
     learned('hans', 'buns');
-    useFront.setState({ known: ['hans', 'romance'] });
+    useFront.setState({ known: ['hans', 'romance'], timed: ['hans', 'romance'] });
     render(<Songs />);
     expect(heading()).toBe('Pick a song');
     expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
@@ -61,6 +69,10 @@ describe('the list', () => {
       ...Array(2).fill('Lesson: Three more notes'),
       ...Array(5).fill('Lesson: Two keys'),
     ]);
+    // Its notes at any pace are one thing: what is still to do is said, and it counts as played.
+    act(() => useFront.setState({ timed: ['romance'] }));
+    expect(rows()[0].querySelector('small')!.textContent).toBe('Now with the beat');
+    expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
     expect(screen.getByText('Hot Cross Buns')).toBeTruthy();
@@ -134,10 +146,10 @@ describe('a song', () => {
       expect(useFront.getState().known).toEqual([id]);
       // The way on is lit: with the beat, or the next song where a song has no beat to keep.
       const on = document.querySelector('.ft-foot [data-ready]')!.textContent;
-      expect(on).toBe(id === 'birthday' ? 'Next song ›' : 'With the beat ›');
+      expect(on).toBe('With the beat ›');
     },
   );
-  it.each(SONGS.filter((s) => !['saints', 'birthday'].includes(s.id)).map((s) => s.id))(
+  it.each(SONGS.filter((s) => s.id !== 'saints').map((s) => s.id))(
     '%s is played with the beat, and wears its mark from then on',
     async (id) => {
       open(id);
@@ -181,6 +193,41 @@ describe('a song', () => {
     await perform('Start', song('star'), pace);
     expect(heading()).toBe('✓You played it!');
     expect(useFront.getState().known).toEqual(['star']);
+  });
+  it('one with notes shorter than those met so far has no lengths to read yet, and says when it will', async () => {
+    learned('hans', 'birthday');
+    open('birthday');
+    expect(document.querySelector('.ft-score [data-stem], .ft-foot .ft-dots')).toBeNull();
+    await press(...toPlay('birthday'));
+    expect(screen.getByText('Its written rhythm comes in grade 4.')).toBeTruthy();
+    expect(document.querySelector('.ft-foot [data-ready]')!.textContent).toBe('Next song ›');
+  });
+  it('left half-way, it goes on from its line, also after the page was loaded again; played whole, it begins anew', async () => {
+    open('star');
+    const notes = toPlay('star');
+    const line = find('star').lines[0].notes.length;
+    await press(...notes.slice(0, line + 3));
+    const kept = () => JSON.parse(localStorage.getItem(SAVED)!);
+    expect(kept()).toMatchObject({ song: 'star', songs: { star: { step: 0, note: line } } });
+    cleanup();
+    open('star');
+    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toBe(
+      `At your pace · ${line} / ${notes.length}`,
+    );
+    await press(...notes.slice(line));
+    await click(/With the beat/);
+    expect(kept().songs).toEqual({ star: { step: 1, note: 0 } });
+    cleanup();
+    open('star');
+    expect(document.querySelector('.ft-overline')!.textContent).toBe('With the beat');
+    await perform('Start', song('star'), PACES[0]);
+    expect(kept().songs).toBeUndefined();
+  });
+  it('the list asks for the instrument at once, not on the next screen', async () => {
+    render(<Songs />);
+    act(() => setStudio({ panel: 'instrument' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    act(() => setStudio({ panel: null }));
   });
   it('after the last of a grade the way on is the list', async () => {
     useFront.setState({ known: SONGS.filter((s) => s.id !== 'elise').map((s) => s.id) });

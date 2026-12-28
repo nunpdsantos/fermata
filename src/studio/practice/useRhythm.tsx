@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Card } from '../lesson/cards';
 import { counts, countsOf } from '../lesson/keeping';
 import { figuresOf } from '../lesson/layOut';
-import { exact, GAP, heardAt, starts } from '../lesson/pulse';
+import { countedIn, exact, GAP, heardAt, starts } from '../lesson/pulse';
 import { InTime, Quiz, Watch } from '../lesson/reading';
 import { Rhythm } from '../lesson/Rhythm';
 import { usePhrases } from '../lesson/usePhrases';
@@ -162,6 +162,16 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
     n +
     ' ' +
     (n === 1 ? w('eighth note', 'colcheia', 'corchea') : w('eighth notes', 'colcheias', 'corcheas'));
+  /** What is counted there, by the figure that the lower number of the time signature stands for. */
+  const counted = (unit?: number) => (n: number) => {
+    const many = n > 1;
+    const figure: Record<number, string> = {
+      0.5: w('eighth note', 'colcheia', 'corchea'),
+      1: w('quarter note', 'semínima', 'negra'),
+      2: w('half note', 'mínima', 'blanca'),
+    };
+    return sizeOf(n) + ' ' + figure[countedIn(unit)] + (many ? 's' : '');
+  };
   const another = w('Another one', 'Outra', 'Otra');
   const spoken = (cell: Cell) =>
     cell.map((b) => (b < 0 ? w('rest ', 'pausa ', 'silencio ') : '') + sizeOf(Math.abs(b))).join(', ');
@@ -255,9 +265,9 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
           copy={
             step === 'beat'
               ? w(
-                  'The beams show each beat.',
-                  'As barras mostram cada tempo.',
-                  'Las barras muestran cada tiempo.',
+                  'Do they group in twos, or in threes?',
+                  'Agrupam-se a dois, ou a três?',
+                  '¿Se agrupan de dos en dos, o de tres?',
                 )
               : w(
                   'Count the beats in the bar.',
@@ -287,15 +297,15 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
           {...props}
           label={w('How long', 'Quanto dura', 'Cuánto dura')}
           cards={made.values.map(({ show, unit, bar, inEighths, options, right, tied }): Card => {
-            const size = inEighths ? eighths : beats;
+            const size = inEighths ? eighths : bar ? counted(unit) : beats;
             const ties = tied ? show.map((_, i) => i).slice(1) : undefined;
             return {
               ask: inEighths
                 ? w('How many eighth notes long?', 'Dura quantas colcheias?', '¿Cuántas corcheas dura?')
                 : bar
-                  ? w('How many beats in ', 'Quantos tempos em ', '¿Cuántos tiempos en ') +
+                  ? w('In ', 'Em ', 'En ') +
                     figuresOf(bar, unit).join('/') +
-                    '?'
+                    w(', how long is this?', ', quanto dura isto?', ', ¿cuánto dura esto?')
                   : show.length > 1
                     ? w('How many beats in all?', 'Quantos tempos ao todo?', '¿Cuántos tiempos en total?')
                     : w('How many beats?', 'Quantos tempos dura?', '¿Cuántos tiempos dura?'),
@@ -313,7 +323,11 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
             step === 'halves'
               ? w('The half note is the beat.', 'A mínima é o tempo.', 'La blanca es el tiempo.')
               : step === 'meters'
-                ? w('The lower number says.', 'O número de baixo diz.', 'Lo dice el número de abajo.')
+                ? w(
+                    'The lower number says what to count.',
+                    'O número de baixo diz o que contar.',
+                    'El número de abajo dice qué contar.',
+                  )
                 : step === 'ties' && w('Add up the two notes.', 'Soma as duas notas.', 'Suma las dos notas.')
           }
           hear={hear}

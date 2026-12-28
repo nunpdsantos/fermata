@@ -18,19 +18,21 @@ export default function FirstTune() {
   const octave = useOctave(player);
   /** Left half-way, it goes on from the same note. */
   const [found, setFound] = useState(() => useFront.getState().note);
-  const [miss, setMiss] = useState<number | null>(null);
+  const [slip, setMiss] = useState<{ n: number; piano: boolean } | null>(null);
   useNewcomerSolfege();
   /** Opened from home or the map of the course, which a newcomer has not seen yet. */
   const [again] = useState(() => useFront.getState().past);
   const tune = ODE.map(octave.at);
   const finished = found === tune.length;
   const { now, piano } = player;
+  /** A wrong key is not a wrong string: with the other instrument it is forgotten. */
+  const miss = slip?.piano === piano ? slip.n : null;
   const at = now.id === 'tune' ? now.at : null;
   function tap(n: number) {
     player.stop();
     if (finished) return;
     const right = n === tune[found];
-    setMiss(right ? null : n);
+    setMiss(right ? null : { n, piano });
     if (!right) return;
     setFound(found + 1);
     tuneAt(found + 1);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { micOff } from '../../services/microphone/micSwitch';
 import { usePlayer } from '../lesson/usePlayer';
+import { useWords } from '../words';
 import { Practice, type Screens } from './Practice';
 import {
   SKILLS,
@@ -23,6 +24,7 @@ const end = (screens: Screens) => Object.values(screens).filter(Boolean).at(-1)!
 
 /** The end of a grade: one thing to read, to tap, to tell by ear, to sing and to build, each from any step of it. */
 export default function Review({ grade }: { grade: Grade }) {
+  const { w } = useWords();
   const player = usePlayer();
   useEffect(() => micOff, []);
   const [[read, rhythm, ear, sing, build]] = useState(() =>
@@ -38,5 +40,12 @@ export default function Review({ grade }: { grade: Grade }) {
     sing: end(useSinging(sing as SingStep)),
     build: end(useBuilding(build as BuildStep, player)),
   };
-  return <Practice id={`review.${grade}`} player={player} screens={screens} />;
+  return (
+    <Practice
+      id={`review.${grade}`}
+      player={player}
+      screens={screens}
+      parts={SKILLS.map((s) => w(...s.name))}
+    />
+  );
 }

@@ -47,6 +47,7 @@ interface PageProps {
 }
 /** The screen was done on an earlier visit, and is there to be done again. */
 const Before = createContext(false);
+const COUNTED = /\d+ \/ \d+$/;
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
   const { w } = useWords();
   const where = useContext(Where);
@@ -61,7 +62,8 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
                 ✓
               </i>
             )}
-            {label}
+            {/* "0 / 7" stays in one piece, whatever the width. */}
+            {label.replace(COUNTED, (count) => count.replaceAll(' ', '\u00a0'))}
           </p>
           {corner === undefined ? where && <span className="ft-where">{where}</span> : corner}
         </div>
@@ -330,7 +332,9 @@ export function Steps({
 /** A lesson of the course: where the learner is in it is kept (place.ts). */
 export function LessonFrame({ id, player, screens }: { id: LessonId; player: Player; screens: Screens }) {
   const { w } = useWords();
-  const { step, runs, screens: played = 0, note = 0 } = usePlace(id);
+  const { step, runs, screens: played = 0, note: kept = 0, guitar } = usePlace(id);
+  // Some lessons have other music for each instrument: a place in the one is none in the other.
+  const note = !!guitar === !player.piano ? kept : 0;
   const steps = LESSONS[id];
   const mark = useMemo(() => ({ from: note, keep: keepNote }), [note]);
   return (

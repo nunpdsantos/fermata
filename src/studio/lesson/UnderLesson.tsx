@@ -77,6 +77,12 @@ export default function UnderLesson() {
             {...quiz}
             label={say.ears}
             ask={w('Does the chord fit?', 'O acorde encaixa?', '¿Encaja el acorde?')}
+            // A note that only goes by may be another one: the band's five are all good for that.
+            copy={w(
+              'A long note wants a chord that has it.',
+              'Uma nota longa pede um acorde que a tenha.',
+              'Una nota larga pide un acorde que la tenga.',
+            )}
             cards={deal(FITTING, runs, ({ notes, chord, fits }) => ({
               notes: bit(notes),
               signature,
@@ -114,7 +120,12 @@ export default function UnderLesson() {
           <PadTime
             {...props}
             {...pads}
-            ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
+            ask={w('One press for each chord', 'Um toque em cada acorde', 'Un toque en cada acorde')}
+            copy={w(
+              'Every 3 beats; bar 7 has two, on 1 and on 3.',
+              'A cada 3 tempos; o compasso 7 tem dois.',
+              'Cada 3 tiempos; el compás 7 tiene dos.',
+            )}
             line={PARTY}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}
             wonCopy={w('Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz')}

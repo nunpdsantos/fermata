@@ -136,7 +136,7 @@ const save = ({ open, at }: Lessons) => {
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
       const done = at[id].done || other.done;
-      const { step, did, screens, note } = at[id];
+      const { step, did, screens, note, guitar, left } = at[id];
       return [
         id,
         {
@@ -145,7 +145,8 @@ const save = ({ open, at }: Lessons) => {
           ...(done && { done }),
           ...((step || did) && { did: !!did }),
           ...(screens && { screens }),
-          ...(note && { note }),
+          ...(left && { left }),
+          ...(note && { note, ...(guitar && { guitar }) }),
         },
       ];
     });
@@ -164,7 +165,10 @@ const move = (to: (place: Place) => Place) =>
 export const goToStep = (step: number) => move((p) => ({ ...p, step, note: undefined }));
 export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1, note: undefined }));
 /** How far a long page has been read, kept line by line. */
-export const keepNote = (note: number) => move((p) => ({ ...p, note: note || undefined }));
+export const keepNote = (note: number) => {
+  const guitar = useAppStore.getState().instrument === 'guitar' || undefined;
+  move(({ guitar: _, ...p }) => ({ ...p, note: note || undefined, ...(note && guitar && { guitar }) }));
+};
 /** Where a page left half-way goes on from, and how to keep that: an exercise has neither. */
 export const Bookmark = createContext<{ from: number; keep: (note: number) => void }>({
   from: 0,
@@ -187,24 +191,36 @@ export const tried = () =>
     const screens = (place.screens ?? 0) | (1 << place.step);
     if (place.did && screens === place.screens) return s;
     const done = place.done || (!!bit(screens, LESSONS[id].length - 1) && mostOf(id, screens));
-    return { at: { ...s.at, [id]: { ...place, did: true, screens, ...(done && { done }) } } };
+    // Some were gone past: they wait until they have been played too.
+    const left = (place.left || (done && !place.done)) && gaps(id, screens);
+    const { left: _, ...rest } = place;
+    return {
+      at: {
+        ...s.at,
+        [id]: { ...rest, did: true, screens, ...(done && { done }), ...(left && { left }) },
+      },
+    };
   });
+const gaps = (id: LessonId, screens: number) => LESSONS[id].some((_, i) => !bit(screens, i));
+/** Of a lesson left with some of its screens still to play: how many have been. */
+export const partOf = (id: LessonId, { left, screens = 0 }: Place) =>
+  left ? LESSONS[id].filter((_, i) => bit(screens, i)).length : 0;
 /**
- * Left by its last screen. Done, if most of it was played; otherwise what was
- * gone past still waits: opened again, it begins at the first screen of that.
+ * Left by its last screen. Done, if most of it was played; what was gone past
+ * still waits, done or not: opened again, it begins at the first screen of that.
  */
 export const finishLesson = () =>
   useLesson.setState(({ open: id, at }) => {
     if (!id) return { open: id };
-    const { done, screens = 0 } = at[id];
+    const { done, screens = 0, left: was } = at[id];
     const runs = at[id].runs + 1;
-    const place: Place =
-      done || mostOf(id, screens)
-        ? { step: 0, runs, done: true }
-        : {
-            step: LESSONS[id].findIndex((_, i) => !bit(screens, i)),
-            runs,
-            ...(screens && { did: true, screens }),
-          };
+    // Played to the end before, all of it: gone through again, nothing of it is left to play.
+    const left = !!screens && (!done || !!was) && gaps(id, screens);
+    const place: Place = {
+      step: left ? LESSONS[id].findIndex((_, i) => !bit(screens, i)) : 0,
+      runs,
+      ...((done || mostOf(id, screens)) && { done: true }),
+      ...(left && { did: true, screens, left }),
+    };
     return { open: null, at: { ...at, [id]: place } };
   });

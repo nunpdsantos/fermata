@@ -11,7 +11,7 @@
 import { mod } from '../music';
 import type { Level } from './glyphs';
 import type { Change, Hit, Judged } from './pulse';
-import { barAt, countedIn, exact, judge, LAGS, starts } from './pulse';
+import { barAt, countedIn, cutIn, exact, judge, LAGS, starts } from './pulse';
 import type { Span } from './highLow';
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -287,6 +287,7 @@ export function judgeTune(
     };
   });
   const right = new Set(hits.filter((h) => h.ok).map((h) => h.beat));
+  const other = all.hits.filter((h, i) => h.ok && !hits[i].ok).length;
   const kept = hits.filter((h) => h.ok).length;
   const astray = hits.filter((h) => !asked.includes(h.beat)).length;
   // One in four may go wrong, but not in a bar or two: there one tap makes it another rhythm.
@@ -302,12 +303,17 @@ export function judgeTune(
     else if (tune.ties?.includes(i)) went.push(went[i - 1]);
     else went.push(on.length ? on.some((h) => h.ok) : undefined);
   });
+  const well =
+    all.asked - kept + astray <= spare && hits.length - kept <= spare && !skipped(tune, at, right, how);
+  const cut = well ? cutIn(asked, right, tune) : undefined;
   return {
     ...all,
     drift: all.drift * grid,
     hits,
     kept,
-    good: all.asked - kept + astray <= spare && hits.length - kept <= spare && !skipped(tune, at, right, how),
+    ...(other && { other }),
+    ...(cut && { cut }),
+    good: well && !cut,
     notes: went,
     order: played.map((p) => p.n).join() === tune.notes.filter((_, i) => struck(i)).join(),
   };

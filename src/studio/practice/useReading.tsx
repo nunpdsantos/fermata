@@ -30,6 +30,7 @@ import {
 } from './make';
 import type { Screens } from './Practice';
 import type { LineStep } from './skills';
+import { Unseen } from './Unseen';
 
 /** Seconds to a beat: reading and finding the keys at once is slow at first, and slower after a miss. */
 const PACES = [60 / 60, 60 / 50, 60 / 42];
@@ -78,7 +79,7 @@ export function useReading(step: LineStep, player: Player): Screens {
     const rnd = seeded(Math.random() * 2 ** 32);
     const none = {
       chords: step === 'chords' ? [onTwo(rnd), onTwo(rnd, 3)] : [],
-      pages: step === 'page' ? [pageOf(rnd), pageOf(rnd)] : [],
+      pages: step === 'page' ? Array.from({ length: 6 }, () => pageOf(rnd)) : [],
     };
     if (OWN.includes(step))
       return {
@@ -367,11 +368,17 @@ export function useReading(step: LineStep, player: Player): Screens {
             flats: [],
             read: true,
             won: called(hand.root, hand.minor),
-            wonCopy: w(
-              'One hand below, one above.',
-              'Uma mão em baixo, outra em cima.',
-              'Una mano abajo, otra arriba.',
-            ),
+            wonCopy: player.piano
+              ? w(
+                  'One hand below, one above.',
+                  'Uma mão em baixo, outra em cima.',
+                  'Una mano abajo, otra arriba.',
+                )
+              : w(
+                  'The thumb below, the fingers above.',
+                  'O polegar em baixo, os dedos em cima.',
+                  'El pulgar abajo, los dedos arriba.',
+                ),
           }))}
           clef="grand"
           span={span}
@@ -384,11 +391,15 @@ export function useReading(step: LineStep, player: Player): Screens {
           {...made.lines[0]}
           label={say.read}
           ask={w('Play four broken chords', 'Toca quatro arpejos', 'Toca cuatro arpegios')}
-          copy={w(
-            'The left hand begins each one.',
-            'A mão esquerda começa cada um.',
-            'La izquierda empieza cada uno.',
-          )}
+          copy={
+            player.piano
+              ? w(
+                  'The left hand begins each one.',
+                  'A mão esquerda começa cada um.',
+                  'La izquierda empieza cada uno.',
+                )
+              : w('The thumb begins each one.', 'O polegar começa cada um.', 'El pulgar empieza cada uno.')
+          }
           won={w('Four chords, note by note', 'Quatro acordes, nota a nota', 'Cuatro acordes, nota a nota')}
         />
       ),
@@ -406,7 +417,7 @@ export function useReading(step: LineStep, player: Player): Screens {
     };
   }
   if (step === 'page') {
-    const [seen, fresh] = made.pages;
+    const [seen, ...fresh] = made.pages;
     const { bar = 4, home, signature = 0 } = seen;
     const first = linesOf(seen, 0, 1);
     const opening = first.beats.findIndex(
@@ -498,12 +509,12 @@ export function useReading(step: LineStep, player: Player): Screens {
         />
       ),
       fresh: (props) => (
-        <InTime
+        <Unseen
           {...props}
           {...say.time}
           ask={w('A new page, first time', 'Uma página nova, à primeira', 'Página nueva, a la primera')}
           won={w('At first sight!', 'À primeira vista!', '¡A primera vista!')}
-          tunes={[all(fresh)]}
+          pages={fresh.map(all)}
           paces={PACES}
           meter
           end
@@ -632,10 +643,20 @@ export function useReading(step: LineStep, player: Player): Screens {
               'No meio, entre as duas pautas.',
               'En medio, entre los dos pentagramas.',
             ),
-            w('Above: the right hand.', 'Em cima: a mão direita.', 'Arriba: la mano derecha.'),
-            w('Below: the left hand.', 'Em baixo: a mão esquerda.', 'Abajo: la mano izquierda.'),
+            player.piano
+              ? w('Above: the right hand.', 'Em cima: a mão direita.', 'Arriba: la mano derecha.')
+              : w('Above: the higher notes.', 'Em cima: as notas agudas.', 'Arriba: las notas agudas.'),
+            player.piano
+              ? w('Below: the left hand.', 'Em baixo: a mão esquerda.', 'Abajo: la mano izquierda.')
+              : w('Below: the lower notes.', 'Em baixo: as notas graves.', 'Abajo: las notas graves.'),
           ]}
-          won={w('Two staves, one keyboard', 'Duas pautas, um só teclado', 'Dos pentagramas, un teclado')}
+          // Said from the start: on the guitar both parts stand on one staff.
+          label={player.piano ? meet.label : w('Piano music', 'Música para piano', 'Música para piano')}
+          won={
+            player.piano
+              ? w('Two staves, one keyboard', 'Duas pautas, um só teclado', 'Dos pentagramas, un teclado')
+              : w('You can read piano music', 'Já lês música para piano', 'Ya lees música para piano')
+          }
           wonCopy={w(
             'Piano music is written like this.',
             'A música para piano escreve-se assim.',
@@ -735,9 +756,9 @@ export function useReading(step: LineStep, player: Player): Screens {
           label={say.look}
           ask={w('Step, skip or the same?', 'Passo, salto ou a mesma?', '¿Paso, salto o la misma?')}
           copy={w(
-            'Step: next door. Skip: jumps one.',
-            'Passo: a do lado. Salto: salta uma.',
-            'Paso: la de al lado. Salto: salta una.',
+            'Step: next door. Skip: past one or more.',
+            'Passo: a do lado. Salto: passa uma ou mais.',
+            'Paso: la de al lado. Salto: pasa una o más.',
           )}
           cards={made.ways.map(([a, b]): Card => {
             const right = Math.min(2, Math.abs(OCTAVE.indexOf(a) - OCTAVE.indexOf(b)));

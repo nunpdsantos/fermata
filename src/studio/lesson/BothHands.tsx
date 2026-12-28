@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
 import { useAppStore } from '../../state/store';
 import { Board, type Mark } from '../Board';
-import { tone } from '../music';
+import { tone, type Voicing } from '../music';
 import { useWords } from '../words';
 import {
   eventsRead,
@@ -16,17 +16,20 @@ import {
   reachOf,
   type Duet,
   type DuetRead,
+  type HandRead,
   type Hand,
   type Tap,
 } from './duet';
 import { placed } from './highLow';
 import type { Look } from './layOut';
 import { Actions, Page, type Action, type StepProps } from './parts';
+import { Bookmark } from './place';
 import { barAt, beatUnder, countedIn, FEELS, GAP, starts, together } from './pulse';
 import { later } from './chords';
 import { Sheet } from './Sheet';
 import { spelled } from './spelling';
 import { PACES } from './staff';
+import { keyAt, stringsFor } from './strings';
 import { useHandNames } from './useHandNames';
 import { useHelp } from './useHelp';
 import { useNames } from './useNames';
@@ -58,8 +61,8 @@ function usePlace(player: Player, duet: Duet) {
   const { piano, opens } = player;
   const low = piano ? 60 : 48;
   const [under, over] = reachOf(pressesOf(duet));
-  const lowest = (n: number) => n - (opens.filter((o) => o <= n).at(-1) ?? n);
-  const frets = [0, Math.max(4, ...pressesOf(duet).map((p) => lowest(low + p.n)))] as const;
+  const strings = useMemo(() => (piano ? null : stringsFor(duet, low, opens)), [piano, duet, low, opens]);
+  const frets = [0, Math.max(4, ...(strings ? [...strings.values()].map((s) => s.fret) : []))] as const;
   const at = (offset: number) => low + offset;
   const flats = flatsOf(duet);
   const show: ReturnType<typeof useOctave>['show'] = (notes, _, once) =>
@@ -73,6 +76,18 @@ function usePlace(player: Player, duet: Duet) {
     tone: (n: number | null) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low + under, low + over] as [number, number]) : (frets as unknown as [number, number]),
     show,
+    /** What is played on a beat, each note on a string of its own; anything else, the nearest the nut. */
+    grip: (notes: readonly number[], beat?: number): Voicing => {
+      if (!strings) return show(notes);
+      const { notes: names, stops } = show(notes, undefined, true);
+      return {
+        notes: names,
+        stops: stops.map((s) => ({
+          ...s,
+          ...(beat !== undefined && strings.get(keyAt(beat, s.n - low))),
+        })),
+      };
+    },
   };
 }
 interface KeysProps {
@@ -83,11 +98,24 @@ interface KeysProps {
   targets?: readonly number[];
   marks?: readonly Mark[];
   lit?: readonly number[];
+  /** The beat they are played on, which says whose each of them is, and on the guitar the string. */
+  at?: number;
   guides?: ReturnType<typeof useHelp>['board'];
   tap: (n: number) => void;
 }
 /** The instrument: on the piano one long keyboard where it fits, and where it does not a keyboard for each hand, the right one above, as on the page. */
-function Keys({ player, duet, hands, place, targets = [], marks = [], lit = [], guides, tap }: KeysProps) {
+function Keys({
+  player,
+  duet,
+  hands,
+  place,
+  targets = [],
+  marks = [],
+  lit = [],
+  at,
+  guides,
+  tap,
+}: KeysProps) {
   const names = useHandNames(player.piano);
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -99,6 +127,8 @@ function Keys({ player, duet, hands, place, targets = [], marks = [], lit = [], 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  /** The keyboard touched last, where each hand has its own: what goes wrong shows on that one. */
+  const [touched, touch] = useState<Hand>('right');
   const played = useRef(tap);
   useEffect(() => {
     played.current = tap;
@@ -117,10 +147,16 @@ function Keys({ player, duet, hands, place, targets = [], marks = [], lit = [], 
     return [place.at(a), place.at(b)];
   };
   const [from, to] = holdOf(hands);
+  const presses = pressesOf(duet);
   const two = player.piano && hands.length > 1 && !!width && width / whites(from, to) < NARROW;
   const board = (of: readonly Hand[]) => {
     const [a, b] = holdOf(of);
-    const mine = (n: number) => !two || (n >= a && n <= b);
+    /** On a keyboard of its own a hand is asked for its own notes, not for the other's that are there too. */
+    const mine = (n: number) => {
+      if (!two) return true;
+      const its = presses.filter((p) => p.at === at && place.at(p.n) === n);
+      return its.length ? its.some((p) => p.hand === of[0]) : n >= a && n <= b && of[0] === touched;
+    };
     const shown = targets.filter(mine);
     return (
       <Board
@@ -128,7 +164,7 @@ function Keys({ player, duet, hands, place, targets = [], marks = [], lit = [], 
         hold={[a, b]}
         free={null}
         still
-        grip={place.show([...new Set([...shown, ...lit.filter(mine)])])}
+        grip={place.grip([...new Set([...shown, ...lit.filter(mine)])], at)}
         opens={player.opens}
         sounding={lit.filter(mine)}
         target={shown}
@@ -137,6 +173,7 @@ function Keys({ player, duet, hands, place, targets = [], marks = [], lit = [], 
         canReveal
         guides={guides}
         tap={(n, asked) => {
+          touch(of[0]);
           tap(n);
           if (asked) player.strike(tone(n), 0.8);
         }}
@@ -214,6 +251,7 @@ export function HearHands({
           hands={BOTH}
           place={place}
           lit={sounding.map((p) => place.at(p.n))}
+          at={at ?? undefined}
           tap={() => undefined}
         />
       }
@@ -297,7 +335,10 @@ export function ReadHands({
   const inTurn = !presses.some(
     (p) => p.hand === 'left' && presses.some((q) => q.hand === 'right' && q.at === p.at),
   );
-  const [found, setFound] = useState(0);
+  const mark = useContext(Bookmark);
+  const begins = lines.map((_, i) => lines.slice(0, i).reduce((s, l) => s + lengthOf(l.parts[0].events), 0));
+  // Left half-way, it goes on from the line it was left in.
+  const [found, setFound] = useState(() => (mark.from < moments.length ? mark.from : 0));
   /** Of the moment to play now, what has been pressed already. */
   const [got, setGot] = useState<readonly number[]>([]);
   const [misses, setMisses] = useState(0);
@@ -308,7 +349,6 @@ export function ReadHands({
   const gap = GAP * 0.8 * slow * FEELS[whole.unit ?? 1].pace;
   const { now } = player;
   const hearing = now.id === HEAR && now.at !== null ? now.at : null;
-  const begins = lines.map((_, i) => lines.slice(0, i).reduce((s, l) => s + lengthOf(l.parts[0].events), 0));
   const here = hearing ?? moment?.at ?? moments.at(-1)!.at;
   const line = begins.filter((b) => b <= here).length - 1;
   const other = hands.length > 1 ? undefined : BOTH.find((h) => !hands.includes(h));
@@ -328,6 +368,9 @@ export function ReadHands({
     if (left.length > 1) return setGot([...got, its]);
     setGot([]);
     setFound(found + 1);
+    const next = moments[found + 1];
+    if (!next) mark.keep(0);
+    else if (begins.some((b) => b > moment.at && b <= next.at)) mark.keep(found + 1);
     // The other hand goes along until the next note asked for.
     if (other)
       player.phrase(
@@ -384,6 +427,7 @@ export function ReadHands({
           hands={hands}
           place={place}
           targets={shown ? left.map(place.at) : []}
+          at={hearing ?? moment?.at}
           lit={
             hearing === null
               ? []
@@ -446,11 +490,14 @@ export function HandsInTime({
   slow = 1,
   guided,
   missed,
+  part,
 }: Omit<PieceProps, 'lines'> & {
   /** Every note is shown on the instrument as its turn comes. */
   guided?: boolean;
   /** Another way on after a miss: `at` is the beat of the first thing that went wrong. */
   missed?: (at: number) => Action | undefined;
+  /** Played well, but only one of the two: without it that is enough where two keys cannot be pressed at once. */
+  part?: () => void;
 }) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -480,7 +527,7 @@ export function HandsInTime({
   const listening = on && (at === null || at < 0);
   const good = over && !!read?.good;
   const tell = (g: number) => {
-    const result = judgeDuet(played.current, presses, lead * g, g);
+    const result = judgeDuet(played.current, presses, lead * g, g, whole);
     setRead(result);
     return result;
   };
@@ -498,8 +545,10 @@ export function HandsInTime({
       other ? together(beat, later(heardFrom(whole, place.low, pace, { [other]: 0.5 }), lead * pace)) : beat,
       () => {
         setOver(true);
-        if (tell(pace).good) done();
-        else setMisses(tried + 1);
+        if (!tell(pace).good) setMisses(tried + 1);
+        else if (mine === 'both') done();
+        else if (part) part();
+        else if (oneAtATime()) done();
       },
     );
   }
@@ -521,9 +570,9 @@ export function HandsInTime({
   const mend = first !== undefined && read?.tried ? missed?.(first) : undefined;
   const count =
     at === null ? null : Math.floor((at - barAt(at, { bar, up, unit }).from) / countedIn(unit)) + 1;
-  /** The hand that did not come out, when the other one did; and what went wrong with it. */
+  /** The hands that did not come out, and what went wrong: with the one, or with the two together. */
   const off = over && read ? read.hands.filter((h) => !h.good) : [];
-  const slip = nearly.say(read?.tried ? (off[0] ?? null) : null);
+  const slip = nearly.say(read?.tried && off.length ? off.reduce(added) : null);
   /** What to play now, for whoever is shown it: from half way through the one before. */
   const turn = on
     ? momentsOf(presses)
@@ -570,7 +619,11 @@ export function HandsInTime({
       title={
         over ? (
           good ? (
-            won
+            other ? (
+              w('One part, in time!', 'Uma parte, a tempo!', '¡Una parte, a tiempo!')
+            ) : (
+              won
+            )
           ) : read?.order ? (
             w(
               'Right notes. Now with the beat',
@@ -597,10 +650,24 @@ export function HandsInTime({
       }
       copy={
         good
-          ? wonCopy
+          ? other
+            ? w(
+                'Now the other, then the two.',
+                'Agora a outra, depois as duas.',
+                'Ahora la otra, luego las dos.',
+              )
+            : wonCopy
           : !on &&
-            (help.copy ??
-              (over && (off.length === 1 ? `${hands[off[0].hand]}: ${lower(slip.why)}` : slip.why)))
+            // What went wrong comes before what "Help" has to say.
+            (!over
+              ? help.copy
+              : off.length === 1 && !read?.order
+                ? `${hands[off[0].hand]}: ${lower(slip.why)}`
+                : read?.tried && off.length > 1 && !off[0].cut
+                  ? off
+                      .map((h) => short[h.hand] + ': ' + h.kept + w(' of ', ' de ', ' de ') + h.asked)
+                      .join(' · ')
+                  : slip.why)
       }
       call={on}
       stage={
@@ -610,6 +677,7 @@ export function HandsInTime({
           hands={asked}
           place={place}
           targets={guided && turn !== undefined ? turn.notes.map(place.at) : []}
+          at={turn?.at}
           guides={help.board}
           tap={(n) => hit(n, performance.now())}
         />
@@ -644,4 +712,13 @@ export function HandsInTime({
     </Page>
   );
 }
+/** Two hands as one, for what is said of them together. */
+const added = (a: HandRead, b: HandRead): HandRead => ({
+  ...a,
+  hits: [...a.hits, ...b.hits],
+  kept: a.kept + b.kept,
+  asked: a.asked + b.asked,
+  other: (a.other ?? 0) + (b.other ?? 0),
+  cut: a.cut ?? b.cut,
+});
 const lower = (why = '') => why.replace(/^\p{Lu}/u, (c) => c.toLowerCase());

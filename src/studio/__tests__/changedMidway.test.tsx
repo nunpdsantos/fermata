@@ -23,7 +23,7 @@ const open = async <L extends LessonId>(id: L, step: (typeof LESSONS)[L][number]
   render(<StudioView />);
   await screen.findByRole('heading', { level: 1 });
 };
-const count = () => document.querySelector('.ft-overline')!.textContent;
+const count = () => document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ');
 const targets = () => all('.ft-board [data-target]').map((x) => Number(x.dataset.midi));
 
 describe('Another instrument in the middle of a screen', () => {

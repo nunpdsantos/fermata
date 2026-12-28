@@ -170,9 +170,9 @@ export function useSinging(step: SingStep): Screens {
           label={say.watch}
           ask={w('Sing along', 'Canta ao mesmo tempo', 'Canta a la vez')}
           copy={w(
-            'Higher or lower is fine.',
-            'Mais agudo ou mais grave, tanto faz.',
-            'Más agudo o más grave, da igual.',
+            'In any octave, where it feels easy.',
+            'Em qualquer oitava, onde te for fácil.',
+            'En cualquier octava, donde te sea fácil.',
           )}
           won={w('Now on your own', 'Agora sem ajuda', 'Ahora sin ayuda')}
           tune={along}

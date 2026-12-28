@@ -50,8 +50,22 @@ export interface HuntProps extends StepProps {
   /** That voice is only heard: it is still to be written down. */
   unseen?: boolean;
 }
-/** Notes to hear and then find on the instrument, the first of them marked. */
+/** Notes to hear and then find on the instrument, the first of them marked. Found with more marks than that, they can be tried again. */
 export function Hunt(props: HuntProps) {
+  const [turn, setTurn] = useState(0);
+  return (
+    <Once
+      key={turn}
+      {...props}
+      asked={turn ? !props.known : props.asked}
+      again={() => {
+        props.player.stop();
+        setTurn(turn + 1);
+      }}
+    />
+  );
+}
+function Once({ again, ...props }: HuntProps & { again: () => void }) {
   const { player, label, beats, first, ask, won, after, more, whole, known, span } = props;
   const { staff, tally, other, unseen, done } = props;
   const { w } = useWords();
@@ -59,7 +73,7 @@ export function Hunt(props: HuntProps) {
   const eight = useEight(player);
   const { from } = useIntervals(player);
   const notes = props.notes.map(octave.at);
-  const { found, finished, shown, misses, last, go, tap } = useHunt(notes, player, done);
+  const { found, finished, shown, misses, helped, last, go, tap } = useHunt(notes, player, done);
   const [listened, listen] = useState(!!props.asked);
   const { now } = player;
   const at = now.id === 'tune' ? now.at : null;
@@ -112,7 +126,9 @@ export function Hunt(props: HuntProps) {
       sign={hint ? undefined : go && ARROW[go]}
       title={
         finished
-          ? won
+          ? helped
+            ? w('Found, with some help', 'Encontradas, com ajuda', 'Encontradas, con ayuda')
+            : won
           : go
             ? (hint ??
               (go === 'higher'
@@ -128,7 +144,9 @@ export function Hunt(props: HuntProps) {
       }
       copy={
         finished
-          ? after
+          ? helped
+            ? (after ?? w('Once more, only by ear?', 'Outra vez, só de ouvido?', '¿Otra vez, solo de oído?'))
+            : after
           : go
             ? shown && found
               ? w('Or tap the marked note.', 'Ou carrega na nota marcada.', 'O pulsa la nota marcada.')
@@ -195,6 +213,9 @@ export function Hunt(props: HuntProps) {
                   : w('Listen', 'Ouvir', 'Escuchar'),
             run: play,
           },
+          ...(finished && helped
+            ? [{ id: 'again', label: w('By ear', 'De ouvido', 'De oído'), run: again }]
+            : []),
         ]}
       />
     </Page>

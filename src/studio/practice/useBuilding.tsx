@@ -621,7 +621,11 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             {...props}
             label={say.look}
             ask={w('Which position is it?', 'Em que posição está?', '¿En qué posición está?')}
-            copy={w('Where is the wide gap?', 'Onde está o espaço largo?', '¿Dónde está el hueco ancho?')}
+            copy={w(
+              'Is there a wide gap, and where?',
+              'Há um espaço largo? Onde?',
+              '¿Hay un hueco ancho? ¿Dónde?',
+            )}
             cards={x.cards.map((chord): Card => ({
               notes: [pile(chord.notes, chord.flats)],
               options: names.map(([label, small], i) => ({

@@ -98,7 +98,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           good ? (
             won
           ) : (
-            nearly.say(read).title
+            nearly.say(read, true).title
           )
         ) : listening ? (
           <>
@@ -118,7 +118,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           ask
         )
       }
-      copy={good ? wonCopy : !on && (over ? nearly.say(read).why : copy)}
+      copy={good ? wonCopy : !on && (over ? nearly.say(read, true).why : copy)}
       stage={
         <Pads
           player={player}

@@ -57,7 +57,7 @@ export interface Song {
   signature?: number;
   /** Its home is where the instrument's easiest chords are, and a band plays along. */
   band?: true;
-  /** Shorter notes than the course writes: read without lengths, and heard with them. */
+  /** Shorter notes than the course has taught by then: until it has, read without lengths, and heard with them. */
   loose?: true;
   /** How many times slower than the course's own pace it goes. */
   slow?: number;
@@ -114,6 +114,8 @@ const LEARNED: readonly Song[] = [
     lines: BIRTHDAY,
     flats: B_FLAT,
     signature: -1,
+    bar: 3,
+    up: 1,
     loose: true,
   },
   { id: 'saints', name: 'When the Saints Go Marching In', lines: SAINTS, band: true },

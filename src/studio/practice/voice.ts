@@ -3,8 +3,9 @@
  * (services/microphone/pitch.ts gives one about every 30 ms). voice.test.ts
  * holds it to what a voice does: slides, vibrato, breath, another octave.
  *
- * Everybody sings where their voice is: the note counts in any octave. Only a
- * leap of exactly an octave has to be one, or the same note would do for both.
+ * Everybody sings where their voice is: the first note counts in any octave, and
+ * so do the others as long as the voice goes the way the tune does. A leap of
+ * exactly an octave has to be one, or the same note would do for both.
  */
 /** How far from the middle of the note is still that note: a quarter tone, and a little more once it is held. */
 export const NEAR = 50;
@@ -44,11 +45,14 @@ export const sung = ({ notes }: Voice) => middle(notes);
 function distance(midi: number, { note, before }: Target): number {
   const away = midi - note;
   const near = (away - 12 * Math.round(away / 12)) * 100;
-  if (!before || before.note === note || (before.note - note) % 12) return near;
-  // An octave from the last one: the voice has to have gone there.
+  if (!before || before.note === note) return near;
   const up = note > before.note;
   const gone = midi - before.sung;
-  return (up ? gone > 6 : gone < -6) ? near : up ? -600 : 600;
+  // An octave from the last one: the voice has to have gone there.
+  if ((before.note - note) % 12 === 0) return (up ? gone > 6 : gone < -6) ? near : up ? -600 : 600;
+  // The right note the wrong way round is another tune: from E down to D is not up to the next D.
+  if (Math.abs(near) > STILL) return near;
+  return (up ? gone > 0 : gone < 0) ? near : up ? -600 : 600;
 }
 export function listen(was: Voice, target: Target, midi: number | null, at: number): Voice {
   const time = Math.min(FRAME, Math.max(0, was.at ? at - was.at : 0));

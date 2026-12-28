@@ -10,7 +10,10 @@ export function useHunt(tune: readonly number[], player: Player, done: () => voi
   /** Wrong notes in a row, and the last note played with the way to go from it. */
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; go?: Move } | null>(null);
+  /** Notes found only once they had been marked; the first one always is. */
+  const [helped, setHelped] = useState(0);
   const finished = found === tune.length;
+  const shown = !finished && (!found || misses > 2);
   function tap(n: number) {
     player.stop();
     if (finished) return;
@@ -18,6 +21,7 @@ export function useHunt(tune: readonly number[], player: Player, done: () => voi
     setLast({ n, go: right ? undefined : moveTo(n, tune[found]) });
     setMisses(right ? 0 : misses + 1);
     if (!right) return;
+    if (shown && found) setHelped(helped + 1);
     setFound(found + 1);
     if (found + 1 === tune.length) done();
   }
@@ -25,8 +29,9 @@ export function useHunt(tune: readonly number[], player: Player, done: () => voi
     found,
     finished,
     /** The next note is marked. */
-    shown: !finished && (!found || misses > 2),
+    shown,
     misses,
+    helped,
     last,
     /** Which way the note asked for lies from the last one played, when that was another. */
     go: last?.go,

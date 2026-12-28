@@ -7,8 +7,9 @@ const EVEN = 0.08;
 /** Every tap further than this from its beat: they were between the beats, not nearly on them. */
 const APART = 0.22;
 /** What went wrong, when it is one thing: how many were missing or too many, or which way they fell. */
-export function slipOf({ hits, asked }: Judged) {
+export function slipOf({ hits, asked, other }: Judged) {
   if (!hits.length) return 'none';
+  if (other) return 'other';
   const by = hits.length - asked;
   if (by) return by;
   if (hits.every((h) => !h.ok && Math.abs(h.off) > APART)) return 'apart';
@@ -26,7 +27,7 @@ export function slipOf({ hits, asked }: Judged) {
 export function useNearly() {
   const { w } = useWords();
   const [early, setEarly] = useState(false);
-  const say = (read: Judged | null): { title: string; why?: string } => {
+  const say = (read: Judged | null, chords = false): { title: string; why?: string } => {
     const slip = read ? slipOf(read) : 'none';
     if (slip === 'none')
       return {
@@ -48,7 +49,48 @@ export function useNearly() {
           'Toca con los clics, no entre ellos.',
         ),
       };
-    const { kept, asked } = read!;
+    const { kept, asked, hits, other = 0 } = read!;
+    if (slip === 'other') {
+      const many = other > 1;
+      const others = chords
+        ? w(
+            many ? `${other} were other chords` : 'One was another chord',
+            many ? `${other} eram outros acordes` : 'Um era outro acorde',
+            many ? `${other} eran otros acordes` : 'Uno era otro acorde',
+          )
+        : w(
+            many ? `${other} were other notes` : 'One was another note',
+            many ? `${other} eram outras notas` : 'Uma era outra nota',
+            many ? `${other} eran otras notas` : 'Una era otra nota',
+          );
+      const missing = asked - kept - other;
+      // All in time: the beat is not what to work on.
+      if (hits.length === kept + other)
+        return {
+          title:
+            missing > asked / 2
+              ? w('Not yet. Once more', 'Ainda não. Mais uma vez', 'Todavía no. Otra vez')
+              : chords
+                ? w('In time. Now the chords', 'A tempo. Agora os acordes', 'A tiempo. Ahora los acordes')
+                : w('In time. Now the notes', 'A tempo. Agora as notas', 'A tiempo. Ahora las notas'),
+          why:
+            missing > 0
+              ? w(
+                  `${others}, ${missing} missing.`,
+                  `${others}, ${missing > 1 ? 'faltaram' : 'faltou'} ${missing}.`,
+                  `${others}, ${missing > 1 ? 'faltaron' : 'faltó'} ${missing}.`,
+                )
+              : `${others}.`,
+        };
+      return {
+        title: w('Not yet. Once more', 'Ainda não. Mais uma vez', 'Todavía no. Otra vez'),
+        why: w(
+          `${others}, and not all in time.`,
+          `${others}, e nem todas a tempo.`,
+          `${others}, y no todas a tiempo.`,
+        ),
+      };
+    }
     // Less than half of it is not nearly: said as it is, and how much there was.
     if (kept * 2 < asked)
       return {
@@ -58,6 +100,19 @@ export function useNearly() {
           `${kept} de ${asked} a tempo.`,
           `${kept} de ${asked} a tiempo.`,
         ),
+      };
+    // The rest of it was well: what is wanting is a stretch of it, and where.
+    if (read!.cut)
+      return {
+        title: w('Nearly. All of it, now', 'Quase. Agora até ao fim', 'Casi. Ahora hasta el final'),
+        why:
+          read!.cut === 'end'
+            ? w('The last bar was missing.', 'Faltou o último compasso.', 'Faltó el último compás.')
+            : w(
+                'Two bars in a row were missing.',
+                'Faltaram dois compassos seguidos.',
+                'Faltaron dos compases seguidos.',
+              ),
       };
     const title = w('Nearly. Once more', 'Quase. Mais uma vez', 'Casi. Otra vez');
     if (typeof slip === 'number') {

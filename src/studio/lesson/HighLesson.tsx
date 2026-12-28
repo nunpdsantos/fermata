@@ -113,7 +113,7 @@ function Ear({ player, done }: StepProps) {
     if (i === higher && level === PAIRS.length - 1) done();
   }
   const closer = [
-    '',
+    w('Which one is higher?', 'Qual delas é a mais aguda?', '¿Cuál de las dos es más aguda?'),
     w('A little closer together now.', 'Agora um pouco mais próximas.', 'Ahora un poco más juntas.'),
     w('Closer still.', 'Ainda mais próximas.', 'Aún más juntas.'),
     w(
