@@ -274,12 +274,18 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await expect(page.locator('.ft-go')).toHaveText('Carry on · 6 / 6');
   await page.locator('.ft-go').click();
   await next(page).click();
-  // Its exercises first: three notes by ear. Gone past, they are not offered again.
-  await expect(page.locator('.ft-overline')).toHaveText('✓ A tune by ear, done. Next: Ear');
-  await expect(page.locator('.ft-frame h1')).toHaveText('C D E');
+  // The rest of the day first: a hand, a voice, an ear. Gone past, they are not offered again.
+  await expect(page.locator('.ft-overline')).toHaveText('✓ A tune by ear · 5 / 6, done. Next: Hands');
+  for (const [title, screens] of [['Your own piano', 3], ['One note', 3], ['C D E', 3]] as const) {
+    await expect(page.locator('.ft-frame h1')).toHaveText(title);
+    await page.locator('.ft-go').click();
+    for (let i = 0; i < screens; i++) await next(page).click();
+  }
+  // Whoever wants more has one more exercise for the hand.
+  await expect(page.locator('.ft-frame h1')).toHaveText('✓That is today done');
   await page.locator('.ft-go').click();
-  for (let i = 0; i < 3; i++) await next(page).click();
-  // Home goes straight on to the next level; the map says that this one is done.
+  for (let i = 0; i < 4; i++) await next(page).click();
+  // Then home goes straight on to the next level; the map says that this one is done.
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
   await expect(page.locator('.ft-frame h1')).toBeFocused();
   // It opens on the level it was left on, and the first is still in sight, to play again.

@@ -91,9 +91,9 @@ test('from a fresh visit to a lesson page: nothing works offline; after opening 
   const button = page.locator('p.open a.button').first();
   await expect(button).toHaveText(PUBLIC_WORDS.en.start);
   const href = await button.getAttribute('href');
-  expect(href).toBe('https://fermatina.com/?lang=en');
-  await page.goto(new URL(href!).search ? `/${new URL(href!).search}` : '/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Fermatina' })).toBeVisible(); // the start screen
+  expect(href).toBe('https://fermatina.com/?try=tune&lang=en');
+  await page.goto(`/${new URL(href!).search}`);
+  await expect(page.locator('.ft-piano, .ft-key, .ft-board').first()).toBeVisible(); // the first tune
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
   // The worker has stored the app (its page and entry script) before we go offline.
   await expect.poll(async () => page.evaluate(async () => {

@@ -327,10 +327,9 @@ test('a task\'s quoted phrase (2026-11-19): on the page it is an ordinary link, 
   await context.close();
 });
 
-test('?lang=pt alone (the landing page\'s button) shows Classic\'s start screen, in Portuguese, to a first-time visitor there', async ({ browser, baseURL }) => {
+test('?lang=pt alone shows Classic\'s start screen, in Portuguese, to a first-time visitor there', async ({ browser, baseURL }) => {
   const { context, page } = await browserWithAddress(browser, baseURL!, 'en-GB', {});
-  await page.goto('https://fermatina.com/pt/');
-  await page.locator('a.button').first().click();
+  await page.goto('https://fermatina.com/?lang=pt');
   await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(WORDS.pt.start.tagline)).toBeVisible();
   await expect(page.getByRole('heading', { name: WORDS.pt.start.doorsHeading })).toBeVisible();
