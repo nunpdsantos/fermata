@@ -448,27 +448,27 @@ const curriculumL3: CurriculumLevelOverlay = {
           explanation:
             'A cadência perfeita (CAP) é V(7) para I, ambos em estado fundamental, com o soprano a terminar no 1.º grau da escala. É a chegada harmónica mais forte — um ponto final. A cadência imperfeita (CAI) também faz V para I mas enfraquece o fecho: um dos acordes pode estar invertido, ou o soprano termina na 3.ª ou 5.ª do I em vez da fundamental, ou o vii°6 substitui o V (CAI de sensível). Uma CAI funciona como uma vírgula em vez de um ponto final.',
           tryThisLabel:
-            'Ouve V7 em C maior — o ponto de partida das cadências autênticas',
+            'Ouve G7 para C duas vezes: um final perfeito, com C no topo, e um imperfeito, com E no topo',
         },
         {
           title: 'Meia cadência, cadência plagal e cadência interrompida',
           explanation:
             'A meia cadência (também chamada cadência suspensiva) termina no V, seja qual for o acorde anterior. Soa como uma pergunta sem resposta, criando suspense nos limites das frases. A cadência plagal (IV para I) é a suave cadência do "Ámen", mais leve do que a autêntica. A cadência interrompida (V para vi) subverte a resolução esperada: vi partilha duas notas com I (em C maior, Am partilha C e E com o acorde de C), e por isso quase soa a final, o que surpreende o ouvinte e prolonga a frase. Nas tonalidades menores, a cadência interrompida é V para VI — um acorde maior (p. ex., E7 para F em A menor). O VI continua a partilhar duas notas com o i (F-A-C e A-C-E partilham A e C), mas agora o baixo sobe apenas meio-tom (de E para F, do 5.º grau para o ♭6.º) e o acorde de chegada é maior, o que dá à cadência interrompida em menor uma surpresa mais calorosa e dramática do que a sua congénere em maior.',
           tryThisLabel:
-            'Ouve a tónica — o destino das cadências autênticas e plagais',
+            'Ouve três finais em C maior: meia cadência (C para G), plagal (F para C) e interrompida (G7 para Am)',
         },
         {
           title: 'A meia cadência frígia',
           explanation:
             'Característica das tonalidades menores: iv6 a resolver para V, com o baixo a descer por meio-tom do ♭6.º grau para o 5.º. Esta descida de meio-tom no baixo dá à cadência o seu nome — assemelha-se ao meio-tom descendente característico do modo frígio. Comum na música barroca, a meia cadência frígia tem uma qualidade sombria e arcaica que nenhuma outra cadência replica.',
           tryThisLabel:
-            'Ouve iv6 — a aproximação à meia cadência frígia em A menor',
+            'Ouve iv6–V em A menor: Dm/F para E, com o baixo a descer meio-tom de F para E',
         },
       ],
       tasks: [
         {
           instruction:
-            "Toca 'G7' e depois 'C major chord' — esta é uma cadência perfeita (V7-I) em C maior. A conclusão harmónica mais forte possível. Ouve o sentido completo de resolução",
+            "Toca 'G7' e depois 'C major chord', com G e depois C no baixo, e C como nota mais aguda no fim — esta é uma cadência perfeita (V7-I) em C maior. Com E ou G no topo seria imperfeita",
         },
         {
           instruction:

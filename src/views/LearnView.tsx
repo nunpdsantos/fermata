@@ -233,7 +233,11 @@ export function LearnView() {
     if (cached) {
       setLoadedLevel(cached);
     } else {
-      setLoadedLevel(null);
+      // Another language: the page stays as it is, and where it was, until its new words are here
+      // (Codex F42). A check or a review starts over in them, as before.
+      const now = shownRef.current;
+      const asking = now.type === 'review' || (now.type === 'module' && now.run);
+      setLoadedLevel((level) => (!asking && level?.id === activeLevelId ? level : null));
     }
 
     // Load exercises (may be empty for levels without authored exercises)
@@ -258,7 +262,9 @@ export function LearnView() {
           }
         })
         .catch(() => {
-          if (!cancelled) setLevelLoadFailed(true);
+          if (cancelled) return;
+          setLoadedLevel(null);
+          setLevelLoadFailed(true);
         });
     }
 

@@ -231,12 +231,13 @@ describe('a learner on a track: their own track ranks as it does now, the other 
       expect(ids.indexOf('l1u34m5')).toBe(rankBefore(q, lang, 'l1u34m5'));
     }
     // "High and Low": the sound lesson keeps first place; "Major and Minor:
-    // One Note" (chords track, "a half step lower") moves behind the level lessons.
-    expect(rankOver(() => true, 'low', 4, null)).toEqual(['l1u34m1', 'l1u35m5', 'l6u18m1', 'l9u32m3']);
-    expect(shown('low', 'en', 'new').ids).toEqual(['l1u34m1', 'l6u18m1', 'l9u32m3', 'l1u35m5']);
-    expect(shown('low', 'en', null).ids).toEqual(['l6u18m1', 'l9u32m3', 'l1u34m1', 'l1u35m5']);
-    expect(shown('grave', 'es', 'new').ids).toEqual(['l1u34m1', 'l7u22m4']);
-    expect(shown('grave', 'es', null).ids).toEqual(['l7u22m4', 'l1u34m1']);
+    // One Note" (chords track, "a half step lower") moves behind the level lessons
+    // (and out of the four since "The Staff and Clefs" says "low" too, release 41).
+    expect(rankOver(() => true, 'low', 5, null)).toEqual(['l1u34m1', 'l1u1m1', 'l1u35m5', 'l6u18m1', 'l9u32m3']);
+    expect(shown('low', 'en', 'new').ids).toEqual(['l1u34m1', 'l1u1m1', 'l6u18m1', 'l9u32m3']);
+    expect(shown('low', 'en', null).ids).toEqual(['l1u1m1', 'l6u18m1', 'l9u32m3', 'l1u34m1']);
+    expect(shown('grave', 'es', 'new').ids).toEqual(['l1u34m1', 'l1u1m1', 'l7u22m4']);
+    expect(shown('grave', 'es', null).ids).toEqual(['l1u1m1', 'l7u22m4', 'l1u34m1']);
   });
 
   for (const profile of ['player', 'new'] as const) {

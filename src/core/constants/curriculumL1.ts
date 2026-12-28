@@ -11,7 +11,7 @@ const l1u1m1: CurriculumModule = {
   unitId: 'u1',
   levelId: 'l1',
   title: 'The Staff and Clefs',
-  subtitle: 'The five-line grid that maps pitch to paper',
+  subtitle: 'The staff shows which notes are lower and which are higher',
   objectives: [
     'Identify the five-line staff as the foundation of Western notation',
     'Read treble and bass clef and know which pitches they centre on',
@@ -21,14 +21,14 @@ const l1u1m1: CurriculumModule = {
     {
       title: 'The Five-Line Staff',
       explanation:
-        'All written music lives on a staff — five horizontal lines and four spaces. Notes placed higher on the staff sound higher in pitch; notes placed lower sound lower. Each line and each space represents a specific pitch. The staff is the map; the notes are the landmarks.',
+        'Standard notation, the kind taught here, is written on a staff: five horizontal lines and the four spaces between them. Notes placed higher on the staff sound higher in pitch; notes placed lower sound lower. Each line and each space stands for one pitch. (Guitarists also read tablature, a different system, with a line for each string.)',
       tryThisQuery: 'C major scale',
       tryThisLabel: 'See notes arranged by pitch',
     },
     {
       title: 'Treble and Bass Clef',
       explanation:
-        "A clef sits at the beginning of a staff and tells you which pitches the lines and spaces represent. The treble clef (𝄞) centres on G above middle C — it's used for higher instruments and the right hand on piano. The bass clef (𝄢) centres on F below middle C — it's used for lower instruments and the left hand on piano. Without a clef, the staff is just lines — the clef gives them meaning. Guitar uses treble clef with a small 8 below: it sounds an octave lower than written. The optional Guitar Notation unit explains this convention.",
+        "A clef sits at the beginning of a staff and tells you which pitches the lines and spaces represent. The treble clef (𝄞) centres on G above middle C — it's used for higher instruments and the right hand on piano. The bass clef (𝄢) centres on F below middle C — it's used for lower instruments and the left hand on piano. Without the clef you cannot tell which note belongs to each line or space. Guitar uses treble clef with a small 8 below: it sounds an octave lower than written. The optional Guitar Notation unit explains this convention.",
       tryThisQuery: 'key of C',
       tryThisLabel: 'C to C in treble clef and in bass clef',
       clefs: true,
