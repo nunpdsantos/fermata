@@ -9,7 +9,7 @@ import { leadIn, lengthOf, PACES, toldIn, type Played, type Sound, type Tune } f
 import { useNames } from '../lesson/useNames';
 import { useEight, useOctave } from '../lesson/useOctave';
 import { useWords } from '../words';
-import { countOf, GROUNDS, isHome, joined, writtenDown } from './questions';
+import { countOf, FEW, GROUNDS, isHome, joined, writtenDown } from './questions';
 import type { AnswerStep } from './skills';
 
 /**
@@ -71,7 +71,7 @@ export function Answer({
       const answer = writtenDown(played.current, gap, asked);
       setCrowded(countOf(answer) < played.current.length);
       setMine(answer);
-      done();
+      if (countOf(answer) >= FEW) done();
     });
   }
   function hit(n: number) {
@@ -93,6 +93,9 @@ export function Answer({
     if (at !== null && at >= from[i] && at < from[i] + all.beats[i]) return 'on';
     return i >= question.notes.length && all.notes[i] !== null ? 'right' : undefined;
   };
+  const short = !!mine && countOf(mine) < FEW;
+  /** The first of them that was not one of the notes shown. */
+  const strange = mine?.notes.find((n) => n !== null && !ground.pool.some((p) => (p - n) % 12 === 0));
   const home = mine && isHome(mine, ground.home);
   const place = called(ground.home);
   /** Beats to go: until the answer begins, and until it ends. */
@@ -100,7 +103,7 @@ export function Answer({
   return (
     <Page
       label={w('Your own answer', 'A tua resposta', 'Tu respuesta')}
-      verdict={mine && !again ? 'right' : undefined}
+      verdict={mine && !short && !again ? 'right' : undefined}
       title={
         mine ? (
           w('This is your answer', 'Esta é a tua resposta', 'Esta es tu respuesta')
@@ -126,7 +129,7 @@ export function Answer({
           silent === 'early' ? (
             w('Too soon. Once more', 'Cedo demais. Mais uma vez', 'Antes de tiempo. Otra vez')
           ) : (
-            w('Any note will do. Try one', 'Qualquer nota serve. Tenta', 'Vale cualquier nota. Prueba')
+            w('Play any of these notes', 'Toca qualquer destas notas', 'Toca cualquiera de estas')
           )
         ) : (
           w('Hear it, then answer it', 'Ouve e depois responde', 'Escucha y luego responde')
@@ -140,13 +143,26 @@ export function Answer({
                 'Muito rápido: fica escrita uma nota por meio tempo.',
                 'Muy rápido: se escribe una nota por medio tiempo.',
               )
-            : home
-              ? w('It ends on ', 'Acaba em ', 'Termina en ') +
-                place +
-                w(': at home.', ': em casa.', ': en casa.')
-              : w('It stays open. ', 'Fica em aberto. ', 'Queda abierta. ') +
-                place +
-                w(' would close it.', ' fechava-a.', ' la cerraría.')
+            : short
+              ? w(
+                  'Now with three notes, or more.',
+                  'Agora com três notas, ou mais.',
+                  'Ahora con tres notas, o más.',
+                )
+              : strange !== undefined
+                ? called(strange!) +
+                  w(
+                    ' is not one of the notes shown. Listen.',
+                    ' não é uma das notas à vista. Ouve.',
+                    ' no es una de las notas a la vista. Escucha.',
+                  )
+                : home
+                  ? w('It ends on ', 'Acaba em ', 'Termina en ') +
+                    place +
+                    w(': at home.', ': em casa.', ': en casa.')
+                  : w('It stays open. ', 'Fica em aberto. ', 'Queda abierta. ') +
+                    place +
+                    w(' would close it.', ' fechava-a.', ' la cerraría.')
           : on
             ? turn &&
               w(
@@ -199,19 +215,20 @@ export function Answer({
       />
       <Actions
         player={player}
-        call={!mine}
+        call={!mine || short}
         items={[
           ...(mine
             ? [{ id: 'again', label: w('Hear them both', 'Ouvir as duas', 'Oír las dos'), run: hear }]
             : []),
           {
             id: 'round',
-            label: mine
-              ? w('New question', 'Nova pergunta', 'Otra pregunta')
-              : silent
-                ? w('Again', 'Outra vez', 'Otra vez')
-                : w('Start', 'Começar', 'Empezar'),
-            run: () => start(mine ? round + 1 : round),
+            label:
+              mine && !short
+                ? w('New question', 'Nova pergunta', 'Otra pregunta')
+                : silent || short
+                  ? w('Again', 'Outra vez', 'Otra vez')
+                  : w('Start', 'Começar', 'Empezar'),
+            run: () => start(mine && !short ? round + 1 : round),
           },
         ]}
       />

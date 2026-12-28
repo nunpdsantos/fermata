@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLesson } from '../lesson/place';
 import { GAP } from '../lesson/pulse';
 import { InTime, Watch } from '../lesson/reading';
 import type { Sound, Tune } from '../lesson/staff';
@@ -58,6 +59,7 @@ export function useSinging(step: SingStep): Screens {
   const { pools, back, read, say: aloud } = SUNG[step];
   const name = useNames(flatsOf(POOLS[pools[0]].signature));
   const all = step === 'sight' || step === 'all';
+  const [reads] = useState(() => step !== 'one' || useLesson.getState().at.staff.done);
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
     // Of everything there is, something else each time.
@@ -196,7 +198,10 @@ export function useSinging(step: SingStep): Screens {
           meter
         />
       )),
-    read: (props) => <Sing {...props} label={looking} lines={made.read} more={more} read />,
+    // Before the lesson on the staff there is nothing to read from yet: two notes by ear.
+    read: (props) => (
+      <Sing {...props} label={reads ? looking : say.ears} lines={made.read} more={more} read={reads} />
+    ),
     tune:
       made.tunes.length > 0 &&
       ((props) => (

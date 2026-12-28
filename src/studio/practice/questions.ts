@@ -162,6 +162,8 @@ export function writtenDown(
     ...(ties.length && { ties }),
   };
 }
+/** Fewer notes than this are not an answer yet. */
+export const FEW = 3;
 /** How many notes are written down: a tied one goes on, and counts once. */
 export const countOf = ({ notes, ties = [] }: Tune<Sound>) =>
   notes.filter((n, i) => n !== null && !ties.includes(i)).length;

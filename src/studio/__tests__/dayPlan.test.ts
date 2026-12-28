@@ -12,7 +12,7 @@ import {
   type Learner,
   type Thing,
 } from '../front/dayPlan';
-import { PRACTICES, STEPS } from '../practice/skills';
+import { GRADES, PRACTICES, STEPS, type PracticeId } from '../practice/skills';
 
 type Id = (typeof STEPS)[number]['id'];
 const DAY = 20_000;
@@ -122,6 +122,60 @@ describe('the plan', () => {
     const all = Object.fromEntries(PRACTICES.map((s) => [s.id, 1]));
     expect(plan(learner(COURSE.length, { steps: all, level: LEVELS.length - 1 }), DAY)).toEqual([]);
   });
+});
+
+describe('followed day after day', () => {
+  it.each(['piano', 'guitar'] as const)(
+    'on the %s an exercise comes within days of its lesson, and no two mornings running begin with the same one unless it is due',
+    (way) => {
+      const done = new Set<string>(['tune']);
+      const taught: Record<string, number> = { tune: DAY };
+      const first: Partial<Record<PracticeId, number>> = {};
+      let day = DAY;
+      let who: Learner = { ...learner(1), steps: {}, way, done: (l) => done.has(l.open) };
+      for (const grade of GRADES) {
+        const from = day;
+        who = { ...who, level: LEVELS.findIndex((l) => l.grade === grade) };
+        const warm: (string | undefined)[] = [];
+        for (let things = plan(who, day); things.length; things = plan(who, ++day)) {
+          expect(things.length, `grade ${grade}, day ${day - from}`).toBeGreaterThanOrEqual(3);
+          expect(things.length).toBeLessThanOrEqual(4);
+          expect(day - from, `grade ${grade} has an end`).toBeLessThan(40);
+          warm.push(things.find((t) => t.slot === 'warm')?.id);
+          for (let row = rowsOf(things, who)[0]; row;) {
+            const { kind, id } = row;
+            things = [...ticked(things, kind, id, who)];
+            if (kind === 'lesson') {
+              const { open, level } = COURSE.find((l) => l.open === id)!;
+              done.add(open);
+              taught[open] = day;
+              who = { ...who, last: open, level };
+            } else if (kind === 'song')
+              who = {
+                ...who,
+                known: [...who.known, id as SongId],
+                timed: [...who.timed, id as SongId],
+              };
+            else {
+              const it = id as PracticeId;
+              first[it] ??= day;
+              who = {
+                ...who,
+                steps: { ...who.steps, [it]: (who.steps[it] ?? 0) + 1 },
+                when: { ...who.when, [it]: kept(who.when[it], day, 0, 4) },
+              };
+            }
+            row = rowsOf(things, who).find((r) => !r.done)!;
+          }
+        }
+        for (const s of STEPS.filter((s) => s.grade === grade && !s.extra))
+          expect(first[s.id]! - taught[s.after], `${s.id} after ${s.after}`).toBeLessThanOrEqual(7);
+        warm.forEach((id, i) => {
+          if (id && i > 1) expect(new Set(warm.slice(i - 2, i + 1)).size, `${id}, day ${i}`).not.toBe(1);
+        });
+      }
+    },
+  );
 });
 
 describe('a thing that is done', () => {

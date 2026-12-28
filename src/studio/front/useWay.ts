@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useWords } from '../words';
+import { dayOf } from './dayPlan';
 import { after } from './excerpt';
 import { EARNED, lessonsIn, type SongId } from './course';
-import { showSong, useCourse, useFront, useSteps } from './front';
+import { openHome, showSong, useCourse, useFront, useSteps } from './front';
 import { PRACTICES, type Grade } from '../practice/skills';
 import { useLesson } from '../lesson/place';
 
@@ -29,11 +30,14 @@ export interface Going {
   label: string;
   go: () => void;
 }
-/** Where a piece leads once it has been played: to the next one of its shelf still to play, or to the list. */
+/** Where a piece leads once it has been played: home, if it was one of today's things; else to the next one of its shelf still to play, or to the list. */
 export function useNext(id: SongId, shelf: readonly SongId[]): Going {
   const { w } = useWords();
   const known = useFront((s) => s.known);
   const next = after(id, shelf, known);
+  const today = useFront((s) => s.today);
+  if (today?.day === dayOf() && Object.values(today.of).some((things) => things.some((t) => t.id === id)))
+    return { label: w('Done', 'Concluir', 'Terminar'), go: openHome };
   return next
     ? {
         label: w('Next song', 'Outra canção', 'Otra canción'),

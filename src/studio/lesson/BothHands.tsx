@@ -598,6 +598,9 @@ export function HandsInTime({
   const mend = first !== undefined && read?.tried ? missed?.(first) : undefined;
   const count =
     at === null ? null : Math.floor((at - barAt(at, { bar, up, unit }).from) / countedIn(unit)) + 1;
+  /** Good enough to go on, and still not all of it: how much was right. */
+  const [kept, asks] = (read?.hands ?? []).reduce(([k, a], h) => [k + h.kept, a + h.asked], [0, 0]);
+  const nearlyAll = kept < asks && phrases.some(kept, asks);
   /** The hands that did not come out, and what went wrong: with the one, or with the two together. */
   const off = over && read ? read.hands.filter((h) => !h.good) : [];
   const slip = nearly.say(read?.tried && off.length ? off.reduce(added) : null);
@@ -686,7 +689,7 @@ export function HandsInTime({
                 'Agora a outra, depois as duas.',
                 'Ahora la otra, luego las dos.',
               )
-            : wonCopy
+            : nearlyAll || wonCopy
           : !on &&
             // What went wrong comes before what "Help" has to say.
             (!over

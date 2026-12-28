@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { micOff } from '../../services/microphone/micSwitch';
+import { useFront } from '../front/front';
 import { usePlayer } from '../lesson/usePlayer';
 import { useWords } from '../words';
+import { picksFor } from './picks';
 import { Practice, type Screens } from './Practice';
 import {
-  coreIn,
-  isAnswer,
   SKILLS,
   type BuildStep,
   type EarStep,
@@ -37,14 +37,7 @@ export default function Review({ grade }: { grade: Grade }) {
   const player = usePlayer();
   useEffect(() => micOff, []);
   const [[read, rhythm, ear, sing, build, hand]] = useState(() =>
-    SKILLS.map((skill) => {
-      // Not what is only read, nor what is done once, nor an answer: nobody can say that one was right.
-      const steps = coreIn(skill, grade)
-        .filter((s) => !s.once)
-        .map((s) => s.id.split('.')[1])
-        .filter((s) => !isAnswer(s));
-      return steps[Math.floor(Math.random() * steps.length)];
-    }),
+    picksFor(grade, useFront.getState().steps[`review.${grade}`] ?? 0),
   );
   const screens = {
     read: end(useRead(read as ReadStep, player)),

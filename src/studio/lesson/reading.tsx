@@ -753,7 +753,11 @@ export function InTime({
       : -1;
   const wanted = turn < 0 ? undefined : octave.at(tune.notes[turn]!);
   /** What went wrong can be practised by itself, unless nothing was heard at all. */
-  const mend = over && !good && read && follow >= 0 ? missed?.(follow) : undefined;
+  const mend = over && read && follow >= 0 ? missed?.(follow) : undefined;
+  /** Good enough to go on, and still not all of it: how much was right. */
+  const asked = tune.notes.flatMap((n, i) => (n === null || tune.ties?.includes(i) ? [] : [i]));
+  const kept = asked.filter((i) => read?.notes[i]).length;
+  const nearlyAll = kept < asked.length && say.some(kept, asked.length);
   /** What is counted: beats, or in 6/8 eighth notes. */
   const here = at === null ? null : barAt(at, tune);
   const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
@@ -814,7 +818,7 @@ export function InTime({
       }
       copy={
         good
-          ? (wonCopies[round] ?? wonCopy)
+          ? nearlyAll || (wonCopies[round] ?? wonCopy)
           : !on && (over ? nearly.say(read).why : (help.copy ?? (mic ? say.quiet : copy)))
       }
       call={on && !drum}

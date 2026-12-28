@@ -34,6 +34,9 @@ export function usePhrases() {
     fill: w('What is missing?', 'O que falta?', '¿Qué falta?'),
     another: w('Another bar', 'Outro compasso', 'Otro compás'),
     line: w('Line ', 'Linha ', 'Línea '),
+    /** Good enough to go on, and not yet all of it. */
+    some: (right: number, all: number) =>
+      right + w(' of ', ' de ', ' de ') + all + w(' notes right.', ' notas certas.', ' notas bien.'),
     meet: w('Meet them', 'Conhece-as', 'Conócelas'),
     name: w('Name it', 'Diz o nome', 'Di el nombre'),
     what: w('What is this note?', 'Que nota é esta?', '¿Qué nota es esta?'),

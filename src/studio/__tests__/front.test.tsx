@@ -458,7 +458,8 @@ describe('home', () => {
   });
   it('after the last lesson of a grade: what is left to practise, the review, and the next grade; at the end the band', async () => {
     const own = PRACTICES.filter((s) => s.grade === 1);
-    const left = ['read.octave', 'sing.chord', 'review.1'];
+    // What was gone past comes after what was not.
+    const left = ['sing.chord', 'read.octave', 'review.1'];
     const steps = Object.fromEntries(own.filter((s) => !left.includes(s.id)).map((s) => [s.id, 1]));
     // All of it done today: none of it has to come back yet.
     const when = Object.fromEntries(PRACTICES.map((s) => [s.id, [dayOf(), 0] as const]));
@@ -466,8 +467,8 @@ describe('home', () => {
     act(() => [0, 1, 2, 3].forEach(finish));
     render(<Home />);
     for (const [i, [over, name]] of [
-      ['Reading', 'A whole octave'],
       ['Singing', 'C E G'],
+      ['Reading', 'A whole octave'],
       ['To finish', 'Grade 1 review'],
     ].entries()) {
       expect(document.querySelector('.ft-overline')!.textContent).toContain(over);

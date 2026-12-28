@@ -10,6 +10,7 @@ import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import { finishTune, showPlacing, showTune, tuneAt, useFront } from './front';
 import { ODE, ODE_BEATS } from './ode';
+import { useAppStore } from '../../state/store';
 import { requestYourData } from '../../state/settingsRequest';
 import { WholePiano } from './WholePiano';
 import './front.css';
@@ -29,6 +30,7 @@ export default function FirstTune() {
   const tune = ODE.map(octave.at);
   const finished = found === tune.length;
   const { now, piano } = player;
+  const setInstrument = useAppStore((s) => s.setInstrument);
   /** A wrong key is not a wrong string: with the other instrument it is forgotten. */
   const miss = slip?.piano === piano ? slip.n : null;
   const at = now.id === 'tune' ? now.at : null;
@@ -97,6 +99,8 @@ export default function FirstTune() {
                   </small>
                 </>
               )
+            ) : miss !== null ? (
+              w('That was ', 'Esse era o ', 'Ese era ') + noteName(atMidi(miss)) + '.'
             ) : (
               !found &&
               !again && (
@@ -167,9 +171,16 @@ export default function FirstTune() {
         <button onClick={() => showPlacing(true)}>
           {w('I already play', 'Já sei tocar', 'Ya sé tocar')}
         </button>
-        {finished && (
+        {finished ? (
           <button data-ready onClick={() => showTune(false)}>
             {w('Next', 'Seguinte', 'Siguiente')} <span aria-hidden="true">›</span>
+          </button>
+        ) : (
+          // Said in words here, for whoever does not know yet what the picture at the top is for.
+          <button onClick={() => setInstrument(piano ? 'guitar' : 'piano')}>
+            {piano
+              ? w('I have a guitar', 'Tenho guitarra', 'Tengo guitarra')
+              : w('I have a piano', 'Tenho piano', 'Tengo piano')}
           </button>
         )}
       </nav>

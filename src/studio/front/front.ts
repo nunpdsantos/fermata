@@ -520,6 +520,11 @@ export function useCourse() {
 /** Opens a lesson, or the first tune, which is one of them. */
 export const begin = ({ open }: Pick<Lesson, 'open'>) =>
   open === 'tune' ? showTune(true) : openLesson(open);
+/** Played whole at one's own pace: what is still to come of it is the beat. */
+export const beatIsNext = (id: SongId) => {
+  const { known, timed } = useFront.getState();
+  return known.includes(id) && !timed.includes(id);
+};
 export const songPlayed = (id: SongId, beat = true) => {
   const { known, timed } = useFront.getState();
   // Played whole before at one's own pace, it is the beat that was still to come.

@@ -20,7 +20,7 @@ import { DUETS } from './duets';
 import { inTurn, warningOf } from './hard';
 import { lineOf, lineWith } from './excerpt';
 import { LinePick } from './LinePick';
-import { concertDue, performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
+import { beatIsNext, concertDue, performed, showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
 import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
@@ -176,7 +176,7 @@ function Whole({ song }: { song: Song }) {
   const loose = !!song.loose && !quick;
   /** Left half-way, it goes on from there. */
   const [left] = useState(() => useFront.getState().places[song.id]);
-  const [timed, setTimed] = useState(!loose && !!left?.step);
+  const [timed, setTimed] = useState(() => !loose && (left ? !!left.step : beatIsNext(song.id)));
   /** The line being played by itself. */
   const [part, setPart] = useState<number | null>(null);
   const [done, setDone] = useState(false);

@@ -14,7 +14,7 @@ import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
 import { isWide } from './hard';
 import { LinePick } from './LinePick';
-import { performed, songAt, songPlayed, useFront } from './front';
+import { beatIsNext, performed, songAt, songPlayed, useFront } from './front';
 import { PART } from './opening';
 import { useConcert } from './useConcert';
 import { useShown } from './useShown';
@@ -39,7 +39,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const names = useHandNames(player.piano);
   /** Left half-way, it goes on from there. */
   const [left] = useState(() => useFront.getState().places[piece.id]);
-  const [step, setStep] = useState(Math.min(left?.step ?? 0, STEPS.length - 1));
+  const [step, setStep] = useState(() =>
+    Math.min(left?.step ?? (beatIsNext(piece.id) ? STEPS.length - 1 : 0), STEPS.length - 1),
+  );
   const [part, setPart] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const id = STEPS[step];

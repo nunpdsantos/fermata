@@ -141,18 +141,38 @@ function dueIn(steps: readonly Step[], learner: Learner, day: number) {
     { by: -2 },
   ).step;
 }
+/** Nothing warms the hands up two days running unless its time has come. */
+const REST = 2;
 function warmUp(learner: Learner, day: number) {
   const { level, steps, passed, done, when } = learner;
-  const own = STEPS.filter((s) => isHand(s) && s.grade === LEVELS[level].grade);
+  const { grade } = LEVELS[level];
+  const hands = STEPS.filter((s) => isHand(s) && s.grade <= grade);
+  const own = hands.filter((s) => s.grade === grade);
+  const on = (s: Step) => when[s.id]?.[0] ?? 0;
   // What is known once it has been seen warms nobody up, and nothing does twice in a day.
-  const did = own.filter((s) => steps[s.id] && !s.once && (when[s.id]?.[0] ?? 0) < day);
+  const did = (of: readonly Step[], rest: number) =>
+    of.filter((s) => steps[s.id] && !s.once && on(s) <= day - rest);
   return (
-    dueIn(did, learner, day) ??
     own.find(
       (s) => !steps[s.id] && !passed.includes(s.id) && done(COURSE.find((l) => l.open === s.after)!),
     ) ??
-    did.sort((a, b) => (when[a.id]?.[0] ?? 0) - (when[b.id]?.[0] ?? 0))[0]
+    dueIn(did(own, 1), learner, day) ??
+    did(hands, REST).sort((a, b) => on(a) - on(b))[0]
   );
+}
+/** The exercises of the grade whose lesson has been done and they have not, the oldest lesson first. */
+function waiting({ level, steps, passed, done }: Learner): Step[] {
+  const { grade } = LEVELS[level];
+  const lesson = (s: Step) => COURSE.findIndex((l) => l.open === s.after);
+  return STEPS.filter(
+    (s) =>
+      s.grade === grade &&
+      !s.extra &&
+      !isHand(s) &&
+      !steps[s.id] &&
+      !passed.includes(s.id) &&
+      done(COURSE[lesson(s)]),
+  ).sort((a, b) => lesson(a) - lesson(b));
 }
 /** One left half-way; one played whole, but not yet with the beat; or the easiest of those a lesson has opened, of this grade first. */
 function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
@@ -175,15 +195,17 @@ function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
 }
 const FEW = 3;
 const MOST = 4;
-/** What gives way when there is too much for one day: it comes on another. */
-const WAITS: readonly Slot[] = ['with', 'owed', 'again'];
+/** So many exercises behind the lessons, and the day has another of them instead of a new lesson. */
+const BEHIND = 3;
 /** Today's things for the grade the learner is in; none once all of it has been done. */
 export function plan(learner: Learner, day: number): Thing[] {
   const { level, last, steps, passed, done } = learner;
   const { grade } = LEVELS[level];
-  const owed = practiceNow(grade, last, steps, passed, done);
-  const [lesson] = ahead(learner, 1);
-  if (!lesson && !owed) return [];
+  const late = waiting(learner);
+  const owed = late[0] ?? practiceNow(grade, last, steps, passed, done);
+  const [next] = ahead(learner, 1);
+  if (!next && !owed) return [];
+  const lesson = late.length < BEHIND ? next : undefined;
   const hand = owed && isHand(owed) ? owed : warmUp(learner, day);
   const again = dueIn(
     STEPS.filter((s) => !isHand(s)),
@@ -197,11 +219,20 @@ export function plan(learner: Learner, day: number): Thing[] {
     ...(hand ? [{ slot: 'warm', id: hand.id } as const] : []),
     ...(back ? [{ slot: 'again', id: back.id } as const] : []),
     ...(owed && owed !== hand ? [{ slot: 'owed', id: owed.id } as const] : []),
+    ...(next && !lesson ? [{ slot: 'owed', id: late[1].id } as const] : []),
     ...(lesson ? [{ slot: 'lesson' } as const] : []),
     ...(withOf(lesson, learner) ? [{ slot: 'with' } as const] : []),
     ...(song ? [{ slot: 'song', id: song } as const] : []),
   ];
-  for (const slot of WAITS)
+  // Too much for one day: what goes with the lesson can wait for tomorrow if something else has waited already,
+  // and of the two old things there is one a day, unless the hands have something new.
+  const fresh = !!hand && !steps[hand.id];
+  const waits: readonly Slot[] = [
+    ...(owed && owed !== hand ? (['with'] as const) : []),
+    fresh || day % 2 ? 'again' : 'warm',
+    'with',
+  ];
+  for (const slot of waits)
     if (things.length > MOST) {
       const at = things.findIndex((t) => t.slot === slot);
       if (at >= 0) things.splice(at, 1);
@@ -211,7 +242,7 @@ export function plan(learner: Learner, day: number): Thing[] {
   const more = ahead(learner, FEW).length - 1;
   for (let i = 0; i < more && things.length < FEW; i++) things.splice(place(), 0, { slot: 'lesson' });
   let then: Practised = owed ? { ...steps, [owed.id]: 1 } : steps;
-  while (!lesson && things.length < FEW) {
+  while (!next && things.length < FEW) {
     const next = practiceNow(grade, last, then, passed, done);
     if (!next) break;
     things.splice(place(), 0, { slot: 'owed', id: next.id });

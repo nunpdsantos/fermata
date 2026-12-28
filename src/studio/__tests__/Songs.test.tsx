@@ -5,6 +5,7 @@ import { useAppStore } from '../../state/store';
 import { EARNED, gradeOf, type SongId } from '../front/course';
 import { openHome, showGrade, showSong, useFront } from '../front/front';
 import Songs from '../front/Songs';
+import { dayOf } from '../front/dayPlan';
 import { DUETS } from '../front/duets';
 import { lineOf } from '../front/excerpt';
 import { SONGS, whole } from '../front/tunes';
@@ -13,7 +14,7 @@ import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
 import { setStudio, useStudio } from '../session';
 import { midi } from '../music';
-import { all, audio, click, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
+import { all, audio, click, copy, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
 
 vi.mock('../../core/services/audio', async (original) =>
   (await import('./helpers/lessonDriver')).quiet(await original()),
@@ -250,6 +251,28 @@ describe('a song', () => {
     expect(document.querySelector('.ft-overline')!.textContent).toBe('With the beat');
     await perform('Start', song('star'), PACES[0]);
     expect(kept().songs).toBeUndefined();
+  });
+  it('known and not yet played with the beat, it opens there; one of today’s leads home when it is done', async () => {
+    const day = dayOf();
+    useFront.setState({
+      known: ['star'],
+      timed: [],
+      today: { day, of: { 0: [{ slot: 'play', kind: 'song', id: 'star' }] } },
+    } as never);
+    open('star');
+    expect(document.querySelector('.ft-overline')!.textContent).toBe('With the beat');
+    await perform('Start', song('star'), PACES[0]);
+    await click('Done');
+    expect(useFront.getState().song).toBeNull();
+    act(() => useFront.setState({ today: null }));
+  });
+  it('good enough with a note missed, it says how many were right', async () => {
+    open('star');
+    await click(/With the beat/);
+    await perform('Start', song('star'), PACES[0], { wrong: (i) => i === 3 });
+    expect(heading()).toBe('✓You played it!');
+    const all = toPlay('star').length;
+    expect(copy()).toBe(`${all - 1} of ${all} notes right.`);
   });
   it('the list asks for the instrument at once, not on the next screen', async () => {
     render(<Songs />);

@@ -1184,7 +1184,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'El dedo 1 sujeta dos cuerdas.',
           ],
         },
-        { won: ['Your first barre', 'A tua primeira pestana', 'Tu primera cejilla'] },
+        { won: ['Did both strings ring?', 'Soaram as duas cordas?', '¿Sonaron las dos cuerdas?'] },
       ),
     ],
   },

@@ -76,7 +76,7 @@ describe.each(ANSWERS)('%s', (step) => {
     ).toEqual(pool.map((n) => LOW + n));
     // Nothing played is no answer, and nothing wrong either.
     await answer('Start', bar);
-    expect(heading()).toBe('Any note will do. Try one');
+    expect(heading()).toBe('Play any of these notes');
     expect(ready()).toBe(false);
     // Played while it was being asked: that is said, not that nothing was played.
     await answer('Again', bar, [-bar, home]);
@@ -91,13 +91,20 @@ describe.each(ANSWERS)('%s', (step) => {
     expect(all('.ft-score .ft-head[data-look="right"]').length).toBeGreaterThanOrEqual(3);
     await click('Hear them both');
     await finish();
-    await answer('New question', bar, [0, home], [2, pool.find((n) => (n - home) % 12)!]);
+    const away = pool.find((n) => (n - home) % 12)!;
+    await answer('New question', bar, [0, home], [1, home], [2, away]);
     expect(copy()).toMatch(/^It stays open\./);
+    // One that is not among them is told apart, and counts all the same.
+    const strange = Array.from({ length: 12 }, (_, n) => n).find((n) => !pool.some((p) => (p - n) % 12 === 0))!;
+    await answer('New question', bar, [0, home], [1, strange], [2, home]);
+    expect(copy()).toMatch(/is not one of the notes shown/);
     // More than there is room to write, and one just before the end: it is said, and never lost.
     await answer('New question', bar, ...[0, 0.1, 0.2].map((at) => [at, home] as [number, number]));
     expect(copy()).toMatch(/^Very quick/);
-    await answer('New question', bar, [2 * bar - 0.1, home]);
-    expect(heading()).toBe('✓This is your answer');
+    await answer('Again', bar, [2 * bar - 0.1, home]);
+    // One note alone is written too, and it is asked for more.
+    expect(heading()).toBe('This is your answer');
+    expect(copy()).toBe('Now with three notes, or more.');
     expect(all('.ft-score .ft-head[data-look="right"]')).toHaveLength(1);
     // Kept as done, however the next one goes.
     expect(ready()).toBe(true);

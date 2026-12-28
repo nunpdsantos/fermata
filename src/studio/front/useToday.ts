@@ -6,7 +6,7 @@ import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
 import { COURSE, FOR_PLAYERS, LEVELS, type SongId } from './course';
 import { DUETS } from './duets';
-import { begin, learner, makeToday, openPractice, showSong, useCourse, useFront } from './front';
+import { beatIsNext, begin, learner, makeToday, openPractice, showSong, useCourse, useFront } from './front';
 import { ODE } from './ode';
 import { dayOf, plan, rowsOf, type Row } from './dayPlan';
 import { SONGS } from './tunes';
@@ -59,7 +59,9 @@ export function useThing() {
         name: typeof name === 'string' ? name : w(...name),
         kind: what,
         over: slot === 'again' ? `${what} · ${again}` : what,
-        on: songs[id as SongId] && on,
+        on: songs[id as SongId]
+          ? on
+          : beatIsNext(id as SongId) && w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso'),
         open: () => showSong(id as SongId),
       };
     }
