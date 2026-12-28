@@ -147,11 +147,11 @@ export function useSinging(step: SingStep): Screens {
           label={tapping}
           ask={w('Now sing it alone', 'Agora canta sem ajuda', 'Ahora canta sin ayuda')}
           copy={w('Only the first note is given.', 'Só ouves a primeira nota.', 'Solo oyes la primera nota.')}
-          won={w('The rhythm held', 'O ritmo não falhou', 'El ritmo no ha fallado')}
+          won={w('Two lines, on your own!', 'Duas linhas, sem ajuda!', '¡Dos líneas, sin ayuda!')}
           wonCopy={w(
-            'And the tune? Only you heard it.',
-            'E a melodia? Só tu a ouviste.',
-            '¿Y la melodía? Solo tú la has oído.',
+            'The rhythm by the beat, the tune by your ear.',
+            'O ritmo pelo tempo, a melodia pelo ouvido.',
+            'El ritmo por el pulso, la melodía de oído.',
           )}
           duets={made.duets.slice(4)}
           taps={['low']}

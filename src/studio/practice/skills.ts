@@ -79,6 +79,7 @@ export type RhythmStep =
   | 'hands'
   | 'quick'
   | 'halves'
+  | 'small'
   | 'meters'
   | 'both'
   | 'ties'
@@ -369,13 +370,6 @@ export const SKILLS: readonly Skill[] = [
         sign: [0.25, 0.25, 0.25, 0.25],
       },
       {
-        id: 'rhythm.off',
-        grade: 2,
-        after: 'change',
-        name: ['Syncopation', 'Síncopas', 'Síncopas'],
-        sign: [0.5, 1, 0.5],
-      },
-      {
         id: 'rhythm.triplets',
         grade: 2,
         after: 'song',
@@ -383,11 +377,25 @@ export const SKILLS: readonly Skill[] = [
         sign: [1 / 3, 1 / 3, 1 / 3],
       },
       {
+        id: 'rhythm.small',
+        grade: 2,
+        after: 'waltz',
+        name: ['Three-eight time', 'Compasso 3/8', 'Compás de 3/8'],
+        sign: [0.5, 0.5, 0.5],
+      },
+      {
         id: 'rhythm.mixed',
         grade: 3,
         after: 'gallop',
         name: ['Quick figures', 'Figuras rápidas', 'Figuras rápidas'],
         sign: [0.25, 0.5, 0.25],
+      },
+      {
+        id: 'rhythm.off',
+        grade: 3,
+        after: 'off',
+        name: ['Syncopation', 'Síncopas', 'Síncopas'],
+        sign: [0.5, 1, 0.5],
       },
       {
         id: 'rhythm.silent',
@@ -429,7 +437,7 @@ export const SKILLS: readonly Skill[] = [
         grade: 4,
         after: 'pulse',
         name: ['3/8 and 6/4', '3/8 e 6/4', '3/8 y 6/4'],
-        sign: [0.5, 0.5, 0.5],
+        sign: [1, 1, 1],
       },
       {
         id: 'rhythm.both',

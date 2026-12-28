@@ -83,7 +83,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
       <section className="ft-controls">
         <div className="ft-context">
           <p className="ft-overline">
-            {before && (
+            {before && verdict !== 'right' && (
               <i className="ft-before" role="img" aria-label={w('Played before', 'Já tocado', 'Ya tocado')}>
                 ✓
               </i>
@@ -322,7 +322,7 @@ export function Steps({
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson={lesson} data-step={id}>
       <div className="ft-scroll" ref={page} key={here}>
-        <Before.Provider value={played(step) && done !== here}>{screens[id](props)}</Before.Provider>
+        <Before.Provider value={ready}>{screens[id](props)}</Before.Provider>
       </div>
       <nav className="ft-foot" aria-label={label}>
         <button disabled={!step} onClick={() => move(step - 1)}>

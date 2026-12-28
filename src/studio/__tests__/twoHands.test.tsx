@@ -8,10 +8,12 @@ vi.mock('../../core/services/audio', async (original) =>
 import { openPractice, useFront } from '../front/front';
 import { FEELS, starts } from '../lesson/pulse';
 import { lengthOf } from '../lesson/staff';
+import { usePlayer } from '../lesson/usePlayer';
 import { midi } from '../music';
 import { seeded, twoHands, type Hands } from '../practice/make';
 import RhythmPractice from '../practice/RhythmPractice';
 import SingPractice from '../practice/SingPractice';
+import { TwoHands } from '../practice/TwoHands';
 import { all, audio, click, copy, finish, heading, ready, reset } from './helpers/lessonDriver';
 
 const SEED = 0.5;
@@ -146,5 +148,44 @@ describe('singing one line and tapping the other', () => {
     // What sounds of the tune: one note, at the very start. The rest is the beat, high and dry.
     const tuned = audio.phrases.at(-1)!.filter((n) => n.duration > 1);
     expect(tuned.map((n) => n.at)).toEqual([0]);
+  });
+  it('has not been sung because the rhythm was right: the tune is heard, and the learner says', async () => {
+    const done = vi.fn();
+    const duets = rhythms().slice(0, 2);
+    const Alone = () => (
+      <TwoHands
+        player={usePlayer()}
+        done={done}
+        label="Sing and tap"
+        ask="Now sing it alone"
+        won="Two lines, on your own!"
+        more="Another tune"
+        duets={duets}
+        paces={[PACE]}
+        taps={['low']}
+        give
+        staff
+      />
+    );
+    render(<Alone />);
+    for (const [i, duet] of duets.entries()) {
+      await play(i ? 'Another tune' : 'Start', duet, {}, ['low']);
+      expect(heading()).toBe('✓The rhythm held');
+      await click('Hear the tune');
+      expect(heading()).toBe('✓Listen');
+      await finish();
+      expect(heading()).toBe('✓Was it the same?');
+      if (!i) {
+        // Not yet: heard again, to be sung again.
+        await click('Not yet');
+        await finish();
+        expect(heading()).toBe('Sing it once more');
+        expect(all('.ft-actions [data-call]').map((b) => b.textContent)).toEqual(['▶Again']);
+      }
+      expect(done).not.toHaveBeenCalled();
+      await click('Yes');
+      expect(heading()).toBe('✓Two lines, on your own!');
+    }
+    expect(done).toHaveBeenCalledTimes(1);
   });
 });

@@ -106,6 +106,7 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'rhythm.eighths': 'quaver quavers',
   'rhythm.rests': 'silence',
   'rhythm.three': '3/4 waltz valsa vals',
+  'rhythm.small': '3/8 eighth colcheia corchea',
   'rhythm.dot': 'dot crotchet ponto puntillo',
   'rhythm.sixteenths': 'semiquaver semiquavers',
   'rhythm.off': 'syncopated sincopa contratempo',

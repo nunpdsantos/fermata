@@ -120,6 +120,10 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
       w('Count the half notes', 'Conta as mínimas', 'Cuenta las blancas'),
       w('Here a half note is one beat', 'Aqui a mínima vale um tempo', 'Aquí la blanca vale un tiempo'),
     ],
+    small: [
+      w('Count three eighth notes', 'Conta três colcheias', 'Cuenta tres corcheas'),
+      w('Three eighths fill the bar', 'Três colcheias por compasso', 'Tres corcheas por compás'),
+    ],
     meters: [
       w('Count three eighth notes', 'Conta três colcheias', 'Cuenta tres corcheas'),
       w('Here an eighth note is one beat', 'Aqui a colcheia vale um tempo', 'Aquí la corchea vale un tiempo'),
@@ -322,7 +326,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
           copy={
             step === 'halves'
               ? w('The half note is the beat.', 'A mínima é o tempo.', 'La blanca es el tiempo.')
-              : step === 'meters'
+              : step === 'meters' || step === 'small'
                 ? w(
                     'The lower number says what to count.',
                     'O número de baixo diz o que contar.',

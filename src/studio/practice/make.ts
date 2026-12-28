@@ -170,6 +170,7 @@ export const FIGURES: Record<RhythmStep, readonly Figures[]> = {
     { bar: 4, unit: 2, fresh: [[1, 1], [3, 1]], known: [[2], [2]], told: 2 },
     { bar: 6, unit: 2, fresh: [[1, 1], [4]], known: [[2], [2]] },
   ],
+  small: [{ bar: 1.5, unit: 0.5, fresh: [[0.25, 0.25], [1]], known: [[0.5], [0.5]], taps: 4, told: 2 }],
   meters: [
     { bar: 1.5, unit: 0.5, fresh: [[0.25, 0.25], [1]], known: [[0.5], [0.5]], taps: 4, told: 2 },
     { bar: 6, unit: 3, fresh: [[1, 1, 1], [2, 1]], known: [[3], [3]] },
@@ -437,6 +438,7 @@ const HEARD: Partial<Record<RhythmStep, readonly { bar: number; unit?: number; f
     { bar: 4, unit: 2, from: [[2], [1, 1], [0.5, 0.5, 1], [-2]] },
     { bar: 6, unit: 2, from: [[2], [1, 1], [0.5, 0.5, 1], [-2]] },
   ],
+  small: [{ bar: 1.5, unit: 0.5, from: [[0.5], [0.25, 0.25], [-0.5]] }],
   meters: [
     { bar: 1.5, unit: 0.5, from: [[0.5], [0.25, 0.25], [-0.5]] },
     { bar: 6, unit: 3, from: [[3], [2, 1], [1, 2], [1, 1, 1]] },
@@ -587,6 +589,7 @@ const VALUES: Record<RhythmStep, { alone: readonly number[]; sums: readonly Cell
     from: [1, 2, 3, 4, 5, 6],
   },
   halves: { alone: [2, 1, 4], sums: [[1, 1], [3, 1], [2, 4], [2, 1, 1], [4, 1, 1]], from: [0.5, 1, 1.5, 2, 3, 4] },
+  small: { alone: [0.5, 1, 1.5], sums: [[0.25, 0.25], [1, 0.5], [0.5, 0.25, 0.25]], from: [1, 2, 3, 4, 6] },
   meters: { alone: [0.5, 1, 1.5], sums: [[0.25, 0.25], [1, 0.5], [0.5, 0.25, 0.25]], from: [1, 2, 3, 4, 6] },
 }; // prettier-ignore
 /** The four lengths nearest the right one, in order. */
@@ -615,13 +618,15 @@ export function values(step: RhythmStep, rnd: Random): Value[] {
     return shuffled(sums, rnd)
       .slice(0, 5)
       .map((show) => ({ ...card(show), ...(step === 'ties' && { tied: true }) }));
-  if (step === 'halves' || step === 'meters') {
+  if (step === 'halves' || step === 'meters' || step === 'small') {
     /** By what the lower number says: in 2/2 a half note is one beat. */
     const by = (show: Cell, bar: number, unit: number): Value => {
       const right = long(show) / countedIn(unit);
       return { show, unit, bar, options: near(right, from), right };
     };
     const in68 = shuffled<Cell>([[3], [2, 1], [1, 1, 1], [3, 1]], rnd).slice(0, 2);
+    if (step === 'small')
+      return shuffled([...alone.map((b) => [b]), ...together], rnd).map((show) => by(show, 1.5, 0.5));
     return step === 'halves'
       ? [...shuffled(alone, rnd).map((b) => by([b], 4, 2)), ...together.map((show) => by(show, 6, 2))]
       : [
@@ -650,6 +655,7 @@ export const HEAR: Record<RhythmStep, readonly Tune<Sound>[]> = {
   both: [tuneOf([1, 1, 0.5, 0.5, 1], { bar: 4 })],
   quick: [tuneOf([0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.5, 0.5, 0.25, 0.25, 0.5, 1.5], { bar: 3, unit: 1.5 })],
   halves: [tuneOf([2, 2, 2, 1, 1, 3, 1, 4], { bar: 4, unit: 2 })],
+  small: [tuneOf([0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 1.5], { bar: 1.5, unit: 0.5 })],
   meters: [tuneOf([0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.5, 1, 0.5, 1.5], { bar: 1.5, unit: 0.5 })],
   ties: [tuneOf([1, 1, 1, 0.5, 0.5, 1, 1, 2], { bar: 4, ties: [5] })],
   across: [tuneOf([1, 1, 1, 1, 0.5, 1, 1, 1, 0.5, 4], { bar: 4 })],
