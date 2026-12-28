@@ -130,7 +130,8 @@ function lengths(at: number, long: number, bar: number): number[] {
 /**
  * What was played over two bars, as it would be written: each note at the
  * nearest half beat and going on until the next. Two on the same half beat are
- * one, the last of them. `played` counts its seconds from the first beat.
+ * one, the last of them, and the last half beat has whatever came after it.
+ * `played` counts its seconds from the first beat.
  */
 export function writtenDown(
   played: readonly Played[],
@@ -141,8 +142,8 @@ export function writtenDown(
   const end = 2 * bar;
   const at = new Map<number, number>();
   for (const { t, n } of played) {
-    const slot = Math.max(0, Math.round((t / gap) * 2) / 2);
-    if (slot < end) at.set(slot, n);
+    const slot = Math.min(end - 0.5, Math.max(0, Math.round((t / gap) * 2) / 2));
+    at.set(slot, n);
   }
   const from = [...at.keys()].sort((a, b) => a - b);
   const events: { n: Sound; beats: number; tied?: boolean }[] = [];
@@ -161,6 +162,9 @@ export function writtenDown(
     ...(ties.length && { ties }),
   };
 }
+/** How many notes are written down: a tied one goes on, and counts once. */
+export const countOf = ({ notes, ties = [] }: Tune<Sound>) =>
+  notes.filter((n, i) => n !== null && !ties.includes(i)).length;
 /** Two halves, the one after the other. */
 export function joined(a: Tune<Sound>, b: Tune<Sound>): Tune<Sound> {
   const ties = [...(a.ties ?? []), ...(b.ties ?? []).map((i) => i + a.notes.length)];

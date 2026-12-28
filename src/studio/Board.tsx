@@ -240,7 +240,7 @@ export function Board({
       (!!guides &&
         (row === undefined
           ? guides.notes.some((x) => midi(x) === n)
-          : open || guides.stops.some((s) => s.row === row && s.fret === fret)));
+          : guides.stops.some((s) => s.row === row && s.fret === fret)));
     return (
       <button
         type="button"

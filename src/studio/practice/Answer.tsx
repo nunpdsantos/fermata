@@ -7,10 +7,9 @@ import { Score } from '../lesson/Score';
 import { flatsIn, write } from '../lesson/spelling';
 import { leadIn, lengthOf, PACES, toldIn, type Played, type Sound, type Tune } from '../lesson/staff';
 import { useNames } from '../lesson/useNames';
-import { useNearly } from '../lesson/useNearly';
 import { useEight, useOctave } from '../lesson/useOctave';
 import { useWords } from '../words';
-import { GROUNDS, isHome, joined, writtenDown } from './questions';
+import { countOf, GROUNDS, isHome, joined, writtenDown } from './questions';
 import type { AnswerStep } from './skills';
 
 /**
@@ -25,7 +24,6 @@ export function Answer({
   questions,
 }: StepProps & { step: AnswerStep; questions: readonly Tune[] }) {
   const { w } = useWords();
-  const nearly = useNearly();
   const ground = GROUNDS[step];
   const [round, setRound] = useState(0);
   const question = questions[round % questions.length];
@@ -34,9 +32,13 @@ export function Answer({
   const called = useNames(flatsIn(question));
   const mic = useMic((s) => s.state.kind === 'on');
   const played = useRef<Played[]>([]);
+  /** Something was played while it was still time to listen. */
+  const soon = useRef(false);
   /** What was answered, written down. */
   const [mine, setMine] = useState<Tune<Sound> | null>(null);
-  const [silent, setSilent] = useState(false);
+  const [silent, setSilent] = useState<false | 'silent' | 'early'>(false);
+  /** More notes were played than there is room to write. */
+  const [crowded, setCrowded] = useState(false);
   const gap = PACES[0] * FEELS[question.unit ?? 1].pace;
   const count = leadIn(question);
   /** The question comes after the count; for the microphone, a bar more for it to fade in. */
@@ -49,8 +51,8 @@ export function Answer({
   const turn = on && at !== null && at >= long + wait - 0.5;
   function start(to: number) {
     const rest = mic ? ground.bar : 0;
-    nearly.begin();
     played.current = [];
+    soon.current = false;
     setRound(to);
     setMine(null);
     setSilent(false);
@@ -65,15 +67,20 @@ export function Answer({
     });
     const from = (lead + lengthOf(asked) + rest) * gap;
     player.phrase('round', mic ? hushed(sounds, from) : sounds, () => {
-      if (!played.current.length) return setSilent(true);
-      setMine(writtenDown(played.current, gap, asked));
+      if (!played.current.length) return setSilent(soon.current ? 'early' : 'silent');
+      const answer = writtenDown(played.current, gap, asked);
+      setCrowded(countOf(answer) < played.current.length);
+      setMine(answer);
       done();
     });
   }
   function hit(n: number) {
     if (!on) return;
     const t = (performance.now() - player.began()) / 1000 - (count + long + wait) * gap;
-    if (t < -0.5 * gap) return nearly.soon();
+    if (t < -0.5 * gap) {
+      soon.current = true;
+      return;
+    }
     played.current = [...played.current, { t, n: n - octave.low }];
   }
   const all = mine ? joined(question, mine) : question;
@@ -88,7 +95,8 @@ export function Answer({
   };
   const home = mine && isHome(mine, ground.home);
   const place = called(ground.home);
-  const left = at === null ? null : Math.ceil(long + wait - at);
+  /** Beats to go: until the answer begins, and until it ends. */
+  const left = at === null ? null : Math.ceil((turn ? 2 : 1) * long + wait - at);
   return (
     <Page
       label={w('Your own answer', 'A tua resposta', 'Tu respuesta')}
@@ -98,7 +106,12 @@ export function Answer({
           w('This is your answer', 'Esta é a tua resposta', 'Esta es tu respuesta')
         ) : on ? (
           turn ? (
-            w('Your answer!', 'A tua resposta!', '¡Tu respuesta!')
+            <>
+              {w('Your answer!', 'A tua resposta!', '¡Tu respuesta!')}{' '}
+              <span className="ft-lead" aria-hidden="true">
+                {left}
+              </span>
+            </>
           ) : at !== null && at >= 0 ? (
             <>
               {w('Listen', 'Ouve', 'Escucha')}{' '}
@@ -110,26 +123,48 @@ export function Answer({
             w('Listen', 'Ouve', 'Escucha')
           )
         ) : silent ? (
-          w('Any note will do. Try one', 'Qualquer nota serve. Tenta', 'Vale cualquier nota. Prueba')
+          silent === 'early' ? (
+            w('Too soon. Once more', 'Cedo demais. Mais uma vez', 'Antes de tiempo. Otra vez')
+          ) : (
+            w('Any note will do. Try one', 'Qualquer nota serve. Tenta', 'Vale cualquier nota. Prueba')
+          )
         ) : (
           w('Hear it, then answer it', 'Ouve e depois responde', 'Escucha y luego responde')
         )
       }
       copy={
         mine
-          ? home
-            ? w('It ends on ', 'Acaba em ', 'Termina en ') +
-              place +
-              w(': at home.', ': em casa.', ': en casa.')
-            : w('It stays open. ', 'Fica em aberto. ', 'Queda abierta. ') +
-              place +
-              w(' would close it.', ' fechava-a.', ' la cerraría.')
-          : !on &&
-            w(
-              'Two bars, any of these notes.',
-              'Dois compassos, com estas notas.',
-              'Dos compases, con estas notas.',
-            )
+          ? crowded
+            ? w(
+                'Very quick: one note each half beat is written.',
+                'Muito rápido: fica escrita uma nota por meio tempo.',
+                'Muy rápido: se escribe una nota por medio tiempo.',
+              )
+            : home
+              ? w('It ends on ', 'Acaba em ', 'Termina en ') +
+                place +
+                w(': at home.', ': em casa.', ': en casa.')
+              : w('It stays open. ', 'Fica em aberto. ', 'Queda abierta. ') +
+                place +
+                w(' would close it.', ' fechava-a.', ' la cerraría.')
+          : on
+            ? turn &&
+              w(
+                'Each note goes on until the next.',
+                'Cada nota dura até à seguinte.',
+                'Cada nota dura hasta la siguiente.',
+              )
+            : silent
+              ? w(
+                  'First the question, then you.',
+                  'Primeiro a pergunta, depois tu.',
+                  'Primero la pregunta, luego tú.',
+                )
+              : w(
+                  'Two bars, any of these notes.',
+                  'Dois compassos, com estas notas.',
+                  'Dos compases, con estas notas.',
+                )
       }
       call={turn}
       stage={

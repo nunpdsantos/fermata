@@ -78,6 +78,10 @@ describe.each(ANSWERS)('%s', (step) => {
     await answer('Start', bar);
     expect(heading()).toBe('Any note will do. Try one');
     expect(ready()).toBe(false);
+    // Played while it was being asked: that is said, not that nothing was played.
+    await answer('Again', bar, [-bar, home]);
+    expect(heading()).toBe('Too soon. Once more');
+    expect(ready()).toBe(false);
     await answer('Again', bar, [0, pool[0]], [1, pool[1]], [2, home]);
     expect(heading()).toBe('✓This is your answer');
     expect(copy()).toMatch(/^It ends on .*: at home\.$/);
@@ -89,6 +93,12 @@ describe.each(ANSWERS)('%s', (step) => {
     await finish();
     await answer('New question', bar, [0, home], [2, pool.find((n) => (n - home) % 12)!]);
     expect(copy()).toMatch(/^It stays open\./);
+    // More than there is room to write, and one just before the end: it is said, and never lost.
+    await answer('New question', bar, ...[0, 0.1, 0.2].map((at) => [at, home] as [number, number]));
+    expect(copy()).toMatch(/^Very quick/);
+    await answer('New question', bar, [2 * bar - 0.1, home]);
+    expect(heading()).toBe('✓This is your answer');
+    expect(all('.ft-score .ft-head[data-look="right"]')).toHaveLength(1);
     // Kept as done, however the next one goes.
     expect(ready()).toBe(true);
   });
