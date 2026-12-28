@@ -33,6 +33,6 @@ describe('instrument dock height', () => {
   it('piano: keeps its fixed desktop height (unchanged)', () => {
     useAppStore.setState({ view: 'explore', instrument: 'piano' });
     const { container } = render(<AppShell><div /></AppShell>);
-    expect(dock(container).className).toContain('md:h-[270px]');
+    expect(dock(container).className).toContain('md:h-[260px]');
   });
 });

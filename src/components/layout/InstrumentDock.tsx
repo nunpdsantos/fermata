@@ -183,7 +183,7 @@ export function InstrumentDock({ view, available, onSheetShown }: { view: DockVi
           ? 'h-auto'
           : instrument === 'guitar'
             ? 'h-auto overflow-visible'
-            : 'md:h-[270px] md:overflow-y-auto max-md:h-auto max-md:overflow-visible'
+            : 'md:h-[260px] md:overflow-y-auto max-md:h-auto max-md:overflow-visible'
       }
       style={{ backgroundColor: 'var(--bg)', overscrollBehavior: 'contain' }}
     >

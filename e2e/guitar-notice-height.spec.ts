@@ -381,7 +381,9 @@ function checkFades(before: FadeState, after: FadeState, where: string, focused:
   const reweighted = after.widths.reduce((sum, w, i) => sum + Math.abs(w - (before.widths[i] ?? w)), 0);
   const centred = Math.abs(after.clearL - after.clearR) <= 1.5 + 2 * reweighted;
   if (after.scroll > before.scroll + 0.5 && after.scroll < after.maxScroll - 0.5) expect(after.clearR <= 1 || (focused && centred), `${at}: moved right no further than the fade${focused ? ', or centred by the focus' : ''}`).toBe(true);
-  if (after.scroll < before.scroll - 0.5 && after.scroll > 0.5) expect(after.clearL <= 1 || (focused && centred), `${at}: moved left no further than the fade${focused ? ', or centred by the focus' : ''}`).toBe(true);
+  // A row left at its end can end sooner, as the bolder chip is now a shorter one: the browser moves it, not the board.
+  const atItsEnd = after.scroll >= after.maxScroll - 0.5;
+  if (after.scroll < before.scroll - 0.5 && after.scroll > 0.5 && !atItsEnd) expect(after.clearL <= 1 || (focused && centred), `${at}: moved left no further than the fade${focused ? ', or centred by the focus' : ''}`).toBe(true);
 }
 
 const FADE_SIZES = [{ w: 1024, h: 768, share: false }, { w: 1280, h: 720, share: true }] as const;
