@@ -99,13 +99,15 @@ const missed = () => document.querySelectorAll('.ft-beats [data-missed]').length
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', Still);
   audio.now = 1e7;
-  vi.spyOn(performance, 'now').mockImplementation(() => audio.now);
+  // Not a spy, which would keep every answer: see helpers/lessonDriver.tsx.
+  Object.defineProperty(performance, 'now', { configurable: true, value: () => audio.now });
   audio.phrases = [];
   localStorage.clear();
   useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
 });
 afterEach(() => {
   cleanup();
+  Reflect.deleteProperty(performance, 'now');
   vi.restoreAllMocks();
 });
 

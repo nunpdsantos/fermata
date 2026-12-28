@@ -44,13 +44,15 @@ export function reset() {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', Still);
     audio.now = 1e7;
-    vi.spyOn(performance, 'now').mockImplementation(() => audio.now);
+    // Not a spy: React reads the clock a thousand times for one key, and a spy keeps every answer until memory runs out.
+    Object.defineProperty(performance, 'now', { configurable: true, value: () => audio.now });
     audio.phrases = [];
     localStorage.clear();
     useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
   });
   afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(performance, 'now');
     vi.restoreAllMocks();
   });
 }
