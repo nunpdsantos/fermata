@@ -60,5 +60,13 @@ const render = () => createRoot(document.getElementById('root')!).render(
 // A door chosen on a public page (`?start=`), or a view asked for while the
 // start screen is owed (audit 2026-11-18, A19 and Q13): its lazy module runs
 // before the first render, so a linked door's start screen never shows.
-if (startLinkPending(window.location.search)) import('./state/startLink.ts').then((m) => m.applyStartLink()).catch(() => undefined).finally(render)
+// In Studio "I already play" is the same door as the button of that name: home,
+// with the lesson for players offered.
+if (startLinkPending(window.location.search))
+  import('./state/startLink.ts')
+    .then(async (m) => {
+      if (m.applyStartLink() === 'player' && studio) (await import('./studio/front/front.ts')).skipTune()
+    })
+    .catch(() => undefined)
+    .finally(render)
 else render()

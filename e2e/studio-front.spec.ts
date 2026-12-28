@@ -415,7 +415,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
     await expect(page.locator(there)).toBeVisible();
     // The three places stand where they always do, with the one this belongs to marked.
     await expect(places).toHaveText(['Home', 'Lessons', 'Explore']);
-    await expect(page.locator('.ft-paths [aria-pressed="true"]')).toHaveText(place);
+    await expect(page.locator('.ft-paths [aria-current="page"]')).toHaveText(place);
     expect((await home.boundingBox())!.x, name).toBeCloseTo(at.x, 0);
     await home.click();
     await step(page, 'home');

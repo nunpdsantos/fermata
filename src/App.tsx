@@ -176,8 +176,9 @@ function App() {
           transition={{ duration: 0.15 }}
           className="h-full flex flex-col min-h-0"
           id={`${view}-panel`}
-          role="tabpanel"
-          aria-labelledby={`tab-${view}`}
+          // Classic's three places are tabs; Studio's are links in a bar, and what they open is simply the page.
+          role={studio ? undefined : 'tabpanel'}
+          aria-labelledby={studio ? undefined : `tab-${view}`}
         >
           {linkOpening ? <ViewLoadingFallback /> : <ViewSlot viewKey={view} loaders={VIEW_LOADERS} />}
         </m.div>

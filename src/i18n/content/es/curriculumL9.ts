@@ -495,19 +495,19 @@ const curriculumL9: CurriculumLevelOverlay = {
       objectives: [
         'Identificar acordes de 7.ª mayor, 7.ª de dominante, 7.ª menor, semidisminuido y disminuido de oído',
         'Escuchar el acorde menor-mayor con 7.ª como una cualidad distinta e inquietante',
-        'Distinguir cualidades de acordes de séptima por su carácter emocional y nivel de tensión',
+        'Distinguir las cualidades de acordes de séptima por la 3.ª, la 5.ª y la 7.ª, y decir cómo te suena cada una',
       ],
       concepts: [
         {
           title: 'Cualidades de acordes de séptima de oído',
           explanation:
-            'Seis cualidades distintas de acordes de séptima, cada una con un carácter emocional único. 7.ª mayor (Cmaj7): cálido, exuberante, balada de jazz. 7.ª de dominante (C7): tenso, bluesy, exige resolución. 7.ª menor (Cm7): suave, blando, relajado. Semidisminuido (Cm7b5): sombrío, anhelante, film noir. Disminuido (Cdim7): máximamente tenso, cada nota quiere moverse. Menor-mayor con 7.ª (CmMaj7): misterioso, inquietante — el choque entre tríada menor y 7.ª mayor. Practica tocando los seis a partir de la misma fundamental en secuencia.',
+            'Seis cualidades de acordes de séptima, que se distinguen por sus intervalos. 7.ª mayor (Cmaj7): una tríada mayor con la 7.ª un semitono por debajo de la octava. 7.ª de dominante (C7): la misma tríada, con la 7.ª un tono por debajo. 7.ª menor (Cm7): una tríada menor con esa misma 7.ª. Semidisminuido (Cm7b5): el acorde menor con 7.ª, con la 5.ª descendida. Disminuido (Cdim7): ese acorde con la 7.ª también descendida. Menor-mayor con 7.ª (CmMaj7): una tríada menor bajo una 7.ª mayor. Palabras como cálido, tenso o sombrío ayudan a recordar un sonido, pero cambian con el registro, la disposición de las notas y los acordes de alrededor: deja que decidan los intervalos. Practica tocando los seis a partir de la misma fundamental en secuencia.',
           tryThisLabel: 'Escucha 7.ª mayor — cálido y exuberante',
         },
         {
           title: 'La distinción 7.ª de dominante frente a 7.ª mayor',
           explanation:
-            'La distinción de acordes de séptima más importante. 7.ª mayor (Cmaj7) y 7.ª de dominante (C7) comparten una tríada mayor pero difieren en una nota: B (7.ª mayor) frente a Bb (7.ª menor). Esa diferencia de un semitono transforma el acorde de reposo cálido a tensión bluesy. La 7.ª de dominante exige resolución — atrae hacia un acorde una 5.ª por debajo (C7 quiere ir a F). La 7.ª mayor se queda contenta donde está. Esta distinción es la puerta de entrada a escuchar armonía funcional, porque la 7.ª de dominante es el motor del movimiento armónico.',
+            'La distinción de acordes de séptima más importante. 7.ª mayor (Cmaj7) y 7.ª de dominante (C7) comparten una tríada mayor pero difieren en una nota: si (B), la 7.ª mayor, y si♭ (B♭), la 7.ª menor. Esa diferencia de un semitono transforma el acorde de reposo cálido a tensión bluesy. La 7.ª de dominante exige resolución — atrae hacia un acorde una 5.ª por debajo (C7 quiere ir a F). La 7.ª mayor se queda contenta donde está. Esta distinción es la puerta de entrada a escuchar armonía funcional, porque la 7.ª de dominante es el motor del movimiento armónico.',
           tryThisLabel:
             'Escucha 7.ª de dominante — tensa, bluesy, necesita moverse',
         },
@@ -522,11 +522,11 @@ const curriculumL9: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Toca estos acordes de séptima en secuencia: "Cmaj7", "C7", "Cm7", "Cm7b5", "Cdim7". Cada uno tiene una firma emocional distinta. Describe lo que sientes en cada uno',
+            'Toca estos acordes de séptima en secuencia: "Cmaj7", "C7", "Cm7", "Cm7b5", "Cdim7". Di qué ha cambiado de uno a otro: la 3.ª, la 5.ª o la 7.ª. Después describe cómo te suena cada uno',
         },
         {
           instruction:
-            'Compara "Cmaj7" (cálido, resuelto) con "C7" (tenso, necesita moverse). La única diferencia es una nota — B frente a Bb. Ese único semitono cambia el carácter entero',
+            'Compara "Cmaj7" (cálido, resuelto) con "C7" (tenso, necesita moverse). La única diferencia es una nota: si (B) y si♭ (B♭). Ese único semitono cambia el carácter entero',
         },
         {
           instruction:

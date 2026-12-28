@@ -571,7 +571,7 @@ const curriculumL1: CurriculumLevelOverlay = {
     // ── Track "Start with sound" (wave 2) ─────────────────────────────────
     l1u34m1: {
       title: 'Agudo y grave',
-      subtitle: 'Cada nota es más aguda o más grave que otra',
+      subtitle: 'La segunda nota puede ser más aguda, más grave o igual',
       objectives: [
         'Oír si una nota es más aguda o más grave que la anterior',
         'Encontrar las notas más agudas en el piano y en la guitarra',

@@ -160,7 +160,7 @@ const curriculumL3: CurriculumLevelOverlay = {
         'Acordes de séptima en cada grado de la escala mayor y la séptima de dominante como motor armónico',
       objectives: [
         'Construir acordes de séptima en cada grado de la escala mayor e identificar cada cualidad',
-        'Comprender la séptima de dominante (V7) y su trítono como motor de la resolución tonal',
+        'Comprender la séptima de dominante (V7) y su tritono como motor de la resolución tonal',
         'Reconocer la progresión ii-V-I como un movimiento armónico fundamental en toda la música occidental',
       ],
       concepts: [
@@ -171,16 +171,16 @@ const curriculumL3: CurriculumLevelOverlay = {
           tryThisLabel: 'Observa todos los acordes diatónicos en C mayor',
         },
         {
-          title: 'La séptima de dominante y su trítono',
+          title: 'La séptima de dominante y su tritono',
           explanation:
-            'El V7 es el acorde de séptima estructuralmente más importante en la música tonal. En C mayor, G7 contiene las notas G-B-D-F. El trítono entre B y F es la fuente de su tensión: B (la sensible) tira hacia arriba, hacia C, mientras F (la séptima del acorde) tira hacia abajo, hacia E. Esta doble resolución en movimiento contrario — la 5.ª disminuida de B hasta F (ascendente) contrayéndose hacia dentro, hasta la 3.ª mayor C–E (con F por debajo de B — la 4.ª aumentada de F hasta B — se expande hacia fuera, hasta la 6.ª menor E–C) — es el motor fundamental que impulsa la armonía tonal hacia la tónica.',
+            'El V7 es el acorde de séptima estructuralmente más importante en la música tonal. En C mayor, G7 contiene las notas G-B-D-F. El tritono entre B y F es la fuente de su tensión: B (la sensible) tira hacia arriba, hacia C, mientras F (la séptima del acorde) tira hacia abajo, hacia E. Esta doble resolución en movimiento contrario — la 5.ª disminuida de B hasta F (ascendente) contrayéndose hacia dentro, hasta la 3.ª mayor C–E (con F por debajo de B — la 4.ª aumentada de F hasta B — se expande hacia fuera, hasta la 6.ª menor E–C) — es el motor fundamental que impulsa la armonía tonal hacia la tónica.',
           tryThisLabel:
-            'Escucha el trítono dentro de G7 — B y F exigen resolución',
+            'Escucha el tritono dentro de G7 — B y F exigen resolución',
         },
         {
           title: 'La progresión ii-V-I',
           explanation:
-            'La progresión de acordes más importante del jazz — y un movimiento armónico fundamental en toda la música occidental — encadena el ii7 predominante con el V7 dominante y el Imaj7 tónica. En C mayor: Dm7-G7-Cmaj7. Cada acorde comparte notas comunes con el siguiente, produciendo una conducción de voces suave. El ii7 establece tensión subdominante, el V7 la intensifica con el trítono, y el Imaj7 resuelve todo. Este esqueleto de tres acordes sostiene todo, desde corales de Bach hasta estándares de jazz.',
+            'La progresión de acordes más importante del jazz — y un movimiento armónico fundamental en toda la música occidental — encadena el ii7 predominante con el V7 dominante y el Imaj7 tónica. En C mayor: Dm7-G7-Cmaj7. Cada acorde comparte notas comunes con el siguiente, produciendo una conducción de voces suave. El ii7 establece tensión subdominante, el V7 la intensifica con el tritono, y el Imaj7 resuelve todo. Este esqueleto de tres acordes sostiene todo, desde corales de Bach hasta estándares de jazz.',
           tryThisLabel: 'Escucha Dm7 — el sonido del ii7 en C mayor',
         },
       ],
@@ -191,7 +191,7 @@ const curriculumL3: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            "Toca 'G7' y después 'Cmaj7' — escucha cómo la séptima de dominante resuelve a la tónica. El trítono B-F (una 5.ª disminuida) se cierra hacia dentro, hasta la 3.ª mayor C-E. Esta es la resolución V-I que define la armonía occidental",
+            "Toca 'G7' y después 'Cmaj7' — escucha cómo la séptima de dominante resuelve a la tónica. El tritono B-F (una 5.ª disminuida) se cierra hacia dentro, hasta la 3.ª mayor C-E. Esta es la resolución V-I que define la armonía occidental",
         },
         {
           instruction:

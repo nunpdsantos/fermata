@@ -88,7 +88,7 @@ it('a reading near miss never claims the spelling was wrong', async () => {
   render(<DrillView />);
   await screen.findByTestId('reading-board');
   fireEvent.click(cell(1, 3)); // C3 instead of C4
-  expect(screen.getByText(/Check octave or position/)).toBeDefined();
+  expect(screen.getByText(/the right note in another octave/)).toBeDefined();
   expect(screen.queryByText(/wrong spelling/)).toBeNull();
   expect(useDrillStore.getState().activeSession?.feedback).toEqual({ itemId: second, correct: false, nearMiss: true });
 });

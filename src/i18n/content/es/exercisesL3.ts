@@ -73,7 +73,7 @@ const overlay: ExerciseLevelOverlay = {
       'Séptima menor',
       'Séptima semidisminuida',
     ],
-    hint: 'Un acorde de séptima de dominante: una tríada mayor más una 7.ª menor (D-F#-A-C). El trítono F#-C que contiene lo vuelve inquieto — quiere resolver.',
+    hint: 'Un acorde de séptima de dominante: una tríada mayor más una 7.ª menor (D-F#-A-C). El tritono F#-C que contiene lo vuelve inquieto — quiere resolver.',
     nudge: 'Escucha en dos pasos. Primero, ¿la tríada de base es brillante (mayor), suave (menor) o tensa y hueca (disminuida)? Después, ¿la 7.ª de arriba está pegada a la fundamental una octava más arriba, rozándola, o un tono por debajo de ella?',
   },
   l3u9m1e_ear4: {

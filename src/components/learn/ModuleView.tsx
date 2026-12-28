@@ -8,6 +8,7 @@ import { findQuotedQueries } from '../../utils/theoryQuery';
 import { queryLabel, taskText } from '../../utils/queryLabel';
 import { useNoteLabel } from '../../hooks/useSolfege';
 import { LearnBreadcrumb } from './LearnBreadcrumb';
+import { LEARN_CRUMB } from './learnCrumb';
 import { Button, IconButton } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Menu } from '../ui/Menu';
@@ -46,6 +47,7 @@ import {
 import { useWorkKeeper } from '../../state/appHistory';
 import { learnPlace } from '../../views/learnPlaces';
 import { getModuleTitle, loadModuleIndex } from '../../data/moduleIndexI18n';
+import { studio } from '../../studio/session';
 
 /** Wide enough for the rail beside the text (below it, the phone picker). */
 const RAIL_QUERY = '(min-width: 1024px)';
@@ -460,9 +462,11 @@ export function ModuleView({
   // tap from sound: when the intro pushes "Hear it" below what the scroller
   // shows (a phone), the lesson opens at its first concept instead. Only on
   // opening (not a restored section), before the learner has done anything.
+  // Classic's: in Studio the first sound is the course's, and a theory lesson
+  // opens at its beginning, title and all.
   const openedAtSound = useRef(false);
   useLayoutEffect(() => {
-    if (!soundFirst || isReviewMode || initialSection || mode !== 'lesson' || openedAtSound.current) return;
+    if (studio || !soundFirst || isReviewMode || initialSection || mode !== 'lesson' || openedAtSound.current) return;
     openedAtSound.current = true;
     requestAnimationFrame(() => {
       const scroller = scrollerOf(rootRef.current);
@@ -621,8 +625,10 @@ export function ModuleView({
     const practise = missedList.length > 0
       ? { label: t('lesson.practiseMissed', { count: missedList.length }), onClick: () => startRun('practice', missedList) }
       : null;
-    const kindPassed = result.kind !== 'practice' && result.passed;
-    if (result.kind === 'practice') {
+    // Practice after a check already passed goes on from there: there is nothing to take again.
+    const kept = result.kind === 'practice' && !isReviewMode && exercisesPassed;
+    const kindPassed = kept || (result.kind !== 'practice' && result.passed);
+    if (result.kind === 'practice' && !kept) {
       actions.push({ label: t('lesson.startCheck'), onClick: () => startRun(isReviewMode ? 'review' : 'check', exercises), variant: 'primary' });
       if (practise) actions.push({ ...practise, variant: 'secondary' });
     } else if (!kindPassed) {
@@ -646,7 +652,7 @@ export function ModuleView({
           title={title}
           outcomes={result.outcomes}
           kind={result.kind}
-          passed={result.passed}
+          passed={kept || result.passed}
           rereadFor={rereadFor}
           note={note}
           actions={actions}
@@ -709,11 +715,11 @@ export function ModuleView({
               <LearnBreadcrumb
                 accentColor={accent}
                 segments={track ? [
-                  { label: t('nav.learn'), onClick: onBackToLevels },
+                  { label: t(LEARN_CRUMB), onClick: onBackToLevels },
                   { label: unit.title, onClick: onBack },
                   { label: t('tracks.lesson', { n: moduleIndex + 1 }) },
                 ] : [
-                  { label: t('nav.learn'), onClick: onBackToLevels },
+                  { label: t(LEARN_CRUMB), onClick: onBackToLevels },
                   { label: t('learn.level', { n: level.number }), onClick: onBack },
                   { label: unit.title, onClick: onBack },
                   { label: t('learn.module', { n: moduleIndex + 1 }) },

@@ -27,7 +27,7 @@ import type { DrillSettings } from '../../state/drillStore';
 import { Button } from '../ui/Button';
 import { FollowSummary, FollowSwitch, type FollowInfo } from './FollowLessons';
 import { useFollowFocus } from './useFollowFocus';
-import { useLessonTitle } from './followText';
+import { placeInGrade, useLessonTitle } from './followText';
 // The lines saying why there is nothing to ask load with the Drill (P6).
 import '../../i18n/drillNothing';
 
@@ -66,6 +66,7 @@ export function DrillIntro({
   const blocked = nothing === 'topics' || nothing === 'newFacts';
   const firstLesson = followInfo?.next?.moduleId ?? null;
   const firstTitle = firstLesson ? lessonTitle(firstLesson) : null;
+  const place = firstLesson && followInfo?.onGoOn ? placeInGrade(firstLesson) : null;
   const shown = families ?? settings.families;
   const topics = DRILL_FAMILIES.filter((family) => shown[family as keyof typeof shown]);
   const nothingLine = blocked && (
@@ -106,6 +107,15 @@ export function DrillIntro({
               {firstTitle
                 ? t('drillFollow.firstQuestions', { lesson: firstTitle })
                 : t('drillFollow.firstQuestionsLater')}
+              {place && ` ${t('drillNothing.where', place)}`}
+              {firstLesson && place && (
+                <>
+                  {' '}
+                  <Button variant="link" className="-ml-1.5" onClick={() => followInfo.onOpenLesson(firstLesson)}>
+                    {t('drillNothing.openNow')} <span aria-hidden="true">→</span>
+                  </Button>
+                </>
+              )}
             </p>
           ) : (
             <>

@@ -578,7 +578,7 @@ const soundTrack: CurriculumUnit = {
       unitId: 'u34',
       levelId: 'l1',
       title: 'High and Low',
-      subtitle: 'Every note is higher or lower than another',
+      subtitle: 'A second note can be higher, lower or the same',
       objectives: [
         'Hear whether a note is higher or lower than the one before',
         'Find the higher notes on the piano and on the guitar',

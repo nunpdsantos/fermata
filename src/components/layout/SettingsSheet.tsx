@@ -102,15 +102,16 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const handleImportFile = async (file: File) => {
     // Every section is vetted by its own store before anything is offered
     // (the same reading as the start screen's "I have a progress file").
+    setDataNotes([]); // what an export said before is not about this file
     const result = await readBackupFile(file);
     if (!result.ok) {
       toast(t('backup.invalidFile'), 'error');
+      setDataNotes([{ text: `${t('backup.invalidFile')}. ${t('backup.kept')}`, tone: 'error' }]);
       return;
     }
     const sections = backupSections(result.backup).map((s) => t(`backup.section.${s}`)).join(', ');
     if (!window.confirm(t('backup.confirmImport', { sections }))) return;
     // Every section or none (A15): a refused write puts every key back and says so; no reload.
-    setDataNotes([]);
     const applied = applyBackup(result.backup, localStorage);
     if (!applied.ok) {
       toastImportFailed(applied);
@@ -145,9 +146,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         {solfegeLanguage(language) && (
           <div className="flex flex-col items-start gap-1.5 pt-1" data-testid="solfege-setting">
             <ChoiceChip pressed={showSolfege} onClick={() => setShowSolfege(!showSolfege)} aria-describedby="solfege-hint">
-              {t(studio ? 'solfege.settingStudio' : 'solfege.setting')}
+              {t(studio ? 'solfege.studio' : 'solfege.setting')}
             </ChoiceChip>
-            <p id="solfege-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t(studio ? 'solfege.hintStudio' : 'solfege.hint')}</p>
+            <p id="solfege-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t(studio ? 'solfege.studioHint' : 'solfege.hint')}</p>
           </div>
         )}
       </SettingRow>

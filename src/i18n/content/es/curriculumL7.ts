@@ -171,7 +171,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'ii-V-I mayor',
           explanation:
-            'La ii-V-I es la unidad fundamental de la armonía jazz. En C mayor: Dm7-G7-Cmaj7. El ii (Dm7) funciona como predominante, preparando el V7 (G7) cuyo trítono (B-F) crea tensión máxima, resolviendo a Cmaj7. La conducción de voces es notablemente suave: la tercera del ii (F) se convierte en la séptima del V, la séptima del ii (C) desciende a la tercera del V (B), y el trítono del V resuelve hacia dentro, hacia la fundamental y la tercera del I. Esta unidad de tres acordes impulsa virtualmente todos los estándares de jazz.',
+            'La ii-V-I es la unidad fundamental de la armonía jazz. En C mayor: Dm7-G7-Cmaj7. El ii (Dm7) funciona como predominante, preparando el V7 (G7) cuyo tritono (B-F) crea tensión máxima, resolviendo a Cmaj7. La conducción de voces es notablemente suave: la tercera del ii (F) se convierte en la séptima del V, la séptima del ii (C) desciende a la tercera del V (B), y el tritono del V resuelve hacia dentro, hacia la fundamental y la tercera del I. Esta unidad de tres acordes impulsa virtualmente todos los estándares de jazz.',
           tryThisLabel: 'Inicia la ii-V-I: toca Dm7 (ii en C)',
         },
         {
@@ -190,7 +190,7 @@ const curriculumL7: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Construye una ii-V-I mayor en C: pulsa «Dm7», luego «G7», luego «Cmaj7». Escucha la tensión acumularse del ii al V y resolver en el I. El trítono en G7 (B y F) resuelve hacia dentro, hacia C y E.',
+            'Construye una ii-V-I mayor en C: pulsa «Dm7», luego «G7», luego «Cmaj7». Escucha la tensión acumularse del ii al V y resolver en el I. El tritono en G7 (B y F) resuelve hacia dentro, hacia C y E.',
         },
         {
           instruction:
@@ -207,10 +207,10 @@ const curriculumL7: CurriculumLevelOverlay = {
     l7u21m4: {
       title: 'Sustitución tritonal',
       subtitle:
-        'Sustituir dominantes a un trítono de distancia para movimiento cromático del bajo',
+        'Sustituir dominantes a un tritono de distancia para movimiento cromático del bajo',
       objectives: [
         'Aplicar sustitución tritonal a cualquier acorde de séptima de dominante',
-        'Comprender por qué las sustituciones tritonales funcionan — trítono compartido entre los dos dominantes',
+        'Comprender por qué las sustituciones tritonales funcionan — tritono compartido entre los dos dominantes',
         'Añadir el ii relacionado del dominante sustituto para una línea cromática aún más rica',
         'Reconocer el dominante de la «puerta de atrás» (bVII7-I) como una técnica de rearmonización relacionada',
       ],
@@ -218,7 +218,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'La sustitución tritonal',
           explanation:
-            'Se sustituye cualquier acorde de séptima de dominante por el acorde de séptima de dominante a un trítono de distancia. G7 que resuelve a C se convierte en Db7 que resuelve a C. Funciona porque G7 y Db7 comparten el mismo intervalo de trítono (B-F enarmónico de Cb-F) — la tercera de G7 (B) se convierte en la séptima de Db7, y viceversa. Este intercambio de notas guía mantiene intacto el par de notas que impulsa la resolución. La fundamental y la quinta cambian, pero el motor del trítono permanece intacto. El movimiento cromático del bajo resultante (Db descendiendo a C) es más suave que el movimiento por ciclo de quintas (G a C), creando un descenso sofisticado por semitono.',
+            'Se sustituye cualquier acorde de séptima de dominante por el acorde de séptima de dominante a un tritono de distancia. G7 que resuelve a C se convierte en Db7 que resuelve a C. Funciona porque G7 y Db7 comparten el mismo intervalo de tritono (B-F enarmónico de Cb-F) — la tercera de G7 (B) se convierte en la séptima de Db7, y viceversa. Este intercambio de notas guía mantiene intacto el par de notas que impulsa la resolución. La fundamental y la quinta cambian, pero el motor del tritono permanece intacto. El movimiento cromático del bajo resultante (Db descendiendo a C) es más suave que el movimiento por ciclo de quintas (G a C), creando un descenso sofisticado por semitono.',
           tryThisLabel: 'Escucha Db7 — la sustitución tritonal de G7',
         },
         {
@@ -237,7 +237,7 @@ const curriculumL7: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Aplica sustitución tritonal: toca «Dm7», luego «Db7», luego «Cmaj7». El Db7 sustituye a G7 — mismo trítono (F y B/Cb), pero con descenso cromático del bajo (D-Db-C) en lugar del ciclo de quintas (D-G-C).',
+            'Aplica sustitución tritonal: toca «Dm7», luego «Db7», luego «Cmaj7». El Db7 sustituye a G7 — mismo tritono (F y B/Cb), pero con descenso cromático del bajo (D-Db-C) en lugar del ciclo de quintas (D-G-C).',
         },
         {
           instruction:
@@ -264,7 +264,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'El blues de 12 compases',
           explanation:
-            'El blues de 12 compases es la forma más tocada en el jazz y la música popular. Se construye sobre tres acordes de séptima de dominante: I7 durante cuatro compases, IV7 durante dos, I7 durante dos, luego V7-IV7-I7-V7 en los últimos cuatro. En C: C7-C7-C7-C7 / F7-F7-C7-C7 / G7-F7-C7-G7. En la teoría clásica, solo el V debería ser dominante, pero en el blues TODOS los acordes son dominantes. Esa tensión dominante omnipresente — trítonos por todas partes, nada totalmente resuelto — ES el sonido del blues. Sobre estos acordes se improvisa con la escala pentatónica menor (1 ♭3 4 5 ♭7: C Eb F G Bb en C) y con la escala blues, que añade la blue note ♭5 entre la 4.ª y la 5.ª (C Eb F Gb G Bb). Todo músico de jazz debe dominar esta forma en las 12 tonalidades.',
+            'El blues de 12 compases es la forma más tocada en el jazz y la música popular. Se construye sobre tres acordes de séptima de dominante: I7 durante cuatro compases, IV7 durante dos, I7 durante dos, luego V7-IV7-I7-V7 en los últimos cuatro. En C: C7-C7-C7-C7 / F7-F7-C7-C7 / G7-F7-C7-G7. En la teoría clásica, solo el V debería ser dominante, pero en el blues TODOS los acordes son dominantes. Esa tensión dominante omnipresente — tritonos por todas partes, nada totalmente resuelto — ES el sonido del blues. Sobre estos acordes se improvisa con la escala pentatónica menor (1 ♭3 4 5 ♭7: C Eb F G Bb en C) y con la escala blues, que añade la blue note ♭5 entre la 4.ª y la 5.ª (C Eb F Gb G Bb). Todo músico de jazz debe dominar esta forma en las 12 tonalidades.',
           tryThisLabel: 'Escucha C7 — el acorde de tónica del blues en C',
         },
         {

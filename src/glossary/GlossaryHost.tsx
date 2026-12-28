@@ -17,6 +17,7 @@ import { playTimedNotes, resumeAudio, cancelScheduledAudio } from '../core/servi
 import { getMidiNumber } from '../core/utils/pianoLayout.ts';
 import { getSynthConfig } from '../services/synthConfig.ts';
 import { keyName } from '../components/explore/focusReadout.ts';
+import { studio } from '../studio/session';
 import { useGlossaryUi } from './glossaryUi.ts';
 import { useBackLayer } from '../state/appHistory.ts';
 import { GLOSSARY, type GlossaryContext } from './entries.ts';
@@ -376,8 +377,9 @@ export default function GlossaryHost() {
   }
   const title = request.kind === 'term' ? termTitle(request.id, t) : t('glossary.ui.wordsLabel');
   // Fewer words or all of them: the word list offers the Simple / Full
-  // switch too (on a phone it is the one place it can stand in Full).
-  const detailSwitch = request.kind === 'words' ? (
+  // switch too (on a phone it is the one place it can stand in Full). Only
+  // Classic's Explore has the two views.
+  const detailSwitch = request.kind === 'words' && !studio ? (
     <Segment<ExploreDetail>
       label={t('simpleView.label')}
       value={detail}

@@ -1,7 +1,7 @@
 /**
  * What is not all here: a song or a piece of which the app plays one part is
  * said to be that part, in the list and while it is played. From the sources
- * (duets.ts, songbook.ts); opening.test.ts looks for names that are no more.
+ * (duets.ts, songbook.ts); partOf.test.ts looks for names that are no more.
  */
 import type { Said, SongId } from './course';
 

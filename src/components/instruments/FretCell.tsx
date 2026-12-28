@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { noteToString } from '../../core/types/music.ts';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
@@ -67,6 +67,26 @@ interface FretCellProps {
   };
 }
 
+/**
+ * On touch the finger's landing plays, and the click the same touch ends in is
+ * swallowed, on whichever cell it arrives: what the first note put on screen
+ * may have moved the neck under the finger. One for the neck, not one a cell.
+ */
+let touched = false;
+let letGo: ReturnType<typeof setTimeout> | undefined;
+const LATE_CLICK_MS = 400;
+function touchPlayed() {
+  touched = true;
+  clearTimeout(letGo);
+  const up = () => {
+    window.removeEventListener('pointerup', up, true);
+    window.removeEventListener('pointercancel', up, true);
+    letGo = setTimeout(() => (touched = false), LATE_CLICK_MS);
+  };
+  window.addEventListener('pointerup', up, true);
+  window.addEventListener('pointercancel', up, true);
+}
+
 export const FretCell = memo(function FretCell({
   fret,
   stringIdx,
@@ -107,29 +127,25 @@ export const FretCell = memo(function FretCell({
   // Mobile fires on pointerdown for instant, scroll-arbitration-free triggering
   // (the cell carries touch-action:none, so a finger here never scrolls — the
   // scroll strip handles that). preventDefault on pointerdown suppresses the
-  // compatibility click; firedFromPointer guards the rare browser that still
+  // compatibility click; `touched` guards against the browser that still
   // emits one, so a tap never double-fires. Desktop keeps onClick so the
   // container's drag-to-scroll click-suppression (onClickCapture) still works.
-  const firedFromPointer = useRef(false);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (!mobile || exercise?.disabled) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault(); // suppress the synthetic click that would double-fire
-      firedFromPointer.current = true;
+      touchPlayed();
       onClick();
     },
     [mobile, onClick, exercise?.disabled],
   );
 
   const handleClick = useCallback(() => {
+    // The pointerdown already played; swallow the click it ends in, also once it has closed the question.
+    if (touched) return void (touched = false);
     if (exercise?.disabled) return;
-    if (firedFromPointer.current) {
-      // The pointerdown already fired this cell; swallow the compat click.
-      firedFromPointer.current = false;
-      return;
-    }
     onClick();
   }, [onClick, exercise?.disabled]);
 

@@ -10,7 +10,7 @@ import type { DrillUnlockRow } from '../../data/drillUnlocks';
 import { getModuleTitle } from '../../data/moduleIndexI18n';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex';
 import type { NoteNames } from './drillText';
-import { COURSE } from '../../studio/front/course';
+import { COURSE, LEVELS, lessonsIn } from '../../studio/front/course';
 
 const NUMERALS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
 const CHORD_SUFFIX: Partial<Record<string, string>> = {
@@ -75,6 +75,15 @@ function degreesInKeys(rows: readonly DrillUnlockRow[], t: TFunction): string {
   return [...groups.values()]
     .map((g) => t('drillFollow.degreesIn', { degrees: g.degrees.map((d) => NUMERALS[d - 1]).join(', '), keys: g.keys.join(', ') }))
     .join('; ');
+}
+
+/** Where a lesson of Studio's course is, as the map counts them: "lesson 9 of 24 in grade 1". Null for an older lesson. */
+export function placeInGrade(moduleId: string) {
+  const lesson = COURSE.find(({ open }) => open === moduleId);
+  if (!lesson) return null;
+  const { grade } = LEVELS[lesson.level];
+  const lessons = lessonsIn(grade);
+  return { grade, n: lessons.findIndex(({ open }) => open === moduleId) + 1, total: lessons.length };
 }
 
 /** A lesson's title in the learner's language, or null when the index does not know it. A lesson of Studio's course has its own name. */

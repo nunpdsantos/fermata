@@ -1,9 +1,12 @@
 import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { CurriculumUnit, CurriculumLevel } from '../../core/types/curriculum';
-import { areModulePrereqsMet } from '../../data/curriculumLoader';
+import { missingPrereq } from '../../data/curriculumLoader';
+import { getModuleTitle } from '../../data/moduleIndexI18n';
+import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex';
 import type { CurriculumProgress } from '../../core/types/curriculum';
 import { LearnBreadcrumb } from './LearnBreadcrumb';
+import { LEARN_CRUMB } from './learnCrumb';
 import { IconButton } from '../ui/Button';
 import { ModuleRow } from './ModuleRow';
 import { ProgressBar } from './ProgressBar';
@@ -29,7 +32,10 @@ export function UnitDetail({
   onBack,
   onBackToLevels,
 }: UnitDetailProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language || 'en';
+  const localized = useLocalizedModuleIndex(lang);
+  const titleOf = (id: string) => getModuleTitle(id, localized ? lang : 'en') ?? undefined;
   const accent = level.accentColor;
   const completedCount = unit.modules.filter((m) => isModuleCompleted(m.id)).length;
   const progressPercent = unit.modules.length > 0 ? (completedCount / unit.modules.length) * 100 : 0;
@@ -50,7 +56,7 @@ export function UnitDetail({
         <LearnBreadcrumb
           accentColor={accent}
           segments={[
-            { label: t('nav.learn'), onClick: onBackToLevels },
+            { label: t(LEARN_CRUMB), onClick: onBackToLevels },
             { label: t('learn.level', { n: level.number }), onClick: onBack },
             { label: unit.title },
           ]}
@@ -92,14 +98,14 @@ export function UnitDetail({
       >
         {unit.modules.map((mod, i) => {
           const completed = isModuleCompleted(mod.id);
-          const locked = !mod.comingSoon && !areModulePrereqsMet(mod, progress);
+          const before = mod.comingSoon ? undefined : missingPrereq(mod, progress);
           return (
             <ModuleRow
               key={mod.id}
               module={mod}
               index={i}
               isCompleted={completed}
-              isLocked={locked}
+              after={before && titleOf(before)}
               isComingSoon={mod.comingSoon}
               accentColor={accent}
               onClick={() => onOpenModule(mod.id)}

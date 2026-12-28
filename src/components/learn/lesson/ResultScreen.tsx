@@ -64,7 +64,7 @@ export function ResultScreen({ title, outcomes, kind, passed, rereadFor, note, a
         </span>
         <span className="text-body" style={{ color: 'var(--text-muted)' }}>
           {kind === 'practice'
-            ? t('lesson.practiceNote')
+            ? t(passed ? 'learnWords.practicePassed' : 'lesson.practiceNote')
             : passed
               ? t('lesson.passedMark', { score: fmt(passMark(total)), total })
               : `${t('lesson.needToPass', { score: fmt(passMark(total)), total })} ${t('lesson.nothingLost')}`}

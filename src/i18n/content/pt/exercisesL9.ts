@@ -299,14 +299,14 @@ const overlay: ExerciseLevelOverlay = {
     prompt:
       'Ouve este acorde de sétima e identifica a sua qualidade.',
     choices: ['Maior com 7.ª maior', 'Menor com 7.ª', 'Sétima da dominante', 'Meio-diminuto'],
-    hint: 'O acorde maior com 7.ª sobrepõe uma 7.ª maior a uma tríade maior — exuberante e sonhador, comum no jazz e na bossa nova.',
+    hint: 'Uma tríade maior com a 7.ª meio-tom abaixo da oitava. Outro meio-tom mais baixa, essa 7.ª daria uma 7.ª da dominante. Muita gente chama exuberante a este som: que palavra lhe darias tu?',
     nudge: 'Primeiro a tríade: a 3.ª está a 4 ou a 3 meios-tons da fundamental, e a 5.ª é perfeita ou meio-tom mais baixa? Depois a 7.ª: fica a meio-tom ou a um tom abaixo da oitava?',
   },
   l9u31m5e2: {
     prompt:
       'Ouve este acorde de sétima e identifica a sua qualidade.',
     choices: ['Maior com 7.ª maior', 'Menor com 7.ª', 'Sétima da dominante', 'Meio-diminuto'],
-    hint: 'O acorde menor com 7.ª sobrepõe uma 7.ª menor a uma tríade menor — suave, quente e descontraído.',
+    hint: 'Uma tríade menor com a 7.ª um tom abaixo da oitava. Com uma 3.ª maior por baixo da mesma 7.ª seria uma 7.ª da dominante; com a 5.ª baixada, um meio-diminuto. Muita gente chama suave a este som: que palavra lhe darias tu?',
     nudge: 'Ouve o acorde em duas camadas. A tríade: a 3.ª está a 4 ou a 3 meios-tons da fundamental, e a 5.ª é perfeita ou baixada? A 7.ª: fica a meio-tom ou a um tom abaixo da oitava?',
   },
   l9u31m5e3: {

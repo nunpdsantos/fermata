@@ -28,6 +28,8 @@ export type AnswerPayload =
 export interface GradeResult {
   correct: boolean;
   nearMiss: boolean;
+  /** Guitar reading: how it was close. Not saved: after a reload the plain line stands. */
+  reason?: 'outsidePosition' | 'octave';
 }
 
 /** Unicode display accidentals → canonical ASCII (𝄪/𝄫 before ♯/♭ — they are
@@ -90,8 +92,8 @@ export function gradeAnswer(item: DrillItem, payload: AnswerPayload): GradeResul
   switch (payload.format) {
     case 'fretboard': {
       if (item.family !== 'read') return { correct: false, nearMiss: false };
-      const { correct, nearMiss } = gradeFretAnswer(item, payload);
-      return { correct, nearMiss };
+      const { correct, nearMiss, reason } = gradeFretAnswer(item, payload);
+      return { correct, nearMiss, ...((reason === 'outsidePosition' || reason === 'octave') && { reason }) };
     }
 
     case 'choice': {

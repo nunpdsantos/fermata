@@ -6,7 +6,7 @@ import { isValidRun, type RunItem, type RunSnapshot } from '../../../state/learn
 import { validateAnswer } from './validateExercise';
 import {
   choicesForExercise, earPlaybackLockMs, earChordPitches, earProgressionPitches, earIntervalPitches, earReference,
-  earReferenceLeadMs, earMelodyPitches, optionText, EAR_REFERENCE_NOTE_S, EAR_REFERENCE_CHORD_S, MELODY_STEP_S, MELODY_NOTE_S, MELODY_LAST_S,
+  earReferenceLeadMs, earMelodyPitches, optionText, upwardsFrom, EAR_REFERENCE_NOTE_S, EAR_REFERENCE_CHORD_S, MELODY_STEP_S, MELODY_NOTE_S, MELODY_LAST_S,
 } from './exerciseHelpers';
 import type { ChoiceOption } from './exerciseHelpers';
 import { nudgeFor, sectionPointer } from './nudge';
@@ -22,6 +22,7 @@ import { getSynthConfig } from '../../../services/synthConfig';
 import type { NaturalNote, Accidental, Note, ChordQuality, ScaleType } from '../../../core/types/music';
 import { noteToString } from '../../../core/types/music';
 import { withGlyphs, glyphsIfName } from '../../../core/utils/accidentalGlyphs';
+import { getPitchClass } from '../../../core/constants/notes';
 import { buildChord } from '../../../core/constants/chords';
 import { buildScale } from '../../../core/constants/scales';
 import { directionSpeller } from '../../../core/utils/spelling';
@@ -141,9 +142,10 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     }
     return undefined;
   }, [exercise]);
+  const buildRoot = buildTargetNotes ? getPitchClass(buildTargetNotes[0]) : 0;
 
   // Generate choices for current exercise (memoized per exercise)
-  const choices: ChoiceOption[] = useMemo(() => (exercise ? choicesForExercise(exercise, t) : []), [exercise, t]);
+  const choices: ChoiceOption[] = useMemo(() => (exercise ? choicesForExercise(exercise, t, feedbackLang) : []), [exercise, t, feedbackLang]);
 
   // ── Ear training: reference, stimulus, replay ────────────────────────────
   // The replay lock belongs to ONE exercise (audit W0-04 / F-01 / C-48). It is
@@ -316,7 +318,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     if (!exercise || final) return;
     const result = validateAnswer(exercise.config, pitchClasses, t, feedbackLang);
     const spell = directionSpeller(buildTargetNotes ?? []);
-    const words = [...pitchClasses].sort((a, b) => a - b).map((pc) => noteToString(spell(pc))).join(' ');
+    const words = upwardsFrom(pitchClasses, buildRoot).map((pc) => noteToString(spell(pc))).join(' ');
     const target = (buildTargetNotes ?? []).map(noteToString).join(' ');
     const answer = target ? `${result.expected}: ${target}` : result.expected;
     const answers = [...tried.map((x) => x.words), words];
@@ -327,7 +329,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     } else {
       settle(result, 0, answers, answer);
     }
-  }, [exercise, final, t, feedbackLang, buildTargetNotes, tried, attempt, settle, miss]);
+  }, [exercise, final, t, feedbackLang, buildTargetNotes, buildRoot, tried, attempt, settle, miss]);
 
   const handleNext = useCallback(() => {
     const nextIndex = currentIndex + 1;
@@ -514,6 +516,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
             onSubmit={handleSubmitInstrument}
             accentColor={accentColor}
             spellingContext={buildTargetNotes}
+            from={buildRoot}
             initialSelection={run.selectedNotes}
             onSelectionChange={handleSelectionChange}
           />

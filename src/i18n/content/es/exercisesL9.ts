@@ -299,14 +299,14 @@ const overlay: ExerciseLevelOverlay = {
     prompt:
       'Escucha este acorde de séptima e identifica su cualidad.',
     choices: ['Mayor con 7.ª mayor', 'Menor con 7.ª', 'Séptima de dominante', 'Semidisminuido'],
-    hint: 'El acorde mayor con 7.ª superpone una 7.ª mayor a una tríada mayor — exuberante y etéreo, común en el jazz y la bossa nova.',
+    hint: 'Una tríada mayor con la 7.ª un semitono por debajo de la octava. Otro semitono más baja, esa 7.ª daría una 7.ª de dominante. Mucha gente dice que este sonido es exuberante: ¿qué palabra le pondrías tú?',
     nudge: 'Primero la tríada: ¿la 3.ª está a 4 o a 3 semitonos de la fundamental, y la 5.ª es justa o un semitono más baja? Después la 7.ª: ¿queda a un semitono o a un tono por debajo de la octava?',
   },
   l9u31m5e2: {
     prompt:
       'Escucha este acorde de séptima e identifica su cualidad.',
     choices: ['Mayor con 7.ª mayor', 'Menor con 7.ª', 'Séptima de dominante', 'Semidisminuido'],
-    hint: 'El acorde menor con 7.ª superpone una 7.ª menor a una tríada menor — suave, cálido y relajado.',
+    hint: 'Una tríada menor con la 7.ª un tono por debajo de la octava. Con una 3.ª mayor bajo esa misma 7.ª sería una 7.ª de dominante; con la 5.ª descendida, un semidisminuido. Mucha gente dice que este sonido es suave: ¿qué palabra le pondrías tú?',
     nudge: 'Escucha el acorde en dos capas. La tríada: ¿la 3.ª está a 4 o a 3 semitonos de la fundamental, y la 5.ª es justa o descendida? La 7.ª: ¿queda a un semitono o a un tono por debajo de la octava?',
   },
   l9u31m5e3: {

@@ -99,8 +99,8 @@ describe('tap a word', () => {
     word.focus();
     fireEvent.click(word);
     const dialog = screen.getByRole('dialog', { name: 'Relative key' });
-    expect(document.getElementById(dialog.getAttribute('aria-describedby')!)?.textContent).toMatch(/same notes, from a different home note/);
-    expect(within(dialog).getByTestId('glossary-example').textContent).toContain('C Major and A minor share every note.');
+    expect(document.getElementById(dialog.getAttribute('aria-describedby')!)?.textContent).toMatch(/same key signature and different home notes/);
+    expect(within(dialog).getByTestId('glossary-example').textContent).toContain('C Major and A minor have the same key signature.');
     expect(document.activeElement).toBe(dialog);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();

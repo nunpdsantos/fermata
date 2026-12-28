@@ -4,9 +4,11 @@ import type { StaffLayoutInfo } from '../components/notation/useStaffNotation';
 import { staffInkBounds, staffLayout, staffPlan } from '../utils/notationHelpers';
 import { useAudio } from '../hooks/useAudio';
 import { useAppStore } from '../state/store';
-import { midi, nameOf, position, tone, type Voicing } from './music';
+import { midi, nameOf, position, signsOf, tone, type Voicing } from './music';
 import type { PitchedNote } from '../core/types/music';
 import { useCapo } from './lesson/neck';
+import type { Sign } from './lesson/glyphs';
+import { usePlaces } from './lesson/usePlaces';
 import { useWords } from './words';
 import { useStudio, setStudio } from './session';
 import { solfegeName } from '../i18n/solfege';
@@ -32,7 +34,8 @@ interface Props {
   opens: number[];
   target?: number | readonly number[];
   changedPitch?: number;
-  tap: (n: number, staff: boolean) => void;
+  /** `silent`: chosen without a finger on it, by the keyboard or on the staff, so whoever listens has it to sound; `staff`: on the staff. */
+  tap: (n: number, silent: boolean, staff?: boolean) => void;
   /** The notes shown wear their names. */
   canReveal: boolean;
   /** A question waits for its answer: the notes shown are dots, and no key is named but the one being played. */
@@ -293,7 +296,9 @@ export function Board({
         }}
       >
         {(selected && (canReveal || quiet)) || on || wanted.includes(n) || marked ? (
-          <span data-long={sign.length > 2 || undefined}>{fitted(sign, piano && !white(n))}</span>
+          <span data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}>
+            {fitted(sign, piano && !white(n))}
+          </span>
         ) : guide ? (
           <em>{text}</em>
         ) : open ? (
@@ -330,6 +335,40 @@ export function Board({
     return Math.max(0, staveY + staffInkBounds(plan.written, plan.clef, ink).top - 4);
   }, [tight, score, clef, instrument, duration, signature, asChord]);
   const playNote = w('Hear', 'Ouvir', 'Escuchar');
+  const place = usePlaces();
+  /** The staff, for whoever hears the screen: its clef, its signs, and where each note stands. */
+  const described = useMemo(() => {
+    const plan = staffPlan(score, clef, instrument, true);
+    const signs = signsOf(signature);
+    const bottom = plan.clef === 'treble' ? 30 : 18;
+    const at = (x: PitchedNote) => ('CDEFGAB'.indexOf(x.natural) + 7 * x.octave - bottom) / 2;
+    const sign = (x: PitchedNote) =>
+      signature ? undefined : (({ '#': '♯', b: '♭' }) as Record<string, Sign>)[x.accidental];
+    return [
+      w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
+        (plan.clef === 'treble'
+          ? w('treble clef', 'clave de Sol', 'clave de Sol')
+          : w('bass clef', 'clave de Fá', 'clave de Fa')),
+      plan.annotation &&
+        w(
+          'sounds an octave lower than written',
+          'soa uma oitava abaixo do que está escrito',
+          'suena una octava por debajo de lo escrito',
+        ),
+      !!signs &&
+        Math.abs(signs) +
+          ' ' +
+          (signs > 0
+            ? w('sharp', 'sustenido', 'sostenido') + (signs > 1 ? 's' : '')
+            : signs < -1
+              ? w('flats', 'bemóis', 'bemoles')
+              : w('flat', 'bemol', 'bemol')),
+      plan.written.map((x) => place(at(x), sign(x))).join(asChord ? ' + ' : ', '),
+    ]
+      .filter(Boolean)
+      .join('. ');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `w` and `place` change with the language only
+  }, [score, clef, instrument, signature, asChord, lang]);
   const sideways = !piano && flip ? -1 : 1;
   /** The place to play next, for whoever does not see it lit. */
   const asked = notes.findIndex((x) => wanted.includes(midi(x)));
@@ -349,6 +388,7 @@ export function Board({
             style={{ minWidth: Math.min(700, 46 + notes.length * 33), marginTop: -trim }}
           >
             <StaffNotation
+              described={described}
               notes={score}
               height={STAFF_HEIGHT}
               clef={clef}
@@ -384,7 +424,7 @@ export function Board({
                   data-change={(!free && midi(note) % 12 === changedPitch) || undefined}
                   aria-label={playNote + ' ' + position(note)}
                   style={{ left: x, width: Math.max(23, step) }}
-                  onClick={() => tap(midi(note), true)}
+                  onClick={() => tap(midi(note), true, true)}
                 >
                   <span>{quiet && !canReveal ? '' : (sol && solfegeName(note, lang)) || nameOf(note)}</span>
                 </button>

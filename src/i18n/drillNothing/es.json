@@ -1,4 +1,9 @@
 {
   "topics": "No hay ningún tema elegido, así que no hay nada que preguntar.",
-  "newFacts": "Nada que preguntar: los conceptos nuevos por sesión están en 0 y aún no conoces ninguno de estos conceptos."
+  "newFacts": "Nada que preguntar: los conceptos nuevos por sesión están en 0 y aún no conoces ninguno de estos conceptos.",
+  "where": "Es la lección {{n}} de {{total}} del grado {{grade}}.",
+  "openNow": "Abrirla ya",
+  "sprint": "Un sprint solo pregunta lo que ya sabes.",
+  "sprintNeeds_one": "Necesita {{need}} conceptos en Repaso o De memoria, entre los temas que has elegido. Tienes {{have}}, así que falta {{count}}: respóndelo bien en algunas sesiones y llegará ahí.",
+  "sprintNeeds_other": "Necesita {{need}} conceptos en Repaso o De memoria, entre los temas que has elegido. Tienes {{have}}, así que faltan {{count}}: respóndelos bien en algunas sesiones y llegarán ahí."
 }

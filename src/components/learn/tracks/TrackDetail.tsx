@@ -2,6 +2,7 @@ import { m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { CurriculumLevel, CurriculumUnit } from '../../../core/types/curriculum';
 import { LearnBreadcrumb } from '../LearnBreadcrumb';
+import { LEARN_CRUMB } from '../learnCrumb';
 import { IconButton } from '../../ui/Button';
 import { Badge } from '../../ui/Badge';
 import { ModuleRow } from '../ModuleRow';
@@ -47,7 +48,7 @@ export function TrackDetail({ unit, level, completedModules, onOpenModule, onBac
         <LearnBreadcrumb
           accentColor={accent}
           segments={[
-            { label: t('nav.learn'), onClick: onBack },
+            { label: t(LEARN_CRUMB), onClick: onBack },
             { label: unit.title },
           ]}
         />
@@ -80,7 +81,6 @@ export function TrackDetail({ unit, level, completedModules, onOpenModule, onBac
               module={mod}
               index={i}
               isCompleted={done.has(mod.id)}
-              isLocked={false}
               accentColor={accent}
               onClick={() => onOpenModule(mod.id)}
               badge={mod.id === next ? <Badge className="shrink-0" accentColor={accent}>{t('tracks.next')}</Badge> : undefined}

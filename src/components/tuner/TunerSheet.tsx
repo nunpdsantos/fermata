@@ -7,12 +7,13 @@ import { ChoiceChip } from '../ui/ChoiceChip.tsx';
 import { Term } from '../../glossary/Term.tsx';
 import type { TermId } from '../../glossary/termIds.ts';
 import { useAppStore } from '../../state/store.ts';
+import { useToastStore } from '../../state/toastStore.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { getTuningById } from '../../core/constants/guitarTunings.ts';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
 import { noteToString } from '../../core/types/music.ts';
 import { microphoneSupported } from '../../services/microphone/support.ts';
-import { useMic, type MicState } from '../../services/microphone/micSwitch.ts';
+import { micOff, useMic, type MicState } from '../../services/microphone/micSwitch.ts';
 import { micSheetClosed } from '../../services/microphone/micPlaces.ts';
 import { muteMic, subscribeMicFrames } from '../../services/microphone/micSession.ts';
 import { centsFrom, nearestNote, SURE_CLARITY, type PitchEstimate } from '../../services/microphone/pitch.ts';
@@ -131,9 +132,16 @@ export function TunerSheet({ open, onClose }: { open: boolean; onClose: () => vo
   useEffect(() => {
     // The guitar's samples download only where "Hear" is offered.
     if (open && guitar) prepareGuitarStrings();
-    if (!open && shown.current) micSheetClosed();
+    // It listens on, so that the learner can play their own instrument to the app: said, with the way to stop it.
+    if (!open && shown.current && micSheetClosed())
+      useToastStore.getState().addToast({
+        type: 'info',
+        message: t('tuner.stillOn'),
+        duration: 8000,
+        action: { label: t('tuner.turnOff'), onSelect: micOff },
+      });
     shown.current = open;
-  }, [open, guitar]);
+  }, [open, guitar, t]);
   useEffect(() => () => {
     if (shown.current) micSheetClosed();
   }, []);

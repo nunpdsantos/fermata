@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { studio } from '../../studio/session';
 import { TopBar } from './TopBar.tsx';
@@ -11,7 +11,11 @@ import { LanguageOffer } from './LanguageOffer.tsx';
 import { useToastAvoid } from './toastLayout.ts';
 import { useAppStore } from '../../state/store.ts';
 import type { Detent } from '../../state/dock.ts';
+import { useGlossaryUi } from '../../glossary/glossaryUi.ts';
 import { useMediaQuery, SHEET_QUERY } from '../../hooks/useMediaQuery.ts';
+
+/** What a word means, over whatever screen it was asked on (Settings open over the Quiz too). Classic's Explore has its own. */
+const Words = lazy(() => import('../../glossary/GlossaryHost.tsx').catch(() => ({ default: () => null })));
 
 const estimateAvailable = () => {
   if (typeof window === 'undefined') return 0;
@@ -32,6 +36,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const { t } = useTranslation();
   const view = useAppStore((s) => s.view);
+  const words = useGlossaryUi((s) => studio && s.wanted);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   // First render: the window less an estimated top bar (tap + 16 px), so the
@@ -98,6 +103,11 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         )}
       </div>
+      {words && (
+        <Suspense fallback={null}>
+          <Words />
+        </Suspense>
+      )}
       {/* The self-playing tour, when asked for (state/demoRequest.ts): a lazy overlay. */}
       <TourHost />
     </div>

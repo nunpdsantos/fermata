@@ -107,18 +107,6 @@
   font-weight: 800;
   box-shadow: 0 0 0 3px var(--bg);
 }
-/* "Sol♯": smaller letters, and on the neck a disc that grows with them. */
-.ft-lesson .ft-board button[data-mark] span[data-long] {
-  font-size: 14px;
-}
-.ft-lesson .ft-board .ft-fret span[data-long] {
-  width: auto;
-  height: min(32px, 3.6dvh);
-  min-height: 21px;
-  padding-inline: 5px;
-  aspect-ratio: auto;
-  border-radius: 99px;
-}
 .ft-lesson .ft-board button[data-mark='wrong'] span {
   background: var(--no);
 }

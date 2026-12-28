@@ -10,6 +10,8 @@ import { MAJOR_DEGREE_SEMITONES, intervalNameOfDegree, canonicalIntervalNumber }
 import { buildScale } from '../../../core/constants/scales';
 import { mulberry32, seededShuffle } from '../../../core/utils/prng';
 import type { EarTrainingConfig, ExerciseDefinition } from '../../../core/types/exercise';
+import { translateInterval } from '../../../i18n/content/musicTerms';
+import type { ContentLanguage } from '../../../i18n/content/types';
 import { noteToVexKeySignature } from '../../../utils/notationHelpers';
 import { parseWrittenPitch } from './exerciseStaff';
 
@@ -21,6 +23,10 @@ export interface ChoiceOption {
   melody?: PitchedNote[];
   keySignature?: string;
 }
+
+/** Pitch classes in the order a scale or a chord climbs from its root: D major starts on D, not on C♯. */
+export const upwardsFrom = (pitchClasses: Iterable<number>, root: number) =>
+  [...pitchClasses].sort((a, b) => ((a - root + 12) % 12) - ((b - root + 12) % 12));
 
 /** Interval name for a semitone count. */
 function intervalLabelFor(semitones: number): string {
@@ -445,7 +451,8 @@ function shuffle<T>(arr: T[]): T[] {
  * (one function for the runner and the corpus tests — e.g. the hint-leak test
  * reads each question's keyed answer from here).
  */
-export function choicesForExercise(exercise: ExerciseDefinition, t: TFunc): ChoiceOption[] {
+export function choicesForExercise(exercise: ExerciseDefinition, t: TFunc, lang: ContentLanguage = 'en'): ChoiceOption[] {
+  const named = (options: ChoiceOption[]) => options.map((o) => ({ ...o, label: translateInterval(o.label, lang) }));
   const cfg = exercise.config;
   switch (cfg.type) {
     case 'note_id':
@@ -453,9 +460,11 @@ export function choicesForExercise(exercise: ExerciseDefinition, t: TFunc): Choi
     case 'interval_id':
       if (cfg.answer === 'step') return generateStepChoices(cfg.targetSemitones, t);
       if (cfg.answer === 'number') return generateIntervalNumberChoices(intervalNumberOf(cfg.intervalNumber, cfg.targetSemitones), t);
-      return cfg.intervalNumber !== undefined
-        ? generateSpelledIntervalChoices(cfg.intervalNumber, cfg.targetSemitones)
-        : generateIntervalChoices(cfg.targetSemitones);
+      return named(
+        cfg.intervalNumber !== undefined
+          ? generateSpelledIntervalChoices(cfg.intervalNumber, cfg.targetSemitones)
+          : generateIntervalChoices(cfg.targetSemitones),
+      );
     case 'multiple_choice':
       return generateMultipleChoiceOptions(cfg.choices, exercise.id);
     case 'ear_training': {
@@ -463,7 +472,7 @@ export function choicesForExercise(exercise: ExerciseDefinition, t: TFunc): Choi
       // or an interval asked as "which is higher?" / "half or whole step?").
       if (cfg.mode !== 'melody' && cfg.choices) return generateEarChoices(cfg.choices);
       if (cfg.mode === 'note') return generateNoteChoices(cfg.note ?? 'C', cfg.accidental ?? '');
-      if (cfg.mode === 'interval') return generateIntervalChoices(cfg.targetSemitones ?? 7);
+      if (cfg.mode === 'interval') return named(generateIntervalChoices(cfg.targetSemitones ?? 7));
       if (cfg.mode === 'melody') return generateMelodyChoices(cfg, exercise.id);
       return [];
     }

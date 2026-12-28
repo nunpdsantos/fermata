@@ -9,6 +9,9 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 
+// Classic's tracks: in Studio the lessons open at their beginning (ModuleView).
+vi.hoisted(() => history.replaceState(null, '', '/?classic=1'));
+
 vi.mock('framer-motion', async () => {
   const React = await import('react');
   const MOTION_RE = /^(while|initial|animate|exit|transition|layout|variants|drag|onDrag)/;

@@ -46,7 +46,6 @@ export const intervalCollisions: Record<string, readonly [hash: string, tokens: 
   "pt/templatesL7 l7u22m1[1].choiceSets[0][2]": ["74d99a57", ["m7"]],
   "pt/templatesL7 l7u22m1[1].choiceSets[0][3]": ["5b2cfe16", ["m7"]],
   "pt/templatesL9 l9u30m1[0].hintTemplate": ["a8cc0c57", ["A4"]],
-  "pt/templatesL9 l9u31m5[0].hintTemplate": ["e04ad9cd", ["m7"]],
   "es/curriculumL1 modules.l1u33m1.concepts[1].explanation": ["ac35539a", ["A2"]],
   "es/curriculumL4 modules.l4u13m1.concepts[2].explanation": ["d357c173", ["m7"]],
   "es/curriculumL5 modules.l5u15m2.concepts[0].tryThisLabel": ["a7f8613c", ["A7"]],
@@ -86,7 +85,6 @@ export const intervalCollisions: Record<string, readonly [hash: string, tokens: 
   "es/templatesL7 l7u22m1[1].choiceSets[0][2]": ["0c92e9b0", ["m7"]],
   "es/templatesL7 l7u22m1[1].choiceSets[0][3]": ["87448b1b", ["m7"]],
   "es/templatesL9 l9u30m1[0].hintTemplate": ["74e00c89", ["A4"]],
-  "es/templatesL9 l9u31m5[0].hintTemplate": ["08bbfd88", ["m7"]],
   // Round 2: exact reviewed chord symbols, never interval spellings.
   "pt/exercisesL3 l3u9m4e3.choices[1]": ["53aba408", ["m7"]],
   "es/exercisesL3 l3u9m4e3.choices[1]": ["1a7e4f56", ["m7"]],
