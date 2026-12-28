@@ -37,32 +37,41 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'place.line', 'place.level', 'home', 'today', 'drills', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone', 'voices.high', 'long.page', 'both.both', 'cadences.all', 'voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'chords.say', 'chords.time', 'ties.hear', 'beat.order', 'scales.all', 'duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'moving.read', 'eight.read']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'place.line', 'place.level', 'home', 'today', 'drills', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'ear.steps.shapes', 'ear.intervals.both', 'ear.write.tune', 'sing.one.back', 'sing.five.say', 'five.say', 'sing.sight.tune', 'read.bass.meet', 'bass.meet', 'read.far.time', 'rhythm.off.gap', 'rhythm.triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'read.grand.line', 'read.turn.line', 'rhythm.hands.both', 'ear.dictation.rhythm', 'sing.two.alone', 'read.voices.high', 'read.long.page', 'rhythm.both.both', 'ear.cadences.all', 'ear.voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'read.chords.say', 'read.chords.time', 'rhythm.ties.hear', 'rhythm.beat.order', 'ear.scales.all', 'ear.duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'read.moving.read', 'read.eight.read', 'skill.hand', 'hand.own.0', 'hand.own.1', 'hand.sit.0', 'hand.fingers.0', 'hand.fingers.1', 'hand.scale.0', 'hand.both.0', 'hand.pedal.0', 'hand.plan.0', 'ear.answer.play', 'ear.answer.own', 'rhythm.small.tap', 'read.waltz.read']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
-/** Of the steps to practise, those with the most on screen: the line at home, the grade, the step in it, its screen. */
+/** The steps of every skill, where its list has them (src/studio/practice/skills.ts): the skill, the grade, the place in it. */
+const skills = readFileSync(path.join(root, 'src/studio/practice/skills.ts'), 'utf8').split('export const SKILLS')[1];
+const PLACES = {};
+const SKILL_IDS = [];
+for (const [, id, grade] of skills.matchAll(/\bid: '(\w+\.\w+)',[^}]*?\bgrade: (\d)/g)) {
+  const skill = id.split('.')[0];
+  if (!SKILL_IDS.includes(skill)) SKILL_IDS.push(skill);
+  const before = Object.keys(PLACES).filter((k) => k.startsWith(skill + '.') && PLACES[k][1] === +grade).length;
+  PLACES[id] = [SKILL_IDS.indexOf(skill) + 1, +grade, before];
+}
+if (Object.keys(PLACES).length < 113) throw new Error(`only ${Object.keys(PLACES).length} exercises read from skills.ts`);
+/** Of the steps to practise, those with the most on screen, and which of their screens: by name, or counted from 0 where piano and guitar differ. */
 const PRACTICE = [
-  ['octave.find', 1, 1, 1, 'find'], ['far.high', 1, 2, 0, 'high'], ['far.say', 1, 2, 0, 'say'], ['far.time', 1, 2, 0, 'time'],
-  ['bass.meet', 1, 2, 1, 'meet'], ['bass.line', 1, 2, 1, 'line'], ['keys.line', 1, 2, 2, 'line'], ['sight.time', 1, 2, 3, 'time'],
-  ['sixteenths.hear', 2, 2, 0, 'hear'], ['sixteenths.tap', 2, 2, 0, 'tap'], ['off.gap', 2, 2, 1, 'gap'], ['triplets.value', 2, 2, 2, 'value'], ['triplets.which', 2, 2, 2, 'which'],
-  ['three.echo', 3, 1, 0, 'echo'], ['steps.shapes', 3, 1, 1, 'shapes'], ['mood.chord', 3, 1, 3, 'chord'], ['intervals.both', 3, 2, 1, 'both'], ['chords.third', 3, 2, 2, 'third'], ['write.tune', 3, 2, 3, 'tune'],
-  ['one.back', 4, 1, 0, 'back'], ['three.along', 4, 1, 1, 'along'], ['five.say', 4, 1, 2, 'say'], ['minor.read', 4, 2, 2, 'read'], ['sing.tune', 4, 2, 3, 'tune'],
-  ['grand.line', 1, 3, 0, 'line'], ['tenor.first', 1, 3, 2, 'tenor'], ['turn.line', 1, 3, 3, 'line'],
-  ['silent.gap', 2, 3, 1, 'gap'], ['compound.tap', 2, 3, 2, 'tap'], ['hands.both', 2, 3, 3, 'both'],
-  ['signs.line', 1, 4, 0, 'line'], ['alto.alto', 1, 4, 1, 'alto'], ['voices.say', 1, 4, 2, 'say'], ['voices.high', 1, 4, 2, 'high'], ['long.page', 1, 4, 3, 'page'],
-  ['quick.gap', 2, 4, 0, 'gap'], ['halves.value', 2, 4, 1, 'value'], ['both.both', 2, 4, 3, 'both'],
-  ['augmented.chord', 3, 4, 0, 'chord'], ['augmented.echo', 3, 4, 0, 'echo'], ['cadences.closed', 3, 4, 2, 'closed'], ['cadences.all', 3, 4, 2, 'all'], ['voices.ways', 3, 4, 3, 'ways'], ['voices.low', 3, 4, 3, 'low'],
-  ['jumps.read', 4, 4, 2, 'read'], ['clefs.say', 4, 4, 3, 'say'],
-  ['four.line', 1, 5, 0, 'line'], ['clefs.time', 1, 5, 1, 'time'], ['chords.say', 1, 5, 2, 'say'], ['chords.build', 1, 5, 2, 'build'], ['chords.time', 1, 5, 2, 'time'], ['page.page', 1, 5, 3, 'page'],
-  ['ties.hear', 2, 5, 0, 'hear'], ['ties.which', 2, 5, 0, 'which'], ['across.gap', 2, 5, 1, 'gap'], ['beat.order', 2, 5, 2, 'order'], ['beat.tap', 2, 5, 2, 'tap'], ['bars.hear', 2, 5, 3, 'hear'],
-  ['every.small', 3, 5, 0, 'small'], ['dominant.chord', 3, 5, 1, 'chord'], ['scales.minors', 3, 5, 2, 'minors'], ['scales.all', 3, 5, 2, 'all'], ['duet.both', 3, 5, 3, 'both'],
-  ['four.along', 4, 5, 0, 'along'], ['modes.along', 4, 5, 1, 'along'], ['free.read', 4, 5, 2, 'read'], ['all.tune', 4, 5, 3, 'tune'],
-  ['steps.walk', 5, 1, 0, 'walk'], ['major.wrong', 5, 1, 1, 'wrong'], ['major.time', 5, 1, 1, 'time'],
-  ['chords.major', 5, 2, 1, 'major'], ['chords.look', 5, 2, 1, 'look'], ['three.line', 5, 2, 3, 'line'],
-  ['turned.first', 5, 3, 2, 'first'], ['relatives.round', 5, 3, 3, 'round'], ['blues.which', 5, 4, 2, 'which'],
-  ['sevenths.add', 5, 5, 0, 'add'], ['cadences.name', 5, 5, 2, 'name'], ['cadences.time', 5, 5, 2, 'time'], ['every.alone', 5, 5, 3, 'alone'],
-  ['two.read', 1, 3, 4, 'read'], ['moving.read', 1, 4, 4, 'read'], ['eight.read', 1, 5, 4, 'read'], ['eight.time', 1, 5, 4, 'time'],
-  ['bottom.chord', 3, 3, 1, 'chord'], ['dictation.rhythm', 3, 3, 3, 'rhythm'], ['others.along', 4, 3, 2, 'along'], ['two.alone', 4, 3, 3, 'alone'],
-];
+  'read.octave find', 'read.far high say time', 'read.bass meet line', 'read.turns more', 'read.both more', 'read.waltz read time', 'read.keys line',
+  'read.sight time', 'read.grand line', 'read.dark line2', 'read.tenor tenor', 'read.turn line', 'read.two read', 'read.signs line', 'read.alto alto',
+  'read.voices say high', 'read.long page', 'read.moving read', 'read.four line', 'read.clefs time', 'read.chords say build time', 'read.page page',
+  'read.eight read time', 'rhythm.sixteenths hear tap', 'rhythm.triplets value which', 'rhythm.small gap tap', 'rhythm.off gap', 'rhythm.silent gap',
+  'rhythm.ties hear which', 'rhythm.compound tap', 'rhythm.hands both', 'rhythm.quick gap', 'rhythm.halves value', 'rhythm.both both',
+  'rhythm.across gap', 'rhythm.beat order tap', 'rhythm.bars hear', 'ear.three echo', 'ear.steps shapes', 'ear.mood chord', 'ear.answer hear play own',
+  'ear.intervals both', 'ear.chords third', 'ear.write tune', 'ear.reply own', 'ear.bottom chord', 'ear.dictation rhythm', 'ear.sad play',
+  'ear.augmented chord echo', 'ear.cadences closed all', 'ear.voices ways low', 'ear.licks play', 'ear.every small', 'ear.dominant chord',
+  'ear.scales minors all', 'ear.duet both', 'ear.modal own', 'sing.one back', 'sing.three along', 'sing.five say', 'sing.minor read',
+  'sing.sight tune', 'sing.keys along', 'sing.two alone', 'sing.jumps read', 'sing.clefs say', 'sing.four along', 'sing.modes along', 'sing.free read',
+  'sing.all tune', 'build.steps walk', 'build.major wrong time', 'build.chords major look', 'build.three line', 'build.turned first',
+  'build.relatives round', 'build.blues which', 'build.sevenths add', 'build.cadences name time', 'build.every alone', 'hand.own 0 1 2',
+  'hand.sit 0 1 2', 'hand.fingers 0 1 2', 'hand.left 0 1', 'hand.turns 0 2', 'hand.scale 0 1', 'hand.broken 0', 'hand.both 0 1', 'hand.quiet 0 1',
+  'hand.keys 0 1', 'hand.turned 0', 'hand.loud 0 1', 'hand.minor 0', 'hand.arpeggio 0', 'hand.pedal 0 1', 'hand.chromatic 0 1', 'hand.alberti 0 1',
+  'hand.far 0', 'hand.repeat 0', 'hand.leap 1', 'hand.plan 0 1 2',
+].flatMap((line) => {
+  const [id, ...screens] = line.split(' ');
+  if (!PLACES[id]) throw new Error(`no exercise called ${id}`);
+  return screens.map((screen) => [`${id}.${screen}`, ...PLACES[id], /^\d$/.test(screen) ? +screen : screen]);
+});
 /** The pieces for two hands in each grade (src/studio/front/course.ts); the act in probe.js says when there are others. */
 const PIECES = { piano: [0, 5, 5, 5, 4], guitar: [0, 5, 5, 4, 4] };
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
@@ -97,7 +106,7 @@ const screens = (instrument, course) => {
     { name: 'drills', url: '/', ready: HOME, act: 'drills', scrolls: true, saved: { ...app, ...front } },
     { name: 'path', url: '/', ready: HOME, act: 'course', scrolls: true, saved: { ...app, ...front } },
     { name: 'path.2', url: '/', ready: HOME, act: 'course', at: [2], scrolls: true, saved: { ...app, ...front } },
-    ...['read', 'rhythm', 'ear', 'sing', 'build'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: HOME, act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
+    ...SKILL_IDS.map((id, i) => ({ name: `skill.${id}`, url: '/', ready: HOME, act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
     ...PRACTICE.map(([name, ...at]) => ({ name, url: '/', ready: HOME, act: 'practice', at, saved: { ...app, ...front } })),
     // Half-way through the course, the lesson last opened well down the map.
     { name: 'map', url: '/', ready: HOME, act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },

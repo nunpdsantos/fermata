@@ -9,6 +9,7 @@ import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
 import { sizeOf, type Sound, type Tune } from '../lesson/staff';
+import { useStaffWords } from '../lesson/useStaffWords';
 import { useWords } from '../words';
 import {
   gaps,
@@ -47,6 +48,7 @@ const long = (cell: Cell) => exact(cell.reduce((a, b) => a + Math.abs(b), 0));
 /** A step of "Rhythm": what it is about is heard, counted, completed, told apart, and tapped. */
 export function useRhythm(step: RhythmStep, player: Player): Screens {
   const { w } = useWords();
+  const { figure } = useStaffWords();
   const say = usePhrases();
   const { which, hear, written } = useRhythms(player);
   const [made] = useState(() => {
@@ -178,7 +180,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
   };
   const another = w('Another one', 'Outra', 'Otra');
   const spoken = (cell: Cell) =>
-    cell.map((b) => (b < 0 ? w('rest ', 'pausa ', 'silencio ') : '') + sizeOf(Math.abs(b))).join(', ');
+    cell.map((b) => (b < 0 ? w('rest ', 'pausa ', 'silencio ') : '') + figure(Math.abs(b))).join(', ');
   if (forHands(step)) {
     const two = { more: w('Another rhythm', 'Outro ritmo', 'Otro ritmo'), paces: SLOW };
     const right = w('Right hand', 'Mão direita', 'Mano derecha');

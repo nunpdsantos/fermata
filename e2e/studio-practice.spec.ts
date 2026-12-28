@@ -1,8 +1,9 @@
 import { test, expect, type Browser } from '@playwright/test';
+import { SKILLS, stepsIn, type Grade } from '../src/studio/practice/skills';
 import { answerAll, CHOICES, main, next, on, perform, ready, skill, type Opts, visit } from './helpers/studioLessons';
 
 /**
- * Reading, rhythm, ear, singing, and chords and scales, the five skills under the lessons at home:
+ * Reading, rhythm, ear, singing, chords and scales, and hands, the six skills of the course:
  * the steps of each in four grades, made fresh every time. That what is made is
  * good to play is checked in src/studio/__tests__/practiceMake.test.ts and
  * makeHeard.test.ts; singing with a voice is in studio-voice.spec.ts.
@@ -21,7 +22,7 @@ async function open(browser: Browser, size: Opts = {}) {
 /** The third and the fourth by themselves: two together take a test as long as it may. */
 const GRADES = [[1, 2], [3], [4], [5]] as const;
 for (const size of SIZES)
-  for (const [i, name] of [[0, 'reading'], [1, 'rhythm'], [2, 'ear'], [3, 'singing'], [4, 'chords and scales']] as const)
+  for (const [i, name] of [[0, 'reading'], [1, 'rhythm'], [2, 'ear'], [3, 'singing'], [4, 'chords and scales'], [5, 'hands']] as const)
     for (const grades of GRADES)
     test(`${name}, grade ${grades.join(' and ')}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
       test.setTimeout(180_000);
@@ -33,7 +34,7 @@ for (const size of SIZES)
       let helped = 0;
       for (const grade of grades) {
         await page.locator('.ft-grades button').nth(grade - 1).click();
-        await look(`the steps of grade ${grade}`);
+        await look(`the steps of grade ${grade}`, true);
         // Each with the oval of a note; under the ear's last ones there is a way to a theory lesson as well.
         const own = page.locator('.ft-steps button:has(> i)');
         const count = await own.count();
@@ -62,10 +63,10 @@ for (const size of SIZES)
         // Gone past, none of them is done.
         await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
-      // Reading has one more from the third grade on: for two hands.
-      expect(steps).toBe(4 * grades.length + (name === 'reading' && grades[0] > 2 ? 1 : 0));
-      // Where the ear answers there is none.
-      expect(helped > 0).toBe(name !== 'ear');
+      const all = grades.reduce((n, grade) => n + stepsIn(SKILLS[i], grade as Grade).length, 0);
+      expect(steps).toBe(all);
+      // Where the ear answers there is none, but where one's own answer is played.
+      expect(helped > 0).toBe(true);
       expect(v.errors).toEqual([]);
       await v.context.close();
     });

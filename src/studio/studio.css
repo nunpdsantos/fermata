@@ -730,9 +730,15 @@ html[data-metro-room] .ft-frame {
   color: var(--ft-green);
   box-shadow: none;
 }
-.ft-fret[data-open]:is([data-on], [data-change], [data-target]) span {
+.ft-fret[data-open]:is([data-change], [data-target]) span {
   color: var(--ft-fire);
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+/* Sounding, it is lit as a fret is. */
+.ft-fret[data-open][data-on] span {
+  color: #382109;
+  background: #ffce81;
+  border-color: #b0701f;
 }
 .ft-range {
   display: flex;

@@ -124,6 +124,7 @@ export function Score({
     clef: room,
     signs,
     foot,
+    loud: below,
     staves,
     silent,
     slurs,
@@ -343,7 +344,8 @@ export function Score({
             {beside && (
               <g className="ft-beside">
                 {beside.placed.map(
-                  (note, i) => !note.hidden && <NoteShape key={i} note={note} y={y} foot={foot} />,
+                  (note, i) =>
+                    !note.hidden && <NoteShape key={i} note={note} y={y} foot={foot} loud={below} />,
                 )}
               </g>
             )}
@@ -365,7 +367,7 @@ export function Score({
                   )}
                 </g>
               ) : (
-                <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} />
+                <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} loud={below} />
               ),
             )}
             <Ties placed={placed} y={y} />

@@ -115,7 +115,7 @@
       await ACTS.grade(grade);
       all('.ft-steps button')[step].click();
       await shown('.ft-dots');
-      while (document.querySelector('.ft-lesson').dataset.step !== last) {
+      for (let n = 0; typeof last === 'number' ? n < last : document.querySelector('.ft-lesson').dataset.step !== last; n++) {
         const was = document.querySelector('.ft-lesson').dataset.step;
         all('.ft-foot button').at(-1).click();
         await until(() => document.querySelector('.ft-lesson').dataset.step !== was, `the screen after ${was}`);

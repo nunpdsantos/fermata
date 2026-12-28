@@ -240,7 +240,12 @@ export function columnsOf(
   let x = begin;
   for (const { beat, lead, wide, before } of columns) {
     x += lead * spread;
-    at.set(beat, { left: x, wide: wide * spread, before, bar: lead ? x - (lead - 0.25) * spread : undefined });
+    at.set(beat, {
+      left: x,
+      wide: wide * spread,
+      before,
+      bar: lead ? x - (lead - 0.25) * spread : undefined,
+    });
     x += wide * spread;
   }
   return { begin, spread, at, width: x + END };
@@ -446,6 +451,8 @@ export function layOut(
     ...slursOf(rough).map(({ peak, way }) => peak + way * 0.4),
   ];
   const leveled = notes.some((n) => n.level);
+  /** How loud is written under the names, where there is room for them. */
+  const row = leveled && under === 'named' ? 2.1 : 0;
   const [top, foot, bottom] = (() => {
     if (part?.within) return [part.within[1], part.within[0] + 0.8, part.within[0]];
     if (voice)
@@ -468,14 +475,13 @@ export function layOut(
         (part ? stems === 'up' : stems) ? highest + STEM + 0.6 : 0,
         ...marks.map((m) => m + 2),
         ...reach,
-      ) +
-        (triplet ? 1.4 : 0),
+      ) + (triplet ? 1.4 : 0),
       /** Where names stand. */
       foot,
       Math.min(
         BOTTOM[under] + down,
         under === 'named' || leveled
-          ? foot - 0.8
+          ? foot - 0.8 - row
           : lowest - ((part ? stems === 'down' : stems) ? STEM + 0.6 : 0.8),
         ...reach,
       ),
@@ -568,6 +574,8 @@ export function layOut(
     /** Where the notes to count from stand. */
     guides: guides.map((n) => place(n)),
     foot,
+    /** Where it says how loud. */
+    loud: foot - row,
     /** The signs of the key, after the clef. */
     signs: staves.flatMap((staff) =>
       ordered.slice(0, Math.abs(key)).map((at, i) => ({

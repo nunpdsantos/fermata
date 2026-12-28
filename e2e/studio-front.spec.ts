@@ -158,7 +158,7 @@ for (const [lang, w, h, how] of SCREENS) {
     await expect(page.locator('.ft-more button')).toHaveCount(4);
     await page.locator('.ft-more button').nth(1).click();
     await step(page, 'drills');
-    await expect(page.locator('.ft-line')).toHaveCount(5);
+    await expect(page.locator('.ft-line')).toHaveCount(6);
     await look('the exercises', true);
     await page.locator('.ft-foot button').first().click();
     await step(page, 'home');
