@@ -7,6 +7,7 @@
 import type { TimedNote } from '../../core/services/audio';
 import { mod, tone } from '../music';
 import type { Sign } from './glyphs';
+import { fretsToHold } from './highLow';
 import type { Head, Written } from './layOut';
 import { barAt, countedIn, exact, LAGS, starts, type Judged, type Score } from './pulse';
 import { signed } from './spelling';
@@ -278,6 +279,25 @@ export function reachOf(presses: readonly Press[]): readonly [number, number] {
   return [Math.min(...all), Math.max(...all)];
 }
 
+/** What sounds together, each time that something is struck: the new notes, and those that still last. */
+export function soundings({ parts }: Duet): number[][] {
+  const all = parts.flatMap((part) => {
+    const at = beginnings(part);
+    return part.events.map((e, i) => ({ from: at[i], to: exact(at[i] + e.beats), notes: e.notes }));
+  });
+  return [...new Set(all.filter((e) => e.notes.length).map((e) => e.from))].map((b) => [
+    ...new Set(all.filter((e) => e.from <= b && e.to > b).flatMap((e) => e.notes.map((x) => x.n))),
+  ]);
+}
+/** The frets a piece needs: those of its notes, and now and then one more, for two voices need a string each. */
+export const neckFor = (duet: Duet, low: number, opens: readonly number[]) => {
+  const lowest = (n: number) => n - (opens.filter((o) => o <= n).at(-1) ?? n);
+  return fretsToHold(
+    soundings(duet).map((c) => c.map((n) => low + n)),
+    opens,
+    [0, Math.max(4, ...pressesOf(duet).map((p) => lowest(low + p.n)))],
+  );
+};
 /** How it sounds from one beat to another, each hand as loud as said; `at` is the beat, for the first note of each. */
 export function heardFrom(
   { parts }: Duet,
@@ -287,7 +307,7 @@ export function heardFrom(
   from = 0,
   to = Infinity,
 ): Score {
-  const all: { note: TimedNote; beat: number }[] = [];
+  const all: { n: number; note: TimedNote; beat: number }[] = [];
   let end = 0;
   for (const part of parts) {
     const at = beginnings(part);
@@ -301,7 +321,15 @@ export function heardFrom(
         let lasts = e.beats;
         for (let k = i + 1; part.events[k]?.notes.some((x) => x.n === n && x.held); k++)
           lasts += part.events[k].beats;
+        // Two voices that meet on one key press it once: for as long as the longer of them.
+        const twin = all.find((x) => x.beat === at[i] && x.n === n);
+        if (twin) {
+          twin.note.duration = Math.max(twin.note.duration, lasts * gap * 0.96);
+          twin.note.volume = Math.max(twin.note.volume ?? 1, volume);
+          continue;
+        }
         all.push({
+          n,
           note: {
             note: tone(low + n),
             at: (at[i] - from) * gap,

@@ -145,11 +145,11 @@ describe.each(Object.entries(WHOLE))(
 
 describe('the dominant seventh', () => {
   it('is the app’s own, one third over another', () => {
-    for (const { root, flats } of P.ADD) {
+    for (const { root, flats } of [...P.ADD, ...P.ADD_ON_GUITAR]) {
       const chord = P.DOMINANT.map((n) => n + root);
       expect(set(chord)).toEqual(known(nameOf(spell(root)) + '7'));
       expect(letters(chord, flats)).toEqual([2, 2, 2]);
-      within(chord, P.DOMINANT_SPAN);
+      within(chord, P.ADD.some((x) => x.root === root) ? P.DOMINANT_SPAN : P.GUITAR_SPAN);
     }
     // "4 half steps, then 3, then 3."
     expect(between(P.DOMINANT)).toEqual([4, 3, 3]);
@@ -166,13 +166,13 @@ describe('the dominant seventh', () => {
       );
   });
   it('goes home by a half step up and one down, and the band of the party has it for its fifth', () => {
-    for (const { from, to, home, flats } of P.HOMEWARDS) {
+    for (const { from, to, home, flats } of [...P.HOMEWARDS, ...P.HOMEWARDS_ON_GUITAR]) {
       expect(from).toEqual(P.DOMINANT.map((n) => n + from[0]));
       expect(to).toEqual([from[1] + 1, from[3] - 1]);
       expect(set(home)).toEqual(set(triad(from[0] + 5)));
       expect(home).toEqual(expect.arrayContaining([...to]));
       expect(letters(from, flats)).toEqual([2, 2, 2]);
-      within([...from, ...home], P.DOMINANT_SPAN);
+      within([...from, ...home], from[0] > 0 ? P.GUITAR_SPAN : P.DOMINANT_SPAN);
     }
     expect(PARTY_7.beats).toEqual(PARTY.beats);
     expect(PARTY_7.chords.map((c) => (c === 7 ? 5 : c))).toEqual(PARTY.chords);

@@ -1,6 +1,6 @@
 import { spelled } from './spelling';
-import { fretsFor, lowestC, OCTAVE, placed, type Span } from './highLow';
-import { tone } from '../music';
+import { fretsFor, heldAt, lowestC, OCTAVE, placed, type Span } from './highLow';
+import { tone, type Voicing } from '../music';
 import { useCapo } from './neck';
 import { isLow, type Clef, type Sound } from './staff';
 import type { Player } from './usePlayer';
@@ -17,6 +17,8 @@ export function useOctave(player: Player, span: Span = {}, clef?: Clef) {
   const { piano, opens } = player;
   const low = isLow(clef) && piano ? 48 : clef === 'grand' ? 60 : lowestC(piano, opens, capo, under);
   const frets = fretsFor(low, opens, capo, span, clef === 'grand');
+  const show = (notes: readonly number[], flats?: readonly number[], once?: boolean) =>
+    placed(notes, piano ? null : opens, frets, spelled(flats), once);
   return {
     low,
     capo,
@@ -25,8 +27,12 @@ export function useOctave(player: Player, span: Span = {}, clef?: Clef) {
     tone: (n: Sound) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low - under, low + over] as const) : frets,
     /** `flats`: the black keys, from C, with the name of the note above. */
-    show: (notes: readonly number[], flats?: readonly number[], once?: boolean) =>
-      placed(notes, piano ? null : opens, frets, spelled(flats), once),
+    show,
+    /** Notes that sound together, as one hand holds them: on the guitar one place for each, not all there are. */
+    grip: (notes: readonly number[], flats?: readonly number[]): Voicing => {
+      const stops = piano || notes.length < 2 ? undefined : heldAt(notes, opens, frets);
+      return stops ? { notes: stops.map((s) => spelled(flats)(s.n)), stops } : show(notes, flats);
+    },
   };
 }
 

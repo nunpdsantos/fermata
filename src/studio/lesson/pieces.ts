@@ -39,6 +39,12 @@ export const ADD: readonly { root: number; flats: readonly number[] }[] = [
   { root: 0, flats: [10] },
   { root: 2, flats: [] },
 ];
+/** The same on the guitar: those that one hand can hold near the nut, D7, A7 and G7. */
+export const ADD_ON_GUITAR: typeof ADD = [
+  { root: 2, flats: [] },
+  { root: -3, flats: [] },
+  { root: 7, flats: [] },
+];
 export type Four = 'dominant' | 'other';
 export const FOURS: readonly { notes: readonly number[]; flats?: readonly number[] }[] = [
   { notes: [7, 11, 14, 17] },
@@ -79,7 +85,13 @@ export const HOMEWARDS: readonly {
   { from: [-5, -1, 2, 5], to: [0, 4], home: [-5, 0, 4], flats: [] },
   { from: [0, 4, 7, 10], to: [5, 9], home: [0, 5, 9], flats: [10] },
 ];
+/** D7 to G, and G7 to C, where a guitar has them under the hand. */
+export const HOMEWARDS_ON_GUITAR: typeof HOMEWARDS = [
+  { from: [2, 6, 9, 12], to: [7, 11], home: [2, 7, 11], flats: [] },
+  { from: [7, 11, 14, 17], to: [12, 16], home: [7, 12, 16], flats: [] },
+];
 export const DOMINANT_SPAN: Span = { under: 5, over: 14 };
+export const GUITAR_SPAN: Span = { under: 3, over: 17 };
 
 // 2. Cadences in a real piece
 const SWAY = [0.75, 0.25, 0.5, 1, 0.5];

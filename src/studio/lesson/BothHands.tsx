@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
 import { useAppStore } from '../../state/store';
 import { Board, type Mark } from '../Board';
@@ -12,6 +12,7 @@ import {
   leadOf,
   lengthOf,
   momentsOf,
+  neckFor,
   pressesOf,
   reachOf,
   type Duet,
@@ -19,7 +20,7 @@ import {
   type Hand,
   type Tap,
 } from './duet';
-import { placed } from './highLow';
+import { heldAt, placed } from './highLow';
 import type { Look } from './layOut';
 import { Actions, Page, type Action, type StepProps } from './parts';
 import { barAt, beatUnder, countedIn, FEELS, GAP, starts, together } from './pulse';
@@ -58,8 +59,10 @@ function usePlace(player: Player, duet: Duet) {
   const { piano, opens } = player;
   const low = piano ? 60 : 48;
   const [under, over] = reachOf(pressesOf(duet));
-  const lowest = (n: number) => n - (opens.filter((o) => o <= n).at(-1) ?? n);
-  const frets = [0, Math.max(4, ...pressesOf(duet).map((p) => lowest(low + p.n)))] as const;
+  const frets = useMemo(
+    () => (piano ? ([0, 4] as const) : neckFor(duet, low, opens)),
+    [duet, low, opens, piano],
+  );
   const at = (offset: number) => low + offset;
   const flats = flatsOf(duet);
   const show: ReturnType<typeof useOctave>['show'] = (notes, _, once) =>
@@ -73,6 +76,11 @@ function usePlace(player: Player, duet: Duet) {
     tone: (n: number | null) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low + under, low + over] as [number, number]) : (frets as unknown as [number, number]),
     show,
+    /** What is played together, a string for each. */
+    grip: (notes: readonly number[]) => {
+      const stops = piano || notes.length < 2 ? undefined : heldAt(notes, opens, frets);
+      return stops ? { notes: stops.map((x) => spelled(flats)(x.n)), stops } : show(notes);
+    },
   };
 }
 interface KeysProps {
@@ -128,7 +136,7 @@ function Keys({ player, duet, hands, place, targets = [], marks = [], lit = [], 
         hold={[a, b]}
         free={null}
         still
-        grip={place.show([...new Set([...shown, ...lit.filter(mine)])])}
+        grip={place.grip([...new Set([...shown, ...lit.filter(mine)])])}
         opens={player.opens}
         sounding={lit.filter(mine)}
         target={shown}
@@ -589,10 +597,12 @@ export function HandsInTime({
           </>
         ) : on ? (
           w('Play!', 'Toca!', '¡Toca!')
+        ) : (lead / countedIn(unit)) % 1 ? (
+          phrases.between(lead / countedIn(unit), bar / countedIn(unit))
         ) : lead > bar ? (
           phrases.bars
         ) : (
-          phrases.count(Math.ceil(lead / countedIn(unit)))
+          phrases.count(lead / countedIn(unit))
         )
       }
       copy={

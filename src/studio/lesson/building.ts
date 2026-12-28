@@ -152,6 +152,16 @@ export const POINTING: readonly {
   { given: [2, 6, 9], want: [12], chord: [2, 6, 9, 12] },
   { given: [2, 6, 9, 12], want: [7, 11], chord: [7, 11, 14] },
 ];
+/** From C down to the G below it. */
+export const IN_G = -5;
+/** The same in the key of the instrument's own chords. */
+export const pointing = (piano: boolean) =>
+  POINTING.map((round) => {
+    const { given, want, chord } = round;
+    if (piano) return round;
+    const down = (notes: readonly number[]) => notes.map((n) => n + IN_G);
+    return { given: down(given), want: down(want), chord: down(chord) };
+  });
 export const POINTING_SPAN: Span = { over: 14 };
 export const TWO_FIFTHS: readonly Place[] = [1, 2, 7, 1];
 /** Which chord came second? */
