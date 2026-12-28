@@ -259,7 +259,7 @@ export const LEVELS: readonly Level[] = [
   {
     grade: 4,
     name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
-    end: ['Play the bass of a song', 'Tocar o baixo de uma canção', 'Tocar el bajo de una canción'],
+    end: ['Play the bass of a famous piece', 'Tocar o baixo de uma peça famosa', 'Tocar el bajo de una pieza famosa'],
     lessons: EIGHTH,
   },
   {

@@ -171,7 +171,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Resolução e comparação com V/X',
           explanation:
-            'A fundamental do acorde de sensível secundária resolve meio-tom acima para a fundamental do alvo, tal como a sensível diatónica resolve para a tónica. Todas as outras vozes resolvem por grau ou por nota comum, seguindo os padrões standard de resolução de acordes diminutos. Comparando V7/X com vii°7/X a apontar para o mesmo acorde, revelam um trítono partilhado mas movimento diferente no baixo: V7/X move o baixo uma quinta abaixo (forte), enquanto vii°7/X move o baixo um meio-tom acima (suave e cromático). A escolha depende do contexto — V/X é mais enfático, vii°/X é mais subtil.',
+            'A fundamental do acorde de sensível secundária resolve meio-tom acima para a fundamental do alvo, tal como a sensível diatónica resolve para a tónica. Todas as outras vozes resolvem por grau ou por nota comum, seguindo os padrões standard de resolução de acordes diminutos. Comparar V7/X com vii°7/X a apontar para o mesmo acorde revela um trítono partilhado mas movimento diferente no baixo: V7/X move o baixo uma quinta abaixo (forte), enquanto vii°7/X move o baixo um meio-tom acima (suave e cromático). A escolha depende do contexto — V/X é mais enfático, vii°/X é mais subtil.',
           tryThisLabel: 'Ouve C#dim — vii°/ii em C maior, a apontar para Dm',
         },
       ],

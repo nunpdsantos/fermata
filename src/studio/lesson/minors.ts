@@ -6,7 +6,7 @@
  * Gentlemen" (English, 18th century or older) and "We Three Kings" (John Henry
  * Hopkins Jr., 1857), the sopranos of the English Wikipedia's scores, moved
  * from E minor to A minor, the second with its note values doubled and the
- * score's own chords; "Row, Row, Row Your Boat" (American, 1852), as the
+ * score's own chords; "Row, Row, Row Your Boat" (American, words 1852, tune 1881), as the
  * English Wikipedia's score has it; "Greensleeves" (English, 1580), as the
  * French Wikipedia's score has it, moved from G minor to E minor.
  */

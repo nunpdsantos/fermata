@@ -356,7 +356,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Carácter modal',
           explanation:
-            'Cada modo tem uma cor característica definida por uma ou duas notas que diferem do maior ou menor natural. Dórico é menor com 6.º elevado — quente e jazzístico. Frígio tem 2.ª bemolizada — sombrio e com sonoridade espanhola. Lídio tem 4.ª sustenida — sonhador e flutuante. Mixolídio tem 7.ª bemolizada — bluesy e rock. Lócrio tem 2.ª e 5.ª bemolizadas — instável e raramente usado como tónica. Foca-te nestas "notas características" ao identificar modos de ouvido.',
+            'Cada modo tem uma cor característica definida por uma ou duas notas que diferem do maior ou menor natural. Dórico é menor com 6.ª elevada — quente e jazzístico. Frígio tem 2.ª bemolizada — sombrio e com sonoridade espanhola. Lídio tem 4.ª sustenida — sonhador e flutuante. Mixolídio tem 7.ª bemolizada — bluesy e rock. Lócrio tem 2.ª e 5.ª bemolizadas — instável e raramente usado como tónica. Foca-te nestas "notas características" ao identificar modos de ouvido.',
           tryThisLabel:
             'Ouve Dórico — menor mas quente (6.º elevado)',
         },
@@ -370,7 +370,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Âncoras auditivas de nota característica',
           explanation:
-            'Para cada modo, treina o teu ouvido na uma ou duas notas que o tornam único. Dórico: toca menor natural, depois eleva a 6.ª — ouve a calidez entrar. Frígio: toca menor natural, depois baixa a 2.ª — ouve escurecer dramaticamente. Lídio: toca maior, depois eleva a 4.ª — ouve flutuar. Mixolídio: toca maior, depois baixa a 7.ª — ouve relaxar para blues. Cada nota característica cria uma mudança emocional específica. Memoriza essa mudança, e consegues identificar qualquer modo ao encontrar o seu momento característico.',
+            'Para cada modo, treina o ouvido na nota, ou nas duas notas, que o tornam único. Dórico: toca menor natural, depois eleva a 6.ª — ouve o calor entrar. Frígio: toca menor natural, depois baixa a 2.ª — ouve escurecer dramaticamente. Lídio: toca maior, depois eleva a 4.ª — ouve flutuar. Mixolídio: toca maior, depois baixa a 7.ª — ouve relaxar para blues. Cada nota característica cria uma mudança emocional específica. Memoriza essa mudança, e consegues identificar qualquer modo ao encontrar o seu momento característico.',
           tryThisLabel:
             'Ouve Frígio — a 2.ª bemolizada escurece tudo',
         },

@@ -87,7 +87,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     sub: 'On the piano or the classical guitar, from the first note to grade 5.',
     start: 'Play your first tune',
     facts: 'Free. No account, no ads. The app works offline.',
-    heroAlt: 'Fermatina with “Twinkle, Twinkle, Little Star” for both hands: the notes already played are green on the staff, and a green dot marks the next key.',
+    heroAlt: 'Fermatina with a piece for both hands: the notes already played are green on the staff, and a green dot marks the next key.',
     teaches: 'How it teaches',
     steps: [
       {
@@ -98,7 +98,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
       {
         title: 'You play, and it answers',
         text: 'A right note turns green. A wrong one turns red and says its name, and you try again.',
-        alt: 'A line of music being read: five notes are green, and a wrong key is red with its name.',
+        alt: 'A line of music being read: the notes played are green, the next one is in a box, and a wrong key is red with its name.',
       },
       {
         title: 'Then you play in time',
@@ -136,7 +136,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     faq: [
       { title: 'Is it really free?', text: 'Yes, all of it. There is nothing to buy, no account and no ads.' },
       { title: 'Do I need a piano or a guitar?', text: 'No. You can play on the screen. If you have an instrument, you can use it for the lessons.' },
-      { title: 'Do I need to read music first?', text: 'No. The first six lessons have no staff: you listen, and you follow the keys. Reading starts after them.' },
+      { title: 'Do I need to read music first?', text: 'No. The first six lessons have no staff: you listen, and you follow the keys. The staff comes after them.' },
       { title: 'Does it work without the internet?', text: 'Yes. Open the app once while you are online, and from then on it works offline. These pages need a connection.' },
       { title: 'What does it run on?', text: 'A phone, a tablet or a computer with an up-to-date browser. There is nothing to install, but you can add it to your home screen.' },
       { title: 'What happens to my progress?', text: 'It stays in your browser. You can save it to a file and open that file on another device. The site counts visits, and it never asks who you are.' },
@@ -162,7 +162,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     free: 'Why this music is free to use',
     freeLines: [
       'It is in the public domain. Its composers died more than 70 years ago, or nobody knows who wrote it.',
-      'The simple versions are our own. The others follow old printed editions.',
+      'The simple versions are our own. The others follow published scores.',
     ],
     typeset: '{{of}}: from the Mutopia Project, typeset by {{by}} ({{licence}}), with small changes.',
     library: 'Theory library',
@@ -178,7 +178,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     sub: 'No piano ou na guitarra clássica, da primeira nota ao grau 5.',
     start: 'Toca a tua primeira melodia',
     facts: 'Grátis. Sem conta nem anúncios. A app funciona offline.',
-    heroAlt: 'A Fermatina com «Brilha, brilha, estrelinha» para as duas mãos: as notas já tocadas estão a verde na pauta e um ponto verde marca a tecla seguinte.',
+    heroAlt: 'A Fermatina com uma peça para as duas mãos: as notas já tocadas estão a verde na pauta e um ponto verde marca a tecla seguinte.',
     teaches: 'Como ensina',
     steps: [
       {
@@ -189,7 +189,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
       {
         title: 'Tu tocas e a app responde',
         text: 'Uma nota certa fica verde. Uma errada fica vermelha e diz o seu nome, e tentas outra vez.',
-        alt: 'Uma linha de música a ser lida: cinco notas estão a verde e uma tecla errada está a vermelho, com o seu nome.',
+        alt: 'Uma linha de música a ser lida: as notas tocadas estão a verde, a seguinte está numa moldura e uma tecla errada está a vermelho, com o seu nome.',
       },
       {
         title: 'Depois tocas a tempo',
@@ -227,7 +227,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     faq: [
       { title: 'É mesmo grátis?', text: 'Sim, tudo. Não há nada para comprar, nem conta, nem anúncios.' },
       { title: 'Preciso de um piano ou de uma guitarra?', text: 'Não. Podes tocar no ecrã. Se tiveres um instrumento, podes usá-lo nas aulas.' },
-      { title: 'Preciso de saber ler música?', text: 'Não. As primeiras seis aulas não têm pauta: ouves e segues as teclas. A leitura começa depois delas.' },
+      { title: 'Preciso de saber ler música?', text: 'Não. As primeiras seis aulas não têm pauta: ouves e segues as teclas. A pauta vem depois.' },
       { title: 'Funciona sem internet?', text: 'Sim. Abre a app uma vez com ligação e, a partir daí, funciona offline. Estas páginas precisam de ligação.' },
       { title: 'Onde funciona?', text: 'Num telemóvel, num tablet ou num computador com um navegador atualizado. Não há nada para instalar, mas podes pô-la no ecrã principal.' },
       { title: 'O que acontece ao meu progresso?', text: 'Fica no teu navegador. Podes guardá-lo num ficheiro e abrir esse ficheiro noutro dispositivo. O site conta as visitas e nunca pergunta quem és.' },
@@ -253,7 +253,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     free: 'Porque é que esta música é de uso livre',
     freeLines: [
       'Está no domínio público. Os seus compositores morreram há mais de 70 anos, ou ninguém sabe quem a escreveu.',
-      'As versões simples são nossas. As outras seguem edições impressas antigas.',
+      'As versões simples são nossas. As outras seguem partituras publicadas.',
     ],
     typeset: '{{of}}: do Projeto Mutopia, edição digital de {{by}} ({{licence}}), com pequenas alterações.',
     library: 'Biblioteca de teoria',
@@ -269,7 +269,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     sub: 'En el piano o la guitarra clásica, de la primera nota al grado 5.',
     start: 'Toca tu primera melodía',
     facts: 'Gratis. Sin cuenta ni anuncios. La app funciona sin conexión.',
-    heroAlt: 'Fermatina con «Estrellita, ¿dónde estás?» para las dos manos: las notas ya tocadas están en verde en el pentagrama y un punto verde marca la tecla siguiente.',
+    heroAlt: 'Fermatina con una pieza para las dos manos: las notas ya tocadas están en verde en el pentagrama y un punto verde marca la tecla siguiente.',
     teaches: 'Cómo enseña',
     steps: [
       {
@@ -280,7 +280,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
       {
         title: 'Tú tocas y la app responde',
         text: 'Una nota correcta se pone verde. Una equivocada se pone roja y dice su nombre, y lo intentas otra vez.',
-        alt: 'Una línea de música que se está leyendo: cinco notas están en verde y una tecla equivocada está en rojo, con su nombre.',
+        alt: 'Una línea de música que se está leyendo: las notas tocadas están en verde, la siguiente está en un recuadro y una tecla equivocada está en rojo, con su nombre.',
       },
       {
         title: 'Después tocas a tiempo',
@@ -318,7 +318,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     faq: [
       { title: '¿De verdad es gratis?', text: 'Sí, todo. No hay nada que comprar, ni cuenta, ni anuncios.' },
       { title: '¿Necesito un piano o una guitarra?', text: 'No. Puedes tocar en la pantalla. Si tienes un instrumento, puedes usarlo en las lecciones.' },
-      { title: '¿Tengo que saber leer música?', text: 'No. Las seis primeras lecciones no tienen pentagrama: escuchas y sigues las teclas. La lectura empieza después.' },
+      { title: '¿Tengo que saber leer música?', text: 'No. Las seis primeras lecciones no tienen pentagrama: escuchas y sigues las teclas. El pentagrama viene después.' },
       { title: '¿Funciona sin internet?', text: 'Sí. Abre la app una vez con conexión y, a partir de entonces, funciona sin ella. Estas páginas necesitan conexión.' },
       { title: '¿Dónde funciona?', text: 'En un móvil, una tableta o un ordenador con un navegador actualizado. No hay nada que instalar, pero puedes añadirla a la pantalla de inicio.' },
       { title: '¿Qué pasa con mi progreso?', text: 'Se queda en tu navegador. Puedes guardarlo en un archivo y abrir ese archivo en otro dispositivo. El sitio cuenta las visitas y nunca pregunta quién eres.' },
@@ -344,7 +344,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     free: 'Por qué esta música es de uso libre',
     freeLines: [
       'Es de dominio público. Sus compositores murieron hace más de 70 años, o nadie sabe quién la escribió.',
-      'Las versiones sencillas son nuestras. Las demás siguen ediciones impresas antiguas.',
+      'Las versiones sencillas son nuestras. Las demás siguen partituras publicadas.',
     ],
     typeset: '{{of}}: del Proyecto Mutopia, edición digital de {{by}} ({{licence}}), con pequeños cambios.',
     library: 'Biblioteca de teoría',

@@ -260,7 +260,7 @@ export const SKILLS: readonly Skill[] = [
         extra: true,
         grade: 3,
         after: 'clefs',
-        name: ['The tenor clef', 'A clave de Dó', 'La clave de Do'],
+        name: ['The tenor clef', 'A clave de Dó na 4.ª linha', 'La clave de Do en cuarta'],
       },
       {
         id: 'read.turn',

@@ -593,7 +593,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Instrumentos transpositores: un clarinete en Bb suena un tono por debajo de lo que está escrito (lee C, el público oye Bb). Una trompa en F suena una quinta perfecta por debajo de lo que está escrito. Los lectores de partitura deben transponer mentalmente para oír las alturas reales',
+            'Instrumentos transpositores: un clarinete en Bb suena un tono por debajo de lo que está escrito (lee C, el público oye Bb). Una trompa en F suena una quinta justa por debajo de lo que está escrito. Los lectores de partitura deben transponer mentalmente para oír las alturas reales',
         },
       ],
     },

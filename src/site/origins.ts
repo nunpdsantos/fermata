@@ -97,7 +97,7 @@ export const ORIGINS: Record<SongId, Origin> = {
   peces: from('Traditional carol, Spain', 'Canto de Natal tradicional, Espanha', 'Villancico tradicional, España'),
   korob: from('Russian song, 1861', 'Canção russa, 1861', 'Canción rusa, 1861'),
   reis: from('Traditional, Trás-os-Montes, Portugal', 'Tradicional, Trás-os-Montes', 'Tradicional, Trás-os-Montes, Portugal'),
-  row: from('American round, 1852', 'Cânone americano, 1852', 'Canon estadounidense, 1852'),
+  row: from('American round, words from 1852, tune from 1881', 'Cânone americano, letra de 1852, melodia de 1881', 'Canon estadounidense, letra de 1852, melodía de 1881'),
   weasel: from('Traditional, England', 'Tradicional, Inglaterra', 'Tradicional, Inglaterra'),
   spider: from('Traditional, in English', 'Tradicional, em inglês', 'Tradicional, en inglés'),
   mambru: from('French song, 18th century', 'Canção francesa, século XVIII', 'Canción francesa, siglo XVIII'),

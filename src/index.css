@@ -811,7 +811,9 @@ body {
       flex: 0 0 auto;
       min-width: var(--tap);
       padding: 0 5px;
-      font-size: var(--text-caption);
+    }
+    .app-topbar .seg-btn[role="tab"] {
+      font-size: min(var(--text-caption), max(12px, 3.4vw));
     }
   }
   /* Below 360 px the microphone switch (or, where it is not offered, its

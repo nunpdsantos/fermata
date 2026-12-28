@@ -71,7 +71,7 @@ export const LESSON_LINES: Record<'tune' | Exclude<LessonId, 'key'>, Said> = {
   swing: ['Count 6/8, 9/8 and 12/8.', 'Conta 6/8, 9/8 e 12/8.', 'Cuenta 6/8, 9/8 y 12/8.'],
   circle: ['See how each key adds one sharp or one flat to the last.', 'Vê como cada tonalidade junta um sustenido ou um bemol à anterior.', 'Mira cómo cada tonalidad añade un sostenido o un bemol a la anterior.'],
   // Grade 3 · Read and count
-  grand: ['Read high and low notes at once, in two clefs.', 'Lê notas agudas e graves ao mesmo tempo, em duas claves.', 'Lee notas agudas y graves a la vez, en dos claves.'],
+  grand: ['Read high notes on one staff and low notes on the other, in two clefs.', 'Lê notas agudas numa pauta e graves na outra, em duas claves.', 'Lee notas agudas en un pentagrama y graves en el otro, en dos claves.'],
   clefs: ['Read the clef that violas and cellos use.', 'Lê a clave que as violas de arco e os violoncelos usam.', 'Lee la clave que usan las violas y los violonchelos.'],
   sixth: ['Turn a third over and get a sixth.', 'Inverte uma terceira e obtém uma sexta.', 'Invierte una tercera y obtén una sexta.'],
   gallop: ['Read sixteenth notes and the rhythm that gallops.', 'Lê semicolcheias e o ritmo que galopa.', 'Lee semicorcheas y el ritmo que galopa.'],
@@ -96,7 +96,7 @@ export const LESSON_LINES: Record<'tune' | Exclude<LessonId, 'key'>, Said> = {
   close: ['Hear how Mozart ends a phrase open, then closed.', 'Ouve como Mozart acaba uma frase em aberto e depois a fecha.', 'Oye cómo Mozart acaba una frase abierta y luego la cierra.'],
   modes: ['Play Dorian and Mixolydian and hear the one note that changes.', 'Toca os modos dórico e mixolídio e ouve a nota que muda.', 'Toca los modos dórico y mixolidio y oye la nota que cambia.'],
   travel: ['Play the Spanish-Arab scale and the Hungarian one.', 'Toca a escala hispano-árabe e a húngara.', 'Toca la escala hispanoárabe y la húngara.'],
-  ornament: ['Play trills, turns and grace notes, then the “Turkish March”.', 'Toca trilos, grupetos e apogiaturas, e depois a «Marcha Turca».', 'Toca trinos, grupetos y apoyaturas, y luego la «Marcha turca».'],
+  ornament: ['Tell a trill, a mordent, a turn and a grace note apart, then play the “Turkish March”.', 'Distingue o trilo, o mordente, o grupeto e a apogiatura, e depois toca a «Marcha Turca».', 'Distingue el trino, el mordente, el grupeto y la apoyatura, y luego toca la «Marcha turca».'],
   whole: ['Look it over first, read it in halves, then play it in time.', 'Observa-a primeiro, lê-a em duas metades e toca-a a tempo.', 'Obsérvala primero, léela en dos mitades y tócala a tiempo.'],
   // Grade 5 · New colours
   soft: ['Add a seventh to a major and a minor chord, then play a line of Satie.', 'Junta uma sétima a um acorde maior e a um menor, e toca uma linha de Satie.', 'Añade una séptima a un acorde mayor y a uno menor, y toca una línea de Satie.'],
@@ -114,6 +114,5 @@ export const SKILL_LINES: Partial<Record<string, Said>> & Record<SkillId, Said> 
   ear: ['Something to hear, name and play back.', 'Algo para ouvir, dizer o que é e repetir.', 'Algo para oír, decir qué es y repetir.'],
   sing: ['A line to sing. With the microphone on, you see your voice against the notes.', 'Uma linha para cantar. Com o microfone ligado, vês a tua voz ao lado das notas.', 'Una línea para cantar. Con el micrófono encendido, ves tu voz junto a las notas.'],
   build: ['A scale or a chord to make, note by note.', 'Uma escala ou um acorde para fazer, nota a nota.', 'Una escala o un acorde para hacer, nota a nota.'],
-  // Added by the branch that teaches the hand; said here so that its page is whole when it comes.
-  hand: ['Finger patterns and scales for the hand, slowly and then faster.', 'Padrões de dedos e escalas para a mão, devagar e depois mais depressa.', 'Patrones de dedos y escalas para la mano, despacio y luego más deprisa.'],
+  hand: ['Which finger plays what: lines to play at your own pace, then with the beat.', 'Que dedo toca o quê: linhas para tocar ao teu ritmo e depois com a pulsação.', 'Qué dedo toca cada nota: líneas para tocar a tu ritmo y luego con el pulso.'],
 };
