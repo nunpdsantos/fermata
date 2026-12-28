@@ -437,6 +437,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   ] as const) {
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
+    await marked('Explore', name);
     await page.goBack();
     await step(page, 'along');
   }

@@ -183,8 +183,8 @@ export function TopBar() {
   // Studio's phones show the switch only while it listens, or is being checked.
   const micHere = micShown && (!studio || !phone || checkOpen || listening);
   const narrow = tiny || (micHere && phone);
-  // Always one of the three, on whatever screen: the Quiz and Theory are reached from home.
-  const at = useStudio(s=>view!=='explore'?'home':s.path==='learn'?s.at:'explore');
+  // Always one of the three, on whatever screen: the Quiz and Theory are reached from Explore.
+  const at = useStudio(s=>view!=='explore'?'explore':s.path==='learn'?s.at:'explore');
   const usedClassic = useStudio(s=>s.classic);
   const instrument = useAppStore(s=>s.instrument);
   // Studio's lesson or song on screen: an address of its own, for a pupil or a friend.
