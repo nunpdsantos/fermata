@@ -21,6 +21,8 @@ export interface Step {
   name: Said;
   /** On the guitar, where the hands do something else. */
   guitar?: Said;
+  /** Written music that neither instrument is read from: there for who wants it, and never what comes next. */
+  extra?: true;
   /** The figures it is about, below nought rests: what stands beside its name. */
   sign?: readonly number[];
 }
@@ -54,8 +56,8 @@ export type ReadStep =
   | 'chords'
   | 'page'
   | TwoStep;
-/** Those for two hands (makeTwo.ts), one a grade from the third. */
-export const TWO = ['two', 'moving', 'eight'] as const;
+/** Those for two hands (makeTwo.ts): three beside the lessons where they meet, then one a grade. */
+export const TWO = ['turns', 'both', 'waltz', 'two', 'moving', 'eight'] as const;
 export type TwoStep = (typeof TWO)[number];
 /** Those with one line, or one hand after the other (make.ts). */
 export type LineStep = Exclude<ReadStep, TwoStep>;
@@ -207,6 +209,26 @@ export const SKILLS: readonly Skill[] = [
         name: ['The bass clef', 'A clave de Fá', 'La clave de Fa'],
       },
       {
+        id: 'read.turns',
+        grade: 2,
+        after: 'turns',
+        name: ['One hand, then the other', 'Uma mão, depois a outra', 'Una mano, luego la otra'],
+        guitar: ['Fingers, then thumb', 'Os dedos, depois o polegar', 'Los dedos, luego el pulgar'],
+      },
+      {
+        id: 'read.both',
+        grade: 2,
+        after: 'both',
+        name: ['Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez'],
+        guitar: ['Fingers over the thumb', 'Dedos por cima do polegar', 'Dedos sobre el pulgar'],
+      },
+      {
+        id: 'read.waltz',
+        grade: 2,
+        after: 'waltz',
+        name: ['Bass, then chord', 'Baixo e acorde', 'Bajo y acorde'],
+      },
+      {
         id: 'read.keys',
         grade: 2,
         after: 'triad',
@@ -227,12 +249,14 @@ export const SKILLS: readonly Skill[] = [
       },
       {
         id: 'read.tenor',
+        extra: true,
         grade: 3,
         after: 'clefs',
         name: ['The tenor clef', 'A clave de Dó', 'La clave de Do'],
       },
       {
         id: 'read.turn',
+        extra: true,
         grade: 3,
         after: 'clefs',
         name: ['From clef to clef', 'De clave em clave', 'De clave en clave'],
@@ -251,6 +275,7 @@ export const SKILLS: readonly Skill[] = [
       },
       {
         id: 'read.alto',
+        extra: true,
         grade: 4,
         after: 'shift',
         name: ['The alto clef', 'A clave de Dó na 3.ª linha', 'La clave de Do en tercera'],
@@ -276,6 +301,7 @@ export const SKILLS: readonly Skill[] = [
       },
       {
         id: 'read.clefs',
+        extra: true,
         grade: 5,
         after: 'whole',
         name: ['All the clefs in turn', 'Todas as claves', 'Todas las claves'],
@@ -369,6 +395,12 @@ export const SKILLS: readonly Skill[] = [
         sign: [-0.5, 0.5],
       },
       {
+        id: 'rhythm.ties',
+        grade: 3,
+        after: 'swing',
+        name: ['Tied notes', 'Notas ligadas', 'Notas ligadas'],
+      },
+      {
         id: 'rhythm.compound',
         grade: 3,
         after: 'swing',
@@ -402,12 +434,6 @@ export const SKILLS: readonly Skill[] = [
         grade: 4,
         after: 'broken',
         name: ['Both hands moving', 'As duas mãos a mexer', 'Las dos manos en marcha'],
-      },
-      {
-        id: 'rhythm.ties',
-        grade: 5,
-        after: 'odd',
-        name: ['Tied notes', 'Notas ligadas', 'Notas ligadas'],
       },
       {
         id: 'rhythm.across',
@@ -586,7 +612,13 @@ export const SKILLS: readonly Skill[] = [
         after: 'seventh',
         name: ['Sevenths and the tritone', 'Sétimas e trítono', 'Séptimas y tritono'],
       },
-      { id: 'sing.clefs', grade: 4, after: 'shift', name: ['Other clefs', 'Outras claves', 'Otras claves'] },
+      {
+        id: 'sing.clefs',
+        extra: true,
+        grade: 4,
+        after: 'shift',
+        name: ['Other clefs', 'Outras claves', 'Otras claves'],
+      },
       {
         id: 'sing.four',
         grade: 5,
@@ -883,5 +915,7 @@ export const skillOf = (id: PracticeId) => SKILLS.find((s) => s.steps.some((x) =
 export type Practised = Partial<Record<PracticeId, number>>;
 /** The steps of a skill in one grade. */
 export const stepsIn = (skill: Skill, grade: Grade) => skill.steps.filter((s) => s.grade === grade);
-/** The first of some steps still to do. */
-export const nextIn = (steps: readonly Step[], done: Practised) => steps.find((s) => !done[s.id]);
+/** Those of them that count. */
+export const coreIn = (skill: Skill, grade: Grade) => stepsIn(skill, grade).filter((s) => !s.extra);
+/** The first of some steps still to do; those that are extra wait to be chosen. */
+export const nextIn = (steps: readonly Step[], done: Practised) => steps.find((s) => !s.extra && !done[s.id]);

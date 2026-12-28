@@ -4,7 +4,7 @@ import { useAppStore } from '../../state/store';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
-import { nextIn, SKILLS, stepsIn } from '../practice/skills';
+import { coreIn, nextIn, SKILLS } from '../practice/skills';
 import { exploreFromMap } from '../session';
 import { useWords } from '../words';
 import { COURSE, LEVELS } from './course';
@@ -122,7 +122,7 @@ export default function Home() {
               open={() => showCourse(true)}
             />
             {SKILLS.map((skill) => {
-              const own = stepsIn(skill, grade);
+              const own = coreIn(skill, grade);
               const here = !players && own.some((x) => x.id === practice?.id);
               return (
                 <Line

@@ -1,6 +1,6 @@
 import { useFresh } from '../lesson/fresh';
 import { Rhythm } from '../lesson/Rhythm';
-import { nextIn, SKILLS, stepsIn, type Step } from '../practice/skills';
+import { coreIn, nextIn, SKILLS, stepsIn, type Step } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { launchLesson } from '../actions';
 import { Voice } from '../lesson/parts';
@@ -25,7 +25,8 @@ export default function Skill() {
   const next = own.find((s) => s.id === practice?.id) ?? nextIn(own, steps);
   // Once through, the one practised least comes round again.
   const times = (s: Step) => steps[s.id] ?? 0;
-  const at = next ?? own.reduce((a, b) => (times(b) < times(a) ? b : a));
+  const core = coreIn(skill, grade);
+  const at = next ?? core.reduce((a, b) => (times(b) < times(a) ? b : a));
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="skill">
       <div className="ft-scroll">
@@ -35,7 +36,7 @@ export default function Skill() {
             <div className="ft-context">
               <p className="ft-overline">{w(...skill.name)}</p>
               <span className="ft-tally">
-                {own.filter(times).length} / {own.length}
+                {core.filter(times).length} / {core.length}
               </span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
@@ -55,6 +56,7 @@ export default function Skill() {
                   data-here={s === at || undefined}
                   aria-label={
                     stepName(s) +
+                    (s.extra ? ', extra' : '') +
                     (times(s) ? w(', done', ', feito', ', hecho') : '') +
                     (s === at ? w(', you are here', ', estás aqui', ', estás aquí') : '')
                   }
@@ -65,7 +67,10 @@ export default function Skill() {
                     data-filled={s.id === filled || undefined}
                     aria-hidden="true"
                   />
-                  <span>{stepName(s)}</span>
+                  <span>
+                    {stepName(s)}
+                    {s.extra && <small>Extra</small>}
+                  </span>
                   {s.sign && (
                     <Rhythm
                       tune={{ notes: s.sign.map((b) => (b < 0 ? null : 4)), beats: s.sign.map(Math.abs) }}
@@ -82,7 +87,9 @@ export default function Skill() {
                   <b aria-hidden="true">♪</b>
                   <span>
                     {w('All the 7th chords', 'Todos os acordes de 7.ª', 'Todos los acordes de 7.ª')}
-                    <small>{w('Extra: a theory lesson', 'Extra: aula de teoria', 'Extra: lección de teoría')}</small>
+                    <small>
+                      {w('Extra: a theory lesson', 'Extra: aula de teoria', 'Extra: lección de teoría')}
+                    </small>
                   </span>
                   <span aria-hidden="true">›</span>
                 </button>

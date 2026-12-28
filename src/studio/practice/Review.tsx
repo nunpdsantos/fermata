@@ -4,8 +4,8 @@ import { usePlayer } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import { Practice, type Screens } from './Practice';
 import {
+  coreIn,
   SKILLS,
-  stepsIn,
   type BuildStep,
   type EarStep,
   type Grade,
@@ -38,7 +38,7 @@ export default function Review({ grade }: { grade: Grade }) {
   const [[read, rhythm, ear, sing, build, hand]] = useState(() =>
     SKILLS.map((skill) => {
       // How to learn a piece is read, and not played.
-      const steps = stepsIn(skill, grade).filter((s) => s.id !== 'hand.plan');
+      const steps = coreIn(skill, grade).filter((s) => s.id !== 'hand.plan');
       return steps[Math.floor(Math.random() * steps.length)].id.split('.')[1];
     }),
   );

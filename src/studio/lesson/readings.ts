@@ -126,6 +126,8 @@ export const tiesOf = (lines: readonly (Line & Pick<Tune, 'ties'>)[]) =>
     const before = lines.slice(0, i).reduce((n, l) => n + l.notes.length, 0);
     return ties.map((k) => k + before);
   });
+/** A note that goes on over the bar line. */
+export const TIED: Tune<Sound> = { ...line('C2 D2 C2 | E6- | E6'), bar: 3 };
 
 // 4. Four to a beat
 const [ONE, TWO] = [[1], [0.5, 0.5]];

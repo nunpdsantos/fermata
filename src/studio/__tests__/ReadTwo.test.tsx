@@ -11,6 +11,7 @@ import { momentsOf, pressesOf, wholeOf } from '../lesson/duet';
 import { PACES } from '../lesson/staff';
 import { seeded } from '../practice/make';
 import { forTwo } from '../practice/makeTwo';
+import { SLOW } from '../practice/useTwoParts';
 import ReadPractice from '../practice/ReadPractice';
 import { STEPS, TWO, type TwoStep } from '../practice/skills';
 import {
@@ -26,7 +27,6 @@ import {
 } from './helpers/lessonDriver';
 
 const SEED = 0.5;
-const SLOW = { two: 1.3, moving: 1.3, eight: 1.5 };
 reset();
 beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(SEED);
@@ -49,7 +49,10 @@ describe.each(TWO.flatMap((step) => (['piano', 'guitar'] as const).map((way) => 
         asksOneThing(step);
         for (const { notes } of momentsOf(pressesOf(wholeOf(piece))))
           await press(...notes.map((n) => n + low));
-        expect([heading(), ready()]).toEqual(['✓Both parts at once', true]);
+        expect([heading(), ready()]).toEqual([
+          step === 'turns' ? '✓One after the other' : '✓Both parts at once',
+          true,
+        ]);
         await click('Next');
       }
       asksOneThing(step + ', time');
@@ -66,6 +69,9 @@ describe.each(TWO.flatMap((step) => (['piano', 'guitar'] as const).map((way) => 
 );
 it('each comes after a lesson that plays with both hands or on two staves', () => {
   expect(TWO.map((t) => STEPS.find((s) => s.id === `read.${t}`)!.after)).toEqual([
+    'turns',
+    'both',
+    'waltz',
     'grand',
     'broken',
     'whole',

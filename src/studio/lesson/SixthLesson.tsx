@@ -1,10 +1,11 @@
 import { useWords } from '../words';
 import { deal } from './cards';
+import { countsOf } from './keeping';
 import { LessonFrame } from './parts';
 import { joined } from './pieces';
 import { usePlace } from './place';
-import { BONNIE, BONNIE_SPAN, SIXTH_SPAN, SIXTHS_HEARD, SIXTHS_SEEN, tiesOf, UPSIDE } from './readings';
-import { InTime, Quiz, ReadLine } from './reading';
+import { BONNIE, BONNIE_SPAN, SIXTH_SPAN, SIXTHS_HEARD, SIXTHS_SEEN, TIED, tiesOf, UPSIDE } from './readings';
+import { InTime, Quiz, ReadLine, Watch } from './reading';
 import { Stack } from './Stack';
 import { useIntervals } from './useIntervals';
 import { usePhrases } from './usePhrases';
@@ -95,6 +96,29 @@ export default function SixthLesson() {
               shown: notes(pair),
               ...widths(SIZES, pair[1] - pair[0]),
             }))}
+          />
+        ),
+        // The song after it is the first with a tie.
+        tie: (props) => (
+          <Watch
+            {...props}
+            label={say.watch}
+            ask={w('Hear a note that goes on', 'Ouve a nota que continua', 'Oye la nota que sigue')}
+            copy={w(
+              'The curve joins two into one.',
+              'A curva faz de duas uma só.',
+              'La curva hace de dos una sola.',
+            )}
+            won={w('Two notes, one sound', 'Duas notas, um só som', 'Dos notas, un solo sonido')}
+            wonCopy={w(
+              'Press once, and hold for both.',
+              'Toca uma vez e segura as duas.',
+              'Toca una vez y mantén las dos.',
+            )}
+            tune={TIED}
+            names={countsOf(TIED, '')}
+            beat
+            meter
           />
         ),
         play: (props) => (
