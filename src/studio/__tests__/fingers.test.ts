@@ -10,6 +10,42 @@ import type { DuetId } from '../front/course';
 const ids = Object.keys(PRINTED_FINGERS) as DuetId[];
 const pieceOf = (id: DuetId) => DUETS.find((d) => d.id === id)!;
 
+describe('a hand that rests on five keys', () => {
+  const resting = DUETS.filter((d) => d.for === 'piano' && !PRINTED_FINGERS[d.id]).flatMap((d) =>
+    (['right', 'left'] as const).flatMap((hand) => {
+      const its = pressesOf(wholeOf(d.lines), [hand]);
+      return its.some((p) => p.finger) ? [{ id: d.id, hand, its, lines: d.lines }] : [];
+    }),
+  );
+  it('has a finger for each of its keys, and only such a hand has', () => {
+    expect(resting.map((r) => r.id.slice(6) + ' ' + r.hand)).toEqual([
+      'mary right',
+      'mary left',
+      'joy right',
+      'joy left',
+      'star left',
+      'saints right',
+      'saints left',
+      'cuckoo right',
+      'jingle right',
+    ]);
+    const FINGERS = {
+      right: { 0: '1', 2: '2', 4: '3', 5: '4', 7: '5' },
+      left: { 0: '5', 2: '4', 4: '3', 5: '2', 7: '1' },
+    };
+    for (const { hand, its } of resting)
+      for (const p of its.filter((p) => p.finger))
+        expect(p.finger).toBe((FINGERS[hand] as Record<number, string>)[((p.n % 12) + 12) % 12]);
+  });
+  it('is told so once on each line of the page', () => {
+    for (const { hand, lines } of resting)
+      for (const line of lines) {
+        const { fingers } = sheetOf(line);
+        expect(fingers.filter((f) => line.parts[f.part].hand === hand)).toHaveLength(1);
+      }
+  });
+});
+
 describe('the fingers of the printed scores', () => {
   it.each(ids)('%s: every one is on a note of the piece, once', (id) => {
     const marks = fingersOf(id);

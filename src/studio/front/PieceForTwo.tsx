@@ -99,6 +99,17 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
       'Escrita para a afinação normal: Mi Lá Ré Sol Si Mi.',
       'Escrita para la afinación normal: Mi La Re Sol Si Mi.',
     );
+  /** Said with the first hand that has them; on a neck a small number could be a fret. */
+  const fingered =
+    (id === 'right' || id === 'left') &&
+    pressesOf(wholeOf(piece.lines), HANDS[id]).some((p) => p.finger) &&
+    (player.piano
+      ? w('Small numbers: which finger.', 'Números pequenos: que dedo.', 'Números pequeños: qué dedo.')
+      : w(
+          'Small numbers: fingers, not frets.',
+          'Números pequenos: dedos, não trastes.',
+          'Números pequeños: dedos, no trastes.',
+        ));
   const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
   const to = (step: number, part: number | null = null) => {
@@ -178,7 +189,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                   hands={HANDS[id]}
                   guided={guided}
                   show={show}
-                  copy={retune || pedal || wide || title}
+                  copy={retune || pedal || wide || fingered || title}
                   won={
                     id === 'both'
                       ? player.piano

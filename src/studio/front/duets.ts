@@ -40,7 +40,7 @@ import {
 } from '../lesson/duet';
 import { starts } from '../lesson/pulse';
 import { EARNED, type DuetId, type Said } from './course';
-import { withFingers } from './fingers';
+import { atRest, withFingers } from './fingers';
 import { SONGS } from './tunes';
 
 export interface Piece {
@@ -915,7 +915,7 @@ const own = ({ song, slow, bar, up, by, ...basses }: (typeof BASSES)[number], wa
     name,
     for: way,
     slow,
-    lines: linesOf(lines, way, { bar, up }),
+    lines: way === 'piano' ? atRest(linesOf(lines, way, { bar, up })) : linesOf(lines, way, { bar, up }),
   };
   return [piece];
 };

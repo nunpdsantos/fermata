@@ -11,7 +11,7 @@ const FROM = {
 };
 /** A finger this near the 3 of a triplet stands past it. */
 const THREE = { near: 1.4, past: 2.4 };
-/** The printed fingers of a note or a chord: over the right hand's notes and under the left's, as in print; of two voices on one staff, on the side of their stems. */
+/** The fingers of a note or a chord: over the right hand's notes and under the left's, as in print; of two voices on one staff, on the side of their stems. */
 function fingersAt(
   { hand, stems }: Part,
   event: Event,

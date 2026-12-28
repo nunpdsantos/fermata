@@ -18,7 +18,7 @@ export interface Struck {
   n: number;
   flat?: boolean;
   held?: boolean;
-  /** The finger that the printed score gives it. */
+  /** The finger for it (front/fingers.ts). */
   finger?: string;
 }
 /** What one hand has at the same time; nothing: a rest, and `silent` one that is not written. */

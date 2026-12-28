@@ -45,6 +45,45 @@ export const PRINTED_FINGERS: Partial<Record<DuetId, string>> = {
     '20:19:4 21.5:17:1 22:12:1 22:16:0 23:4:2 24:5:3 24:9:2 25:14:4 26.75:12:1 27:14:4 28:0:3 28:12:1 ' +
     '29:4:2',
 };
+/** The five white keys from C, in half steps: with a hand resting on them each finger has its own. */
+const REST = [0, 2, 4, 5, 7];
+/**
+ * A hand that never leaves C to G on the piano has a finger for each key, and nothing to choose: 1 on the right
+ * hand's C, 5 on the left's. It is said where the hand begins a line, as in a method; the other keys keep their names.
+ * A hand that goes any further has a choice to make, and that is for a teacher.
+ */
+export function atRest(lines: readonly Duet[]): Duet[] {
+  const placeOf = (n: number) => REST.indexOf(((n % 12) + 12) % 12);
+  const resting = (['right', 'left'] as const).filter((hand) => {
+    const notes = lines.flatMap((l) =>
+      l.parts.filter((p) => p.hand === hand).flatMap((p) => p.events.flatMap((e) => e.notes)),
+    );
+    return (
+      new Set(notes.map((x) => Math.floor(x.n / 12))).size === 1 && notes.every((x) => placeOf(x.n) >= 0)
+    );
+  });
+  return lines.map((line) => ({
+    ...line,
+    parts: line.parts.map((part) => {
+      if (!resting.includes(part.hand)) return part;
+      const first = part.events.findIndex((e) => e.notes.length);
+      return {
+        ...part,
+        events: part.events.map((e, i) =>
+          i !== first
+            ? e
+            : {
+                ...e,
+                notes: e.notes.map((x) => ({
+                  ...x,
+                  finger: String(part.hand === 'right' ? placeOf(x.n) + 1 : 5 - placeOf(x.n)),
+                })),
+              },
+        ),
+      };
+    }),
+  }));
+}
 /** `[beat, note, finger]`, as they are written above. */
 export const fingersOf = (id: DuetId) =>
   (PRINTED_FINGERS[id]?.split(' ') ?? []).map((mark) => {
