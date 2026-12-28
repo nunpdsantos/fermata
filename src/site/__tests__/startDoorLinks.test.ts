@@ -46,7 +46,7 @@ describe('the ways in on the landing pages', () => {
     it(`${lang}: the first tune, "The staff", the course, the songs; "I know some theory" opens the app with its door`, () => {
       const d = doc(`/${lang}/`);
       const ways = [...d.querySelectorAll('section[aria-labelledby="begin"] a')].map((a) => a.getAttribute('href')!);
-      expect(ways).toEqual([appUrl(lang), `${ORIGIN}/?try=staff&lang=${lang}`, sitePath.course(lang), sitePath.songs(lang)]);
+      expect(ways).toEqual([appUrl(lang), `${ORIGIN}/?try=staff&lang=${lang}`, `${ORIGIN}/?try=level&lang=${lang}`, sitePath.songs(lang)]);
       // The app reads that address back as the lesson it names.
       expect(trialIn(new URL(ways[1]).search)).toBe('staff');
       const more = [...d.querySelectorAll('section[aria-labelledby="more"] a')];

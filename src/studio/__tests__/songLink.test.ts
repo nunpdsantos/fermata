@@ -31,9 +31,30 @@ describe("a song's own address", () => {
     expect(await openAt(`/?song=${id}`, saved)).toMatchObject({ song: id, played: true, level: 2 });
     expect(JSON.parse(localStorage.getItem(FRONT_KEY)!)).toEqual(saved);
   });
+  it('of a piece for one instrument opens on that one, and of a tune on whichever they have', async () => {
+    const at = async (id: string) => {
+      await openAt('/?song=' + id);
+      return (await import('../../state/store')).useAppStore.getState().instrument;
+    };
+    expect(await at('hands-mary')).toBe('piano');
+    expect(await at('joy')).toBe('piano');
+    expect(await at('thumb-mary')).toBe('guitar');
+  });
   it('that is not one of ours opens the app as always', async () => {
     expect(await openAt('/?song=toString')).toMatchObject({ song: null });
     expect(await openAt('/?song=%3Cb%3E', { played: true })).toMatchObject({ song: null, tune: false });
+  });
+});
+
+describe('the address of "Find my level"', () => {
+  it('asks at once, a newcomer too, and leaves what was open where it was', async () => {
+    expect(pickBootView('?try=level', 'learn')).toBe('explore');
+    expect(await openAt('/?try=level&lang=en')).toMatchObject({ placing: true, tune: false, song: null });
+    expect(location.search).toBe('?lang=en');
+    expect(await openAt('/?try=level', { played: true, song: 'joy' })).toMatchObject({
+      placing: true,
+      song: null,
+    });
   });
 });
 

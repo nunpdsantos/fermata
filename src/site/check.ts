@@ -10,7 +10,7 @@ import { htmlLangFor } from '../i18n/language';
 import { REPORT_FORMS } from '../services/feedbackForms';
 import { SITE_LANGS, appText, siteLessons, type SiteLang } from './content';
 import { EARNED } from '../studio/front/course';
-import { trialIn } from '../state/bootView';
+import { levelIn, trialIn } from '../state/bootView';
 import { GRADES, partsOf, songsOf } from './courseData';
 import { PUBLIC_WORDS } from './publicWords';
 import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appDoorUrl, appLessonUrl, appSongUrl, appUrl, sitePath, type PageKind } from './render';
@@ -622,9 +622,9 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
         // app takes `new` and `player` too, but the pages do not offer them).
         const here = pageKindOf(path);
         const theoryDoor = keys === 'start,lang' && here?.kind === 'landing' && href === appDoorUrl(here.lang, 'theory');
-        // The course: a lesson the app opens by its name (state/bootView.ts), a song it has.
+        // The course: a lesson the app opens by its name (state/bootView.ts), "Find my level", a song it has.
         const inCourse = here && ['landing', 'course', 'grade', 'songs'].includes(here.kind);
-        const ofCourse = inCourse && ((keys === 'try,lang' && trialIn(`?${q}`) !== undefined) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));
+        const ofCourse = inCourse && ((keys === 'try,lang' && (trialIn(`?${q}`) !== undefined || levelIn(`?${q}`))) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));
         if (!(keys === 'lang' || keys === 'lesson,lang' || theoryDoor || ofCourse) || !SITE_LANGS.includes(q.get('lang') as SiteLang) || (q.has('lesson') && !/^l\du\d+m\d+$/.test(q.get('lesson')!))) where(`app link ${href}`);
         continue;
       }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
-import { frontIn, songIn } from '../../state/bootView';
+import { frontIn, levelIn, songIn } from '../../state/bootView';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, openLesson, partOf, useLesson } from '../lesson/place';
@@ -201,6 +201,13 @@ function initial(): Front {
     useLesson.setState({ open: null });
     front.practice = null;
     front.song = null;
+  }
+  // `/?try=level`: which grade is theirs, asked at once; what was open waits at home.
+  if (levelIn(url.search)) {
+    url.searchParams.delete('try');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    useLesson.setState({ open: null });
+    Object.assign(front, { tune: false, practice: null, song: null, placing: true });
   }
   // `/?song=<id>`: that song for whoever opens it, and nothing of theirs changes: the first tune waits for a newcomer.
   const song = songIn(url.search);

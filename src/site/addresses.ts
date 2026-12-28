@@ -34,6 +34,8 @@ export function appUrl(lang: SiteLang, lessonId?: string): string {
 }
 /** The app on a lesson of the course (`?try=…`, state/bootView.ts); the first tune is what a newcomer gets at the plain address. */
 export const appLessonUrl = (lang: SiteLang, id: 'tune' | TrialLesson) => (id === 'tune' ? appUrl(lang) : `${ORIGIN}/?try=${id}&lang=${lang}`);
+/** The app on "Find my level" (`?try=level`). */
+export const appLevelUrl = (lang: SiteLang) => `${ORIGIN}/?try=level&lang=${lang}`;
 /** The app on a song or a piece of the course (`?song=…`). */
 export const appSongUrl = (lang: SiteLang, id: SongId) => `${ORIGIN}/?song=${id}&lang=${lang}`;
 /** The start screen's doors, as the app names them (state/startDoors.ts `START_DOORS`). */

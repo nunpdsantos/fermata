@@ -8,7 +8,7 @@
 import { htmlLangFor } from '../i18n/language';
 import type { SongId } from '../studio/front/course';
 import { BAR_CHOICES, MAX_TEMPO, MIN_TEMPO } from '../state/metronomeSave';
-import { appDoorUrl, appLessonUrl, appSongUrl, appUrl, ORIGIN, sitePath } from './addresses';
+import { appDoorUrl, appLessonUrl, appLevelUrl, appSongUrl, appUrl, ORIGIN, sitePath } from './addresses';
 import { appText, SITE_LANGS, type SiteLang } from './content';
 import { countsOf, exercisesOf, GRADES, partsOf, PLAYED, said, songsOf, type Grade, type Listed } from './courseData';
 import { LESSON_LINES, SKILL_LINES } from './courseWords';
@@ -136,7 +136,7 @@ ${w.ownLines.map(({ title, text }) => `<div><dt>${esc(title)}</dt><dd>${esc(text
 <ul class="ways">
 ${way(w.never.title, w.never.text, appUrl(lang), w.start)}
 ${way(w.byEar.title, w.byEar.text, appLessonUrl(lang, 'staff'), w.byEar.link)}
-${way(w.back.title, w.back.text, sitePath.course(lang), w.back.link)}
+${way(w.back.title, w.back.text, appLevelUrl(lang), w.back.link)}
 ${way(w.teacher.title, w.teacher.text, sitePath.songs(lang), w.teacher.link)}
 </ul>
 </section>
