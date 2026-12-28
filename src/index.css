@@ -2526,11 +2526,10 @@ html[data-metro-room] .learn-scroll {
   @media (pointer: coarse) {
     .key-facts { row-gap: 10px; }
   }
-  /* A mouse: the facts' lines are 19 px apart, so each word's box ends where the next one's begins
-     (a click in the middle of "Relative" used to open the word below it). */
-  @media (pointer: fine) {
-    .key-facts .term { padding-block: 1px; margin-block: -1px; }
-  }
+  /* The facts' lines stand closer than a target is tall, so the boxes overlap: the words lie over
+     all of them (a click on "Relative" used to open the word below it). */
+  .key-facts { isolation: isolate; }
+  .key-facts .term > span { position: relative; z-index: 1; }
   .term:hover {
     text-decoration-style: solid;
     text-decoration-color: var(--accent-text);
