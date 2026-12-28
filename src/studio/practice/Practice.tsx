@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { closePractice, partDone, passPractice, practise, stepAt, useFront } from '../front/front';
+import { closePractice, leftAt, partDone, partsOf, passPractice, practise, stepAt } from '../front/front';
 import { Page, Steps, type StepProps } from '../lesson/parts';
 import { Slips } from '../lesson/place';
 import type { Player } from '../lesson/usePlayer';
@@ -17,6 +17,8 @@ interface Props {
    * or on another, and a last screen says which have been.
    */
   parts?: readonly string[];
+  /** The screens that have to be done for the step to count, on the day or on another, where the last one does not put the rest together. */
+  needs?: readonly string[];
 }
 /** What a review ends with: its parts, those done with a ✓, and any of them to go back to. */
 function Account({
@@ -74,25 +76,25 @@ function Account({
 /**
  * One step of a skill, made fresh each time. Its last screen puts together what
  * the others ask for: once that has been done the step has, however it is left.
- * Left before that, it opens again at the same screen.
+ * Left before that, it opens again at the same screen. With `parts`, or with
+ * `needs`, it is done when those have been, and opens again at the first still to do.
  */
-export function Practice({ id, player, screens, parts }: Props) {
+export function Practice({ id, player, screens, parts, needs }: Props) {
   const { w } = useWords();
   const asked = Object.keys(screens).filter((s) => screens[s]);
   const steps = parts ? [...asked, 'account'] : asked;
+  const must = asked.map((_, i) => i).filter((i) => parts || needs?.includes(asked[i]));
   const counted = useRef(false);
   /** How often it went wrong: that is when it comes back (front/dayPlan.ts). */
   const slips = useRef(0);
   const slip = useCallback(() => void slips.current++, []);
   const [played, setPlayed] = useState<readonly number[]>(() => {
-    const was = parts ? (useFront.getState().parts[id] ?? 0) : 0;
-    return asked.map((_, i) => i).filter((i) => (was >> i) & 1);
+    const was = partsOf(id);
+    return must.filter((i) => (was >> i) & 1);
   });
   const [step, setStep] = useState(() =>
-    // A review taken up again: at the first of what is left.
-    played.length
-      ? asked.findIndex((_, i) => !played.includes(i))
-      : Math.min(useFront.getState().left[id] ?? 0, steps.length - 1),
+    // Taken up again: at the first of what is left.
+    played.length ? (must.find((i) => !played.includes(i)) ?? 0) : Math.min(leftAt(id), steps.length - 1),
   );
   const go = (to: number) => {
     setStep(to);
@@ -120,13 +122,15 @@ export function Practice({ id, player, screens, parts }: Props) {
               : passPractice(id)
         }
         played={(i) => (i < asked.length ? played.includes(i) : played.length === asked.length)}
+        undone={() => setPlayed(played.filter((i) => i !== step))}
         done={(last) => {
           const now = played.includes(step) ? played : [...played, step];
           setPlayed(now);
           if (counted.current) return;
-          if (parts) {
+          if (must.length) {
+            if (!must.includes(step)) return;
             partDone(id, step);
-            if (now.length < asked.length) return;
+            if (!must.every((i) => now.includes(i))) return;
             partDone(id);
           } else if (!last) return;
           counted.current = true;

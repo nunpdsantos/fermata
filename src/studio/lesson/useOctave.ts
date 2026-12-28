@@ -1,5 +1,5 @@
 import { spelled } from './spelling';
-import { fretsFor, heldAt, lowestC, OCTAVE, placed, type Span } from './highLow';
+import { fretsFor, heldAt, lowestC, OCTAVE, placed, withOpens, type Span } from './highLow';
 import { tone, type Voicing } from '../music';
 import { useCapo } from './neck';
 import { isLow, type Clef, type Sound } from './staff';
@@ -28,6 +28,9 @@ export function useOctave(player: Player, span: Span = {}, clef?: Clef) {
     hold: piano ? ([low - under, low + over] as const) : frets,
     /** `flats`: the black keys, from C, with the name of the note above. */
     show,
+    /** Notes to find one's way from: on the guitar with every open string, which one goes by there. */
+    guides: (notes: readonly number[]): Voicing =>
+      piano || frets[0] > capo ? show(notes) : withOpens(show(notes), opens, capo),
     /** Notes that sound together, as one hand holds them: on the guitar one place for each, not all there are. */
     grip: (notes: readonly number[], flats?: readonly number[]): Voicing => {
       const stops = piano || notes.length < 2 ? undefined : heldAt(notes, opens, frets);

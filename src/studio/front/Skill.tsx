@@ -6,7 +6,7 @@ import { launchLesson } from '../actions';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
 import { useWords } from '../words';
-import { openPractice, showSkill, useCourse, useFilled, useFront } from './front';
+import { openPractice, showSkill, useCourse, useFilled, useFront, useSteps } from './front';
 import { Grades } from './Grades';
 import './front.css';
 
@@ -17,7 +17,7 @@ export default function Skill() {
   const stepName = useStepName();
   const frame = useFresh<HTMLDivElement>('skill');
   const id = useFront((s) => s.skill);
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   const filled = useFilled();
   const skill = SKILLS.find((s) => s.id === id) ?? SKILLS[0];
   const { grade, practice } = useCourse();

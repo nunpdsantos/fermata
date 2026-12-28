@@ -8,7 +8,7 @@ import { Drawing } from './Pictures';
  * What to look at in one's own hands. No screen can see them: the learner says
  * what is so, one point at a time, and nobody else is asked.
  */
-export function LookAt({ done, look, copy }: StepProps & { look: Look; copy?: string }) {
+export function LookAt({ done, undone, look, copy }: StepProps & { look: Look; copy?: string }) {
   const { w } = useWords();
   const [so, setSo] = useState<readonly number[]>([]);
   const all = so.length === look.points.length;
@@ -16,6 +16,7 @@ export function LookAt({ done, look, copy }: StepProps & { look: Look; copy?: st
     const now = so.includes(i) ? so.filter((x) => x !== i) : [...so, i];
     setSo(now);
     if (now.length === look.points.length) done();
+    else if (all) undone?.();
   }
   return (
     <Page

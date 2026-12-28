@@ -15,6 +15,7 @@ import {
   useCourse,
   useForPlayers,
   useFront,
+  useSteps,
 } from './front';
 import { Grades } from './Grades';
 import { LESSONS } from '../lesson/place';
@@ -34,7 +35,7 @@ export function Today() {
   const thing = useThing();
   const won = useWon();
   const players = useForPlayers();
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   const filled = useFront((s) => s.filled);
   const { level, grade, done, places, practice } = useCourse();
   const open = rows.filter((r) => !r.done);

@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TimedNote } from '../../core/services/audio';
 
@@ -54,13 +54,44 @@ describe('a real instrument', () => {
     expect(heading()).toBe('Then play on the screen');
     expect(done).toHaveBeenCalledTimes(1);
   });
+  it('is let go of: the microphone off, and what was heard with it', async () => {
+    show(HearIt);
+    listen();
+    await heard(69);
+    await click('No piano here');
+    expect(useMic.getState().state.kind).toBe('off');
+    expect(heading()).toBe('Then play on the screen');
+    expect(all('.ft-heard [data-on]')).toEqual([]);
+  });
+  it('that was heard, and no longer is, says so', async () => {
+    // Asked for again, it is there after all.
+    show(HearIt);
+    await click('Microphone');
+    listen();
+    await heard(69);
+    act(() => setMic({ kind: 'problem', problem: 'ended' }));
+    expect(heading()).toBe('It has stopped listening');
+  });
+  it('is asked for once: without a guitar to tune, there is none to hear', async () => {
+    useAppStore.setState({ instrument: 'guitar' });
+    show(TuneIt);
+    await click('No guitar here');
+    cleanup();
+    const done = show(HearIt);
+    expect(heading()).toBe('Then play on the screen');
+    expect(done).toHaveBeenCalledTimes(1);
+  });
   it('that has strings is tuned first', async () => {
     useAppStore.setState({ instrument: 'guitar' });
     const done = show(TuneIt);
     await click('Open the tuner');
     expect(useTunerRequest.getState().open).toBe(true);
     act(closeTuner);
-    expect(heading()).toBe('✓Six strings in tune?');
+    // The tuner says nothing of what it heard: the learner does.
+    expect(heading()).toBe('Are all six in tune?');
+    expect(done).not.toHaveBeenCalled();
+    await click('Yes, all six');
+    expect(heading()).toBe('✓Six strings in tune');
     expect(done).toHaveBeenCalledTimes(1);
   });
 });

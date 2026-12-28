@@ -2,7 +2,17 @@ import { LESSONS } from '../lesson/place';
 import { READY, REVIEWS } from '../practice/skills';
 import { useWords } from '../words';
 import { COURSE, lessonsIn, levelAfter, LEVELS } from './course';
-import { begin, openPractice, play, showGrade, showLevel, toTitle, useCourse, useFront } from './front';
+import {
+  begin,
+  openPractice,
+  play,
+  showGrade,
+  showLevel,
+  toTitle,
+  useCourse,
+  useFront,
+  useSteps,
+} from './front';
 import { Grades } from './Grades';
 import { ODE } from './ode';
 
@@ -13,7 +23,7 @@ import { ODE } from './ode';
  */
 export function Here({ picked }: { picked: number | null }) {
   const { w } = useWords();
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   const note = useFront((s) => s.note);
   const { level, grade, places, done, part, next } = useCourse();
   const at = picked ?? next;

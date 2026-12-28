@@ -11,9 +11,11 @@ import {
 } from './course';
 import {
   GRADES,
+  OWN_IDS,
   PRACTICES,
   STEPS,
   type Grade,
+  type Kept as Written,
   type PracticeId,
   type Practised,
   type Step,
@@ -48,11 +50,11 @@ export function kept(was: Kept | undefined, day: number, slips: number, screens:
   return [day, early || slips > screens ? was[1] : Math.min(was[1] + 1, SPACES.length - 1)];
 }
 /** What was saved of it, each on its own. */
-export function readWhen(saved: unknown): When {
+export function readWhen(saved: unknown): Written<Kept> {
   const all = Object.entries(saved && typeof saved === 'object' ? saved : {});
   const good = (v: unknown): v is Kept =>
     Array.isArray(v) && v.length === 2 && v.every(Number.isInteger) && v[0] > 0 && v[1] in SPACES;
-  return Object.fromEntries(all.filter(([id, v]) => good(v) && PRACTICES.some((s) => s.id === id)));
+  return Object.fromEntries(all.filter(([id, v]) => good(v) && OWN_IDS.some((own) => own === id)));
 }
 
 const SLOTS = ['warm', 'again', 'owed', 'lesson', 'with', 'song'] as const;

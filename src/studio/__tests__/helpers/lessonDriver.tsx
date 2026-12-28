@@ -68,10 +68,14 @@ export const click = async (name: string | RegExp) => {
   });
 };
 /** Keys or frets, one after another. */
+/** Where it is asked for, if it is; else the first place that has it. */
 export const press = async (...notes: number[]) => {
   for (const n of notes)
     await act(async () => {
-      fireEvent.click(document.querySelector(`.ft-board [data-midi="${n}"]`)!, { detail: 0 });
+      const key = `.ft-board [data-midi="${n}"]`;
+      fireEvent.click(document.querySelector(`${key}[data-target]`) ?? document.querySelector(key)!, {
+        detail: 0,
+      });
     });
 };
 export const up = (notes: readonly number[], low = 60) => notes.map((n) => low + n);

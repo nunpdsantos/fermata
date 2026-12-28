@@ -5,9 +5,9 @@ import { PACES } from '../lesson/staff';
 import type { Player } from '../lesson/usePlayer';
 import { usePhrases } from '../lesson/usePhrases';
 import { useWords } from '../words';
-import { HANDS, spanOf, type Fingered, type Together, type Way } from './hands';
+import { HANDS, isPlayed, isStandard, nameOf, spanOf, type Fingered, type Together, type Way } from './hands';
 import { LookAt } from './LookAt';
-import { HearIt, TuneIt } from './OwnInstrument';
+import { HearIt, InStandardTuning, TuneIt } from './OwnInstrument';
 import type { Screens } from './Practice';
 import type { HandStep } from './skills';
 import { Which } from './Which';
@@ -26,6 +26,7 @@ export function useHands(step: HandStep, player: Player): Screens {
   const { w } = useWords();
   const say = usePhrases();
   const way = player.piano ? 'piano' : 'guitar';
+  const retune = !player.piano && !isStandard(player.opens);
   /** A line, its fingers, and what the instrument has to have in view for it. */
   const line = ({
     under,
@@ -47,7 +48,10 @@ export function useHands(step: HandStep, player: Player): Screens {
   });
   return Object.fromEntries(
     HANDS[step][way].map((it, i): [string, Exclude<Screens[string], false>] => {
-      const id = it.is + i;
+      const id = nameOf(it, i);
+      // Strings and frets are written down for a guitar tuned as most are.
+      if (retune && (isPlayed(it) || it.is === 'tune'))
+        return [id, (props) => <InStandardTuning key={id} {...props} />];
       switch (it.is) {
         case 'tune':
           return [id, (props) => <TuneIt key={id} {...props} />];
@@ -113,7 +117,7 @@ export function useHands(step: HandStep, player: Player): Screens {
                 {...props}
                 {...tune}
                 label={w('At your own pace', 'Ao teu ritmo', 'A tu ritmo')}
-                ask={w(...it.ask)}
+                ask={it.ask && w(...it.ask)}
                 copy={it.copy && w(...it.copy)}
                 fingers={fingers}
                 span={span}
@@ -134,6 +138,7 @@ export function useHands(step: HandStep, player: Player): Screens {
                 key={id}
                 {...props}
                 label={say.time.label}
+                ask={it.ask && w(...it.ask)}
                 copy={it.copy && w(...it.copy)}
                 tunes={[{ ...tune, span }]}
                 fingers={fingers}

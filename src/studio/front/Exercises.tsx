@@ -4,7 +4,7 @@ import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
 import { coreIn, nextIn, SKILLS } from '../practice/skills';
 import { useWords } from '../words';
-import { showDrills, showSkill, useCourse, useFilled, useFront } from './front';
+import { showDrills, showSkill, useCourse, useFilled, useSteps } from './front';
 import { Grades } from './Grades';
 import './front.css';
 
@@ -17,7 +17,7 @@ export default function Exercises() {
   const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('drills');
   const { grade, practice } = useCourse();
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   const filled = useFilled();
   const all = SKILLS.map((skill) => ({ skill, own: coreIn(skill, grade) })).filter(({ own }) => own.length);
   return (

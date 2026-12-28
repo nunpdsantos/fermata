@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useWords } from '../words';
 import { after } from './excerpt';
 import { EARNED, lessonsIn, type SongId } from './course';
-import { showSong, useCourse, useFront } from './front';
+import { showSong, useCourse, useFront, useSteps } from './front';
 import { PRACTICES, type Grade } from '../practice/skills';
 import { useLesson } from '../lesson/place';
 
@@ -15,7 +15,7 @@ export const useEarned = () => {
 /** Of a grade's lessons and exercises, how many have been done, and how many there are. */
 export function useGraded() {
   const { done } = useCourse();
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   return (g: Grade) => {
     // What the grade asks for, its review too; what is extra counts on its own list.
     const [lessons, own] = [lessonsIn(g), PRACTICES.filter((s) => s.grade === g && !s.extra)];

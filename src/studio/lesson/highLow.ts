@@ -92,6 +92,14 @@ export function placed(
   return { notes: stops.map((s) => named(s.n)), stops };
 }
 
+/** With them every open string there is. */
+export function withOpens({ notes, stops }: Voicing, opens: readonly number[], capo: number): Voicing {
+  const more = opens
+    .map((n, row) => ({ row, fret: capo, n: n + capo }))
+    .filter((s) => !stops.some((x) => x.row === s.row && x.fret === s.fret));
+  return { notes: [...notes, ...more.map((s) => tone(s.n))], stops: [...stops, ...more] };
+}
+
 /** From one finger to another a hand reaches so many frets near the nut. */
 const REACH = 4;
 /**

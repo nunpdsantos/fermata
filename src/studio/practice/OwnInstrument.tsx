@@ -1,25 +1,31 @@
 import { useEffect, useState } from 'react';
+import { create } from 'zustand';
 import { confirmMic } from '../../components/tuner/micAsk';
 import { openTuner, useTunerRequest } from '../../components/tuner/tunerRequest';
 import { subscribeExternalNotes } from '../../services/externalNotes';
 import { micOff, useMic } from '../../services/microphone/micSwitch';
 import { microphoneSupported } from '../../services/microphone/support';
 import { midiSupported, turnMidiKeyboard, useMidiStatus } from '../../services/midi/midiStatus';
+import { useAppStore } from '../../state/store';
 import { Actions, Page, type Action, type StepProps } from '../lesson/parts';
 import { tone } from '../music';
 import { useWords } from '../words';
+import { STRINGS } from './hands';
 import './hands.css';
 
 /** The last few notes heard, the newest last. */
 const KEPT = 5;
-/** The open strings, from the thickest: the sixth. */
-const STRINGS = [40, 45, 50, 55, 59, 64];
+/** They have said they have no instrument of their own: they are not asked twice. Not kept: another day they may. */
+const useWithout = create<{ piano?: boolean; guitar?: boolean }>(() => ({}));
 const Microphone = () => <i className="mic-switch-icon" aria-hidden="true" />;
 
 /** What to call it, and the way on for whoever has none. */
 function useOwn(piano: boolean) {
   const { w } = useWords();
+  const way = piano ? 'piano' : 'guitar';
   return {
+    without: !!useWithout((s) => s[way]),
+    have: (it: boolean) => useWithout.setState({ [way]: !it }),
     none: piano
       ? w('No piano here', 'Não tenho piano', 'No tengo piano')
       : w('No guitar here', 'Não tenho guitarra', 'No tengo guitarra'),
@@ -33,43 +39,57 @@ export function TuneIt({ player, done }: StepProps) {
   const { w, noteName } = useWords();
   const own = useOwn(player.piano);
   const open = useTunerRequest((s) => s.open);
-  const [went, setWent] = useState<'' | 'tuner' | 'none'>('');
-  const tuned = went === 'tuner' && !open;
-  const items: Action[] = [
-    {
-      id: 'tuner',
-      label: tuned
+  const [went, setWent] = useState<'' | 'tuner' | 'tuned' | 'none'>('');
+  // Closed again, the tuner says nothing of what was heard: whoever tuned does.
+  const asked = went === 'tuner' && !open;
+  const tuned = went === 'tuned';
+  const tuner: Action = {
+    id: 'tuner',
+    label:
+      asked || tuned
         ? w('Tune again', 'Afinar outra vez', 'Afinar otra vez')
         : w('Open the tuner', 'Abrir o afinador', 'Abrir el afinador'),
-      sign: null,
-      on: open,
-      run: () => {
-        setWent('tuner');
-        done();
-        openTuner();
-      },
+    sign: null,
+    on: open,
+    run: () => {
+      setWent('tuner');
+      own.have(true);
+      openTuner();
     },
-    {
-      id: 'none',
-      label: own.none,
-      sign: null,
-      on: went === 'none',
-      run: () => {
-        setWent('none');
-        done();
-      },
+  };
+  const none: Action = {
+    id: 'none',
+    label: own.none,
+    sign: null,
+    on: went === 'none',
+    run: () => {
+      setWent('none');
+      own.have(false);
+      done();
     },
-  ];
+  };
+  const yes: Action = {
+    id: 'yes',
+    label: w('Yes, all six', 'Sim, todas', 'Sí, las seis'),
+    sign: null,
+    run: () => {
+      setWent('tuned');
+      done();
+    },
+  };
+  const items = asked ? [yes, tuner, none] : [tuner, none];
   return (
     <Page
       label={w('Your own guitar', 'A tua guitarra', 'Tu guitarra')}
       verdict={tuned ? 'right' : undefined}
       title={
         tuned
-          ? w('Six strings in tune?', 'Seis cordas afinadas?', '¿Seis cuerdas afinadas?')
-          : went === 'none'
-            ? own.instead
-            : w('First, tune your guitar', 'Primeiro, afina a guitarra', 'Primero, afina la guitarra')
+          ? w('Six strings in tune', 'Seis cordas afinadas', 'Seis cuerdas afinadas')
+          : asked
+            ? w('Are all six in tune?', 'Estão as seis afinadas?', '¿Están afinadas las seis?')
+            : went === 'none'
+              ? own.instead
+              : w('First, tune your guitar', 'Primeiro, afina a guitarra', 'Primero, afina la guitarra')
       }
       copy={
         tuned
@@ -101,7 +121,7 @@ export function TuneIt({ player, done }: StepProps) {
         </ol>
       }
     >
-      <Actions player={player} call={!went} items={items} />
+      <Actions player={player} call={!went || asked} items={items} />
     </Page>
   );
 }
@@ -118,9 +138,12 @@ export function HearIt({ player, done }: StepProps) {
   const mic = useMic((s) => s.state.kind);
   const midi = useMidiStatus();
   const [heard, setHeard] = useState<readonly number[]>([]);
-  const [none, setNone] = useState(false);
+  // Asked and answered already: straight on, on the screen.
+  const [none, setNone] = useState(own.without);
   const cable = midi.state === 'on';
   const on = mic === 'on' || cable;
+  /** Neither way to hear it is in this browser. */
+  const deaf = !mics && !(cables && player.piano);
   useEffect(
     () =>
       subscribeExternalNotes(({ midi: n, on: starts }) => {
@@ -132,9 +155,9 @@ export function HearIt({ player, done }: StepProps) {
   );
   const got = heard.length > 0;
   useEffect(() => {
-    if (got) done();
+    if (got || none) done();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, at the first note
-  }, [got]);
+  }, [got, none]);
   const last = heard.at(-1);
   return (
     <Page
@@ -143,20 +166,24 @@ export function HearIt({ player, done }: StepProps) {
           ? w('Your own piano', 'O teu piano', 'Tu piano')
           : w('Your own guitar', 'A tua guitarra', 'Tu guitarra')
       }
-      verdict={got ? 'right' : undefined}
+      verdict={got && on ? 'right' : undefined}
       title={
-        last !== undefined
+        last !== undefined && on
           ? w('It heard ', 'Ouviu ', 'Ha oído ') + noteName(tone(last - 60))
           : none
             ? own.instead
-            : on
-              ? w('Now play any note', 'Agora toca uma nota', 'Ahora toca una nota')
-              : player.piano
-                ? w('Let it hear your piano', 'Deixa-a ouvir o teu piano', 'Que oiga tu piano')
-                : w('Let it hear your guitar', 'Deixa-a ouvir a guitarra', 'Que oiga tu guitarra')
+            : got
+              ? w('It has stopped listening', 'Deixou de ouvir', 'Ha dejado de oír')
+              : deaf
+                ? w('This browser cannot listen', 'Este browser não ouve', 'Este navegador no oye')
+                : on
+                  ? w('Now play any note', 'Agora toca uma nota', 'Ahora toca una nota')
+                  : player.piano
+                    ? w('Let it hear your piano', 'Deixa-a ouvir o teu piano', 'Que oiga tu piano')
+                    : w('Let it hear your guitar', 'Deixa-a ouvir a guitarra', 'Que oiga tu guitarra')
       }
       copy={
-        got
+        got && on
           ? w(
               'What you play there counts in every lesson.',
               'O que lá tocas conta em todas as aulas.',
@@ -164,21 +191,37 @@ export function HearIt({ player, done }: StepProps) {
             )
           : none
             ? own.all
-            : on
-              ? mic === 'on'
-                ? w(
-                    'One at a time, and let each one ring.',
-                    'Uma de cada vez, e deixa-a soar.',
-                    'De una en una, y déjala sonar.',
-                  )
-                : midi.devices.length
-                  ? midi.devices[0]
-                  : w('No keyboard found yet.', 'Ainda sem teclado ligado.', 'Aún no hay teclado conectado.')
-              : w(
-                  'The sound never leaves this device.',
-                  'O som nunca sai deste aparelho.',
-                  'El sonido nunca sale de este aparato.',
+            : got
+              ? w(
+                  'Turn it on again to go on with it.',
+                  'Liga outra vez para continuar.',
+                  'Actívalo otra vez para seguir.',
                 )
+              : deaf
+                ? w(
+                    'Play on the screen, or try another browser.',
+                    'Toca no ecrã, ou tenta com outro browser.',
+                    'Toca en pantalla, o prueba otro navegador.',
+                  )
+                : on
+                  ? mic === 'on'
+                    ? w(
+                        'One at a time, and let each one ring.',
+                        'Uma de cada vez, e deixa-a soar.',
+                        'De una en una, y déjala sonar.',
+                      )
+                    : midi.devices.length
+                      ? midi.devices[0]
+                      : w(
+                          'No keyboard found yet.',
+                          'Ainda sem teclado ligado.',
+                          'Aún no hay teclado conectado.',
+                        )
+                  : w(
+                      'The sound never leaves this device.',
+                      'O som nunca sai deste aparelho.',
+                      'El sonido nunca sale de este aparato.',
+                    )
       }
       call={on && !got}
       stage={
@@ -193,7 +236,7 @@ export function HearIt({ player, done }: StepProps) {
     >
       <Actions
         player={player}
-        call={!on && !got && !none}
+        call={!on && !none}
         items={[
           ...(mics
             ? [
@@ -202,7 +245,12 @@ export function HearIt({ player, done }: StepProps) {
                   label: w('Microphone', 'Microfone', 'Micrófono'),
                   on: mic === 'on',
                   sign: <Microphone />,
-                  run: () => (mic === 'on' || mic === 'asking' ? micOff() : confirmMic()),
+                  run: () => {
+                    setNone(false);
+                    own.have(true);
+                    if (mic === 'on' || mic === 'asking') micOff();
+                    else confirmMic();
+                  },
                 },
               ]
             : []),
@@ -219,13 +267,60 @@ export function HearIt({ player, done }: StepProps) {
             : []),
           {
             id: 'none',
-            label: own.none,
+            label: deaf ? w('Play on the screen', 'Tocar no ecrã', 'Tocar en pantalla') : own.none,
             on: none,
             sign: null,
             run: () => {
+              // Nothing is left listening, and nothing heard before stands for them.
+              micOff();
+              if (cable) void turnMidiKeyboard(false);
+              setHeard([]);
+              own.have(false);
               setNone(true);
-              done();
             },
+          },
+        ]}
+      />
+    </Page>
+  );
+}
+
+/** Strings tuned another way: these places and fingers would play other notes. */
+export function InStandardTuning({ player }: StepProps) {
+  const { w, noteName } = useWords();
+  return (
+    <Page
+      label={w('Your guitar', 'A tua guitarra', 'Tu guitarra')}
+      title={w('First, standard tuning', 'Primeiro, a afinação normal', 'Primero, la afinación normal')}
+      copy={w(
+        'These fingers are written for it.',
+        'Estes dedos estão escritos para ela.',
+        'Estos dedos están escritos para ella.',
+      )}
+      stage={
+        <ol
+          className="ft-heard"
+          data-strings
+          aria-label={w('The six strings', 'As seis cordas', 'Las seis cuerdas')}
+        >
+          {STRINGS.map((n, i) => (
+            <li key={n}>
+              <span>{noteName(tone(n - 60))}</span>
+              <small>{STRINGS.length - i}</small>
+            </li>
+          ))}
+        </ol>
+      }
+    >
+      <Actions
+        player={player}
+        call
+        items={[
+          {
+            id: 'standard',
+            label: w('Use standard tuning', 'Usar a afinação normal', 'Usar la afinación normal'),
+            sign: null,
+            run: () => useAppStore.getState().setGuitarTuningId('standard'),
           },
         ]}
       />

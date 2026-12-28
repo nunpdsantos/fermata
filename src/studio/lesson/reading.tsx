@@ -412,7 +412,7 @@ export function ReadLine({
   const slipped = useContext(Slips);
   const [found, setFound] = useState(lines.length > 1 ? mark.from : 0);
   const [misses, setMisses] = useState(0);
-  const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
+  const [last, setLast] = useState<{ n: number; ok: boolean; elsewhere?: boolean } | null>(null);
   /** Where the notes to play stand in the line, rests left out, and what is tied to the note before. */
   const spots = notes.flatMap((n, i) => (n === null || ties?.includes(i) ? [] : [i]));
   const tune = spots.map((i) => octave.at(notes[i]!));
@@ -466,13 +466,13 @@ export function ReadLine({
       />
     );
   };
-  function tap(n: number) {
+  function tap(n: number, elsewhere?: boolean) {
     player.stop();
     if (want === undefined) return;
-    const ok = n === want;
+    const ok = n === want && !elsewhere;
     // `Page` tells of the first miss in a row; to find a level each of them counts.
     if (!ok && misses && alone) slipped();
-    setLast({ n, ok });
+    setLast({ n, ok, elsewhere });
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
     setFound(found + 1);
@@ -508,7 +508,13 @@ export function ReadLine({
         finished
           ? wonCopy
           : slip !== null
-            ? !way && say(slip - octave.low, want! - octave.low)
+            ? last?.elsewhere
+              ? w(
+                  'The same note, but on another string.',
+                  'A mesma nota, mas noutra corda.',
+                  'La misma nota, pero en otra cuerda.',
+                )
+              : !way && say(slip - octave.low, want! - octave.low)
             : (help.copy ?? (!found && copy))
       }
       call={!finished}
@@ -531,9 +537,15 @@ export function ReadLine({
             guides={help.board}
             mark={
               last && !finished
-                ? { n: last.n, sign: slip !== null && way ? arrow : name(last.n), wrong: !last.ok }
+                ? {
+                    n: last.n,
+                    sign: slip !== null && way ? arrow : name(last.n),
+                    wrong: !last.ok,
+                    elsewhere: last.elsewhere,
+                  }
                 : undefined
             }
+            strict={!!fingers?.stops}
             onTap={tap}
           />
         )
@@ -694,11 +706,11 @@ export function InTime({
     const n = octave.tone(tune.notes[i]);
     if (n) player.strike(n, seconds, 0.75);
   };
-  function hit(n: number, when: number) {
+  function hit(n: number, when: number, elsewhere?: boolean) {
     const t = (when - player.began()) / 1000;
     const early = !on || t < (leadOf(tune) - 0.5 * gridOf(tune)) * gap;
     if (!early) {
-      played.current = [...played.current, { t, n: n - octave.low }];
+      played.current = [...played.current, { t, n: elsewhere ? NaN : n - octave.low }];
       const result = tell(tune, gap);
       see((was) => [...new Set([...was, ...result.notes.flatMap((ok, i) => (ok ? [i] : []))])]);
       const beat = result.hits.at(-1)?.beat ?? 0;
@@ -823,7 +835,8 @@ export function InTime({
             finger={fingerAt(turn, fingers)}
             lit={[]}
             guides={help.board}
-            onTap={(n) => hit(n, performance.now())}
+            strict={!!fingers?.stops}
+            onTap={(n, elsewhere) => hit(n, performance.now(), elsewhere)}
           />
         )
       }

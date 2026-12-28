@@ -22,7 +22,7 @@ import {
   type Hand,
   type Tap,
 } from './duet';
-import { placed } from './highLow';
+import { placed, withOpens } from './highLow';
 import type { Look } from './layOut';
 import { Actions, Page, type Action, type StepProps } from './parts';
 import { Bookmark, Slips } from './place';
@@ -79,6 +79,7 @@ function usePlace(player: Player, duet: Duet) {
     hold: piano ? ([low + under, low + over] as [number, number]) : (frets as unknown as [number, number]),
     show,
     grip: show,
+    guides: (notes: readonly number[]) => (piano ? show(notes) : withOpens(show(notes), opens, 0)),
     /** What is played on a beat, each note on a string of its own; anything else, the nearest the nut. */
     strung: (notes: readonly number[], beat?: number): Voicing => {
       if (!strings) return show(notes);

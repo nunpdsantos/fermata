@@ -235,11 +235,34 @@ const Pluck = ({ x, y }: Turned) => (
     ))}
   </>
 );
-/** The first frets: a finger just before each, and the thumb behind the neck, across from the second. */
-const Fret = ({ x, y }: Turned) => (
+/** Along the strings, the guitar cut across: the forearm on its edge, the wrist straight and off the wood. */
+const Arm = () => (
   <>
     <Thing>
-      <path d={`M${x(28)} ${y(0)} V${y(5)}`} strokeWidth={6} />
+      <path d="M92 106 H288 V140 H92 Q84 140 84 132 V114 Q84 106 92 106 Z" />
+    </Thing>
+    <g fill="currentColor">
+      {STRINGS.map((i) => (
+        <circle key={i} cx={176 + i * 15} cy={90} r={3.6 - i * 0.3} />
+      ))}
+    </g>
+    <Limb d="M12 124 L152 68" wide={20} />
+    <Limb d="M152 68 Q178 50 198 56" wide={20} />
+    <Limb d="M196 54 Q232 56 236 84" wide={11} />
+    <Limb d="M188 60 Q216 64 220 84" wide={11} />
+    <Limb d="M160 66 Q172 74 180 84" wide={12} />
+    <Hint d="M134 90 V104" />
+    <Hint d="M44 92 L148 50" />
+    <circle cx={92} cy={105} r={5} fill="var(--ft-green)" />
+  </>
+);
+/** Where a finger stands, just before the fret that many along. */
+const before = (i: number) => 28 + 62 * i - 17;
+/** Four frets and the six strings: from the nut, or from the fret `from`, which are then numbered. */
+const Neck = ({ x, y, from }: Turned & { from?: number }) => (
+  <>
+    <Thing>
+      <path d={`M${x(28)} ${y(0)} V${y(5)}`} strokeWidth={from ? 2 : 6} />
       {[1, 2, 3, 4].map((i) => (
         <path key={i} d={`M${x(28 + 62 * i)} ${y(0)} V${y(5)}`} />
       ))}
@@ -247,7 +270,7 @@ const Fret = ({ x, y }: Turned) => (
     {STRINGS.map((i) => (
       <line
         key={i}
-        x1={x(28)}
+        x1={x(from ? 10 : 28)}
         x2={x(290)}
         y1={y(i)}
         y2={y(i)}
@@ -255,6 +278,18 @@ const Fret = ({ x, y }: Turned) => (
         strokeWidth={3.4 - i * 0.45}
       />
     ))}
+    {from !== undefined &&
+      [0, 1, 2, 3].map((i) => (
+        <text key={i} x={x(28 + 62 * i + 31)} y={146} textAnchor="middle" fontSize={15} fill="currentColor">
+          {from + i}
+        </text>
+      ))}
+  </>
+);
+/** The first frets, or from the fifth on: a finger just before each, and the thumb behind the neck, across from the second. */
+const Fret = ({ x, y, from }: Turned & { from?: number }) => (
+  <>
+    <Neck x={x} y={y} from={from} />
     <ellipse
       cx={x(134)}
       cy={75}
@@ -266,8 +301,85 @@ const Fret = ({ x, y }: Turned) => (
       strokeDasharray="6 5"
     />
     {[1, 2, 3, 4].map((i) => (
-      <Dot key={i} x={x(28 + 62 * i - 17)} y={y(4)} text={String(i)} />
+      <Dot key={i} x={x(before(i))} y={y(4)} text={String(i)} />
     ))}
+  </>
+);
+/** F: the first finger lies over the two thinnest strings, the second and the third each hold one. */
+const Barre = ({ x, y }: Turned) => (
+  <>
+    <Neck x={x} y={y} />
+    <line
+      x1={x(before(1))}
+      x2={x(before(1))}
+      y1={y(4)}
+      y2={y(5)}
+      stroke="var(--ft-green)"
+      strokeWidth={24}
+      strokeLinecap="round"
+    />
+    <text
+      x={x(before(1))}
+      y={(y(4) + y(5)) / 2 + 5}
+      textAnchor="middle"
+      fontSize={15}
+      fontWeight={700}
+      fill="var(--bg)"
+    >
+      1
+    </text>
+    <Dot x={x(before(2))} y={y(3)} text="2" />
+    <Dot x={x(before(3))} y={y(2)} text="3" />
+  </>
+);
+/** Along the thinnest string: the first finger from fret 3 to fret 5, without leaving it. */
+const Move = ({ x, y }: Turned) => {
+  const away = y(5) > 75 ? -1 : 1;
+  const [a, b, top] = [before(1), before(3), y(5) + away * 34];
+  return (
+    <>
+      <Neck x={x} y={y} from={3} />
+      <Hint
+        d={`M${x(a + 14)} ${y(5) + away * 14} Q${x((a + b) / 2)} ${top} ${x(b - 16)} ${y(5) + away * 16}`}
+      />
+      <path
+        d={`M${x(b - 28)} ${y(5) + away * 17} L${x(b - 14)} ${y(5) + away * 14} L${x(b - 20)} ${y(5) + away * 28}`}
+        fill="none"
+        stroke="var(--ft-green)"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      <Dot x={x(a)} y={y(5)} text="1" faint />
+      <Dot x={x(b)} y={y(5)} text="1" />
+    </>
+  );
+};
+/** One string from the side, twice: a finger comes down on it like a hammer; a finger pulls it as it leaves. */
+const Hammer = () => (
+  <>
+    <Thing>
+      <path d="M14 108 H140 M160 108 H286" />
+      <path d="M14 122 H140 V136 H14 Z M160 122 H286 V136 H160 Z" />
+      <path d="M104 122 V116 M250 122 V116" strokeWidth={5} />
+    </Thing>
+    <Limb d="M26 28 Q70 22 82 62" wide={18} />
+    <Limb d="M172 40 Q216 34 230 96" wide={18} />
+    <Hint d="M82 78 V100" />
+    <path
+      d="M74 92 L82 103 L90 92"
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
+    <Hint d="M246 92 Q266 84 268 58" />
+    <path
+      d="M259 66 L268 54 L276 67"
+      fill="none"
+      stroke="var(--ft-green)"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
   </>
 );
 /** Four bars, two of them in hand, and three times round. */
@@ -323,8 +435,18 @@ export function Drawing({ name }: { name: Picture }) {
         <GuitarSit />
       ) : name === 'pluck' ? (
         <Pluck {...turned} />
+      ) : name === 'arm' ? (
+        <Arm />
       ) : name === 'fret' ? (
         <Fret {...turned} />
+      ) : name === 'fifth' ? (
+        <Fret {...turned} from={5} />
+      ) : name === 'barre' ? (
+        <Barre {...turned} />
+      ) : name === 'move' ? (
+        <Move {...turned} />
+      ) : name === 'hammer' ? (
+        <Hammer />
       ) : (
         <Slow />
       )}

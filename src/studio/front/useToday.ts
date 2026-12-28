@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../state/store';
 import { LESSONS, useLesson } from '../lesson/place';
-import { PRACTICES, skillOf } from '../practice/skills';
+import { ownId, PRACTICES, skillOf } from '../practice/skills';
 import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
 import { COURSE, FOR_PLAYERS, LEVELS, type SongId } from './course';
@@ -45,6 +45,7 @@ export function useThing() {
   const { w } = useWords();
   const stepName = useStepName();
   const left = useFront((s) => s.left);
+  const guitar = useAppStore((s) => s.instrument !== 'piano');
   const songs = useFront((s) => s.places);
   const note = useFront((s) => s.note);
   const { places, part } = useCourse();
@@ -77,7 +78,7 @@ export function useThing() {
               : skill
                 ? w(...skill.name)
                 : w('To finish', 'Para terminar', 'Para terminar'),
-        on: left[step.id] && on,
+        on: left[ownId(step.id, guitar)] && on,
         open: () => openPractice(step.id),
       };
     }

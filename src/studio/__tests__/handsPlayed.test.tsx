@@ -10,8 +10,8 @@ import { useFront } from '../front/front';
 import { linesOf, pressesOf, typed, wholeOf } from '../lesson/duet';
 import { PACES } from '../lesson/staff';
 import HandPractice from '../practice/HandPractice';
-import { HANDS, type Way } from '../practice/hands';
-import type { HandStep } from '../practice/skills';
+import { HANDS, type Fingered, type Way } from '../practice/hands';
+import { ownId, type HandStep } from '../practice/skills';
 import { useStudio } from '../session';
 import { all, click, copy, heading, perform, performTwo, press, ready, reset } from './helpers/lessonDriver';
 
@@ -22,6 +22,7 @@ beforeEach(() => {
     steps: {},
     passed: [],
     left: {},
+    parts: {},
     practice: null,
     played: true,
     past: true,
@@ -48,8 +49,9 @@ describe.each(['piano', 'guitar'] as const)('hands on the %s', (way) => {
     const screens = HANDS[step][way];
     for (const [i, it] of screens.entries()) {
       const at = `${step} ${way} ${i}`;
-      expect(ready(), at).toBe(false);
-      if (it.is === 'tune' || it.is === 'hear') await click(/^No (piano|guitar) here/);
+      // Without a guitar to tune there is none to hear, and nobody asks again.
+      expect(ready(), at).toBe(it.is === 'hear' && way === 'guitar');
+      if (it.is === 'tune' || it.is === 'hear') await click(/^(No guitar here|Play on the screen)/);
       else if (it.is === 'look') for (const box of screen.getAllByRole('checkbox')) await tick(box);
       else if (it.is === 'which') for (const _ of NAMES[way]) await tick(fingers()[asked(way)]);
       else if ('right' in it) {
@@ -73,7 +75,8 @@ describe.each(['piano', 'guitar'] as const)('hands on the %s', (way) => {
       expect(ready(), `${at}: ${heading()}`).toBe(true);
       await click(/^(Next|Done)/);
     }
-    expect(useFront.getState().steps).toEqual({ [`hand.${step}`]: 1 });
+    // The other instrument's is still to come.
+    expect(useFront.getState().steps).toEqual({ [ownId(`hand.${step}`, way === 'guitar')]: 1 });
   });
 });
 
@@ -95,6 +98,58 @@ describe('which finger is which', () => {
     await tick(fingers()[first]);
     expect(ready()).toBe(true);
     expect(heading()).toBe('✓You know them all');
+  });
+});
+describe('a step for the hands', () => {
+  const skip = () => click(/^(Next|Done)/);
+  it('is not done by its last checklist alone, and opens again at what is still to play', async () => {
+    start('fingers', 'piano');
+    for (let i = 0; i < 3; i++) await skip();
+    for (const box of screen.getAllByRole('checkbox')) await tick(box);
+    expect(ready()).toBe(true);
+    // Taken back, the screen is not done either.
+    await tick(screen.getAllByRole('checkbox')[0]);
+    expect(ready()).toBe(false);
+    await skip();
+    expect(useFront.getState()).toMatchObject({ steps: {}, passed: ['hand.fingers'], practice: null });
+    cleanup();
+    start('fingers', 'piano');
+    await skip();
+    const line = HANDS.fingers.piano[1] as Fingered;
+    for (const n of line.notes) await press(60 + n!);
+    cleanup();
+    start('fingers', 'piano');
+    expect(heading()).toMatch(/^Count to 4/);
+    await perform('Start', HANDS.fingers.piano[2] as Fingered, PACES[0], { low: 60 });
+    expect(useFront.getState()).toMatchObject({ steps: { 'hand.fingers': 1 }, parts: {} });
+  });
+  it('is another on the other instrument: it begins at its own first screen', async () => {
+    start('scale', 'piano');
+    for (let i = 0; i < 3; i++) await skip();
+    act(() => useAppStore.setState({ instrument: 'guitar' }));
+    expect(heading()).toBe('On the neck: fingers 1 to 4');
+    act(() => useAppStore.setState({ instrument: 'piano' }));
+    expect(heading()).toMatch(/^Count to 4/);
+  });
+  it('asks for standard tuning first, where strings and frets are written down', async () => {
+    useAppStore.setState({ guitarTuningId: 'drop-d' });
+    start('left', 'guitar');
+    expect(heading()).toBe('First, standard tuning');
+    await click('Use standard tuning');
+    expect(useAppStore.getState().guitarTuningId).toBe('standard');
+    expect(heading()).toBe('i and m, as in walking');
+  });
+  it('along one string: the same note on another string is told apart', async () => {
+    start('leap', 'guitar');
+    const fret = (row: number, n: number) =>
+      document.querySelector<HTMLElement>(`.ft-board [data-row="${row}"][data-midi="${n}"]`)!;
+    const down = (it: HTMLElement) => act(async () => void fireEvent.click(it, { detail: 0 }));
+    await down(fret(4, 67));
+    expect(copy()).toBe('The same note, but on another string.');
+    expect(fret(4, 67).dataset.mark).toBe('wrong');
+    expect(fret(5, 67).dataset.mark).toBeUndefined();
+    await down(fret(5, 67));
+    expect(heading()).toBe('And the next');
   });
 });
 describe('what to look at', () => {

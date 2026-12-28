@@ -6,7 +6,7 @@ import { tone } from '../music';
 import { useWords } from '../words';
 import { REVIEWS } from '../practice/skills';
 import { CLIMB, COURSE, LEVELS } from './course';
-import { openPractice, showCourse, showNames, useCourse, useFilled, useFront } from './front';
+import { openPractice, showCourse, showNames, useCourse, useFilled, useSteps } from './front';
 import { Here } from './Here';
 import './front.css';
 
@@ -25,7 +25,7 @@ export default function Path() {
   /** One touched in another grade is not here. */
   const picked = touched !== null && LEVELS[COURSE[touched].level].grade === grade ? touched : null;
   const filled = useFilled();
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   const review = REVIEWS.find((x) => x.grade === grade)!;
   const at = picked ?? next;
   return (

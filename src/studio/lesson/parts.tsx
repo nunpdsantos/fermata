@@ -38,6 +38,8 @@ export interface StepProps {
   player: Player;
   /** The step has been done: "Next" steps forward. */
   done: () => void;
+  /** What had been ticked no longer is. */
+  undone?: () => void;
 }
 export type Verdict = 'right' | 'wrong';
 interface PageProps {
@@ -124,6 +126,7 @@ export function Instrument({
   flats,
   guides,
   onTap,
+  strict,
 }: {
   player: Player;
   grip: Voicing;
@@ -143,8 +146,10 @@ export function Instrument({
   flats?: readonly number[];
   /** Notes to find one's way from. */
   guides?: Voicing;
-  /** A key or fret was played. */
-  onTap?: (n: number) => void;
+  /** A key or fret was played; `elsewhere`: the note to play next, but not where it is asked for. */
+  onTap?: (n: number, elsewhere?: boolean) => void;
+  /** Where on the neck is what is being learnt: the same note on another string is not it. */
+  strict?: boolean;
 }) {
   // A real instrument answers too: a MIDI keyboard, or the microphone while its switch is on.
   const played = useRef(onTap);
@@ -175,8 +180,9 @@ export function Instrument({
       named={spelled(flats)}
       canReveal={!blank}
       guides={guides}
-      tap={(n, asked) => {
-        onTap?.(n);
+      tap={(n, asked, _, at) => {
+        const stop = strict && at && n === target ? grip.stops[0] : undefined;
+        onTap?.(n, !!stop && (stop.row !== at!.row || stop.fret !== at!.fret));
         // A finger sounds the note by itself; the keyboard asks for it here.
         if (asked) player.strike(tone(n), 0.8);
       }}
@@ -213,7 +219,11 @@ export function Actions({ player, items, call }: { player: Player; items: Action
               run();
             }}
           >
-            {on === undefined ? <span aria-hidden="true">{playing ? '■' : '▶'}</span> : sign}
+            {on === undefined && sign === undefined ? (
+              <span aria-hidden="true">{playing ? '■' : '▶'}</span>
+            ) : (
+              sign
+            )}
             {playing ? w('Stop', 'Parar', 'Parar') : label}
           </button>
         );
@@ -270,8 +280,9 @@ interface StepsProps {
   label: string;
   /** To a screen of it, or past the last one. */
   go: (to: number) => void;
-  /** A screen has been done. */
+  /** A screen has been done; and it has not, after all. */
   done: (last: boolean) => void;
+  undone?: () => void;
   /** The screens played this time through: the others before this one were gone past. */
   played: (step: number) => boolean;
 }
@@ -286,6 +297,7 @@ export function Steps({
   label,
   go,
   done: did,
+  undone,
   played,
 }: StepsProps) {
   const { w } = useWords();
@@ -317,6 +329,10 @@ export function Steps({
     done: () => {
       setDone(here);
       did(last);
+    },
+    undone: () => {
+      setDone('');
+      undone?.();
     },
   };
   return (

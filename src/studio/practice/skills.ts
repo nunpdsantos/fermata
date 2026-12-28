@@ -969,6 +969,23 @@ export const PRACTICES: readonly Step[] = [...STEPS, ...REVIEWS];
 export const skillOf = (id: PracticeId) => SKILLS.find((s) => s.steps.some((x) => x.id === id));
 /** How many times each step has been done; one never done is not there. */
 export type Practised = Partial<Record<PracticeId, number>>;
+/**
+ * The name a step is written down by. "Hands" teaches the piano one thing and
+ * the guitar another: what was practised on the one is still to come on the other.
+ */
+export type OwnId = PracticeId | `hand.${HandStep}:guitar`;
+export type Kept<T = number> = Partial<Record<OwnId, T>>;
+export const ownId = (id: PracticeId, guitar: boolean) =>
+  (guitar && id.startsWith('hand.') ? `${id}:guitar` : id) as OwnId;
+export const OWN_IDS: readonly OwnId[] = [...new Set(PRACTICES.flatMap(({ id }) => [id, ownId(id, true)]))];
+/** What was written down of each step, as far as one of the instruments goes. */
+export const ofInstrument = <T>(kept: Kept<T>, guitar: boolean) =>
+  Object.fromEntries(
+    PRACTICES.flatMap(({ id }) => {
+      const it = kept[ownId(id, guitar)];
+      return it === undefined ? [] : [[id, it]];
+    }),
+  ) as Partial<Record<PracticeId, T>>;
 /** The steps of a skill in one grade. */
 export const stepsIn = (skill: Skill, grade: Grade) => skill.steps.filter((s) => s.grade === grade);
 /** Those of them that count. */

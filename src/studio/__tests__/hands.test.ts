@@ -114,7 +114,7 @@ describe('what the hands are asked to do', () => {
     for (const [id, ways] of STEPS)
       for (const it of [...ways.piano, ...ways.guitar]) {
         if (it.is === 'which' || it.is === 'tune' || it.is === 'hear') continue;
-        const titles = 'ask' in it ? [it.ask, ...('won' in it ? [it.won] : [])] : [it.won];
+        const titles = 'ask' in it ? [...(it.ask ? [it.ask] : []), ...('won' in it ? [it.won] : [])] : [it.won];
         for (const title of titles) for (const t of title) expect(t.length, `${id}: ${t}`).toBeLessThan(33);
         const copies = it.is === 'look' ? it.points : it.copy ? [it.copy] : [];
         for (const copy of copies) for (const t of copy) expect(t.length, `${id}: ${t}`).toBeLessThan(47);

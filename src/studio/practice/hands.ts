@@ -15,6 +15,9 @@ import type { Said } from '../front/course';
 import type { Tune, Sound } from '../lesson/staff';
 import type { HandStep } from './skills';
 
+/** The open strings, from the thickest: the sixth. The places below are written down for these. */
+export const STRINGS = [40, 45, 50, 55, 59, 64];
+export const isStandard = (opens: readonly number[]) => opens.every((n, i) => n === STRINGS[i]);
 /** A string, counted from the lowest, and a fret. */
 export interface Stop {
   row: number;
@@ -28,7 +31,19 @@ export interface Look {
   points: readonly Said[];
 }
 export type Picture =
-  'piano-sit' | 'piano-hand' | 'pedal' | 'thumb' | 'guitar-sit' | 'pluck' | 'fret' | 'slow';
+  | 'piano-sit'
+  | 'piano-hand'
+  | 'pedal'
+  | 'thumb'
+  | 'guitar-sit'
+  | 'arm'
+  | 'pluck'
+  | 'fret'
+  | 'barre'
+  | 'fifth'
+  | 'move'
+  | 'hammer'
+  | 'slow';
 /** Which finger is this one? */
 export interface Which {
   is: 'which';
@@ -49,7 +64,8 @@ export interface Fingered extends Pick<
   stops?: readonly Stop[];
   /** How many times slower than the course's own pace. */
   slow?: number;
-  ask: Said;
+  /** With the beat it is only said where it is not the count that has to be. */
+  ask?: Said;
   copy?: Said;
   won: Said;
 }
@@ -66,22 +82,28 @@ export interface Together {
 export type Own = { is: 'tune' } | { is: 'hear' };
 export type Screen = Look | Which | Fingered | Together | Own;
 export type Way = 'piano' | 'guitar';
+/** What it is called among the others of its step. */
+export const nameOf = ({ is }: Screen, i: number) => is + i;
+/** Something is played on it, and heard: that is what a step is done by. */
+export const isPlayed = ({ is }: Screen) =>
+  is === 'line' || is === 'time' || is === 'both' || is === 'bothTime';
 
 const quarters = (n: number) => Array<number>(n).fill(1);
 const eighths = (n: number) => Array<number>(n).fill(0.5);
 /** The same line at one's own pace, and then with the beat. */
 const twice = (
   line: Omit<Fingered, 'is' | 'ask' | 'won'> & { ask: Said; won?: Said },
-  time: { ask?: Said; won: Said; copy?: Said },
+  time: { won: Said; copy?: Said },
 ): [Fingered, Fingered] => [
   {
-    won: ['Every finger in its place', 'Cada dedo no seu lugar', 'Cada dedo en su sitio'],
+    // The notes are heard; which finger played them is not.
+    won: ['All the right notes', 'As notas todas certas', 'Todas las notas, bien'],
     ...line,
     is: 'line',
   },
-  { ...line, is: 'time', ask: time.ask ?? line.ask, won: time.won, copy: time.copy },
+  { ...line, is: 'time', ask: undefined, won: time.won, copy: time.copy },
 ];
-const EVEN: Said = ['Even, finger by finger', 'Igual, dedo a dedo', 'Igual, dedo a dedo'];
+const EVEN: Said = ['Even, finger by finger?', 'Igual, dedo a dedo?', '¿Igual, dedo a dedo?'];
 const RIGHT: Said = ['Right hand, by the numbers', 'Mão direita, pelos números', 'Mano derecha, por números'];
 const LEFT: Said = [
   'Left hand, by the numbers',
@@ -89,11 +111,7 @@ const LEFT: Said = [
   'Mano izquierda, por números',
 ];
 const NECK: Said = ['On the neck: fingers 1 to 4', 'No braço: dedos 1 a 4', 'En el mástil: dedos 1 a 4'];
-const PLUCK: Said = [
-  'Pluck as the letters say',
-  'Dedilha como dizem as letras',
-  'Pulsa como dicen las letras',
-];
+const PLUCK: Said = ['Pluck as the letters say', 'Dedilha pelas letras', 'Pulsa según las letras'];
 
 export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
   // ---- Grade 1 ----
@@ -119,7 +137,12 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
         beats: [1, 1, 1, 1, 1, 1, 1, 1],
         under: '33455432',
         ask: ['The tune, on your piano', 'A melodia, no teu piano', 'La melodía, en tu piano'],
-        won: ['On a real instrument!', 'Num instrumento a sério!', '¡En un instrumento real!'],
+        copy: [
+          'The numbers are fingers: 1 is the thumb.',
+          'Os números são dedos: 1 é o polegar.',
+          'Los números son dedos: 1 es el pulgar.',
+        ],
+        won: ['The whole tune, by you', 'A melodia toda, por ti', 'Toda la melodía, por ti'],
       },
     ],
     guitar: [
@@ -133,11 +156,11 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
         on: '000000',
         ask: ['The six open strings', 'As seis cordas soltas', 'Las seis cuerdas al aire'],
         copy: [
-          'From the thickest to the thinnest.',
-          'Da mais grossa à mais fina.',
-          'De la más gruesa a la más fina.',
+          'p: thumb. i m a: fingers. 0: an open string.',
+          'p: polegar. i m a: dedos. 0: corda solta.',
+          'p: pulgar. i m a: dedos. 0: cuerda al aire.',
         ],
-        won: ['On a real instrument!', 'Num instrumento a sério!', '¡En un instrumento real!'],
+        won: ['All six, thick to thin', 'As seis, da grossa à fina', 'Las seis, de gruesa a fina'],
       },
     ],
   },
@@ -216,7 +239,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['The hand that plucks', 'A mão que dedilha', 'La mano que pulsa'],
-        picture: 'pluck',
+        picture: 'arm',
         points: [
           [
             'The forearm rests on the edge',
@@ -361,7 +384,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Nunca el mismo dos veces seguidas.',
           ],
         },
-        { won: ['i m i m, all the way', 'i m i m, até ao fim', 'i m i m, hasta el final'] },
+        { won: ['i m i m, all the way?', 'i m i m, até ao fim?', '¿i m i m, hasta el final?'] },
       ),
       {
         is: 'look',
@@ -397,7 +420,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'La izquierda ya está allí antes de tocar.',
           ],
         },
-        { won: ['No gap between the hands', 'Sem falha entre as mãos', 'Sin hueco entre las manos'] },
+        { won: ['No gap between the hands?', 'Sem falha entre as mãos?', '¿Sin hueco entre las manos?'] },
       ),
       {
         is: 'look',
@@ -579,7 +602,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Pon primero el acorde entero.',
           ],
         },
-        { won: ['The chord rings on', 'O acorde fica a soar', 'El acorde sigue sonando'] },
+        { won: ['Does the chord ring on?', 'O acorde ficou a soar?', '¿El acorde sigue sonando?'] },
       ),
       {
         is: 'look',
@@ -645,8 +668,8 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
         left: 'C4 C4 | A,4 A,4 | G,4 G,4 | C8',
         copy: [
           'Close the hand: p one way, m the other.',
-          'Fecha a mão: p para um lado, m para o outro.',
-          'Cierra la mano: p hacia un lado, m al otro.',
+          'p e m fecham-se um para o outro.',
+          'p y m se cierran una hacia otra.',
         ],
         won: ['Thumb and finger as one', 'Polegar e dedo num só gesto', 'Pulgar y dedo en un gesto'],
       },
@@ -689,7 +712,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           'Uma tecla sobe quando a outra desce.',
           'Una tecla sube cuando la otra baja.',
         ],
-        won: ['Joined, like a voice', 'Ligado, como uma voz', 'Ligado, como una voz'],
+        won: ['Joined, like a voice?', 'Ligado, como uma voz?', '¿Ligado, como una voz?'],
       },
       {
         is: 'time',
@@ -697,7 +720,12 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
         beats: [1, 1, 1, 1, 1, 1, 1, 1, 4],
         short: [0, 1, 2, 3, 4, 5, 6, 7],
         under: '123454321',
-        ask: ['Now short: off at once', 'Agora curto: larga logo', 'Ahora corto: suelta enseguida'],
+        ask: ['Now short: off at once', 'Agora curto: larga logo', 'Ahora corto: suelta ya'],
+        copy: [
+          'Each key goes up as soon as it has sounded.',
+          'Cada tecla sobe assim que soa.',
+          'Cada tecla sube en cuanto suena.',
+        ],
         won: ['Two ways to play one line', 'Duas maneiras de tocar o mesmo', 'Dos maneras de tocar lo mismo'],
       },
       {
@@ -728,7 +756,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Apoya en ella el dedo siguiente: silencio.',
           ],
         },
-        { won: ['The rests were silent', 'As pausas calaram-se', 'Los silencios callaron'] },
+        { won: ['Were the rests silent?', 'As pausas calaram-se?', '¿Callaron los silencios?'] },
       ),
       {
         is: 'look',
@@ -785,9 +813,9 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           signature: 1,
           ask: ['G major, two octaves', 'Sol maior, duas oitavas', 'Sol mayor, dos octavas'],
           copy: [
-            'Finger 4 has its first job: F♯.',
-            'O dedo 4 tem o seu primeiro trabalho.',
-            'El dedo 4 tiene su primer trabajo.',
+            'Finger 4 reaches for the low F♯.',
+            'O dedo 4 estica-se até ao fá♯ grave.',
+            'El dedo 4 se estira hasta el fa♯ grave.',
           ],
         },
         { won: ['From the lowest string up', 'Desde a corda mais grave', 'Desde la cuerda más grave'] },
@@ -849,7 +877,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Cambia los dedos juntos, no uno a uno.',
           ],
         },
-        { won: ['No hole at the change', 'Sem buraco na mudança', 'Sin hueco en el cambio'] },
+        { won: ['No hole at the change?', 'Sem buraco na mudança?', '¿Sin hueco en el cambio?'] },
       ),
       {
         is: 'look',
@@ -893,19 +921,30 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
         },
       ),
       {
+        is: 'both',
+        right: 'E2 F2 G4 | E2 F2 G4 | F2 E2 D2 E2 | C8',
+        left: 'C,8 | C,8 | G,8 | C,8',
+        copy: [
+          'The right hand loud, the left one soft.',
+          'A mão direita forte, a esquerda suave.',
+          'La mano derecha fuerte, la izquierda suave.',
+        ],
+        won: ['Two hands, two voices', 'Duas mãos, duas vozes', 'Dos manos, dos voces'],
+      },
+      {
         is: 'look',
-        ask: ['Now with both hands', 'Agora com as duas mãos', 'Ahora con las dos manos'],
+        ask: ['Once more, and listen', 'Outra vez, e ouve', 'Otra vez, y escucha'],
         picture: 'piano-hand',
         points: [
-          [
-            'I played a song for both hands',
-            'Toquei uma canção para as duas mãos',
-            'Toqué una canción para las dos manos',
-          ],
           [
             'The tune was louder than the rest',
             'A melodia soou mais do que o resto',
             'La melodía sonó más que el resto',
+          ],
+          [
+            'The left hand held its long notes',
+            'A esquerda segurou as notas longas',
+            'La izquierda sostuvo las notas largas',
           ],
         ],
       },
@@ -938,7 +977,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             { at: 0, is: 'p' },
             { at: 6, is: 'f' },
           ],
-          ask: ['Free and soft, rest and loud', 'Sem apoio, depois com apoio', 'Tirando, luego apoyando'],
+          ask: ['Free and soft, rest and loud', 'Sem apoio, e com apoio', 'Tirando, luego apoyando'],
           copy: [
             'A rest stroke sings out over the others.',
             'O toque apoiado ouve-se por cima dos outros.',
@@ -969,7 +1008,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Un paso ancho antes de arriba: 3 a 4.',
           ],
         },
-        { won: ['The wide step came out even', 'O passo largo saiu igual', 'El paso ancho salió igual'] },
+        { won: ['Was the wide step even?', 'O passo largo saiu igual?', '¿El paso ancho salió igual?'] },
       ),
       {
         is: 'line',
@@ -1059,7 +1098,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'La mano rueda: ningún dedo espera.',
           ],
         },
-        { won: ['It rolls by itself', 'Já rola sozinha', 'Ya rueda sola'] },
+        { won: ['Does it roll by itself?', 'Já rola sozinha?', '¿Ya rueda sola?'] },
       ),
       {
         is: 'look',
@@ -1112,7 +1151,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['One finger, two strings', 'Um dedo, duas cordas', 'Un dedo, dos cuerdas'],
-        picture: 'fret',
+        picture: 'barre',
         points: [
           [
             'Finger 1 lies on its side, not its pad',
@@ -1251,7 +1290,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['Two notes, one pluck', 'Duas notas, um só toque', 'Dos notas, un solo toque'],
-        picture: 'fret',
+        picture: 'hammer',
         points: [
           [
             'Up: the finger drops like a hammer',
@@ -1362,7 +1401,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['Once more, and look', 'Outra vez, e repara', 'Otra vez, y fíjate'],
-        picture: 'fret',
+        picture: 'fifth',
         points: [
           [
             'The hand stayed at fret 5 all the way',
@@ -1388,12 +1427,12 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           under: '43214321432143211',
           ask: ['One key, changing fingers', 'Uma tecla, dedos a mudar', 'Una tecla, cambiando dedos'],
           copy: [
-            'Each finger wipes the key as it leaves.',
-            'Cada dedo limpa a tecla ao sair.',
-            'Cada dedo limpia la tecla al salir.',
+            'Each finger slides off to let in the next.',
+            'Retira o dedo para dar lugar ao seguinte.',
+            'Retira el dedo para dejar sitio al siguiente.',
           ],
         },
-        { won: ['Every note spoke', 'Todas as notas falaram', 'Todas las notas hablaron'] },
+        { won: ['Did every note speak?', 'Todas as notas falaram?', '¿Hablaron todas las notas?'] },
       ),
       {
         is: 'look',
@@ -1419,12 +1458,12 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           on: '00000000000000000',
           ask: ['p a m i: the tremolo', 'p a m i: o trémulo', 'p a m i: el trémolo'],
           copy: [
-            'Slow and even first; speed comes alone.',
-            'Primeiro lento e igual; a pressa vem sozinha.',
-            'Primero lento e igual; la rapidez llega sola.',
+            'Slow and even first; speed comes with time.',
+            'Devagar e igual; a velocidade vem depois.',
+            'Despacio e igual; la velocidad llega después.',
           ],
         },
-        { won: ['Even, like rain', 'Igual, como a chuva', 'Igual, como la lluvia'] },
+        { won: ['Even, like rain?', 'Igual, como a chuva?', '¿Igual, como la lluvia?'] },
       ),
       {
         is: 'look',
@@ -1487,19 +1526,19 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             [5, 5],
             [5, 3],
           ].map(([row, fret]) => ({ row, fret })),
-          ask: ['Move up on one string', 'Muda de posição numa corda', 'Cambia de posición en una cuerda'],
+          ask: ['Move up on one string', 'Sobe por uma só corda', 'Sube por una sola cuerda'],
           copy: [
             'Finger 1 slides along; the thumb goes too.',
             'O dedo 1 desliza; o polegar vai com ele.',
             'El dedo 1 se desliza; el pulgar va con él.',
           ],
         },
-        { won: ['Nobody heard the move', 'Ninguém ouviu a mudança', 'Nadie oyó el cambio'] },
+        { won: ['Could you hear the move?', 'Ouviu-se a mudança?', '¿Se oyó el cambio?'] },
       ),
       {
         is: 'look',
         ask: ['Only the move, five times', 'Só a mudança, cinco vezes', 'Solo el cambio, cinco veces'],
-        picture: 'fret',
+        picture: 'move',
         points: [
           [
             'The finger stayed light on the string',
@@ -1560,14 +1599,14 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Busca las dos notas donde falla',
           ],
           [
-            'Play only those, five times, slowly',
-            'Toca só essas, cinco vezes, devagar',
-            'Toca solo esas, cinco veces, despacio',
+            'Play only those, three times, slowly',
+            'Toca só essas, três vezes, devagar',
+            'Toca solo esas, tres veces, despacio',
           ],
           [
-            'Put the bar back round them',
-            'Volta a pôr o compasso à volta delas',
-            'Vuelve a poner el compás alrededor',
+            'Now the whole bar, with those two in it',
+            'Agora o compasso inteiro, com essas duas',
+            'Ahora el compás entero, con esas dos',
           ],
         ],
       },
@@ -1624,14 +1663,14 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
             'Busca las dos notas donde falla',
           ],
           [
-            'Play only those, five times, slowly',
-            'Toca só essas, cinco vezes, devagar',
-            'Toca solo esas, cinco veces, despacio',
+            'Play only those, three times, slowly',
+            'Toca só essas, três vezes, devagar',
+            'Toca solo esas, tres veces, despacio',
           ],
           [
-            'Put the bar back round them',
-            'Volta a pôr o compasso à volta delas',
-            'Vuelve a poner el compás alrededor',
+            'Now the whole bar, with those two in it',
+            'Agora o compasso inteiro, com essas duas',
+            'Ahora el compás entero, con esas dos',
           ],
         ],
       },
