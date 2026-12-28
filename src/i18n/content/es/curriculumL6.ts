@@ -77,7 +77,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         {
           title: '¿Por qué la primera inversión (bII6)?',
           explanation:
-            'En primera inversión, la nota del bajo es el 4.º grado (F en C menor), que se enlaza suavemente con la dominante mediante el movimiento del bajo 4 -> 5 — el mismo movimiento de IV -> V. El drama cromático reside en las voces superiores, donde el 2.º grado rebajado (Db) resuelve descendentemente hacia la sensible o la tónica. El napolitano en posición fundamental es más raro, pero aparece en la música romántica para un efecto más enfático y sorprendente.',
+            'En primera inversión, la nota del bajo es el 4.º grado (F en C menor), que se enlaza suavemente con la dominante mediante el movimiento del bajo 4 → 5 — el mismo movimiento de IV → V. El drama cromático reside en las voces superiores, donde el 2.º grado rebajado (Db) resuelve descendentemente hacia la sensible o la tónica. El napolitano en posición fundamental es más raro, pero aparece en la música romántica para un efecto más enfático y sorprendente.',
           tryThisLabel: 'Escucha Db/F — napolitano en primera inversión',
         },
         {
@@ -173,7 +173,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         {
           title: 'El problema de las quintas paralelas',
           explanation:
-            'Cuando la Gr+6 resuelve directamente a V, el movimiento de las voces b3 -> 2 (Eb -> D en C) y b6 -> 5 (Ab -> G) crea quintas paralelas — prohibidas en la escritura rigurosa a partes. La solución estándar es insertar un acorde de 6/4 cadencial: Gr+6 -> I6/4 -> V. El acorde 6/4 rompe el movimiento paralelo. Las sextas italiana y francesa no tienen este problema porque carecen del b3.',
+            'Cuando la Gr+6 resuelve directamente a V, el movimiento de las voces b3 → 2 (Eb → D en C) y b6 → 5 (Ab → G) crea quintas paralelas — prohibidas en la escritura rigurosa a partes. La solución estándar es insertar un acorde de 6/4 cadencial: Gr+6 → I6/4 → V. El acorde 6/4 rompe el movimiento paralelo. Las sextas italiana y francesa no tienen este problema porque carecen del b3.',
           tryThisLabel: 'Escucha C/G — el 6/4 cadencial que rompe las paralelas',
         },
       ],
@@ -193,14 +193,14 @@ const curriculumL6: CurriculumLevelOverlay = {
       ],
     },
 
-    // ── U18 M4: Enharmonic Modulation: Gr+6 <-> V7 ───────────────────────
+    // ── U18 M4: Enharmonic Modulation: Gr+6 ↔ V7 ───────────────────────
     l6u18m4: {
-      title: 'Modulación enarmónica: Gr+6 <-> V7',
+      title: 'Modulación enarmónica: Gr+6 ↔ V7',
       subtitle: 'Pivotar entre tonalidades distantes reinterpretando la sexta alemana como una séptima de dominante',
       objectives: [
         'Modular entre tonalidades distantes usando la equivalencia enarmónica Gr+6/V7',
         'Mapear las relaciones de tonalidades accesibles a través de este pivote (tonalidades a medio tono de distancia)',
-        'Aplicar la técnica en ambas direcciones: Gr+6 -> V7 y V7 -> Gr+6',
+        'Aplicar la técnica en ambas direcciones: Gr+6 → V7 y V7 → Gr+6',
       ],
       concepts: [
         {
@@ -308,7 +308,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         {
           title: 'El CTo7 en contexto musical',
           explanation:
-            'El CTo7 es habitual en la música romántica y en bandas sonoras. Embellece frecuentemente la tónica (CTo7 -> I) o la dominante (CTo7 -> V). Como no cambia la tonalidad, funciona más como un acorde vecino cromático que como una verdadera modulación. La notación CTo7 lo distingue de un análisis vii°7, que implicaría una tonicización. El CTo7 es puro color y embellecimiento.',
+            'El CTo7 es habitual en la música romántica y en bandas sonoras. Embellece frecuentemente la tónica (CTo7 → I) o la dominante (CTo7 → V). Como no cambia la tonalidad, funciona más como un acorde vecino cromático que como una verdadera modulación. La notación CTo7 lo distingue de un análisis vii°7, que implicaría una tonicización. El CTo7 es puro color y embellecimiento.',
           tryThisLabel: 'Escucha G mayor — el CTo7 también puede embellecer V',
         },
       ],
@@ -347,7 +347,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         {
           title: 'Dominantes alteradas',
           explanation:
-            'Las dominantes alteradas añaden tensión cromática al acorde de dominante. V+ (dominante aumentada) eleva la quinta, que resuelve ascendentemente hacia la 3.ª de I. V7b5 rebaja la quinta, habitual en el jazz. V7#5 combina la quinta aumentada con una séptima. Dominantes doblemente aplicadas (V/V/V) extienden la cadena un nivel más: en C, A7 -> D7 -> G7 -> C crea un impulso en cascada a través de resoluciones de dominante secuenciales.',
+            'Las dominantes alteradas añaden tensión cromática al acorde de dominante. V+ (dominante aumentada) eleva la quinta, que resuelve ascendentemente hacia la 3.ª de I. V7b5 rebaja la quinta, habitual en el jazz. V7#5 combina la quinta aumentada con una séptima. Dominantes doblemente aplicadas (V/V/V) extienden la cadena un nivel más: en C, A7 → D7 → G7 → C crea un impulso en cascada a través de resoluciones de dominante secuenciales.',
           tryThisLabel: 'Escucha E mayor — otra mediante cromática de C',
         },
         {

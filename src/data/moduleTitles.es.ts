@@ -88,7 +88,7 @@ const titles: Record<string, readonly [title: string, subtitle: string]> = {
   l6u18m1: ["El acorde napolitano (bII)", "Un dramático predominante cromático construido sobre el segundo grado rebajado"],
   l6u18m2: ["Sexta italiana y sexta francesa", "El intervalo de sexta aumentada y sus dos variedades nacionales más simples"],
   l6u18m3: ["Sexta alemana y su doble identidad", "El acorde Gr+6 y su equivalencia enarmónica con el acorde de séptima de dominante"],
-  l6u18m4: ["Modulación enarmónica: Gr+6 <-> V7", "Pivotar entre tonalidades distantes reinterpretando la sexta alemana como una séptima de dominante"],
+  l6u18m4: ["Modulación enarmónica: Gr+6 ↔ V7", "Pivotar entre tonalidades distantes reinterpretando la sexta alemana como una séptima de dominante"],
   l6u19m1: ["Modulación enarmónica: séptima disminuida", "La flexibilidad enarmónica cuádruple del acorde de séptima disminuida"],
   l6u19m2: ["Séptima disminuida con nota común", "El acorde CTo7 como embellecimiento cromático que comparte una nota con el acorde objetivo"],
   l6u19m3: ["Mediantes cromáticas y dominantes alteradas", "Acordes cromáticos por relación de tercera, dominantes alteradas y la progresión omnibus"],

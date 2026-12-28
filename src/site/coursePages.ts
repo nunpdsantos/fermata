@@ -198,7 +198,7 @@ ${labelled(t('metronomeToolEntry.menuItem'), newText(lang, 'metronome', { min: M
 
 // ─── The course and its grades ─────────────────────────────────────────────
 
-const course = (lang: SiteLang) => ({ '@type': 'Course', name: PUBLIC_WORDS[lang].course, url: `${ORIGIN}${sitePath.course(lang)}`, inLanguage: htmlLangFor(lang) });
+const course = (lang: SiteLang) => ({ '@type': 'Course', name: PUBLIC_WORDS[lang].courseName, url: `${ORIGIN}${sitePath.course(lang)}`, inLanguage: htmlLangFor(lang) });
 
 export function courseMain(lang: SiteLang, lessons: number): Built {
   const w = PUBLIC_WORDS[lang];
@@ -290,7 +290,6 @@ ${pager(grade + 1, 'next', appText(lang, 'tracks.next'))}
       url: `${ORIGIN}${sitePath.grade(lang, grade)}`,
       inLanguage: htmlLangFor(lang),
       isAccessibleForFree: true,
-      learningResourceType: 'course part',
       educationalLevel: name,
       teaches: parts.map((part) => said(lang, part.end)),
       isPartOf: course(lang),

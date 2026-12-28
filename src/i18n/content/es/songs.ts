@@ -126,7 +126,7 @@ const overlay: SongOverlay = {
   ],
   'l2u7m4': [
     'Todos los acordes sobre la línea de bajo repetida están en posición fundamental: el bajo toca siempre la fundamental. Una buena referencia para comparar con las inversiones de esta lección.',
-    'Cada compás arpeggia un acorde, muchos en primera o segunda inversión, siguiendo las convenciones del bajo cifrado.',
+    'Cada compás arpegia un acorde, muchos en primera o segunda inversión, siguiendo las convenciones del bajo cifrado.',
   ],
   'l2u7m5': [
     'La progresión I–V–vi–iii–IV–I–IV–V demuestra cinco de las siete tríadas diatónicas en un patrón de bajo descendente que se convirtió en una de las progresiones de acordes más famosas de la música occidental.',

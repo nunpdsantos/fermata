@@ -53,6 +53,8 @@ export interface PublicWords {
   more: string;
   // The course and its grades.
   courseTitle: string;
+  /** The course by name, for search engines. */
+  courseName: string;
   courseLead: string;
   songsLink: string;
   gradeTitle: string;
@@ -145,6 +147,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     last: 'Your first tune is the opening of the “Ode to Joy”.',
     more: 'More to read and use',
     courseTitle: 'The course: piano and guitar in five grades · Fermatina',
+    courseName: 'Piano and guitar in five grades',
     courseLead: '{{lessons}} lessons, {{exercises}} exercises, and {{pieces}} songs and pieces, for piano and for guitar.',
     songsLink: 'All the songs and pieces, by grade',
     gradeTitle: 'Grade {{n}} piano and guitar: {{lessons}} lessons · Fermatina',
@@ -236,6 +239,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     last: 'A tua primeira melodia é o início da «Ode à Alegria».',
     more: 'Mais para ler e usar',
     courseTitle: 'O curso: piano e guitarra em cinco graus · Fermatina',
+    courseName: 'Piano e guitarra em cinco graus',
     courseLead: '{{lessons}} aulas, {{exercises}} exercícios e {{pieces}} canções e peças, para piano e para guitarra.',
     songsLink: 'Todas as canções e peças, por grau',
     gradeTitle: 'Grau {{n}}, piano e guitarra: {{lessons}} aulas · Fermatina',
@@ -327,6 +331,7 @@ export const PUBLIC_WORDS: Record<SiteLang, PublicWords> = {
     last: 'Tu primera melodía es el comienzo del «Himno de la alegría».',
     more: 'Más para leer y usar',
     courseTitle: 'El curso: piano y guitarra en cinco grados · Fermatina',
+    courseName: 'Piano y guitarra en cinco grados',
     courseLead: '{{lessons}} lecciones, {{exercises}} ejercicios y {{pieces}} canciones y piezas, para piano y para guitarra.',
     songsLink: 'Todas las canciones y piezas, por grado',
     gradeTitle: 'Grado {{n}}, piano y guitarra: {{lessons}} lecciones · Fermatina',
