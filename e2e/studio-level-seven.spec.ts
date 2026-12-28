@@ -29,26 +29,37 @@ const listen = async (v: Visit) => {
   await v.look('hear, listening');
   await expect(next(v.page)).toHaveAttribute('data-ready', 'true', { timeout: 25_000 });
 };
-const LESSONS: Record<string, readonly Step[]> = {
-  lead: [['read', [-1, 0, 2, 4, 5, 7, 9]], ['both'], EAR, ['read', [5, 8, 9]], ['read', LEADING], ['time', MERRY]],
-  dim: [['stack', [8], [10], [13]], ['quiz'], EAR, ['stack', [0, 4], [5, 9]]],
-  turn: [['stack', [12], [0], [2]], ['quiz'], EAR, ['read', BROKEN], ['time', BROKEN]],
-  dusk: [['do', listen], EAR, ['pads', [1, 4, 1, 5, 1, 4, 5, 1]], ['strum', [1, 1, 4, 4, 1, 4, 5, 1]], ['strum', [1, 1, 5, 1, 1, 1, 5, 1]]],
-  swing: [['watch'], EAR, ['quiz'], ['time', ...taps(7, 8, 7)], ['time', ...ROW]],
-  circle: [['read', [7, 14, 9]], ['read', [5, -2, 3]], ['quiz'], ['quiz'], ['read', SLEEVES], ['clock', SLEEVES, SLEEVES_BEATS, SLOW]],
+/** The dotted beat of "Greensleeves", tapped back at its own pace. */
+const JIGS = [0.75, 0.25, 0.5, 1, 0.5, 0.75, 0.25, 0.5, 1.5];
+const JIG_PACES = [50, 42, 36].map((bpm) => bpm / 0.8);
+/** The chords of A minor broken, where each instrument has them under the hand. */
+const IN_HAND = {
+  piano: [-3, 4, 0, 4, -3, 5, 2, 5, -4, 4, -1, 4, -3],
+  guitar: [-3, 9, 12, 9, 2, 9, 14, 9, -8, 8, 11, 8, -3],
 };
+const lessons = (way: 'piano' | 'guitar'): Record<string, readonly Step[]> => ({
+  lead: [['read', [-1, 0, 2, 4, 5, 7, 9]], ['both'], EAR, ['read', [5, 8, 9]], ['read', LEADING], ['time', MERRY]],
+  // On the guitar the chords that one hand can hold near the nut.
+  dim: way === 'piano'
+    ? [['stack', [8], [10], [13]], ['quiz'], EAR, ['stack', [0, 4], [5, 9]]]
+    : [['stack', [8], [13], [17]], ['quiz'], EAR, ['stack', [12, 16], [7, 11]]],
+  turn: [['stack', [12], [0], [2]], ['quiz'], EAR, ['read', BROKEN], ['time', BROKEN]],
+  dusk: [['do', listen], EAR, ['pads', [1, 4, 1, 5, 1, 4, 5, 1]], ['read', IN_HAND[way]], ['strum', [1, 1, 4, 4, 1, 4, 5, 1]], ['strum', [1, 1, 5, 1, 1, 1, 5, 1]]],
+  swing: [['watch'], EAR, ['quiz'], ['time', ...taps(7, 8, 7)], ['time', ...ROW]],
+  circle: [['read', [7, 14, 9]], ['read', [5, -2, 3]], ['quiz'], ['quiz'], ['read', SLEEVES], ['echo', [JIGS], JIG_PACES], ['clock', SLEEVES, SLEEVES_BEATS, SLOW]],
+});
 /** Everything is played to its end on the first; the others are for how it looks. */
 const SIZES: readonly Opts[] = [
   { lang: 'en' }, { lang: 'pt', how: 'guitar' }, { lang: 'es', w: 320, h: 568 },
   { lang: 'pt', w: 844, h: 390 }, { lang: 'en', w: 1440, h: 900, how: 'night' },
 ];
-for (const lesson of Object.keys(LESSONS))
+for (const lesson of Object.keys(lessons('piano')))
   for (const [i, size] of SIZES.entries()) {
     const { lang, w = 390, h = 664, how } = size;
     test(`"${lesson}" from start to end: ${lang} ${w}×${h}${how ? ', ' + how : ''}`, async ({ browser }) => {
       test.setTimeout(240_000);
       const v = await visit(browser, '/?try=' + lesson, size);
-      await walk(v, LESSONS[lesson], i > 0);
+      await walk(v, lessons(how === 'guitar' ? 'guitar' : 'piano')[lesson], i > 0);
       expect(v.errors).toEqual([]);
       await v.context.close();
     });

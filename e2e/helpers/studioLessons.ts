@@ -233,8 +233,8 @@ export type Step =
   | ['hands', readonly Moment[]]
   /** The same as it goes by, and how much slower than other lines. */
   | ['duet', readonly Moment[], number]
-  /** Rhythms to tap back. */
-  | ['echo', readonly Beats[]]
+  /** Rhythms to tap back, and at how many beats a minute at each go. */
+  | ['echo', readonly Beats[], (readonly number[])?]
   /** Notes one by one until they make a chord, one round after another. */
   | ['stack', ...(readonly number[])[]]
   /** A line of chords, one press each. */
@@ -375,14 +375,15 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
       done = !brief;
       if (done) await expect(page.locator('h1[data-verdict="right"]')).toBeVisible({ timeout: 80_000 });
     } else if (step[0] === 'echo') {
-      for (const [r, beats] of step[1].entries()) {
+      const [, rhythms, goes = [72, 60, 50]] = step;
+      for (const [r, beats] of rhythms.entries()) {
         if (brief && r) break;
         // The machine may stumble where a hand would not: three goes, each slower, as anybody has.
-        for (const bpm of [72, 60, 50]) {
+        for (const bpm of goes) {
           const taps = tapBack(page, beats, 60_000 / bpm);
           await main(page).click();
           await taps;
-          if (!r && bpm === 72) await look(name + ', their turn');
+          if (!r && bpm === goes[0]) await look(name + ', their turn');
           await expect(page.locator('h1[data-verdict]')).toBeVisible({ timeout: 25_000 });
           if ((await page.locator('h1[data-verdict]').getAttribute('data-verdict')) === 'right') break;
         }

@@ -2,13 +2,13 @@ import { useWords } from '../words';
 import { deal, type Card } from './cards';
 import { JOURNEY, strummed, THERE_AND_BACK, type Place } from './chords';
 import { Journey } from './Journey';
-import { DUSK, G_SHARP, KINGS, PULLS } from './minors';
+import { DUSK, G_SHARP, IN_HAND, KINGS, PULLS } from './minors';
 import { PadLine } from './PadLine';
 import { PadTime } from './PadTime';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { GAP } from './pulse';
-import { Quiz } from './reading';
+import { Quiz, ReadLine } from './reading';
 import { tone } from '../music';
 import { useChords } from './useChords';
 import { useNames } from './useNames';
@@ -44,7 +44,11 @@ export default function DuskLesson() {
           <Journey
             {...props}
             label={say.watch}
-            ask={w('Hear a darker way home', 'Ouve um caminho escuro', 'Oye un camino oscuro')}
+            ask={
+              w('Hear chords in ', 'Ouve acordes em ', 'Escucha acordes en ') +
+              note(9) +
+              w(' minor', ' menor', ' menor')
+            }
             copy={w(
               'Two of the three are minor.',
               'Dois dos três são menores.',
@@ -102,6 +106,19 @@ export default function DuskLesson() {
             pads={PADS}
             won={w('There and back, in minor', 'Ida e volta, em menor', 'Ida y vuelta, en menor')}
             dark
+          />
+        ),
+        hand: (props) => (
+          <ReadLine
+            {...props}
+            {...IN_HAND[piano ? 'piano' : 'guitar']}
+            label={w('In your hand', 'Na tua mão', 'En tu mano')}
+            ask={w('The chords, note by note', 'Os acordes, nota a nota', 'Los acordes, nota a nota')}
+            copy={([1, 4, 5, 1] as const).map(name).join(' · ')}
+            won={w('Three chords, one hand', 'Três acordes, uma mão', 'Tres acordes, una mano')}
+            wonCopy={w('Now press them in time.', 'Agora a tempo.', 'Ahora a tiempo.')}
+            guided
+            meter
           />
         ),
         time: (props) => (

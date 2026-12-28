@@ -11,12 +11,12 @@ import { chordOf, KINDS as FOUR, type Kind } from '../lesson/sounds';
 import { flatsOver, spell, write } from '../lesson/spelling';
 import { useChords } from '../lesson/useChords';
 import { useIntervals } from '../lesson/useIntervals';
-import { useModes } from '../lesson/useModes';
+import { useInside, useModes } from '../lesson/useModes';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
 import { useWords } from '../words';
-import { useCadences } from '../lesson/useCadences';
+import { useCadences, useMeanings } from '../lesson/useCadences';
 import { Contour } from './Contour';
 import { OCTAVE, pairs, seeded, voices, ways } from './make';
 import {
@@ -60,6 +60,7 @@ import {
   type Cadence,
   type Pool,
 } from './makeHeard';
+import { Endings } from './Endings';
 import type { Screens } from './Practice';
 import type { EarStep } from './skills';
 
@@ -376,6 +377,7 @@ export function useEar(step: EarStep, player: Player): Screens {
   );
   /** Which scale: up, or now and then down. */
   const modes = useModes();
+  const inside = useInside();
   /** Among three minors the plain one has a name of its own. */
   const called = (k: Scaled, from: readonly Scaled[]) =>
     k === 'minor' && from.includes('melodic')
@@ -394,8 +396,8 @@ export function useEar(step: EarStep, player: Player): Screens {
         shown: write({ notes, flats }),
         options: options(from.map((x) => called(x, from))),
         right: from.indexOf(k),
-        yes: say.yes + called(k, from).toLowerCase(),
-        no: w('No, ', 'Não, ', 'No, ') + called(k, from).toLowerCase(),
+        yes: say.yes + inside(called(k, from)),
+        no: w('No, ', 'Não, ', 'No, ') + inside(called(k, from)),
         span: { over: WIDE_VIEW },
       }))}
       hear={({ notes, shown }, finished) => {
@@ -433,6 +435,7 @@ export function useEar(step: EarStep, player: Player): Screens {
     no: was + name(place),
   });
   const cadence = useCadences();
+  const means = useMeanings();
   const ending = (props: StepProps, all: typeof made.close, from: readonly Cadence[], copy: string) => (
     <Quiz
       {...props}
@@ -455,8 +458,8 @@ export function useEar(step: EarStep, player: Player): Screens {
           };
         }),
         right: from.indexOf(k),
-        yes: say.yes + cadence[k].toLowerCase(),
-        no: w('No, ', 'Não, ', 'No, ') + cadence[k].toLowerCase(),
+        yes: `${say.yes}${cadence[k].toLowerCase()}: ${means[k]}`,
+        no: `${w('No, ', 'Não, ', 'No, ')}${cadence[k].toLowerCase()}: ${means[k]}`,
       }))}
       wordy
     />
@@ -908,6 +911,17 @@ export function useEar(step: EarStep, player: Player): Screens {
       ),
     },
     cadences: {
+      closed: (props) => (
+        <Endings
+          {...props}
+          two={['authentic', 'plagal']}
+          copy={w(
+            'Cadence: how a phrase ends.',
+            'Cadência: como acaba uma frase.',
+            'Cadencia: cómo acaba una frase.',
+          )}
+        />
+      ),
       close: (props) =>
         ending(
           props,
@@ -915,6 +929,13 @@ export function useEar(step: EarStep, player: Player): Screens {
           ['authentic', 'plagal'],
           w('Both come home.', 'As duas voltam a casa.', 'Las dos vuelven a casa.'),
         ),
+      opened: (props) => (
+        <Endings
+          {...props}
+          two={['half', 'deceptive']}
+          copy={w('These do not come home.', 'Estas não voltam a casa.', 'Estas no vuelven a casa.')}
+        />
+      ),
       open: (props) =>
         ending(
           props,
