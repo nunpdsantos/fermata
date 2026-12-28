@@ -15,7 +15,7 @@ export const READY: readonly Grade[] = [1, 2, 3, 4, 5];
 export interface Step {
   id: PracticeId;
   grade: Grade;
-  /** The lesson after which home offers it. */
+  /** The lesson after which home offers it: one on the same subject. A lesson nothing goes with offers nothing. */
   after: LessonId;
   /** `{F}` stands for the note, by its letter or as Dó Ré Mi. */
   name: Said;
@@ -227,7 +227,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'read.alto',
         grade: 4,
-        after: 'touch',
+        after: 'shift',
         name: ['The alto clef', 'A clave de Dó na 3.ª linha', 'La clave de Do en tercera'],
       },
       { id: 'read.voices', grade: 4, after: 'round', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
@@ -252,7 +252,7 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'read.clefs',
         grade: 5,
-        after: 'modes',
+        after: 'whole',
         name: ['All the clefs in turn', 'Todas as claves', 'Todas las claves'],
       },
       {
@@ -381,13 +381,13 @@ export const SKILLS: readonly Skill[] = [
       {
         id: 'rhythm.ties',
         grade: 5,
-        after: 'close',
+        after: 'odd',
         name: ['Tied notes', 'Notas ligadas', 'Notas ligadas'],
       },
       {
         id: 'rhythm.across',
         grade: 5,
-        after: 'ornament',
+        after: 'odd',
         name: ['Syncopation all along', 'Síncopas seguidas', 'Síncopas seguidas'],
         sign: [0.5, 1, 1, 0.5],
       },
@@ -561,18 +561,18 @@ export const SKILLS: readonly Skill[] = [
         after: 'seventh',
         name: ['Sevenths and the tritone', 'Sétimas e trítono', 'Séptimas y tritono'],
       },
-      { id: 'sing.clefs', grade: 4, after: 'penta', name: ['Other clefs', 'Outras claves', 'Otras claves'] },
+      { id: 'sing.clefs', grade: 4, after: 'shift', name: ['Other clefs', 'Outras claves', 'Otras claves'] },
       {
         id: 'sing.four',
         grade: 5,
         after: 'away',
         name: ['Four sharps or flats', 'Quatro sustenidos ou bemóis', 'Cuatro sostenidos o bemoles'],
       },
-      { id: 'sing.modes', grade: 5, after: 'colours', name: ['In the modes', 'Nos modos', 'En los modos'] },
+      { id: 'sing.modes', grade: 5, after: 'modes', name: ['In the modes', 'Nos modos', 'En los modos'] },
       {
         id: 'sing.free',
         grade: 5,
-        after: 'ornament',
+        after: 'colours',
         name: ['Without a key', 'Sem tonalidade', 'Sin tonalidad'],
       },
       {

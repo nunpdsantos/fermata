@@ -2,11 +2,12 @@ import { useWords } from '../words';
 import { deal } from './cards';
 import { Circle } from './Circle';
 import { majorOf, minorOf, signsOf, useKeyNames } from './useKeyNames';
-import { BACK, BACK_SPAN, RELATIVES, ROUND, SLEEVES, WHICH_KEY } from './minors';
+import { BACK, BACK_SPAN, JIGS, RELATIVES, ROUND, SLEEVES, WHICH_KEY } from './minors';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { Reach } from './Reach';
 import { InTime, Quiz, ReadLine } from './reading';
+import { spell } from './spelling';
 import { useIntervals } from './useIntervals';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -18,7 +19,7 @@ const UP_TO_D = { over: 14 };
 /** "The circle of fifths": how the keys follow one another, a sign at a time, and the minor each one hides. */
 export default function CircleLesson() {
   const player = usePlayer();
-  const { w } = useWords();
+  const { w, noteName } = useWords();
   const say = usePhrases();
   const { runs } = usePlace('circle');
   const octave = useOctave(player);
@@ -34,7 +35,23 @@ export default function CircleLesson() {
       { gap: 0.4, ring: 0.6 },
       finished,
     );
-  const asks = (list: typeof ROUND) => list.map((r) => ({ ...r, ask: from([r.from, r.to]) }));
+  /** The instrument is shorter than the circle: now and then it goes on from the same note an octave away. */
+  const asks = (list: typeof ROUND, flats?: readonly number[]) =>
+    list.map((r, i) => {
+      const moved = i ? r.from - list[i - 1].to : 0;
+      const name = noteName(spell(r.from, flats));
+      return {
+        ...r,
+        ask: from([r.from, r.to]),
+        copy: moved
+          ? w('The same ', 'O mesmo ', 'El mismo ') +
+            name +
+            (moved > 0
+              ? w(', an octave higher.', ', uma oitava acima.', ', una octava arriba.')
+              : w(', an octave lower.', ', uma oitava abaixo.', ', una octava abajo.'))
+          : undefined,
+      };
+    });
   const walk = { hear: w('Hear them', 'Ouvir', 'Oírlas') };
   return (
     <LessonFrame
@@ -69,7 +86,7 @@ export default function CircleLesson() {
             {...props}
             {...walk}
             label={w('Down in fifths', 'Descer por quintas', 'Bajar por quintas')}
-            asks={asks(BACK)}
+            asks={asks(BACK, FLATS)}
             span={BACK_SPAN}
             flats={FLATS}
             won={w('One more ♭ each time', 'Cada quinta, mais um ♭', 'Cada quinta, un ♭ más')}
@@ -89,9 +106,13 @@ export default function CircleLesson() {
             label={say.look}
             ask={w('Which major key is this?', 'Que tonalidade maior é?', '¿Qué tonalidad mayor es?')}
             copy={
-              w('♯: a fifth up from ', '♯: uma quinta acima de ', '♯: una quinta sobre ') +
+              w('From ', 'Desde ', 'Desde ') +
               major(0) +
-              w('. ♭: a fifth down.', '. ♭: abaixo.', '. ♭: debajo.')
+              w(
+                ': each ♯ a 5th up, each ♭ a 5th down.',
+                ': cada ♯, 5.ª acima; cada ♭, abaixo.',
+                ': cada ♯, 5.ª arriba; cada ♭, abajo.',
+              )
             }
             cards={deal(WHICH_KEY, runs, ({ signature, from }) => ({
               notes: [{ n: 0, hidden: true }],
@@ -146,6 +167,24 @@ export default function CircleLesson() {
             meter
             won={w('A tune 400 years old', 'Uma melodia com 400 anos', 'Una melodía de 400 años')}
             wonCopy={<cite>Greensleeves</cite>}
+          />
+        ),
+        jig: (props) => (
+          <InTime
+            {...props}
+            {...say.tap}
+            ask={w('Listen, then tap it back', 'Ouve, e bate igual', 'Escucha y repítelo')}
+            copy={w('Long, quick, medium.', 'Longa, rápida, média.', 'Larga, rápida, media.')}
+            tunes={[JIGS]}
+            paces={SLOW}
+            wonCopy={w(
+              'The tune skips along like that.',
+              'A melodia anda aos saltinhos assim.',
+              'La melodía va a saltitos así.',
+            )}
+            drum
+            echo
+            meter
           />
         ),
         tune: (props) => (

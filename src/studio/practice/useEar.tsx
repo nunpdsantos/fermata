@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Card } from '../lesson/cards';
-import { FLATTED, later, pile, strummed, triad, type Place } from '../lesson/chords';
+import { later, pile, strummed, triad, type Place } from '../lesson/chords';
 import { Echoes } from '../lesson/Hunt';
 import { sizeOf, type Pair } from '../lesson/intervals';
 import { KINDS, turned } from '../lesson/minors';
@@ -8,16 +8,15 @@ import type { StepProps } from '../lesson/parts';
 import { GAP, sung, together } from '../lesson/pulse';
 import { Quiz } from '../lesson/reading';
 import { chordOf, KINDS as FOUR, type Kind } from '../lesson/sounds';
-import { spell, write } from '../lesson/spelling';
+import { flatsOver, spell, write } from '../lesson/spelling';
 import { useChords } from '../lesson/useChords';
 import { useIntervals } from '../lesson/useIntervals';
-import { useModes } from '../lesson/useModes';
-import { useNames } from '../lesson/useNames';
+import { useInside, useModes } from '../lesson/useModes';
 import { usePhrases } from '../lesson/usePhrases';
 import type { Player } from '../lesson/usePlayer';
 import { useRhythms } from '../lesson/useRhythms';
 import { useWords } from '../words';
-import { useCadences } from '../lesson/useCadences';
+import { useCadences, useMeanings } from '../lesson/useCadences';
 import { Contour } from './Contour';
 import { OCTAVE, pairs, seeded, voices, ways } from './make';
 import {
@@ -61,6 +60,7 @@ import {
   type Cadence,
   type Pool,
 } from './makeHeard';
+import { Endings } from './Endings';
 import type { Screens } from './Practice';
 import type { EarStep } from './skills';
 
@@ -69,8 +69,6 @@ const NEAR = [2, 3, 4, 5];
 const FAR = [3, 4, 5, 8];
 const WIDE = [3, 5, 6, 8];
 const CADENCES: readonly Cadence[] = ['authentic', 'plagal', 'half', 'deceptive'];
-/** Chords as they are written: an augmented one with a sharp, for its top note is raised. */
-const flatsIn = (kind: Kind) => (kind === 'aug' ? [] : FLATTED);
 /** The scales that are told apart together. */
 const MODES: readonly Scaled[] = ['major', 'dorian', 'mixolydian', 'minor'];
 const MINORS: readonly Scaled[] = ['minor', 'harmonic', 'melodic'];
@@ -93,7 +91,6 @@ export function useEar(step: EarStep, player: Player): Screens {
   const say = usePhrases();
   const { octave, note, name, mood, major, minor, dim, hear: ring, shape, piano } = useChords(player);
   const gaps = useIntervals(player);
-  const sharp = useNames();
   const rhythms = useRhythms(player);
   const pool: Pool = step === 'three' || step === 'octave' ? step : 'five';
   const [made] = useState(() => {
@@ -167,8 +164,9 @@ export function useEar(step: EarStep, player: Player): Screens {
       (shown ?? notes).map((x) => x.n!),
       finished,
     );
+  /** With their names, which say what the staff says. */
   const named = (notes: readonly number[], flats?: readonly number[]) =>
-    write({ notes, flats }).map((x) => ({ ...x, name: note(x.n!) }));
+    write({ notes, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }));
   const options = (all: readonly string[]) => all.map((label) => ({ label }));
   const capital = (x: string) => x[0].toUpperCase() + x.slice(1);
   /** Major or minor. */
@@ -191,8 +189,7 @@ export function useEar(step: EarStep, player: Player): Screens {
         const notes = triad(root, dark);
         return {
           notes: HIDDEN,
-          // C minor is written with E flat, as it is called.
-          shown: broken ? named([...notes, notes[1], root], FLATTED) : [pile(notes)],
+          shown: broken ? named([...notes, notes[1], root], flatsOver(notes)) : [pile(notes)],
           ...shade(dark),
         };
       })}
@@ -241,14 +238,10 @@ export function useEar(step: EarStep, player: Player): Screens {
       }
       cards={all.map(({ root, kind: k }): Card => {
         const notes = chordOf(root, k);
+        const flats = flatsOver(notes);
         return {
           notes: HIDDEN,
-          shown: broken
-            ? write({ notes: [...notes, notes[1], root], flats: flatsIn(k) }).map((x) => ({
-                ...x,
-                name: (k === 'aug' ? sharp : note)(x.n!),
-              }))
-            : [pile(notes, flatsIn(k))],
+          shown: broken ? named([...notes, notes[1], root], flats) : [pile(notes, flats)],
           options: options(from.map((x) => capital(word[x]))),
           right: from.indexOf(k),
           yes: say.yes + word[k],
@@ -331,7 +324,7 @@ export function useEar(step: EarStep, player: Player): Screens {
       first={w('Listen to two notes', 'Ouve duas notas', 'Escucha dos notas')}
       copy={copy}
       cards={all.map(({ pair, flats, from = sizes }): Card => {
-        const both = write({ notes: pair, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }));
+        const both = named(pair, flats);
         return {
           notes: at ? HIDDEN : [both[0], { ...both[1], name: undefined, hidden: true }],
           shown: at ? [pile(pair, flats)] : both,
@@ -369,9 +362,7 @@ export function useEar(step: EarStep, player: Player): Screens {
         const flats = flatsOfFive(root, k);
         return {
           notes: HIDDEN,
-          shown: broken
-            ? write({ notes, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }))
-            : [pile(notes, flats)],
+          shown: broken ? named(notes, flats) : [pile(notes, flats)],
           options: options(from.map((x) => capital(fiveNames[x]))),
           right: from.indexOf(k),
           yes: say.yes + fiveNames[k],
@@ -386,6 +377,7 @@ export function useEar(step: EarStep, player: Player): Screens {
   );
   /** Which scale: up, or now and then down. */
   const modes = useModes();
+  const inside = useInside();
   /** Among three minors the plain one has a name of its own. */
   const called = (k: Scaled, from: readonly Scaled[]) =>
     k === 'minor' && from.includes('melodic')
@@ -404,8 +396,8 @@ export function useEar(step: EarStep, player: Player): Screens {
         shown: write({ notes, flats }),
         options: options(from.map((x) => called(x, from))),
         right: from.indexOf(k),
-        yes: say.yes + called(k, from).toLowerCase(),
-        no: w('No, ', 'Não, ', 'No, ') + called(k, from).toLowerCase(),
+        yes: say.yes + inside(called(k, from)),
+        no: w('No, ', 'Não, ', 'No, ') + inside(called(k, from)),
         span: { over: WIDE_VIEW },
       }))}
       hear={({ notes, shown }, finished) => {
@@ -443,6 +435,7 @@ export function useEar(step: EarStep, player: Player): Screens {
     no: was + name(place),
   });
   const cadence = useCadences();
+  const means = useMeanings();
   const ending = (props: StepProps, all: typeof made.close, from: readonly Cadence[], copy: string) => (
     <Quiz
       {...props}
@@ -465,8 +458,8 @@ export function useEar(step: EarStep, player: Player): Screens {
           };
         }),
         right: from.indexOf(k),
-        yes: say.yes + cadence[k].toLowerCase(),
-        no: w('No, ', 'Não, ', 'No, ') + cadence[k].toLowerCase(),
+        yes: `${say.yes}${cadence[k].toLowerCase()}: ${means[k]}`,
+        no: `${w('No, ', 'Não, ', 'No, ')}${cadence[k].toLowerCase()}: ${means[k]}`,
       }))}
       wordy
     />
@@ -654,7 +647,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           {...shadeOf}
           cards={made.colours.map(({ minor: dark, notes }) => ({
             notes: HIDDEN,
-            shown: write({ notes, flats: [3] }).map((x) => ({ ...x, name: note(x.n!) })),
+            shown: named(notes, [3]),
             ...shade(dark),
           }))}
           hear={hear}
@@ -762,7 +755,8 @@ export function useEar(step: EarStep, player: Player): Screens {
           {...props}
           label={w('Play it back', 'Repete', 'Repítela')}
           rounds={made.kindsBack}
-          staff={{ flats: FLATTED }}
+          staves={made.kindsBack.map((notes) => ({ flats: flatsOver(notes) }))}
+          staff={{}}
           won={w('All three kinds', 'Os três tipos', 'Los tres tipos')}
         />
       ),
@@ -871,7 +865,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           {...props}
           label={w('Play it back', 'Repete', 'Repítela')}
           rounds={made.foursBack.map((x) => x.notes)}
-          staves={made.foursBack.map((x) => ({ flats: flatsIn(x.kind) }))}
+          staves={made.foursBack.map((x) => ({ flats: flatsOver(x.notes) }))}
           staff={{}}
           won={w('All four kinds', 'Os quatro tipos', 'Los cuatro tipos')}
           after={(i) => capital(word[made.foursBack[i].kind]) + '.'}
@@ -921,6 +915,17 @@ export function useEar(step: EarStep, player: Player): Screens {
       ),
     },
     cadences: {
+      closed: (props) => (
+        <Endings
+          {...props}
+          two={['authentic', 'plagal']}
+          copy={w(
+            'Cadence: how a phrase ends.',
+            'Cadência: como acaba uma frase.',
+            'Cadencia: cómo acaba una frase.',
+          )}
+        />
+      ),
       close: (props) =>
         ending(
           props,
@@ -928,6 +933,13 @@ export function useEar(step: EarStep, player: Player): Screens {
           ['authentic', 'plagal'],
           w('Both come home.', 'As duas voltam a casa.', 'Las dos vuelven a casa.'),
         ),
+      opened: (props) => (
+        <Endings
+          {...props}
+          two={['half', 'deceptive']}
+          copy={w('These do not come home.', 'Estas não voltam a casa.', 'Estas no vuelven a casa.')}
+        />
+      ),
       open: (props) =>
         ending(
           props,

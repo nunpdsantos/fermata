@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../core/services/audio', async (original) =>
@@ -136,8 +136,27 @@ describe('by ear', () => {
     expect(heading()).toMatch(/^✓Yes, /);
     expect(all('.ft-score .ft-head')).toHaveLength(2);
   });
-  it('a cadence is four chords, and its last two are on the button that names it', async () => {
+  it('each cadence is heard under its name before anybody asks for one', async () => {
     await open('ear.cadences');
+    for (const [name, title, last] of [
+      ['Authentic', 'Authentic: 5 goes home', 0],
+      ['Plagal', 'Plagal: 4 goes home', 0],
+    ] as const) {
+      expect(heading()).toContain(`“${name}”`);
+      expect(ready()).toBe(false);
+      await click(name);
+      expect(heading()).toBe(title);
+      expect(Math.min(...heard().slice(-3)) % 12).toBe(last);
+      await finish();
+    }
+    expect(heading()).toBe('Now tell them apart');
+    expect(ready()).toBe(true);
+    cleanup();
+    await open('ear.cadences', 2);
+    expect(heading()).toBe('Tap “Half”');
+  });
+  it('a cadence is four chords, and its last two are on the button that names it', async () => {
+    await open('ear.cadences', 1);
     await click('Listen');
     // Each with its bass: the last is C, whichever of the two it was.
     const lowest = new Map<number, number>();
@@ -148,7 +167,7 @@ describe('by ear', () => {
     expect(bass[3]).toBe(0);
     await finish();
     await choose(bass[2] === 7 ? 0 : 1);
-    expect(heading()).toBe(bass[2] === 7 ? '✓Yes, authentic' : '✓Yes, plagal');
+    expect(heading()).toBe(bass[2] === 7 ? '✓Yes, authentic: 5 goes home' : '✓Yes, plagal: 4 goes home');
   });
   it('one of two voices is written down, and the other is there to go by', async () => {
     await open('ear.voices', 1);

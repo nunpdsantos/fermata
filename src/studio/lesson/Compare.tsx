@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Instrument, Page, type StepProps } from './parts';
 import { GAP, sung, together, type Score as Sounds } from './pulse';
 import { Score } from './Score';
-import { write } from './spelling';
+import { flatsIn, write } from './spelling';
 import type { Written } from './layOut';
 import type { Sound, Tune } from './staff';
 import { useNames } from './useNames';
@@ -48,8 +48,10 @@ export function Compare({ player, done, label, copy, two, won, wonCopy, meter }:
   /** The first not heard yet: one thing to press at a time. */
   const next = two.findIndex((_, i) => !heard.includes(i));
   const { tune, spot, written } = two[shown];
-  const name = useNames(tune.flats);
-  const lit = at === null || tune.notes[at] === null ? [] : [octave.at(tune.notes[at])];
+  const name = useNames(flatsIn(tune));
+  /** One chord by itself is all of its notes at once. */
+  const rest = written?.length === 1 ? (written[0].over ?? []).map((x) => x.n) : [];
+  const lit = at === null || tune.notes[at] === null ? [] : [tune.notes[at], ...rest].map(octave.at);
   function play(i: number) {
     if (on === i) return player.stop();
     setShown(i);
@@ -65,7 +67,9 @@ export function Compare({ player, done, label, copy, two, won, wonCopy, meter }:
       label={label}
       title={on >= 0 ? two[on].name : both ? won : say.press(two[next].name, !!heard.length)}
       copy={on >= 0 ? two[on].copy : both ? wonCopy : copy}
-      stage={<Instrument player={player} hold={octave.hold} grip={octave.show(lit, tune.flats)} lit={lit} />}
+      stage={
+        <Instrument player={player} hold={octave.hold} grip={octave.grip(lit, flatsIn(tune))} lit={lit} />
+      }
     >
       <Score
         key={shown}

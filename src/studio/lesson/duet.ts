@@ -10,7 +10,7 @@ import type { Sign } from './glyphs';
 import type { Head, Written } from './layOut';
 import { barAt, countedIn, cutIn, exact, LAGS, starts, type Judged, type Score } from './pulse';
 import { signed } from './spelling';
-import { BAR, LOOSE, stepOf, THIRD, type Sound, type Tune } from './staff';
+import { BAR, LOOSE, stepOf, THIRD, toldIn, type Sound, type Tune } from './staff';
 
 export type Hand = 'right' | 'left';
 /** One note of a chord, from the lesson's C; `held`: it is the one before, going on. */
@@ -310,7 +310,7 @@ export function heardFrom(
   from = 0,
   to = Infinity,
 ): Score {
-  const all: { note: TimedNote; beat: number }[] = [];
+  const all: { n: number; note: TimedNote; beat: number }[] = [];
   let end = 0;
   for (const part of parts) {
     const at = beginnings(part);
@@ -321,11 +321,20 @@ export function heardFrom(
       if (at[i] < from || at[i] >= to) return;
       for (const { n, held } of e.notes) {
         if (held) continue;
+        // Two voices that meet on one key press it once: for as long as the longer of them.
+        const lasts = lastingOf(part, i, n);
+        const twin = all.find((x) => x.beat === at[i] && x.n === n);
+        if (twin) {
+          twin.note.duration = Math.max(twin.note.duration, lasts * gap * 0.96);
+          twin.note.volume = Math.max(twin.note.volume ?? 1, volume);
+          continue;
+        }
         all.push({
+          n,
           note: {
             note: tone(low + n),
             at: (at[i] - from) * gap,
-            duration: lastingOf(part, i, n) * gap * 0.96,
+            duration: lasts * gap * 0.96,
             // A chord is several notes: each a little softer than one alone.
             volume: volume * (e.notes.length > 2 ? 0.8 : 1),
           },
@@ -343,11 +352,9 @@ export function heardFrom(
   };
 }
 
-/** The finest step any of its voices takes, in beats. */
-export const gridOf = ({ parts }: Duet) => {
-  const all = parts.flatMap((p) => p.events.map((e) => e.beats));
-  return all.includes(THIRD) ? THIRD : ([1, 0.5].find((g) => all.every((b) => b % g === 0)) ?? 0.25);
-};
+/** The step on which every note of its voices is told (staff.ts). */
+export const gridOf = ({ parts }: Duet) =>
+  toldIn({ beats: parts.flatMap((p) => p.events.map((e) => e.beats)) });
 
 export interface Tap {
   /** Seconds since the count began, and the note. */

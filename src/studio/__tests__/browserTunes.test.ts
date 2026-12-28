@@ -68,6 +68,7 @@ const TUNES: Record<string, readonly Line[]> = {
   'away.read': [B.HALLS[2]],
   'away.time': [B.HALLS_TUNE],
   'secondary.raise': one(B.POINTING.map((x) => x.want)),
+  'secondary.raise, guitar': one(B.pointing(false).map((x) => x.want)),
   'secondary.line': [even(B.FALLING.chords)],
   'secondary.song': [even(B.JINGLE.chords)],
   'odd.tap': B.ODD_TAPS,

@@ -7,7 +7,7 @@ import { Score } from './Score';
 import { later } from './chords';
 import { sung, together } from './pulse';
 import { Shape } from './Shape';
-import { write } from './spelling';
+import { flatsIn, write } from './spelling';
 import type { Tune } from './staff';
 import { ARROW, useHunt } from './useHunt';
 import { useIntervals } from './useIntervals';
@@ -72,6 +72,7 @@ function Once({ again, ...props }: HuntProps & { again: () => void }) {
   const octave = useOctave(player, span);
   const eight = useEight(player);
   const { from } = useIntervals(player);
+  const flats = staff && flatsIn(staff);
   const notes = props.notes.map(octave.at);
   const { found, finished, shown, misses, helped, last, go, tap } = useHunt(notes, player, done);
   const [listened, listen] = useState(!!props.asked);
@@ -87,7 +88,7 @@ function Once({ again, ...props }: HuntProps & { again: () => void }) {
     staff && go && found && misses > 1
       ? jump[0] === jump[1]
         ? w('The same note again', 'A mesma nota outra vez', 'La misma nota otra vez')
-        : from(jump, staff.flats)
+        : from(jump, flats)
       : undefined;
   const sound = () => {
     if (other && song.beats)
@@ -161,8 +162,8 @@ function Once({ again, ...props }: HuntProps & { again: () => void }) {
         <Instrument
           player={player}
           hold={octave.hold}
-          flats={staff?.flats}
-          grip={octave.show([...notes.slice(0, found), ...(shown ? [notes[found]] : [])], staff?.flats)}
+          flats={flats}
+          grip={octave.show([...notes.slice(0, found), ...(shown ? [notes[found]] : [])], flats)}
           target={shown ? notes[found] : undefined}
           // Where the notes still to be found are would give them away.
           lit={playing !== null && (finished || at! < Math.max(1, found)) ? [playing] : []}

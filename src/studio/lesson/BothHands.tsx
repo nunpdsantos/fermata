@@ -76,8 +76,9 @@ function usePlace(player: Player, duet: Duet) {
     tone: (n: number | null) => (n === null ? null : tone(low + n)),
     hold: piano ? ([low + under, low + over] as [number, number]) : (frets as unknown as [number, number]),
     show,
+    grip: show,
     /** What is played on a beat, each note on a string of its own; anything else, the nearest the nut. */
-    grip: (notes: readonly number[], beat?: number): Voicing => {
+    strung: (notes: readonly number[], beat?: number): Voicing => {
       if (!strings) return show(notes);
       const { notes: names, stops } = show(notes, undefined, true);
       return {
@@ -164,7 +165,7 @@ function Keys({
         hold={[a, b]}
         free={null}
         still
-        grip={place.grip([...new Set([...shown, ...lit.filter(mine)])], at)}
+        grip={place.strung([...new Set([...shown, ...lit.filter(mine)])], at)}
         opens={player.opens}
         sounding={lit.filter(mine)}
         target={shown}
@@ -642,10 +643,12 @@ export function HandsInTime({
           </>
         ) : on ? (
           w('Play!', 'Toca!', '¡Toca!')
+        ) : (lead / countedIn(unit)) % 1 ? (
+          phrases.between(lead / countedIn(unit), bar / countedIn(unit))
         ) : lead > bar ? (
           phrases.bars
         ) : (
-          phrases.count(Math.ceil(lead / countedIn(unit)))
+          phrases.count(lead / countedIn(unit))
         )
       }
       copy={
