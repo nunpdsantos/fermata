@@ -1,5 +1,7 @@
-// First: the welcome's "nothing saved yet?" check reads storage before any
-// store module loads (and writes). Keep this import on top.
+// First of all: a browser that keeps nothing gets a stand-in for this visit, before anything reads or writes.
+import { lasting } from './state/storageBoot.ts'
+// Then the welcome's "nothing saved yet?" check, which reads storage before any
+// store module loads (and writes). Keep these two on top, in this order.
 import './state/welcomeBoot.ts'
 import { setStudio, studio } from './studio/session'
 import { useWelcomeStore } from './state/welcomeGate'
@@ -70,3 +72,4 @@ if (startLinkPending(window.location.search))
     .catch(() => undefined)
     .finally(render)
 else render()
+if (!lasting) void import('./state/storageNotice.ts').then((m) => m.sayNothingIsKept()).catch(() => undefined)
