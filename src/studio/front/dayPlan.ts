@@ -308,8 +308,11 @@ export function plan(learner: Learner, day: number): Thing[] {
   }
   return things;
 }
-/** The things as they stand now: the lesson the learner is at, and what goes with it. What is no longer there to do is left out. */
-export function rowsOf(things: readonly Thing[], learner: Learner): Row[] {
+/**
+ * The things as they stand now: the lesson the learner is at, and what goes with it. What is no longer there to do is
+ * left out. The hands learn each instrument by itself: with the day, what they did on the other one has no ✓ on this.
+ */
+export function rowsOf(things: readonly Thing[], learner: Learner, day?: number): Row[] {
   const next = ahead(learner, things.length);
   const lessons = things.filter((t) => t.slot === 'lesson').map((t) => t.id ?? next.shift()?.open);
   const first = COURSE.find((l) => l.open === lessons[0]);
@@ -319,7 +322,10 @@ export function rowsOf(things: readonly Thing[], learner: Learner): Row[] {
         ? lessons.shift()
         : (thing.id ?? (thing.slot === 'with' ? withOf(first, learner)?.id : undefined));
     if (!id || (kindOf({ ...thing, id }) === 'song' && !isFor(id, learner.way))) return [];
-    return [{ ...thing, id, kind: kindOf({ ...thing, id }) }];
+    const { done, ...rest } = thing;
+    const elsewhere = day && isHand({ id: id as Step['id'] }) && learner.when[id as PracticeId]?.[0] !== day;
+    if (done && elsewhere && learner.passed.includes(id as PracticeId)) return [];
+    return [{ ...rest, ...(done && !elsewhere && { done }), id, kind: kindOf({ ...thing, id }) }];
   });
 }
 /**

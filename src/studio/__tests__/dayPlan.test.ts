@@ -286,6 +286,20 @@ describe('a thing that is done', () => {
   });
 });
 
+describe('an exercise for the hands', () => {
+  const [hand] = STEPS.filter((s) => s.id.startsWith('hand.'));
+  const things: Thing[] = [{ slot: 'warm', id: hand.id, done: true }, { slot: 'lesson' }];
+  it('done on the piano is still to do on the guitar', () => {
+    const piano = learner(3, { when: { [hand.id]: [DAY, 0] } });
+    expect(rowsOf(things, piano, DAY)[0].done).toBe(true);
+    const guitar = learner(3, { way: 'guitar' });
+    expect(rowsOf(things, guitar, DAY)[0]).toEqual({ slot: 'warm', id: hand.id, kind: 'practice' });
+    expect(rowsOf(things, { ...guitar, when: { [hand.id]: [DAY - 1, 0] } }, DAY)[0].done).toBeUndefined();
+    // Gone past there, it does not come back for the ✓ it has on the piano.
+    expect(rowsOf(things, { ...guitar, passed: [hand.id] }, DAY).map((r) => r.slot)).toEqual(['lesson']);
+  });
+});
+
 describe('what was saved', () => {
   it('comes back as it was, and anything else is left out', () => {
     const who = learner(8);

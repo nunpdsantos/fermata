@@ -304,8 +304,10 @@ describe('home', () => {
     for (let i = 0; i < 6 && document.querySelector('.ft-today [data-next]'); i++) {
       const { today } = useFront.getState();
       const at = today!.of[1]!.findIndex((t) => !t.done);
+      const { id } = today!.of[1]![at];
       act(() =>
         useFront.setState({
+          ...(id?.startsWith('hand.') && { when: { [id]: [today!.day, 0] } }),
           today: {
             ...today!,
             of: { 1: today!.of[1]!.map((t, x) => (x === at ? { ...t, id: t.id ?? 'high', done: true } : t)) },

@@ -34,7 +34,7 @@ export function useToday(): Row[] {
   }, [kept, grade, day]);
   return useMemo(() => {
     const now = learner();
-    return rowsOf(kept ?? plan(now, day), now);
+    return rowsOf(kept ?? plan(now, day), now, day);
     // What `learner` reads: a change of any of it is another answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kept, day, front, places, instrument]);
