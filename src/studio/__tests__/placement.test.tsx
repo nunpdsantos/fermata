@@ -12,7 +12,7 @@ vi.mock('../../core/services/audio', async (original) => ({
 
 import { FRONT_KEY } from '../courseSave';
 import { LEVELS } from '../front/course';
-import { useFront } from '../front/front';
+import { placedAt, useFront } from '../front/front';
 import { lineFor, startsIn } from '../front/gradeLines';
 import Placement from '../front/Placement';
 import { momentsOf, pressesOf, wholeOf } from '../lesson/duet';
@@ -53,6 +53,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', Still);
   vi.spyOn(Math, 'random').mockReturnValue(CHANCE);
   localStorage.clear();
+  sessionStorage.clear();
   useFront.setState({
     played: false,
     past: false,
@@ -158,6 +159,20 @@ describe('find my level', () => {
     await click('Back');
     expect(useFront.getState()).toMatchObject({ placing: false, tune: true, past: false });
     expect(localStorage.getItem(FRONT_KEY)).toBeNull();
+  });
+  it('opened again in the same tab, goes on from the line it was at', async () => {
+    render(<Placement />);
+    await click(/^I read music/);
+    const [first] = lines('piano');
+    for (const n of first) await press(n);
+    await click('Next');
+    expect(placedAt()).toEqual({ grade: 2, read: null });
+    cleanup();
+    render(<Placement />);
+    expect(document.querySelector('.ft-front')!.getAttribute('data-screen')).toBe('line.2');
+    await click('Back');
+    await click('Back');
+    expect(placedAt()).toBeNull();
   });
   it('begins in the grade after the last one read', () => {
     expect([0, 1, 4, 5].map(startsIn)).toEqual([1, 2, 5, 5]);

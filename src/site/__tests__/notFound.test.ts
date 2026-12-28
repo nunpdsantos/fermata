@@ -202,7 +202,7 @@ describe('the home page\'s way on without its script (A18)', () => {
     expect(homeFallbackProblems(plant(indexHtml, HOME_FALLBACK_NOSCRIPT, ''))).toEqual([`no <noscript> style showing #boot-links at once, without its lines, when scripts are off: ${HOME_FALLBACK_NOSCRIPT}`]);
     expect(homeFallbackProblems(plant(indexHtml, '#root:not(:empty)+#boot-links{display:none}', ''))).toEqual(['no style hiding #boot-links once the app has put anything into #root']);
     expect(homeFallbackProblems(plant(indexHtml, '<div id="root"></div>', '<div id="root"> </div>'))).toEqual(['#root is not empty in the initial HTML: the app\'s tests and the rule that hides the links read an empty #root']);
-    expect(homeFallbackProblems(plant(indexHtml, '<li lang="es-ES">', '<li lang="es">'))).toEqual(['#boot-links: /es/ and /es/lecciones/ are not in one <li lang="es-ES">', `#boot-links <li lang="es-ES"> does not open on its line "${NEW_STRINGS.es.bootSlow}"`]);
+    expect(homeFallbackProblems(plant(indexHtml, '<li lang="es-ES">', '<li lang="es">'))).toEqual(['#boot-links: /es/ and /es/lecciones/ are not in one <li lang="es-ES">', `#boot-links <li lang="es-ES"> does not say first that scripts are off: "${NEW_STRINGS.es.bootOff}"`, `#boot-links <li lang="es-ES"> does not open on its line "${NEW_STRINGS.es.bootSlow}"`]);
   });
 
   it('its check pins the line in each language, the delay and fade, the lines hidden with scripts off, and upright regular text (2026-11-19)', () => {
@@ -222,12 +222,14 @@ describe('the home page\'s way on without its script (A18)', () => {
     expect(one('animation:boot-links .6s cubic-bezier(.42,0,1,1) 2.5s both}', 'animation:boot-links .6s cubic-bezier(.42,0,1,1) 2.5s both;animation-delay:4s}')).toEqual([expect.stringContaining(delay)]);
     expect(one(HOME_FALLBACK_KEYFRAMES, '@keyframes boot-links{from{visibility:hidden}}')).toEqual([`no ${HOME_FALLBACK_KEYFRAMES}`]);
     // With scripts off the lines would show (nothing is loading): the no-script style without its second rule.
-    expect(one('#boot-links{animation:none}#boot-links p{display:none}</style></noscript>', '#boot-links{animation:none}</style></noscript>')).toEqual([`no <noscript> style showing #boot-links at once, without its lines, when scripts are off: ${HOME_FALLBACK_NOSCRIPT}`]);
+    expect(one('#boot-links{animation:none}#boot-links p{display:none}', '#boot-links{animation:none}')).toEqual([`no <noscript> style showing #boot-links at once, without its lines, when scripts are off: ${HOME_FALLBACK_NOSCRIPT}`]);
     // A line reworded, gone, or after its links; a fourth line.
     expect(one('podes ler as lições:', 'podes ler as lições aqui.')).toEqual([`#boot-links <li lang="pt-PT"> does not open on its line "${NEW_STRINGS.pt.bootSlow}"`]);
     expect(one(`<p>${NEW_STRINGS.es.bootSlow}</p>`, '')).toEqual([`#boot-links <li lang="es-ES"> does not open on its line "${NEW_STRINGS.es.bootSlow}"`, '#boot-links holds 2 <p>: one line per language']);
-    expect(one(/<li lang="en"><p>([^<]*)<\/p>(<a href="\/en\/">English<\/a><a href="\/en\/lessons\/">Lessons<\/a>)/, '<li lang="en">$2<p>$1</p>')).toEqual([`#boot-links <li lang="en"> does not open on its line "${NEW_STRINGS.en.bootSlow}"`]);
+    expect(one(/<li lang="en">(<noscript>.*?<\/noscript>)<p>([^<]*)<\/p>(<a href="\/en\/">English<\/a><a href="\/en\/lessons\/">Lessons<\/a>)/, '<li lang="en">$1$3<p>$2</p>')).toEqual([`#boot-links <li lang="en"> does not open on its line "${NEW_STRINGS.en.bootSlow}"`]);
     expect(one('<h1>Fermatina</h1>', '<h1>Fermatina</h1><p>x</p>')).toEqual(['#boot-links holds 4 <p>: one line per language']);
+    // With scripts off, what is wrong is said, and not that it is slow.
+    expect(one(NEW_STRINGS.pt.bootOff, 'x')).toEqual([expect.stringContaining('does not say first that scripts are off')]);
     // Upright text only: the italic is another file, not preloaded (src/index.css: one upright file for weights 300–700).
     const upright = '#boot-links is not upright text throughout: the italic face is another file, which index.html does not preload (asked for while the app loads, it delayed the app); every weight from 300 to 700 is the one upright file';
     expect(one('font-style:normal;font-weight:400', 'font-style:italic;font-weight:400')).toEqual([upright]);

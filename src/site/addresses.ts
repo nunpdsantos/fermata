@@ -32,8 +32,8 @@ export const sitePath = {
 export function appUrl(lang: SiteLang, lessonId?: string): string {
   return `${ORIGIN}/?${lessonId ? `lesson=${encodeURIComponent(lessonId)}&` : ''}lang=${lang}`;
 }
-/** The app on a lesson of the course (`?try=…`, state/bootView.ts); the first tune is what a newcomer gets at the plain address. */
-export const appLessonUrl = (lang: SiteLang, id: 'tune' | TrialLesson) => (id === 'tune' ? appUrl(lang) : `${ORIGIN}/?try=${id}&lang=${lang}`);
+/** The app on a lesson of the course (`?try=…`, state/bootView.ts). */
+export const appLessonUrl = (lang: SiteLang, id: 'tune' | TrialLesson) => `${ORIGIN}/?try=${id}&lang=${lang}`;
 /** The app on "Find my level" (`?try=level`). */
 export const appLevelUrl = (lang: SiteLang) => `${ORIGIN}/?try=level&lang=${lang}`;
 /** The app on a song or a piece of the course (`?song=…`). */

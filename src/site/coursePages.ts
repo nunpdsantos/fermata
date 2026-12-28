@@ -8,7 +8,7 @@
 import { htmlLangFor } from '../i18n/language';
 import type { SongId } from '../studio/front/course';
 import { BAR_CHOICES, MAX_TEMPO, MIN_TEMPO } from '../state/metronomeSave';
-import { appDoorUrl, appLessonUrl, appLevelUrl, appSongUrl, appUrl, ORIGIN, sitePath } from './addresses';
+import { appDoorUrl, appLessonUrl, appLevelUrl, appSongUrl, ORIGIN, sitePath } from './addresses';
 import { appText, SITE_LANGS, type SiteLang } from './content';
 import { countsOf, exercisesOf, GRADES, partsOf, PLAYED, said, songsOf, type Grade, type Listed } from './courseData';
 import { LESSON_LINES, SKILL_LINES } from './courseWords';
@@ -103,7 +103,7 @@ export function landingMain(lang: SiteLang, { lessons, words }: { lessons: numbe
 <div>
 <h1 class="hero">${esc(w.h1)}</h1>
 <p class="sub">${esc(w.sub)}</p>
-${button(appUrl(lang), w.start)}
+${button(appLessonUrl(lang, 'tune'), w.start)}
 <p class="facts">${esc(w.facts)}</p>
 </div>
 ${picture(lang, 'hero', w.heroAlt, { wide: 'wide', first: true })}
@@ -134,7 +134,7 @@ ${w.ownLines.map(({ title, text }) => `<div><dt>${esc(title)}</dt><dd>${esc(text
 <section aria-labelledby="begin">
 <h2 id="begin">${esc(w.begin)}</h2>
 <ul class="ways">
-${way(w.never.title, w.never.text, appUrl(lang), w.start)}
+${way(w.never.title, w.never.text, appLessonUrl(lang, 'tune'), w.start)}
 ${way(w.byEar.title, w.byEar.text, appLessonUrl(lang, 'staff'), w.byEar.link)}
 ${way(w.back.title, w.back.text, appLevelUrl(lang), w.back.link)}
 ${way(w.teacher.title, w.teacher.text, sitePath.songs(lang), w.teacher.link)}
@@ -154,7 +154,7 @@ ${w.faq.map(({ title, text }) => `<div><dt>${esc(title)}</dt><dd>${esc(text)}</d
 </section>
 <section class="last">
 <p>${esc(w.last)}</p>
-${button(appUrl(lang), w.start)}
+${button(appLessonUrl(lang, 'tune'), w.start)}
 </section>
 <section aria-labelledby="more">
 <h2 id="more">${esc(w.more)}</h2>
@@ -206,7 +206,7 @@ export function courseMain(lang: SiteLang, lessons: number): Built {
   return {
     main: `<h1>${esc(w.grades)}</h1>
 <p class="lead">${esc(fill(w.courseLead, countsOf()))}</p>
-${button(appUrl(lang), w.start)}
+${button(appLessonUrl(lang, 'tune'), w.start)}
 ${gradeList(lang)}
 <ul class="lessons more">
 <li><a href="${sitePath.songs(lang)}"><span class="lt">${esc(w.songsLink)}</span><span class="ls">${esc(fill(w.songsLead, countsOf()))}</span></a></li>

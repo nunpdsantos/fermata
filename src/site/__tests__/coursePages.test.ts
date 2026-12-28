@@ -3,7 +3,7 @@ import { SONGS } from '../../studio/front/tunes';
 import { DUETS } from '../../studio/front/duets';
 import { EARNED, LEVELS } from '../../studio/front/course';
 import { SKILLS } from '../../studio/practice/skills';
-import { trialIn } from '../../state/bootView';
+import { trialIn, tuneIn } from '../../state/bootView';
 import { inked } from '../notation';
 import { appLessonUrl, ORIGIN } from '../addresses';
 import { SITE_LANGS, type SiteLang } from '../content';
@@ -55,10 +55,10 @@ describe('what the pages say of the course is the course\'s', () => {
     }
   });
 
-  it('every lesson\'s address is one the app opens; the first tune is its plain address', () => {
+  it('every lesson\'s address is one the app opens; the first tune too, also for whoever has played it', () => {
     for (const { open } of lessons) {
       const url = new URL(appLessonUrl('en', open));
-      if (open === 'tune') expect(url.href).toBe(`${ORIGIN}/?lang=en`);
+      if (open === 'tune') expect([url.href, tuneIn(url.search)]).toEqual([`${ORIGIN}/?try=tune&lang=en`, true]);
       else expect(trialIn(url.search), open).toBe(open);
     }
   });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { create } from 'zustand';
-import { frontIn, levelIn, songIn } from '../../state/bootView';
+import { frontIn, levelIn, songIn, tuneIn } from '../../state/bootView';
 import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
@@ -107,7 +107,7 @@ interface Front {
   parts: Kept;
   /** The exercises, a line for each skill, are on screen or under what was opened from there. */
   drills: boolean;
-  /** "Find my level" is on screen. Never saved: it is short. */
+  /** "Find my level" is on screen. Kept for this visit alone (`placedAt`): it is short. */
   placing: boolean;
   /** When each exercise was last done, and how soon it comes back; and the things of today. Added in release 43. */
   when: ReturnType<typeof readWhen>;
@@ -134,6 +134,25 @@ const readConcerts = (saved: unknown): Front['concerts'] => {
   return Object.fromEntries(
     GRADES.flatMap((g) => (isSong(all[g]) && gradeOf(all[g]) === g ? [[g, all[g]]] : [])),
   );
+};
+/** Where "Find my level" is, in this tab until it is closed: the grade whose line is being read, and how many were read. */
+const PLACING_KEY = 'fermatina.studio.placing.v1';
+export const placedAt = (): { grade: Grade | 0; read: number | null } | null => {
+  try {
+    const { grade, read } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
+    const upTo = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= GRADES.length;
+    return { grade: upTo(grade) ? grade : 0, read: upTo(read) ? read : null };
+  } catch {
+    return null;
+  }
+};
+export const placeAt = (at: ReturnType<typeof placedAt>) => {
+  try {
+    if (at) sessionStorage.setItem(PLACING_KEY, JSON.stringify(at));
+    else sessionStorage.removeItem(PLACING_KEY);
+  } catch {
+    /* Optional */
+  }
 };
 function initial(): Front {
   const front: Front = {
@@ -203,14 +222,22 @@ function initial(): Front {
     /* Private browsing, or not ours: from the beginning. */
   }
   front.past ||= !newcomer;
-  front.tune = !front.past;
+  front.placing = placedAt() !== null;
+  // A song opened by its link is a newcomer's own choice, also after a reload: the first tune waits at home.
+  front.tune = !front.past && !front.song && !front.placing;
   const url = new URL(location.href);
   if (frontIn(url.search)) {
     url.searchParams.delete('try');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     useLesson.setState({ open: null });
-    front.practice = null;
-    front.song = null;
+    Object.assign(front, { practice: null, song: null, placing: false });
+  }
+  // `/?try=tune`: "Play your first tune", for whoever has played it too; what was open waits at home.
+  if (tuneIn(url.search)) {
+    url.searchParams.delete('try');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    useLesson.setState({ open: null });
+    Object.assign(front, { tune: true, practice: null, song: null, placing: false });
   }
   // `/?try=level`: which grade is theirs, asked at once; what was open waits at home.
   if (levelIn(url.search)) {
@@ -225,7 +252,7 @@ function initial(): Front {
     url.searchParams.delete('song');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     useLesson.setState({ open: null });
-    Object.assign(front, { tune: false, practice: null, song, shelf: gradeOf(song) });
+    Object.assign(front, { tune: false, practice: null, song, shelf: gradeOf(song), placing: false });
     // A piece for the guitar is a guitar's: whoever follows the link has asked for it.
     const { instrument, setInstrument } = useAppStore.getState();
     const way = song.startsWith('thumb-') ? 'guitar' : song.startsWith('hands-') ? 'piano' : instrument;
@@ -287,6 +314,9 @@ const keep = (change: Partial<Front>) => {
     lost();
   }
 };
+useFront.subscribe((now, was) => {
+  if (was.placing && !now.placing) placeAt(null);
+});
 /** How far the first tune is, and the screen a step is at: where they go on from, opened again. */
 export const tuneAt = (note: number) => useFront.setState({ note: note % ODE.length });
 export const stepAt = (step: PracticeId, screen: number) =>

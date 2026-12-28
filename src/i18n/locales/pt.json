@@ -25,7 +25,7 @@
     "section": {
       "preferences": "preferências",
       "learnProgress": "progresso em Aprender",
-      "drillProgress": "memória do Treino",
+      "drillProgress": "memória do Quiz (Treino)",
       "guitarFingerings": "dedilhações da guitarra",
       "course": "progresso no curso"
     },
@@ -883,7 +883,7 @@
     "themeNight": "Noite",
     "themeAuto": "Automático",
     "yourData": "Os teus dados",
-    "yourDataMeta": "Progresso, memória do Treino, definições",
+    "yourDataMeta": "Progresso, memória do Quiz, definições",
     "export": "Exportar",
     "import": "Importar",
     "build": "versão de {{date}}",

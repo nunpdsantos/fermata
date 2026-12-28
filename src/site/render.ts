@@ -409,6 +409,7 @@ ${songs.map((s) => `<li><span class="song">${esc(s.song)}</span> <span class="ar
   const tasks = module.tasks.length
     ? `<section>
 <h2 class="label">${esc(newText(lang, 'onInstrument'))}</h2>
+<p>${esc(newText(lang, 'tasksWhere'))}</p>
 <ul class="tasks">
 ${module.tasks.map((task) => `<li>${instructionHtml(task.instruction, open, phrase)}</li>`).join('\n')}
 </ul>

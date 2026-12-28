@@ -70,13 +70,13 @@
   font-weight: 630;
 }
 .ft-paths button[aria-current],
-.ft-actions button[aria-pressed='true'],
+.ft-actions button:is([aria-pressed='true'], [data-main]),
 .ft-topics button[aria-pressed='true'] {
   color: var(--ft-fire);
 }
 .ft-paths button[aria-current]::after,
 .ft-topics button[aria-pressed='true']::after,
-.ft-actions button[aria-pressed='true']::after {
+.ft-actions button:is([aria-pressed='true'], [data-main])::after {
   content: '';
   position: absolute;
   bottom: -1px;

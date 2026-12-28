@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ReadHands } from '../lesson/BothHands';
 import { wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
@@ -11,7 +11,7 @@ import { seeded } from '../practice/make';
 import { GRADES, type Grade } from '../practice/skills';
 import { useWords } from '../words';
 import { LEVELS } from './course';
-import { showPlacing, skipTune, startAt } from './front';
+import { placeAt, placedAt, showPlacing, skipTune, startAt } from './front';
 import { GradeRow } from './Grades';
 import { lineFor, MISSES, startsIn } from './gradeLines';
 import { useGraded, useTitleFirst } from './useWay';
@@ -29,9 +29,12 @@ export default function Placement() {
   const player = usePlayer();
   useNewcomerSolfege();
   /** The grade whose line is being read; nought while the question is asked, and once there is an answer. */
-  const [grade, setGrade] = useState<Grade | 0>(0);
+  const [from] = useState(placedAt);
+  const [grade, setGrade] = useState<Grade | 0>(from?.grade ?? 0);
   /** How many grades were read; null until it is known. */
-  const [read, setRead] = useState<number | null>(null);
+  const [read, setRead] = useState<number | null>(from?.read ?? null);
+  // Opened again, it goes on from the line it was at.
+  useEffect(() => placeAt({ grade, read }), [grade, read]);
   const [picked, pick] = useState<Grade | null>(null);
   const [done, setDone] = useState(false);
   /** Notes missed in the line that is on. */
@@ -57,8 +60,8 @@ export default function Placement() {
     setGrade(0);
     setRead(read);
   };
-  // The other instrument was asked for on the way: the same grade, written for that one.
-  if (grade && asked && asked.of !== way + grade) {
+  // The other instrument was asked for on the way: the same grade, written for that one. Or the page was opened again.
+  if (grade && asked?.of !== way + grade) {
     setDone(false);
     ask({ of: way + grade, its: lineFor(grade, way, rnd) });
   }

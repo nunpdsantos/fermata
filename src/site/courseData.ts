@@ -30,7 +30,10 @@ export const exercisesOf = (grade: Grade, lang: SiteLang) =>
   SKILLS.map((skill) => ({
     id: skill.id as string,
     name: said(lang, skill.name),
-    steps: stepsIn(skill, grade).map((step) => named(lang, said(lang, step.name))),
+    // Where the hands do something else on the guitar, both are named: a page does not know which is the reader's.
+    steps: stepsIn(skill, grade).map(({ name, guitar }) =>
+      [name, ...(guitar ? [guitar] : [])].map((one) => named(lang, said(lang, one))).join(' · '),
+    ),
   })).filter(({ steps }) => steps.length);
 
 /** What a song is played on: a melody on either instrument, or a piece written for one of them. */

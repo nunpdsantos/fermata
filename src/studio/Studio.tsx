@@ -833,7 +833,7 @@ export default function Studio() {
                 <button
                   key={i}
                   disabled={chords && !i && grip.broken && !comparing}
-                  aria-pressed={comparing ? undefined : active === i || (active < 0 && i === 0)}
+                  data-main={(!comparing && (active === i || (active < 0 && i === 0))) || undefined}
                   onClick={() => act(i)}
                 >
                   <span aria-hidden="true">

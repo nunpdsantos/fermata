@@ -107,6 +107,9 @@ export const trialIn = (search: string) =>
 /** `/?try=start`, the testers' link: Studio, on Learn (src/studio/front/). */
 export const frontIn = (search: string) => new URLSearchParams(search).get('try') === 'start';
 
+/** `/?try=tune`: Studio, on the first tune, also for whoever has played it. */
+export const tuneIn = (search: string) => new URLSearchParams(search).get('try') === 'tune';
+
 /** `/?try=level`: Studio, on "Find my level", for whoever plays already (src/studio/front/). */
 export const levelIn = (search: string) => new URLSearchParams(search).get('try') === 'level';
 
@@ -121,7 +124,7 @@ export const songIn = (search: string) => new URLSearchParams(search).get('song'
  */
 export function pickBootView(search: string, lastView: ViewMode, entry?: unknown): ViewMode {
   const params = new URLSearchParams(search);
-  if (trialIn(search) || frontIn(search) || levelIn(search) || songIn(search)) return 'explore';
+  if (trialIn(search) || frontIn(search) || tuneIn(search) || levelIn(search) || songIn(search)) return 'explore';
   const paramView = params.get('view');
   const kept = (entry as { v?: unknown } | null | undefined)?.v;
   return isViewMode(paramView) ? paramView : isViewMode(kept) ? kept : lastView;

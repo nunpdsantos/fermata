@@ -170,7 +170,7 @@ describe('the head of every page', () => {
       const ld = JSON.parse(d.querySelector('script[type="application/ld+json"]')!.textContent!);
       expect(ld).toMatchObject({ '@type': 'WebApplication', isAccessibleForFree: true, applicationCategory: 'EducationalApplication', inLanguage: ['en', 'pt-PT', 'es-ES'] });
       expect(d.querySelector('link[hreflang="x-default"]')?.getAttribute('href')).toBe(`${ORIGIN}/`);
-      expect(d.querySelector('a.button')?.getAttribute('href')).toBe(appUrl(lang));
+      expect(d.querySelector('a.button')?.getAttribute('href')).toBe(`https://fermatina.com/?try=tune&lang=${lang}`);
       expect(appUrl(lang)).toBe(`https://fermatina.com/?lang=${lang}`);
     }
     const home = new DOMParser().parseFromString(indexHtml, 'text/html');

@@ -140,6 +140,8 @@ main.wrap {
 .top-nav {
   order: 3;
   display: flex;
+  /* With large text the four go on in a second row. */
+  flex-wrap: wrap;
   flex-basis: 100%;
   margin: 0 -8px;
 }

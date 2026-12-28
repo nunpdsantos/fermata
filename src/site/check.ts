@@ -10,7 +10,7 @@ import { htmlLangFor } from '../i18n/language';
 import { REPORT_FORMS } from '../services/feedbackForms';
 import { SITE_LANGS, appText, siteLessons, type SiteLang } from './content';
 import { EARNED } from '../studio/front/course';
-import { levelIn, trialIn } from '../state/bootView';
+import { levelIn, trialIn, tuneIn } from '../state/bootView';
 import { GRADES, partsOf, songsOf } from './courseData';
 import { PUBLIC_WORDS } from './publicWords';
 import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appDoorUrl, appLessonUrl, appSongUrl, appUrl, sitePath, type PageKind } from './render';
@@ -241,7 +241,7 @@ export const HOME_FALLBACK_FADE = '.6s';
 export const HOME_FALLBACK_ANIMATION = `animation:boot-links ${HOME_FALLBACK_FADE} cubic-bezier(.42,0,1,1) ${HOME_FALLBACK_DELAY} both`;
 export const HOME_FALLBACK_KEYFRAMES = '@keyframes boot-links{from{visibility:hidden;opacity:0}}';
 /** With scripts off: the links at once, without the "taking a while" lines (nothing is loading). */
-export const HOME_FALLBACK_NOSCRIPT = '<noscript><style>#boot-links{animation:none}#boot-links p{display:none}</style></noscript>';
+export const HOME_FALLBACK_NOSCRIPT = '<noscript><style>#boot-links{animation:none}#boot-links p{display:none}#boot-links span{display:block;margin:8px 0}</style></noscript>';
 /**
  * The whole style of the home's way on, exactly as index.html's head writes
  * it (2026-11-19, review: checked whole, not by parts — a second rule, a
@@ -269,7 +269,7 @@ export function homeFallbackMarkup(): string {
   const links = homeFallbackLinks();
   const items = SITE_LANGS.map((lang) => {
     const own = links.filter((l) => l.lang === lang).map((l) => `<a href="${esc(l.href)}">${esc(l.text)}</a>`).join('');
-    return `<li lang="${htmlLangFor(lang)}"><p>${esc(newText(lang, 'bootSlow'))}</p>${own}</li>`;
+    return `<li lang="${htmlLangFor(lang)}"><noscript><span>${esc(newText(lang, 'bootOff'))}</span></noscript><p>${esc(newText(lang, 'bootSlow'))}</p>${own}</li>`;
   }).join('');
   return `<div id="boot-links" data-nosnippet><h1>${esc(appText('en', 'nav.musicTheory'))}</h1><ul>${items}</ul></div>`;
 }
@@ -322,7 +322,9 @@ export function homeFallbackProblems(home: string): string[] {
     const item = links.match(new RegExp(`<li lang="${htmlLangFor(lang)}">([\\s\\S]*?)</li>`))?.[1] ?? '';
     if (!own.every((l) => item.includes(`href="${l.href}"`))) problems.push(`#boot-links: ${own.map((l) => l.href).join(' and ')} are not in one <li lang="${htmlLangFor(lang)}">`);
     // Its line first, word for word, then its links.
-    const line = item.match(/^<p>([^<]*)<\/p><a\b/)?.[1];
+    const off = item.match(/^<noscript><span>([^<]*)<\/span><\/noscript>/)?.[1];
+    const line = item.match(/^(?:<noscript>.*?<\/noscript>)?<p>([^<]*)<\/p><a\b/)?.[1];
+    if (off === undefined || decode(off) !== newText(lang, 'bootOff')) problems.push(`#boot-links <li lang="${htmlLangFor(lang)}"> does not say first that scripts are off: "${newText(lang, 'bootOff')}"`);
     if (line === undefined || decode(line) !== newText(lang, 'bootSlow')) problems.push(`#boot-links <li lang="${htmlLangFor(lang)}"> does not open on its line "${newText(lang, 'bootSlow')}"`);
   }
   if ((links.match(/<p\b/g) ?? []).length !== SITE_LANGS.length) problems.push(`#boot-links holds ${(links.match(/<p\b/g) ?? []).length} <p>: one line per language`);
@@ -624,7 +626,7 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
         const theoryDoor = keys === 'start,lang' && here?.kind === 'landing' && href === appDoorUrl(here.lang, 'theory');
         // The course: a lesson the app opens by its name (state/bootView.ts), "Find my level", a song it has.
         const inCourse = here && ['landing', 'course', 'grade', 'songs'].includes(here.kind);
-        const ofCourse = inCourse && ((keys === 'try,lang' && (trialIn(`?${q}`) !== undefined || levelIn(`?${q}`))) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));
+        const ofCourse = inCourse && ((keys === 'try,lang' && (trialIn(`?${q}`) !== undefined || levelIn(`?${q}`) || tuneIn(`?${q}`))) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));
         if (!(keys === 'lang' || keys === 'lesson,lang' || theoryDoor || ofCourse) || !SITE_LANGS.includes(q.get('lang') as SiteLang) || (q.has('lesson') && !/^l\du\d+m\d+$/.test(q.get('lesson')!))) where(`app link ${href}`);
         continue;
       }

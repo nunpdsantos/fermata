@@ -59,7 +59,7 @@ const PINNED: [key: string, en: string, pt: string, es: string][] = [
   ["practicePassed", "Practice answers are not scored. You have already passed the check.", "As respostas da prática não contam para a nota. Já passaste na verificação.", "Las respuestas de la práctica no puntúan. Ya has aprobado la comprobación."],
   ["library.title", "Theory library", "Biblioteca de teoria", "Biblioteca de teoría"],
   ["library.subtitle", "Lessons to read beside the course, in any order. They are counted apart from it.", "Lições para ler a par do curso, por qualquer ordem. Contam-se à parte.", "Lecciones para leer junto al curso, en cualquier orden. Se cuentan aparte."],
-  ["library.total", "{{done}} of {{count}} theory lessons", "{{done}} de {{count}} lições de teoria", "{{done}} de {{count}} lecciones de teoría"],
+  ["library.total", "{{done}} of {{count}} main theory lessons", "{{done}} de {{count}} lições principais de teoria", "{{done}} de {{count}} lecciones principales de teoría"],
   ["library.goOn", "Continue theory", "Continuar a teoria", "Seguir con la teoría"],
   ["library.crumb", "Theory", "Teoria", "Teoría"],
   ["bestAfter", "Best after: {{title}}", "Melhor depois de: {{title}}", "Mejor después de: {{title}}"],

@@ -25,6 +25,8 @@ export interface NewStrings {
   tryInApp: string;
   /** The heading over a lesson's tasks (the app says "On your piano" / "On your guitar"). */
   onInstrument: string;
+  /** Under it: the links open the lesson at its start, and the tasks are one of its sections. */
+  tasksWhere: string;
   /** The landing page's line on the quiz, under the name the app has for it (studio/front/Home.tsx). */
   quiz: string;
   quizLine: string;
@@ -57,6 +59,8 @@ export interface NewStrings {
    * exactly once (render.ts fails the build otherwise).
    */
   footerOpen: string;
+  /** The same block where scripts are off (index.html). */
+  bootOff: string;
   /**
    * The home page's line while the app is late (index.html `#boot-links`,
    * 2026-11-19, review of audit A18): with scripts on, after the delay, above
@@ -77,6 +81,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     openApp: 'Open Fermatina',
     tryInApp: 'In Fermatina you can hear this and play it on a piano or guitar.',
     onInstrument: 'On your instrument',
+    tasksWhere: 'In the app these are in the section “On your piano”, or “On your guitar”.',
     quiz: 'Quiz',
     quizLine: 'A few quick questions a day keep it in memory.',
     metronome: 'Metronome: steady clicks from {{min}} to {{max}} beats a minute, with {{bars}} beats in a bar.',
@@ -87,6 +92,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     glossaryWord: 'Glossary',
     footer: 'Free. No account. Open Fermatina once while you are online, and from then on the app works offline; these reading pages need a connection. Your progress stays in this browser.',
     footerOpen: 'Open Fermatina',
+    bootOff: 'Playing needs JavaScript, which is off in this browser. The lessons can be read without it:',
     bootSlow: 'Fermatina is taking a while to start. Meanwhile, you can read the lessons:',
     notFoundTitle: 'Page not found',
     notFoundLine: 'There is no page at this address.',
@@ -96,6 +102,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     openApp: 'Abrir a Fermatina',
     tryInApp: 'Na Fermatina podes ouvir isto e tocá-lo num piano ou numa guitarra.',
     onInstrument: 'No teu instrumento',
+    tasksWhere: 'Na app, estão na secção «No teu piano», ou «Na tua guitarra».',
     quiz: 'Quiz',
     quizLine: 'Algumas perguntas rápidas por dia ajudam a não esquecer.',
     metronome: 'Metrónomo: cliques regulares de {{min}} a {{max}} pulsações por minuto, com {{bars}} pulsações por compasso.',
@@ -106,6 +113,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     glossaryWord: 'Glossário',
     footer: 'Grátis. Sem conta. Abre a Fermatina uma vez com ligação à internet e, a partir daí, a app funciona offline; estas páginas de leitura precisam de ligação. O teu progresso fica neste navegador.',
     footerOpen: 'Abre a Fermatina',
+    bootOff: 'Para tocar é preciso o JavaScript, que está desligado neste browser. As lições podem ler-se sem ele:',
     bootSlow: 'A Fermatina está a demorar a arrancar. Entretanto, podes ler as lições:',
     notFoundTitle: 'Página não encontrada',
     notFoundLine: 'Não há nenhuma página neste endereço.',
@@ -115,6 +123,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     openApp: 'Abrir Fermatina',
     tryInApp: 'En Fermatina puedes oírlo y tocarlo en un piano o una guitarra.',
     onInstrument: 'En tu instrumento',
+    tasksWhere: 'En la app, están en la sección «En tu piano», o «En tu guitarra».',
     quiz: 'Quiz',
     quizLine: 'Unas pocas preguntas rápidas al día ayudan a no olvidar.',
     metronome: 'Metrónomo: clics regulares de {{min}} a {{max}} pulsos por minuto, con {{bars}} pulsos por compás.',
@@ -125,6 +134,7 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     glossaryWord: 'Glosario',
     footer: 'Gratis. Sin cuenta. Abre Fermatina una vez con conexión a internet y, a partir de entonces, la app funciona sin conexión; estas páginas de lectura necesitan conexión. Tu progreso se queda en este navegador.',
     footerOpen: 'Abre Fermatina',
+    bootOff: 'Para tocar hace falta JavaScript, que está desactivado en este navegador. Las lecciones se pueden leer sin él:',
     bootSlow: 'Fermatina está tardando en arrancar. Mientras tanto, puedes leer las lecciones:',
     notFoundTitle: 'Página no encontrada',
     notFoundLine: 'No hay ninguna página en esta dirección.',

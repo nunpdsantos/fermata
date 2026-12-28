@@ -46,7 +46,7 @@ describe('the ways in on the landing pages', () => {
     it(`${lang}: the first tune, "The staff", the course, the songs; "I know some theory" opens the app with its door`, () => {
       const d = doc(`/${lang}/`);
       const ways = [...d.querySelectorAll('section[aria-labelledby="begin"] a')].map((a) => a.getAttribute('href')!);
-      expect(ways).toEqual([appUrl(lang), `${ORIGIN}/?try=staff&lang=${lang}`, `${ORIGIN}/?try=level&lang=${lang}`, sitePath.songs(lang)]);
+      expect(ways).toEqual([`${ORIGIN}/?try=tune&lang=${lang}`, `${ORIGIN}/?try=staff&lang=${lang}`, `${ORIGIN}/?try=level&lang=${lang}`, sitePath.songs(lang)]);
       // The app reads that address back as the lesson it names.
       expect(trialIn(new URL(ways[1]).search)).toBe('staff');
       const more = [...d.querySelectorAll('section[aria-labelledby="more"] a')];
@@ -56,8 +56,8 @@ describe('the ways in on the landing pages', () => {
       // The course before the theory library, everywhere it leads.
       const hrefs = [...d.querySelectorAll('main a')].map((a) => a.getAttribute('href'));
       expect(hrefs.indexOf(sitePath.course(lang))).toBeLessThan(hrefs.indexOf(sitePath.index(lang)));
-      // Both buttons are the plain entrance: a newcomer gets the first tune there.
-      expect([...d.querySelectorAll('a.button')].map((a) => a.getAttribute('href'))).toEqual([appUrl(lang), appUrl(lang)]);
+      // Both buttons say "Play your first tune", and that is what opens, for whoever comes back too.
+      expect([...d.querySelectorAll('a.button')].map((a) => a.getAttribute('href'))).toEqual([ways[0], ways[0]]);
     });
   }
 

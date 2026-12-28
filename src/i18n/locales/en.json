@@ -25,7 +25,7 @@
     "section": {
       "preferences": "preferences",
       "learnProgress": "Learn progress",
-      "drillProgress": "Drill memory",
+      "drillProgress": "Quiz memory (Drill)",
       "guitarFingerings": "guitar fingerings",
       "course": "course progress"
     },
@@ -883,7 +883,7 @@
     "themeNight": "Night",
     "themeAuto": "Auto",
     "yourData": "Your data",
-    "yourDataMeta": "Progress, drill memory, settings",
+    "yourDataMeta": "Progress, quiz memory, settings",
     "export": "Export",
     "import": "Import",
     "build": "build {{date}}",
