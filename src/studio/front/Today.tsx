@@ -24,7 +24,7 @@ import { useThing, useToday, useWon } from './useToday';
 
 /**
  * Today: three or four things, about a quarter of an hour, each with its ✓ once
- * it has been done, and one button, to the first that has not. Any of them can
+ * it has been done, and one button, to what was left half-way, else to the first that has not. Any of them can
  * be opened, and nothing waits behind another. Whoever has only played the
  * first tune sees the button alone.
  */
@@ -37,7 +37,9 @@ export function Today() {
   const steps = useFront((s) => s.steps);
   const filled = useFront((s) => s.filled);
   const { level, grade, done, places, practice } = useCourse();
-  const next = rows.find((r) => !r.done);
+  const open = rows.filter((r) => !r.done);
+  /** What was left half-way first, then as they stand. */
+  const next = open.find((r) => thing(r).on) ?? open[0];
   const now = next && thing(next);
   const ticks = rows.filter((r) => r.done).length;
   /** Everything in the grade has been done, today or before. */

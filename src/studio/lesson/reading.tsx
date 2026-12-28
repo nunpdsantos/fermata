@@ -314,6 +314,8 @@ interface LineProps extends StepProps {
   first?: boolean;
   /** Every note is, as in the first tune: for whoever cannot read it yet. */
   guided?: boolean;
+  /** The switch for that, instead of the help: in a song, whoever plays it chooses. */
+  show?: Action;
   end?: boolean;
   gap?: number;
   bar?: number;
@@ -360,6 +362,7 @@ export function ReadLine({
   way,
   first,
   guided,
+  show,
   end,
   gap = GAP * 0.8,
   bar,
@@ -554,7 +557,7 @@ export function ReadLine({
                   : player.line('line', notes.map(octave.tone), timing ? { gap, beats: timing } : {}),
             },
             // While only up and down count, there is nothing to count from yet.
-            ...(way ? [] : [help.action]),
+            ...(way ? [] : [show ?? help.action]),
           ]}
         />
       )}

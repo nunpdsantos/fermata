@@ -319,6 +319,7 @@ export function ReadHands({
   whole,
   hands,
   guided,
+  show,
   won,
   wonCopy,
   slow = 1,
@@ -327,6 +328,8 @@ export function ReadHands({
 }: PieceProps & {
   hands: readonly Hand[];
   guided?: boolean;
+  /** The switch for that, instead of the help (reading.tsx). */
+  show?: Action;
   /** To find out how it is read: without help, and nothing to hear. */
   alone?: boolean;
 }) {
@@ -484,7 +487,7 @@ export function ReadHands({
                   barsOf(whole, gap),
                 ),
             },
-            help.action,
+            show ?? help.action,
           ]}
         />
       )}

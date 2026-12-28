@@ -126,6 +126,26 @@ describe('the list', () => {
     expect(heading()).toBe('✓You played it!');
     expect(useFront.getState().known).toEqual(['birthday']);
   });
+  it('shows the next key or does not, as whoever plays it likes, and with the beat too', async () => {
+    const lit = () => all('[data-target]').length;
+    const { rerender } = (showSong('hans'), render(<Songs />));
+    expect(lit()).toBe(0);
+    await click('Show me');
+    expect(lit()).toBe(1);
+    expect(heading()).toBe('Tap the green key');
+    await click('With the beat');
+    expect(screen.queryByRole('button', { name: 'Show me' })).toBeNull();
+    await click('Back');
+    await click('Show me');
+    expect(lit()).toBe(0);
+    // One that cannot be read yet begins with it, and it can be switched off.
+    learned();
+    act(() => showSong('romance'));
+    rerender(<Songs />);
+    expect(screen.getByRole('button', { name: 'Show me' }).getAttribute('aria-pressed')).toBe('true');
+    await click('Show me');
+    expect(lit()).toBe(0);
+  });
   it('is left for home by the bar', () => {
     useStudio.setState({ path: 'learn' });
     open('joy');

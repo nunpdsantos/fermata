@@ -25,6 +25,7 @@ import { GradeRow } from './Grades';
 import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
 import { PieceForTwo } from './PieceForTwo';
+import { useShown } from './useShown';
 import { useEarned, useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
 import './front.css';
@@ -185,8 +186,7 @@ function Whole({ song }: { song: Song }) {
       {only && ', ' + w(...only)}
     </>
   );
-  /** Not read yet: the green key shows the way. */
-  const guided = !useEarned()(song.id);
+  const { guided, show } = useShown(song.id);
   const next = useNext(song.id, shelfOf(song.id, SONGS));
   useNewcomerSolfege();
   const played = part === null ? song : lineOf(song, part);
@@ -282,6 +282,7 @@ function Whole({ song }: { song: Song }) {
                 label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
                 ask={guided ? tap : say.read}
                 guided={guided}
+                show={show}
                 gap={GAP * 0.8 * slow}
                 copy={name}
                 lines={played.lines.map((l) => l.notes.length)}

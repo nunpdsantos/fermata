@@ -16,7 +16,8 @@ import { isWide } from './hard';
 import { LinePick } from './LinePick';
 import { performed, songAt, songPlayed, useFront } from './front';
 import { PART } from './opening';
-import { useEarned, useNext, useTitleFirst } from './useWay';
+import { useShown } from './useShown';
+import { useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
 
 /** The ways a piece for two hands is learnt, in order: a hand at a time, the two together, and with the beat. */
@@ -44,7 +45,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const screen = `${part}/${id}`;
   const page = useTitleFirst(screen);
   const frame = useFresh<HTMLDivElement>(screen);
-  const guided = !useEarned()(piece.id);
+  const { guided, show } = useShown(piece.id);
   const next = useNext(piece.id, shelf);
   useNewcomerSolfege();
   const { name } = piece;
@@ -149,6 +150,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                 label={names[id]}
                 hands={HANDS[id]}
                 guided={guided}
+                show={show}
                 copy={pedal || wide || title}
                 won={
                   id === 'both'

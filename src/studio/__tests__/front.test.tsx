@@ -268,6 +268,17 @@ describe('home', () => {
     act(() => openHome());
     expect(useFront.getState()).toMatchObject({ course: false, drills: false });
   });
+  it('goes on first with what was left half-way, wherever it stands in the day', () => {
+    useFront.setState({ played: true, tune: false, level: 1, last: 'ear' });
+    for (const id of ['high', 'beat', 'long', 'names', 'ear'] as const) playLesson(id);
+    const { at } = useLesson.getState();
+    useLesson.setState({ at: { ...at, staff: { step: 2, runs: 0 } } });
+    render(<Home />);
+    expect(heading()).toBe('The staff');
+    expect(document.querySelector('.ft-go')!.textContent).toBe('Carry on · 3 / ' + LESSONS.staff.length);
+    expect(document.querySelector('.ft-today button')!.textContent).not.toContain('The staff');
+    expect(document.querySelector('.ft-today [data-next]')!.textContent).toContain('The staff');
+  });
   it('gives a lesson its tick when most of it was played and the rest gone past', () => {
     useFront.setState({ played: true, tune: false });
     const home = render(<Home />);
