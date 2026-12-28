@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { main, next, on, perform, ready, visit, type Opts } from './helpers/studioLessons';
+import { answerAll, CHOICES, main, next, on, perform, ready, type Opts, visit } from './helpers/studioLessons';
 
 /**
  * Reading, rhythm, ear, singing, and chords and scales, the five skills under the lessons at home:
@@ -83,24 +83,14 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
   await main(page).click();
   await ready(page);
   await next(page).click();
-  const quiz = async (name: string, cards: number, byEar = false) => {
+  const quiz = async (name: string, byEar = false) => {
     if (byEar) await main(page).click();
-    for (let i = 0; i < cards; i++) {
-      if (i) await main(page).click();
-      const answer = page.locator('.ft-choices button').first();
-      await expect(answer).toHaveAttribute('data-call', 'true', { timeout: 15_000 });
-      await answer.click();
-      await expect(page.locator('h1[data-verdict]')).toBeVisible();
-      // Right or wrong, one answer is marked as the right one.
-      await expect(page.locator('.ft-choices [data-verdict="right"], .ft-choices [data-answer]')).toHaveCount(1);
-      if (!i) await look(name + ', answered');
-    }
-    await ready(page);
+    await answerAll(page, CHOICES, { seen: async (round) => (round ? undefined : look(name + ', answered')) });
     await next(page).click();
   };
-  await quiz('how long', 5);
-  await quiz('missing', 4);
-  await quiz('which', 4, true);
+  await quiz('how long');
+  await quiz('missing');
+  await quiz('which', true);
   // Three rhythms, whichever they are: this step has no rests.
   for (let i = 0; i < 3; i++) {
     await main(page).click();
@@ -171,14 +161,7 @@ for (const how of ['piano', 'guitar'])
       await next(page).click();
     }
     await on(page, 'look');
-    for (let i = 0; i < 5; i++) {
-      if (i) await main(page).click();
-      const answer = page.locator('.ft-choices button').first();
-      await expect(answer).toHaveAttribute('data-call', 'true', { timeout: 15_000 });
-      await answer.click();
-      await expect(page.locator('.ft-choices [data-verdict="right"], .ft-choices [data-answer]')).toHaveCount(1);
-    }
-    await ready(page);
+    await answerAll(page, CHOICES);
     await next(page).click();
     await on(page, 'walk');
     let [at] = await chosen();

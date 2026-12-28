@@ -92,21 +92,34 @@ export const on = (page: Page, step: string) => expect(page.locator('.ft-lesson'
 export const press = async ({ page, low }: Visit, ...notes: number[]) => {
   for (const n of notes) await page.locator(`.ft-board [data-midi="${low + n}"]`).first().click();
 };
-/** Four questions, the first answered wrong or right as it comes; the looks are taken on the way. */
-export async function quiz({ page, look }: Visit, name: string, answers: string) {
-  const answer = (i: number) => page.locator(answers).nth(i);
-  await expect(answer(0)).toHaveAttribute('data-call', 'true', { timeout: 25_000 });
-  await look(name);
-  await answer(0).click();
-  await expect(page.locator('h1[data-verdict]')).toBeVisible();
-  await look(name + ', answered');
-  for (let i = 1; i < 4; i++) {
-    await main(page).click();
-    await expect(answer(1)).toHaveAttribute('data-call', 'true', { timeout: 25_000 });
-    await answer(1).click();
-    await expect(answer(1)).toHaveAttribute('data-verdict', /right|wrong/);
+/**
+ * Answers every question of a quiz, the first of its answers to the first and
+ * `then` to the others, right or wrong as it comes. What was missed comes back
+ * after the rest, in the same order: by then it is known. `seen` is told of each.
+ */
+export async function answerAll(page: Page, answers: string, { then = 0, seen }: { then?: number; seen?: (round: number) => Promise<void> } = {}) {
+  const right = `${answers}[data-answer], ${answers}[data-verdict="right"]`;
+  const count = Number(/\/\s(\d+)/.exec(await page.locator('.ft-overline').innerText())![1]);
+  const missed: number[] = [];
+  for (let round = 0; round < count || missed.length; round++) {
+    if (round) await main(page).click();
+    const answer = page.locator(answers).nth(round < count ? (round ? then : 0) : missed.shift()!);
+    await expect(answer).toHaveAttribute('data-call', 'true', { timeout: 25_000 });
+    await answer.click();
+    await expect(answer).toHaveAttribute('data-verdict', /right|wrong/);
+    // Right or wrong, one answer is marked as the right one.
+    await expect(page.locator(right)).toHaveCount(1);
+    if ((await answer.getAttribute('data-verdict')) === 'wrong')
+      missed.push(await page.locator(answers).evaluateAll((all) => all.findIndex((x) => x.matches('[data-answer], [data-verdict="right"]'))));
+    await seen?.(round);
   }
   await ready(page);
+}
+/** The questions of one screen; the looks are taken on the way. */
+export async function quiz({ page, look }: Visit, name: string, answers: string) {
+  await expect(page.locator(answers).first()).toHaveAttribute('data-call', 'true', { timeout: 25_000 });
+  await look(name);
+  await answerAll(page, answers, { then: 1, seen: async (round) => (round ? undefined : look(name + ', answered')) });
   await look(name + ', done');
 }
 export const CHOICES = '.ft-choices button';
