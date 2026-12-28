@@ -498,7 +498,7 @@ describe('DrillView — summary navigation to sub-screens', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sprint' }));
     });
     // Fresh store has no mastered items → empty-state, not a started run.
-    expect(screen.getByText('Nothing mastered yet to sprint on')).toBeDefined();
+    expect(screen.getByText('A sprint asks only what you already know.')).toBeDefined();
   });
 });
 

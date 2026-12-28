@@ -29,6 +29,7 @@ import { useToastAvoid } from '../layout/toastLayout';
 import { itemPrompt, toContentLanguage } from './drillText';
 import { useNoteNames } from './noteNames';
 import '../../i18n/drillTerms'; // the Drill's terms load with the Drill (A12)
+import '../../i18n/drillNothing';
 import {
   eligibleSprintItems,
   sprintFamiliesKey,
@@ -108,6 +109,7 @@ export function SprintRunner({
   if (!enoughItems) {
     return (
       <SprintEmptyState
+        have={run.pool.length}
         onExit={() => {
           useDrillStore.getState().saveSprint(null); // nothing to resume
           onExit();
@@ -132,15 +134,16 @@ export function SprintRunner({
 
 // ─── Empty state ───────────────────────────────────────────────────────────────
 
-function SprintEmptyState({ onExit }: { onExit: () => void }) {
+function SprintEmptyState({ have, onExit }: { have: number; onExit: () => void }) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center text-center gap-4 py-12">
       <p className="text-base font-medium" style={{ color: 'var(--text)' }}>
-        {t('drill.sprint.empty')}
+        {t('drillNothing.sprint')}
       </p>
       <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-        {t('drill.sprint.emptyHint')} {t('drill.reading.noSprint')}
+        {t('drillNothing.sprintNeeds', { need: MIN_SPRINT_ITEMS, have, count: MIN_SPRINT_ITEMS - have })}{' '}
+        {t('drill.reading.noSprint')}
       </p>
       <button
         type="button"

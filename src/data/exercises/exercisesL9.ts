@@ -637,7 +637,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
           { label: 'Half-diminished 7th', correct: false },
         ],
       },
-      hint: 'The major 7th chord layers a major 7th over a major triad — lush and dreamy, common in jazz and bossa nova.',
+      hint: 'A major triad with its 7th a half step below the octave. A half step lower still, that 7th would make a dominant 7th. Many people call this sound lush: which word would you give it?',
       nudge: 'First the triad: is the 3rd 4 or 3 half steps above the root, and is the 5th perfect or a half step lower? Then the 7th: is it a half step or a whole step below the octave?',
     },
     {
@@ -657,7 +657,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
           { label: 'Half-diminished 7th', correct: false },
         ],
       },
-      hint: 'The minor 7th chord layers a minor 7th over a minor triad — mellow, warm and relaxed.',
+      hint: 'A minor triad with its 7th a whole step below the octave. A major 3rd under the same 7th would make a dominant 7th; a lowered 5th, a half-diminished 7th. Many people call this sound mellow: which word would you give it?',
       nudge: 'Hear it in two layers. The triad: is the 3rd 4 or 3 half steps above the root, and is the 5th perfect or lowered? The 7th: does it sit a half step or a whole step below the octave?',
     },
     {

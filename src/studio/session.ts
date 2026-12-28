@@ -120,11 +120,11 @@ function initial(): Session {
   } catch {
     /* Private browsing or malformed optional UI preferences. */
   }
-  // Whoever says on a public page that they play, or know some theory, gets every tool.
-  if (params.get('start') === 'player' || params.get('start') === 'theory') {
-    s.path = 'explore';
-    s.tools = true;
-  }
+  // Whoever says on a public page that they play, or know some theory, gets every tool;
+  // whoever plays, on the home that offers them their lesson (main.tsx).
+  const start = params.get('start');
+  if (start === 'player' || start === 'theory') s.tools = true;
+  if (start === 'theory') s.path = 'explore';
   if (params.get('view') === 'explore' && !params.has('studio')) s.path = 'explore';
   if (params.has('try')) s.path = 'learn';
   if (params.has('prog')) s.topic = 'progressions';

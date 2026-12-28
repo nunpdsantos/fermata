@@ -143,7 +143,10 @@ describe('fretboard', () => {
     await screen.findAllByRole('grid');
     const cell = document.querySelector('[data-string-row="0"][data-fret="5"]')!;
     if (input === 'hover') fireEvent.pointerEnter(cell, { pointerType: 'mouse' });
-    else fireEvent.pointerDown(cell, { pointerType: 'touch', pointerId: 1 });
+    else {
+      fireEvent.pointerDown(cell, { pointerType: 'touch', pointerId: 1 });
+      fireEvent.click(cell); // the click the same touch ends in
+    }
     expect(useFocusNoteStore.getState()[input === 'hover' ? 'hover' : 'pinned']).toMatchObject({ pc: 9, midi: 45, source: 'fret' });
     if (input === 'tap') expect(noteOn).toHaveBeenCalledWith(expect.objectContaining({ natural: 'A' }), 2);
     expect(cell.hasAttribute('data-focus-note')).toBe(true);

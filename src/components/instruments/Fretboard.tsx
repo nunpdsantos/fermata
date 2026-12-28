@@ -397,6 +397,13 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const playFretNote = useCallback(
     (fn: FretNote) => {
       const pitched = midiToNote(fn.midiNumber);
+      // Tapped again while it rings: a new note, seen as one (a second tap takes an answer back), and not cut short by the first.
+      for (const [t, midi] of activeTimeouts.current) {
+        if (midi !== fn.midiNumber) continue;
+        clearTimeout(t);
+        activeTimeouts.current.delete(t);
+        noteOff(midi);
+      }
       noteOn(pitched, pitched.octave).then(
         (midi) => {
           const t = setTimeout(() => {

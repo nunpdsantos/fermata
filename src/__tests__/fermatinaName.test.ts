@@ -109,7 +109,8 @@ describe('Portuguese: one article with the name', () => {
   it('the sentences that carry it (the list a change of article goes through)', () => {
     const carrying = ptEntries.filter(([, v]) => SAME.test(v)).map(([k]) => k);
     // 22 since 2026-11-19: the backup's two "saved by a newer version da Fermatina" sentences (i18n/backupFile/pt.json).
-    expect(carrying.length).toBe(22);
+    // 23 since release 41: the tuner, closed, says that it still listens (i18n/tuner/pt.json).
+    expect(carrying.length).toBe(23);
   });
 });
 

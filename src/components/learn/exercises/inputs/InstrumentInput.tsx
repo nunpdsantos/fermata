@@ -7,6 +7,7 @@ import { directionSpeller } from '../../../../core/utils/spelling';
 import { Button } from '../../../ui/Button';
 import { accentText } from '../../../../design/tokens/learnColors';
 import { openDockForLesson, foldDockAfterLesson } from '../../../../services/lessonDock';
+import { upwardsFrom } from '../exerciseHelpers';
 import { setExternalAnswerTarget } from '../../../../services/externalAnswer';
 import { MicSwitch } from '../../../tuner/MicSwitch';
 import { MicLines } from '../../../tuner/MicLines';
@@ -25,9 +26,11 @@ interface InstrumentInputProps {
    * spellings are never shown, so a chip can't reveal a right answer (W1-08).
    */
   spellingContext?: readonly Note[];
+  /** The pitch class the question names (its root): the picks are listed from it upwards. */
+  from?: number;
 }
 
-export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColor, spellingContext, initialSelection, onSelectionChange }: InstrumentInputProps) {
+export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColor, spellingContext, from = 0, initialSelection, onSelectionChange }: InstrumentInputProps) {
   const { t } = useTranslation();
   const spell = useMemo(() => directionSpeller(spellingContext ?? []), [spellingContext]);
   const [toggledPCs, setToggledPCs] = useState<Set<number>>(() => new Set(initialSelection));
@@ -135,9 +138,10 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
       </div>
 
       {/* Toggled notes display */}
-      {toggledPCs.size > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {[...toggledPCs].sort((a, b) => a - b).map((pc) => {
+      {/* Its row is there from the start: the first note must not move the instrument under the finger. */}
+      {(!submitted || toggledPCs.size > 0) && (
+        <div className="flex flex-wrap gap-1.5 min-h-6">
+          {upwardsFrom(toggledPCs, from).map((pc) => {
             const label = withGlyphs(spell(pc));
             return (
               <span

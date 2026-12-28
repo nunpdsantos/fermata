@@ -195,16 +195,18 @@ export function getLevelCompletedCountMeta(levelId: string, completedModules: st
 
 // ─── Module navigation helpers ───────────────────────────────────────────────
 
-export function areModulePrereqsMet(
-  module: CurriculumModule,
-  progress: CurriculumProgress,
-): boolean {
+export function areModulePrereqsMet(module: CurriculumModule, progress: CurriculumProgress): boolean {
+  return missingPrereq(module, progress) === undefined;
+}
+
+/** The first lesson this one builds on that is still to do. */
+export function missingPrereq(module: CurriculumModule, progress: CurriculumProgress): string | undefined {
   // A level unlocked out of order (D-10) waives the prerequisites that lie in
   // OTHER levels (its first module waits for the previous level's last one);
   // the order inside the level stays.
   const unlocked = progress.unlockedLevels?.includes(module.levelId) ?? false;
-  return module.prerequisites.every(
-    (prereq) => progress.completedModules.includes(prereq) || (unlocked && !prereq.startsWith(`${module.levelId}u`)),
+  return module.prerequisites.find(
+    (prereq) => !progress.completedModules.includes(prereq) && !(unlocked && !prereq.startsWith(`${module.levelId}u`)),
   );
 }
 

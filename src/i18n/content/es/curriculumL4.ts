@@ -195,17 +195,17 @@ const curriculumL4: CurriculumLevelOverlay = {
     l4u12m4: {
       title: 'La séptima de dominante — reglas de resolución',
       subtitle:
-        'Notas de tendencia del V7, conducción de voces y la resolución del trítono',
+        'Notas de tendencia del V7, conducción de voces y la resolución del tritono',
       objectives: [
         'Dominar las tendencias de resolución del V7: la 7.ª resuelve hacia abajo, la sensible resuelve hacia arriba',
         'Conducir acordes de V7 completos e incompletos correctamente',
-        'Comprender la contracción del trítono que impulsa la resolución V7-I',
+        'Comprender la contracción del tritono que impulsa la resolución V7-I',
       ],
       concepts: [
         {
           title: 'Notas de tendencia del V7',
           explanation:
-            'El acorde de séptima de dominante contiene dos notas de tendencia que crean su poderosa atracción gravitacional hacia la tónica. La sensible (la 3.ª de V7) resuelve por semitono ascendente hacia la tónica. La 7.ª del acorde resuelve por grado conjunto descendente hacia la 3.ª de I. Juntas, estas dos voces forman un trítono que contrae hacia una consonancia imperfecta (una 3.ª o 6.ª), generando el impulso armónico más fuerte en la música tonal.',
+            'El acorde de séptima de dominante contiene dos notas de tendencia que crean su poderosa atracción gravitacional hacia la tónica. La sensible (la 3.ª de V7) resuelve por semitono ascendente hacia la tónica. La 7.ª del acorde resuelve por grado conjunto descendente hacia la 3.ª de I. Juntas, estas dos voces forman un tritono que contrae hacia una consonancia imperfecta (una 3.ª o 6.ª), generando el impulso armónico más fuerte en la música tonal.',
           tryThisLabel: 'Escucha la tensión sin resolver de G7',
         },
         {
@@ -215,20 +215,20 @@ const curriculumL4: CurriculumLevelOverlay = {
           tryThisLabel: 'Escucha el objetivo de resolución de G7',
         },
         {
-          title: 'La resolución del trítono',
+          title: 'La resolución del tritono',
           explanation:
-            'El trítono entre la sensible y la 7.ª del acorde es lo que hace al V7 singularmente poderoso. En G7, el trítono es B-F. Cuando G7 resuelve a C, B sube a C y F baja a E — el trítono contrae hacia la 3.ª consonante C-E. Esta contracción de la disonancia máxima a la consonancia es el motor de la resolución tonal. Cada movimiento V7-I en cualquier tonalidad sigue este mismo patrón de trítono-a-consonancia.',
-          tryThisLabel: 'B y F forman el trítono dentro de G7',
+            'El tritono entre la sensible y la 7.ª del acorde es lo que hace al V7 singularmente poderoso. En G7, el tritono es B-F. Cuando G7 resuelve a C, B sube a C y F baja a E — el tritono contrae hacia la 3.ª consonante C-E. Esta contracción de la disonancia máxima a la consonancia es el motor de la resolución tonal. Cada movimiento V7-I en cualquier tonalidad sigue este mismo patrón de tritono-a-consonancia.',
+          tryThisLabel: 'B y F forman el tritono dentro de G7',
         },
       ],
       tasks: [
         {
           instruction:
-            'Pulsa "G7" — identifica las dos notas de tendencia: B (sensible, resuelve hacia arriba hasta C) y F (7.ª del acorde, resuelve hacia abajo hasta E). Juntas forman el trítono que impulsa la resolución V7-I',
+            'Pulsa "G7" — identifica las dos notas de tendencia: B (sensible, resuelve hacia arriba hasta C) y F (7.ª del acorde, resuelve hacia abajo hasta E). Juntas forman el tritono que impulsa la resolución V7-I',
         },
         {
           instruction:
-            'Ahora pulsa "C major chord" — es hacia aquí donde G7 resuelve. B fue a C, F fue a E. El trítono contrajo hacia el intervalo consonante C-E',
+            'Ahora pulsa "C major chord" — es hacia aquí donde G7 resuelve. B fue a C, F fue a E. El tritono contrajo hacia el intervalo consonante C-E',
         },
         {
           instruction:
@@ -532,7 +532,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'Consonancia y disonancia en el contrapunto',
           explanation:
-            'En el contrapunto a dos partes, cada intervalo vertical entre las voces se clasifica. Consonancias perfectas (1J, 5J, 8J) son las más estables, pero suenan huecas si se usan en exceso. Consonancias imperfectas (3m, 3M, 6m, 6M) son estables y cálidas — forman la columna vertebral del buen contrapunto, proporcionando el mejor equilibrio entre armonía e independencia. Disonancias (2m, 2M, 4J, trítono, 7m, 7M) son inestables y deben resolver por grado conjunto hacia una consonancia.',
+            'En el contrapunto a dos partes, cada intervalo vertical entre las voces se clasifica. Consonancias perfectas (1J, 5J, 8J) son las más estables, pero suenan huecas si se usan en exceso. Consonancias imperfectas (3m, 3M, 6m, 6M) son estables y cálidas — forman la columna vertebral del buen contrapunto, proporcionando el mejor equilibrio entre armonía e independencia. Disonancias (2m, 2M, 4J, tritono, 7m, 7M) son inestables y deben resolver por grado conjunto hacia una consonancia.',
           tryThisLabel: 'C-E es una consonancia imperfecta (3M)',
         },
         {

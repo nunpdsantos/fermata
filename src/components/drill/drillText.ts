@@ -250,7 +250,10 @@ export function itemWhy(item: DrillItem, t: Translate, lang: ContentLanguage, na
       if (code) params[param] = t(`drillTerms.intervalWithArticle.${code}`);
     }
   }
-  const text = t(item.whyKey, params);
+  const cadence = item.whyKey === 'drill.why.cadenceDef' && CADENCE_KEYS[String(item.whyParams.answer)];
+  // Its name is no explanation: what it does, and what V → I would.
+  const does = cadence ? ` ${t(cadence.replace('drill.terms', 'drillTerms'))}` : '';
+  const text = t(item.whyKey, params) + does;
   if (!names) return text;
   if (item.whyKey === 'drill.why.circleOrder') return text.replace(LETTERS_RE, (all) => all.replace(EACH_NOTE, names.note));
   // The circle is counted "from C (no accidentals)".

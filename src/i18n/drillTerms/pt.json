@@ -9,11 +9,11 @@
     },
     "seventhLadder": {
       "step": {
-        "major7": "o empilhamento de referência (3M+3m+3M)",
-        "dominant7": "o maj7 com a 7.ª baixada meio-tom",
-        "minor7": "a sétima da dominante com a 3.ª também baixada",
-        "half_diminished7": "o m7 com a 5.ª também baixada",
-        "diminished7": "o ø7 com a 7.ª baixada outra vez (7.ª diminuta)"
+        "major7": "Empilha sobre a fundamental uma 3.ª maior, uma 3.ª menor e uma 3.ª maior.",
+        "dominant7": "Parte do acorde maior com sétima maior e baixa a 7.ª meio-tom.",
+        "minor7": "Parte do acorde de sétima da dominante e baixa a 3.ª meio-tom.",
+        "half_diminished7": "Parte do acorde menor com sétima e baixa a 5.ª meio-tom.",
+        "diminished7": "Parte do acorde meio-diminuto e baixa a 7.ª mais meio-tom, até ser diminuta."
       }
     },
     "triadStack": {
@@ -64,5 +64,14 @@
     "M7": "uma 7.ª maior",
     "TT": "um trítono",
     "P8": "uma oitava"
+  },
+  "cadence": {
+    "plagal": "A frase acaba da subdominante para a tónica, como o «Ámen» de um hino. Em V → I é a dominante que regressa à tónica, com mais atração.",
+    "half": "A frase para em V: a dominante fica à espera da tónica, por isso soa inacabada. V → I dava-lhe um fim.",
+    "deceptive": "Depois de V o ouvido espera I, e vem vi em vez dele: a frase não acaba ali."
+  },
+  "reading": {
+    "outsidePosition": "A altura está certa, mas fora da posição pedida. Toca-a em {{expected}}",
+    "octave": "A nota está certa, mas noutra oitava. Toca-a em {{expected}}"
   }
 }

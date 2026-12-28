@@ -86,8 +86,6 @@ const DRILL_T11_UI_KEYS: readonly string[] = [
   'drill.sprint.newBest',
   'drill.sprint.again',
   'drill.sprint.exit',
-  'drill.sprint.empty',
-  'drill.sprint.emptyHint',
   // Families (topic labels).
   'drill.families.keysig',
   'drill.families.circle',
@@ -313,13 +311,13 @@ describe('drill i18n — raw PT templates interpolate any parameter value in ful
 
   it('noteAbove: PT prose wraps an English interval label + a ♯ root', () => {
     const out = pt('drill.prompts.noteAbove', { interval: 'major 3rd', root: 'F♯' });
-    expect(out).toBe('Uma major 3rd acima de F♯?');
+    expect(out).toBe('Que nota está uma major 3rd acima de F♯?');
     expect(out).not.toMatch(/\{\{|\}\}/);
   });
 
   it('spellChord: PT imperative wraps an English chord symbol', () => {
     const out = pt('drill.prompts.spellChord', { chord: 'C♯ minor' });
-    expect(out).toBe('Soletra C♯ minor');
+    expect(out).toBe('Que notas formam o acorde de C♯ minor?');
     expect(out).not.toMatch(/\{\{|\}\}/);
   });
 });

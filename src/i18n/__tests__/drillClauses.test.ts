@@ -94,17 +94,17 @@ describe('clauses: the text of every token, in all three languages', () => {
     });
   }
 
-  it('the English clauses are the texts 6de6c0e put in whyParams, character for character', () => {
+  it('the English clauses', () => {
     const en = i18n.getFixedT('en');
     expect(en(clauseKey('drill.why.functionPull', 'direction', 'tonic'))).toBe('home — creates rest');
     // "towards" since the British spelling pass (19 November 2026); every other character as 6de6c0e.
     expect(en(clauseKey('drill.why.functionPull', 'direction', 'subdominant'))).toBe('away from tonic — builds tension towards V');
     expect(en(clauseKey('drill.why.functionPull', 'direction', 'dominant'))).toBe('towards tonic — creates strong pull to resolve');
-    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'major7'))).toBe('the reference stack (M3+m3+M3)');
-    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'dominant7'))).toBe('maj7 with the 7th lowered a half step');
-    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'minor7'))).toBe('dominant 7 with the 3rd also lowered');
-    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'half_diminished7'))).toBe('m7 with the 5th also lowered');
-    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'diminished7'))).toBe('ø7 with the 7th lowered again (double-flat 7)');
+    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'major7'))).toBe('Stack a major 3rd, a minor 3rd and a major 3rd on the root.');
+    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'dominant7'))).toBe('Take the major seventh chord and lower its 7th a half step.');
+    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'minor7'))).toBe('Take the dominant seventh chord and lower its 3rd a half step.');
+    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'half_diminished7'))).toBe('Take the minor seventh chord and lower its 5th a half step.');
+    expect(en(clauseKey('drill.why.seventhLadder', 'step', 'diminished7'))).toBe('Take the half-diminished seventh chord and lower its 7th one more half step, to a diminished 7th.');
     expect(en(clauseKey('drill.why.triadStack', 'stack', 'major'))).toBe('M3 + m3');
   });
 });
@@ -141,7 +141,7 @@ describe('interval names: every name the interval items show has a PT and an ES 
   }
 
   it('English has no interval table: its names are the bank\'s own (graded) strings', () => {
-    expect(Object.keys(DRILL_TERMS.en)).toEqual(['clauses']);
+    expect(Object.keys(DRILL_TERMS.en)).toEqual(['clauses', 'cadence', 'reading']);
   });
 });
 
@@ -179,13 +179,11 @@ const stackPtEs = (s: string) =>
 const WORDS: Record<string, { en: RegExp; pt: RegExp; es: RegExp }> = {
   halfStep: { en: /half step/g, pt: /meio-tom/g, es: /semitono/g },
   wholeStep: { en: /whole step/g, pt: /(?<![\p{L}-])tom(?![\p{L}-])/gu, es: /(?<!\p{L})tono(?!\p{L})/gu },
-  lowered: { en: /lowered/g, pt: /baixad[ao]/g, es: /rebajad[ao]/g },
+  lower: { en: /\blower\b/g, pt: /\bbaixa\b/g, es: /\bbaja\b/g },
   raised: { en: /raised/g, pt: /elevad[ao]/g, es: /elevad[ao]/g },
-  also: { en: /\balso\b/g, pt: /também/g, es: /también/g },
-  again: { en: /\bagain\b/g, pt: /outra vez/g, es: /otra vez/g },
-  dominantSeventh: { en: /dominant 7\b/g, pt: /sétima da dominante/g, es: /séptima de dominante/g },
-  doubleFlatSeventh: { en: /double-flat 7/g, pt: /7\.ª diminuta/g, es: /7\.ª disminuida/g },
-  referenceStack: { en: /reference stack/g, pt: /empilhamento de referência/g, es: /apilamiento de referencia/g },
+  more: { en: /\bone more\b/g, pt: /mais meio-tom/g, es: /otro semitono/g },
+  dominantSeventh: { en: /dominant seventh/g, pt: /sétima da dominante/g, es: /séptima de dominante/g },
+  diminished: { en: /(?<!half-)diminished/g, pt: /(?<!meio-)diminuta/g, es: /(?<!semi)disminuida/g },
   five: { en: /(?<!\p{L})V(?!\p{L})/gu, pt: /(?<!\p{L})V(?!\p{L})/gu, es: /(?<!\p{L})V(?!\p{L})/gu },
   tonic: { en: /tonic/g, pt: /tónica/g, es: /tónica/g },
   home: { en: /home/g, pt: /casa/g, es: /casa/g },
@@ -209,12 +207,12 @@ export function clauseMismatches(en: string, lng: 'pt' | 'es', text: string): st
 describe('each PT / ES clause says what its English says', () => {
   it('the check catches a changed step, tone, stack or symbol (planted)', () => {
     const en = clauseText('en', 'seventhLadder', 'step', 'dominant7');
-    expect(clauseMismatches(en, 'es', 'el maj7 con la 7.ª rebajada un tono')).toEqual(['halfStep 1 ≠ 0', 'wholeStep 0 ≠ 1']);
-    expect(clauseMismatches(clauseText('en', 'seventhLadder', 'step', 'minor7'), 'pt', 'a sétima da dominante com a 5.ª também baixada')).toEqual([
+    expect(clauseMismatches(en, 'es', 'Parte del acorde mayor con séptima mayor y baja la 7.ª un tono.')).toEqual(['halfStep 1 ≠ 0', 'wholeStep 0 ≠ 1']);
+    expect(clauseMismatches(clauseText('en', 'seventhLadder', 'step', 'minor7'), 'pt', 'Parte do acorde de sétima da dominante e baixa a 5.ª meio-tom.')).toEqual([
       'tones 3 ≠ 5',
     ]);
     expect(clauseMismatches('M3 + m3', 'pt', '3m + 3M')).toEqual(['stack 3M,3m ≠ 3m,3M']);
-    expect(clauseMismatches(en, 'pt', 'o m7 com a 7.ª baixada meio-tom')).toEqual(['symbols maj7 ≠ m7']);
+    expect(clauseMismatches('maj7, lower', 'pt', 'm7, baixa')).toEqual(['symbols maj7 ≠ m7']);
   });
 
   for (const lng of ['pt', 'es'] as const) {

@@ -117,7 +117,9 @@ describe('SprintRunner — empty state', () => {
         onExit={() => {}}
       />,
     );
-    expect(screen.getByText('Nothing mastered yet to sprint on')).toBeDefined();
+    expect(screen.getByText('A sprint asks only what you already know.')).toBeDefined();
+    // What it needs, and what the learner has: not "nothing", which is false after a first session (Codex D004).
+    expect(screen.getByText(/It needs 5 facts .*You have 4, so 1 more to go: answer it right/)).toBeDefined();
     // No countdown started → no timeLeft text.
     expect(screen.queryByText(/^\d+s$/)).toBeNull();
     expect(onRecord).not.toHaveBeenCalled();
@@ -129,7 +131,7 @@ describe('SprintRunner — empty state', () => {
     render(
       <SprintRunner bank={bank} items={items} families={ALL_ON} priorBest={0} onRecord={vi.fn()} onExit={() => {}} />,
     );
-    expect(screen.queryByText('Nothing mastered yet to sprint on')).toBeNull();
+    expect(screen.queryByText('A sprint asks only what you already know.')).toBeNull();
     expect(screen.getByText('60s')).toBeDefined();
   });
 });

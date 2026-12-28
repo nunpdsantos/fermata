@@ -53,8 +53,8 @@
     },
     "relativeKey": {
       "title": "Relative key",
-      "plain": "A major key and a minor key that use exactly the same notes, from a different home note. The minor one starts three half steps below the major one.",
-      "example": "{{key}} and {{relative}} share every note.",
+      "plain": "A major and a minor key with the same key signature and different home notes. The minor one starts three half steps below the major. Harmonic minor then raises its 7th note, and melodic minor its 6th and 7th going up.",
+      "example": "{{key}} and {{relative}} have the same key signature.",
       "only": "Only major and minor keys have a relative key."
     },
     "dominantKey": {

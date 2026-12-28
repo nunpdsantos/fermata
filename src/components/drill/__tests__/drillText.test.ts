@@ -56,7 +56,9 @@ describe('English renders exactly as before', () => {
     expect(prompt('degree:name-to-num:Tonic', 'en')).toBe('The Tonic is which scale degree?');
     expect(prompt('keysig:key-to-count:A:major', 'en')).toBe('How many sharps or flats does A major have?');
     expect(prompt('function:chord-function:C:ii', 'en')).toBe('In C major, D minor (ii) functions as…?');
-    expect(why('function:cadence:V-vi', 'en')).toBe('Deceptive cadence (UK: interrupted).');
+    expect(why('function:cadence:V-vi', 'en')).toBe(
+      'Deceptive cadence (UK: interrupted). After V the ear expects I, and vi comes instead: the phrase does not end there.',
+    );
   });
 });
 
@@ -64,7 +66,7 @@ describe('degree names in PT/ES (W6-07)', () => {
   it('PT', () => {
     expect(labels('degree:num-to-name:1', 'pt')).toContain('Tónica');
     expect(answer('degree:num-to-name:7', 'pt')).toBe('Sensível');
-    expect(prompt('degree:name-to-num:Tonic', 'pt')).toBe('A Tónica é que grau da escala?');
+    expect(prompt('degree:name-to-num:Tonic', 'pt')).toBe('Que grau da escala é a Tónica?');
     expect(why('degree:name-to-num:Tonic', 'pt')).toBe('O grau 1 da escala é a Tónica.');
   });
   it('ES', () => {
@@ -105,8 +107,12 @@ describe('function and cadence names in PT/ES, no "(RU: …)" gloss (W6-07, D-19
         expect(w, `${lang} ${it.id}`).not.toMatch(/\b(RU|UK):|\binterrupted\b|\bimperfect\b|\bperfect\b|\bplagal\)/);
       }
     }
-    expect(why('function:cadence:V-vi', 'pt')).toBe('Cadência interrompida.');
-    expect(why('function:cadence:V-vi', 'es')).toBe('Cadencia rota.');
+    expect(why('function:cadence:V-vi', 'pt')).toBe(
+      'Cadência interrompida. Depois de V o ouvido espera I, e vem vi em vez dele: a frase não acaba ali.',
+    );
+    expect(why('function:cadence:V-vi', 'es')).toBe(
+      'Cadencia rota. Después de V el oído espera I, y en su lugar llega vi: la frase no acaba ahí.',
+    );
     expect(why('function:cadence:V-I', 'pt')).toContain('cadência imperfeita');
   });
 });
@@ -121,12 +127,12 @@ describe('Yes / No and key names in PT/ES (W6-07, D-17)', () => {
   it('key, scale and triad names', () => {
     expect(prompt('keysig:key-to-count:A:major', 'pt')).toBe('Quantos sustenidos ou bemóis tem A maior?');
     expect(prompt('keysig:key-to-count:f#:minor', 'es')).toBe('¿Cuántos sostenidos o bemoles tiene F♯ menor?');
-    expect(prompt('scale:spell:a:harmonic_minor', 'pt')).toBe('Soletra a escala de A menor harmónica');
-    expect(prompt('scale:spell:a:melodic_minor', 'es')).toBe('Deletrea la escala de A menor melódica');
+    expect(prompt('scale:spell:a:harmonic_minor', 'pt')).toBe('Que notas formam a escala de A menor harmónica?');
+    expect(prompt('scale:spell:a:melodic_minor', 'es')).toBe('¿Qué notas forman la escala de A menor melódica?');
     expect(answer('keysig:rel-minor:C', 'pt')).toBe('A menor');
     expect(answer('roman:degree-to-chord:C:major:7', 'pt')).toBe('B diminuto');
     expect(answer('roman:degree-to-chord:C:major:7', 'es')).toBe('B disminuido');
-    expect(prompt('triad:name-to-notes:C#:augmented', 'pt')).toBe('Soletra C♯ aumentado');
+    expect(prompt('triad:name-to-notes:C#:augmented', 'pt')).toBe('Que notas formam o acorde de C♯ aumentado?');
     expect(labels('roman:pattern:major:7', 'pt')).toContain('diminuto (vii°)');
     expect(prompt('roman:pattern:major:2', 'pt')).toBe('Em qualquer tonalidade maior, a tríade do grau 2 é…?');
   });
@@ -135,8 +141,8 @@ describe('Yes / No and key names in PT/ES (W6-07, D-17)', () => {
     expect(labels('interval:pair-to-name:C:E', 'pt')).toEqual(['3.ª menor', '2.ª maior', '3.ª maior', '4.ª perfeita']);
     expect(labels('interval:pair-to-name:C:E', 'es')).toEqual(['3.ª menor', '2.ª mayor', '3.ª mayor', '4.ª justa']);
     expect(labels('interval:pair-to-name:C:E', 'en')).toEqual(['Minor 3rd', 'Major 2nd', 'Major 3rd', 'Perfect 4th']);
-    expect(prompt('seventh:name-to-notes:C:major7', 'pt')).toBe('Soletra C maior com 7.ª M');
-    expect(prompt('seventh:name-to-notes:C:major7', 'es')).toBe('Deletrea C mayor con 7.ª M');
+    expect(prompt('seventh:name-to-notes:C:major7', 'pt')).toBe('Que notas formam o acorde de C maior com 7.ª M?');
+    expect(prompt('seventh:name-to-notes:C:major7', 'es')).toBe('¿Qué notas forman el acorde de C mayor con 7.ª M?');
     expect(prompt('seventh:name-to-notes:C:major7', 'en')).toBe('Spell C Major 7th');
     expect(prompt('roman:degree-to-chord:C:major:6', 'pt')).toBe('O que é vi em C maior?');
   });

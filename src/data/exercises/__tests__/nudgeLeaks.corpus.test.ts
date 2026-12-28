@@ -170,7 +170,7 @@ describe('nothing shown after a first miss gives the answer away (EN, PT, ES —
             continue;
           }
 
-          const choices = choicesForExercise(exercise, t);
+          const choices = choicesForExercise(exercise, t, lang);
           if (choices.length === 0) { leaks.push(`${id}: no options`); continue; }
           counts.choice++;
           const correct = choices.find((c) => c.correct)!;

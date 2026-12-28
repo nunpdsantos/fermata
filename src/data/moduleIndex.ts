@@ -83,7 +83,7 @@ const RAW: Array<[string, string, string]> = [
   ['l1u33m3', 'Guitar Notation: Positions and Barres', 'Roman numerals, C and ½C on the neck'],
   // The starting tracks (wave 2, src/data/tracks.ts), in curriculum order:
   // "Start with sound", then "From the chords you know".
-  ['l1u34m1', 'High and Low', 'Every note is higher or lower than another'],
+  ['l1u34m1', 'High and Low', 'A second note can be higher, lower or the same'],
   ['l1u34m2', 'The Seven Letters', 'Notes are named A to G, then the names start again'],
   ['l1u34m3', 'Half Steps and Whole Steps', 'The smallest distances between notes, and the notes in between'],
   ['l1u34m4', 'A Scale Is a Ladder', 'The major scale: whole, whole, half, whole, whole, whole, half'],

@@ -572,13 +572,13 @@ const l9u31m5: CurriculumModule = {
   objectives: [
     'Identify major 7th, dominant 7th, minor 7th, half-diminished, and fully diminished 7th chords by ear',
     'Hear the minor-major 7th chord as a distinct, unsettling quality',
-    'Distinguish seventh chord qualities by their emotional character and tension level',
+    'Tell seventh chord qualities apart by their 3rd, 5th and 7th, and say how each one sounds to you',
   ],
   concepts: [
     {
       title: 'Seventh Chord Qualities by Ear',
       explanation:
-        'Six distinct seventh chord qualities, each with a unique emotional character. Major 7th (Cmaj7): warm, lush, jazz ballad. Dominant 7th (C7): tense, bluesy, demands resolution. Minor 7th (Cm7): mellow, smooth, relaxed. Half-diminished (Cm7b5): dark, yearning, film noir. Fully diminished (Cdim7): maximally tense, every note wants to move. Minor-major 7th (CmMaj7): mysterious, unsettling — the clash between minor triad and major 7th. Train by playing all six from the same root in sequence.',
+        'Six seventh chord qualities, told apart by their intervals. Major 7th (Cmaj7): a major triad with its 7th a half step below the octave. Dominant 7th (C7): the same triad, the 7th a whole step below. Minor 7th (Cm7): a minor triad with that same 7th. Half-diminished (Cm7b5): the minor 7th chord with its 5th lowered. Fully diminished (Cdim7): that chord with its 7th lowered too. Minor-major 7th (CmMaj7): a minor triad under a major 7th. Words such as warm, tense or dark help you remember a sound, but they change with the register, the spacing and the chords around it: let the intervals decide. Train by playing all six from the same root in sequence.',
       tryThisQuery: 'Cmaj7',
       tryThisLabel: 'Hear major 7th — warm and lush',
     },
@@ -601,7 +601,7 @@ const l9u31m5: CurriculumModule = {
     {
       id: 'l9u31m5t1',
       instruction:
-        "Play these seventh chords in sequence: 'Cmaj7', 'C7', 'Cm7', 'Cm7b5', 'Cdim7'. Each has a distinct emotional signature. Describe what you feel for each",
+        "Play these seventh chords in sequence: 'Cmaj7', 'C7', 'Cm7', 'Cm7b5', 'Cdim7'. Name what changed from one to the next: the 3rd, the 5th or the 7th. Then describe how each one sounds to you",
       query: 'Cmaj7',
     },
     {

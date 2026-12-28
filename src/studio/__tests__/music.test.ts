@@ -14,6 +14,10 @@ import {
   stepNotes,
   locate,
   fromSymbol,
+  otherName,
+  signsOf,
+  span,
+  tone,
 } from '../music';
 import { GUITAR_TUNINGS } from '../../core/constants/guitarTunings';
 
@@ -76,5 +80,43 @@ describe('Studio connects the same musical data to sound, staff and board', () =
           );
         }
       }
+  });
+});
+
+describe('what a screen says about notes', () => {
+  it('counts the signs of a key by its name: sharps above nought, flats below', () => {
+    const keys = {
+      C: 0,
+      G: 1,
+      D: 2,
+      'F#': 6,
+      F: -1,
+      Bb: -2,
+      Cb: -7,
+      Am: 0,
+      Em: 1,
+      'F#m': 3,
+      Dm: -1,
+      Cm: -3,
+      'G#m': 5,
+    };
+    for (const [key, signs] of Object.entries(keys)) expect(signsOf(key), key).toBe(signs);
+    expect(signsOf(undefined)).toBe(0);
+  });
+  it("knows a black key's other name, the same key, and a white key has none", () => {
+    for (let n = 21; n <= 108; n++) {
+      const note = tone(n);
+      const other = otherName(note);
+      if (!note.accidental) expect(other).toBeNull();
+      else {
+        expect(midi(other!)).toBe(n);
+        expect(other!.natural).not.toBe(note.natural);
+      }
+    }
+  });
+  it('knows where each instrument ends, with its tuning and its capo', () => {
+    expect(span(true, [], 0)).toEqual([21, 108]);
+    expect(span(false, tuningFor('standard'), 0)).toEqual([40, 86]);
+    expect(span(false, tuningFor('drop-d'), 2)).toEqual([40, 86]);
   });
 });

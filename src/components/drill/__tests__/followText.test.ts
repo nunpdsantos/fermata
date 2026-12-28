@@ -9,7 +9,8 @@ import { describe, it, expect } from 'vitest';
 import i18n from '../../../i18n';
 import type { TFunction } from 'i18next';
 import { TRACK_UNLOCKS } from '../../../data/drillUnlocks';
-import { partLabel } from '../followText';
+import { partLabel, placeInGrade } from '../followText';
+import { COURSE, LEVELS, lessonsIn } from '../../../studio/front/course';
 
 const t = (lng: string) => i18n.getFixedT(lng) as unknown as TFunction;
 const rows = (...ids: string[]) => ids.flatMap((id) => TRACK_UNLOCKS[id]).filter((r) => r.family === 'roman');
@@ -31,5 +32,21 @@ describe('the part of Roman numerals the chords track opened', () => {
   });
   it('after m3 alone: the six chords in G, C, D', () => {
     expect(partLabel(rows('l1u35m3'), t('en'))).toBe('chords I, ii, iii, IV, V, vi in the keys G, C, D');
+  });
+});
+
+describe("where a lesson of Studio's course is", () => {
+  it('says its place among the lessons of its grade, as the map counts them; an older lesson has none', () => {
+    for (const lesson of COURSE) {
+      const { grade } = LEVELS[lesson.level];
+      const place = placeInGrade(lesson.open)!;
+      expect(place).toEqual({
+        grade,
+        n: lessonsIn(grade).indexOf(lesson) + 1,
+        total: lessonsIn(grade).length,
+      });
+      expect(place.n).toBeGreaterThan(0);
+    }
+    expect(placeInGrade('l1u1m1')).toBeNull();
   });
 });

@@ -1,4 +1,9 @@
 {
   "topics": "No topic is chosen, so there is nothing to ask.",
-  "newFacts": "Nothing to ask: new facts per session is set to 0, and you have not met any of these facts yet."
+  "newFacts": "Nothing to ask: new facts per session is set to 0, and you have not met any of these facts yet.",
+  "where": "It is lesson {{n}} of {{total}} in grade {{grade}}.",
+  "openNow": "Open it now",
+  "sprint": "A sprint asks only what you already know.",
+  "sprintNeeds_one": "It needs {{need}} facts in Review or By heart, among the topics you chose. You have {{have}}, so {{count}} more to go: answer it right in a few sessions and it gets there.",
+  "sprintNeeds_other": "It needs {{need}} facts in Review or By heart, among the topics you chose. You have {{have}}, so {{count}} more to go: answer them right in a few sessions and they get there."
 }

@@ -2,6 +2,8 @@
   "title": "Afinador",
   "close": "Cerrar el afinador",
   "why": "Para decirte qué nota tocas y si está afinada, Fermatina escucha a través del micrófono; el sonido nunca sale de este dispositivo.",
+  "stillOn": "El micrófono sigue activado: Fermatina oye lo que tocas.",
+  "turnOff": "Desactivarlo",
   "asking": "Tu navegador está preguntando si Fermatina puede usar el micrófono.",
   "problem": {
     "refused": "El micrófono está bloqueado para Fermatina, así que el afinador no te oye.",

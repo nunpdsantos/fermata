@@ -35,3 +35,12 @@ describe('a question opened while a note still rings', () => {
     expect(chips(open([9]))).toEqual(['A']);
   });
 });
+
+describe('the notes of an answer', () => {
+  it('are listed from the root the question names, not from C (Codex D023)', () => {
+    const { container } = render(
+      <InstrumentInput expectedCount={7} submitted={false} onSubmit={() => {}} accentColor="#888888" from={2} spellingContext={[{ natural: 'F', accidental: '#' }]} initialSelection={[1, 2, 4, 6, 7, 9, 11]} />,
+    );
+    expect(chips(container)).toEqual(['D', 'E', 'F♯', 'G', 'A', 'B', 'C♯']);
+  });
+});

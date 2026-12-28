@@ -11,11 +11,11 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useAppStore } from '../../../state/store';
 import { Fretboard } from '../Fretboard';
 
-const audio = vi.hoisted(() => ({ next: 0, on: [] as number[], off: [] as number[] }));
+const audio = vi.hoisted(() => ({ same: 0, next: 0, on: [] as number[], off: [] as number[] }));
 vi.mock('../../../hooks/useAudio', () => ({
   useAudio: () => ({
     noteOn: () => {
-      const midi = 40 + audio.next++;
+      const midi = audio.same || 40 + audio.next++;
       audio.on.push(midi);
       return Promise.resolve(midi);
     },
@@ -29,6 +29,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   audio.next = 0;
+  audio.same = 0;
   audio.on.length = 0;
   audio.off.length = 0;
   useAppStore.setState({ instrument: 'guitar', view: 'explore', selectedChord: null, exerciseInputActive: false, activeNotes: new Set<number>(), capoFret: 0 } as never);
@@ -53,6 +54,31 @@ describe('a tapped fret is always let go', () => {
       vi.advanceTimersByTime(800);
     });
     expect(audio.off).toEqual(audio.on);
+  });
+
+  it('tapped again while it rings: let go first, so that it is seen as a new note, and not cut short by the first (Codex D021)', async () => {
+    render(<Fretboard />);
+    audio.same = 47; // B2: the A string, fret 2
+    const tap = async () => {
+      fireEvent.click(anyCell());
+      await act(async () => {
+        await Promise.resolve();
+      });
+    };
+    await tap();
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    await tap();
+    expect([audio.on, audio.off]).toEqual([[47, 47], [47]]);
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(audio.off).toEqual([47]);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(audio.off).toEqual([47, 47]);
   });
 
   it('the board unmounted inside the 0.8 s: let go at once, and only once', async () => {
