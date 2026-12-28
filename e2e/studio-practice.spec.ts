@@ -71,7 +71,7 @@ for (const size of SIZES)
       await v.context.close();
     });
 
-test('a step is done once its last rhythm is tapped, and its note is filled at home, after a reload too', async ({ browser }) => {
+test('a step is done once its last rhythm is tapped, and is counted in the list, after a reload too', async ({ browser }) => {
   test.setTimeout(120_000);
   const v = await open(browser);
   const { page, look } = v;
@@ -102,8 +102,12 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
   await expect(page.locator('.ft-frame h1')).toHaveText('Eighth notes');
   await page.goBack();
   for (const again of [false, true]) {
-    if (again) await page.reload();
-    await on(page, 'home');
+    if (again) {
+      await page.reload();
+      await on(page, 'home');
+      await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+    }
+    await on(page, 'drills');
     await expect(page.getByRole('button', { name: 'Rhythm, 1 of 5' })).toBeVisible();
   }
   expect(v.errors).toEqual([]);
