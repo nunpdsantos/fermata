@@ -50,7 +50,7 @@ const PRACTICE = [
   ['silent.gap', 2, 3, 1, 'gap'], ['compound.tap', 2, 3, 2, 'tap'], ['hands.both', 2, 3, 3, 'both'],
   ['signs.line', 1, 4, 0, 'line'], ['alto.alto', 1, 4, 1, 'alto'], ['voices.say', 1, 4, 2, 'say'], ['voices.high', 1, 4, 2, 'high'], ['long.page', 1, 4, 3, 'page'],
   ['quick.gap', 2, 4, 0, 'gap'], ['halves.value', 2, 4, 1, 'value'], ['both.both', 2, 4, 3, 'both'],
-  ['augmented.chord', 3, 4, 0, 'chord'], ['augmented.echo', 3, 4, 0, 'echo'], ['cadences.all', 3, 4, 2, 'all'], ['voices.ways', 3, 4, 3, 'ways'], ['voices.low', 3, 4, 3, 'low'],
+  ['augmented.chord', 3, 4, 0, 'chord'], ['augmented.echo', 3, 4, 0, 'echo'], ['cadences.closed', 3, 4, 2, 'closed'], ['cadences.all', 3, 4, 2, 'all'], ['voices.ways', 3, 4, 3, 'ways'], ['voices.low', 3, 4, 3, 'low'],
   ['jumps.read', 4, 4, 2, 'read'], ['clefs.say', 4, 4, 3, 'say'],
   ['four.line', 1, 5, 0, 'line'], ['clefs.time', 1, 5, 1, 'time'], ['chords.say', 1, 5, 2, 'say'], ['chords.build', 1, 5, 2, 'build'], ['chords.time', 1, 5, 2, 'time'], ['page.page', 1, 5, 3, 'page'],
   ['ties.hear', 2, 5, 0, 'hear'], ['ties.which', 2, 5, 0, 'which'], ['across.gap', 2, 5, 1, 'gap'], ['beat.order', 2, 5, 2, 'order'], ['beat.tap', 2, 5, 2, 'tap'], ['bars.hear', 2, 5, 3, 'hear'],
