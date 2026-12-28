@@ -54,12 +54,15 @@ interface PageProps {
   /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
 }
+/** What else there is to choose on it: which line of a piece. */
+export const Choice = createContext<ReactNode>(null);
 /** The screen was done on an earlier visit, and is there to be done again. */
 const Before = createContext(false);
 const COUNTED = /\d+ \/ \d+$/;
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
   const { w } = useWords();
   const where = useContext(Where);
+  const choice = useContext(Choice);
   const before = useContext(Before);
   /** By keyboard, what was pressed may be gone or off now ("Another note"): the way goes on from the question. */
   const kept = ({ detail, currentTarget }: MouseEvent<HTMLElement>) => {
@@ -84,7 +87,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
             {/* "0 / 7" stays in one piece, whatever the width. */}
             {label.replace(COUNTED, (count) => count.replaceAll(' ', '\u00a0'))}
           </p>
-          {corner === undefined ? where && <span className="ft-where">{where}</span> : corner}
+          {corner === undefined ? choice || (where && <span className="ft-where">{where}</span>) : corner}
         </div>
         <div className="ft-ask" aria-live="polite" aria-atomic="true">
           <h1 className="ft-question" tabIndex={-1} data-verdict={verdict}>

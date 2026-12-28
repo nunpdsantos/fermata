@@ -940,6 +940,18 @@
   text-decoration: underline 2px;
   text-underline-offset: 6px;
 }
+/* Which line of a piece: 16 px, or an iPhone would enlarge the page when it opens. */
+.ft-pick {
+  min-height: 44px;
+  margin-block: -12px;
+  border: 0;
+  background: none;
+  color: var(--ft-green);
+  font: inherit;
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  cursor: pointer;
+}
 /* Two staves are never drawn as small as a long line of one may be. */
 .ft-paper[data-hands]:not([data-size='big']) {
   --least: min(var(--tall), 156px);
@@ -1635,7 +1647,12 @@
     --tall: clamp(116px, 100cqh - 394px, 230px);
   }
   /* Drawn smaller, what is written on them is not. */
-  .ft-lesson:has(.ft-guitar) .ft-paper[data-grand]:not([data-size='big']) .ft-score > div > :not(.ft-clef) text {
+  .ft-lesson:has(.ft-guitar)
+    .ft-paper[data-grand]:not([data-size='big'])
+    .ft-score
+    > div
+    > :not(.ft-clef)
+    text {
     font-size: 20px;
   }
   .ft-lesson .ft-keys[data-two] .ft-board {

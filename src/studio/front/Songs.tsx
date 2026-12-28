@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAppStore } from '../../state/store';
 import { band, MARCH, moved } from '../lesson/chords';
 import { useFresh } from '../lesson/fresh';
-import { Voice, type StepProps } from '../lesson/parts';
+import { Choice, Voice, type StepProps } from '../lesson/parts';
 import { Bookmark, useLesson } from '../lesson/place';
 import { GAP } from '../lesson/pulse';
 import { InTime, ReadLine } from '../lesson/reading';
@@ -17,6 +17,7 @@ import { useWords } from '../words';
 import { COURSE, EARNED, gradeOf, type SongId } from './course';
 import { DUETS } from './duets';
 import { lineOf, lineWith } from './excerpt';
+import { LinePick } from './LinePick';
 import { showShelf, showSong, songAt, songPlayed, useCourse, useFront } from './front';
 import { GradeRow } from './Grades';
 import { PART } from './opening';
@@ -213,7 +214,6 @@ function Whole({ song }: { song: Song }) {
           )
         : name
       : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.');
-  const label = (what: string) => (part === null ? '' : `${say.line}${part + 1} · `) + what;
   const to = (timed: boolean, part: number | null = null) => {
     player.stop();
     setDone(false);
@@ -224,54 +224,59 @@ function Whole({ song }: { song: Song }) {
   const tap = player.piano
     ? w('Tap the green key', 'Carrega na tecla verde', 'Pulsa la tecla verde')
     : w('Tap the green dot', 'Carrega no ponto verde', 'Pulsa el punto verde');
+  const choice = song.lines.length > 1 && (
+    <LinePick lines={song.lines.length} part={part} pick={(line) => to(timed, line)} />
+  );
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="songs" data-step={timed ? 'time' : 'pace'}>
       <div className="ft-scroll" ref={page} key={screen}>
-        {timed ? (
-          <InTime
-            {...props}
-            {...both}
-            label={label(say.time.label)}
-            tunes={[tune]}
-            paces={PACES.map((p) => p * slow)}
-            band={
-              song.band
-                ? part === null
-                  ? (gap, lead) => band(MARCH, home, gap, lead)
-                  : undefined
-                : played.bass &&
-                  ((gap, lead) => beside(played.bass!.line, played.bass!.low(octave.low), gap, lead))
-            }
-            guided={guided}
-            missed={
-              part === null && song.lines.length > 1
-                ? (i) => ({
-                    id: 'part',
-                    label: w('Just this line', 'Só esta linha', 'Solo esta línea'),
-                    run: () => to(false, lineWith(song, i)),
-                  })
-                : undefined
-            }
-            won={won}
-            wonCopy={wonCopy}
-          />
-        ) : (
-          <Bookmark.Provider value={mark}>
-            <ReadLine
+        <Choice.Provider value={choice}>
+          {timed ? (
+            <InTime
               {...props}
-              {...(loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
-              label={label(w('At your pace', 'Ao teu ritmo', 'A tu ritmo'))}
-              ask={guided ? tap : say.read}
+              {...both}
+              label={say.time.label}
+              tunes={[tune]}
+              paces={PACES.map((p) => p * slow)}
+              band={
+                song.band
+                  ? part === null
+                    ? (gap, lead) => band(MARCH, home, gap, lead)
+                    : undefined
+                  : played.bass &&
+                    ((gap, lead) => beside(played.bass!.line, played.bass!.low(octave.low), gap, lead))
+              }
               guided={guided}
-              gap={GAP * 0.8 * slow}
-              copy={name}
-              lines={played.lines.map((l) => l.notes.length)}
+              missed={
+                part === null && song.lines.length > 1
+                  ? (i) => ({
+                      id: 'part',
+                      label: w('Just this line', 'Só esta linha', 'Solo esta línea'),
+                      run: () => to(false, lineWith(song, i)),
+                    })
+                  : undefined
+              }
               won={won}
               wonCopy={wonCopy}
-              known
             />
-          </Bookmark.Provider>
-        )}
+          ) : (
+            <Bookmark.Provider value={mark}>
+              <ReadLine
+                {...props}
+                {...(loose ? { ...both, meter: false, ...written, timing: beats } : { ...both, ...tune })}
+                label={w('At your pace', 'Ao teu ritmo', 'A tu ritmo')}
+                ask={guided ? tap : say.read}
+                guided={guided}
+                gap={GAP * 0.8 * slow}
+                copy={name}
+                lines={played.lines.map((l) => l.notes.length)}
+                won={won}
+                wonCopy={wonCopy}
+                known
+              />
+            </Bookmark.Provider>
+          )}
+        </Choice.Provider>
       </div>
       <Way
         steps={loose ? 1 : 2}

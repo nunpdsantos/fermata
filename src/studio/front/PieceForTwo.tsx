@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { HandsInTime, ReadHands } from '../lesson/BothHands';
 import { needsPedal, wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
-import { Voice } from '../lesson/parts';
+import { Choice, Voice } from '../lesson/parts';
 import { Bookmark } from '../lesson/place';
 import { useHandNames } from '../lesson/useHandNames';
 import { usePhrases } from '../lesson/usePhrases';
@@ -11,6 +11,7 @@ import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
+import { LinePick } from './LinePick';
 import { songAt, songPlayed, useFront } from './front';
 import { PART } from './opening';
 import { useEarned, useNext, useTitleFirst } from './useWay';
@@ -95,6 +96,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   // Short enough for the foot of the smallest phone.
   const second = player.piano ? w('Left hand', 'Esquerda', 'Izquierda') : names.left;
   const following = [second, names.both, say.time.label][step];
+  const choice = piece.lines.length > 1 && (
+    <LinePick lines={piece.lines.length} part={part} pick={(line) => to(step, line)} />
+  );
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="hands" data-step={id}>
       <div className="ft-scroll" ref={page} key={screen}>
@@ -126,23 +130,25 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
           />
         ) : (
           <Bookmark.Provider value={mark}>
-            <ReadHands
-              {...props}
-              label={label(names[id])}
-              hands={HANDS[id]}
-              guided={guided}
-              copy={pedal || title}
-              won={
-                id === 'both'
-                  ? player.piano
-                    ? w('Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez')
-                    : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
-                  : id === 'right'
-                    ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
-                    : w('That is what goes under it', 'É isso que vai por baixo', 'Eso es lo que va debajo')
-              }
-              wonCopy={title}
-            />
+            <Choice.Provider value={choice}>
+              <ReadHands
+                {...props}
+                label={names[id]}
+                hands={HANDS[id]}
+                guided={guided}
+                copy={pedal || title}
+                won={
+                  id === 'both'
+                    ? player.piano
+                      ? w('Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez')
+                      : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
+                    : id === 'right'
+                      ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
+                      : w('That is what goes under it', 'É isso que vai por baixo', 'Eso es lo que va debajo')
+                }
+                wonCopy={title}
+              />
+            </Choice.Provider>
           </Bookmark.Provider>
         )}
       </div>

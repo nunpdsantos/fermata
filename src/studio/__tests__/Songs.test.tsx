@@ -182,7 +182,8 @@ describe('a song', () => {
     await perform('Start', song('star'), pace, { wrong: (i) => i >= first && i < first * 2 });
     expect(heading()).not.toBe('✓You played it!');
     await click(/Just this line/);
-    expect(screen.getByText(/^Line 2 · At your pace/)).toBeTruthy();
+    expect(screen.getByRole<HTMLSelectElement>('combobox').selectedOptions[0].textContent).toBe('Line 2');
+    expect(screen.getByText(/^At your pace/)).toBeTruthy();
     const line = whole(lineOf(find('star'), 1));
     await press(...up(line.notes as number[]));
     expect(heading()).toBe('✓That line is yours');
