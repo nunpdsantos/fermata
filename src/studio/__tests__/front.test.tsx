@@ -224,7 +224,7 @@ describe('home', () => {
     const notes = (i: number, look: string) => lines[i].querySelectorAll(`.ft-climb [data-${look}]`).length;
     expect(lines.map((x) => x.querySelectorAll('.ft-climb > *').length)).toEqual([6, 4, 5, 4, 4, 4, 4]);
     expect(lines.map((_, i) => notes(i, 'done'))).toEqual([1, 1, 2, 0, 0, 0, 0]);
-    expect(lines.map((_, i) => notes(i, 'next'))).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(lines.map((_, i) => notes(i, 'next'))).toEqual([1, 1, 1, 1, 1, 1, 1]);
     // One place is where the learner is, not three.
     expect(document.querySelectorAll('.ft-climb [data-here]')).toHaveLength(1);
     await click(/^Lessons/);
