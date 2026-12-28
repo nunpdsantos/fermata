@@ -62,8 +62,8 @@ export default function PulseLesson() {
             }))}
             won={w(
               'The same tune, written three ways',
-              'A mesma melodia, escrita de três maneiras',
-              'La misma melodía, escrita de tres maneras',
+              'A mesma melodia, de três maneiras',
+              'La misma melodía, de tres maneras',
             )}
             wonCopy={w(
               'In these, the lower number says the beat.',

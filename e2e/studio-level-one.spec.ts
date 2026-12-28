@@ -216,6 +216,8 @@ const WALKS: Record<string, (v: Visit) => Promise<void>> = {
     await ready(page);
     for (const part of [[0, 2, 4, 0], [4, 5, 7], [7, 9, 7, 5, 4, 0], [0, -5, 0]]) {
       await next(page).click();
+      // Heard first: before that a key only sounds.
+      await main(page).click();
       await press(...part);
       await ready(page);
     }
