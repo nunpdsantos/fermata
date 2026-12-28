@@ -11,11 +11,15 @@ import { SONGS } from './tunes';
  */
 export type Found =
   | { kind: 'lesson'; lesson: Lesson; name: Said; grade?: Grade }
-  | { kind: 'practice'; id: PracticeId; name: Said; grade: Grade; skill?: SkillId }
+  | { kind: 'practice'; id: PracticeId; name: Said; guitar?: Said; grade: Grade; skill?: SkillId }
   | { kind: 'skill'; id: SkillId; name: Said }
   /** `of`: a piece for two hands, written for that instrument alone. */
   | { kind: 'song'; id: SongId; name: Said; grade: Grade; of?: Way }
-  | { kind: 'room'; id: 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list'; name: Said };
+  | {
+      kind: 'room';
+      id: 'drills' | 'level' | 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list';
+      name: Said;
+    };
 
 /** Words nobody would find in a name, but would type. */
 const LESSON_WORDS: Record<string, string> = {
@@ -90,8 +94,11 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'read.dark': 'key signature armacao armadura menor minor',
   'read.tenor': 'clave c clef',
   'read.alto': 'clave c clef viola',
-  'read.grand': 'piano two hands treble bass duas maos dos manos',
+  'read.grand': 'piano treble bass',
   'read.clefs': 'treble bass sol fa',
+  'read.turns': 'sight polegar pulgar thumb',
+  'read.both': 'two hands sight duas maos dos manos polegar pulgar thumb',
+  'read.waltz': 'sight polegar pulgar thumb valsa vals waltz',
   'read.two': 'two hands sight duas maos dos manos polegar pulgar thumb',
   'read.moving': 'sight thumb polegar pulgar',
   'read.eight': 'sight thumb polegar pulgar alberti',
@@ -99,6 +106,8 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'rhythm.eighths': 'quaver quavers',
   'rhythm.rests': 'silence',
   'rhythm.three': '3/4 waltz valsa vals',
+  'hand.own': 'microphone midi cable tuner tune microfone cabo afinador afinar microfono cable afinador',
+  'rhythm.small': '3/8 eighth colcheia corchea',
   'rhythm.dot': 'dot crotchet ponto puntillo',
   'rhythm.sixteenths': 'semiquaver semiquavers',
   'rhythm.off': 'syncopated sincopa contratempo',
@@ -110,6 +119,11 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'rhythm.beat': 'time signature compasso compas',
   'rhythm.bars': 'time signature compasso compas',
   'ear.mood': 'chord acorde acordes chords happy sad alegre triste',
+  'ear.answer': 'improvise improvisar compose compor componer invent',
+  'ear.reply': 'improvise improvisar compose compor componer',
+  'ear.sad': 'improvise improvisar minor',
+  'ear.licks': 'improvise improvisar pentatonic blues solo',
+  'ear.modal': 'improvise improvisar mode modo',
   'ear.write': 'dictation ditado dictado',
   'ear.dictation': 'dictation ditado dictado',
   'ear.voices': 'dictation ditado dictado',
@@ -128,12 +142,23 @@ const SKILL_WORDS: Record<SkillId, string> = {
   sing: 'sing solfege sight singing voice cantar canto solfejo voz solfeo do re mi',
   build:
     'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
+  hand: 'hands fingers fingering technique posture thumb arpeggio tremolo barre pedal maos dedos dedilhaçao digitaçao tecnica postura polegar arpejo tremulo pestana manos digitacion pulgar arpegio cejilla postura',
 };
 const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] = [
   [
     'songs',
     ['Songs', 'Canções', 'Canciones'],
     'song tunes pieces music musica musicas cançao cancao melodias pecas cancion piezas repertorio',
+  ],
+  [
+    'drills',
+    ['Exercises', 'Exercícios', 'Ejercicios'],
+    'exercise practice practise training skills exercicio treinar treino praticar ejercicio entrenar practicar',
+  ],
+  [
+    'level',
+    ['Find my level', 'Encontrar o meu nível', 'Encontrar mi nivel'],
+    'level placement already grade nivel grau grado ya',
   ],
   [
     'band',
@@ -203,11 +228,13 @@ const ENTRIES: readonly Entry[] = [
     ),
   ),
   entry({ kind: 'lesson', lesson: FOR_PLAYERS, name: FOR_PLAYERS.name }, LESSON_WORDS.key),
-  ...PRACTICES.map(({ id, name, grade }) => {
+  ...PRACTICES.map(({ id, name, guitar, grade }) => {
     const skill = skillOf(id);
     return entry(
-      { kind: 'practice', id, name, grade, skill: skill?.id },
+      { kind: 'practice', id, name, guitar, grade, skill: skill?.id },
       (PRACTICE_WORDS[id] ?? '') +
+        ' ' +
+        (guitar?.join(' ') ?? '') +
         ' ' +
         (skill?.name.join(' ') ?? 'review test exam revisao teste exame repaso examen'),
     );

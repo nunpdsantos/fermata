@@ -43,6 +43,8 @@ export interface Head {
 }
 /** One staff space, in the drawing's own units. */
 export const S = 10;
+/** A score of more bars than this is too long to be heard in one breath: it is said a bar at a time (SpokenBars.tsx). */
+export const MANY_BARS = 4;
 export const CLEF_ROOM = 4;
 /** Two staves: from the bottom line of the upper to that of the lower, in staff spaces. */
 export const LOWER = -8.5;
@@ -240,7 +242,12 @@ export function columnsOf(
   let x = begin;
   for (const { beat, lead, wide, before } of columns) {
     x += lead * spread;
-    at.set(beat, { left: x, wide: wide * spread, before, bar: lead ? x - (lead - 0.25) * spread : undefined });
+    at.set(beat, {
+      left: x,
+      wide: wide * spread,
+      before,
+      bar: lead ? x - (lead - 0.25) * spread : undefined,
+    });
     x += wide * spread;
   }
   return { begin, spread, at, width: x + END };
@@ -446,6 +453,8 @@ export function layOut(
     ...slursOf(rough).map(({ peak, way }) => peak + way * 0.4),
   ];
   const leveled = notes.some((n) => n.level);
+  /** How loud is written under the names, where there is room for them. */
+  const row = leveled && notes.some((n) => n.name) ? 2.1 : 0;
   const [top, foot, bottom] = (() => {
     if (part?.within) return [part.within[1], part.within[0] + 0.8, part.within[0]];
     if (voice)
@@ -459,6 +468,8 @@ export function layOut(
       lowest - (lowest < -1.5 ? 2.2 : 1.9) - (signs ? 0.5 : 0) - (leveled ? 0.3 : 0),
       stems && !part ? lowest - STEM - 1.5 : 0,
       ...(leveled ? reach.map((r) => r - 1.3) : []),
+      // A curve under the notes goes between them and what is written there.
+      ...(under === 'named' ? slursOf(rough).flatMap(({ peak, way }) => (way < 0 ? [peak - 1.7] : [])) : []),
     );
     return [
       Math.max(
@@ -468,14 +479,13 @@ export function layOut(
         (part ? stems === 'up' : stems) ? highest + STEM + 0.6 : 0,
         ...marks.map((m) => m + 2),
         ...reach,
-      ) +
-        (triplet ? 1.4 : 0),
+      ) + (triplet ? 1.4 : 0),
       /** Where names stand. */
       foot,
       Math.min(
         BOTTOM[under] + down,
         under === 'named' || leveled
-          ? foot - 0.8
+          ? foot - 0.8 - row
           : lowest - ((part ? stems === 'down' : stems) ? STEM + 0.6 : 0.8),
         ...reach,
       ),
@@ -568,6 +578,8 @@ export function layOut(
     /** Where the notes to count from stand. */
     guides: guides.map((n) => place(n)),
     foot,
+    /** Where it says how loud. */
+    loud: foot - row,
     /** The signs of the key, after the clef. */
     signs: staves.flatMap((staff) =>
       ordered.slice(0, Math.abs(key)).map((at, i) => ({

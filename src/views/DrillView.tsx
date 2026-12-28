@@ -230,7 +230,7 @@ export function DrillView() {
 
   return (
     <div className="flex-1 overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-      <h1 className="sr-only">{t('nav.drill')}</h1>
+      <h1 className="sr-only">{studio ? 'Quiz' : t('nav.drill')}</h1>
       {/* min-h-full + flex: on a phone the running question fills the screen so
           its answers can sit in the thumb zone (D-26). */}
       <div className={`drill-content ${!subScreen && item?.family === 'read' ? 'drill-content--read' : 'max-w-xl py-6 max-sm:py-4'} mx-auto w-full px-4 min-h-full flex flex-col`} style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
@@ -410,6 +410,9 @@ function RunningQuestion({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+/** A session left for longer than this was put away, not reloaded: its clock counts from when it is opened again. */
+const AWAY_MS = 30 * 60_000;
+
 /**
  * Tick once a second and derive elapsed whole-seconds from a session start time.
  *
@@ -419,7 +422,9 @@ function RunningQuestion({
  * the counter costs nothing while showTimer is off.
  */
 function useElapsedSeconds(startedAt: number | null): number {
-  const [now, setNow] = useState<number | null>(null);
+  // Opened again, a session shows its time at once, and not 0:00 until the first tick.
+  const [opened] = useState(() => Date.now());
+  const [now, setNow] = useState(opened);
 
   useEffect(() => {
     if (startedAt === null) return;
@@ -428,9 +433,8 @@ function useElapsedSeconds(startedAt: number | null): number {
   }, [startedAt]);
 
   if (startedAt === null) return 0;
-  // First paint (now still null) shows 0:00 until the first tick lands.
-  const reference = now ?? startedAt;
-  return Math.max(0, Math.floor((reference - startedAt) / 1000));
+  const from = opened - startedAt > AWAY_MS ? opened : startedAt;
+  return Math.max(0, Math.floor((now - from) / 1000));
 }
 
 /**

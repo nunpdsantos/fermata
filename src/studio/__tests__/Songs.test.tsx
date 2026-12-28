@@ -5,6 +5,7 @@ import { useAppStore } from '../../state/store';
 import { EARNED, gradeOf, type SongId } from '../front/course';
 import { openHome, showGrade, showSong, useFront } from '../front/front';
 import Songs from '../front/Songs';
+import { dayOf } from '../front/dayPlan';
 import { DUETS } from '../front/duets';
 import { lineOf } from '../front/excerpt';
 import { SONGS, whole } from '../front/tunes';
@@ -13,7 +14,19 @@ import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
 import { setStudio, useStudio } from '../session';
 import { midi } from '../music';
-import { all, audio, click, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
+import {
+  all,
+  audio,
+  click,
+  copy,
+  heading,
+  heard,
+  looks,
+  perform,
+  press,
+  reset,
+  up,
+} from './helpers/lessonDriver';
 
 vi.mock('../../core/services/audio', async (original) =>
   (await import('./helpers/lessonDriver')).quiet(await original()),
@@ -63,13 +76,18 @@ describe('the list', () => {
     expect(heading()).toBe('Pick a song');
     expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
     expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
-      ...Array(3).fill(null),
-      'Lesson: The dot',
+      null,
+      // The easiest of those that can be played whole.
+      'Next for you',
+      null,
+      'First half · Lesson: The dot',
       // Of this one the app has the refrain, and says so.
       'Refrain · Lesson: The dot',
       'Lesson: A little dance',
       ...Array(2).fill('Lesson: Three more notes'),
-      ...Array(5).fill('Lesson: Two keys'),
+      ...Array(2).fill('Lesson: Two keys'),
+      'Lesson: Two keys · Wide leaps',
+      ...Array(2).fill('Lesson: Two keys'),
     ]);
     // Its notes at any pace are one thing: what is still to do is said, and it counts as played.
     act(() => useFront.setState({ timed: ['romance'] }));
@@ -120,6 +138,26 @@ describe('the list', () => {
     }
     expect(heading()).toBe('✓You played it!');
     expect(useFront.getState().known).toEqual(['birthday']);
+  });
+  it('shows the next key or does not, as whoever plays it likes, and with the beat too', async () => {
+    const lit = () => all('[data-target]').length;
+    const { rerender } = (showSong('hans'), render(<Songs />));
+    expect(lit()).toBe(0);
+    await click('Show me');
+    expect(lit()).toBe(1);
+    expect(heading()).toBe('Tap the green key');
+    await click('With the beat');
+    expect(screen.queryByRole('button', { name: 'Show me' })).toBeNull();
+    await click('Back');
+    await click('Show me');
+    expect(lit()).toBe(0);
+    // One that cannot be read yet begins with it, and it can be switched off.
+    learned();
+    act(() => showSong('romance'));
+    rerender(<Songs />);
+    expect(screen.getByRole('button', { name: 'Show me' }).getAttribute('aria-pressed')).toBe('true');
+    await click('Show me');
+    expect(lit()).toBe(0);
   });
   it('is left for home by the bar', () => {
     useStudio.setState({ path: 'learn' });
@@ -182,7 +220,8 @@ describe('a song', () => {
     await perform('Start', song('star'), pace, { wrong: (i) => i >= first && i < first * 2 });
     expect(heading()).not.toBe('✓You played it!');
     await click(/Just this line/);
-    expect(screen.getByText(/^Line 2 · At your pace/)).toBeTruthy();
+    expect(screen.getByRole<HTMLSelectElement>('combobox').selectedOptions[0].textContent).toBe('Line 2');
+    expect(screen.getByText(/^At your pace/)).toBeTruthy();
     const line = whole(lineOf(find('star'), 1));
     await press(...up(line.notes as number[]));
     expect(heading()).toBe('✓That line is yours');
@@ -224,6 +263,25 @@ describe('a song', () => {
     expect(document.querySelector('.ft-overline')!.textContent).toBe('With the beat');
     await perform('Start', song('star'), PACES[0]);
     expect(kept().songs).toBeUndefined();
+  });
+  it('known and not yet played with the beat, it opens there; one of today’s leads home when it is done', async () => {
+    localStorage.clear();
+    const today = { day: dayOf(), of: { 1: [{ slot: 'song', id: 'star' }] } } as const;
+    useFront.setState({ known: ['star'], timed: [], today });
+    open('star');
+    expect(document.querySelector('.ft-overline')!.textContent).toBe('With the beat');
+    await perform('Start', song('star'), PACES[0]);
+    await click('Done');
+    expect(useFront.getState().song).toBeNull();
+    act(() => useFront.setState({ today: null }));
+  });
+  it('good enough with a note missed, it says how many were right', async () => {
+    open('star');
+    await click(/With the beat/);
+    await perform('Start', song('star'), PACES[0], { wrong: (i) => i === 3 });
+    expect(heading()).toBe('✓You played it!');
+    const all = toPlay('star').length;
+    expect(copy()).toBe(`${all - 1} of ${all} notes right.`);
   });
   it('the list asks for the instrument at once, not on the next screen', async () => {
     render(<Songs />);

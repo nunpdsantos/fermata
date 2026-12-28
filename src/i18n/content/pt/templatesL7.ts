@@ -139,7 +139,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas afirmações sobre a progressão ii-V-I é verdadeira?',
       hintTemplate:
-        'ii-V-I em maior: m7 -> dom7 -> maj7. Em menor: m7b5 -> dom7(b9) -> m(maj7). Esta é a espinha dorsal da harmonia jazz. Um ii-V-I também pode estabelecer uma tónica temporária noutro grau da tonalidade.',
+        'ii-V-I em maior: m7 → dom7 → maj7. Em menor: m7b5 → dom7(b9) → m(maj7). Esta é a espinha dorsal da harmonia jazz. Um ii-V-I também pode estabelecer uma tónica temporária noutro grau da tonalidade.',
       choiceSets: [
         [
           'Em tonalidades menores, o acorde ii é semidiminuto (m7b5)',
@@ -171,7 +171,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Substituição tritónica: porque funciona e o que muda?',
       hintTemplate:
-        'Dois dom7 a um trítono de distância partilham o mesmo intervalo de trítono (a terça e a sétima trocam). Isto cria movimento cromático do baixo: bII7 -> I em vez de V7 -> I.',
+        'Dois dom7 a um trítono de distância partilham o mesmo intervalo de trítono (a terça e a sétima trocam). Isto cria movimento cromático do baixo: bII7 → I em vez de V7 → I.',
       choiceSets: [
         [
           'G7 e Db7 partilham as alturas sonoras F e B',
@@ -270,7 +270,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas afirmações sobre a teoria acorde-escala é verdadeira?',
       hintTemplate:
-        'm7 -> dórico. dom7 -> mixolídio. maj7 -> jónio ou lídio. m7b5 -> lócrio (ou lócrio com 2.ª natural). Uma nota a evitar é uma nota da escala meio-tom acima de uma nota do acorde.',
+        'm7 → dórico. dom7 → mixolídio. maj7 → jónio ou lídio. m7b5 → lócrio (ou lócrio com 2.ª natural). Uma nota a evitar é uma nota da escala meio-tom acima de uma nota do acorde.',
       choiceSets: [
         [
           'O dórico é a escolha de escala primária para acordes m7 no jazz',

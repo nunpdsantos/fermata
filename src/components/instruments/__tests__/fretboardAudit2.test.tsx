@@ -320,7 +320,7 @@ describe('M48: a cell of the grip says it is the chord\'s, and the finger its do
     expect(container.querySelector('[data-string-row="1"][data-fret="3"]')!.getAttribute('aria-label')).toBe('C, fret 3, string 5, in the chord, finger 3');
     expect(container.querySelector('[data-string-row="2"][data-fret="2"]')!.getAttribute('aria-label')).toBe('E, fret 2, string 4, in the chord, finger 2');
     const open = [...container.querySelectorAll('[data-open-string]')].map((c) => c.getAttribute('aria-label'));
-    expect(open).toEqual(['String 6 muted', 'A open string', 'D open string', 'G open string, in the chord', 'B open string', 'E open string, in the chord']);
+    expect(open).toEqual(['String 6 muted', 'A open string, string 5', 'D open string, string 4', 'G open string, string 3, in the chord', 'B open string, string 2', 'E open string, string 1, in the chord']);
     // Not in the grip: as before.
     expect(container.querySelector('[data-string-row="2"][data-fret="3"]')!.getAttribute('aria-label')).toBe('F, fret 3, string 4');
     // The keyboard hears the same: string 5 (the second drawn), fret 1 → 3 (← is toward fret 15 on the owner's board).
@@ -355,7 +355,7 @@ describe('M48: a cell of the grip says it is the chord\'s, and the finger its do
     await i18n.changeLanguage('pt');
     const { container, unmount } = await board({ selectedChord: chord('C', 'major') });
     expect(container.querySelector('[data-string-row="1"][data-fret="3"]')!.getAttribute('aria-label')).toBe('C, traste 3, corda 5, no acorde, dedo 3');
-    expect(openCells(container)[3]).toBe('G, corda solta, no acorde');
+    expect(openCells(container)[3]).toBe('G, corda 3 solta, no acorde');
     const grid = screen.getByRole('grid');
     fireEvent.keyDown(grid, { key: 'ArrowDown' });
     fireEvent.keyDown(grid, { key: 'ArrowDown' });
@@ -372,7 +372,7 @@ describe('M48: a cell of the grip says it is the chord\'s, and the finger its do
     expect(container.querySelector('[data-string-row="0"][data-fret="1"]')!.getAttribute('aria-label')).toBe('F, traste 1, cuerda 6, en el acorde, dedo 1, cejilla');
     unmount();
     const c = await board({ selectedChord: chord('C', 'major') });
-    expect(openCells(c.container)[3]).toBe('G, cuerda al aire, en el acorde');
+    expect(openCells(c.container)[3]).toBe('G, cuerda 3 al aire, en el acorde');
     const grid = screen.getByRole('grid');
     fireEvent.keyDown(grid, { key: 'ArrowDown' });
     fireEvent.keyDown(grid, { key: 'ArrowDown' });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSettingsRequest } from '../../state/settingsRequest.ts';
 import { useAppStore, type ThemeMode, type NeckNutSide, type NeckTopString } from '../../state/store.ts';
 import { SUPPORTED_LANGUAGES } from '../../i18n/index.ts';
 import { toast } from '../../state/toastStore.ts';
@@ -84,6 +85,19 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const setShowSolfege = useAppStore((s) => s.setShowSolfege);
   const capoFret = useCapoFret();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLButtonElement>(null);
+  // Asked for from the first screen: it opens at "Your data", with "Import" ready to press.
+  const toData = useSettingsRequest((s) => s.data);
+  useEffect(() => {
+    if (!open || !toData) return;
+    // Once the sheet has come up and taken the focus itself.
+    const timer = setTimeout(() => {
+      importRef.current?.scrollIntoView?.({ block: 'center' });
+      importRef.current?.focus({ preventScroll: true });
+      useSettingsRequest.setState({ data: false });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [open, toData]);
   const offline = useServiceWorkerActive();
 
   // What an export or import has to say, shown here too: an open sheet covers the toasts (A15 / A16; a whole export too, second fix pass).
@@ -204,12 +218,12 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </div>
       </SettingRow>
       <MidiRow />
-      <SettingRow label={t('settings.yourData')} meta={t('settings.yourDataMeta')}>
+      <SettingRow label={t('settings.yourData')} meta={t(studio ? 'settings.yourDataMetaStudio' : 'settings.yourDataMeta')}>
         <div className="flex gap-2 flex-wrap">
           <Button onClick={handleExport} aria-label={t('backup.export')}>
             {t('settings.export')}
           </Button>
-          <Button onClick={() => fileInputRef.current?.click()} aria-label={t('backup.import')}>
+          <Button ref={importRef} onClick={() => fileInputRef.current?.click()} aria-label={t('backup.import')}>
             {t('settings.import')}
           </Button>
         </div>

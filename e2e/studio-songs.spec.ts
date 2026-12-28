@@ -27,10 +27,11 @@ const SIZES: readonly Opts[] = [
   { lang: 'en' }, { lang: 'pt', how: 'guitar' }, { lang: 'es', w: 320, h: 568 },
   { lang: 'pt', w: 844, h: 390 }, { lang: 'en', w: 1440, h: 900, how: 'night' },
 ];
+const WIDE = /^(Too wide|Muito aberto|¿Muy abierto)\?/;
 const SONGS = { en: 'Songs', pt: 'Canções', es: 'Canciones' } as const;
 /** How many each grade has: the songs, and before them the pieces for two hands, on each instrument. */
 const SHELVES = [13, 14, 16, 9, 8];
-const FOR_TWO = { piano: [0, 5, 5, 5, 4], guitar: [0, 5, 5, 4, 4] };
+const FOR_TWO = { piano: [0, 5, 5, 5, 4], guitar: [0, 5, 5, 3, 5] };
 const ALL = SHELVES.reduce((a, b) => a + b) + FOR_TWO.piano.reduce((a, b) => a + b);
 for (const size of SIZES) {
   const { lang = 'en', w = 390, h = 664, how } = size;
@@ -53,7 +54,9 @@ for (const size of SIZES) {
         // "Happy Birthday" has shorter notes than the course writes: there is no beat to play it with.
         const steps = k < forTwo ? ['right', 'left', 'both', 'time'] : (await page.locator('.ft-dots').count()) ? ['pace', 'time'] : ['pace'];
         await on(page, steps[0]);
-        await expect(page.locator('cite')).toHaveText(name);
+        // Where the right hand has to open wide, how to spare it is said first, in the place of the name.
+        const wide = k < forTwo && (await page.locator('.ft-copy', { hasText: WIDE }).count());
+        if (!wide) await expect(page.locator('cite')).toHaveText(name);
         for (const [s, step] of steps.entries()) {
           if (s) await next(page).click();
           await on(page, step);

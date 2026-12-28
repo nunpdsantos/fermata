@@ -522,7 +522,7 @@ function Use({ player, done }: StepProps) {
   const { w } = useWords();
   const octave = useOctave(player);
   const tune = TUNE.map(octave.at);
-  const { found, finished, shown, last, go, tap } = useHunt(tune, player, done);
+  const { found, finished, shown, helped, last, go, tap } = useHunt(tune, player, done);
   const { now } = player;
   const at = now.id === 'tune' ? now.at : null;
   return (
@@ -532,7 +532,9 @@ function Use({ player, done }: StepProps) {
       sign={go && ARROW[go]}
       title={
         finished
-          ? w('You found all seven', 'Encontraste as sete', 'Has encontrado las siete')
+          ? helped
+            ? w('Found, with some help', 'Encontradas, com ajuda', 'Encontradas, con ayuda')
+            : w('You found all seven', 'Encontraste as sete', 'Has encontrado las siete')
           : go
             ? go === 'higher'
               ? w('Go higher', 'Mais agudo', 'Más agudo')
@@ -543,7 +545,12 @@ function Use({ player, done }: StepProps) {
       }
       copy={
         finished
-          ? null
+          ? helped > 0 &&
+            w(
+              'Start again, and more of them by ear.',
+              'Recomeça, e mais delas de ouvido.',
+              'Empieza de nuevo, y más de oído.',
+            )
           : go
             ? shown && found
               ? w('Or tap the marked note.', 'Ou carrega na nota marcada.', 'O pulsa la nota marcada.')

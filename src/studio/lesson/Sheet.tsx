@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
+import { Brace, Figure } from './Figure';
 import { CLEFS, SIGN } from './glyphs';
 import type { Duet, Hand } from './duet';
-import { figuresOf, middle, S, type Look, type Placed, type Size } from './layOut';
+import { figuresOf, MANY_BARS, middle, S, type Look, type Placed, type Size } from './layOut';
 import { NoteShape, Tie } from './NoteShape';
-import { starts } from './pulse';
+import { barAt, starts } from './pulse';
 import { sheetOf } from './pageOf';
-import { Brace, Figure } from './Score';
+import { SpokenBars } from './SpokenBars';
 import { usePlaces } from './usePlaces';
 import { useStaffWords } from './useStaffWords';
 
@@ -100,34 +101,42 @@ export function Sheet({
           right: w('Fingers', 'Dedos', 'Dedos'),
           left: w('Thumb', 'Polegar', 'Pulgar'),
         };
-  const said =
-    [staffWords.signature(duet.signature), meter ? figures.join('/') : '']
-      .map((x) => x && x + '. ')
-      .join('') +
-    lines
+  /** One of the two hands, as many of its notes as are asked for. */
+  const spoken = (p: number, which: (i: number) => boolean) =>
+    lines[p].placed
+      .map((n, i) => ({ n, i }))
+      .filter(({ n, i }) => !n.hidden && which(i))
       .map(
-        ({ placed }, p) =>
-          names[parts[p].hand] +
-          ': ' +
-          placed
-            .filter((n) => !n.hidden)
-            .map(
-              (n, i) =>
-                (ring?.part === p && ring.event === i ? w('(this one) ', '(esta) ', '(esta) ') : '') +
-                (n.n === null
-                  ? w('rest', 'pausa', 'silencio')
-                  : n.heads
-                      .map((h) =>
-                        place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined),
-                      )
-                      .join(' + ')) +
-                (n.tie ? ' · ' + w('tied', 'ligada', 'ligada') : '') +
-                ' · ' +
-                staffWords.figure(n.beats!),
-            )
-            .join(', '),
+        ({ n, i }) =>
+          (ring?.part === p && ring.event === i ? w('(this one) ', '(esta) ', '(esta) ') : '') +
+          (n.n === null
+            ? w('rest', 'pausa', 'silencio')
+            : n.heads
+                .map((h) => place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined))
+                .join(' + ')) +
+          (n.tie ? ' · ' + w('tied', 'ligada', 'ligada') : '') +
+          ' · ' +
+          staffWords.figure(n.beats!),
       )
-      .join('. ');
+      .join(', ');
+  const head = [
+    grand
+      ? w('treble and bass clef', 'clave de Sol e clave de Fá', 'clave de Sol y clave de Fa')
+      : w('treble clef', 'clave de Sol', 'clave de Sol') +
+        (eight ? w(', an octave lower', ', uma oitava abaixo', ', una octava más abajo') : ''),
+    staffWords.signature(duet.signature),
+    meter ? figures.join('/') : '',
+  ]
+    .map((x) => x && x + '. ')
+    .join('');
+  const barOf = (at: number) => barAt(at, { bar, up: duet.up, unit }).from;
+  const froms = [...new Set(beats.map(barOf))].sort((a, b) => a - b);
+  /** Too long to be heard in one breath, it is said a bar at a time, both hands of it. */
+  const byBar = !ring && froms.length > MANY_BARS;
+  const both = (which: (p: number, i: number) => boolean) =>
+    parts.map(({ hand }, p) => names[hand] + ': ' + spoken(p, (i) => which(p, i))).join('. ');
+  const bars = byBar ? froms.map((from) => both((p, i) => barOf(begin[p][i]) === from)) : [];
+  const said = head + (byBar ? bars.length + w(' bars', ' compassos', ' compases') : both(() => true));
   /** Where two voices on one staff stand a step apart, or on the same place with other heads, the lower one steps aside. */
   const aside = (p: number, i: number) => {
     if (grand || parts[p].stems !== 'down') return 0;
@@ -185,10 +194,11 @@ export function Sheet({
             '--clef': room / height,
           } as CSSProperties
         }
-        role="img"
+        role={byBar ? 'group' : 'img'}
         tabIndex={long ? 0 : undefined}
         aria-label={w('Staff: ', 'Pauta: ', 'Pentagrama: ') + said}
       >
+        {byBar && <SpokenBars bars={bars} />}
         <div>
           <svg viewBox={`0 0 ${width * S} ${height * S}`} aria-hidden="true">
             {now && (

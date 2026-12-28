@@ -12,7 +12,14 @@ import { useReading } from './useReading';
 
 const BOTH: readonly Hand[] = ['right', 'left'];
 /** How much slower than one line they go: there is twice as much to read. */
-const SLOW: Record<TwoStep, number> = { two: 1.3, moving: 1.3, eight: 1.5 };
+export const SLOW: Record<TwoStep, number> = {
+  turns: 1.1,
+  both: 1.3,
+  waltz: 1.3,
+  two: 1.3,
+  moving: 1.3,
+  eight: 1.5,
+};
 /** Two hands at first sight: two pieces at one's own pace, and one with the beat. */
 function useTwoParts(step: TwoStep, player: Player): Screens {
   const { w } = useWords();
@@ -21,7 +28,10 @@ function useTwoParts(step: TwoStep, player: Player): Screens {
     forTwo(step, player.piano ? 'piano' : 'guitar', seeded(Math.random() * 2 ** 32)),
   );
   const [first, second, last] = made;
-  const won = w('Both parts at once', 'As duas partes juntas', 'Las dos partes a la vez');
+  const won =
+    step === 'turns'
+      ? w('One after the other', 'Uma depois da outra', 'Una después de otra')
+      : w('Both parts at once', 'As duas partes juntas', 'Las dos partes a la vez');
   const common = { label: say.read, hands: BOTH, slow: SLOW[step], won };
   return {
     read: (props) => <ReadHands {...props} {...common} lines={first} whole={wholeOf(first)} />,

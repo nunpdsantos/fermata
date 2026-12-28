@@ -1,6 +1,7 @@
-import { createContext } from 'react';
+import { createContext, useState } from 'react';
 import { create } from 'zustand';
 import { trialIn, type TrialLesson } from '../../state/bootView';
+import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { LESSON_KEY, readPlace, type Place } from '../courseSave';
 import { useStudio } from '../session';
@@ -25,7 +26,7 @@ export const LESSONS = {
   five: ['row', 'say', 'where', 'play', 'tune'],
   skip: ['see', 'hear', 'play', 'tune'],
   time: ['watch', 'bar', 'tap', 'play'],
-  page: ['one', 'two', 'time', 'whole'],
+  page: ['one', 'two', 'three', 'time', 'whole'],
   eighth: ['hear', 'ear', 'tap', 'read', 'play'],
   rest: ['hear', 'sign', 'tap', 'play'],
   three: ['hear', 'ear', 'bar', 'tap', 'play'],
@@ -76,7 +77,7 @@ export const LESSONS = {
   whole: ['look', 'one', 'two', 'time', 'whole'],
   grand: ['meet', 'clef', 'name', 'play', 'tune', 'time'],
   clefs: ['meet', 'find', 'name', 'play', 'tune', 'cello', 'time'],
-  sixth: ['turn', 'ear', 'look', 'play', 'time'],
+  sixth: ['turn', 'ear', 'look', 'tie', 'play', 'time'],
   gallop: ['hear', 'lean', 'ear', 'gap', 'tap', 'play', 'time'],
   trio: ['hear', 'ear', 'gap', 'tap', 'play', 'time'],
   off: ['hear', 'ear', 'look', 'tap', 'play', 'time'],
@@ -104,15 +105,16 @@ const ids = Object.keys(LESSONS) as LessonId[];
 /** Every lesson at its beginning. */
 export const unplayed = () =>
   Object.fromEntries(ids.map((id) => [id, { step: 0, runs: 0 }])) as Record<LessonId, Place>;
+const placeOf = (id: LessonId, saved: unknown): Place => {
+  const place = readPlace(saved);
+  return { ...place, step: place.step < LESSONS[id].length ? place.step : 0 };
+};
 function initial(): Lessons {
   const lessons: Lessons = { open: null, at: unplayed() };
   try {
     const v = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}');
     lessons.open = ids.find((id) => id === v.open) ?? null;
-    for (const id of ids) {
-      const place = readPlace(v.at?.[id]);
-      lessons.at[id] = { ...place, step: place.step < LESSONS[id].length ? place.step : 0 };
-    }
+    for (const id of ids) lessons.at[id] = placeOf(id, v.at?.[id]);
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
@@ -137,13 +139,21 @@ const written = ({ step, runs, done, did, screens, note, guitar, left }: Place) 
   ...(left && { left }),
   ...(note && { note, ...(guitar && { guitar }) }),
 });
+/** The places as they are kept now; none, where they cannot be read. */
+const readKept = (): Record<string, unknown> | undefined => {
+  try {
+    return JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
+  } catch {
+    return undefined;
+  }
+};
 /**
  * Another tab may have gone on with other lessons since this one was opened:
  * only what has just changed here is written over what is kept.
  */
 const save = ({ open, at }: Lessons, was?: Lessons) => {
   try {
-    const kept = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
+    const kept = readKept();
     const all = ids.map((id) => {
       if (kept?.[id] && at[id] === was?.at[id]) return [id, written(readPlace(kept[id]))];
       const other = readPlace(kept?.[id]);
@@ -152,11 +162,27 @@ const save = ({ open, at }: Lessons, was?: Lessons) => {
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
-    /* Optional */
+    lost();
   }
 };
 if (useLesson.getState().open) save(useLesson.getState());
-useLesson.subscribe(save);
+let saving = useLesson.subscribe(save);
+/** What other tabs did meanwhile, but in the lesson that is open here. Nothing is written: `open` is each tab's own. */
+export function followLessons() {
+  const kept = readKept();
+  if (!kept) return;
+  saving();
+  const { open, at } = useLesson.getState();
+  const others = ids
+    .filter((id) => id !== open && kept[id])
+    .map((id) => {
+      const place = placeOf(id, kept[id]);
+      const done = place.done || at[id].done;
+      return [id, { ...place, runs: Math.max(place.runs, at[id].runs), ...(done && { done }) }];
+    });
+  useLesson.setState({ at: { ...at, ...Object.fromEntries(others) } });
+  saving = useLesson.subscribe(save);
+}
 
 export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
 /** Changes the place in the lesson that is open. */
@@ -169,6 +195,14 @@ export const keepNote = (note: number) => {
   const guitar = useAppStore.getState().instrument === 'guitar' || undefined;
   move(({ guitar: _, ...p }) => ({ ...p, note: note || undefined, ...(note && guitar && { guitar }) }));
 };
+/** Told of every time a screen says that something was wrong: how well an exercise went (practice/Practice.tsx), and what grade somebody reads in (front/Placement.tsx). */
+export const Slips = createContext<() => void>(() => undefined);
+/** To count them: how many so far, and what to hand to `Slips.Provider`. */
+export function useSlips() {
+  const [count] = useState(() => ({ of: 0 }));
+  const [slip] = useState(() => () => void count.of++);
+  return { count, slip };
+}
 /** Where a page left half-way goes on from, and how to keep that: an exercise has neither. */
 export const Bookmark = createContext<{ from: number; keep: (note: number) => void }>({
   from: 0,

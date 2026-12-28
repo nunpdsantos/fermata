@@ -91,7 +91,7 @@ test.describe('the site\'s icon for search engines (2026-11-15)', () => {
 test.describe('PWA basics', () => {
   test('page has correct title', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('Fermatina — Music theory, from the instrument out');
+    await expect(page).toHaveTitle('Fermatina: learn to read and play music on piano or guitar');
   });
 
   test('manifest is served at /manifest.webmanifest', async ({ page }) => {

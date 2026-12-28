@@ -1,15 +1,16 @@
 /**
  * The search pages (2026-11-14): plain HTML a search engine and a person can
- * read without JavaScript — per language a landing page, the lesson index,
- * one page per lesson and the glossary — and the sitemap. Built at build
- * time from the app's own data (content.ts) by scripts/pages/build.ts; pure,
+ * read without JavaScript — per language a landing page, the course, its five
+ * grades and its songs (coursePages.ts), the theory library with one page a
+ * lesson, and the glossary — and the sitemap. Built at build time from the
+ * app's own data (content.ts, courseData.ts) by scripts/pages/build.ts; pure,
  * no DOM, no file system.
  *
  * Addresses (every one a directory with an index.html, always written with
  * the trailing slash):
- *   /en/ /en/lessons/ /en/lessons/<slug>/ /en/words/
- *   /pt/ /pt/licoes/  /pt/licoes/<slug>/  /pt/palavras/
- *   /es/ /es/lecciones/ /es/lecciones/<slug>/ /es/palabras/
+ *   /en/ /en/grades/ /en/grades/1/ /en/songs/     /en/lessons/   /en/lessons/<slug>/   /en/words/
+ *   /pt/ /pt/graus/  /pt/graus/1/  /pt/cancoes/   /pt/licoes/    /pt/licoes/<slug>/    /pt/palavras/
+ *   /es/ /es/grados/ /es/grados/1/ /es/canciones/ /es/lecciones/ /es/lecciones/<slug>/ /es/palabras/
  * Canonicals and alternates always name https://fermatina.com (the pages are
  * served on the old address too: same deployment).
  */
@@ -17,14 +18,16 @@ import type { CurriculumModule } from '../core/types/curriculum';
 import { pageMark } from '../fermatinaMark';
 import { htmlLangFor } from '../i18n/language';
 import { REPORT_FORMS } from '../services/feedbackForms';
-import { BAR_CHOICES, MAX_TEMPO, MIN_TEMPO } from '../state/metronomeSave';
-import { TRACKS, type TrackId } from '../data/tracks';
 import {
   SITE_LANGS, appText, lessonNeighbours, siteGlossary, siteLessons, siteLevels, siteSongs,
   type SiteLang, type SiteLesson,
 } from './content';
 import { esc, instructionHtml, jsonLdHtml, proseHtml } from './html';
 import { ANALYTICS_SCRIPT } from './analytics';
+import { appUrl, ORIGIN, sitePath } from './addresses';
+import { GRADES } from './courseData';
+import { button, courseMain, gradeMain, landingMain, songsMain, type Built } from './coursePages';
+import { fill, PUBLIC_WORDS } from './publicWords';
 import { queryLabel } from '../utils/queryLabel';
 
 /** Task phrases' words, once per language and phrase (the same ~150 phrases recur across 408 lesson pages). */
@@ -38,24 +41,10 @@ function phraseLabel(lang: SiteLang, query: string, t: (key: string) => string):
 import { LANGUAGE_NAMES, newText } from './strings';
 import { registryProblems, type SlugRegistry } from './slugs';
 
-export const ORIGIN = 'https://fermatina.com';
+export { ORIGIN, PATH_WORDS, sitePath, appUrl, appDoorUrl, appLessonUrl, appSongUrl, START_DOOR_IDS, type StartDoorId } from './addresses';
 export const STYLESHEET = '/pages.css';
 export const OG_IMAGE = '/og.png';
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;
-
-/** The path words, in each language. */
-export const PATH_WORDS: Record<SiteLang, { lessons: string; words: string }> = {
-  en: { lessons: 'lessons', words: 'words' },
-  pt: { lessons: 'licoes', words: 'palavras' },
-  es: { lessons: 'lecciones', words: 'palabras' },
-};
-
-export const sitePath = {
-  landing: (lang: SiteLang) => `/${lang}/`,
-  index: (lang: SiteLang) => `/${lang}/${PATH_WORDS[lang].lessons}/`,
-  lesson: (lang: SiteLang, slug: string) => `/${lang}/${PATH_WORDS[lang].lessons}/${slug}/`,
-  glossary: (lang: SiteLang) => `/${lang}/${PATH_WORDS[lang].words}/`,
-};
 
 /**
  * The line put in the feedback form's "Details added by Fermatina" box from
@@ -74,38 +63,16 @@ export function pageFeedbackUrl(lang: SiteLang, path: string): string {
   return `${form.url}?usp=pp_url&entry.${form.detailsEntry}=${encodeURIComponent(pageFeedbackDetails(lang, path))}`;
 }
 
-/** The app, opened on a lesson or on its home, in this language (`?lesson=…&lang=…`, state/shareParams.ts). */
-export function appUrl(lang: SiteLang, lessonId?: string): string {
-  return `${ORIGIN}/?${lessonId ? `lesson=${encodeURIComponent(lessonId)}&` : ''}lang=${lang}`;
-}
-
-/** The start screen's doors, as the app names them (state/startDoors.ts `START_DOORS`). */
-export const START_DOOR_IDS = ['new', 'player', 'theory'] as const;
-export type StartDoorId = (typeof START_DOOR_IDS)[number];
-
-/**
- * The app, with a door of its start screen already chosen (`?start=…&lang=…`,
- * state/startLink.ts — audit 2026-11-18, A19): on a first visit the app takes
- * that door as a tap would, instead of asking again. The landing pages offer
- * it for "I know some theory" only (the owner's ruling, 19 November 2026:
- * the other two doors are reading pages, below); the app takes all three.
- */
-export function appDoorUrl(lang: SiteLang, door: StartDoorId): string {
-  return `${ORIGIN}/?start=${door}&lang=${lang}`;
-}
-
 const OG_LOCALE: Record<SiteLang, string> = { en: 'en_GB', pt: 'pt_PT', es: 'es_ES' };
-/** Lists in the page's language ("2, 3, 4 or 6": British English, no serial comma). */
-const LIST_LOCALE: Record<SiteLang, string> = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES' };
 
-export type PageKind = 'landing' | 'index' | 'lesson' | 'glossary';
+export type PageKind = 'landing' | 'course' | 'grade' | 'songs' | 'index' | 'lesson' | 'glossary';
 export type Alternates = Record<SiteLang | 'x-default', string>;
 
 export interface SitePage {
   path: string;
   lang: SiteLang;
   kind: PageKind;
-  /** The same page in every language shares it ('landing', 'index', 'glossary' or the lesson's id). */
+  /** The same page in every language shares it ('landing', 'course', 'grade-1', 'songs', 'index', 'glossary' or the lesson's id). */
   key: string;
   title: string;
   description: string;
@@ -192,19 +159,6 @@ export function lessonDescription(module: CurriculumModule): string {
   return wholeSentences([module.subtitle, ...module.objectives].filter((s) => s.trim()).map(sentence));
 }
 
-/** A line of the landing page's list: the name in bold, no colon, then the sentence (a sentence that opens on that same name and a colon loses them). */
-function labelled(name: string, text: string): string {
-  const own = `${name}: `;
-  let rest = text;
-  if (text.startsWith(own)) {
-    rest = text.slice(own.length);
-    rest = rest.charAt(0).toLocaleUpperCase() + rest.slice(1);
-  } else if (/^[^:]{1,20}: /.test(text)) {
-    throw new Error(`site: "${text}" opens on a label that is not "${name}"`);
-  }
-  return `<li><strong>${esc(name)}</strong> ${esc(rest)}</li>`;
-}
-
 interface HeadInput {
   lang: SiteLang;
   title: string;
@@ -222,7 +176,7 @@ interface HeadInput {
  */
 const LOOK = [
   '<meta name="color-scheme" content="light dark">',
-  '<meta name="theme-color" content="#f5efe2" media="(prefers-color-scheme: light)">',
+  '<meta name="theme-color" content="#faf7ef" media="(prefers-color-scheme: light)">',
   '<meta name="theme-color" content="#181208" media="(prefers-color-scheme: dark)">',
   // The PNG first, as on the home page (2026-11-15): Google's search
   // results list PNG, not SVG. checkSite pins the three on every page.
@@ -242,7 +196,7 @@ function head(h: HeadInput): string {
     .map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`)
     .join('\n');
   const image = `${ORIGIN}${OG_IMAGE}`;
-  const imageAlt = `${appText('en', 'nav.musicTheory')} — ${appText('en', 'start.tagline')}`;
+  const imageAlt = `Fermatina: ${PUBLIC_WORDS.en.h1}. ${PUBLIC_WORDS.en.sub}`;
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -271,16 +225,23 @@ function head(h: HeadInput): string {
   ].join('\n');
 }
 
+/** The four places of the bar at the top, and the page of each. */
+type Place = 'course' | 'songs' | 'index' | 'glossary';
+/** How wide the page is: a column to read, or the whole room. */
+type Width = 'read' | 'wide';
+
 /**
- * The page: head, the top bar (the mark and the name → the landing page;
- * Lessons, Words), main, foot. The foot carries the one link that leaves the
- * site (2026-11-14): the feedback form of the page's language, in a new tab,
+ * The page: head, the top bar (the mark and the name → the landing page; the
+ * course, the songs, the theory library, the words; the other two languages),
+ * main, foot. The foot carries the one link that leaves the site
+ * (2026-11-14): the feedback form of the page's language, in a new tab,
  * under the app's own menu label ("Feedback or a problem (Google form)"),
  * its details box saying which page (checkSite checks every one of them).
  */
-function page(h: HeadInput, opts: { current: 'index' | 'glossary' | null; twins: string; main: string }): string {
+function page(h: HeadInput, opts: { current: Place | null; width: Width; main: string }): string {
   const { lang } = h;
-  const nav = (href: string, label: string, here: boolean) => `<a href="${href}"${here ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  const w = PUBLIC_WORDS[lang];
+  const nav = (href: string, label: string, place: Place) => `<a href="${href}"${opts.current === place ? ` aria-current="${href === h.path ? 'page' : 'true'}"` : ''}>${esc(label)}</a>`;
   return `<!doctype html>
 <html lang="${htmlLangFor(lang)}">
 <head>
@@ -292,13 +253,15 @@ ${head(h)}
 <div class="wrap">
 <a class="brand" href="${sitePath.landing(lang)}">${pageMark(22)}<span>${esc(appText(lang, 'nav.musicTheory'))}</span></a>
 <nav class="top-nav" aria-label="${esc(appText(lang, 'nav.musicTheory'))}">
-${nav(sitePath.index(lang), appText(lang, 'tracks.lessonsLabel'), opts.current === 'index')}
-${nav(sitePath.glossary(lang), appText(lang, 'glossary.ui.words'), opts.current === 'glossary')}
+${nav(sitePath.course(lang), w.course, 'course')}
+${nav(sitePath.songs(lang), w.songs, 'songs')}
+${nav(sitePath.index(lang), w.theory, 'index')}
+${nav(sitePath.glossary(lang), appText(lang, 'glossary.ui.words'), 'glossary')}
 </nav>
+${twinsNav(lang, h.alternates)}
 </div>
 </header>
-<main id="main" class="wrap">
-${opts.twins}
+<main id="main" class="wrap ${opts.width}">
 ${opts.main}
 </main>
 <footer class="foot">
@@ -336,9 +299,7 @@ function twinsNav(lang: SiteLang, alternates: Alternates): string {
   return `<nav class="langs" aria-label="${esc(appText(lang, 'nav.languageLabel'))}">\n${links}\n</nav>`;
 }
 
-const button = (href: string, label: string) => `<p class="open"><a class="button" href="${esc(href)}">${esc(label)}</a></p>`;
-
-// ─── The four kinds of page ────────────────────────────────────────────────
+// ─── The theory library and the words ────────────────────────────────────────────────
 
 interface Ctx {
   lang: SiteLang;
@@ -357,65 +318,7 @@ function lessonList(ctx: Ctx, modules: readonly CurriculumModule[]): string {
   return `<ol class="lessons">\n${items}\n</ol>`;
 }
 
-function landingMain(ctx: Ctx): { main: string; title: string; description: string; jsonLd: unknown } {
-  const { lang } = ctx;
-  const t = (k: string, v?: Record<string, string | number>) => appText(lang, k, v);
-  // The two newcomers' doors are the first lesson PAGE of their track, read
-  // without the app (as before the audit; the owner's ruling, 19 November
-  // 2026); "I know some theory" opens the app with its door chosen (A19).
-  const firstOf = (track: TrackId) => lessonHref(ctx, TRACKS[track].moduleIds[0]);
-  const door = (profile: 'new' | 'player' | 'theory', href: string) =>
-    `<li><a href="${esc(href)}"><span class="lt">${esc(t(`start.door.${profile}.title`))}</span><span class="ls">${esc(t(`start.door.${profile}.line`))}</span></a></li>`;
-  const bars = new Intl.ListFormat(LIST_LOCALE[lang], { type: 'disjunction' }).format(BAR_CHOICES.map(String));
-  const count = ctx.lessons.length;
-  const tagline = t('start.tagline');
-  const main = `<h1 class="hero">${pageMark(32)}<span>${esc(t('nav.musicTheory'))}</span></h1>
-<p class="lead">${esc(tagline)}</p>
-${button(appUrl(lang), newText(lang, 'openApp'))}
-<p>${esc(newText(lang, 'footer'))} ${esc(newText(lang, 'languages'))}</p>
-<section aria-labelledby="doors">
-<h2 id="doors">${esc(t('start.doorsHeading'))}</h2>
-<p>${esc(newText(lang, 'doorsNote'))}</p>
-<ul class="lessons">
-${door('new', firstOf('sound'))}
-${door('player', firstOf('chords'))}
-${door('theory', appDoorUrl(lang, 'theory'))}
-</ul>
-</section>
-<section aria-labelledby="inside">
-<h2 id="inside">${esc(newText(lang, 'inside'))}</h2>
-<ul class="inside">
-${labelled(newText(lang, 'course'), newText(lang, 'courseLine'))}
-${labelled(t('nav.explore'), t('start.door.theory.line'))}
-${labelled(newText(lang, 'theory'), newText(lang, 'theoryLine', { count }))}
-${labelled(newText(lang, 'quiz'), newText(lang, 'quizLine'))}
-${labelled(t('tunerEntry.menuItem'), t('tuner.why'))}
-${labelled(t('metronomeToolEntry.menuItem'), newText(lang, 'metronome', { min: MIN_TEMPO, max: MAX_TEMPO, bars }))}
-</ul>
-</section>
-<ul class="lessons more">
-<li><a href="${sitePath.index(lang)}"><span class="lt">${esc(newText(lang, 'allLessons', { count }))}</span><span class="ls">${esc(t('learn.subtitle'))}</span></a></li>
-<li><a href="${sitePath.glossary(lang)}"><span class="lt">${esc(newText(lang, 'wordsTitle'))}</span><span class="ls">${esc(newText(lang, 'wordsLead', { count: siteGlossary(lang).length }))}</span></a></li>
-</ul>`;
-  return {
-    main,
-    title: newText(lang, 'landingTitle'),
-    description: wholeSentences([tagline, newText(lang, 'footer')]),
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'WebApplication',
-      name: 'Fermatina',
-      url: `${ORIGIN}/`,
-      description: tagline,
-      applicationCategory: 'EducationalApplication',
-      operatingSystem: 'Any',
-      isAccessibleForFree: true,
-      inLanguage: SITE_LANGS.map(htmlLangFor),
-    },
-  };
-}
-
-function indexMain(ctx: Ctx): { main: string; title: string; description: string; jsonLd: unknown } {
+function indexMain(ctx: Ctx): Built {
   const { lang } = ctx;
   const t = (k: string, v?: Record<string, string | number>) => appText(lang, k, v);
   const levels = siteLevels(lang);
@@ -441,10 +344,12 @@ ${units.map((u) => unitBlock(u, u.optional ? t('learn.optionalUnit') : undefined
 </section>`;
     })
     .join('\n');
-  const main = `<h1>${esc(t('learn.title'))}</h1>
-<p class="lead">${esc(t('learn.subtitle'))}</p>
+  const w = PUBLIC_WORDS[lang];
+  const main = `<h1>${esc(w.library)}</h1>
+<p class="lead">${esc(fill(w.libraryLead, { count: ctx.lessons.length }))}</p>
+<p class="to-course"><a href="${sitePath.course(lang)}">${esc(w.toCourse)}</a></p>
 ${button(appUrl(lang), newText(lang, 'openApp'))}
-<nav aria-label="${esc(t('learn.title'))}"><ul class="toc">
+<nav aria-label="${esc(w.library)}"><ul class="toc">
 ${toc}
 </ul></nav>
 <section id="start" class="level">
@@ -470,14 +375,14 @@ ${levelBlocks}`;
   };
 }
 
-function lessonMain(ctx: Ctx, lesson: SiteLesson): { main: string; title: string; description: string; jsonLd: unknown } {
+function lessonMain(ctx: Ctx, lesson: SiteLesson): Built {
   const { lang } = ctx;
   const { module, unit, level, track } = lesson;
   const t = (k: string, v?: Record<string, string | number>) => appText(lang, k, v);
   const index = sitePath.index(lang);
   const open = appUrl(lang, module.id);
   const crumbs = [
-    `<li><a href="${index}">${esc(t('tracks.lessonsLabel'))}</a></li>`,
+    `<li><a href="${index}">${esc(PUBLIC_WORDS[lang].library)}</a></li>`,
     ...(track ? [] : [`<li><a href="${index}#${levelAnchor(level.number)}">${esc(`${t('learn.level', { n: level.number })} · ${level.title}`)}</a></li>`]),
     `<li><a href="${index}#${unitAnchor(unit.id)}">${esc(unit.title)}</a></li>`,
   ].join('\n');
@@ -504,6 +409,7 @@ ${songs.map((s) => `<li><span class="song">${esc(s.song)}</span> <span class="ar
   const tasks = module.tasks.length
     ? `<section>
 <h2 class="label">${esc(newText(lang, 'onInstrument'))}</h2>
+<p>${esc(newText(lang, 'tasksWhere'))}</p>
 <ul class="tasks">
 ${module.tasks.map((task) => `<li>${instructionHtml(task.instruction, open, phrase)}</li>`).join('\n')}
 </ul>
@@ -559,7 +465,7 @@ ${pager}`;
   };
 }
 
-function glossaryMain(ctx: Ctx): { main: string; title: string; description: string; jsonLd: unknown } {
+function glossaryMain(ctx: Ctx): Built {
   const { lang } = ctx;
   const collator = new Intl.Collator(htmlLangFor(lang), { sensitivity: 'base' });
   const terms = [...siteGlossary(lang)].sort((a, b) => collator.compare(a.title, b.title));
@@ -601,14 +507,21 @@ ${items}
 // ─── The whole site ────────────────────────────────────────────────────────
 
 function alternatesFor(key: string, slugs: SlugRegistry): Alternates {
-  const url = (lang: SiteLang) => {
+  const grade = GRADES.find((g) => key === `grade-${g}`);
+  const path = (lang: SiteLang) => {
+    if (grade) return sitePath.grade(lang, grade);
     switch (key) {
-      case 'landing': return `${ORIGIN}${sitePath.landing(lang)}`;
-      case 'index': return `${ORIGIN}${sitePath.index(lang)}`;
-      case 'glossary': return `${ORIGIN}${sitePath.glossary(lang)}`;
-      default: return `${ORIGIN}${sitePath.lesson(lang, slugs[key][lang])}`;
+      case 'landing':
+      case 'course':
+      case 'songs':
+      case 'index':
+      case 'glossary':
+        return sitePath[key](lang);
+      default:
+        return sitePath.lesson(lang, slugs[key][lang]);
     }
   };
+  const url = (lang: SiteLang) => `${ORIGIN}${path(lang)}`;
   // The landing pages' x-default is the app's home, which opens in the
   // visitor's own language (index.html names the three landing pages back).
   return { en: url('en'), pt: url('pt'), es: url('es'), 'x-default': key === 'landing' ? `${ORIGIN}/` : url('en') };
@@ -626,15 +539,20 @@ export function buildSite(slugs: SlugRegistry): Site {
   const pages: SitePage[] = [];
   for (const lang of SITE_LANGS) {
     const ctx: Ctx = { lang, slugs, lessons: lang === 'en' ? lessonsEn : siteLessons(lang) };
-    const add = (kind: PageKind, key: string, path: string, built: { main: string; title: string; description: string; jsonLd: unknown }, current: 'index' | 'glossary' | null) => {
+    const count = ctx.lessons.length;
+    const add = (kind: PageKind, key: string, path: string, built: Built, current: Place | null, width: Width) => {
       const alternates = alternatesFor(key, slugs);
-      const h: HeadInput = { lang, title: built.title, description: built.description, path, alternates, ogType: kind === 'lesson' ? 'article' : 'website', jsonLd: built.jsonLd };
-      pages.push({ path, lang, kind, key, title: built.title, description: built.description, alternates, html: page(h, { current, twins: twinsNav(lang, alternates), main: built.main }) });
+      const description = wholeSentences([built.description]);
+      const h: HeadInput = { lang, title: built.title, description, path, alternates, ogType: kind === 'lesson' ? 'article' : 'website', jsonLd: built.jsonLd };
+      pages.push({ path, lang, kind, key, title: built.title, description, alternates, html: page(h, { current, width, main: built.main }) });
     };
-    add('landing', 'landing', sitePath.landing(lang), landingMain(ctx), null);
-    add('index', 'index', sitePath.index(lang), indexMain(ctx), 'index');
-    for (const lesson of ctx.lessons) add('lesson', lesson.module.id, lessonHref(ctx, lesson.module.id), lessonMain(ctx, lesson), null);
-    add('glossary', 'glossary', sitePath.glossary(lang), glossaryMain(ctx), 'glossary');
+    add('landing', 'landing', sitePath.landing(lang), landingMain(lang, { lessons: count, words: siteGlossary(lang).length }), null, 'wide');
+    add('course', 'course', sitePath.course(lang), courseMain(lang, count), 'course', 'wide');
+    for (const grade of GRADES) add('grade', `grade-${grade}`, sitePath.grade(lang, grade), gradeMain(lang, grade), 'course', 'wide');
+    add('songs', 'songs', sitePath.songs(lang), songsMain(lang), 'songs', 'wide');
+    add('index', 'index', sitePath.index(lang), indexMain(ctx), 'index', 'read');
+    for (const lesson of ctx.lessons) add('lesson', lesson.module.id, lessonHref(ctx, lesson.module.id), lessonMain(ctx, lesson), 'index', 'read');
+    add('glossary', 'glossary', sitePath.glossary(lang), glossaryMain(ctx), 'glossary', 'read');
   }
   return { pages, sitemap: sitemapXml(pages) };
 }
@@ -658,7 +576,7 @@ export function notFoundPage(): string {
 <h2 id="not-found-${lang}">${esc(newText(lang, 'notFoundTitle'))}</h2>
 <p>${esc(newText(lang, 'notFoundLine'))}</p>
 <ul class="lessons more">
-<li><a href="${sitePath.landing(lang)}"><span class="lt">${esc(LANGUAGE_NAMES[lang])}</span><span class="ls">${esc(appText(lang, 'start.tagline'))}</span></a></li>
+<li><a href="${sitePath.landing(lang)}"><span class="lt">${esc(LANGUAGE_NAMES[lang])}</span><span class="ls">${esc(PUBLIC_WORDS[lang].h1)}</span></a></li>
 <li><a href="${sitePath.index(lang)}"><span class="lt">${esc(newText(lang, 'allLessons', { count: siteLessons(lang).length }))}</span><span class="ls">${esc(appText(lang, 'learn.subtitle'))}</span></a></li>
 </ul>
 </section>`;

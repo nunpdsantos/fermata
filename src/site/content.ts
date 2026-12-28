@@ -186,7 +186,7 @@ export function siteSongs(moduleId: string, lang: SiteLang): SongReference[] {
   const all = getAllSongReferences();
   const refs = all[moduleId] ?? [];
   if (lang === 'en' || refs.length === 0) return refs;
-  return applySongOverlay({ [moduleId]: refs }, SONG_OVERLAYS[lang])[moduleId];
+  return applySongOverlay({ [moduleId]: refs }, SONG_OVERLAYS[lang], lang)[moduleId];
 }
 
 /**

@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/store';
 
@@ -14,7 +14,7 @@ import { FEELS } from '../lesson/pulse';
 import { momentsOf, pressesOf, wholeOf, type Duet, type Hand } from '../lesson/duet';
 import { unplayed, useLesson } from '../lesson/place';
 import { PACES } from '../lesson/staff';
-import { all, click, heading, performTwo, press, reset } from './helpers/lessonDriver';
+import { all, click, copy, heading, performTwo, press, reset } from './helpers/lessonDriver';
 
 reset();
 const learned = (...ids: SongId[]) =>
@@ -52,8 +52,36 @@ const pace = (id: string) => {
   return PACES[0] * slow * FEELS[lines[0].unit ?? 1].pace;
 };
 const known = () => useFront.getState().known;
+/** The menu that says which line is played. */
+const line = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'What to practise' });
 
 describe('a piece for two hands', () => {
+  it('has a menu with its lines: a hard one is practised without failing first, one hand and then both', async () => {
+    const { lines } = piece('hands-star');
+    open('hands-star');
+    const last = lines.length - 1;
+    expect(line().options).toHaveLength(lines.length + 1);
+    expect(line().selectedOptions[0].textContent).toBe('All of it');
+    await act(async () => void fireEvent.change(line(), { target: { value: String(last) } }));
+    for (const hands of [['right'], ['left'], ['right', 'left']] as Hand[][]) {
+      expect(line().value).toBe(String(last));
+      await read(lines[last], hands, 60);
+      expect(heading()).toMatch(/^✓/);
+      await act(async () => all('.ft-foot button').at(-1)!.click());
+    }
+    await performTwo('Start', lines[last], pace('hands-star'));
+    expect(heading()).toBe('✓That line is yours');
+    // A line is not the piece.
+    expect(known()).toEqual([]);
+    await click(/^Whole song/);
+    expect(document.querySelector('.ft-lesson')!.getAttribute('data-step')).toBe('time');
+  });
+  it('of one line has no menu', () => {
+    const short = DUETS.find((d) => d.lines.length === 1);
+    if (!short) return;
+    open(short.id);
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
   // The longest has some four hundred keys: three of each instrument by every step, and every one of them once below.
   it.each([
     'hands-mary',
@@ -119,7 +147,7 @@ describe('a piece for two hands', () => {
     await performTwo('Start', whole, pace('hands-star'), { wrong: (p) => p.at >= 16 && p.at < 32 });
     expect(heading()).toMatch(/^✗/);
     await click(/Just this line/);
-    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toMatch(/^Line 2 · /);
+    expect(line().selectedOptions[0].textContent).toBe('Line 2');
     await read(lines[1], ['right', 'left'], 60);
     await click(/^With the beat/);
     await performTwo('Start', lines[1], pace('hands-star'));
@@ -151,10 +179,10 @@ describe('a piece for two hands', () => {
     const change = (instrument: 'piano' | 'guitar') => act(async () => useAppStore.setState({ instrument }));
     open('hands-minuet');
     await change('guitar');
-    expect([useFront.getState().song, document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')]).toEqual([
-      'thumb-minuet',
-      'Fingers · 0 / 64',
-    ]);
+    expect([
+      useFront.getState().song,
+      document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' '),
+    ]).toEqual(['thumb-minuet', 'Fingers · 0 / 64']);
     cleanup();
     open('hands-elise');
     await change('guitar');
@@ -162,7 +190,7 @@ describe('a piece for two hands', () => {
     cleanup();
     open('hands-minor');
     await change('guitar');
-    expect(heading()).toBe('Pick a song');
+    expect([useFront.getState().song, heading()]).toEqual(['list', 'Pick a song']);
     expect(screen.queryByText('Minuet in G minor (Petzold)')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Both hands' })).toBeNull();
   });
@@ -173,8 +201,29 @@ describe('a piece for two hands', () => {
     await click('Left');
     await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
     expect([heading(), known()]).toEqual(['✓One part, in time!', []]);
-    // The way on is lit all the same: it is a step on the way.
-    expect(document.querySelector('.ft-foot [data-ready]')).toBeTruthy();
+    // What is lit is what comes next in this piece, never the way out of it.
+    expect(document.querySelector('.ft-foot [data-ready]')).toBeNull();
+    const lit = () => document.querySelector('.ft-actions [data-call]')!.textContent;
+    expect(lit()).toBe('Right hand');
+    await click('Right hand');
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['right'] });
+    expect([lit(), known()]).toEqual(['Both hands', []]);
+    await click('Both hands');
+    await performTwo('Start', whole, pace('hands-mary'));
+    expect(known()).toEqual(['hands-mary']);
+    cleanup();
+  });
+  it('with a mouse, where two keys cannot be pressed at once, one hand and then the other is the piece', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const whole = wholeOf(piece('hands-mary').lines);
+    open('hands-mary');
+    for (let i = 0; i < 3; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['right'] });
+    expect([copy(), known()]).toEqual(['Now the other one.', []]);
+    await click('Left hand');
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
+    expect([heading(), known()]).toEqual(['✓You played it!', ['hands-mary']]);
+    vi.unstubAllGlobals();
   });
   it('left half-way, it goes on from the line and the way of playing it was left in', async () => {
     const { lines } = piece('hands-star');
@@ -191,6 +240,8 @@ describe('a piece for two hands', () => {
     expect(useFront.getState().places['hands-star']).toEqual({ step: 1, note: first });
     cleanup();
     open('hands-star');
-    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toBe(`Left hand · ${first} / ${left.length}`);
+    expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toBe(
+      `Left hand · ${first} / ${left.length}`,
+    );
   });
 });

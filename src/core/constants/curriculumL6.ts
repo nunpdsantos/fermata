@@ -256,14 +256,14 @@ const l6u19m1: CurriculumModule = {
     {
       title: 'Four Possible Resolutions',
       explanation:
-        'Because any of the four notes can serve as the leading tone, one diminished seventh chord can function as viio7 in four different keys. B-D-F-Ab resolves to C minor (B is leading tone). Respell as D-F-Ab-Cb: resolves to Eb minor (D is leading tone). Respell as F-Ab-Cb-Ebb: resolves to Gb minor. Respell as G#-B-D-F (G# as leading tone): resolves to A minor. The four target keys — C, Eb, Gb, A — are each a minor third apart.',
+        'Because any of the four notes can serve as the leading tone, one diminished seventh chord can function as vii°7 in four different keys. B-D-F-Ab resolves to C minor (B is leading tone). Respell as D-F-Ab-Cb: resolves to Eb minor (D is leading tone). Respell as F-Ab-Cb-Ebb: resolves to Gb minor. Respell as G#-B-D-F (G# as leading tone): resolves to A minor. The four target keys — C, Eb, Gb, A — are each a minor third apart.',
       tryThisQuery: 'C minor scale',
       tryThisLabel: 'See C minor \u2014 one of four possible resolutions',
     },
     {
       title: 'Applying Dim7 Enharmonic Modulation',
       explanation:
-        'To modulate from C minor to A minor via dim7: use viio7 of C minor (B-D-F-Ab), then respell Ab as G# to get viio7 of A minor (G#-B-D-F), and resolve to A minor. The chord does not change sonically \u2014 only the spelling and resolution change. This technique reaches keys a minor third, tritone, or major sixth away in a single step, making it the most versatile enharmonic pivot in tonal music.',
+        'To modulate from C minor to A minor via dim7: use vii°7 of C minor (B-D-F-Ab), then respell Ab as G# to get vii°7 of A minor (G#-B-D-F), and resolve to A minor. The chord does not change sonically \u2014 only the spelling and resolution change. This technique reaches keys a minor third, tritone, or major sixth away in a single step, making it the most versatile enharmonic pivot in tonal music.',
       tryThisQuery: 'A minor scale',
       tryThisLabel: 'See A minor \u2014 a distant target key from C',
     },
@@ -299,13 +299,13 @@ const l6u19m2: CurriculumModule = {
   objectives: [
     'Build a CTo7 chord that shares the root of its target chord',
     'Resolve CTo7 correctly by holding the common tone and moving the other three voices by step (two by half step, one by whole step)',
-    'Distinguish CTo7 from functional viio7 \u2014 CTo7 embellishes rather than modulates',
+    'Distinguish CTo7 from functional vii°7 \u2014 CTo7 embellishes rather than modulates',
   ],
   concepts: [
     {
       title: 'What Is CTo7?',
       explanation:
-        'A common-tone diminished seventh chord shares one note (the common tone) with the chord it embellishes. The common tone is usually the root of the target chord. The other three notes of the dim7 chord each resolve by step (two by half step, one by whole step) to the remaining chord tones. Unlike a functional viio7, CTo7 does not change the key \u2014 it creates a dramatic chromatic approach to a chord the listener already expects.',
+        'A common-tone diminished seventh chord shares one note (the common tone) with the chord it embellishes. The common tone is usually the root of the target chord. The other three notes of the dim7 chord each resolve by step (two by half step, one by whole step) to the remaining chord tones. Unlike a functional vii°7, CTo7 does not change the key \u2014 it creates a dramatic chromatic approach to a chord the listener already expects.',
       tryThisQuery: 'C major chord',
       tryThisLabel: 'Hear C major \u2014 the target chord a CTo7 embellishes',
     },
@@ -319,7 +319,7 @@ const l6u19m2: CurriculumModule = {
     {
       title: 'CTo7 in Musical Context',
       explanation:
-        'CTo7 is common in Romantic music and film scores. It often embellishes the tonic (CTo7 \u2192 I) or the dominant (CTo7 \u2192 V). Because it does not change the key, it functions more like a chromatic neighbour chord than a true modulation. The notation CTo7 distinguishes it from a viio7 analysis, which would imply a tonicisation. CTo7 is pure colour and embellishment.',
+        'CTo7 is common in Romantic music and film scores. It often embellishes the tonic (CTo7 \u2192 I) or the dominant (CTo7 \u2192 V). Because it does not change the key, it functions more like a chromatic neighbour chord than a true modulation. The notation CTo7 distinguishes it from a vii°7 analysis, which would imply a tonicisation. CTo7 is pure colour and embellishment.',
       tryThisQuery: 'G major chord',
       tryThisLabel: 'Hear G major \u2014 CTo7 can also embellish V',
     },

@@ -174,7 +174,8 @@ function collect(): Record<string, Row> {
  * lesson corrections of the same audit were listed too, by their finding: A23
  * (l4u14m5: E then Am, Em then Am), A25 (l7u23m3: one parent scale: F lydian
  * dominant, B altered), A27 (l4u12m5: the chord list G7/F C/E) and A29
- * (l7u21m5: the chord list F7 F#dim7 C7/G, and the task's C7/G).
+ * (l7u21m5: the chord list F7 F#dim7 C7/G, and the task's C7/G). "spelling"
+ * is a title put right that no query reads (l8u26m2: the "Pathétique").
  */
 const CHANGED = JSON.parse(readFileSync(resolve(process.cwd(), 'src/utils/__tests__/fixtures/curriculumQueries.changes.json'), 'utf8')) as Record<
   string,
@@ -212,6 +213,6 @@ describe('the curriculum queries resolve as they did at 6de6c0e, except where a 
     }
     expect(unexpected).toEqual([]);
     expect(listedButSame).toEqual([]);
-    expect(Object.values(CHANGED).filter((c) => !['A2', 'A3', 'review item 7', 'A23', 'A25', 'A27', 'A29'].includes(c.finding))).toEqual([]);
+    expect(Object.values(CHANGED).filter((c) => !['A2', 'A3', 'review item 7', 'A23', 'A25', 'A27', 'A29', 'spelling'].includes(c.finding))).toEqual([]);
   });
 });

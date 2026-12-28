@@ -1,3 +1,4 @@
+import { Choice } from './choice';
 import {
   createContext,
   useContext,
@@ -22,6 +23,7 @@ import {
   goToStep,
   keepNote,
   LESSONS,
+  Slips,
   tried,
   usePlace,
   type LessonId,
@@ -36,6 +38,8 @@ export interface StepProps {
   player: Player;
   /** The step has been done: "Next" steps forward. */
   done: () => void;
+  /** What had been ticked no longer is. */
+  undone?: () => void;
 }
 export type Verdict = 'right' | 'wrong';
 interface PageProps {
@@ -60,7 +64,12 @@ const COUNTED = /\d+ \/ \d+$/;
 export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
   const { w } = useWords();
   const where = useContext(Where);
+  const choice = useContext(Choice);
   const before = useContext(Before);
+  const slip = useContext(Slips);
+  useEffect(() => {
+    if (verdict === 'wrong') slip();
+  }, [verdict, slip]);
   /** By keyboard, what was pressed may be gone or off now ("Another note"): the way goes on from the question. */
   const kept = ({ detail, currentTarget }: MouseEvent<HTMLElement>) => {
     if (detail) return;
@@ -76,7 +85,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
       <section className="ft-controls">
         <div className="ft-context">
           <p className="ft-overline">
-            {before && (
+            {before && verdict !== 'right' && (
               <i className="ft-before" role="img" aria-label={w('Played before', 'Já tocado', 'Ya tocado')}>
                 ✓
               </i>
@@ -84,7 +93,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
             {/* "0 / 7" stays in one piece, whatever the width. */}
             {label.replace(COUNTED, (count) => count.replaceAll(' ', '\u00a0'))}
           </p>
-          {corner === undefined ? where && <span className="ft-where">{where}</span> : corner}
+          {corner === undefined ? choice || (where && <span className="ft-where">{where}</span>) : corner}
         </div>
         <div className="ft-ask" aria-live="polite" aria-atomic="true">
           <h1 className="ft-question" tabIndex={-1} data-verdict={verdict}>
@@ -112,10 +121,12 @@ export function Instrument({
   blank,
   hold,
   target,
+  finger,
   mark,
   flats,
   guides,
   onTap,
+  strict,
 }: {
   player: Player;
   grip: Voicing;
@@ -127,14 +138,18 @@ export function Instrument({
   hold?: readonly [number, number];
   /** The note to play next. */
   target?: number;
+  /** And the finger for it. */
+  finger?: string;
   /** How the last note played went. */
   mark?: Mark;
   /** The black keys, from C, that are named after the note above. */
   flats?: readonly number[];
   /** Notes to find one's way from. */
   guides?: Voicing;
-  /** A key or fret was played. */
-  onTap?: (n: number) => void;
+  /** A key or fret was played; `elsewhere`: the note to play next, but not where it is asked for. */
+  onTap?: (n: number, elsewhere?: boolean) => void;
+  /** Where on the neck is what is being learnt: the same note on another string is not it. */
+  strict?: boolean;
 }) {
   // A real instrument answers too: a MIDI keyboard, or the microphone while its switch is on.
   const played = useRef(onTap);
@@ -160,12 +175,14 @@ export function Instrument({
       sounding={lit}
       changedPitch={changed}
       target={target}
+      finger={finger}
       mark={mark}
       named={spelled(flats)}
       canReveal={!blank}
       guides={guides}
-      tap={(n, asked) => {
-        onTap?.(n);
+      tap={(n, asked, _, at) => {
+        const stop = strict && at && n === target ? grip.stops[0] : undefined;
+        onTap?.(n, !!stop && (stop.row !== at!.row || stop.fret !== at!.fret));
         // A finger sounds the note by itself; the keyboard asks for it here.
         if (asked) player.strike(tone(n), 0.8);
       }}
@@ -202,7 +219,11 @@ export function Actions({ player, items, call }: { player: Player; items: Action
               run();
             }}
           >
-            {on === undefined ? <span aria-hidden="true">{playing ? '■' : '▶'}</span> : sign}
+            {on === undefined && sign === undefined ? (
+              <span aria-hidden="true">{playing ? '■' : '▶'}</span>
+            ) : (
+              sign
+            )}
             {playing ? w('Stop', 'Parar', 'Parar') : label}
           </button>
         );
@@ -259,8 +280,9 @@ interface StepsProps {
   label: string;
   /** To a screen of it, or past the last one. */
   go: (to: number) => void;
-  /** A screen has been done. */
+  /** A screen has been done; and it has not, after all. */
   done: (last: boolean) => void;
+  undone?: () => void;
   /** The screens played this time through: the others before this one were gone past. */
   played: (step: number) => boolean;
 }
@@ -275,6 +297,7 @@ export function Steps({
   label,
   go,
   done: did,
+  undone,
   played,
 }: StepsProps) {
   const { w } = useWords();
@@ -307,11 +330,15 @@ export function Steps({
       setDone(here);
       did(last);
     },
+    undone: () => {
+      setDone('');
+      undone?.();
+    },
   };
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson={lesson} data-step={id}>
       <div className="ft-scroll" ref={page} key={here}>
-        <Before.Provider value={played(step) && done !== here}>{screens[id](props)}</Before.Provider>
+        <Before.Provider value={ready}>{screens[id](props)}</Before.Provider>
       </div>
       <nav className="ft-foot" aria-label={label}>
         <button disabled={!step} onClick={() => move(step - 1)}>

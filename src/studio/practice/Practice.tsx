@@ -1,6 +1,7 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { closePractice, partDone, passPractice, practise, stepAt, useFront } from '../front/front';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { closePractice, leftAt, partDone, partsOf, passPractice, practise, stepAt } from '../front/front';
 import { Page, Steps, type StepProps } from '../lesson/parts';
+import { Slips } from '../lesson/place';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import type { PracticeId } from './skills';
@@ -16,14 +17,20 @@ interface Props {
    * or on another, and a last screen says which have been.
    */
   parts?: readonly string[];
+  /** The part that only the learner can judge, by its place. */
+  own?: number;
+  /** The screens that have to be done for the step to count, on the day or on another, where the last one does not put the rest together. */
+  needs?: readonly string[];
 }
-/** What a review ends with: its five parts, those done with a ✓, and any of them to go back to. */
+/** What a review ends with: its parts, those done with a ✓, and any of them to go back to. */
 function Account({
   names,
+  own,
   played,
   go,
 }: {
   names: readonly string[];
+  own?: number;
   played: readonly number[];
   go: (to: number) => void;
 }) {
@@ -36,7 +43,7 @@ function Account({
       verdict={all ? 'right' : undefined}
       title={
         all
-          ? w('All five done!', 'As cinco feitas!', '¡Las cinco hechas!')
+          ? w('All of them done!', 'Todas feitas!', '¡Todas hechas!')
           : count + w(' of ', ' de ', ' de ') + names.length + w(' done', ' feitas', ' hechas')
       }
       copy={
@@ -57,7 +64,9 @@ function Account({
                   {name}
                   <small>
                     {done
-                      ? w('Done', 'Feita', 'Hecha')
+                      ? i === own
+                        ? w('Done, by your own ear', 'Feita, pelo teu ouvido', 'Hecha, según tu oído')
+                        : w('Done', 'Feita', 'Hecha')
                       : w('Not done yet', 'Ainda por fazer', 'Aún sin hacer')}
                   </small>
                 </span>
@@ -70,63 +79,76 @@ function Account({
     </Page>
   );
 }
+/** What went wrong in an exercise that was left before its end: it still counts when that is played. */
+const unfinished = new Map<PracticeId, number>();
 /**
  * One step of a skill, made fresh each time. Its last screen puts together what
  * the others ask for: once that has been done the step has, however it is left.
- * Left before that, it opens again at the same screen.
+ * Left before that, it opens again at the same screen. With `parts`, or with
+ * `needs`, it is done when those have been, and opens again at the first still to do.
  */
-export function Practice({ id, player, screens, parts }: Props) {
+export function Practice({ id, player, screens, parts, own, needs }: Props) {
   const { w } = useWords();
   const asked = Object.keys(screens).filter((s) => screens[s]);
   const steps = parts ? [...asked, 'account'] : asked;
+  const must = asked.map((_, i) => i).filter((i) => parts || needs?.includes(asked[i]));
   const counted = useRef(false);
+  /** How often it went wrong: that is when it comes back (front/dayPlan.ts). */
+  const slips = useRef(unfinished.get(id) ?? 0);
+  const slip = useCallback(() => {
+    // Played on after it was counted: that is nobody's next time.
+    if (!counted.current) unfinished.set(id, ++slips.current);
+  }, [id]);
   const [played, setPlayed] = useState<readonly number[]>(() => {
-    const was = parts ? (useFront.getState().parts[id] ?? 0) : 0;
-    return asked.map((_, i) => i).filter((i) => (was >> i) & 1);
+    const was = partsOf(id);
+    return must.filter((i) => (was >> i) & 1);
   });
   const [step, setStep] = useState(() =>
-    // A review taken up again: at the first of what is left.
-    played.length
-      ? asked.findIndex((_, i) => !played.includes(i))
-      : Math.min(useFront.getState().left[id] ?? 0, steps.length - 1),
+    // Taken up again: at the first of what is left.
+    played.length ? (must.find((i) => !played.includes(i)) ?? 0) : Math.min(leftAt(id), steps.length - 1),
   );
   const go = (to: number) => {
     setStep(to);
     if (!counted.current) stepAt(id, to);
   };
   return (
-    <Steps
-      lesson={id}
-      steps={steps}
-      step={step}
-      player={player}
-      screens={
-        {
-          ...screens,
-          account: () => <Account names={parts!} played={played} go={go} />,
-        } as Record<string, (props: StepProps) => ReactNode>
-      }
-      label={w('Steps', 'Passos', 'Pasos')}
-      go={(to) =>
-        to < steps.length
-          ? go(to)
-          : counted.current || (parts && played.length)
-            ? closePractice()
-            : passPractice(id)
-      }
-      played={(i) => (i < asked.length ? played.includes(i) : played.length === asked.length)}
-      done={(last) => {
-        const now = played.includes(step) ? played : [...played, step];
-        setPlayed(now);
-        if (counted.current) return;
-        if (parts) {
-          partDone(id, step);
-          if (now.length < asked.length) return;
-          partDone(id);
-        } else if (!last) return;
-        counted.current = true;
-        practise(id);
-      }}
-    />
+    <Slips.Provider value={slip}>
+      <Steps
+        lesson={id}
+        steps={steps}
+        step={step}
+        player={player}
+        screens={
+          {
+            ...screens,
+            account: () => <Account names={parts!} own={own} played={played} go={go} />,
+          } as Record<string, (props: StepProps) => ReactNode>
+        }
+        label={w('Steps', 'Passos', 'Pasos')}
+        go={(to) =>
+          to < steps.length
+            ? go(to)
+            : counted.current || (parts && played.length)
+              ? closePractice()
+              : passPractice(id)
+        }
+        played={(i) => (i < asked.length ? played.includes(i) : played.length === asked.length)}
+        undone={() => setPlayed(played.filter((i) => i !== step))}
+        done={(last) => {
+          const now = played.includes(step) ? played : [...played, step];
+          setPlayed(now);
+          if (counted.current) return;
+          if (must.length) {
+            if (!must.includes(step)) return;
+            partDone(id, step);
+            if (!must.every((i) => now.includes(i))) return;
+            partDone(id);
+          } else if (!last) return;
+          counted.current = true;
+          unfinished.delete(id);
+          practise(id, slips.current, asked.length);
+        }}
+      />
+    </Slips.Provider>
   );
 }

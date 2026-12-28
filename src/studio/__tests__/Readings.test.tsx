@@ -67,7 +67,7 @@ describe('Two staves', () => {
     expect(heading()).toBe('✗No, the upper staff');
     await click('Another note');
     await choose(1);
-    expect(heading()).toBe('✓Yes, F');
+    expect(heading()).toBe('✓Bass: F');
     cleanup();
     open('grand', 'name');
     expect(choices()).toEqual(['E', 'F', 'G']);

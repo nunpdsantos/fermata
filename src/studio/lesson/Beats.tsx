@@ -19,11 +19,30 @@ interface BeatsProps {
 export function Beats({ slots, hits, at, group, silent, missed }: BeatsProps) {
   const { w } = useWords();
   const kept = hits.filter((h) => h.ok).length;
+  /** What the picture shows of each beat, for whoever hears it. */
+  const each = Array.from({ length: slots }, (_, i) => {
+    const mine = hits.filter((h) => h.beat === i);
+    const how = mine.some((h) => h.ok)
+      ? w('on time', 'a tempo', 'a tiempo')
+      : mine.length
+        ? mine[0].off < 0
+          ? w('early', 'cedo', 'antes')
+          : w('late', 'tarde', 'después')
+        : missed?.(i)
+          ? w('not tapped', 'sem batida', 'sin toque')
+          : '';
+    return how && i + 1 + ' ' + how;
+  }).filter(Boolean);
+  const said =
+    kept +
+    ' ' +
+    w('taps on the beat', 'batidas a tempo', 'toques a tiempo') +
+    (each.length ? '. ' + each.join(', ') : '');
   return (
     <div
       className="ft-beats"
       role="img"
-      aria-label={kept + ' ' + w('taps on the beat', 'batidas a tempo', 'toques a tiempo')}
+      aria-label={said}
     >
       {Array.from({ length: slots }, (_, i) => (
         <i

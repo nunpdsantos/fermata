@@ -112,7 +112,7 @@ const l4u12m2: CurriculumModule = {
     {
       title: 'The Escape Tone',
       explanation:
-        'The escape tone (echappee) is the reverse of the appoggiatura: approached by step and left by leap in the opposite direction. It steps away from a chord tone, then leaps back to a different chord tone, creating a brief decorative gesture on a weak beat. Because it lands on a weak beat and departs by leap, it is less dramatic than the appoggiatura \u2014 a fleeting ornament rather than an expressive accent.',
+        'The escape tone (échappée) is the reverse of the appoggiatura: approached by step and left by leap in the opposite direction. It steps away from a chord tone, then leaps back to a different chord tone, creating a brief decorative gesture on a weak beat. Because it lands on a weak beat and departs by leap, it is less dramatic than the appoggiatura \u2014 a fleeting ornament rather than an expressive accent.',
       tryThisQuery: 'C major scale',
       tryThisLabel: 'Stepwise motion is where escape tones begin',
     },
@@ -413,10 +413,10 @@ const l4u13m3: CurriculumModule = {
   id: 'l4u13m3',
   unitId: 'u13',
   levelId: 'l4',
-  title: 'Leading-Tone Sevenths: vii\u00F87 and viio7',
+  title: 'Leading-Tone Sevenths: vii\u00F87 and vii°7',
   subtitle: 'Half-diminished and fully diminished seventh chords as dominant substitutes',
   objectives: [
-    'Build and resolve vii\u00F87 (half-diminished, in major) and viio7 (fully diminished, in minor)',
+    'Build and resolve vii\u00F87 (half-diminished, in major) and vii°7 (fully diminished, in minor)',
     'Understand leading-tone sevenths as rootless dominant ninths',
     'Recognise the enharmonic flexibility of the fully diminished seventh chord',
   ],
@@ -429,11 +429,11 @@ const l4u13m3: CurriculumModule = {
       tryThisLabel: 'Hear vii\u00F87 in the key of C',
     },
     {
-      title: 'The Fully Diminished viio7',
+      title: 'The Fully Diminished vii°7',
       explanation:
-        'The viio7 in minor keys is built from the raised 7th degree of harmonic minor. All four notes are tendency tones pulling towards resolution, making it the most tense of all diatonic seventh chords. In A minor, G#dim7 contains G#-B-D-F \u2014 every note wants to move by step. The fully diminished seventh divides the octave into equal minor thirds, giving it a symmetric, restless quality.',
+        'The vii°7 in minor keys is built from the raised 7th degree of harmonic minor. All four notes are tendency tones pulling towards resolution, making it the most tense of all diatonic seventh chords. In A minor, G#dim7 contains G#-B-D-F \u2014 every note wants to move by step. The fully diminished seventh divides the octave into equal minor thirds, giving it a symmetric, restless quality.',
       tryThisQuery: 'Bdim7',
-      tryThisLabel: 'Hear the fully diminished viio7',
+      tryThisLabel: 'Hear the fully diminished vii°7',
     },
     {
       title: 'Enharmonic Flexibility',
@@ -451,7 +451,7 @@ const l4u13m3: CurriculumModule = {
     },
     {
       id: 'l4u13m3t2',
-      instruction: "Tap 'Bdim7' (B fully diminished 7) \u2014 this is viio7 in C minor. Compare its sound with 'Bm7b5': the fully diminished version is more tense because every note is a tendency tone",
+      instruction: "Tap 'Bdim7' (B fully diminished 7) \u2014 this is vii°7 in C minor. Compare its sound with 'Bm7b5': the fully diminished version is more tense because every note is a tendency tone",
       query: 'Bdim7',
     },
     {
@@ -883,7 +883,7 @@ export const L4_UNITS: CurriculumUnit[] = [
     modules: [l4u13m1, l4u13m2, l4u13m3, l4u13m4, l4u13m5],
     milestone: {
       skillsSummary: [
-        'Build and resolve all diatonic seventh chords including ii7, iii7, vi7, vii\u00F87, and viio7',
+        'Build and resolve all diatonic seventh chords including ii7, iii7, vi7, vii\u00F87, and vii°7',
         'Classify every diatonic chord by harmonic function: Tonic, Pre-Dominant, or Dominant',
         'Recognise descending-fifths, ascending-seconds, and descending-thirds harmonic sequences',
       ],

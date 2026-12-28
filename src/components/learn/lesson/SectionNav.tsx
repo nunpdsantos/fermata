@@ -99,13 +99,13 @@ export function SectionPicker({ sections, currentId, onJump, checkId }: SectionN
   const current = sections[index];
   const position = t('lesson.position', { current: index + 1, total: sections.length });
   return (
-    <div className="sticky top-0 z-10 -mx-3 px-3 py-2 flex items-center gap-2" style={{ backgroundColor: 'var(--bg)', borderBottom: '1px solid var(--border-subtle)' }} data-testid="section-picker">
+    <div className="sticky top-0 z-10 -mx-3 px-3 py-2 flex flex-wrap items-center gap-2" style={{ backgroundColor: 'var(--bg)', borderBottom: '1px solid var(--border-subtle)' }} data-testid="section-picker">
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={t('lesson.pickerLabel', { current: index + 1, total: sections.length, title: current?.label ?? '' })}
-        className="flex-1 min-w-0 flex items-center gap-2 min-h-(--tap) text-left"
+        className="flex-1 basis-40 min-w-0 flex items-center gap-2 min-h-(--tap) text-left"
       >
         <span className="shrink-0 px-2.5 py-1 rounded-full text-ui font-semibold tabular-nums" style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}>
           {position}

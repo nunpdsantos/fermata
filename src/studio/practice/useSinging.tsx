@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLesson } from '../lesson/place';
 import { GAP } from '../lesson/pulse';
 import { InTime, Watch } from '../lesson/reading';
 import type { Sound, Tune } from '../lesson/staff';
@@ -58,6 +59,7 @@ export function useSinging(step: SingStep): Screens {
   const { pools, back, read, say: aloud } = SUNG[step];
   const name = useNames(flatsOf(POOLS[pools[0]].signature));
   const all = step === 'sight' || step === 'all';
+  const [reads] = useState(() => step !== 'one' || useLesson.getState().at.staff.done);
   const [made] = useState(() => {
     const rnd = seeded(Math.random() * 2 ** 32);
     // Of everything there is, something else each time.
@@ -147,11 +149,11 @@ export function useSinging(step: SingStep): Screens {
           label={tapping}
           ask={w('Now sing it alone', 'Agora canta sem ajuda', 'Ahora canta sin ayuda')}
           copy={w('Only the first note is given.', 'Só ouves a primeira nota.', 'Solo oyes la primera nota.')}
-          won={w('The rhythm held', 'O ritmo não falhou', 'El ritmo no ha fallado')}
+          won={w('Two lines, on your own!', 'Duas linhas, sem ajuda!', '¡Dos líneas, sin ayuda!')}
           wonCopy={w(
-            'And the tune? Only you heard it.',
-            'E a melodia? Só tu a ouviste.',
-            '¿Y la melodía? Solo tú la has oído.',
+            'The rhythm by the beat, the tune by your ear.',
+            'O ritmo pelo tempo, a melodia pelo ouvido.',
+            'El ritmo por el pulso, la melodía de oído.',
           )}
           duets={made.duets.slice(4)}
           taps={['low']}
@@ -196,7 +198,10 @@ export function useSinging(step: SingStep): Screens {
           meter
         />
       )),
-    read: (props) => <Sing {...props} label={looking} lines={made.read} more={more} read />,
+    // Before the lesson on the staff there is nothing to read from yet: two notes by ear.
+    read: (props) => (
+      <Sing {...props} label={reads ? looking : say.ears} lines={made.read} more={more} read={reads} />
+    ),
     tune:
       made.tunes.length > 0 &&
       ((props) => (

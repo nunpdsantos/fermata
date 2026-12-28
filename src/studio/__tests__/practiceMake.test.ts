@@ -38,6 +38,7 @@ import {
 } from '../practice/make';
 import { SUNG } from '../practice/makeHeard';
 import { BUILT } from '../practice/makeBuilt';
+import { HANDS } from '../practice/hands';
 import {
   GRADES,
   nextIn,
@@ -46,7 +47,7 @@ import {
   SKILLS,
   skillOf,
   STEPS,
-  stepsIn,
+  coreIn,
   TWO,
   type LineStep,
   type RhythmStep,
@@ -66,15 +67,16 @@ const said = ({ notes, beats, ties }: Tune<Sound>) =>
 const sum = (xs: readonly number[]) => exact(xs.reduce((a, b) => a + Math.abs(b), 0));
 
 describe('the steps', () => {
-  it('are four for each skill in every grade, and in reading one more for two hands from the third, each with a maker of its own, three names and a grade', () => {
+  it('are some four for each skill in every grade, each with a maker of its own, three names and a grade', () => {
     const makers = {
       read: [...READ, ...TWO],
       rhythm: RHYTHM,
       sing: Object.keys(SUNG),
       build: Object.keys(BUILT),
+      hand: Object.keys(HANDS),
     };
     expect(SKILLS.map((s) => [s.id, s.steps.length])).toEqual(
-      ['read', 'rhythm', 'ear', 'sing', 'build'].map((id) => [id, id === 'read' ? 23 : 20]),
+      Object.entries({ read: 26, rhythm: 21, ear: 25, sing: 20, build: 20, hand: 21 }),
     );
     for (const { id, steps } of SKILLS) {
       if (id !== 'ear')
@@ -93,7 +95,7 @@ describe('the steps', () => {
   it('are there in every grade that is ready, for every skill, with a review at the end; the names saved are for good', () => {
     expect(GRADES).toEqual([1, 2, 3, 4, 5]);
     for (const grade of READY) {
-      for (const skill of SKILLS) expect(stepsIn(skill, grade).length).toBeGreaterThanOrEqual(3);
+      for (const skill of SKILLS) expect(coreIn(skill, grade).length).toBeGreaterThanOrEqual(3);
       expect(PRACTICES.filter((s) => s.grade === grade).at(-1)!.id).toBe(`review.${grade}`);
     }
     expect(PRACTICES.filter((s) => !READY.includes(s.grade))).toEqual([]);
@@ -103,7 +105,7 @@ describe('the steps', () => {
         .sort()
         .join(' '),
     ).toMatchInlineSnapshot(
-      `"build.aug build.blues build.cadences build.chords build.dim build.every build.intervals build.keys build.major build.melodic build.minor build.modes build.mood build.relatives build.seven build.sevenths build.signs build.steps build.three build.turned ear.augmented ear.bottom ear.cadences ear.chords ear.dictation ear.dominant ear.duet ear.every ear.five ear.intervals ear.kinds ear.mood ear.octave ear.scales ear.sevenths ear.sixths ear.steps ear.three ear.voices ear.write read.alto read.bass read.black read.chords read.clefs read.dark read.eight read.far read.five read.four read.grand read.keys read.long read.moving read.octave read.page read.sight read.signs read.skips read.tenor read.turn read.two read.voices review.1 review.2 review.3 review.4 review.5 rhythm.across rhythm.bars rhythm.beat rhythm.both rhythm.compound rhythm.dot rhythm.eighths rhythm.halves rhythm.hands rhythm.long rhythm.meters rhythm.mixed rhythm.off rhythm.quick rhythm.rests rhythm.silent rhythm.sixteenths rhythm.three rhythm.ties rhythm.triplets sing.all sing.chord sing.clefs sing.five sing.four sing.free sing.harmonic sing.jumps sing.keys sing.melodic sing.minor sing.modes sing.octave sing.one sing.sight sing.signs sing.sixths sing.three sing.two sing.wide"`,
+      `"build.aug build.blues build.cadences build.chords build.dim build.every build.intervals build.keys build.major build.melodic build.minor build.modes build.mood build.relatives build.seven build.sevenths build.signs build.steps build.three build.turned ear.answer ear.augmented ear.bottom ear.cadences ear.chords ear.dictation ear.dominant ear.duet ear.every ear.five ear.intervals ear.kinds ear.licks ear.modal ear.mood ear.octave ear.reply ear.sad ear.scales ear.sevenths ear.sixths ear.steps ear.three ear.voices ear.write hand.alberti hand.arpeggio hand.both hand.broken hand.chromatic hand.far hand.fingers hand.keys hand.leap hand.left hand.loud hand.minor hand.own hand.pedal hand.plan hand.quiet hand.repeat hand.scale hand.sit hand.turned hand.turns read.alto read.bass read.black read.both read.chords read.clefs read.dark read.eight read.far read.five read.four read.grand read.keys read.long read.moving read.octave read.page read.sight read.signs read.skips read.tenor read.turn read.turns read.two read.voices read.waltz review.1 review.2 review.3 review.4 review.5 rhythm.across rhythm.bars rhythm.beat rhythm.both rhythm.compound rhythm.dot rhythm.eighths rhythm.halves rhythm.hands rhythm.long rhythm.meters rhythm.mixed rhythm.off rhythm.quick rhythm.rests rhythm.silent rhythm.sixteenths rhythm.small rhythm.three rhythm.ties rhythm.triplets sing.all sing.chord sing.clefs sing.five sing.four sing.free sing.harmonic sing.jumps sing.keys sing.melodic sing.minor sing.modes sing.octave sing.one sing.sight sing.signs sing.sixths sing.three sing.two sing.wide"`,
     );
   });
   it('go on from the first one still to do, whichever were done', () => {
@@ -136,7 +138,7 @@ describe.each(LINES)('rhythm: %s', (step) => {
         const struck = onsets(t).length;
         expect(struck, said(t)).toBeGreaterThanOrEqual(3);
         // Four bars of 3/8 can be all short ones.
-        expect(struck, said(t)).toBeLessThanOrEqual(step === 'meters' ? 24 : 14);
+        expect(struck, said(t)).toBeLessThanOrEqual(step === 'meters' || step === 'small' ? 24 : 14);
       }
     }
   });

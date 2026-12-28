@@ -940,6 +940,18 @@
   text-decoration: underline 2px;
   text-underline-offset: 6px;
 }
+/* Which line of a piece: 16 px, or an iPhone would enlarge the page when it opens. */
+.ft-pick {
+  min-height: 44px;
+  margin-block: -12px;
+  border: 0;
+  background: none;
+  color: var(--ft-green);
+  font: inherit;
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  cursor: pointer;
+}
 /* Two staves are never drawn as small as a long line of one may be. */
 .ft-paper[data-hands]:not([data-size='big']) {
   --least: min(var(--tall), 156px);
@@ -1380,7 +1392,8 @@
     height: 100%;
     min-height: 0;
   }
-  .ft-lesson .ft-page > * {
+  /* The controls are the page's own children here, since they and the instrument share it. */
+  .ft-lesson :is(.ft-page, .ft-controls) > * {
     flex: none;
   }
   .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-keys, .ft-drum, .ft-drums, .ft-lane)) {
@@ -1687,7 +1700,7 @@
     font-size: 18px;
   }
   .ft-paper[data-grand] .ft-clef .ft-guide-name {
-    transform: scale(1.4);
+    transform: scale(1.46);
     transform-box: fill-box;
     transform-origin: 15% 50%;
   }
@@ -1797,18 +1810,22 @@
 }
 /* The folding phone alone: a wide keyboard needs height too, or its keys are square. */
 @media (min-width: 641px) and (max-width: 735px) and (min-height: 526px) and (max-height: 770px) {
+  /* The line under the title has the width for one line, and no height for two. */
+  .ft-lesson .ft-copy {
+    max-width: none;
+  }
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: clamp(120px, 100cqh - 366px, 230px);
   }
-  /* Under two staves the neck and the gaps each give a little. */
-  .ft-lesson .ft-page:has(.ft-guitar):has(.ft-paper[data-grand]) {
+  /* Under two staves, the circle of fifths or twelve bars, the neck and the gaps each give a little. */
+  .ft-lesson .ft-page:has(.ft-guitar):has(.ft-paper[data-grand], .ft-fifths, .ft-chart) {
     gap: 7px;
     padding-bottom: 4px;
   }
-  .ft-lesson .ft-page:has(.ft-paper[data-grand]) .ft-board > .ft-guitar .ft-neck {
+  .ft-lesson .ft-page:has(.ft-paper[data-grand], .ft-fifths, .ft-chart) .ft-board > .ft-guitar .ft-neck {
     min-height: 126px;
   }
-  .ft-lesson .ft-page:has(.ft-paper[data-grand]) .ft-board:has(> .ft-guitar) {
+  .ft-lesson .ft-page:has(.ft-paper[data-grand], .ft-fifths, .ft-chart) .ft-board:has(> .ft-guitar) {
     min-height: 149px;
   }
   .ft-fifths:not([data-big]) {
@@ -1962,16 +1979,53 @@
   .ft-lesson .ft-choices[data-four][data-tight] button {
     min-height: 48px;
   }
+  /* The lowest phones: what is said takes the width there is, and the gaps give way before the instrument does. */
+  .ft-lesson .ft-copy {
+    max-width: none;
+  }
+  .ft-lesson .ft-page:not(:has(.ft-keys[data-two])) .ft-choices {
+    margin-top: 12px;
+  }
+  .ft-lesson .ft-chart {
+    margin-top: 3px;
+  }
 }
 @media (max-width: 330px) and (max-height: 600px) {
   .ft-choices button {
     font-size: 27px;
   }
+  .ft-paper {
+    --tall: 88px;
+  }
   .ft-paper[data-size='big'] {
     --tall: 122px;
   }
+  .ft-lesson .ft-actions {
+    margin-top: 5px;
+  }
+  .ft-lesson .ft-page:not(:has(.ft-keys[data-two])) .ft-choices {
+    margin-top: 7px;
+  }
+}
+/* A phone of 360 × 640: a title, two lines under it and a neck leave nothing to spare. */
+@media (min-height: 601px) and (max-height: 660px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson .ft-overline {
+    min-height: 34px;
+  }
+  .ft-lesson .ft-page {
+    gap: 10px;
+    padding-bottom: 6px;
+  }
 }
 @media (max-height: 525px) and (min-width: 555px) {
+  /* Beside the instrument, the line under the title takes the width there is. */
+  .ft-lesson .ft-copy {
+    max-width: none;
+  }
+  /* Beside the instrument: a long name for the hands keeps its count in the row. */
+  .ft-lesson .ft-overline {
+    letter-spacing: 0.02em;
+  }
   .ft-shape {
     --room: 52px;
   }
@@ -2035,7 +2089,7 @@
     font-size: 18px;
   }
   .ft-paper[data-grand]:not([data-size='big']) .ft-clef .ft-guide-name {
-    transform: scale(1.34);
+    transform: scale(1.54);
     transform-box: fill-box;
     transform-origin: 15% 50%;
   }
@@ -2129,7 +2183,7 @@
   }
   /* Many keys in half the width are narrow: no longer than a real one here either. */
   .ft-lesson[data-step] .ft-piano {
-    max-height: max(150px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
+    max-height: max(140px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
   }
   .ft-foot {
     height: calc(50px + env(safe-area-inset-bottom));
@@ -2154,6 +2208,60 @@
   }
   .ft-lesson .ft-copy {
     margin-top: 1px;
+  }
+  .ft-lesson .ft-pads:not([data-timed]) {
+    margin-top: 8px;
+  }
+  /* Three rows and a button under them. */
+  .ft-lesson .ft-chart[data-rows] {
+    --box: 33px;
+    gap: 5px;
+  }
+  /* A narrow one: the line under the title stays one line, or it pushes the buttons out of sight. */
+  @media (max-width: 735px) {
+    .ft-lesson .ft-copy {
+      font-size: 14px;
+      line-height: 1.3;
+      text-wrap: wrap;
+    }
+  }
+  /* The lowest phone there is, held sideways: the gaps, the pads and the boxes give way, never the instrument. */
+  @media (max-height: 340px) {
+    .ft-lesson .ft-page {
+      padding-block: 2px;
+    }
+    .ft-lesson .ft-copy {
+      margin-top: 0;
+    }
+    .ft-lesson .ft-overline {
+      white-space: nowrap;
+    }
+    .ft-where {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ft-lesson .ft-controls > :is(.ft-paper, .ft-actions) {
+      margin-top: 2px;
+    }
+    .ft-lesson .ft-chart[data-rows] {
+      --box: 31px;
+      gap: 4px;
+    }
+    .ft-lesson .ft-pads:not([data-timed]) {
+      margin-top: 9px;
+      & button {
+        min-height: 50px;
+      }
+    }
+    .ft-lesson[data-step='hear'] .ft-choices button {
+      padding-inline: 4px;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+    .ft-lesson .ft-fifths:not([data-big]) {
+      height: 146px;
+    }
   }
   .ft-lesson .ft-shape {
     --room: 38px;
@@ -2200,5 +2308,103 @@
   }
   .ft-foot {
     height: calc(46px + env(safe-area-inset-bottom));
+  }
+}
+/*
+ * Large text, which a phone or a browser can be set to. Measured in the size of the text itself: at the usual one no
+ * phone held upright is as narrow as 17 of it, and none held sideways as narrow as 24.
+ */
+.ft-frame {
+  container: frame / inline-size;
+}
+@container frame (max-width: 17rem) {
+  .ft-variants {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .ft-variants > div {
+    margin-left: auto;
+  }
+  .ft-lesson .ft-context {
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  .ft-lesson .ft-overline {
+    flex: 1 0 auto;
+    max-width: 100%;
+    min-height: 0;
+    letter-spacing: 0.03em;
+  }
+  .ft-lesson .ft-context,
+  .ft-lesson .ft-overline {
+    height: auto;
+  }
+  .ft-lesson .ft-pick {
+    margin-block: 0;
+  }
+  .ft-lesson .ft-actions {
+    grid-template-columns: 1fr;
+  }
+  .ft-where {
+    white-space: normal;
+  }
+  .ft-lesson .ft-controls > *,
+  .ft-lesson .ft-page > * {
+    flex-shrink: 0;
+  }
+  .ft-foot,
+  .ft-frame .ft-foot[data-two],
+  .ft-front[data-step='home'] .ft-foot {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: auto;
+    gap: 2px 14px;
+    padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .ft-foot button {
+    white-space: normal;
+    line-height: 1.1;
+  }
+  .ft-foot button:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .ft-foot button:last-child {
+    padding-right: 0;
+    text-align: right;
+  }
+  .ft-foot .ft-dots {
+    grid-area: 1 / 1 / auto / -1;
+    justify-self: center;
+  }
+}
+@media (orientation: landscape) {
+  @container frame (max-width: 24rem) {
+    .ft-lesson .ft-context {
+      flex-wrap: wrap;
+      gap: 0 14px;
+    }
+    .ft-lesson .ft-overline {
+      flex: 1 0 auto;
+      max-width: 100%;
+      min-height: 0;
+      letter-spacing: 0.03em;
+    }
+    .ft-lesson .ft-context,
+    .ft-lesson .ft-overline {
+      height: auto;
+    }
+    .ft-lesson .ft-pick {
+      margin-block: 0;
+    }
+    .ft-lesson .ft-actions {
+      grid-template-columns: 1fr;
+    }
+    .ft-where {
+      white-space: normal;
+    }
+    .ft-lesson .ft-controls > *,
+    .ft-lesson .ft-page > * {
+      flex-shrink: 0;
+    }
   }
 }

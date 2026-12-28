@@ -539,9 +539,12 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
           </>
         )}
         {final ? (
-          <Button ref={continueRef} variant="primary" block onClick={handleNext}>
-            {t('common.continue')}
-          </Button>
+          // Over an open instrument the verdict is read above it, and Continue stays in sight there.
+          <div className={isInstrumentBased ? 'sticky bottom-0 z-[1]' : undefined}>
+            <Button ref={continueRef} variant="primary" block onClick={handleNext}>
+              {t('common.continue')}
+            </Button>
+          </div>
         ) : !isInstrumentBased && (
           <Button variant="primary" block onClick={handleSubmitChoice} disabled={selected === null}>
             {t('common.submit')}

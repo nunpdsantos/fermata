@@ -13,7 +13,7 @@ import { LINE, TWINKLE } from './pulse';
 import { F, MAJOR, RAG } from './scales';
 import { pairFlats } from './spelling';
 import { stepOf, type Tune } from './staff';
-import { mod } from '../music';
+import { mod } from '../pitch';
 
 export type Pair = readonly [from: number, to: number];
 /** How far from one note to another as musicians say it: both ends count, so a note and the next make a second. */

@@ -80,8 +80,8 @@ describe('Two to a beat', () => {
     expect(heading()).toBe('✓Yes, that one');
     expect(looks()).toHaveLength(QUICK[0].from[QUICK[0].right].notes.length);
     expect(all('.ft-choices button').map((x) => x.getAttribute('aria-label'))).toEqual([
-      'Rhythm 1: 1, 1, 1, 1',
-      'Rhythm 2: 0.5, 0.5, 1, 1, 1',
+      'Rhythm 1: quarter note, quarter note, quarter note, quarter note',
+      'Rhythm 2: eighth note, eighth note, quarter note, quarter note, quarter note',
     ]);
   });
   it('is tapped, then played, to the end of the tune', async () => {
@@ -141,7 +141,7 @@ describe('The dot', () => {
     await click('1½ beats');
     expect(heading()).toBe('✗No, 3 beats');
     // Whoever hears the page is told the figure, not the answer.
-    expect(staff()).toBe('Staff: on line 1 · dotted half note');
+    expect(staff()).toBe('Staff: treble clef. on line 1 · dotted half note');
   });
   it('gives "Ode to Joy" its own rhythm', async () => {
     open('dot', 'play');

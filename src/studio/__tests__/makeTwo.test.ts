@@ -13,7 +13,10 @@ const homeOf = ({ signature = 0 }: Duet) => pc(signature * 7);
 const all = (step: TwoStep, way: Way) => SEEDS.flatMap((seed) => forTwo(step, way, seeded(seed)));
 const events = (duet: Duet, p: number) => {
   const at = starts(duet.parts[p].events.map((e) => e.beats));
-  return duet.parts[p].events.map((e, i) => ({ at: at[i], n: e.notes[0].n, beats: e.beats }));
+  // A chord by its lowest note; where a part has a rest there is nothing.
+  return duet.parts[p].events.flatMap((e, i) =>
+    e.notes.length ? [{ at: at[i], n: Math.min(...e.notes.map((x) => x.n)), beats: e.beats }] : [],
+  );
 };
 
 describe.each(TWO.flatMap((step) => (['piano', 'guitar'] as const).map((way) => [step, way] as const)))(
@@ -36,7 +39,9 @@ describe.each(TWO.flatMap((step) => (['piano', 'guitar'] as const).map((way) => 
         const whole = wholeOf(lines);
         for (const { at, beats } of [0, 1].flatMap((p) => events(whole, p)))
           expect(exact(at % whole.bar!) + beats).toBeLessThanOrEqual(whole.bar!);
-        for (const p of [0, 1]) expect(pc(events(whole, p).at(-1)!.n)).toBe(homeOf(whole));
+        // One hand ends what the other began, and the guitar's waltz has chords and no tune.
+        const home = step === 'turns' || (step === 'waltz' && way === 'guitar') ? [1] : [0, 1];
+        for (const p of home) expect(pc(events(whole, p).at(-1)!.n)).toBe(homeOf(whole));
         // Half-way it is not home yet.
         if (lines[1]) expect(pc(events(lines[0], 0).at(-1)!.n)).not.toBe(homeOf(whole));
       }
@@ -47,7 +52,7 @@ describe.each(TWO.flatMap((step) => (['piano', 'guitar'] as const).map((way) => 
         const { bar } = lines[0];
         const first = tune
           .filter((x) => x.at % bar! === 0)
-          .map((x) => [x.n, bass.find((y) => y.at === x.at)!.n]);
+          .flatMap((x) => bass.filter((y) => y.at === x.at).map((y) => [x.n, y.n]));
         first.forEach(([n, under], i) => {
           expect([0, 3, 4, 5, 7, 8, 9], `${n} over ${under}`).toContain(pc(n - under));
           const before = first[i - 1];
@@ -95,7 +100,7 @@ describe.each(TWO.flatMap((step) => (['piano', 'guitar'] as const).map((way) => 
 );
 it('they get harder with the grade: a bass that holds, one that moves, and one that never rests', () => {
   for (const way of ['piano', 'guitar'] as const) {
-    const [two, moving, eight] = TWO.map((step) => {
+    const [two, moving, eight] = (['two', 'moving', 'eight'] as const).map((step) => {
       const bass = all(step, way).map((lines) => events(wholeOf(lines), 1).length / (4 * lines.length));
       return bass.reduce((a, b) => a + b) / bass.length;
     });
@@ -103,4 +108,23 @@ it('they get harder with the grade: a bass that holds, one that moves, and one t
     expect(moving).toBeGreaterThan(two);
     expect(eight).toBeGreaterThan(moving);
   }
+});
+describe('where the hands meet, in grade 2', () => {
+  it('first a bar for each, and never two notes at once', () => {
+    for (const way of ['piano', 'guitar'] as const)
+      for (const [line] of all('turns', way)) {
+        expect(momentsOf(pressesOf(line)).every((m) => m.notes.length === 1)).toBe(true);
+        expect([...new Set(events(line, 0).map((x) => Math.floor(x.at / 4)))]).toEqual([0, 2]);
+        expect([...new Set(events(line, 1).map((x) => Math.floor(x.at / 4)))]).toEqual([1, 3]);
+      }
+  });
+  it('then the waltz: the lowest note alone, and two together after it, twice', () => {
+    for (const way of ['piano', 'guitar'] as const)
+      for (const [line] of all('waltz', way)) {
+        expect(line.bar).toBe(3);
+        const chords = line.parts[way === 'piano' ? 1 : 0].events.filter((e) => e.notes.length > 1);
+        expect(chords).toHaveLength(way === 'piano' ? 6 : 8);
+        for (const { notes } of chords) expect(Math.abs(notes[1].n - notes[0].n)).toBeLessThanOrEqual(7);
+      }
+  });
 });

@@ -6,10 +6,12 @@ import type { Which } from './keeping';
 import { lengthOf, type Sound, type Tune } from './staff';
 import { useOctave } from './useOctave';
 import type { Player } from './usePlayer';
+import { useStaffWords } from './useStaffWords';
 
 /** Rhythms as questions for the ear: a bar over its beat, and which of two it was. */
 export function useRhythms(player: Player) {
   const { w } = useWords();
+  const { figure } = useStaffWords();
   const octave = useOctave(player);
   const hidden = { n: 4, hidden: true };
   /** A bar as it sounds, over its beat. */
@@ -74,7 +76,7 @@ export function useRhythms(player: Player) {
                 (b, k) =>
                   (tune.notes[k] === null ? w('rest ', 'pausa ', 'silencio ') : '') +
                   (tune.ties?.includes(k) ? w('tied ', 'ligada ', 'ligada ') : '') +
-                  b,
+                  figure(b),
               )
               .join(', '),
         })),

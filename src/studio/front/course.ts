@@ -259,7 +259,7 @@ export const LEVELS: readonly Level[] = [
   {
     grade: 4,
     name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
-    end: ['Play the bass of a song', 'Tocar o baixo de uma canção', 'Tocar el bajo de una canción'],
+    end: ['Play the bass of a famous piece', 'Tocar o baixo de uma peça famosa', 'Tocar el bajo de una pieza famosa'],
     lessons: EIGHTH,
   },
   {
@@ -458,9 +458,10 @@ export const EARNED = {
   'thumb-scales': 'ground',
   'thumb-minor': 'broken',
   'thumb-study': 'broken',
-  'thumb-landler': 'round',
   'thumb-dark': 'dominant',
   'thumb-carcassi': 'close',
+  // Its top notes are at the seventh fret: with the exercise in the fifth position (hand.far).
+  'thumb-landler': 'close',
   'thumb-study14': 'travel',
   'thumb-minuet': 'whole',
 } as const satisfies Record<string, LessonId>;

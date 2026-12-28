@@ -187,7 +187,7 @@ if (pagePaths.length === 0) {
   process.exit(2);
 }
 for (const u of precached) {
-  if (/^(en|pt|es)\//.test(u) || u === 'pages.css' || u === 'og.png') pagesProblems.push(`${u}: a search page or its stylesheet / image is precached (vite.config.ts globIgnores)`);
+  if (/^(en|pt|es|pictures|notation)\//.test(u) || u === 'pages.css' || u === 'og.png') pagesProblems.push(`${u}: a search page or its stylesheet / image is precached (vite.config.ts globIgnores)`);
 }
 // The navigation route's lists, as emitted: NavigationRoute(…,{allowlist:[/re/],denylist:[/re/,/re/]}).
 function denylistOf(source, key = 'denylist') {

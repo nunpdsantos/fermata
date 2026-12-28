@@ -41,7 +41,7 @@
   "library": {
     "title": "Biblioteca de teoría",
     "subtitle": "Lecciones para leer junto al curso, en cualquier orden. Se cuentan aparte.",
-    "total": "{{done}} de {{count}} lecciones de teoría",
+    "total": "{{done}} de {{count}} lecciones principales de teoría",
     "goOn": "Seguir con la teoría",
     "crumb": "Teoría"
   },

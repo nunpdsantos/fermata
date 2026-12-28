@@ -87,6 +87,11 @@ export function AccidentalSlots({
 
   return (
     <div className="flex flex-col gap-3">
+      {!disabled && (
+        <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
+          {t('drill.scaleHint')}
+        </p>
+      )}
       <div role="group" aria-label={t('drill.a11y.scaleNotes')} className="grid grid-cols-7 gap-1.5 max-sm:gap-1">
         {letters.map((letter, i) => {
           const spelling = slotSpelling(letter, steps[i]);

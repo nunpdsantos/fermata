@@ -31,6 +31,12 @@
     gap: 10px;
   }
 }
+/* Wide: the longest words (Spanish) still leave the instrument apart from the places. */
+@media (min-width: 800px) {
+  .ft-studio .app-topbar {
+    column-gap: 22px;
+  }
+}
 .ft-studio .app-topbar .app-brand {
   font: italic 500 28px/1 var(--ft-serif);
   letter-spacing: -1.4px;
@@ -70,13 +76,13 @@
   font-weight: 630;
 }
 .ft-paths button[aria-current],
-.ft-actions button[aria-pressed='true'],
+.ft-actions button:is([aria-pressed='true'], [data-main]),
 .ft-topics button[aria-pressed='true'] {
   color: var(--ft-fire);
 }
 .ft-paths button[aria-current]::after,
 .ft-topics button[aria-pressed='true']::after,
-.ft-actions button[aria-pressed='true']::after {
+.ft-actions button:is([aria-pressed='true'], [data-main])::after {
   content: '';
   position: absolute;
   bottom: -1px;
@@ -732,7 +738,8 @@ html[data-metro-room] .ft-frame {
 }
 .ft-open small {
   color: var(--ft-dim);
-  font-size: max(14px, 0.875rem);
+  /* No larger than its ring. */
+  font-size: clamp(14px, 0.875rem, 17px);
   font-weight: 560;
 }
 .ft-piano [data-change] span,
@@ -753,9 +760,15 @@ html[data-metro-room] .ft-frame {
   color: var(--ft-green);
   box-shadow: none;
 }
-.ft-fret[data-open]:is([data-on], [data-change], [data-target]) span {
+.ft-fret[data-open]:is([data-change], [data-target]) span {
   color: var(--ft-fire);
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+}
+/* Sounding, it is lit as a fret is. */
+.ft-fret[data-open][data-on] span {
+  color: #382109;
+  background: #ffce81;
+  border-color: #b0701f;
 }
 .ft-range {
   display: flex;

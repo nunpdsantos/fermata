@@ -56,12 +56,13 @@ const main = (page: Page) => page.locator('.ft-actions [data-main]');
 const topic = (page: Page, i: number) => page.locator('.ft-topics button').nth(i);
 /** From home to the map of the course. */
 const course = async (page: Page) => {
-  await page.locator('.ft-line').first().click();
+  await page.locator('.ft-more button').first().click();
   await step(page, 'path');
 };
-/** What home offers besides the lessons and the skills. */
+/** Home's doors, and what is behind the last of them. */
 const more = (page: Page, name: string) =>
-  page.locator('.ft-more').getByRole('button', { name, exact: true });
+  page.locator('.ft-more, .ft-topics').getByRole('button', { name, exact: true });
+const tools = (page: Page) => page.locator('.ft-topics button').last();
 /** The lit key or fret, whichever it is. */
 const tapLit = (page: Page) => page.locator('.ft-board [data-target]').first().click();
 async function playTune(page: Page) {
@@ -154,9 +155,13 @@ for (const [lang, w, h, how] of SCREENS) {
     await page.locator('.ft-foot [data-ready]').click();
     await step(page, 'home');
     await look('home');
-    // The lessons, each skill, and everything else there is to do.
+    await expect(page.locator('.ft-more button')).toHaveCount(4);
+    await page.locator('.ft-more button').nth(1).click();
+    await step(page, 'drills');
     await expect(page.locator('.ft-line')).toHaveCount(6);
-    await expect(page.locator('.ft-more button')).toHaveCount(6);
+    await look('the exercises', true);
+    await page.locator('.ft-foot button').first().click();
+    await step(page, 'home');
     await course(page);
     await look('the map', true);
     // Every lesson of the grade is there, each with room for a finger; the other grade is a tap away.
@@ -238,7 +243,8 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await page.locator('.ft-foot button').last().click();
   await step(page, 'home');
   await expect(title(page)).toHaveText('The beat');
-  await expect(page.locator('.ft-climb [data-done]')).toHaveCount(2);
+  // Something has been done now: today's things are there, and that one has its tick.
+  await expect(page.locator('.ft-today [data-done]')).toContainText('Low and high');
   await course(page);
   await expect(page.locator('.ft-tally')).toHaveText('2 of 24 done');
   // The tune again, and Back: to the map it was opened from, and from there home.
@@ -256,11 +262,11 @@ test('every tool is one tap away, and Back or the tab returns to the simple Expl
   const { context, page } = await visit(browser);
   await page.locator('#tab-explore').click();
   await step(page, 'along');
-  await topic(page, 2).click();
+  await tools(page).click();
   await expect(page.getByTestId('studio-title')).toBeVisible();
   await page.goBack();
   await step(page, 'along');
-  await topic(page, 2).click();
+  await tools(page).click();
   await page.locator('#tab-explore').click();
   await step(page, 'along');
   // Something looked for opens where it can be seen.
@@ -377,11 +383,12 @@ test('a lesson is found by its name: Back goes to the list, then home', async ({
   await context.close();
 });
 
-test('the older lessons are one tap from home, at the one left open', async ({ browser }) => {
+test('the older lessons are in Explore, at the one left open', async ({ browser }) => {
   const { context, page } = await returning(browser, USED, '/?lesson=l1u1m1');
   const name = (await page.locator('#learn-panel h1').first().textContent())!;
   await page.locator('#tab-home').click();
   await step(page, 'home');
+  await more(page, 'Explore').click();
   await more(page, 'Theory').click();
   await expect(page.locator('#learn-panel h1').first()).toHaveText(name);
   await context.close();
@@ -399,13 +406,17 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   const places = page.locator('.ft-paths button');
   const at = (await home.boundingBox())!;
   await step(page, 'home');
+  const marked = async (place: string, name: string) => {
+    // The three places stand where they always do, with the one this belongs to marked.
+    await expect(places).toHaveText(['Home', 'Lessons', 'Explore']);
+    await expect(page.locator('.ft-paths [aria-current="page"]')).toHaveText(place);
+    expect((await home.boundingBox())!.x, name).toBeCloseTo(at.x, 0);
+  };
   for (const [name, there, place] of [
-    ['Band', '.ft-front[data-step="along"]', 'Explore'],
-    ['Chords', '.ft-front[data-step="chords"]', 'Explore'],
+    ['Lessons', '.ft-front[data-step="path"]', 'Lessons'],
+    ['Exercises', '.ft-front[data-step="drills"]', 'Home'],
     ['Songs', '.ft-front[data-step="songs"]', 'Home'],
-    ['Quiz', '#drill-panel', 'Home'],
-    ['Theory', '#learn-panel', 'Home'],
-    ['All tools', '[data-testid="studio-title"]', 'Explore'],
+    ['Explore', '.ft-front[data-step="along"]', 'Explore'],
   ] as const) {
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
@@ -413,19 +424,31 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
     await step(page, 'home');
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
-    // The three places stand where they always do, with the one this belongs to marked.
-    await expect(places).toHaveText(['Home', 'Lessons', 'Explore']);
-    await expect(page.locator('.ft-paths [aria-current="page"]')).toHaveText(place);
-    expect((await home.boundingBox())!.x, name).toBeCloseTo(at.x, 0);
+    await marked(place, name);
     await home.click();
     await step(page, 'home');
   }
-  // From the band to every tool and back, one screen at a time.
-  await more(page, 'Band').click();
-  await topic(page, 2).click();
-  await expect(page.getByTestId('studio-title')).toBeVisible();
+  // What is behind Explore, and back one screen at a time.
+  await more(page, 'Explore').click();
+  for (const [name, there] of [
+    ['Theory', '#learn-panel'],
+    ['Quiz', '#drill-panel'],
+    ['All tools', '[data-testid="studio-title"]'],
+  ] as const) {
+    await more(page, name).click();
+    await expect(page.locator(there)).toBeVisible();
+    await marked('Explore', name);
+    await page.goBack();
+    await step(page, 'along');
+  }
   await page.goBack();
-  await step(page, 'along');
+  await step(page, 'home');
+  // A skill's steps go back to the exercises, and those to home.
+  await more(page, 'Exercises').click();
+  await page.locator('.ft-line').nth(2).click();
+  await step(page, 'skill');
+  await page.goBack();
+  await step(page, 'drills');
   await page.goBack();
   await step(page, 'home');
   // A lesson far ahead, left half-way: home says that is where they are, after a reload too.
@@ -483,7 +506,8 @@ for (const [w, h, lang] of [
     await back.click();
     await step(page, 'home');
     await fits('home');
-    await page.locator('.ft-more').getByRole('button', { name: 'Quiz', exact: true }).click();
+    await more(page, names[2]).click();
+    await more(page, 'Quiz').click();
     await expect(page.locator('#drill-panel')).toBeVisible();
     await fits('the Quiz');
     await page.goto('/?try=beat');
@@ -540,7 +564,7 @@ test('"Home" shows home to a newcomer too, from Explore and from the first tune'
   await context.close();
 });
 
-test('a newcomer finds the older lessons, and no offer to install over the tune: it is at home', async ({
+test('a newcomer has no offer to install over the tune: it is at home', async ({
   browser,
 }) => {
   const { context, page } = await visit(browser);
@@ -556,7 +580,7 @@ test('a newcomer finds the older lessons, and no offer to install over the tune:
   await playTune(page);
   await page.locator('.ft-foot [data-ready]').click();
   await expect(page.getByTestId('pwa-toast-stack')).toHaveCount(0);
-  await expect(more(page, 'Theory')).toBeVisible();
+  await expect(more(page, 'Explore')).toBeVisible();
   const install = page.locator('.ft-more button', { hasText: 'Install Fermatina' });
   // With one more thing to offer, home still fits the phone.
   await expect(install).toBeInViewport({ ratio: 1 });
@@ -582,13 +606,18 @@ test("the testers' link and a public page's door still open the app", async ({ b
 test('somebody who already plays is told what the chords are before they open', async ({ browser }) => {
   const { context, page } = await visit(browser);
   const foot = page.locator('.ft-foot button');
-  await foot.first().click();
-  await step(page, 'home');
+  const byEar = async () => {
+    await foot.first().click();
+    await step(page, 'place');
+    await page.locator('.ft-ways button').nth(1).click();
+    await step(page, 'home');
+  };
+  await byEar();
   await expect(title(page)).toHaveText('Why chords fit together');
   await expect(page.locator('.ft-front .ft-copy')).toContainText('On piano or guitar');
   await foot.first().click();
   await expect(title(page)).toHaveText('Your first tune');
-  await foot.first().click();
+  await byEar();
   await page.locator('.ft-go').click();
   await expect(page.locator('.ft-lesson')).toHaveAttribute('data-lesson', 'key');
   await context.close();

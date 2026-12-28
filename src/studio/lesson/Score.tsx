@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { CLEFS, FIGURE, SIGN, type Level, type Mark, type Sign } from './glyphs';
+import { Brace, Figure } from './Figure';
+import { CLEFS, SIGN, type Level, type Mark, type Sign } from './glyphs';
 import {
   columnsOf,
   figuresOf,
@@ -8,6 +9,7 @@ import {
   isLong,
   layOut,
   LOWER,
+  MANY_BARS,
   S,
   type Look,
   type Size,
@@ -16,6 +18,7 @@ import {
 import { NoteShape, Slurs, Ties } from './NoteShape';
 import type { Change } from './pulse';
 import type { Clef, OneClef } from './staff';
+import { SpokenBars } from './SpokenBars';
 import { usePlaces } from './usePlaces';
 import { useStaffWords } from './useStaffWords';
 
@@ -65,25 +68,6 @@ const READABLE = 7.95;
 const GUIDED = 8.85;
 /** The middle of the names beside the clef, in the drawing's units. */
 const GUIDE_X = 52;
-
-/** A number of the time signature; of two figures, or over them, in the middle of the room they take. */
-export function Figure({ n, x, y, wide }: { n: number; x: number; y: number; wide?: boolean }) {
-  const all = [...String(n)].map(Number);
-  const at = all.length > 1 ? x : wide ? x + 6.5 : x;
-  return all.map((f, i) => (
-    <path key={i} className="ft-figure" d={FIGURE[f]} transform={`translate(${at + i * 13} ${y})`} />
-  ));
-}
-/** What joins the two staves of one instrument. */
-export function Brace({ top, bottom }: { top: number; bottom: number }) {
-  const middle = (top + bottom) / 2;
-  const half = (to: number) => {
-    const k = Math.sign(to - middle);
-    const by = Math.abs(to - middle);
-    return `M-1.6 ${middle}C3.4 ${middle + k * by * 0.22} -1.2 ${middle + k * by * 0.62} 4 ${to}C1.4 ${middle + k * by * 0.62} 5.4 ${middle + k * by * 0.24} -1.6 ${middle}Z`;
-  };
-  return <path d={half(top) + half(bottom)} />;
-}
 
 /** One line of music: the staff, its clef, and notes with lengths or without. */
 export function Score({
@@ -142,6 +126,7 @@ export function Score({
     clef: room,
     signs,
     foot,
+    loud: below,
     staves,
     silent,
     slurs,
@@ -206,6 +191,12 @@ export function Score({
         lasts(n.beats) +
         (look(i) === 'wrong' ? ' ✗' : ''),
   );
+  /** What is too long to be heard in one breath is said a bar at a time. */
+  const bars = said.reduce<string[]>((all, one, i) => {
+    if (!i || placed[i].bar) return [...all, one];
+    return [...all.slice(0, -1), all.at(-1) + ', ' + one];
+  }, []);
+  const byBar = !pick && !beside && bars.length > MANY_BARS;
   const window = useRef<HTMLDivElement>(null);
   const [long, setLong] = useState(false);
   // The clef stays; the notes move up to it when the next ones are about to run out of sight.
@@ -268,14 +259,18 @@ export function Score({
                 : undefined,
           } as CSSProperties
         }
-        role={pick ? 'group' : 'img'}
+        role={pick || byBar ? 'group' : 'img'}
         tabIndex={long ? 0 : undefined}
         aria-label={
           w('Staff: ', 'Pauta: ', 'Pentagrama: ') +
-          (clef ? clefs[grand ? clef : first[0]] + '. ' : '') +
+          clefs[grand ? clef : first[0]] +
+          (eight && !grand && first[0] === 'treble'
+            ? w(', an octave lower', ', uma oitava abaixo', ', una octava más abajo')
+            : '') +
+          '. ' +
           (key || '') +
           (meter ? figures.join('/') + '. ' : '') +
-          said.join(', ') +
+          (byBar ? bars.length + w(' bars', ' compassos', ' compases') : said.join(', ')) +
           (beside
             ? '. ' +
               (other.low
@@ -286,6 +281,7 @@ export function Score({
           (guides ? '. ' + guides.map((g, i) => `${g.name}: ${where(found.guides[i])}`).join(', ') : '')
         }
       >
+        {byBar && <SpokenBars bars={bars} />}
         <div>
           <svg viewBox={`0 0 ${width * S} ${height * S}`} aria-hidden="true">
             {placed.map(({ left, wide }, i) => {
@@ -361,7 +357,8 @@ export function Score({
             {beside && (
               <g className="ft-beside">
                 {beside.placed.map(
-                  (note, i) => !note.hidden && <NoteShape key={i} note={note} y={y} foot={foot} />,
+                  (note, i) =>
+                    !note.hidden && <NoteShape key={i} note={note} y={y} foot={foot} loud={below} />,
                 )}
               </g>
             )}
@@ -383,7 +380,7 @@ export function Score({
                   )}
                 </g>
               ) : (
-                <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} />
+                <NoteShape key={i} note={note} y={y} look={look(i)} foot={foot} loud={below} />
               ),
             )}
             <Ties placed={placed} y={y} />

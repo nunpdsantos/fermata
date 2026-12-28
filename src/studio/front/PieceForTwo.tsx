@@ -1,19 +1,25 @@
 import { useMemo, useState } from 'react';
 import { HandsInTime, ReadHands } from '../lesson/BothHands';
-import { needsPedal, wholeOf, type Hand } from '../lesson/duet';
+import { momentsOf, needsPedal, pressesOf, wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
+import { Choice } from '../lesson/choice';
 import { Voice } from '../lesson/parts';
-import { Bookmark } from '../lesson/place';
+import { Bookmark, Slips, useSlips } from '../lesson/place';
 import { useHandNames } from '../lesson/useHandNames';
+import { isStandard } from '../lesson/strings';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
 import { useWords } from '../words';
 import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
-import { songAt, songPlayed, useFront } from './front';
+import { isWide } from './hard';
+import { LinePick } from './LinePick';
+import { opensInTime, isToday, performed, songAt, songPlayed, songToday, useFront } from './front';
 import { PART } from './opening';
-import { useEarned, useNext, useTitleFirst } from './useWay';
+import { useConcert } from './useConcert';
+import { useShown } from './useShown';
+import { useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
 
 /** The ways a piece for two hands is learnt, in order: a hand at a time, the two together, and with the beat. */
@@ -23,6 +29,8 @@ const HANDS: Record<'right' | 'left' | 'both', readonly Hand[]> = {
   left: ['left'],
   both: ['right', 'left'],
 };
+/** With more to press than this, one way of playing it is enough for a day: four times through would be over an hour. */
+const LONG = 80;
 /**
  * A piece for two hands. What goes wrong with the beat is played by itself,
  * both hands on the line it is in, and then the whole of it again.
@@ -34,15 +42,27 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const names = useHandNames(player.piano);
   /** Left half-way, it goes on from there. */
   const [left] = useState(() => useFront.getState().places[piece.id]);
-  const [step, setStep] = useState(Math.min(left?.step ?? 0, STEPS.length - 1));
+  const [step, setStep] = useState(() =>
+    Math.min(left?.step ?? (opensInTime(piece.id) ? STEPS.length - 1 : 0), STEPS.length - 1),
+  );
   const [part, setPart] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const id = STEPS[step];
   const screen = `${part}/${id}`;
   const page = useTitleFirst(screen);
   const frame = useFresh<HTMLDivElement>(screen);
-  const guided = !useEarned()(piece.id);
-  const next = useNext(piece.id, shelf);
+  const { guided, show } = useShown(piece.id);
+  const { count, slip } = useSlips();
+  const concert = useConcert(piece.id);
+  const onwards = useNext(piece.id, shelf);
+  const [long] = useState(
+    () => isToday(piece.id) && momentsOf(pressesOf(wholeOf(piece.lines), HANDS.both)).length > LONG,
+  );
+  const enough =
+    long &&
+    part === null &&
+    w('Enough for today, if you like.', 'Por hoje chega, se quiseres.', 'Por hoy basta, si quieres.');
+  const next = concert?.next ?? onwards;
   useNewcomerSolfege();
   const { name } = piece;
   const only = PART[piece.id];
@@ -61,6 +81,23 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
       'On a real piano, the pedal holds the bass.',
       'Num piano a sério, o pedal segura o baixo.',
       'En un piano real, el pedal sostiene el bajo.',
+    );
+  /** Further apart than many hands open: nobody has to hurt themselves over it. */
+  const wide =
+    isWide(piece.id, player.piano, id === 'right' || id === 'left' ? id : undefined) &&
+    w(
+      'Too wide? One by one, from the lowest.',
+      'Muito aberto? Uma a uma, da mais grave.',
+      '¿Muy abierto? Una a una, desde la más grave.',
+    );
+  /** In another tuning a bass and its tune may lie further apart than a hand reaches. */
+  const retune =
+    !player.piano &&
+    !isStandard(player.opens) &&
+    w(
+      'Written for standard tuning: E A D G B E.',
+      'Escrita para a afinação normal: Mi Lá Ré Sol Si Mi.',
+      'Escrita para la afinación normal: Mi La Re Sol Si Mi.',
     );
   const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
@@ -86,65 +123,81 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     slow: piece.slow,
     done: () => {
       setDone(true);
-      if (part !== null || step < 2) return;
-      songPlayed(piece.id);
-      if (step === STEPS.length - 1) songAt(piece.id);
+      if (part !== null) return;
+      if (long) songToday(piece.id);
+      if (step < 2) return songAt(piece.id, { step: step + 1, note: 0 });
+      songPlayed(piece.id, step === STEPS.length - 1, count.of);
+      if (step !== STEPS.length - 1) return;
+      songAt(piece.id);
+      performed(piece.id);
     },
   };
   const last = step === STEPS.length - 1;
   // Short enough for the foot of the smallest phone.
   const second = player.piano ? w('Left hand', 'Esquerda', 'Izquierda') : names.left;
   const following = [second, names.both, say.time.label][step];
+  const choice = piece.lines.length > 1 && (
+    <LinePick lines={piece.lines.length} part={part} pick={(line) => to(step, line)} />
+  );
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="hands" data-step={id}>
       <div className="ft-scroll" ref={page} key={screen}>
-        {id === 'time' ? (
-          <HandsInTime
-            {...props}
-            label={label(say.time.label)}
-            guided={guided}
-            part={() => setDone(true)}
-            missed={
-              part === null && piece.lines.length > 1
-                ? (at) => ({
-                    id: 'part',
-                    label: w('Just this line', 'Só esta linha', 'Solo esta línea'),
-                    run: () => to(2, lineAt(piece, at)),
-                  })
-                : undefined
-            }
-            won={
-              part === null
-                ? w('You played it!', 'Tocaste-a!', '¡La has tocado!')
-                : w('That line is yours', 'Essa linha já é tua', 'Esa línea ya es tuya')
-            }
-            wonCopy={
-              part === null
-                ? title
-                : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.')
-            }
-          />
-        ) : (
-          <Bookmark.Provider value={mark}>
-            <ReadHands
+        <Slips.Provider value={slip}>
+          {id === 'time' ? (
+            <HandsInTime
               {...props}
-              label={label(names[id])}
-              hands={HANDS[id]}
+              label={label(say.time.label)}
               guided={guided}
-              copy={pedal || title}
-              won={
-                id === 'both'
-                  ? player.piano
-                    ? w('Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez')
-                    : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
-                  : id === 'right'
-                    ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
-                    : w('That is what goes under it', 'É isso que vai por baixo', 'Eso es lo que va debajo')
+              piece
+              missed={
+                part === null && piece.lines.length > 1
+                  ? (at) => ({
+                      id: 'part',
+                      label: w('Just this line', 'Só esta linha', 'Solo esta línea'),
+                      run: () => to(2, lineAt(piece, at)),
+                    })
+                  : undefined
               }
-              wonCopy={title}
+              won={
+                part === null
+                  ? (concert?.won ?? w('You played it!', 'Tocaste-a!', '¡La has tocado!'))
+                  : w('That line is yours', 'Essa linha já é tua', 'Esa línea ya es tuya')
+              }
+              wonCopy={
+                part === null
+                  ? title
+                  : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.')
+              }
             />
-          </Bookmark.Provider>
-        )}
+          ) : (
+            <Bookmark.Provider value={mark}>
+              <Choice.Provider value={choice}>
+                <ReadHands
+                  {...props}
+                  label={names[id]}
+                  hands={HANDS[id]}
+                  guided={guided}
+                  show={show}
+                  copy={retune || pedal || wide || title}
+                  won={
+                    id === 'both'
+                      ? player.piano
+                        ? w('Two hands at once', 'Duas mãos ao mesmo tempo', 'Dos manos a la vez')
+                        : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
+                      : id === 'right'
+                        ? w('That is the melody', 'Essa é a melodia', 'Esa es la melodía')
+                        : w(
+                            'That is what goes under it',
+                            'É isso que vai por baixo',
+                            'Eso es lo que va debajo',
+                          )
+                  }
+                  wonCopy={(id === 'both' && part === null && concert?.soon) || enough || title}
+                />
+              </Choice.Provider>
+            </Bookmark.Provider>
+          )}
+        </Slips.Provider>
       </div>
       <Way
         steps={STEPS.length}

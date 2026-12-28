@@ -70,7 +70,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Correspondência de altura',
           explanation:
-            'A competência aural mais fundamental é ouvir uma nota e reproduzi-la — cantando ou encontrando-a num instrumento. Começa com notas isoladas no registo médio (perto do C central), depois expande para fora. Treina tocando uma nota no piano e tentando encontrá-la de novo com os olhos fechados. Isto constrói a ligação interna ouvido-mão que sustenta todo o treino auditivo posterior. O objetivo não é ouvido absoluto (que é em grande parte inato) mas ouvido relativo fiável — ouvir uma nota em relação a uma referência.',
+            'A competência auditiva mais fundamental é ouvir uma nota e reproduzi-la — cantando ou encontrando-a num instrumento. Começa com notas isoladas no registo médio (perto do C central), depois expande para fora. Treina tocando uma nota no piano e tentando encontrá-la de novo com os olhos fechados. Isto constrói a ligação interna ouvido-mão que sustenta todo o treino auditivo posterior. O objetivo não é ouvido absoluto (que é em grande parte inato) mas ouvido relativo fiável — ouvir uma nota em relação a uma referência.',
           tryThisLabel: 'Toca a escala de C maior como referência de altura',
         },
         {
@@ -356,7 +356,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Carácter modal',
           explanation:
-            'Cada modo tem uma cor característica definida por uma ou duas notas que diferem do maior ou menor natural. Dórico é menor com 6.º elevado — quente e jazzístico. Frígio tem 2.ª bemolizada — sombrio e com sonoridade espanhola. Lídio tem 4.ª sustenida — sonhador e flutuante. Mixolídio tem 7.ª bemolizada — bluesy e rock. Lócrio tem 2.ª e 5.ª bemolizadas — instável e raramente usado como tónica. Foca-te nestas "notas características" ao identificar modos de ouvido.',
+            'Cada modo tem uma cor característica definida por uma ou duas notas que diferem do maior ou menor natural. Dórico é menor com 6.ª elevada — quente e jazzístico. Frígio tem 2.ª bemolizada — sombrio e com sonoridade espanhola. Lídio tem 4.ª sustenida — sonhador e flutuante. Mixolídio tem 7.ª bemolizada — bluesy e rock. Lócrio tem 2.ª e 5.ª bemolizadas — instável e raramente usado como tónica. Foca-te nestas "notas características" ao identificar modos de ouvido.',
           tryThisLabel:
             'Ouve Dórico — menor mas quente (6.º elevado)',
         },
@@ -370,7 +370,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Âncoras auditivas de nota característica',
           explanation:
-            'Para cada modo, treina o teu ouvido na uma ou duas notas que o tornam único. Dórico: toca menor natural, depois eleva a 6.ª — ouve a calidez entrar. Frígio: toca menor natural, depois baixa a 2.ª — ouve escurecer dramaticamente. Lídio: toca maior, depois eleva a 4.ª — ouve flutuar. Mixolídio: toca maior, depois baixa a 7.ª — ouve relaxar para blues. Cada nota característica cria uma mudança emocional específica. Memoriza essa mudança, e consegues identificar qualquer modo ao encontrar o seu momento característico.',
+            'Para cada modo, treina o ouvido na nota, ou nas duas notas, que o tornam único. Dórico: toca menor natural, depois eleva a 6.ª — ouve o calor entrar. Frígio: toca menor natural, depois baixa a 2.ª — ouve escurecer dramaticamente. Lídio: toca maior, depois eleva a 4.ª — ouve flutuar. Mixolídio: toca maior, depois baixa a 7.ª — ouve relaxar para blues. Cada nota característica cria uma mudança emocional específica. Memoriza essa mudança, e consegues identificar qualquer modo ao encontrar o seu momento característico.',
           tryThisLabel:
             'Ouve Frígio — a 2.ª bemolizada escurece tudo',
         },
@@ -695,7 +695,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Solfejo móvel',
           explanation:
-            'No solfejo móvel, "do" representa sempre a tónica da tonalidade atual — independentemente de que nota seja. C maior: do=C. G maior: do=G. Bb maior: do=Bb. Isto mapeia sílabas à função, não à altura absoluta. "Sol" soa sempre como dominante, "ti" soa sempre como a sensível puxando para "do." Esta é a abordagem Kodaly/Berklee, e os seus defensores argumentam que treina a audição funcional de forma mais direta — aprendes a ouvir relações, não apenas nomes de notas. O solfejo fixo (onde do é sempre C), o padrão nos conservatórios de muitos países incluindo França e Itália, constrói em vez disso a associação de altura absoluta — ambos os sistemas são amplamente usados.',
+            'No solfejo móvel, "do" representa sempre a tónica da tonalidade atual — independentemente de que nota seja. C maior: do=C. G maior: do=G. Bb maior: do=Bb. Isto mapeia sílabas à função, não à altura absoluta. "Sol" soa sempre como dominante, "ti" soa sempre como a sensível puxando para "do." Esta é a abordagem Kodály/Berklee, e os seus defensores argumentam que treina a audição funcional de forma mais direta — aprendes a ouvir relações, não apenas nomes de notas. O solfejo fixo (onde do é sempre C), o padrão nos conservatórios de muitos países incluindo França e Itália, constrói em vez disso a associação de altura absoluta — ambos os sistemas são amplamente usados.',
           tryThisLabel: 'Canta junto: do-re-mi-fa-sol-la-ti-do',
         },
         {
@@ -703,7 +703,7 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'Tonalidades menores requerem sílabas modificadas para os graus baixados. No menor baseado em do: 3.ª b = "me," 6.ª b = "le," 7.ª b = "te." Menor natural torna-se: do-re-me-fa-sol-le-te-do. Menor harmónica eleva o 7.º de volta a "ti": do-re-me-fa-sol-le-ti-do. Menor melódica ascendente eleva ambos: do-re-me-fa-sol-la-ti-do. Para alterações cromáticas: sustenidos ascendentes usam -i (di, ri, fi, si, li); bemóis descendentes usam vogais modificadas (ra, me, se, le, te). Estas sílabas tornam os graus alterados explícitos quando cantas.',
           tryThisLabel:
-            'Canta: do-re-me-fa-sol-le-te-do (menor baseado em la, um sistema alternativo comum na prática Kodaly: la-ti-do-re-mi-fa-sol)',
+            'Canta: do-re-me-fa-sol-le-te-do (menor baseado em la, um sistema alternativo comum na prática Kodály: la-ti-do-re-mi-fa-sol)',
         },
         {
           title: 'Processo de leitura à primeira vista',

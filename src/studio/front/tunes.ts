@@ -158,7 +158,7 @@ const LEARNED: readonly Song[] = [
   },
   {
     id: 'mozart',
-    name: ['Sonata in A, theme (Mozart)', 'Sonata em Lá, tema (Mozart)', 'Sonata en la, tema (Mozart)'],
+    name: ['Sonata in A, theme in C (Mozart)', 'Sonata em Lá, tema em Dó (Mozart)', 'Sonata en la, tema en do (Mozart)'],
     lines: THEME,
     bar: 3,
     unit: 1.5,

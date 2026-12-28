@@ -20,6 +20,8 @@ interface Props {
   look?: Look;
   /** Where its name stands, in staff spaces. */
   foot?: number;
+  /** Where it says how loud, from here on. */
+  loud?: number;
   /** No staff behind it: a long rest brings the line it stands on. */
   bare?: boolean;
 }
@@ -73,7 +75,7 @@ const DOTTED = [0.75, 1.5, 3, 6];
 /** From a head to the one on the other side of its stem. */
 const ASIDE = 11.8;
 /** One note or rest: head, stem, flag or beam, dot, and what stands before it. */
-export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, bare }: Props) {
+export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, loud = foot, bare }: Props) {
   const { n, beats, name, heads, at, base, up, tip, root, beam, mark, markAt, grace, graceAt } = note;
   const { beams = [], three } = 'beams' in note ? note : {};
   const cx = middle(note);
@@ -184,7 +186,7 @@ export const NoteShape = memo(function NoteShape({ note, y, look, foot = -3.8, b
         <path
           className="ft-solid"
           d={LEVEL[note.level].path}
-          transform={`translate(${cx - LEVEL[note.level].wide * 0.4} ${y(foot)}) scale(0.8)`}
+          transform={`translate(${cx - LEVEL[note.level].wide * 0.4} ${y(loud)}) scale(0.8)`}
         />
       )}
       {three && (

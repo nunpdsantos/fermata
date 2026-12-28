@@ -126,7 +126,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
   ],
   'l2u7m4': [
     { song: 'Canon in D', artist: 'Johann Pachelbel', context: 'Every chord over the repeating bass line is in root position: the bass always plays the root. A good reference to compare with the inversions in this lesson.' },
-    { song: 'Prelude in C Major (BWV 846)', artist: 'J.S. Bach', context: 'Each measure arpegiates a chord, many in first or second inversion, following figured bass conventions.' },
+    { song: 'Prelude in C Major (BWV 846)', artist: 'J.S. Bach', context: 'Each measure arpeggiates a chord, many in first or second inversion, following figured bass conventions.' },
   ],
   'l2u7m5': [
     { song: 'Pachelbel Canon', artist: 'Johann Pachelbel', context: 'The progression I–V–vi–iii–IV–I–IV–V demonstrates five of the seven diatonic triads in a descending bass pattern that became one of the most famous chord progressions in Western music.' },

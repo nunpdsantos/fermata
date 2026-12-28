@@ -34,6 +34,12 @@ const SLOW = {
   pt: 'A Fermatina está a demorar a arrancar. Entretanto, podes ler as lições:',
   es: 'Fermatina está tardando en arrancar. Mientras tanto, puedes leer las lecciones:',
 } as const;
+/** With scripts off, in place of that line (`bootOff`): what is missing, and what can be read all the same. */
+const OFF = {
+  en: 'Playing needs JavaScript, which is off in this browser. The lessons can be read without it:',
+  pt: 'Para tocar é preciso o JavaScript, que está desligado neste navegador. As lições podem ler-se sem ele:',
+  es: 'Para tocar hace falta JavaScript, que está desactivado en este navegador. Las lecciones se pueden leer sin él:',
+} as const;
 const HTML_LANG = { en: 'en', pt: 'pt-PT', es: 'es-ES' } as const;
 /** The delay from the page's first frame, and the fade after it (index.html; pinned by src/site/check.ts homeFallbackProblems). */
 const DELAY_MS = 2_500;
@@ -131,11 +137,11 @@ test('the initial HTML of the home page: #root empty, then the six links, with n
   expect(box![1]).not.toContain('<script');
   // Each language's item opens on its line, then its two links.
   for (const lang of ['en', 'pt', 'es'] as const) {
-    expect(box![1], lang).toMatch(new RegExp(`<li lang="${HTML_LANG[lang]}"><p>${SLOW[lang]}</p><a href="/${lang}/">`));
+    expect(box![1], lang).toMatch(new RegExp(`<li lang="${HTML_LANG[lang]}"><noscript><span>${OFF[lang]}</span></noscript><p>${SLOW[lang]}</p><a href="/${lang}/">`));
   }
 });
 
-test('with scripts off, the home page shows the links at once, without the "taking a while" line (nothing is loading), and they pass the design audit at 390 and 1440 px', async ({ browser, baseURL }) => {
+test('with scripts off, the home page shows the links at once, with what is missing in place of the "taking a while" line, and they pass the design audit at 390 and 1440 px', async ({ browser, baseURL }) => {
   for (const v of [{ width: 390, height: 844, touch: true }, { width: 1440, height: 900, touch: false }]) {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: v.width, height: v.height }, isMobile: v.touch, hasTouch: v.touch });
     const page = await context.newPage();
@@ -147,6 +153,12 @@ test('with scripts off, the home page shows the links at once, without the "taki
     // The line is in the page (known positive) and not drawn, now or later.
     await expect(page.locator('#boot-links p'), where).toHaveCount(3);
     for (const line of await page.locator('#boot-links p').all()) await expect(line, where).toBeHidden();
+    // What is missing is said instead, in each language.
+    for (const lang of ['en', 'pt', 'es'] as const) {
+      const off = page.locator(`#boot-links li[lang="${HTML_LANG[lang]}"] span`);
+      await expect(off, `${where} ${lang}`).toHaveText(OFF[lang]);
+      await expect(off, `${where} ${lang}`).toBeVisible();
+    }
     await page.waitForTimeout(DELAY_MS + FADE_MS + 300);
     for (const line of await page.locator('#boot-links p').all()) await expect(line, `${where}, after the delay`).toBeHidden();
     const r = await auditPage(page, { minFontPx: 12, minTapPx: v.touch ? 44 : 36 });

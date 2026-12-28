@@ -25,6 +25,7 @@ import { setMic, useMic, type MicState } from '../../services/microphone/micSwit
 import { openPractice, useFront } from '../front/front';
 import { Sing, type Line } from '../practice/Sing';
 import SingPractice from '../practice/SingPractice';
+import { useLesson } from '../lesson/place';
 import { usePlayer } from '../lesson/usePlayer';
 import { all, audio, choose, click, finish, heading, looks, reset } from './helpers/lessonDriver';
 
@@ -172,6 +173,8 @@ describe('a step of singing', () => {
   it('sung to its last note has been done, and the microphone goes off on leaving', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     useFront.setState({ steps: {}, passed: [], practice: null, skill: 'sing' });
+    // The lesson on the staff has been done: the last screen is read from it.
+    act(() => useLesson.setState(({ at }) => ({ at: { ...at, staff: { ...at.staff, done: true } } })));
     act(() => openPractice('sing.one'));
     const { unmount } = render(<SingPractice step="one" />);
     await click(/^(Next|Done)/);
@@ -188,5 +191,12 @@ describe('a step of singing', () => {
     act(() => setMic({ kind: 'on' } as MicState));
     unmount();
     expect(useMic.getState().state.kind).toBe('off');
+  });
+  it('before the lesson on the staff, asks for nothing to be read from it', async () => {
+    act(() => useLesson.setState(({ at }) => ({ at: { ...at, staff: { ...at.staff, done: false } } })));
+    render(<SingPractice step="one" />);
+    for (let i = 0; i < 2; i++) await click(/^(Next|Done)/);
+    expect(all('.ft-overline')[0].textContent).toMatch(/^Use your ears/);
+    expect(heading()).toBe('Listen, then sing');
   });
 });

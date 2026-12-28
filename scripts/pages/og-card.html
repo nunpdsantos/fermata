@@ -1,8 +1,9 @@
 <!doctype html>
-<!-- The shared link-preview image (public/og.png, 1200×630): the fermata mark,
-     the name and one line, in the app's colours and serif. Remade by
-     `npm run pages:og` (scripts/pages/make-og.ts fills the slots: the app's
-     day tokens and fonts from src/index.css, the start screen's tagline). -->
+<!-- The shared link-preview image (public/og.png, 1200×630): the mark and the
+     name, what it is, and the first bars of the first tune, in the app's
+     colours and faces. Remade by `npm run pages:og` (scripts/pages/make-og.ts
+     fills the slots: the day tokens and fonts of src/index.css and
+     src/studio/studio.css, the landing page's words, the drawing). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -19,58 +20,69 @@ body {
   background: var(--bg);
 }
 body {
-  position: relative;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 104px;
+  padding: 58px 72px 0;
   color: var(--text);
   font-family: var(--font-serif);
   font-optical-sizing: auto;
 }
-.frame {
-  position: absolute;
-  inset: 32px;
-  border: 2px solid var(--border-subtle);
-  border-radius: 32px;
+p {
+  margin: 0;
 }
 .row {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 14px;
 }
 .mark {
-  width: 128px;
-  height: 128px;
-  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
   /* The drawing starts 2.44 units into its 24-unit box: line its arc up with the text below. */
-  margin-left: -13px;
+  margin-left: -6px;
   color: var(--accent);
 }
 .name {
-  margin: 0;
-  font-size: 136px;
+  font-size: 58px;
   font-style: italic;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
+}
+.title {
+  margin-top: 34px;
+  font-size: 88px;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
 }
 .line {
-  max-width: 960px;
-  margin: 36px 0 0;
-  color: var(--text-muted);
-  font-size: 46px;
-  line-height: 1.28;
+  margin-top: 14px;
+  color: var(--ft-dim);
+  font-size: 35px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.score {
+  margin-top: 30px;
+  padding: 14px 24px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ft-rule) 40%, var(--bg));
+}
+.score svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 </style>
 </head>
 <body>
-<div class="frame"></div>
 <div class="row">
 <!--MARK-->
 <p class="name">Fermatina</p>
 </div>
+<p class="title"><!--TITLE--></p>
 <p class="line"><!--LINE--></p>
+<div class="score"><!--SCORE--></div>
 </body>
 </html>

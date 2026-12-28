@@ -35,10 +35,12 @@ interface Props {
   opens: number[];
   target?: number | readonly number[];
   changedPitch?: number;
-  /** `silent`: chosen without a finger on it, by the keyboard or on the staff, so whoever listens has it to sound; `staff`: on the staff. */
-  tap: (n: number, silent: boolean, staff?: boolean) => void;
+  /** `silent`: chosen without a finger on it, by the keyboard or on the staff, so whoever listens has it to sound; `staff`: on the staff; `at`: which string and fret. */
+  tap: (n: number, silent: boolean, staff?: boolean, at?: { row: number; fret: number }) => void;
   /** The notes shown wear their names. */
   canReveal: boolean;
+  /** The finger for the note to press, on its key instead of the name. */
+  finger?: string;
   /** A question waits for its answer: the notes shown are dots, and no key is named but the one being played. */
   quiet?: boolean;
   /** The notes sound together: written as one stacked chord. */
@@ -57,7 +59,7 @@ interface Props {
   still?: boolean;
   /** What a key or fret is called that is not one of the notes shown; "F♯" and the like, unless a lesson writes flats. */
   named?: (n: number) => PitchedNote;
-  /** Notes to find one's way from: named where they are, and with them every open string. */
+  /** Notes to find one's way from: named where they are. */
   guides?: Voicing;
   /** A scale: with "More frets", every place on the neck where one of its notes is. */
   whole?: boolean;
@@ -68,6 +70,8 @@ export interface Mark {
   wrong?: boolean;
   /** Neither right nor wrong: counted on the way. */
   step?: boolean;
+  /** Not where the note is asked for. */
+  elsewhere?: boolean;
 }
 export function Board({
   free,
@@ -78,6 +82,7 @@ export function Board({
   changedPitch,
   tap,
   canReveal,
+  finger,
   quiet,
   stacked,
   signature,
@@ -162,12 +167,14 @@ export function Board({
     touches.current.delete(id);
     if (n !== undefined && ![...touches.current.values()].includes(n)) noteOff(n);
   };
-  function hit(id: number, n: number, row?: number) {
+  const placed = (row?: number, fret?: number) =>
+    row === undefined || fret === undefined ? undefined : { row, fret };
+  function hit(id: number, n: number, row?: number, fret?: number) {
     if (touches.current.get(id) === n) return;
     release(id);
     touches.current.set(id, n);
     const note = tone(n);
-    tap(n, false);
+    tap(n, false, false, placed(row, fret));
     void noteOn(note, note.octave, row).then((k) => {
       if (![...touches.current.values()].includes(k)) noteOff(k);
     });
@@ -226,14 +233,18 @@ export function Board({
     /** The same note, held at another place on the neck: only that one is heard. */
     const elsewhere = row !== undefined && !selected && ns.includes(n);
     const on = held.has(n) || (sounding.includes(n) && !elsewhere);
-    const marked = marks.find((m) => m.n === n);
-    const sign = marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
+    const marked = marks.find((m) => m.n === n && !(m.elsewhere && selected));
+    // With a finger to it, a note stands in one place only: where that finger goes.
+    const asked = wanted.includes(n) && (finger === undefined || selected);
+    // Struck again, a key says the next finger, and not the name it just had.
+    const byFinger = asked && !!finger && !marked?.wrong;
+    const sign = byFinger ? finger : marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
     const guide =
       !!again ||
       (!!guides &&
         (row === undefined
           ? guides.notes.some((x) => midi(x) === n)
-          : open || guides.stops.some((s) => s.row === row && s.fret === fret)));
+          : guides.stops.some((s) => s.row === row && s.fret === fret)));
     return (
       <button
         type="button"
@@ -249,11 +260,14 @@ export function Board({
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}
         tabIndex={idOf(n, row, fret) === tabStop ? 0 : -1}
         onFocus={() => setFocused(idOf(n, row, fret))}
-        aria-label={placeOf(note, row, fret)}
+        aria-label={
+          placeOf(note, row, fret) +
+          (asked && finger && finger !== '0' ? ` · ${w('finger', 'dedo', 'dedo')} ${finger}` : '')
+        }
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          hit(e.pointerId, n, row);
+          hit(e.pointerId, n, row, fret);
         }}
         onPointerMove={(e) => {
           if (still || !touches.current.has(e.pointerId)) return;
@@ -266,11 +280,14 @@ export function Board({
         onLostPointerCapture={(e) => release(e.pointerId)}
         onPointerCancel={(e) => release(e.pointerId)}
         onClick={(e) => {
-          if (e.detail === 0) tap(n, true);
+          if (e.detail === 0) tap(n, true, false, placed(row, fret));
         }}
       >
-        {(selected && (canReveal || quiet)) || on || wanted.includes(n) || marked ? (
-          <span data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}>
+        {(selected && (canReveal || quiet)) || on || asked || marked ? (
+          <span
+            data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}
+            data-finger={byFinger || undefined}
+          >
             {fitted(sign, piano && !white(n))}
           </span>
         ) : guide ? (

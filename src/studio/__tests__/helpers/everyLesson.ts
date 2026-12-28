@@ -4,6 +4,7 @@ import { expect } from 'vitest';
 import { useFront } from '../../front/front';
 import { LESSONS, type LessonId } from '../../lesson/place';
 import BuildPractice from '../../practice/BuildPractice';
+import HandPractice from '../../practice/HandPractice';
 import EarPractice from '../../practice/EarPractice';
 import ReadPractice from '../../practice/ReadPractice';
 import RhythmPractice from '../../practice/RhythmPractice';
@@ -42,6 +43,7 @@ export const EXERCISES: Record<string, ComponentType<never>> = {
   ear: EarPractice,
   sing: SingPractice,
   build: BuildPractice,
+  hand: HandPractice,
 };
 /** Opens each screen of each exercise in turn, made afresh `goes` times. */
 export function everyExercise(see: (at: string) => void, goes = 1) {

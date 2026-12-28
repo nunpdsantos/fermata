@@ -17,14 +17,18 @@ import RhythmPractice from '../practice/RhythmPractice';
 import Review from '../practice/Review';
 import SingPractice from '../practice/SingPractice';
 import BuildPractice from '../practice/BuildPractice';
+import HandPractice from '../practice/HandPractice';
 import {
   PRACTICES,
   READY,
   SKILLS,
   STEPS,
+  coreIn,
   stepsIn,
   type BuildStep,
+  type AnswerStep,
   type EarStep,
+  type HandStep,
   type Grade,
   type PracticeId,
   type ReadStep,
@@ -59,9 +63,10 @@ const open = (id: PracticeId) => {
     {
       read: <ReadPractice step={step as ReadStep} />,
       rhythm: <RhythmPractice step={step as RhythmStep} />,
-      ear: <EarPractice step={step as EarStep} />,
+      ear: <EarPractice step={step as EarStep | AnswerStep} />,
       sing: <SingPractice step={step as SingStep} />,
       build: <BuildPractice step={step as BuildStep} />,
+      hand: <HandPractice step={step as HandStep} />,
       review: <Review grade={Number(step) as Grade} />,
     }[skill]!,
   );
@@ -94,9 +99,12 @@ describe('the steps of a skill', () => {
     async (grade) => {
       for (const skill of SKILLS) {
         const list = stepsIn(skill, grade);
+        // What is extra is a tap away too, but does not count and is never next.
+        const core = coreIn(skill, grade);
+        const at = list.indexOf(core[1]);
         useFront.setState({
           skill: skill.id,
-          steps: { [list[0].id]: 1 },
+          steps: { [core[0].id]: 1 },
           practice: null,
           level: LEVELS.findIndex((l) => l.grade === grade),
         });
@@ -104,12 +112,13 @@ describe('the steps of a skill', () => {
         // Under the ear's last steps, the older lesson that asks about every kind of 7th chord.
         const more = skill.id === 'ear' && grade === 5 ? 1 : 0;
         expect(all('.ft-steps button')).toHaveLength(list.length + more);
-        expect(screen.getByText(`1 / ${list.length}`)).toBeTruthy();
+        expect(screen.getByText(`1 / ${core.length}`)).toBeTruthy();
         expect(all('.ft-steps [data-done]')).toHaveLength(1);
-        expect(all('.ft-steps button')[0].getAttribute('aria-label')).toMatch(/, done$/);
-        expect(all('.ft-steps button')[1].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
+        expect(all('.ft-steps button')[list.indexOf(core[0])].getAttribute('aria-label')).toMatch(/, done$/);
+        expect(all('.ft-steps button')[at].getAttribute('aria-label')).toBe(`${heading()}, you are here`);
         await click('Start');
-        expect(useFront.getState().practice).toBe(list[1].id);
+        expect(useFront.getState().practice).toBe(core[1].id);
+        expect(all('.ft-steps small')).toHaveLength(list.length - core.length + more);
         await act(async () => all('.ft-steps button')[list.length - 1].click());
         expect(useFront.getState().practice).toBe(list.at(-1)!.id);
         if (more) {

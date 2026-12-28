@@ -10,8 +10,11 @@ const SAID: Record<string, string> = {
 /** Long enough to be read, and put away with ✕ before that. */
 const NOTICE_MS = 15_000;
 
-/** Said once in a visit, for whoever would otherwise find out the next time (state/storageBoot.ts). */
+let said = false;
+/** Said once in a visit, for whoever would otherwise find out the next time (state/storageBoot.ts; `lost` in state/lost.ts). */
 export function sayNothingIsKept(): void {
+  if (said) return;
+  said = true;
   const { language } = useAppStore.getState();
   useToastStore.getState().addToast({
     type: 'warning',

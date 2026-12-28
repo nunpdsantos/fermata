@@ -1,8 +1,20 @@
-/* The search pages' own rules. The tokens and fonts above them are the app's
-   (src/index.css, read at build time by src/site/style.ts). Five type steps
-   (12 · 14 · 16 · 20 · 28 px), nothing smaller; a button or a link that
-   stands alone is at least --tap in both directions (36 px with a mouse,
-   44 px on touch); readable at 320 px with no sideways scroll. */
+/* The public pages' own rules. The tokens and fonts above them are the app's
+   (src/index.css and src/studio/studio.css, read at build time by
+   src/site/style.ts): paper, walnut and ink, the green of what you press and
+   the fire of a label. Text is one of the app's five steps (12 · 14 · 16 · 20
+   · 28 px) or one of the three larger ones below; nothing is smaller than 12.
+   What stands alone to be pressed is at least --tap both ways (36 px with a
+   mouse, 44 px on touch). Readable from 280 to 1920 px, by day, by night and
+   on paper. */
+
+:root {
+  --text-lead: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
+  --text-section: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+  --text-hero: clamp(2.0625rem, 1.2rem + 3.6vw, 4.25rem);
+  /* The strip under the music, as the app's staff has it. */
+  --paper: color-mix(in srgb, var(--ft-rule) 40%, var(--bg));
+  --gap: clamp(3.5rem, 2.4rem + 4vw, 6.5rem);
+}
 
 *,
 *::before,
@@ -17,14 +29,15 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--ft-sans);
   font-size: var(--text-body);
-  line-height: 1.6;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
   font-optical-sizing: auto;
   overflow-wrap: break-word;
 }
 a {
-  color: var(--accent-text);
+  color: var(--ft-green);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -32,9 +45,22 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 :focus-visible {
-  outline: 2px solid var(--focus-outline);
+  outline: 2px solid var(--ft-fire);
   outline-offset: 2px;
   border-radius: 4px;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  margin-top: 10px;
+  color: var(--ft-dim);
+  font-size: var(--text-ui);
 }
 
 /* Skip link: off screen until focused (as the app's). */
@@ -65,29 +91,34 @@ a:hover {
   clip: auto;
   white-space: normal;
   border-radius: 8px;
-  background: var(--card-hover);
+  background: var(--paper);
   color: var(--text);
 }
 
-/* A comfortable measure on a laptop, a 16 px gutter on a phone. */
 .wrap {
-  max-width: 44rem;
+  max-width: 78rem;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 clamp(16px, 4vw, 56px);
+}
+main.read {
+  max-width: 50rem;
+}
+main.wrap {
+  padding-top: clamp(12px, 3vw, 40px);
+  padding-bottom: var(--gap);
 }
 
-/* ─── Top bar: the mark and the name (→ the landing page), Lessons, Words ── */
+/* ─── Top bar: the mark and the name (→ the landing page), the four places, the other languages ── */
 .top {
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--ft-rule);
 }
 .top .wrap {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 12px;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  gap: 0 24px;
+  padding-top: 2px;
 }
 .brand {
   display: inline-flex;
@@ -96,57 +127,25 @@ a:hover {
   min-height: var(--tap);
   color: var(--text);
   text-decoration: none;
+  font-family: var(--font-serif);
   font-size: var(--text-title);
   font-style: italic;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 .mark {
   flex-shrink: 0;
   color: var(--accent);
 }
 .top-nav {
+  order: 3;
   display: flex;
+  /* With large text the four go on in a second row. */
   flex-wrap: wrap;
-  gap: 4px;
+  flex-basis: 100%;
+  margin: 0 -8px;
 }
-.top-nav a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap);
-  min-width: var(--tap);
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--text);
-  font-size: var(--text-ui);
-  text-decoration: none;
-}
-.top-nav a:hover {
-  background: var(--card);
-}
-.top-nav a[aria-current='page'] {
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
-}
-
-main.wrap {
-  padding-top: 8px;
-  padding-bottom: 40px;
-}
-
-/* The page in the other two languages. */
-.langs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px;
-  margin: 0 0 4px;
-  font-size: var(--text-ui);
-}
+.top-nav a,
 .langs a {
   display: inline-flex;
   align-items: center;
@@ -154,27 +153,83 @@ main.wrap {
   min-height: var(--tap);
   min-width: var(--tap);
   padding: 0 8px;
+  color: var(--ft-dim);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  text-decoration: none;
+}
+.top-nav a:hover,
+.langs a:hover {
+  color: var(--text);
+}
+.top-nav a[aria-current] {
+  color: var(--ft-fire);
+  box-shadow: inset 0 -3px currentColor;
+}
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8px;
+}
+.langs a {
+  font-weight: 500;
+}
+@media (min-width: 720px) {
+  .top .wrap {
+    padding-top: 0;
+    min-height: 72px;
+  }
+  .brand {
+    font-size: var(--text-display);
+  }
+  .top-nav {
+    order: 0;
+    flex-basis: auto;
+    flex-grow: 1;
+    align-self: stretch;
+    gap: 12px;
+  }
+  .top-nav a {
+    min-height: 72px;
+    font-size: var(--text-body);
+  }
 }
 
 /* ─── Type ─────────────────────────────────────────────────────────────── */
+h1,
+h2,
+.last p:first-child {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  text-wrap: balance;
+}
 h1 {
   margin: 4px 0 8px;
-  font-size: var(--text-display);
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-size: var(--text-hero);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+main.read h1 {
+  font-size: var(--text-section);
+  line-height: 1.1;
 }
 h2 {
-  margin: 40px 0 12px;
+  margin: 0 0 12px;
+  font-size: var(--text-section);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.read h2 {
+  margin-top: 40px;
   font-size: var(--text-title);
   font-weight: 600;
   line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 h3 {
   margin: 28px 0 4px;
   font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.4;
 }
 p,
@@ -183,12 +238,27 @@ ol,
 dl {
   margin: 0 0 16px;
 }
+/* No last word alone on its line. */
+.lead,
+.sub,
+.facts,
+.steps p,
+.ls {
+  text-wrap: pretty;
+}
+.first .sub,
+.facts {
+  text-wrap: balance;
+}
 .lead {
-  margin-bottom: 16px;
-  color: var(--text-muted);
+  max-width: 44rem;
+  margin-bottom: 20px;
+  color: var(--ft-dim);
+  font-size: var(--text-lead);
+  line-height: 1.45;
 }
 .muted {
-  color: var(--text-muted);
+  color: var(--ft-dim);
 }
 .small {
   font-size: var(--text-ui);
@@ -196,45 +266,33 @@ dl {
 .eyebrow {
   display: block;
   margin-bottom: 2px;
-  color: var(--text-muted);
+  color: var(--ft-fire);
+  font-family: var(--ft-sans);
   font-size: var(--text-caption);
-  font-style: normal;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-/* A section label, as the app's .type-label. */
-.label {
+/* A section label, as the app's overline. */
+.label,
+.read .label {
   margin: 0 0 12px;
-  color: var(--text-muted);
-  font-size: var(--text-ui);
-  font-variant-caps: all-small-caps;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  color: var(--ft-fire);
+  font-family: var(--ft-sans);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
+/* What is read at length keeps the book face. */
 .prose {
-  line-height: 1.75;
+  font-family: var(--font-serif);
+  font-size: var(--text-lead);
+  line-height: 1.65;
+  letter-spacing: 0;
 }
 
-/* ─── Blocks ───────────────────────────────────────────────────────────── */
-.card {
-  margin: 24px 0;
-  padding: 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: var(--card);
-}
-.card > :last-child {
-  margin-bottom: 0;
-}
-.card ul {
-  padding-left: 1.25em;
-}
-.card li + li {
-  margin-top: 6px;
-}
-
-/* The one button: open the lesson (or Fermatina) in the app. */
+/* ─── Buttons ──────────────────────────────────────────────────────────── */
 .open {
   margin: 20px 0 24px;
 }
@@ -242,56 +300,320 @@ dl {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--tap);
+  min-height: 48px;
   min-width: var(--tap);
-  padding: 8px 18px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
+  padding: 10px 26px;
+  border-radius: 8px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font-weight: 650;
   line-height: 1.3;
   text-align: center;
   text-decoration: none;
 }
 .button:hover {
-  background: var(--accent-hover);
-  color: var(--on-accent);
+  background: color-mix(in srgb, var(--ft-green) 86%, var(--text));
 }
 
-/* A concept the app lets you hear and play. */
-.try {
-  padding-left: 12px;
-  border-left: 2px solid var(--border);
-  color: var(--text-muted);
+/* ─── The landing page ─────────────────────────────────────────────────── */
+.wide > section:not(:first-child) {
+  margin-top: var(--gap);
+}
+.first .sub {
+  max-width: 32rem;
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+.first .open {
+  margin: 14px 0 10px;
+}
+.first .facts {
+  margin: 0;
+  color: var(--ft-dim);
   font-size: var(--text-ui);
+  line-height: 1.4;
+}
+.shot {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--ft-rule);
+  border-radius: 12px;
+}
+.shot img {
+  width: 100%;
+}
+.first .shot {
+  margin-top: 18px;
+}
+@media (min-width: 900px) {
+  .first {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 80px);
+  }
+  .first .open {
+    margin: 28px 0 16px;
+  }
+  .first .sub {
+    margin-top: 16px;
+  }
+  .first .shot {
+    margin-top: 0;
+  }
 }
 
-/* Lists of links: lessons, the three doors, the index and glossary. */
+.steps {
+  display: grid;
+  gap: 40px clamp(24px, 4vw, 56px);
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps h3,
+.ways h3,
+.grades h3,
+.own {
+  margin: 0 0 4px;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.steps p {
+  max-width: 28rem;
+  color: var(--ft-dim);
+}
+.steps .shot {
+  max-width: 290px;
+}
+@media (min-width: 720px) {
+  .steps .shot {
+    max-width: 340px;
+  }
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* The pictures stand in a row, whatever is said over them. */
+  .steps li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
+/* The five grades, one under the other: the number, what is done by the end, and a piece. */
+.grades {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--ft-rule);
+}
+.grades > li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--ft-rule);
+}
+.grades .n {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ft-green);
+  border-radius: 50%;
+  color: var(--ft-green);
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+.grades h3 {
+  margin-top: 8px;
+}
+.grades ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ft-dim);
+}
+.grades .what p {
+  margin: 0;
+}
+.grades .what a,
+.ways a,
+.see a,
+.to-course a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+}
+.grades figure {
+  grid-column: 1 / -1;
+}
+.score {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+.score img {
+  width: 100%;
+}
+@media (min-width: 760px) {
+  .grades > li {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 24px;
+    padding: 28px 0;
+  }
+  .grades figure {
+    grid-column: auto;
+  }
+}
+
+.pair {
+  display: grid;
+  gap: 28px clamp(24px, 4vw, 56px);
+  margin: 24px 0 0;
+}
+@media (min-width: 720px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.own {
+  margin-top: 40px;
+}
+dl.pair {
+  margin-top: 12px;
+}
+dt {
+  font-weight: 650;
+}
+dd {
+  margin: 4px 0 0;
+  color: var(--ft-dim);
+}
+
+.ways {
+  display: grid;
+  gap: 12px clamp(24px, 4vw, 56px);
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ways li {
+  padding-top: 18px;
+  border-top: 1px solid var(--ft-rule);
+}
+.ways p {
+  margin: 0;
+  color: var(--ft-dim);
+}
+@media (min-width: 640px) {
+  .ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .ways {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ways li {
+    display: flex;
+    flex-direction: column;
+  }
+  .ways p:last-child {
+    margin-top: auto;
+  }
+}
+
+.limits {
+  display: grid;
+  gap: 16px clamp(24px, 4vw, 56px);
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.limits li {
+  padding-left: 16px;
+  border-left: 3px solid var(--ft-fire);
+}
+.faq {
+  display: grid;
+  gap: 28px clamp(24px, 4vw, 56px);
+  margin: 24px 0 0;
+}
+@media (min-width: 900px) {
+  .limits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.last {
+  padding: clamp(28px, 5vw, 64px) 20px;
+  border-radius: 14px;
+  background: var(--paper);
+  text-align: center;
+}
+.last p {
+  margin: 0;
+}
+.last p:first-child {
+  font-size: var(--text-section);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.last .open {
+  margin-top: 20px;
+}
+
+.inside {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ft-dim);
+}
+.inside li + li {
+  margin-top: 10px;
+}
+.inside strong {
+  color: var(--text);
+}
+
+/* ─── Lists of links: lessons, songs, the index ────────────────────────── */
 .lessons {
   margin: 0 0 16px;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--ft-rule);
 }
 .lessons li {
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--ft-rule);
 }
 .lessons a {
   display: block;
   min-height: var(--tap);
-  padding: 10px 4px;
-  color: var(--text-muted);
+  padding: 11px 0;
+  color: var(--ft-dim);
   text-decoration: none;
 }
 .lessons .lt {
-  display: block;
-  color: var(--accent-text);
-  font-weight: 500;
+  color: var(--ft-green);
+  font-weight: 600;
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 .lessons a:hover .lt {
+  text-decoration-color: currentColor;
   text-decoration-thickness: 2px;
 }
 .lessons .ls {
@@ -299,10 +621,155 @@ dl {
   font-size: var(--text-ui);
 }
 .more {
-  margin-top: 32px;
+  margin-top: 40px;
+}
+.part {
+  display: inline-block;
+  padding-left: 2px;
+  color: var(--ft-dim);
+  font-size: var(--text-ui);
+  font-weight: 400;
 }
 
-/* The lesson index's contents. */
+/* A grade: its parts beside each other, its exercises, its music. */
+.parts,
+.repertoire,
+.skills {
+  display: grid;
+  gap: 40px clamp(28px, 5vw, 72px);
+}
+.parts {
+  margin-top: 48px;
+}
+.parts h2 {
+  margin-bottom: 4px;
+  font-size: var(--text-display);
+}
+.end {
+  margin-bottom: 14px;
+  color: var(--ft-dim);
+}
+.repertoire h3,
+.skills h3 {
+  margin: 0 0 10px;
+  font-size: var(--text-title);
+  letter-spacing: -0.02em;
+}
+.skills h3 {
+  margin-bottom: 2px;
+}
+.skills,
+.repertoire {
+  margin-top: 24px;
+}
+.skills p {
+  margin: 0 0 8px;
+  color: var(--ft-dim);
+}
+.skills ul {
+  margin: 0;
+  padding-left: 1.15em;
+}
+.skills li::marker {
+  color: var(--ft-fire);
+}
+.see {
+  margin-top: 20px;
+}
+@media (min-width: 720px) {
+  .parts,
+  .skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .parts:has(> :nth-child(3):last-child),
+  .skills:has(> :nth-child(6)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .skills {
+    column-gap: 32px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* The melodies are many: in columns of their own, beside what is for one instrument. */
+@media (min-width: 720px) {
+  .repertoire {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .repertoire .melody {
+    grid-column: 1 / -1;
+  }
+  .melody .lessons {
+    columns: 2;
+    column-gap: 40px;
+  }
+  .melody .lessons li {
+    break-inside: avoid;
+  }
+}
+@media (min-width: 1100px) {
+  .repertoire {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .repertoire .melody:not(:only-child) {
+    grid-column: span 2;
+  }
+  .melody:only-child .lessons {
+    columns: 3;
+  }
+}
+
+/* The songs, each with its first bars. */
+.tunes {
+  display: grid;
+  gap: 28px clamp(20px, 3vw, 40px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tunes a {
+  display: block;
+  text-decoration: none;
+}
+.tunes .score {
+  margin-bottom: 8px;
+}
+.tunes .name {
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.18em;
+}
+.tunes a:hover .name {
+  text-decoration-thickness: 2px;
+}
+.tunes .from {
+  margin: 0;
+  color: var(--ft-dim);
+  font-size: var(--text-ui);
+}
+.level > h3 {
+  margin: 36px 0 14px;
+  color: var(--ft-dim);
+  font-size: var(--text-title);
+  font-weight: 550;
+}
+.level > h2 + h3 {
+  margin-top: 8px;
+}
+.credits {
+  padding-left: 1.15em;
+  color: var(--ft-dim);
+  font-size: var(--text-ui);
+}
+#free p,
+.credits {
+  max-width: 44rem;
+}
+
 .toc {
   display: flex;
   flex-wrap: wrap;
@@ -317,24 +784,54 @@ dl {
   justify-content: center;
   min-height: var(--tap);
   min-width: var(--tap);
-  padding: 0 12px;
-  border: 1px solid var(--border);
+  padding: 4px 14px;
+  border: 1px solid var(--ft-rule);
   border-radius: 999px;
-  background: var(--card);
   color: var(--text);
   font-size: var(--text-ui);
+  font-weight: 600;
   text-decoration: none;
+}
+.toc a:hover {
+  background: var(--paper);
 }
 .level,
 .unit,
-.term {
-  scroll-margin-top: 12px;
+.term,
+.tunes li {
+  scroll-margin-top: 16px;
 }
-.level > h2 {
-  margin-top: 48px;
+.read .level > h2 {
+  margin-top: 56px;
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
-/* Where a lesson sits. */
+/* ─── A theory lesson ──────────────────────────────────────────────────── */
+.card {
+  margin: 24px 0;
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+.card ul {
+  padding-left: 1.25em;
+}
+.card li + li {
+  margin-top: 6px;
+}
+/* A concept the app lets you hear and play. */
+.try {
+  padding-left: 12px;
+  border-left: 2px solid var(--ft-rule);
+  color: var(--ft-dim);
+  font-size: var(--text-ui);
+}
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
@@ -351,7 +848,7 @@ dl {
 .crumbs li + li::before {
   content: '›';
   padding: 0 6px;
-  color: var(--text-dim);
+  color: var(--ft-dim);
 }
 .crumbs a {
   display: inline-flex;
@@ -359,7 +856,6 @@ dl {
   min-height: var(--tap);
   min-width: var(--tap);
 }
-
 .tasks {
   padding-left: 1.25em;
 }
@@ -376,7 +872,7 @@ dl {
 .songs li + li {
   margin-top: 0 !important;
   padding-top: 10px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--ft-rule);
 }
 .songs li {
   padding-bottom: 10px;
@@ -386,21 +882,21 @@ dl {
 }
 .artist,
 .songs p {
-  color: var(--text-muted);
+  color: var(--ft-dim);
 }
 .songs p {
   margin: 2px 0 0;
   font-size: var(--text-ui);
 }
 
-/* Previous / next lesson. */
+/* Previous / next. */
 .pager {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 32px;
+  margin-top: 48px;
   padding-top: 16px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--ft-rule);
 }
 .pager a {
   display: block;
@@ -415,48 +911,37 @@ dl {
 }
 .pager .pl {
   display: block;
-  color: var(--text-muted);
+  color: var(--ft-dim);
   font-size: var(--text-ui);
 }
 .pager .pt {
   display: block;
-  color: var(--accent-text);
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
-/* The landing page. */
-.hero {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.inside {
-  padding-left: 1.25em;
-}
-.inside li + li {
-  margin-top: 10px;
-}
-
 /* The glossary. */
 .terms {
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--ft-rule);
 }
 .term {
   padding: 16px 0 8px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--ft-rule);
 }
 .term dt {
   margin: 0;
 }
 .term dfn {
+  font-family: var(--font-serif);
   font-size: var(--text-title);
   font-style: normal;
   font-weight: 600;
 }
 .term dd {
   margin: 4px 0 0;
+  color: var(--text);
 }
 .term dd p {
   margin: 0 0 8px;
@@ -472,15 +957,16 @@ dl {
 }
 
 .foot {
-  border-top: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  border-top: 1px solid var(--ft-rule);
+  color: var(--ft-dim);
   font-size: var(--text-ui);
 }
 .foot .wrap {
-  padding-top: 16px;
+  padding-top: 20px;
   padding-bottom: 32px;
 }
 .foot p {
+  max-width: 50rem;
   margin: 0;
 }
 /* The feedback form (2026-11-14): a link on its own line, so a full tap target. */
@@ -491,4 +977,56 @@ dl {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+}
+
+/* ─── On paper: what is read, without the ways to press ─────────────────── */
+@media print {
+  :root {
+    --gap: 32px;
+  }
+  .top-nav,
+  .langs,
+  .open,
+  .toc,
+  .pager,
+  .last,
+  .see,
+  .feedback {
+    display: none;
+  }
+  main.wrap {
+    max-width: none;
+  }
+  .steps {
+    column-gap: 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tunes,
+  .parts,
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grades > li {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    padding: 16px 0;
+  }
+  .grades figure {
+    grid-column: 3;
+  }
+  .tunes li,
+  .grades > li,
+  .lessons li,
+  .steps li,
+  .faq > div,
+  .skills section,
+  figure {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  a {
+    color: inherit;
+  }
 }

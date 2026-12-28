@@ -25,11 +25,24 @@ export default function PageLesson() {
           />
         ),
         two: (props) => (
+          <ReadLine {...props} label={line + 2} {...HANS[1]} won={w('And another', 'E outra', 'Y otra')} />
+        ),
+        three: (props) => (
           <ReadLine
             {...props}
-            label={line + 2}
-            {...HANS[1]}
-            won={w('And another', 'E outra', 'Y otra')}
+            label={line + 3}
+            ask={w(
+              'Now one with repeated notes',
+              'Agora uma com notas repetidas',
+              'Ahora una con notas repetidas',
+            )}
+            {...HANS[2]}
+            won={w('You know every line', 'Já conheces as linhas todas', 'Ya conoces todas las líneas')}
+            wonCopy={w(
+              'The fourth is the second again.',
+              'A quarta é a segunda outra vez.',
+              'La cuarta es la segunda otra vez.',
+            )}
           />
         ),
         time: (props) => (
@@ -45,6 +58,7 @@ export default function PageLesson() {
             {...props}
             label={w('The whole page', 'A página inteira', 'La página entera')}
             ask={w('Play all four lines', 'Toca as quatro linhas', 'Toca las cuatro líneas')}
+            copy={w('Line 4 is line 2 again.', 'A linha 4 é igual à 2.', 'La línea 4 es igual a la 2.')}
             {...WHOLE}
             lines={HANS.map((l) => l.notes.length)}
             won={w('You read a whole tune', 'Leste uma melodia inteira', 'Has leído una melodía entera')}

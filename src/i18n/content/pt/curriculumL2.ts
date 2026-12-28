@@ -335,7 +335,7 @@ const curriculumL2: CurriculumLevelOverlay = {
         {
           title: 'Síncopa',
           explanation:
-            'A síncopa coloca acentos onde o ouvido não os espera — em tempos fracos ou entre tempos. Em vez de UM-dois-TRES-quatro, um ritmo sincopado pode acentuar o "e" do tempo 2: um-dois-E-três-quatro. Este deslocamento cria tensão rítmica e energia. A síncopa é a força motriz do jazz, funk, música latina e praticamente toda a música popular. Sem ela, o ritmo é previsível; com ela, o ritmo ganha vida.',
+            'A síncopa coloca acentos onde o ouvido não os espera — em tempos fracos ou entre tempos. Em vez de UM-dois-TRÊS-quatro, um ritmo sincopado pode acentuar o "e" do tempo 2: um-dois-E-três-quatro. Este deslocamento cria tensão rítmica e energia. A síncopa é a força motriz do jazz, funk, música latina e praticamente toda a música popular. Sem ela, o ritmo é previsível; com ela, o ritmo ganha vida.',
           tryThisLabel: 'Ouve o acento cair entre os tempos',
         },
         {

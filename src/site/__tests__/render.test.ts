@@ -7,12 +7,13 @@ import { queryLabel } from '../../utils/queryLabel';
 import i18n from '../../i18n';
 import type { CurriculumLevel, CurriculumModule } from '../../core/types/curriculum';
 import { siteLessons, SITE_LANGS, type SiteLang } from '../content';
-import { buildSite, ORIGIN, sitePath, STYLESHEET, appUrl, lessonTitle, TITLE_WITH_NAME_MAX, type Site, type SitePage } from '../render';
+import { buildSite, ORIGIN, sitePath, appUrl, lessonTitle, TITLE_WITH_NAME_MAX, type Site, type SitePage } from '../render';
 import { checkSite, textOf, type SiteFiles } from '../check';
 import { ANALYTICS_SCRIPT } from '../analytics';
 import { rawQueryTokens } from '../html';
 import { NEW_STRINGS } from '../strings';
 import type { SlugRegistry } from '../slugs';
+import { PAGE_COUNT, servedFiles } from './served';
 
 /**
  * The generator's whole output, in memory: every page of every kind in every
@@ -21,7 +22,6 @@ import type { SlugRegistry } from '../slugs';
  * the text of sample pages against what the app's own loader returns.
  */
 const SLUGS = registry as SlugRegistry;
-const publicFiles = Object.keys(import.meta.glob('../../../public/**/*', { query: '?url', import: 'default', eager: true })).map((f) => f.replace('../../../public', ''));
 
 let site: Site;
 let files: SiteFiles;
@@ -36,7 +36,7 @@ beforeAll(() => {
     pages: new Map(site.pages.map((p) => [p.path, p.html])),
     sitemap: site.sitemap,
     home: indexHtml,
-    files: new Set(['/', STYLESHEET, ...publicFiles]),
+    files: new Set(servedFiles()),
   };
 });
 
@@ -49,14 +49,14 @@ const forbidden = () => {
 };
 
 describe('the whole output', () => {
-  it('passes every check: 136 × 3 lessons, 3 indexes, 3 glossaries, 3 landings; links, anchors, twins, sitemap, JSON-LD, size, markup', () => {
+  it('passes every check: the landing pages, the course, its grades and songs, 136 × 3 theory lessons, the indexes, the glossaries; links, anchors, twins, sitemap, JSON-LD, size, markup', () => {
     const tokens = forbidden();
     expect([...tokens.values()].flat().length).toBeGreaterThan(300); // the raw-marker check has something to look for
     const report = checkSite(files, { lessons: 136, slugs: SLUGS, forbidden: tokens });
     expect(report.problems).toEqual([]);
-    expect(report.counts).toEqual({ landing: 3, index: 3, lesson: 408, glossary: 3 });
+    expect(report.counts).toEqual({ landing: 3, course: 3, grade: 15, songs: 3, index: 3, lesson: 408, glossary: 3 });
     expect(report.links).toBeGreaterThan(5000);
-    expect(site.pages).toHaveLength(417);
+    expect(site.pages).toHaveLength(PAGE_COUNT);
   });
 });
 
@@ -170,7 +170,7 @@ describe('the head of every page', () => {
       const ld = JSON.parse(d.querySelector('script[type="application/ld+json"]')!.textContent!);
       expect(ld).toMatchObject({ '@type': 'WebApplication', isAccessibleForFree: true, applicationCategory: 'EducationalApplication', inLanguage: ['en', 'pt-PT', 'es-ES'] });
       expect(d.querySelector('link[hreflang="x-default"]')?.getAttribute('href')).toBe(`${ORIGIN}/`);
-      expect(d.querySelector('a.button')?.getAttribute('href')).toBe(appUrl(lang));
+      expect(d.querySelector('a.button')?.getAttribute('href')).toBe(`https://fermatina.com/?try=tune&lang=${lang}`);
       expect(appUrl(lang)).toBe(`https://fermatina.com/?lang=${lang}`);
     }
     const home = new DOMParser().parseFromString(indexHtml, 'text/html');
@@ -180,19 +180,16 @@ describe('the head of every page', () => {
     expect(home.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(`${ORIGIN}/og.png`);
   });
 
-  it('the landing pages: the reviewed title; a description of whole sentences; "What is inside" as bold names, no colon', () => {
+  it('the landing pages: the title; what it is, in whole sentences, and never that the pages work offline; the tools as bold names, no colon', () => {
     const want = {
-      en: { title: 'Fermatina: learn music theory on a piano or guitar in your browser', description: 'Learn how music works, on a piano or guitar you can play right here. Free. No account.', names: ['Lessons', 'Explore', 'Theory', 'Quiz', 'Tuner', 'Metronome'] },
-      pt: { title: 'Fermatina: aprende teoria musical num piano ou numa guitarra', description: 'Aprende como funciona a música, num piano ou numa guitarra que podes tocar aqui mesmo. Grátis. Sem conta.', names: ['Aulas', 'Explorar', 'Teoria', 'Quiz', 'Afinador', 'Metrónomo'] },
-      es: { title: 'Fermatina: aprende teoría musical en un piano o una guitarra', description: 'Aprende cómo funciona la música, en un piano o una guitarra que puedes tocar aquí mismo. Gratis. Sin cuenta.', names: ['Lecciones', 'Explorar', 'Teoría', 'Quiz', 'Afinador', 'Metrónomo'] },
+      en: { title: 'Fermatina: learn to read and play music on piano or guitar', description: 'Learn to read and play music on the piano or the classical guitar, from the first note to grade 5. Free. No account, no ads. The app works offline.', names: ['Quiz', 'Tuner', 'Metronome'] },
+      pt: { title: 'Fermatina: aprende a ler e a tocar música, piano ou guitarra', description: 'Aprende a ler e a tocar música no piano ou na guitarra clássica, da primeira nota ao grau 5. Grátis. Sem conta nem anúncios. A app funciona offline.', names: ['Quiz', 'Afinador', 'Metrónomo'] },
+      es: { title: 'Fermatina: aprende a leer y tocar música, piano o guitarra', description: 'Aprende a leer y tocar música en el piano o la guitarra clásica, de la primera nota al grado 5. Gratis. Sin cuenta ni anuncios. La app funciona sin conexión.', names: ['Quiz', 'Afinador', 'Metrónomo'] },
     } as const;
     for (const lang of SITE_LANGS) {
       const d = doc(`/${lang}/`);
       expect(d.title).toBe(want[lang].title);
-      const description = d.querySelector('meta[name="description"]')!.getAttribute('content')!;
-      // Since 2026-11-18 (audit A17) the pages' own footer follows the tagline; its offline sentence is too long to fit, so it is left out whole.
-      expect(description).toBe(want[lang].description);
-      expect(description).toMatch(/\.$/);
+      expect(d.querySelector('meta[name="description"]')!.getAttribute('content')).toBe(want[lang].description);
       const items = [...d.querySelectorAll('ul.inside li')];
       expect(items.map((li) => text(li.querySelector('strong')))).toEqual(want[lang].names);
       for (const li of items) {
@@ -201,8 +198,8 @@ describe('the head of every page', () => {
         expect(rest.slice(0, 20), text(li)).not.toMatch(/^[^ ]+: /);
       }
     }
-    expect(text(doc('/en/').querySelectorAll('ul.inside li')[5])).toBe('Metronome Steady clicks from 30 to 240 beats a minute, with 2, 3, 4 or 6 beats in a bar.');
-    expect(text(doc('/pt/').querySelectorAll('ul.inside li')[5])).toBe('Metrónomo Cliques regulares de 30 a 240 pulsações por minuto, com 2, 3, 4 ou 6 pulsações por compasso.');
+    expect(text(doc('/en/').querySelectorAll('ul.inside li')[2])).toBe('Metronome Steady clicks from 30 to 240 beats a minute, with 2, 3, 4 or 6 beats in a bar.');
+    expect(text(doc('/pt/').querySelectorAll('ul.inside li')[2])).toBe('Metrónomo Cliques regulares de 30 a 240 pulsações por minuto, com 2, 3, 4 ou 6 pulsações por compasso.');
   });
 
   it('the glossary\'s description opens on the word people type, its count computed', () => {
@@ -246,11 +243,11 @@ describe('the index, the glossary and the sitemap', () => {
     expect(text(d.getElementById('relative-key')?.querySelector('dfn'))).toBe('Tonalidad relativa');
   });
 
-  it('the sitemap is XML: the home and all 417 pages, each with its four alternates', () => {
+  it('the sitemap is XML: the home and every page, each with its four alternates', () => {
     const xml = new DOMParser().parseFromString(site.sitemap, 'application/xml');
     expect(xml.querySelector('parsererror')).toBeNull();
     const urls = [...xml.getElementsByTagName('url')];
-    expect(urls).toHaveLength(418);
+    expect(urls).toHaveLength(PAGE_COUNT + 1);
     expect(urls[0].getElementsByTagName('loc')[0].textContent).toBe('https://fermatina.com/');
     for (const u of urls) expect(u.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')).toHaveLength(4);
   });

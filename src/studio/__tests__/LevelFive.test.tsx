@@ -197,7 +197,7 @@ describe('By ear alone', () => {
 describe('Work out a tune', () => {
   it('is written down as it is found, and never before', async () => {
     open('work', 'one');
-    expect(staff()).toBe('Staff: key signature: 1 flat. ?, ?, ?, ?, ?, ?');
+    expect(staff()).toBe('Staff: treble clef. key signature: 1 flat. ?, ?, ?, ?, ?, ?');
     await click('Listen');
     expect(heard()).toEqual(up(BIRTHDAY[0].notes));
     await press(60, 60);

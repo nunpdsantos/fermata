@@ -5,7 +5,7 @@
  * upper voice and the thumb the lower one, on the same staff.
  */
 import type { TimedNote } from '../../core/services/audio';
-import { mod, tone } from '../music';
+import { mod, tone } from '../pitch';
 import type { Sign } from './glyphs';
 import type { Head, Written } from './layOut';
 import { barAt, countedIn, cutIn, exact, LAGS, starts, type Judged, type Score } from './pulse';

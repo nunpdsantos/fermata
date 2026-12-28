@@ -122,6 +122,34 @@ describe('an exercise, left half-way', () => {
     await click(/Back/);
     expect(app.useFront.getState().left).toEqual({});
   });
+  it('what goes wrong once it has been done is not of the next time', async () => {
+    const app = await reload();
+    const { Slips } = await import('../lesson/place');
+    const { useContext } = await import('react');
+    const One = ({ done }: { done: () => void }) => {
+      const slip = useContext(Slips);
+      return (
+        <>
+          <h1>one</h1>
+          <button onClick={slip}>wrong</button>
+          <button onClick={done}>right</button>
+        </>
+      );
+    };
+    const go = () => render(<app.Practice id="read.bass" player={player} screens={{ one: One }} />);
+    const { dayOf } = await import('../front/dayPlan');
+    go();
+    for (let i = 0; i < 4; i++) await click('wrong');
+    await click('right');
+    await click('wrong');
+    cleanup();
+    act(() => app.useFront.setState({ when: { 'read.bass': [dayOf() - 3, 1] } }));
+    localStorage.clear();
+    go();
+    await click('right');
+    // Without a fault it waits longer than last time.
+    expect(app.useFront.getState().when['read.bass']).toEqual([dayOf(), 2]);
+  });
   it('gone past to its end begins again; one that has fewer screens now opens at its last', async () => {
     const app = await reload();
     render(<app.Practice id="read.bass" player={player} screens={screens} />);

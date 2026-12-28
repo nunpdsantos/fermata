@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { NEW_STRINGS } from '../src/site/strings';
+import { PUBLIC_WORDS } from '../src/site/publicWords';
 import { CLASSIC_ONLY } from './helpers/welcome';
 
 /**
@@ -16,7 +16,7 @@ import { CLASSIC_ONLY } from './helpers/welcome';
  *  1. the page says it, and no longer says the old sentence;
  *  2. visiting the reading page alone installs nothing: offline, neither the
  *     page nor the app opens;
- *  3. online, open Fermatina once (the landing page's "Open Fermatina",
+ *  3. online, open Fermatina once (the landing page's button,
  *     taken on this run's own server), and the app then opens offline — the
  *     reading pages still do not.
  * Offline = every request refused, the worker's own included, and no HTTP
@@ -86,14 +86,14 @@ test('from a fresh visit to a lesson page: nothing works offline; after opening 
   expect(foot, 'the page promises what a visit to it does not give').not.toContain(OLD.en);
   expect(foot).toContain(FOOT.en);
 
-  // 3. Online, open Fermatina once, as the page says: its landing page's "Open Fermatina".
+  // 3. Online, open Fermatina once, as the page says: with its landing page's button.
   await page.goto('/en/');
-  const button = page.locator('p.open a.button');
-  await expect(button).toHaveText(NEW_STRINGS.en.openApp);
+  const button = page.locator('p.open a.button').first();
+  await expect(button).toHaveText(PUBLIC_WORDS.en.start);
   const href = await button.getAttribute('href');
-  expect(href).toBe('https://fermatina.com/?lang=en');
-  await page.goto(new URL(href!).search ? `/${new URL(href!).search}` : '/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Fermatina' })).toBeVisible(); // the start screen
+  expect(href).toBe('https://fermatina.com/?try=tune&lang=en');
+  await page.goto(`/${new URL(href!).search}`);
+  await expect(page.locator('.ft-piano, .ft-key, .ft-board').first()).toBeVisible(); // the first tune
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
   // The worker has stored the app (its page and entry script) before we go offline.
   await expect.poll(async () => page.evaluate(async () => {

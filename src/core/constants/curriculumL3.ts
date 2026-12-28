@@ -207,11 +207,11 @@ const l3u9m4: CurriculumModule = {
   levelId: 'l3',
   title: 'Diatonic Seventh Chords in Minor',
   subtitle:
-    'Harmonic minor\u2019s seventh chord landscape — from the haunting i(m\u03947) to the explosive viio7',
+    'Harmonic minor\u2019s seventh chord landscape — from the haunting i(m\u03947) to the explosive vii°7',
   objectives: [
     'Build seventh chords on every degree of the harmonic minor scale',
     'Identify the distinct qualities created by the raised seventh degree',
-    'Understand the role of V7, viio7, and ii\u00f87 as the dominant-family chords in minor',
+    'Understand the role of V7, vii°7, and ii\u00f87 as the dominant-family chords in minor',
   ],
   concepts: [
     {
@@ -225,14 +225,14 @@ const l3u9m4: CurriculumModule = {
     {
       title: 'The Complete Diatonic Seventh Pattern in Minor',
       explanation:
-        'In A harmonic minor the seventh chords on each degree are: i(m\u03947) on A (A-C-E-G\u266F), ii\u00f87 on B (B-D-F-A), III+maj7 on C (C-E-G\u266F-B), iv7 on D (D-F-A-C), V7 on E (E-G\u266F-B-D), VImaj7 on F (F-A-C-E), viio7 on G\u266F (G\u266F-B-D-F). The critical chords are V7 (dominant function, same as in major), viio7 (fully diminished, intensified dominant), and ii\u00f87 (the characteristic pre-dominant sonority in minor).',
+        'In A harmonic minor the seventh chords on each degree are: i(m\u03947) on A (A-C-E-G\u266F), ii\u00f87 on B (B-D-F-A), III+maj7 on C (C-E-G\u266F-B), iv7 on D (D-F-A-C), V7 on E (E-G\u266F-B-D), VImaj7 on F (F-A-C-E), vii°7 on G\u266F (G\u266F-B-D-F). The critical chords are V7 (dominant function, same as in major), vii°7 (fully diminished, intensified dominant), and ii\u00f87 (the characteristic pre-dominant sonority in minor).',
       tryThisQuery: 'Bm7b5',
       tryThisLabel: 'Hear Bm7b5 — the ii\u00f87 chord in A minor',
     },
     {
       title: 'The ii\u00f87-V7-i Progression in Minor',
       explanation:
-        'The minor-key counterpart to the major ii-V-I: ii\u00f87-V7-i. In A minor: Bm7b5-E7-Am. The half-diminished ii\u00f87 has a darker, more restless quality than the minor seventh ii7 of major keys. Combined with V7 (which contains the raised leading tone G\u266F), this progression drives towards the minor tonic with an intensity that the major-key version cannot match. The viio7 can substitute for V7, adding even more tension.',
+        'The minor-key counterpart to the major ii-V-I: ii\u00f87-V7-i. In A minor: Bm7b5-E7-Am. The half-diminished ii\u00f87 has a darker, more restless quality than the minor seventh ii7 of major keys. Combined with V7 (which contains the raised leading tone G\u266F), this progression drives towards the minor tonic with an intensity that the major-key version cannot match. The vii°7 can substitute for V7, adding even more tension.',
       tryThisQuery: 'E7',
       tryThisLabel:
         'Hear E7 — the V7 in A minor with the raised leading tone G\u266F',
@@ -253,7 +253,7 @@ const l3u9m4: CurriculumModule = {
     {
       id: 'l3u9m4t3',
       instruction:
-        "Play 'G#dim7' — the viio7 in A harmonic minor. Like Cdim7, it is fully diminished with all minor-third intervals. It functions as an intensified dominant that can substitute for V7 in minor keys",
+        "Play 'G#dim7' — the vii°7 in A harmonic minor. Like Cdim7, it is fully diminished with all minor-third intervals. It functions as an intensified dominant that can substitute for V7 in minor keys",
       query: 'G#dim7',
     },
   ],
@@ -315,7 +315,7 @@ const l3u10m1: CurriculumModule = {
     {
       id: 'l3u10m1t3',
       instruction:
-        'Write an F major triad in SATB with proper doubling: double the root F. Then write a viio (Bdim) triad — here double the third (D), not the root, because B is the leading tone and the root of a diminished chord is unstable',
+        'Write an F major triad in SATB with proper doubling: double the root F. Then write a vii° (Bdim) triad — here double the third (D), not the root, because B is the leading tone and the root of a diminished chord is unstable',
     },
   ],
   prerequisites: ['l3u9m4'],
@@ -516,7 +516,7 @@ const l3u11m1: CurriculumModule = {
     {
       title: 'Authentic Cadences — Perfect and Imperfect',
       explanation:
-        'The perfect authentic cadence (PAC) is V(7) to I, both in root position, with the soprano landing on scale degree 1. It is the strongest harmonic arrival — a full stop. The imperfect authentic cadence (IAC) also moves V to I but weakens the closure: one chord may be inverted, or the soprano lands on the 3rd or 5th of I instead of the root, or viio6 substitutes for V (leading-tone IAC). An IAC functions like a comma rather than a period.',
+        'The perfect authentic cadence (PAC) is V(7) to I, both in root position, with the soprano landing on scale degree 1. It is the strongest harmonic arrival — a full stop. The imperfect authentic cadence (IAC) also moves V to I but weakens the closure: one chord may be inverted, or the soprano lands on the 3rd or 5th of I instead of the root, or vii°6 substitutes for V (leading-tone IAC). An IAC functions like a comma rather than a period.',
       tryThisQuery: 'G7',
       tryThisLabel:
         'Hear G7 to C twice: a perfect ending with C at the top, then an imperfect one with E at the top',

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useWords } from '../words';
 import { after } from './excerpt';
-import { EARNED, type SongId } from './course';
-import { showSong, useFront } from './front';
+import { EARNED, lessonsIn, type SongId } from './course';
+import { isToday, openHome, showSong, useCourse, useFront, useSteps } from './front';
+import { PRACTICES, type Grade } from '../practice/skills';
 import { useLesson } from '../lesson/place';
 
 /** The lesson that teaches the last of what it needs has been done. */
@@ -11,15 +12,30 @@ export const useEarned = () => {
   return (id: SongId) => !!places[EARNED[id]].done;
 };
 
+/** Of a grade's lessons and exercises, how many have been done, and how many there are. */
+export function useGraded() {
+  const { done } = useCourse();
+  const steps = useSteps();
+  return (g: Grade) => {
+    // What the grade asks for, its review too; what is extra counts on its own list.
+    const [lessons, own] = [lessonsIn(g), PRACTICES.filter((s) => s.grade === g && !s.extra)];
+    return [
+      lessons.filter(done).length + own.filter((s) => steps[s.id]).length,
+      lessons.length + own.length,
+    ] as const;
+  };
+}
 export interface Going {
   label: string;
   go: () => void;
 }
-/** Where a piece leads once it has been played: to the next one of its shelf still to play, or to the list. */
+/** Where a piece leads once it has been played: home, if it was one of today's things; else to the next one of its shelf still to play, or to the list. */
 export function useNext(id: SongId, shelf: readonly SongId[]): Going {
   const { w } = useWords();
   const known = useFront((s) => s.known);
   const next = after(id, shelf, known);
+  useFront((s) => s.today);
+  if (isToday(id)) return { label: w('Done', 'Concluir', 'Terminar'), go: openHome };
   return next
     ? {
         label: w('Next song', 'Outra canção', 'Otra canción'),

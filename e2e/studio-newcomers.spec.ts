@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { allTools, on, visit } from './helpers/studioLessons';
+import { allTools, door, on, visit } from './helpers/studioLessons';
 
 /**
  * What five simulated newcomers fell over on 26 December 2026: the search did
@@ -92,8 +92,9 @@ for (const [lang, w, h, words] of [
     const { context, page, errors } = await visit(browser, '/', { lang, w, h });
     await finished(page, ['high']);
     await page.goto('/');
-    const quiz = page.locator('.ft-more').getByRole('button', { name: words.quiz, exact: true });
+    const quiz = page.locator('.ft-topics').getByRole('button', { name: words.quiz, exact: true });
     const intro = page.getByTestId('drill-intro');
+    await door(page, 3).click();
     await quiz.click();
     await expect(intro.getByTestId('drill-follow-empty')).toContainText(words.first);
     await expect(intro.getByRole('button', { name: words.start, exact: true })).toHaveCount(0);
@@ -102,6 +103,7 @@ for (const [lang, w, h, words] of [
 
     await finished(page, ['high', 'scale', 'sign']);
     await page.goto('/');
+    await door(page, 3).click();
     await quiz.click();
     const start = intro.getByRole('button', { name: words.start, exact: true });
     await expect(start).toBeInViewport({ ratio: 1 });

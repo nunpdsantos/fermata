@@ -319,7 +319,7 @@ export const FretboardString = memo(function FretboardString({
       role="button"
       aria-label={isMuted
         ? t('fretboard.mutedStringLabel', { string: 6 - stringIdx })
-        : openSpoken ? `${t('fretboard.openStringLabel', { note: openLabel })}, ${openSpoken}` : t('fretboard.openStringLabel', { note: openLabel })}
+        : openSpoken ? `${t('fretboard.openStringLabel', { note: openLabel, string: 6 - stringIdx })}, ${openSpoken}` : t('fretboard.openStringLabel', { note: openLabel, string: 6 - stringIdx })}
       data-open-string=""
       data-keyboard-cell={openKeyboard || undefined}
       data-focus-note={openFocus || undefined}

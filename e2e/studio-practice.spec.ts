@@ -1,8 +1,9 @@
-import { test, expect, type Browser, type Page } from '@playwright/test';
-import { answerAll, CHOICES, main, next, on, perform, ready, type Opts, visit } from './helpers/studioLessons';
+import { test, expect, type Browser } from '@playwright/test';
+import { SKILLS, stepsIn, type Grade } from '../src/studio/practice/skills';
+import { answerAll, CHOICES, main, next, on, perform, ready, skill, type Opts, visit } from './helpers/studioLessons';
 
 /**
- * Reading, rhythm, ear, singing, and chords and scales, the five skills under the lessons at home:
+ * Reading, rhythm, ear, singing, chords and scales, and hands, the six skills of the course:
  * the steps of each in four grades, made fresh every time. That what is made is
  * good to play is checked in src/studio/__tests__/practiceMake.test.ts and
  * makeHeard.test.ts; singing with a voice is in studio-voice.spec.ts.
@@ -18,14 +19,10 @@ async function open(browser: Browser, size: Opts = {}) {
   await on(v.page, 'home');
   return v;
 }
-const skill = async (page: Page, i: number) => {
-  await page.locator('.ft-line').nth(i).click();
-  await on(page, 'skill');
-};
 /** The third and the fourth by themselves: two together take a test as long as it may. */
 const GRADES = [[1, 2], [3], [4], [5]] as const;
 for (const size of SIZES)
-  for (const [i, name] of [[1, 'reading'], [2, 'rhythm'], [3, 'ear'], [4, 'singing'], [5, 'chords and scales']] as const)
+  for (const [i, name] of [[0, 'reading'], [1, 'rhythm'], [2, 'ear'], [3, 'singing'], [4, 'chords and scales'], [5, 'hands']] as const)
     for (const grades of GRADES)
     test(`${name}, grade ${grades.join(' and ')}: every step fits and reads well: ${size.lang} ${size.w ?? 390}×${size.h ?? 664}${size.how ? ', ' + size.how : ''}`, async ({ browser }) => {
       test.setTimeout(180_000);
@@ -37,7 +34,7 @@ for (const size of SIZES)
       let helped = 0;
       for (const grade of grades) {
         await page.locator('.ft-grades button').nth(grade - 1).click();
-        await look(`the steps of grade ${grade}`);
+        await look(`the steps of grade ${grade}`, true);
         // Each with the oval of a note; under the ear's last ones there is a way to a theory lesson as well.
         const own = page.locator('.ft-steps button:has(> i)');
         const count = await own.count();
@@ -66,19 +63,19 @@ for (const size of SIZES)
         // Gone past, none of them is done.
         await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
-      // Reading has one more from the third grade on: for two hands.
-      expect(steps).toBe(4 * grades.length + (name === 'reading' && grades[0] > 2 ? 1 : 0));
-      // Where the ear answers there is none.
-      expect(helped > 0).toBe(name !== 'ear');
+      const all = grades.reduce((n, grade) => n + stepsIn(SKILLS[i], grade as Grade).length, 0);
+      expect(steps).toBe(all);
+      // Where the ear answers there is none, but where one's own answer is played.
+      expect(helped > 0).toBe(true);
       expect(v.errors).toEqual([]);
       await v.context.close();
     });
 
-test('a step is done once its last rhythm is tapped, and its note is filled at home, after a reload too', async ({ browser }) => {
+test('a step is done once its last rhythm is tapped, and is counted in the list, after a reload too', async ({ browser }) => {
   test.setTimeout(120_000);
   const v = await open(browser);
   const { page, look } = v;
-  await skill(page, 2);
+  await skill(page, 1);
   await page.locator('.ft-go').click();
   await main(page).click();
   await ready(page);
@@ -105,18 +102,22 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
   await expect(page.locator('.ft-frame h1')).toHaveText('Eighth notes');
   await page.goBack();
   for (const again of [false, true]) {
-    if (again) await page.reload();
-    await on(page, 'home');
+    if (again) {
+      await page.reload();
+      await on(page, 'home');
+      await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+    }
+    await on(page, 'drills');
     await expect(page.getByRole('button', { name: 'Rhythm, 1 of 5' })).toBeVisible();
   }
   expect(v.errors).toEqual([]);
   await v.context.close();
 });
 
-test('Back goes from a step to its skill and then home; "Home" goes there at once', async ({ browser }) => {
+test('Back goes from a step to its skill, to all of them and then home; "Home" goes there at once', async ({ browser }) => {
   const v = await open(browser);
   const { page } = v;
-  await skill(page, 1);
+  await skill(page, 0);
   await page.locator('.ft-grades button').nth(1).click();
   await page.locator('.ft-steps button').nth(1).click();
   await on(page, 'meet');
@@ -127,7 +128,9 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   await page.locator('.ft-steps button').nth(1).click();
   await page.locator('#tab-home').click();
   await on(page, 'home');
-  await skill(page, 1);
+  await skill(page, 0);
+  await page.locator('.ft-foot button').first().click();
+  await on(page, 'drills');
   await page.locator('.ft-foot button').first().click();
   await on(page, 'home');
   await v.context.close();
@@ -146,7 +149,7 @@ for (const how of ['piano', 'guitar'])
       const [, way, wide] = words.match(/Go (up|down) a (half|whole) step/)!;
       return (way === 'up' ? 1 : -1) * (wide === 'half' ? 1 : 2);
     };
-    await skill(page, 5);
+    await skill(page, 4);
     await page.locator('.ft-steps button').first().click();
     for (const step of ['up', 'down']) {
       await on(page, step);

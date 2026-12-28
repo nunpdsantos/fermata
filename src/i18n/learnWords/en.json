@@ -41,7 +41,7 @@
   "library": {
     "title": "Theory library",
     "subtitle": "Lessons to read beside the course, in any order. They are counted apart from it.",
-    "total": "{{done}} of {{count}} theory lessons",
+    "total": "{{done}} of {{count}} main theory lessons",
     "goOn": "Continue theory",
     "crumb": "Theory"
   },

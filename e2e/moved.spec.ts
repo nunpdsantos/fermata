@@ -465,7 +465,7 @@ test('robots.txt and sitemap.xml are served as files; the page names https://fer
   }
   await page.goto('/');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://fermatina.com/');
-  await expect(page).toHaveTitle(/^Fermatina — /);
+  await expect(page).toHaveTitle(/^Fermatina: /);
 });
 
 test('on the build, a page the service worker controls still gets robots.txt and sitemap.xml, not the app; neither is precached', async ({ page, request }) => {

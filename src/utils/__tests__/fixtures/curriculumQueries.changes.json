@@ -216,4 +216,5 @@
 "pt l7u23m3 task0.instruction#1":{"finding":"A25","q":["C lydian dominant","F lydian dominant"],"res":["scale C lydian_dominant","scale F lydian_dominant"],"fx":["scale explore C lydian_dominant none","scale explore F lydian_dominant none"]},
 "pt l7u23m3 task0.instruction#2":{"finding":"A25","q":["C altered scale","B altered scale"],"res":["scale C altered","scale B altered"],"fx":["scale explore C altered none","scale explore B altered none"]},
 "es l7u23m3 task0.instruction#1":{"finding":"A25","q":["C lydian dominant","F lydian dominant"],"res":["scale C lydian_dominant","scale F lydian_dominant"],"fx":["scale explore C lydian_dominant none","scale explore F lydian_dominant none"]},
-"es l7u23m3 task0.instruction#2":{"finding":"A25","q":["C altered scale","B altered scale"],"res":["scale C altered","scale B altered"],"fx":["scale explore C altered none","scale explore B altered none"]}}
+"es l7u23m3 task0.instruction#2":{"finding":"A25","q":["C altered scale","B altered scale"],"res":["scale C altered","scale B altered"],"fx":["scale explore C altered none","scale explore B altered none"]},
+"en l8u26m2 task1.instruction#0":{"finding":"spelling","q":["Pathetique","Pathétique"]}}

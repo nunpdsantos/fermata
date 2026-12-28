@@ -264,13 +264,13 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Formas de rondó: cinco partes, sete partes e rondó-sonata',
           explanation:
-            'A forma de rondó apresenta um estribilho recorrente (A) alternando com episódios contrastantes: rondó de cinco partes (A-B-A-C-A), de sete partes (A-B-A-C-A-B-A ou A-B-A-C-A-D-A). O estribilho regressa tipicamente na tónica de cada vez, proporcionando estabilidade estrutural. O rondó-sonata hibrida as duas formas — A-B-A-desenvolvimento-A-B-A — combinando a clareza estrutural do rondó com a ambição desenvolvimental da sonata. A secção B regressa na tónica durante a segunda metade, espelhando a resolução tonal da forma-sonata. Este híbrido domina os finais do período clássico.',
+            'A forma de rondó apresenta um estribilho recorrente (A) alternando com episódios contrastantes: rondó de cinco partes (A-B-A-C-A), de sete partes (A-B-A-C-A-B-A ou A-B-A-C-A-D-A). O estribilho regressa tipicamente na tónica de cada vez, proporcionando estabilidade estrutural. O rondó-sonata junta as duas formas — A-B-A-desenvolvimento-A-B-A — combinando a clareza estrutural do rondó com a ambição de desenvolvimento da sonata. A secção B regressa na tónica durante a segunda metade, espelhando a resolução tonal da forma-sonata. Este híbrido domina os finais do período clássico.',
           tryThisLabel: 'Vê C maior — a tónica que cada estribilho de rondó reafirma',
         },
         {
           title: 'Forma de ritornello',
           explanation:
-            'A forma de ritornello barroca alterna uma passagem orquestral recorrente (o ritornello) com episódios solistas. O ritornello completo aparece na tónica no início e no fim; fragmentos dele regressam em tonalidades diferentes entre os episódios solistas, criando uma jornada tonal. Conceptualmente semelhante ao rondó mas mais fluida — o ritornello raramente é reapresentado completo no meio, e os episódios solistas são mais improvisatórios. Os concertos de Vivaldi epitomizam a forma: ritornello de abertura enérgico, passagens solistas virtuosísticas, fragmentos do ritornello em tonalidades vizinhas, regresso completo do ritornello no final.',
+            'A forma de ritornello barroca alterna uma passagem orquestral recorrente (o ritornello) com episódios solistas. O ritornello completo aparece na tónica no início e no fim; fragmentos dele regressam em tonalidades diferentes entre os episódios solistas, criando uma jornada tonal. Conceptualmente semelhante ao rondó mas mais fluida — o ritornello raramente é reapresentado completo no meio, e os episódios solistas são mais improvisatórios. Os concertos de Vivaldi são o modelo desta forma: ritornello de abertura enérgico, passagens solistas virtuosísticas, fragmentos do ritornello em tonalidades vizinhas, regresso completo do ritornello no final.',
           tryThisLabel: 'Vê as relações de tonalidade que o ritornello percorre',
         },
       ],
@@ -450,7 +450,7 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Politonalidade, polimodalidade e pandiatonicismo',
           explanation:
-            'A politonalidade sobrepõe duas ou mais tonalidades simultaneamente — a bitonalidade de Milhaud pode colocar C maior na mão direita contra F# maior na esquerda, criando uma sonoridade densa e cintilante que não é tonal nem atonal. A polimodalidade sobrepõe modos diferentes sobre a mesma tónica: C lídio na melodia com C mixolídio no acompanhamento produz nove classes de altura distintas — as sete habituais mais F# (do lídio) e Bb (do mixolídio) — com inflexões modais conflituantes entre as vozes. O pandiatonicismo usa todas as notas de uma escala diatónica livremente, descartando regras de harmonia funcional — qualquer combinação é válida, produzindo música que soa tonal mas resiste à resolução. As obras neoclássicas de Stravinsky epitomizam esta técnica.',
+            'A politonalidade sobrepõe duas ou mais tonalidades simultaneamente — a bitonalidade de Milhaud pode colocar C maior na mão direita contra F# maior na esquerda, criando uma sonoridade densa e cintilante que não é tonal nem atonal. A polimodalidade sobrepõe modos diferentes sobre a mesma tónica: C lídio na melodia com C mixolídio no acompanhamento produz nove classes de altura distintas — as sete habituais mais F# (do lídio) e Bb (do mixolídio) — com inflexões modais conflituantes entre as vozes. O pandiatonicismo usa todas as notas de uma escala diatónica livremente, descartando regras de harmonia funcional — qualquer combinação é válida, produzindo música que soa tonal mas resiste à resolução. As obras neoclássicas de Stravinsky são o melhor exemplo desta técnica.',
           tryThisLabel: 'Ouve C aumentado — a tríade de tons inteiros, sem centro tonal',
         },
         {
@@ -483,7 +483,7 @@ const curriculumL8: CurriculumLevelOverlay = {
         'Desfasamento, processo aditivo, música aleatória e novos recursos sonoros',
       objectives: [
         'Compreender processos composicionais minimalistas: desfasamento, processo aditivo, evolução baseada em pulsação',
-        'Distinguir as operações aleatórias de Cage da aleatoriedade controlada de Lutoslawski',
+        'Distinguir as operações aleatórias de Cage da aleatoriedade controlada de Lutosławski',
         'Reconhecer técnicas expandidas: piano preparado, multifónicos, sprechstimme',
         'Ter consciência de forma móvel e notação indeterminada',
       ],
@@ -491,13 +491,13 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Minimalismo: desfasamento e processo aditivo',
           explanation:
-            'O minimalismo emprega estruturas repetitivas que evoluem gradualmente. O desfasamento (phase shifting) de Steve Reich começa dois padrões idênticos em sincronia perfeita, depois empurra um ligeiramente à frente — os padrões de interferência resultantes criam relações rítmicas e melódicas em constante mudança até as duas partes eventualmente se realinharem. O processo aditivo de Philip Glass expande padrões adicionando notas incrementalmente: uma célula de 4 notas torna-se 5, depois 6, depois 8, construindo complexidade a partir do material inicial mais simples possível. O minimalismo de drone (La Monte Young) sustenta sons durante períodos muito longos, enquanto o minimalismo baseado em pulsação (In C, de Terry Riley) mantém uma pulsação rítmica constante enquanto os padrões e a harmonia evoluem lentamente; ambos transformam a percepção do tempo pelo ouvinte.',
+            'O minimalismo emprega estruturas repetitivas que evoluem gradualmente. O desfasamento (phase shifting) de Steve Reich começa dois padrões idênticos em sincronia perfeita, depois empurra um ligeiramente à frente — os padrões de interferência resultantes criam relações rítmicas e melódicas em constante mudança até as duas partes eventualmente se realinharem. O processo aditivo de Philip Glass expande padrões adicionando notas incrementalmente: uma célula de 4 notas torna-se 5, depois 6, depois 8, construindo complexidade a partir do material inicial mais simples possível. O minimalismo de drone (La Monte Young) sustenta sons durante períodos muito longos, enquanto o minimalismo baseado em pulsação (In C, de Terry Riley) mantém uma pulsação rítmica constante enquanto os padrões e a harmonia evoluem lentamente; ambos transformam a perceção do tempo pelo ouvinte.',
           tryThisLabel: 'Toca um padrão repetitivo com estas notas — a matéria-prima do minimalismo',
         },
         {
           title: 'Aleatoriedade e música de acaso',
           explanation:
-            'A aleatoriedade (música de acaso) introduz indeterminação na composição ou na interpretação. John Cage usou operações do I Ching, lançamentos de moedas e mapas estelares para determinar alturas, durações e dinâmicas — removendo inteiramente as escolhas subjetivas do compositor. Witold Lutoslawski desenvolveu a aleatoriedade controlada: os intérpretes escolhem livremente dentro de limites definidos (conteúdo de alturas fixo, ritmo livre), criando passagens de caos controlado. A forma móvel (Klavierstuck XI de Stockhausen, Terceira Sonata para Piano de Boulez) permite aos intérpretes tocar secções em qualquer ordem, de modo que cada interpretação cria uma trajetória formal única. Estas abordagens questionaram a própria definição de "obra" musical.',
+            'A aleatoriedade (música de acaso) introduz indeterminação na composição ou na interpretação. John Cage usou operações do I Ching, lançamentos de moedas e mapas estelares para determinar alturas, durações e dinâmicas — removendo inteiramente as escolhas subjetivas do compositor. Witold Lutosławski desenvolveu a aleatoriedade controlada: os intérpretes escolhem livremente dentro de limites definidos (conteúdo de alturas fixo, ritmo livre), criando passagens de caos controlado. A forma móvel (Klavierstück XI de Stockhausen, Terceira Sonata para Piano de Boulez) permite aos intérpretes tocar secções em qualquer ordem, de modo que cada interpretação cria uma trajetória formal única. Estas abordagens questionaram a própria definição de "obra" musical.',
           tryThisLabel: 'Vê todas as 12 classes de altura — a aleatoriedade recorre ao espectro completo',
         },
         {
@@ -537,7 +537,7 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Quiálteras complexas e ritmos cruzados',
           explanation:
-            'Para além das tercinas simples, as quiálteras complexas subdividem os tempos em quintinas (5 no espaço de 4), septinas (7:4 ou 7:6) e quiálteras aninhadas (tercinas dentro de tercinas, produzindo 9 subdivisões). Os ritmos cruzados sobrepõem agrupamentos diferentes simultaneamente: 3 contra 2 (três notas iguais numa voz contra duas noutra), 4 contra 3, ou 5 contra 4. A percepção-chave é que os ritmos cruzados criam dissonância rítmica análoga à dissonância harmónica — os pulsos conflituantes geram tensão que se resolve quando se realinham num tempo forte partilhado. Este princípio está na base de grande parte do rubato de Chopin, da complexidade rítmica de Brahms e de virtualmente toda a percussão da África subsariana.',
+            'Para além das tercinas simples, as quiálteras complexas subdividem os tempos em quintinas (5 no espaço de 4), septinas (7:4 ou 7:6) e quiálteras aninhadas (tercinas dentro de tercinas, produzindo 9 subdivisões). Os ritmos cruzados sobrepõem agrupamentos diferentes simultaneamente: 3 contra 2 (três notas iguais numa voz contra duas noutra), 4 contra 3, ou 5 contra 4. O essencial é que os ritmos cruzados criam dissonância rítmica análoga à dissonância harmónica — os pulsos conflituantes geram tensão que se resolve quando se realinham num tempo forte partilhado. Este princípio está na base de grande parte do rubato de Chopin, da complexidade rítmica de Brahms e de virtualmente toda a percussão da África subsariana.',
           tryThisLabel: 'Toca a escala — experimenta agrupar as notas em 3 e depois em 2',
         },
         {

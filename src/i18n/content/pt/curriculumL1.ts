@@ -590,7 +590,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         },
         {
           title: 'Mais agudo na guitarra',
-          explanation: 'Na guitarra, uma nota fica mais aguda à medida que o dedo avança ao longo de uma corda em direção ao corpo da guitarra, um traste de cada vez. As cordas também vão do grave ao agudo: tocadas soltas, sem nenhum dedo, a corda mais grossa soa a mais grave e cada corda mais fina soa mais aguda do que a do lado.',
+          explanation: 'Na guitarra, uma nota fica mais aguda à medida que o dedo avança ao longo de uma corda em direção ao corpo da guitarra, um traste de cada vez. As cordas também vão do grave ao agudo: quando as tocas soltas, sem nenhum dedo, a mais grossa é a que soa mais grave, e cada corda mais fina soa mais aguda do que a anterior.',
           tryThisLabel: 'Ouve notas a subir do grave ao agudo e depois mostra-as no teu instrumento',
         },
         {

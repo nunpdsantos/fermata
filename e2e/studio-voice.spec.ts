@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { main, next, on, visit } from './helpers/studioLessons';
+import { main, next, on, skill, visit } from './helpers/studioLessons';
 
 /**
  * Singing with the microphone, through the app's own code from the tap to the
@@ -36,8 +36,7 @@ async function open(browser: Browser, opts = {}) {
   await v.page.evaluate(() => localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true })));
   await v.page.reload();
   await on(v.page, 'home');
-  await v.page.locator('.ft-line').nth(4).click();
-  await on(v.page, 'skill');
+  await skill(v.page, 3);
   return v;
 }
 const sing = (page: Page, midi: number | null) => page.evaluate((m) => (window as unknown as { sing: (m: number | null) => void }).sing(m), midi);
@@ -87,26 +86,36 @@ for (const size of [{}, { w: 844, h: 390 }, { w: 1440, h: 900, how: 'night' }])
     await v.context.close();
   });
 
-test('alone, without a microphone: heard, sung, "Yes", and the last line ends the step', async ({ browser }) => {
-  test.setTimeout(60_000);
-  const v = await open(browser);
-  const { page } = v;
-  await page.locator('.ft-steps button').first().click();
-  await next(page).click();
-  await next(page).click();
-  await on(page, 'read');
-  const lines = Number((await page.locator('.ft-overline').textContent())!.split('/')[1]);
-  for (let i = 0; i < lines; i++) {
-    if (i) await main(page).click();
-    await main(page).click();
-    await expect(title(page)).toHaveText('Now sing it all', { timeout: 10_000 });
-    await main(page).click();
-    await expect(page.locator('.ft-choices [data-call]').first()).toBeVisible({ timeout: 10_000 });
-    await page.locator('.ft-choices button').first().click();
-    await expect(title(page)).toHaveText('✓The same, by your ear!');
-  }
-  await next(page).click();
-  await on(page, 'skill');
-  await expect(page.locator('.ft-tally')).toHaveText('1 / 4');
-  await v.context.close();
-});
+/** Before the lesson on the staff the line is heard and sung back; after it, read and sung first, and compared. */
+for (const reads of [false, true])
+  test(`alone, without a microphone, ${reads ? 'from the staff' : 'by ear'}: heard, sung, "Yes", and the last line ends the step`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const v = await open(browser);
+    const { page } = v;
+    if (reads) {
+      await page.evaluate(() => localStorage.setItem('fermatina.studio.lesson.v1', JSON.stringify({ open: null, at: { staff: { step: 0, runs: 1, done: true } } })));
+      await page.reload();
+      await skill(page, 3);
+    }
+    await page.locator('.ft-steps button').first().click();
+    await next(page).click();
+    await next(page).click();
+    await on(page, 'read');
+    const lines = Number((await page.locator('.ft-overline').textContent())!.split('/')[1]);
+    for (let i = 0; i < lines; i++) {
+      if (i) await main(page).click();
+      await main(page).click();
+      if (reads) {
+        await expect(title(page)).toHaveText('Now sing it all', { timeout: 10_000 });
+        await main(page).click();
+      }
+      await expect(title(page)).toHaveText('Sing. Was it the same?', { timeout: 10_000 });
+      await expect(page.locator('.ft-choices [data-call]').first()).toBeVisible();
+      await page.locator('.ft-choices button').first().click();
+      await expect(title(page)).toHaveText('✓The same, by your ear!');
+    }
+    await next(page).click();
+    await on(page, 'skill');
+    await expect(page.locator('.ft-tally')).toHaveText('1 / 4');
+    await v.context.close();
+  });

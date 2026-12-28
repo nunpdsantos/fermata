@@ -2,7 +2,7 @@ import type { SongOverlay } from '../types';
 
 // ---------------------------------------------------------------------------
 // Castilian Spanish translations for song reference context strings (L1–L3 + l4u14m2)
-// Only the `context` field is translated — song titles and artist names are
+// Only the `context` field stands here; old works have their names in workTitles.ts, other titles are
 // kept in their original language.
 // ---------------------------------------------------------------------------
 
@@ -103,7 +103,7 @@ const overlay: SongOverlay = {
 
   'l2u6m1': [
     'El acompañamiento arpegiado en compás 6/8 demuestra el compás compuesto binario: dos tiempos principales por compás, cada uno subdividido en un grupo de tres corcheas. Un compás de 12/8 contaría cuatro de esos tiempos; en ambos, cada tiempo se divide en tres.',
-    'Alterna entre 6/8 y 3/4 — las mismas seis corcheas reagrupadas, la hemiolia clásica entre compás compuesto y simple.',
+    'Alterna entre 6/8 y 3/4 — las mismas seis corcheas reagrupadas, la hemiola clásica entre compás compuesto y simple.',
   ],
   'l2u6m2': [
     'Un ejemplo definitorio de síncopa en el ragtime — los acentos caen consistentemente entre los tiempos.',
@@ -126,7 +126,7 @@ const overlay: SongOverlay = {
   ],
   'l2u7m4': [
     'Todos los acordes sobre la línea de bajo repetida están en posición fundamental: el bajo toca siempre la fundamental. Una buena referencia para comparar con las inversiones de esta lección.',
-    'Cada compás arpeggia un acorde, muchos en primera o segunda inversión, siguiendo las convenciones del bajo cifrado.',
+    'Cada compás arpegia un acorde, muchos en primera o segunda inversión, siguiendo las convenciones del bajo cifrado.',
   ],
   'l2u7m5': [
     'La progresión I–V–vi–iii–IV–I–IV–V demuestra cinco de las siete tríadas diatónicas en un patrón de bajo descendente que se convirtió en una de las progresiones de acordes más famosas de la música occidental.',

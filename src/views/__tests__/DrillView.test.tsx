@@ -517,6 +517,24 @@ describe('DrillView — showTimer setting', () => {
     render(<DrillView />);
     expect(screen.getByText(/^\d+:\d{2}$/)).toBeDefined();
   });
+
+  it('a session opened again goes on after a reload, and counts from now if it was left long ago', () => {
+    vi.useFakeTimers();
+    useDrillStore.getState().updateSettings({ showTimer: true });
+    const first = render(<DrillView />);
+    const clock = () => screen.getByText(/^\d+:\d{2}$/).textContent;
+    act(() => void vi.advanceTimersByTime(65_000));
+    expect(clock()).toBe('1:05');
+    first.unmount();
+    const again = render(<DrillView />);
+    expect(clock()).toBe('1:05');
+    again.unmount();
+    vi.setSystemTime(Date.now() + 56 * 24 * 3600_000);
+    render(<DrillView />);
+    expect(clock()).toBe('0:00');
+    act(() => void vi.advanceTimersByTime(3_000));
+    expect(clock()).toBe('0:03');
+  });
 });
 
 // ── Audit W0-02: input lock on a back-to-back repeat + honest "x of N" ───────

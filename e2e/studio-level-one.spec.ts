@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
+import { course } from './helpers/studioLessons';
 
 /**
  * The four lessons that complete Level 1 while they are being tried (23
@@ -273,26 +274,29 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await expect(page.locator('.ft-go')).toHaveText('Carry on · 6 / 6');
   await page.locator('.ft-go').click();
   await next(page).click();
-  // Its exercises first: three notes by ear. Gone past, they are not offered again.
-  await expect(page.locator('.ft-overline')).toHaveText('✓ A tune by ear, done. Next: Ear');
-  await expect(page.locator('.ft-frame h1')).toHaveText('C D E');
+  // The rest of the day first: a hand, a voice, an ear. Gone past, they are not offered again.
+  await expect(page.locator('.ft-overline')).toHaveText('✓ A tune by ear · 5 / 6, done. Next: Hands');
+  for (const [title, screens] of [['Your own piano', 3], ['One note', 3], ['C D E', 3]] as const) {
+    await expect(page.locator('.ft-frame h1')).toHaveText(title);
+    await page.locator('.ft-go').click();
+    for (let i = 0; i < screens; i++) await next(page).click();
+  }
+  // Whoever wants more has one more exercise for the hand.
+  await expect(page.locator('.ft-frame h1')).toHaveText('✓That is today done');
   await page.locator('.ft-go').click();
-  for (let i = 0; i < 3; i++) await next(page).click();
-  await expect(page.locator('.ft-frame h1')).toHaveText('✓You did all six');
-  await expect(page.locator('.ft-line').first().locator('.ft-climb [data-done]')).toHaveCount(6);
-  await expect(page.locator('.ft-go')).toHaveText('Next: First notes');
-  await page.locator('.ft-go').click();
+  for (let i = 0; i < 4; i++) await next(page).click();
+  // Then home goes straight on to the next level; the map says that this one is done.
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
   await expect(page.locator('.ft-frame h1')).toBeFocused();
   // It opens on the level it was left on, and the first is still in sight, to play again.
   await page.reload();
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
-  await page.locator('.ft-line').first().click();
+  await course(page);
   // Its last screen was gone past: five are whole, and that one says what is left of it.
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(5);
   await expect(page.locator('.ft-climb [data-part]')).toHaveCount(1);
   await page.getByRole('button', { name: /^A tune by ear/ }).click();
   await expect(page.locator('.ft-frame h1')).toHaveText('A tune by ear');
-  await expect(page.locator('.ft-go')).toHaveText('Finish it · 5 / 6');
+  await expect(page.locator('.ft-go')).toHaveText('Finish it · 5 of 6 played');
   await context.close();
 });

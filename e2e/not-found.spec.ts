@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
 import { NEW_STRINGS, LANGUAGE_NAMES } from '../src/site/strings';
+import { PUBLIC_WORDS } from '../src/site/publicWords';
 
 /**
  * The site's own not-found page (2026-11-18, audits A21 / Q12). A mistyped
@@ -91,7 +92,7 @@ test('an unknown address answers 404 with the site\'s own page, in English, Port
   await page.goto('/en/lessons/the-staff-and-clef/');
   await page.locator('section[lang="pt-PT"]').getByRole('link', { name: LANGUAGE_NAMES.pt }).click();
   await expect(page).toHaveURL(/\/pt\/$/);
-  await expect(page.locator('h1')).toHaveText('Fermatina');
+  await expect(page.locator('h1')).toHaveText(PUBLIC_WORDS.pt.h1);
   // Known positive for the recorder: the page's own files; nothing of another origin.
   const origin = new URL(baseURL!).origin;
   expect(requests.some((u) => u === `${origin}/pages.css`)).toBe(true);
@@ -125,7 +126,7 @@ for (const scheme of ['light', 'dark'] as const) {
       const where = `${v.width}px ${scheme}`;
       expect((await page.goto('/this-page-does-not-exist/'))!.status(), where).toBe(404);
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(bg, where).toBe(scheme === 'light' ? 'rgb(245, 239, 226)' : 'rgb(24, 18, 8)');
+      expect(bg, where).toBe(scheme === 'light' ? 'rgb(250, 247, 239)' : 'rgb(24, 18, 8)');
       const r = await auditPage(page, { minFontPx: 12, minTapPx: v.touch ? 44 : 36 });
       const fmt = (xs: unknown[]) => JSON.stringify(xs.slice(0, 5), null, 1);
       expect.soft(r.textNodes, `${where}: audited no text — the audit did not run`).toBeGreaterThan(5);

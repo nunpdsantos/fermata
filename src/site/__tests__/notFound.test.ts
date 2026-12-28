@@ -10,6 +10,8 @@ import { NOT_FOUND_FILE, servedFile, type PathKind } from '../notFound';
 import { ANALYTICS_SCRIPT } from '../analytics';
 import type { SlugRegistry } from '../slugs';
 import { findQuotedQueries } from '../../utils/theoryQuery';
+import { PUBLIC_WORDS } from '../publicWords';
+import { PAGE_COUNT, servedFiles } from './served';
 
 /**
  * Audits A21 / Q12, A17 and A18 (2026-11-18), on the generator's output in
@@ -18,14 +20,13 @@ import { findQuotedQueries } from '../../utils/theoryQuery';
  * about working offline, and the home page's way on without its script.
  */
 let site: Site;
-const publicFiles = Object.keys(import.meta.glob('../../../public/**/*', { query: '?url', import: 'default', eager: true })).map((f) => f.replace('../../../public', ''));
 beforeAll(() => {
   site = buildSite(registry as SlugRegistry);
 });
 
 /** The build's files as the not-found check sees them: every page's index.html, the stylesheet, public/. */
 function notFoundFiles(edit: (f: { html: string; files: Set<string>; sitemap: string }) => void = () => {}): NotFoundFiles {
-  const f = { html: notFoundPage(), files: new Set([STYLESHEET, ...publicFiles, '/index.html', ...site.pages.map((p) => `${p.path}index.html`)]), sitemap: site.sitemap };
+  const f = { html: notFoundPage(), files: new Set([...servedFiles(), '/index.html', ...site.pages.map((p) => `${p.path}index.html`)]), sitemap: site.sitemap };
   edit(f);
   return f;
 }
@@ -47,7 +48,7 @@ describe('the not-found page (A21 / Q12)', () => {
     for (const lang of SITE_LANGS) {
       expect(text).toContain(NEW_STRINGS[lang].notFoundTitle);
       expect(text).toContain(NEW_STRINGS[lang].notFoundLine);
-      expect(text).toContain(appText(lang, 'start.tagline'));
+      expect(text).toContain(PUBLIC_WORDS[lang].h1);
     }
     expect(text).toContain('All 136 lessons');
     expect(text).toContain('Todas as 136 lições');
@@ -116,7 +117,7 @@ describe('what the pages say about working offline (A17)', () => {
     for (const lang of SITE_LANGS) expect(appText(lang, 'start.footer')).toContain(OLD[lang]);
   });
   it('no page says it — not its text, its description, Open Graph or Twitter card — and every foot says what to open online instead', () => {
-    expect(site.pages).toHaveLength(417);
+    expect(site.pages).toHaveLength(PAGE_COUNT);
     for (const p of site.pages) {
       expect(p.html, p.path).not.toContain(OLD[p.lang]);
       const foot = p.html.match(/<footer class="foot">[\s\S]*<\/footer>/)![0];
@@ -188,7 +189,7 @@ describe('the home page\'s way on without its script (A18)', () => {
     expect(homeFallbackLinks().map((l) => `${l.href} ${l.text}`)).toEqual([
       '/en/ English', '/en/lessons/ Lessons', '/pt/ Português', '/pt/licoes/ Lições', '/es/ Español', '/es/lecciones/ Lecciones',
     ]);
-    const report = checkSite({ pages: new Map(site.pages.map((p) => [p.path, p.html])), sitemap: site.sitemap, home: indexHtml, files: new Set(['/', STYLESHEET, ...publicFiles]) }, { lessons: 136, slugs: registry as SlugRegistry });
+    const report = checkSite({ pages: new Map(site.pages.map((p) => [p.path, p.html])), sitemap: site.sitemap, home: indexHtml, files: new Set(servedFiles()) }, { lessons: 136, slugs: registry as SlugRegistry });
     expect(report.problems).toEqual([]);
   });
 
@@ -201,7 +202,7 @@ describe('the home page\'s way on without its script (A18)', () => {
     expect(homeFallbackProblems(plant(indexHtml, HOME_FALLBACK_NOSCRIPT, ''))).toEqual([`no <noscript> style showing #boot-links at once, without its lines, when scripts are off: ${HOME_FALLBACK_NOSCRIPT}`]);
     expect(homeFallbackProblems(plant(indexHtml, '#root:not(:empty)+#boot-links{display:none}', ''))).toEqual(['no style hiding #boot-links once the app has put anything into #root']);
     expect(homeFallbackProblems(plant(indexHtml, '<div id="root"></div>', '<div id="root"> </div>'))).toEqual(['#root is not empty in the initial HTML: the app\'s tests and the rule that hides the links read an empty #root']);
-    expect(homeFallbackProblems(plant(indexHtml, '<li lang="es-ES">', '<li lang="es">'))).toEqual(['#boot-links: /es/ and /es/lecciones/ are not in one <li lang="es-ES">', `#boot-links <li lang="es-ES"> does not open on its line "${NEW_STRINGS.es.bootSlow}"`]);
+    expect(homeFallbackProblems(plant(indexHtml, '<li lang="es-ES">', '<li lang="es">'))).toEqual(['#boot-links: /es/ and /es/lecciones/ are not in one <li lang="es-ES">', `#boot-links <li lang="es-ES"> does not say first that scripts are off: "${NEW_STRINGS.es.bootOff}"`, `#boot-links <li lang="es-ES"> does not open on its line "${NEW_STRINGS.es.bootSlow}"`]);
   });
 
   it('its check pins the line in each language, the delay and fade, the lines hidden with scripts off, and upright regular text (2026-11-19)', () => {
@@ -221,12 +222,14 @@ describe('the home page\'s way on without its script (A18)', () => {
     expect(one('animation:boot-links .6s cubic-bezier(.42,0,1,1) 2.5s both}', 'animation:boot-links .6s cubic-bezier(.42,0,1,1) 2.5s both;animation-delay:4s}')).toEqual([expect.stringContaining(delay)]);
     expect(one(HOME_FALLBACK_KEYFRAMES, '@keyframes boot-links{from{visibility:hidden}}')).toEqual([`no ${HOME_FALLBACK_KEYFRAMES}`]);
     // With scripts off the lines would show (nothing is loading): the no-script style without its second rule.
-    expect(one('#boot-links{animation:none}#boot-links p{display:none}</style></noscript>', '#boot-links{animation:none}</style></noscript>')).toEqual([`no <noscript> style showing #boot-links at once, without its lines, when scripts are off: ${HOME_FALLBACK_NOSCRIPT}`]);
+    expect(one('#boot-links{animation:none}#boot-links p{display:none}', '#boot-links{animation:none}')).toEqual([`no <noscript> style showing #boot-links at once, without its lines, when scripts are off: ${HOME_FALLBACK_NOSCRIPT}`]);
     // A line reworded, gone, or after its links; a fourth line.
     expect(one('podes ler as lições:', 'podes ler as lições aqui.')).toEqual([`#boot-links <li lang="pt-PT"> does not open on its line "${NEW_STRINGS.pt.bootSlow}"`]);
     expect(one(`<p>${NEW_STRINGS.es.bootSlow}</p>`, '')).toEqual([`#boot-links <li lang="es-ES"> does not open on its line "${NEW_STRINGS.es.bootSlow}"`, '#boot-links holds 2 <p>: one line per language']);
-    expect(one(/<li lang="en"><p>([^<]*)<\/p>(<a href="\/en\/">English<\/a><a href="\/en\/lessons\/">Lessons<\/a>)/, '<li lang="en">$2<p>$1</p>')).toEqual([`#boot-links <li lang="en"> does not open on its line "${NEW_STRINGS.en.bootSlow}"`]);
+    expect(one(/<li lang="en">(<noscript>.*?<\/noscript>)<p>([^<]*)<\/p>(<a href="\/en\/">English<\/a><a href="\/en\/lessons\/">Lessons<\/a>)/, '<li lang="en">$1$3<p>$2</p>')).toEqual([`#boot-links <li lang="en"> does not open on its line "${NEW_STRINGS.en.bootSlow}"`]);
     expect(one('<h1>Fermatina</h1>', '<h1>Fermatina</h1><p>x</p>')).toEqual(['#boot-links holds 4 <p>: one line per language']);
+    // With scripts off, what is wrong is said, and not that it is slow.
+    expect(one(NEW_STRINGS.pt.bootOff, 'x')).toEqual([expect.stringContaining('does not say first that scripts are off')]);
     // Upright text only: the italic is another file, not preloaded (src/index.css: one upright file for weights 300–700).
     const upright = '#boot-links is not upright text throughout: the italic face is another file, which index.html does not preload (asked for while the app loads, it delayed the app); every weight from 300 to 700 is the one upright file';
     expect(one('font-style:normal;font-weight:400', 'font-style:italic;font-weight:400')).toEqual([upright]);
@@ -278,7 +281,7 @@ describe('the home page\'s way on without its script (A18)', () => {
   it('the links lead to generated pages: a page gone fails the whole output', () => {
     const pages = new Map(site.pages.map((p) => [p.path, p.html]));
     pages.delete('/es/lecciones/');
-    const report = checkSite({ pages, sitemap: site.sitemap, home: indexHtml, files: new Set(['/', STYLESHEET, ...publicFiles]) }, { lessons: 136, slugs: registry as SlugRegistry });
+    const report = checkSite({ pages, sitemap: site.sitemap, home: indexHtml, files: new Set(servedFiles()) }, { lessons: 136, slugs: registry as SlugRegistry });
     expect(report.problems).toContain('index.html: its way on links to /es/lecciones/, which is no generated page');
   });
 });
@@ -291,11 +294,11 @@ const linksOf = (html: string) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>
 
 describe('a page that tells the reader to open Fermatina offers the way (2026-11-19, review)', () => {
   it('every page whose text says to open Fermatina has a link to the app: the glossaries too', () => {
-    expect(site.pages).toHaveLength(417);
+    expect(site.pages).toHaveLength(PAGE_COUNT);
     const without = site.pages.filter((p) => textOf(p.html).includes(OPEN_WORDS[p.lang]) && !linksOf(p.html).some((l) => l.href.startsWith('https://fermatina.com/?'))).map((p) => p.path);
     expect(without).toEqual([]);
   });
-  it('on all 417 pages the foot\'s own words are that link: an ordinary link to the app in the page\'s language, the sentence unchanged', () => {
+  it('on all the pages the foot\'s own words are that link: an ordinary link to the app in the page\'s language, the sentence unchanged', () => {
     for (const p of site.pages) {
       const foot = p.html.match(/<footer class="foot">[\s\S]*<\/footer>/)![0];
       const own = linksOf(foot).filter((l) => l.text === OPEN_WORDS[p.lang]);
@@ -333,7 +336,7 @@ describe('a lesson\'s tasks: each quoted phrase is a link to the lesson in the a
 });
 
 describe('the build\'s whole-output check holds both (2026-11-19): each rule with a planted fault', () => {
-  const files = (pages: Map<string, string>) => ({ pages, sitemap: site.sitemap, home: indexHtml, files: new Set(['/', STYLESHEET, ...publicFiles]) });
+  const files = (pages: Map<string, string>) => ({ pages, sitemap: site.sitemap, home: indexHtml, files: new Set(servedFiles()) });
   const realPages = () => new Map(site.pages.map((p) => [p.path, p.html]));
   const MAJOR = { en: '/en/lessons/the-major-scale/', es: '/es/lecciones/la-escala-mayor/' } as const;
   const swap = (pages: Map<string, string>, path: string, from: string | RegExp, to: string) => {

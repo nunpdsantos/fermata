@@ -715,26 +715,6 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
     ],
   },
   {
-    id: 'thumb-landler',
-    name: ['Ländler in E (Sor)', 'Ländler em Mi (Sor)', 'Ländler en mi (Sor)'],
-    for: 'guitar',
-    bar: 1.5,
-    unit: 0.5,
-    up: 0.5,
-    signature: 4,
-    slow: 1.2,
-    lines: [
-      {
-        right: 'B | E/ B/ ^G/ e/ B | E/ B/ ^G/ e/ B | ^D/ B/ A/ ^f/ B | ^D/ B/ A/ ^f/ B',
-        left: 'z | E3 | E3 | ^D3 | ^D3',
-      },
-      {
-        right: 'E/ ^G/ B/ e/ ^g/ b/ | b ^c a | B, [A^f] [A^f] | [^Ge]2',
-        left: 'E2 z | A,3 | B,3 | E2',
-      },
-    ],
-  },
-  {
     id: 'thumb-dark',
     name: [
       'Prelude in B minor (Carcassi)',
@@ -814,6 +794,26 @@ const PRINTED: readonly (Omit<Piece, 'lines'> & Measured & { lines: readonly Typ
       {
         right: 'x d c B A G F E | D C B, A, G, F E D',
         left: 'B,2 x6 | x8',
+      },
+    ],
+  },
+  {
+    id: 'thumb-landler',
+    name: ['Ländler in E (Sor)', 'Ländler em Mi (Sor)', 'Ländler en mi (Sor)'],
+    for: 'guitar',
+    bar: 1.5,
+    unit: 0.5,
+    up: 0.5,
+    signature: 4,
+    slow: 1.2,
+    lines: [
+      {
+        right: 'B | E/ B/ ^G/ e/ B | E/ B/ ^G/ e/ B | ^D/ B/ A/ ^f/ B | ^D/ B/ A/ ^f/ B',
+        left: 'z | E3 | E3 | ^D3 | ^D3',
+      },
+      {
+        right: 'E/ ^G/ B/ e/ ^g/ b/ | b ^c a | B, [A^f] [A^f] | [^Ge]2',
+        left: 'E2 z | A,3 | B,3 | E2',
       },
     ],
   },

@@ -17,10 +17,11 @@ import {
 import type { TwoStep } from './skills';
 
 /**
- * Lines for two hands to read at first sight, in grades 3 to 5: a tune over a
+ * Lines for two hands to read at first sight, in grades 2 to 5: a tune over a
  * bass, on the piano's two staves or as the fingers and the thumb on the
- * guitar. First the bass holds, then it moves, then it goes on for eight bars
- * (broken chords under the left hand, a walking thumb). What each bar's chord
+ * guitar. First one hand answers the other, then the bass holds, then it has a
+ * chord after it; from grade 3 the tune does more, the bass moves, and it goes
+ * on for eight bars (broken chords under the left hand, a walking thumb). What each bar's chord
  * is comes first; the tune stands on its notes where the beat is strong. Pure.
  */
 interface Key {
@@ -35,6 +36,20 @@ interface Key {
 const KEYS: Record<Way, Record<TwoStep, readonly Key[]>> = {
   piano: {
     // The five notes from home up: neither hand leaves its place.
+    turns: [
+      { home: 0, signature: 0, from: 0, wide: 7 },
+      { home: 7, signature: 1, from: 7, wide: 7 },
+      { home: 5, signature: -1, from: 5, wide: 7 },
+    ],
+    both: [
+      { home: 0, signature: 0, from: 0, wide: 7 },
+      { home: 7, signature: 1, from: 7, wide: 7 },
+    ],
+    waltz: [
+      { home: 0, signature: 0, from: 0, wide: 7 },
+      { home: 7, signature: 1, from: 7, wide: 7 },
+      { home: 5, signature: -1, from: 5, wide: 7 },
+    ],
     two: [
       { home: 0, signature: 0, from: 0, wide: 7 },
       { home: 7, signature: 1, from: 7, wide: 7 },
@@ -54,6 +69,20 @@ const KEYS: Record<Way, Record<TwoStep, readonly Key[]>> = {
     ],
   },
   guitar: {
+    turns: [
+      { home: 12, signature: 0, from: 12, wide: 7 },
+      { home: 7, signature: 1, from: 7, wide: 7 },
+    ],
+    both: [
+      { home: 12, signature: 0, from: 12, wide: 7 },
+      { home: 7, signature: 1, from: 7, wide: 7 },
+    ],
+    // No tune: two fingers have the chord.
+    waltz: [
+      { home: 12, signature: 0, from: 7, wide: 12 },
+      { home: 7, signature: 1, from: 7, wide: 12 },
+      { home: 14, signature: 2, from: 7, wide: 12 },
+    ],
     two: [
       { home: 12, signature: 0, from: 12, wide: 7 },
       { home: 7, signature: 1, from: 7, wide: 7 },
@@ -94,6 +123,10 @@ const DEEP = {
   },
   guitar: (home: number) => ({ at: pc(home + 8) - 8, from: -8, to: 2 }),
 };
+/** A note, notes together, or a rest. */
+type Sounds = { beats: number } & ({ n: number } | { notes: readonly number[] });
+/** From these on the tune has quicker notes. */
+const HARD: readonly TwoStep[] = ['moving', 'eight'];
 /** What goes under a bar of the tune; `last`: the piece ends here. */
 function under(
   step: TwoStep,
@@ -103,27 +136,45 @@ function under(
   bar: number,
   last: boolean,
   rnd: Random,
-) {
+): Sounds[] {
   const { at, from, to } = DEEP[way](home);
   const low = tones(chord, home, from, to);
   const roots = low.filter((n) => pc(n - home - chord[0]) === 0);
+  const holds = step === 'both' || step === 'two';
   // Five notes from home up are the left hand's place on the piano.
-  const root = nearest(at + (way === 'piano' && step === 'two' ? 3.5 : 0), roots);
+  const root = nearest(at + (way === 'piano' && holds ? 3.5 : 0), roots);
   const event = (n: number, beats: number) => ({ n, beats });
-  if (last || step === 'two') return [event(root, bar)];
+  // One position for all the chords: the lowest of its notes, and the others over it.
+  const near = tones(chord, home, at - 1, at + 9);
+  if (step === 'waltz' && way === 'piano' && !last) {
+    const over = { notes: near.slice(1, 3), beats: 1 };
+    return [event(near[0], 1), over, over];
+  }
+  if (last || holds || step === 'waltz') return [event(root, bar)];
   const others = low.filter((n) => pc(n - root) !== 0 && Math.abs(n - root) <= 9);
   if (step === 'moving') return [event(root, 2), event(one(others, rnd), bar - 2)];
   if (way === 'guitar') {
     const [a, b] = [nearest(root, others), one(others, rnd)];
     return [root, a, b, a].slice(0, bar).map((n) => event(n, 1));
   }
-  // One position for all the chords, as Mozart writes them: low, high, middle, high.
-  const [deep, middle, high] = tones(chord, home, at - 1, at + 9);
+  // As Mozart writes them: low, high, middle, high.
+  const [deep, middle, high] = near;
   const turn =
     bar === 4
       ? [deep, high, middle, high, deep, high, middle, high]
       : [deep, high, middle, high, middle, high];
   return turn.map((n) => event(n, 0.5));
+}
+/** Two notes of every chord for the guitar's fingers, each pair as near as can be to the one before. */
+function pairs(chords: readonly Chord[], { home, from, wide }: Key, rnd: Random) {
+  let place = one([11, 14, 16], rnd);
+  return chords.map((c) => {
+    const all = tones(c, home, from, from + wide);
+    const two = all.slice(1).map((n, i) => [all[i], n]);
+    const [a, b] = two.reduce((x, y) => (Math.abs(y[1] - place) < Math.abs(x[1] - place) ? y : x));
+    place = b;
+    return [a, b];
+  });
 }
 /** Four bars of tune over chords drawn with them, until they are good to sing together. */
 function over(
@@ -168,20 +219,48 @@ export const forTwo = (step: TwoStep, way: Way, rnd: Random, count = 3): Duet[][
   const begin = Math.floor(rnd() * keys.length);
   return several(count, (i) => {
     const key = keys[(begin + i) % keys.length];
-    const bar = rnd() < 0.35 ? 3 : 4;
-    const { bars, ends } = (step === 'two' ? EASY : FULL)[bar];
+    const three = rnd() < 0.35;
+    const bar = step === 'waltz' || (three && step !== 'turns' && step !== 'both') ? 3 : 4;
+    const { bars, ends } = (HARD.includes(step) ? FULL : EASY)[bar];
     const flats = flatsOf(key.signature) ?? [];
-    const written = (all: readonly { n: number; beats: number }[]): Event[] =>
-      all.map(({ n, beats }) => ({ beats, notes: [{ n, ...(flats.includes(pc(n)) && { flat: true }) }] }));
+    const written = (all: readonly Sounds[]): Event[] =>
+      all.map(({ beats, ...it }) => ({
+        beats,
+        notes: ('n' in it ? [it.n] : it.notes).map((n) => ({
+          n,
+          ...(flats.includes(pc(n)) && { flat: true }),
+        })),
+      }));
     // Both lines begin alike, and the third bar often says the first one's rhythm again.
     const first = one(bars, rnd);
     const rhythm = () => [first, one(bars, rnd), rnd() < 0.6 ? first : one(bars, rnd), one(ends, rnd)];
     const line = (progressions: readonly (readonly Chord[])[], asks = false) => {
       const { chords, notes } = over(progressions, rhythm, key, bar, asks, rnd);
-      const bass = chords.flatMap((c, k) => under(step, way, c, key, bar, k === 3 && !asks, rnd));
+      if (step === 'turns') {
+        // A bar for one hand and a bar for the other, an octave lower.
+        const rest = { notes: [], beats: bar };
+        const bars = notes.reduce<(typeof notes)[]>(
+          (all, x) => (x.first ? [...all, [x]] : [...all.slice(0, -1), [...all.at(-1)!, x]]),
+          [],
+        );
+        const lower = (x: (typeof notes)[number]) => ({ n: x.n - 12, beats: x.beats });
+        return {
+          right: written(bars.flatMap((b, k): Sounds[] => (k % 2 ? [rest] : b))),
+          left: written(bars.flatMap((b, k): Sounds[] => (k % 2 ? b.map(lower) : [rest]))),
+        };
+      }
+      const bass = chords.flatMap<Sounds>((c, k) => under(step, way, c, key, bar, k === 3 && !asks, rnd));
+      if (step === 'waltz' && way === 'guitar') {
+        const fingers = pairs(chords, key, rnd).map((two) => ({ notes: two, beats: 1 }));
+        return {
+          right: fingers.flatMap((e) => [{ notes: [], beats: 1, silent: true }, ...written([e, e])]),
+          left: written(bass),
+        };
+      }
       return { right: written(notes), left: written(bass) };
     };
-    const lines = step === 'eight' ? [line(ASK, true), line(ROUND)] : [line(step === 'two' ? HOME : ROUND)];
+    const lines =
+      step === 'eight' ? [line(ASK, true), line(ROUND)] : [line(HARD.includes(step) ? ROUND : HOME)];
     return linesOf(lines, way, { bar, ...(key.signature && { signature: key.signature }) });
   });
 };

@@ -58,7 +58,7 @@ export function useHelp(
   // Across two clefs: middle C, and the F and the G on either side of it.
   const from = turns ? [5, 12, 19] : guidesFor(notes, clef);
   // With a beat to keep, the staff has the counts and the instrument the notes to find one's way from.
-  if (counting) return { action, ...counting, board: octave.show(from.map(octave.at)) };
+  if (counting) return { action, ...counting, board: octave.guides(from.map(octave.at)) };
   const count = w('. Count from there.', '. Conta a partir daí.', '. Cuenta desde ahí.');
   const curls = w('The clef curls round ', 'A clave enrola-se no ', 'La clave se enrosca en el ') + name(7);
   const dots =
@@ -104,6 +104,6 @@ export function useHelp(
     action,
     copy: says(),
     guides: turns ? undefined : from.map((n) => ({ n, name: name(n) })),
-    board: octave.show(from.map(octave.at)),
+    board: octave.guides(from.map(octave.at)),
   };
 }

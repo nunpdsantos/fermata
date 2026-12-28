@@ -2,7 +2,7 @@ import { fretsFor, lowestC, placed } from '../lesson/highLow';
 import { COUNT, HAND } from '../lesson/harmony';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
 import { usePlayer, type Player } from '../lesson/usePlayer';
-import { chordSymbol, fromSymbol, midi } from '../music';
+import { chordSymbol, fromSymbol, midi, tone } from '../music';
 import { setStudio } from '../session';
 import { useAppStore } from '../../state/store';
 import { useWords } from '../words';
@@ -15,7 +15,7 @@ const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
 
 /** A band going round four chords, and the five notes to make something up with over it. */
 function Along({ player }: { player: Player }) {
-  const { w } = useWords();
+  const { w, noteName } = useWords();
   const capo = useAppStore((s) => s.capoFret);
   const { piano, opens, now } = player;
   const playing = now.id === 'band';
@@ -54,9 +54,13 @@ function Along({ player }: { player: Player }) {
         />
       }
     >
-      <div className="ft-song" aria-hidden="true">
+      <p className="sr-only">
+        {w('The green notes: ', 'As notas verdes: ', 'Las notas verdes: ') +
+          FIVE.map((n) => noteName(tone(n))).join(', ')}
+      </p>
+      <div className="ft-song" role="list" aria-label={w('Chords', 'Acordes', 'Acordes')}>
         {BAND.map((s, i) => (
-          <span key={i} data-on={at === i || undefined}>
+          <span key={i} role="listitem" aria-current={at === i || undefined} data-on={at === i || undefined}>
             {written(s)}
           </span>
         ))}
@@ -176,11 +180,15 @@ export default function Playground() {
       <div className="ft-scroll">{chords ? <Chords player={player} /> : <Along player={player} />}</div>
       <nav className="ft-topics" aria-label={w('Explore', 'Explorar', 'Explorar')}>
         <button aria-pressed={!chords} onClick={() => go('along')}>
-          {w('Play along', 'Com a banda', 'Con la banda')}
+          {w('Band', 'Banda', 'Banda')}
         </button>
         <button aria-pressed={chords} onClick={() => go('chords')}>
           {w('Chords', 'Acordes', 'Acordes')}
         </button>
+        <button onClick={() => useAppStore.getState().setView('learn')}>
+          {w('Theory', 'Teoria', 'Teoría')}
+        </button>
+        <button onClick={() => useAppStore.getState().setView('drill')}>Quiz</button>
         <button onClick={() => setStudio({ tools: true })}>
           {w('All tools', 'Tudo', 'Todo')} <span aria-hidden="true">›</span>
         </button>

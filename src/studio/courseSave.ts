@@ -80,6 +80,10 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       at: typeof saved.at === 'string' ? saved.at : null,
       last: typeof saved.last === 'string' ? saved.last : null,
       known: Array.isArray(saved.known) ? saved.known.filter((id) => typeof id === 'string') : [],
+      // Added in release 41: which of them were played with the beat; in 43: when each thing was last done, and the concerts.
+      ...(Array.isArray(saved.timed) && { timed: saved.timed.filter((id) => typeof id === 'string') }),
+      ...(isObj(saved.when) && { when: saved.when }),
+      ...(isObj(saved.concerts) && { concerts: saved.concerts }),
       steps: readSteps(saved.steps),
       passed: Array.isArray(saved.passed) ? saved.passed.filter((id) => typeof id === 'string') : [],
       // Added in release 34: what was left half-way.
@@ -92,7 +96,13 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       // Added in release 41: the lesson for players is offered, and how often it had been finished by then.
       ...(Number.isInteger(saved.chords) && { chords: count(saved.chords) }),
     };
-    const begun = read.played || read.past || read.level > 0 || read.known.length > 0;
+    const begun =
+      read.played ||
+      read.past ||
+      read.level > 0 ||
+      read.note > 0 ||
+      read.known.length > 0 ||
+      Object.keys(read.songs).length > 0;
     return { read, begun: begun || Object.values(read.steps).some((n) => n > 0) };
   },
 };

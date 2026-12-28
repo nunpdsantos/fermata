@@ -305,7 +305,7 @@ const overlay: ExerciseLevelOverlay = {
       "Mover acordes em paralelo: o paralelismo estrito (cromático) mantém os intervalos exatos, o diatónico mantém os intervalos exatos",
       "Mover acordes em paralelo: o paralelismo estrito (cromático) ajusta-os à escala, o diatónico ajusta-os à escala",
     ],
-    hint: 'O paralelismo move uma forma de acorde ou intervalo fixa para cima ou para baixo em paralelo. Debussy usou famosamente tríades e acordes de nona paralelos, abandonando as regras tradicionais de condução de vozes.',
+    hint: 'O paralelismo move uma forma de acorde ou intervalo fixa para cima ou para baixo em paralelo. São célebres as tríades e os acordes de nona paralelos de Debussy, abandonando as regras tradicionais de condução de vozes.',
   },
   l8u27m3e2: {
     prompt: 'O que é a politonalidade?',

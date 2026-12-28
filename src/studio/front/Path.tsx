@@ -6,7 +6,7 @@ import { tone } from '../music';
 import { useWords } from '../words';
 import { REVIEWS } from '../practice/skills';
 import { CLIMB, COURSE, LEVELS } from './course';
-import { openPractice, showCourse, showNames, useCourse, useFilled, useFront } from './front';
+import { openPractice, showCourse, showNames, useCourse, useFilled, useSteps } from './front';
 import { Here } from './Here';
 import './front.css';
 
@@ -25,14 +25,14 @@ export default function Path() {
   /** One touched in another grade is not here. */
   const picked = touched !== null && LEVELS[COURSE[touched].level].grade === grade ? touched : null;
   const filled = useFilled();
-  const steps = useFront((s) => s.steps);
+  const steps = useSteps();
   const review = REVIEWS.find((x) => x.grade === grade)!;
   const at = picked ?? next;
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="path">
       <div className="ft-scroll">
         <div className="ft-page">
-          <Here picked={picked} tally />
+          <Here picked={picked} />
           <div className="ft-map" style={{ '--lines': levels.length } as CSSProperties}>
             {levels.map(({ name, lessons, l }, i) => {
               const played = lessons.filter(done).length;

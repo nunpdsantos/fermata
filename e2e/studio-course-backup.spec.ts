@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { visit } from './helpers/studioLessons';
+import { course, visit } from './helpers/studioLessons';
 
 /**
  * Someone changes phone (24 December 2026): the course goes with them in the
@@ -54,7 +54,7 @@ for (const lang of ['en', 'pt', 'es'] as const)
     // It opens at home, on the lesson they had reached, and the map of the course is as they left it.
     await expect(fresh.page.locator('.ft-go')).toContainText('3 / 5', { timeout: 15_000 });
     expect(asked.split(w.part)).toHaveLength(2);
-    await fresh.page.locator('.ft-line').first().click();
+    await course(fresh.page);
     await expect(fresh.page.locator('.ft-tally')).toHaveText(w.tally);
     await expect(fresh.page.locator('.ft-map h2 [role="img"]')).toHaveCount(2);
     await expect(fresh.page.locator(`.ft-climb [aria-label$="${w.played}"]`)).toHaveCount(12);

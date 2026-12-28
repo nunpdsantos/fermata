@@ -1,5 +1,5 @@
-import type { Chord, Note, ScaleType, PitchedNote, PitchClass } from '../core/types/music';
-import { getPitchClass as pc, getSimplestSpelling } from '../core/constants/notes';
+import type { Chord, Note, ScaleType, PitchedNote } from '../core/types/music';
+import { getPitchClass as pc } from '../core/constants/notes';
 import { buildScale, SCALE_FORMULAS } from '../core/constants/scales';
 import { buildChord } from '../core/constants/chords';
 import { chordShapesForCapo } from '../core/constants/guitarChordShapes';
@@ -10,13 +10,10 @@ import { noteToString } from '../core/types/music';
 import { readSymbol, symbolFor } from '../components/explore/progression/progressionModel';
 import { inversionOfBass } from '../utils/chordSelection';
 import { CIRCLE_MAJOR, CIRCLE_MINOR } from '../components/theory/circleOfFifthsConstants';
+import { atMidi, midi, mod, pitch, tone } from './pitch';
 
-export const mod = (n: number) => ((n % 12) + 12) % 12;
+export { atMidi, midi, mod, pitch, tone };
 export const nameOf = (n: Note) => withGlyphs(noteToString(n));
-export const atMidi = (m: number) => getSimplestSpelling(mod(m) as PitchClass);
-export const midi = (n: PitchedNote) => 12 * (1 + n.octave) + pc(n);
-export const pitch = (n: Note, m: number): PitchedNote => ({ ...n, octave: Math.floor(m / 12) - 1 });
-export const tone = (m: number) => pitch(atMidi(m), m);
 /** The black key's other name: C♯ is D♭ too. A white key has none. */
 export const otherName = (n: PitchedNote): PitchedNote | null => {
   if (!n.accidental) return null;

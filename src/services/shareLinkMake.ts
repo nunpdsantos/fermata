@@ -17,10 +17,8 @@ import { CHORD_SYMBOLS } from '../core/constants/chords.ts';
 import { getPitchClass } from '../core/constants/notes.ts';
 import { parseChordSymbol, chordFromParsed } from '../core/utils/chordParser.ts';
 import { useAppStore } from '../state/store.ts';
-import { toast } from '../state/toastStore.ts';
 import { buildShareUrl, type ShareLinkValues } from '../state/shareParams.ts';
-import { copyToClipboard } from '../utils/exportHelpers.ts';
-import { showShareFallback } from '../state/shareFallbackStore.ts';
+import { deliverLink, prefersShareSheet, type DeliverResult } from './deliverLink.ts';
 import type { InstrumentType } from '../state/storeTypes.ts';
 import type { SavedProgression } from '../state/progressionSave.ts';
 import { isProgressionPanelOpen } from '../state/progressionPanel.ts';
@@ -105,6 +103,8 @@ export function exploreLinkValues(state: {
   return values;
 }
 
+export { COARSE_POINTER_QUERY, deliverLink, prefersShareSheet, type DeliverResult } from './deliverLink.ts';
+
 /** The link for what Explore shows now (key, scale, chord if one is open with its inversion, instrument; the progression while its panel is open). */
 export function exploreLinkUrl(origin = window.location.origin): string {
   const s = useAppStore.getState();
@@ -115,41 +115,6 @@ export function exploreLinkUrl(origin = window.location.origin): string {
 /** The link to a lesson. */
 export function lessonLinkUrl(moduleId: string, origin = window.location.origin): string {
   return buildShareUrl(origin, { lesson: moduleId });
-}
-
-/** Phones and tablets: where "Share link" opens the device's share sheet. */
-export const COARSE_POINTER_QUERY = '(pointer: coarse)';
-
-/** Where the device offers a share sheet that "Share link" should use (phones and tablets). */
-export function prefersShareSheet(): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
-  try {
-    return window.matchMedia(COARSE_POINTER_QUERY).matches;
-  } catch {
-    return false;
-  }
-}
-
-export type DeliverResult = 'shared' | 'cancelled' | 'copied' | 'fallback';
-
-/** Share sheet, else clipboard + toast, else the selectable field. */
-export async function deliverLink(url: string, title?: string): Promise<DeliverResult> {
-  const t = (key: string) => i18n.t(key) as string;
-  if (prefersShareSheet()) {
-    try {
-      await navigator.share(title ? { url, title } : { url });
-      return 'shared';
-    } catch (e) {
-      // The learner closed the sheet: nothing more to do.
-      if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled';
-    }
-  }
-  if (await copyToClipboard(url)) {
-    toast(t('share.copied'), 'success');
-    return 'copied';
-  }
-  showShareFallback(url);
-  return 'fallback';
 }
 
 export function shareExploreLink(): Promise<DeliverResult> {
