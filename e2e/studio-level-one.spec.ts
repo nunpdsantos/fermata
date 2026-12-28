@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
+import { course } from './helpers/studioLessons';
 
 /**
  * The four lessons that complete Level 1 while they are being tried (23
@@ -271,7 +272,6 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await page.locator('.ft-go').click();
   for (let i = 0; i < 3; i++) await next(page).click();
   await expect(page.locator('.ft-frame h1')).toHaveText('✓You did all six');
-  await expect(page.locator('.ft-line').first().locator('.ft-climb [data-done]')).toHaveCount(6);
   await expect(page.locator('.ft-go')).toHaveText('Next: First notes');
   await page.locator('.ft-go').click();
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
@@ -279,7 +279,7 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   // It opens on the level it was left on, and the first is still in sight, to play again.
   await page.reload();
   await expect(page.locator('.ft-frame h1')).toHaveText('The staff');
-  await page.locator('.ft-line').first().click();
+  await course(page);
   await expect(page.locator('.ft-climb [data-done]')).toHaveCount(6);
   await page.getByRole('button', { name: 'A tune by ear, done' }).click();
   await expect(page.locator('.ft-frame h1')).toHaveText('A tune by ear');

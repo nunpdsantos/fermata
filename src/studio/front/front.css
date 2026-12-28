@@ -765,6 +765,9 @@
 }
 /* A folded phone: the five grades take the row, and say what they are to whoever hears them. */
 @media (max-width: 319px) {
+  .ft-front .ft-topics span {
+    display: none;
+  }
   .ft-grades {
     justify-content: space-between;
     margin-inline-end: 0;

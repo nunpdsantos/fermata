@@ -5,7 +5,17 @@ import { useAppStore } from '../../state/store';
 import { SKILLS } from '../practice/skills';
 import type { Said } from './course';
 import { findInCourse, type Found } from './find';
-import { begin, openHome, openPractice, play, showNames, showSkill, showSong } from './front';
+import {
+  begin,
+  openHome,
+  openPractice,
+  play,
+  showDrills,
+  showNames,
+  showPlacing,
+  showSkill,
+  showSong,
+} from './front';
 
 /** What was found, opened from wherever the learner is: over home, which it goes back to. */
 function open(found: Found) {
@@ -16,6 +26,8 @@ function open(found: Found) {
   else if (found.kind === 'song') showSong(found.id);
   else if (found.id === 'songs') showSong('list');
   else if (found.id === 'list') showNames(true);
+  else if (found.id === 'drills') showDrills(true);
+  else if (found.id === 'level') showPlacing(true);
   else if (found.id === 'theory' || found.id === 'quiz')
     useAppStore.getState().setView(found.id === 'quiz' ? 'drill' : 'learn');
   else play(found.id === 'band' ? 'along' : 'chords');

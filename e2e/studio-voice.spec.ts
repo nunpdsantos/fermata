@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { main, next, on, visit } from './helpers/studioLessons';
+import { main, next, on, skill, visit } from './helpers/studioLessons';
 
 /**
  * Singing with the microphone, through the app's own code from the tap to the
@@ -36,8 +36,7 @@ async function open(browser: Browser, opts = {}) {
   await v.page.evaluate(() => localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true })));
   await v.page.reload();
   await on(v.page, 'home');
-  await v.page.locator('.ft-line').nth(4).click();
-  await on(v.page, 'skill');
+  await skill(v.page, 3);
   return v;
 }
 const sing = (page: Page, midi: number | null) => page.evaluate((m) => (window as unknown as { sing: (m: number | null) => void }).sing(m), midi);

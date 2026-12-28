@@ -264,6 +264,15 @@ describe('home', () => {
     act(() => openHome());
     expect(useFront.getState()).toMatchObject({ course: false, drills: false });
   });
+  it('gives a lesson its tick when most of it was played and the rest gone past', () => {
+    useFront.setState({ played: true, tune: false });
+    const home = render(<Home />);
+    home.unmount();
+    playLesson('high', LESSONS.high.length - 1);
+    expect(useLesson.getState().at.high.done).toBe(true);
+    render(<Home />);
+    expect(document.querySelector('.ft-today [data-done]')!.textContent).toContain('Low and high');
+  });
   it('shows a newcomer one thing to do, and no list', () => {
     useFront.setState({ played: true, tune: false });
     render(<Home />);

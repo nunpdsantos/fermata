@@ -403,8 +403,9 @@ function onwards() {
     keep({ level: LEVELS.findIndex(({ lessons }) => lessons.some((l) => l.open === 'triad')) });
 }
 useLesson.subscribe((s, was) => {
-  const now = s.open && s.at[s.open].done && !was.at[s.open].done && s.open;
-  if (now && now !== 'key') tick('lesson', now);
+  // Most of it played, a lesson is done as it closes; all of it, before that.
+  const now = s.open ?? was.open;
+  if (now && now !== 'key' && s.at[now].done && !was.at[now].done) tick('lesson', now);
   arrive();
   const id = was.open;
   if (!id || s.open) return;

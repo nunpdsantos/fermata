@@ -1,5 +1,5 @@
 import { expect, test, type Browser } from '@playwright/test';
-import { main, next, on, visit } from './helpers/studioLessons';
+import { course, main, next, on, visit } from './helpers/studioLessons';
 
 /**
  * What a cold review of the whole course found (23 December 2026), each held
@@ -126,7 +126,7 @@ test.describe('the course, after the review', () => {
       KEY,
     );
     await page.reload();
-    await page.locator('.ft-line').first().click();
+    await course(page);
     await page.locator('.ft-climb button').nth(2).click();
     await page.locator('.ft-go').click();
     await on(page, 'under');

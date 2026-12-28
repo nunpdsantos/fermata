@@ -37,7 +37,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'home', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone', 'voices.high', 'long.page', 'both.both', 'cadences.all', 'voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'chords.say', 'chords.time', 'ties.hear', 'beat.order', 'scales.all', 'duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'moving.read', 'eight.read']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'place.line', 'place.level', 'home', 'today', 'drills', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'steps.shapes', 'intervals.both', 'write.tune', 'one.back', 'five.say', 'sing.tune', 'bass.meet', 'far.time', 'off.gap', 'triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'grand.line', 'turn.line', 'hands.both', 'dictation.rhythm', 'two.alone', 'voices.high', 'long.page', 'both.both', 'cadences.all', 'voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'chords.say', 'chords.time', 'ties.hear', 'beat.order', 'scales.all', 'duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'moving.read', 'eight.read']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 /** Of the steps to practise, those with the most on screen: the line at home, the grade, the step in it, its screen. */
 const PRACTICE = [
@@ -79,6 +79,7 @@ const rest = (app) => {
     { name: 'page.test', url: '/test/', ready: 'h1', scrolls: true, photo: true, saved: app },
   ];
 };
+const HOME = '.ft-front[data-step="home"] .ft-go';
 const screens = (instrument, course) => {
   const app = { 'music-theory-app': { state: { instrument, lastView: 'explore' }, version: 6 } };
   // Somebody on the course: Explore is the simple one. Whoever used the app before it keeps every tool there (src/studio/session.ts).
@@ -89,23 +90,26 @@ const screens = (instrument, course) => {
     { name: 'first', url: '/', ready: '.ft-front[data-step="first"] .ft-board', saved: fresh },
     { name: 'played', url: '/', ready: '.ft-front[data-step="first"] .ft-board', act: 'played', saved: fresh },
     { name: 'players', url: '/', ready: '.ft-front[data-step="first"] .ft-board', act: 'players', saved: fresh },
-    // Home always fits one screen.
-    { name: 'home', url: '/', ready: '.ft-climb', saved: { ...app, ...front } },
-    { name: 'path', url: '/', ready: '.ft-climb', act: 'course', scrolls: true, saved: { ...app, ...front } },
-    { name: 'path.2', url: '/', ready: '.ft-climb', act: 'course', at: [2], scrolls: true, saved: { ...app, ...front } },
-    ...['read', 'rhythm', 'ear', 'sing', 'build'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: '.ft-climb', act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
-    ...PRACTICE.map(([name, ...at]) => ({ name, url: '/', ready: '.ft-climb', act: 'practice', at, saved: { ...app, ...front } })),
+    ...['line', 'level'].map((name) => ({ name: `place.${name}`, url: '/', ready: '.ft-front[data-step="first"] .ft-board', act: name, saved: fresh })),
+    // Home always fits one screen, for whoever has only played the first tune and with the things of a day.
+    { name: 'home', url: '/', ready: HOME, saved: { ...app, ...front } },
+    { name: 'today', url: '/', ready: '.ft-today button', saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 1, last: 'names', steps: { 'read.five': 1, 'rhythm.long': 1 } }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 6).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
+    { name: 'drills', url: '/', ready: HOME, act: 'drills', scrolls: true, saved: { ...app, ...front } },
+    { name: 'path', url: '/', ready: HOME, act: 'course', scrolls: true, saved: { ...app, ...front } },
+    { name: 'path.2', url: '/', ready: HOME, act: 'course', at: [2], scrolls: true, saved: { ...app, ...front } },
+    ...['read', 'rhythm', 'ear', 'sing', 'build'].map((id, i) => ({ name: `skill.${id}`, url: '/', ready: HOME, act: 'skill', at: [i + 1], scrolls: true, saved: { ...app, ...front } })),
+    ...PRACTICE.map(([name, ...at]) => ({ name, url: '/', ready: HOME, act: 'practice', at, saved: { ...app, ...front } })),
     // Half-way through the course, the lesson last opened well down the map.
-    { name: 'map', url: '/', ready: '.ft-climb', act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
-    { name: 'names', url: '/', ready: '.ft-climb', act: 'names', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
-    { name: 'songs', url: '/', ready: '.ft-climb', act: 'songs', scrolls: true, saved: { ...app, ...front } },
-    { name: 'along', url: '/', ready: '.ft-climb', act: 'along', saved: { ...app, ...front } },
-    { name: 'chords', url: '/', ready: '.ft-climb', act: 'chords', saved: { ...app, ...front } },
+    { name: 'map', url: '/', ready: HOME, act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
+    { name: 'names', url: '/', ready: HOME, act: 'names', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
+    { name: 'songs', url: '/', ready: HOME, act: 'songs', scrolls: true, saved: { ...app, ...front } },
+    { name: 'along', url: '/', ready: HOME, act: 'along', saved: { ...app, ...front } },
+    { name: 'chords', url: '/', ready: HOME, act: 'chords', saved: { ...app, ...front } },
     // Every piece for two hands, both together, and one with the beat.
     ...PIECES[instrument].flatMap((many, i) =>
-      Array.from({ length: many }, (_, n) => ({ name: `piece.${i + 1}.${n + 1}`, url: '/', ready: '.ft-climb', act: 'piece', at: [i + 1, n, 2, many], photo: n === many - 1, saved: { ...app, ...front } })),
+      Array.from({ length: many }, (_, n) => ({ name: `piece.${i + 1}.${n + 1}`, url: '/', ready: HOME, act: 'piece', at: [i + 1, n, 2, many], photo: n === many - 1, saved: { ...app, ...front } })),
     ),
-    { name: 'piece.time', url: '/', ready: '.ft-climb', act: 'piece', at: [5, 0, 3, PIECES[instrument][4]], photo: true, saved: { ...app, ...front } },
+    { name: 'piece.time', url: '/', ready: HOME, act: 'piece', at: [5, 0, 3, PIECES[instrument][4]], photo: true, saved: { ...app, ...front } },
     ...rest(app),
     ...(course ? LESSONS : LESSONS.slice(0, 2)).flatMap(([id, steps]) =>
       steps.map((step, i) => ({

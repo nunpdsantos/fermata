@@ -63,6 +63,8 @@ describe('what the search finds of the course', () => {
     ['solfejo', 'skill.sing'],
     ['ritmo', 'skill.rhythm'],
     ['teste', 'room.quiz'],
+    ['exercícios', 'room.drills'],
+    ['o meu nível', 'room.level'],
     ['how to read music', 'skill.read'],
     // No name has every word: what has most of them.
     ['ler notas no piano', 'skill.read'],
