@@ -62,7 +62,8 @@ for (const lang of ['en', 'pt', 'es'] as const)
     await fresh.page.getByRole('button', { name: w.songs, exact: true }).click();
     await expect(fresh.page.locator('.ft-tally')).toHaveText('1 / 79');
     const [lessons, front] = await saves(fresh.page);
-    expect(front).toEqual(kept[1]);
+    // Home adds the place it is at; what was in the file is there unchanged.
+    expect(front).toMatchObject(kept[1]);
     for (const id of [...LEVEL_ONE, ...LEVEL_TWO, 'eighth']) expect(lessons.at[id], id).toEqual(kept[0].at[id]);
     // No newcomer any more: the first-visit welcome does not come back.
     expect(await fresh.page.evaluate(() => localStorage.getItem('fermata-welcome-v1'))).toBe('seen');

@@ -51,7 +51,10 @@ async function visit(browser: Browser, url: string, { lang = 'en', w = 390, h = 
 type Visit = Awaited<ReturnType<typeof visit>>;
 const main = (page: Page) => page.locator('.ft-actions [data-main]');
 const next = (page: Page) => page.locator('.ft-foot button').last();
-const ready = (page: Page) => expect(next(page)).toHaveAttribute('data-ready', 'true');
+/** Which answer is marked as the right one after a miss: that question comes again at the end. */
+const answer = (page: Page) => page.locator('.ft-choices button').evaluateAll((all) => all.findIndex((x) => x.matches('[data-answer], [data-verdict="right"]')));
+/** What sounds is heard to its end before a screen is done: a whole song along with the app takes a while. */
+const ready = (page: Page) => expect(next(page)).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
 const choice = (page: Page, i: number) => page.locator('.ft-choices button').nth(i);
 /** Taps the drum as each beat lights, in the page itself: a test's own clicks arrive too unevenly to be judged. */
 const follow = (page: Page, every = 1) =>
@@ -133,7 +136,8 @@ const WALKS: Record<string, (v: Visit) => Promise<void>> = {
     await look('asking');
     await choice(page, 0).click();
     await look('wrong');
-    for (const right of [2, 0]) {
+    const again = await answer(page);
+    for (const right of [2, 0, again]) {
       await main(page).click();
       await expect(choice(page, right)).toHaveAttribute('data-call', 'true', { timeout: 10_000 });
       await choice(page, right).click();
@@ -181,9 +185,10 @@ const WALKS: Record<string, (v: Visit) => Promise<void>> = {
     await look('say');
     await choice(page, 1).click();
     await look('say, wrong');
-    for (let i = 0; i < 3; i++) {
+    const again = await answer(page);
+    for (const right of [1, 1, 1, again]) {
       await main(page).click();
-      await choice(page, 1).click();
+      await choice(page, right).click();
     }
     await ready(page);
     await next(page).click();
@@ -203,7 +208,8 @@ const WALKS: Record<string, (v: Visit) => Promise<void>> = {
     await look('echo, a slip');
     await press(4);
     await look('echo, found');
-    for (const echo of [[4, 2, 0], [0, 4, 7], [7, 5, 4, 0]]) {
+    // The one that was missed comes again at the end.
+    for (const echo of [[4, 2, 0], [0, 4, 7], [7, 5, 4, 0], [0, 4]]) {
       await main(page).click();
       await press(...echo);
     }

@@ -54,7 +54,7 @@ async function through(page: Page, look: (name: string) => Promise<void> = async
   await look('play');
   await main(page).click();
   await expect(page.locator('.ft-count')).toBeVisible();
-  await expect(next(page)).toHaveAttribute('data-ready', 'true');
+  await expect(next(page)).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await next(page).click();
   for (const [name, at] of [['ear', 1], ['ear2', 2]] as const) {
     await step(page, name);
@@ -103,14 +103,14 @@ async function throughHigh(page: Page, low: number, look: (name: string) => Prom
     if (!i || i === 4) await look(i ? 'ear, the last answer' : 'ear, a miss');
     if (i < 4) await main(page).click();
   }
-  await expect(next(page)).toHaveAttribute('data-ready', 'true');
+  await expect(next(page)).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await next(page).click();
   await step(page, 'climb');
   await look('climb');
   await press(0, 4, 5, 7);
   await look('climbed');
   await press(11, 7, 5, 0);
-  await expect(next(page)).toHaveAttribute('data-ready', 'true');
+  await expect(next(page)).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await look('came down');
   await next(page).click();
   await step(page, 'why');
@@ -245,7 +245,7 @@ test('the song plays to its end, and the lesson says what comes next', async ({ 
   await expect(lit).toHaveText('D', { timeout: 5_000 });
   await expect(lit).toHaveText('Am', { timeout: 5_000 });
   await expect(page.locator('.ft-lesson h1')).toHaveText('They fit together', { timeout: 25_000 });
-  await expect(next(page)).toHaveAttribute('data-ready', 'true');
+  await expect(next(page)).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
   await context.close();
 });
 
@@ -261,6 +261,8 @@ test('stopped by leaving: no chord goes on sounding in Explore', async ({ browse
 });
 
 test('the end opens the song in Explore, in its key; a second time asks something else', async ({ browser }) => {
+  // The song is played along with to its end on the way.
+  test.setTimeout(90_000);
   const { context, page } = await visit(browser);
   await through(page);
   await page.locator('.ft-links button').last().click();
