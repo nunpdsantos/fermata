@@ -1,6 +1,6 @@
 /** The way out: nothing goes past the ceiling, and quiet things go through as they are. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ROOM } from '../numbers';
+import { PHONE_GUITAR, ROOM } from '../numbers';
 import { _outputForTesting, bent, bus, context, openHall, setVolume } from '../output';
 import { installMockAudioContext } from '../../../test/mockAudioContext';
 
@@ -61,5 +61,34 @@ describe('one way out for both', () => {
     await openHall('/room.mp3');
     expect(fetch).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();
+  });
+});
+
+describe('the guitar on a phone', () => {
+  const made = (touch: boolean, wide: number, high: number) => {
+    installMockAudioContext(0);
+    const filters: string[] = [];
+    const Real = globalThis.AudioContext;
+    vi.stubGlobal('AudioContext', class extends Real {
+      createBiquadFilter() {
+        const filter = super.createBiquadFilter();
+        filters.push('one');
+        return filter;
+      }
+    }); // prettier-ignore
+    vi.stubGlobal('matchMedia', () => ({ matches: touch }));
+    vi.stubGlobal('screen', { width: wide, height: high });
+    context();
+    return filters.length;
+  };
+  it('has its own tone, held either way', () => {
+    expect(made(true, 390, 844)).toBe(PHONE_GUITAR.length);
+    _outputForTesting(null);
+    expect(made(true, 844, 390)).toBe(PHONE_GUITAR.length);
+  });
+  it('and on a tablet or a computer the recorded one', () => {
+    expect(made(true, 820, 1180)).toBe(0);
+    _outputForTesting(null);
+    expect(made(false, 1440, 900)).toBe(0);
   });
 });

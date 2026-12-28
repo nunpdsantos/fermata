@@ -3,7 +3,8 @@
  * of the same hall, one volume, and at the end a ceiling that no chord goes through.
  */
 import { wakeContext } from '../../core/services/wakeAudio.ts';
-import { GUITAR, PIANO, ROOM, type InstrumentNumbers } from './numbers.ts';
+import { GUITAR, PHONE_GUITAR, PIANO, ROOM, type InstrumentNumbers } from './numbers.ts';
+import { smallDevice } from './store.ts';
 
 export type Which = 'piano' | 'guitar';
 interface Output {
@@ -64,6 +65,23 @@ function narrowed(context: BaseAudioContext, width: number, to: AudioNode): Audi
   return input;
 }
 
+/** As wide as a phone, held either way; a tablet's loudspeakers have more to them. */
+const PHONE_WIDE = 500;
+export const onPhone = (): boolean => smallDevice() && Math.min(screen.width, screen.height) < PHONE_WIDE;
+/** One filter after another, and then on. */
+function toned(context: BaseAudioContext, tones: typeof PHONE_GUITAR, to: AudioNode): AudioNode {
+  return tones.reduceRight((next, { type, hz, db = 0, q }) => {
+    const filter = context.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = hz;
+    filter.gain.value = db;
+    // Without a corner of its own: the browser counts it in decibels here.
+    filter.Q.value = type === 'highpass' ? -3 : (q ?? 1);
+    filter.connect(next);
+    return filter;
+  }, to);
+}
+
 function build(context: BaseAudioContext): Output {
   const { first, last } = ceiling(context);
   last.connect(context.destination);
@@ -76,19 +94,19 @@ function build(context: BaseAudioContext): Output {
   hallLevel.gain.value = 0;
   hall.connect(hallLevel);
   hallLevel.connect(master);
-  const bus = (by: InstrumentNumbers, room: number) => {
+  const bus = (by: InstrumentNumbers, room: number, tones: typeof PHONE_GUITAR = []) => {
     const both = context.createGain();
     const sent = context.createGain();
     sent.gain.value = room;
     both.connect(master);
     both.connect(sent);
     sent.connect(hall);
-    return narrowed(context, by.width, both);
+    return narrowed(context, by.width, toned(context, tones, both));
   };
   return {
     context,
     piano: bus(PIANO, ROOM.piano),
-    guitar: bus(GUITAR, ROOM.guitar),
+    guitar: bus(GUITAR, ROOM.guitar, onPhone() ? PHONE_GUITAR : []),
     volume: master,
     hall,
     hallLevel,
