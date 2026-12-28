@@ -61,9 +61,9 @@ export default function PulseLesson() {
               gap: (GAP * 0.85) / tune.unit!,
             }))}
             won={w(
-              'The same tune, written three ways',
-              'A mesma melodia, de três maneiras',
-              'La misma melodía, de tres maneras',
+              'One tune, written three ways',
+              'Uma melodia, três escritas',
+              'Una melodía, tres escrituras',
             )}
             wonCopy={w(
               'In these, the lower number says the beat.',
