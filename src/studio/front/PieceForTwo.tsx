@@ -99,7 +99,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
       'Escrita para a afinação normal: Mi Lá Ré Sol Si Mi.',
       'Escrita para la afinación normal: Mi La Re Sol Si Mi.',
     );
-  /** Said with the first hand that has them; on a neck a small number could be a fret. */
+  /** What the small numbers by the notes are; on a neck they could be frets. */
   const fingered =
     (id === 'right' || id === 'left') &&
     pressesOf(wholeOf(piece.lines), HANDS[id]).some((p) => p.finger) &&
@@ -189,7 +189,8 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                   hands={HANDS[id]}
                   guided={guided}
                   show={show}
-                  copy={retune || pedal || wide || fingered || title}
+                  copy={retune || pedal || wide || title}
+                  tip={fingered}
                   won={
                     id === 'both'
                       ? player.piano

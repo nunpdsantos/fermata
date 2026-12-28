@@ -101,6 +101,8 @@ export function Sheet({
           right: w('Fingers', 'Dedos', 'Dedos'),
           left: w('Thumb', 'Polegar', 'Pulgar'),
         };
+  /** The hand that is not asked for is pale, and too pale to read a number by. */
+  const ours = fingers.filter((f) => parts[f.part].hand !== pale);
   const fingerOf = (finger?: string) =>
     !finger
       ? ''
@@ -292,12 +294,11 @@ export function Sheet({
               </text>
             )}
           </svg>
-          {fingers.length > 0 && (
+          {ours.length > 0 && (
             <div className="ft-finger-tags" aria-hidden="true" style={{ '--rows': height } as CSSProperties}>
-              {fingers.map(({ finger, at, x, part, event }) => (
+              {ours.map(({ finger, at, x, part, event }) => (
                 <span
                   key={part + '/' + event + '/' + at}
-                  data-beside={pale === parts[part].hand || undefined}
                   style={{
                     left: `${((x + aside(part, event)) / width / S) * 100}%`,
                     top: `${(y(at) / height / S) * 100}%`,

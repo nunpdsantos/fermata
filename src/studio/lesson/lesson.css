@@ -989,9 +989,6 @@
   font: 650 clamp(12px, calc(var(--h) / var(--rows) * 1.5), 19px) / 1 var(--ft-sans);
   transform: translate(-50%, -50%);
 }
-.ft-finger-tags span[data-beside] {
-  opacity: 0.4;
-}
 /* The hand that is not asked for now. */
 .ft-paper[data-hands] .ft-beside {
   opacity: 0.4;
