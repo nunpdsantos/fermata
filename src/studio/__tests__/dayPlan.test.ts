@@ -97,10 +97,10 @@ describe('the plan', () => {
     const warm = (more: Partial<Learner>) => plan(learner(12, more), DAY).find((t) => t.slot === 'warm')?.id;
     // Of grade 1, whose lessons are done as far as these go.
     const of = (...ids: Id[]) => Object.fromEntries(ids.map((id) => [id, 1]));
-    expect(warm({ steps: {} })).toBe('hand.sit');
+    expect(warm({ steps: {} })).toBe('hand.own');
     // Gone past, it is not asked for every day.
-    expect(warm({ steps: {}, passed: ['hand.sit'] })).toBe('hand.fingers');
-    const known = of('hand.sit', 'hand.fingers', 'hand.left');
+    expect(warm({ steps: {}, passed: ['hand.own', 'hand.sit'] })).toBe('hand.fingers');
+    const known = of('hand.own', 'hand.sit', 'hand.fingers', 'hand.left');
     const passed: Id[] = ['hand.turns'];
     // How to sit is known once seen: what is played comes back.
     expect(warm({ steps: known, passed, when: { 'hand.sit': [DAY - 40, 0] } })).toBe('hand.left');

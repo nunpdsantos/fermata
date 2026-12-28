@@ -230,6 +230,17 @@ export const told = (beat: number, at: number): Score => ({
   at: [beat],
   length: at,
 });
+/** How long after its end the app still counts a note as sounding: its release, and the room (core audio, playedNotes.ts). */
+const RINGS = 1.3;
+/**
+ * For a real instrument, heard by the microphone: it hears nothing while the app
+ * sounds, so what would still ring at `by` is told to the screen and not heard.
+ */
+export const hushed = ({ notes, at, length }: Score, by: number): Score => ({
+  notes: notes.map((n) => (n.at + n.duration + RINGS <= by ? n : { ...n, duration: 0.01, volume: 0 })),
+  at,
+  length,
+});
 /** What is heard under a rhythm, with all its notes told: the shortest too. */
 export const beatUnder = (beats: number, lead: number, gap: number, tune: Bars, grid: number): Score => {
   const units = [tune, ...(tune.changes ?? [])].map((x) => PARTS[x.unit ?? 1] ?? 1);

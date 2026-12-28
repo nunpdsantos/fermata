@@ -232,7 +232,7 @@ describe('home', () => {
       when: { 'read.five': [1, 0] },
       last: 'five',
       // Without the warm-up, which goes before all of it.
-      passed: ['hand.sit', 'hand.fingers'],
+      passed: ['hand.own', 'hand.sit', 'hand.fingers'],
     });
     playLesson('five');
     render(<Home />);
@@ -322,16 +322,16 @@ describe('home', () => {
     expect(lines.map((x) => x.getAttribute('aria-label'))).toEqual([
       'Reading, 1 of 4',
       'Rhythm, 2 of 5',
-      'Ear, 0 of 4',
+      'Ear, 0 of 5',
       'Singing, 0 of 4',
       'Chords and scales, 0 of 4',
-      'Hands, 0 of 4',
+      'Hands, 0 of 5',
     ]);
     const notes = (i: number, look: string) => lines[i].querySelectorAll(`.ft-climb [data-${look}]`).length;
-    expect(lines.map((x) => x.querySelectorAll('.ft-climb > *').length)).toEqual([4, 5, 4, 4, 4, 4]);
+    expect(lines.map((x) => x.querySelectorAll('.ft-climb > *').length)).toEqual([4, 5, 5, 4, 4, 5]);
     expect(lines.map((_, i) => notes(i, 'done'))).toEqual([1, 2, 0, 0, 0, 0]);
     expect(lines.map((_, i) => notes(i, 'next'))).toEqual([1, 1, 1, 1, 1, 1]);
-    expect(screen.getByText('3 of 25 done')).toBeTruthy();
+    expect(screen.getByText('3 of 27 done')).toBeTruthy();
     for (const [name, id] of [
       [/^Reading/, 'read'],
       [/^Rhythm/, 'rhythm'],

@@ -49,7 +49,8 @@ describe.each(['piano', 'guitar'] as const)('hands on the %s', (way) => {
     for (const [i, it] of screens.entries()) {
       const at = `${step} ${way} ${i}`;
       expect(ready(), at).toBe(false);
-      if (it.is === 'look') for (const box of screen.getAllByRole('checkbox')) await tick(box);
+      if (it.is === 'tune' || it.is === 'hear') await click(/^No (piano|guitar) here/);
+      else if (it.is === 'look') for (const box of screen.getAllByRole('checkbox')) await tick(box);
       else if (it.is === 'which') for (const _ of NAMES[way]) await tick(fingers()[asked(way)]);
       else if ('right' in it) {
         const duet = wholeOf(linesOf([typed({ right: it.right, left: it.left })], way));

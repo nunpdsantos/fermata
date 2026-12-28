@@ -86,6 +86,10 @@ export type RhythmStep =
   | 'across'
   | 'beat'
   | 'bars';
+/** Questions to answer with notes of one's own, one step a grade (questions.ts). */
+export const ANSWERS = ['answer', 'reply', 'sad', 'licks', 'modal'] as const;
+export type AnswerStep = (typeof ANSWERS)[number];
+export const isAnswer = (step: string): step is AnswerStep => (ANSWERS as readonly string[]).includes(step);
 export type EarStep =
   | 'three'
   | 'steps'
@@ -151,6 +155,7 @@ export type BuildStep =
   | 'every';
 /** What the hands do, on each instrument (hands.ts). */
 export type HandStep =
+  | 'own'
   | 'sit'
   | 'fingers'
   | 'left'
@@ -174,7 +179,7 @@ export type HandStep =
 export type PracticeId =
   | `read.${ReadStep}`
   | `rhythm.${RhythmStep}`
-  | `ear.${EarStep}`
+  | `ear.${EarStep | AnswerStep}`
   | `sing.${SingStep}`
   | `build.${BuildStep}`
   | `hand.${HandStep}`
@@ -481,6 +486,12 @@ export const SKILLS: readonly Skill[] = [
         name: ['Major or minor', 'Maior ou menor', 'Mayor o menor'],
       },
       {
+        id: 'ear.answer',
+        grade: 1,
+        after: 'dance',
+        name: ['Question and answer', 'Pergunta e resposta', 'Pregunta y respuesta'],
+      },
+      {
         id: 'ear.octave',
         grade: 2,
         after: 'count',
@@ -493,6 +504,12 @@ export const SKILLS: readonly Skill[] = [
         grade: 2,
         after: 'under',
         name: ['Write what you hear', 'Escreve o que ouves', 'Escribe lo que oyes'],
+      },
+      {
+        id: 'ear.reply',
+        grade: 2,
+        after: 'home',
+        name: ['Answer in three-four', 'Responde em 3/4', 'Responde en 3/4'],
       },
       {
         id: 'ear.kinds',
@@ -514,6 +531,12 @@ export const SKILLS: readonly Skill[] = [
         name: ['Write a whole tune', 'Escreve uma melodia', 'Escribe una melodía'],
       },
       {
+        id: 'ear.sad',
+        grade: 3,
+        after: 'dusk',
+        name: ['Answer in minor', 'Responde em menor', 'Responde en menor'],
+      },
+      {
         id: 'ear.augmented',
         grade: 4,
         after: 'aug',
@@ -527,6 +550,12 @@ export const SKILLS: readonly Skill[] = [
       },
       { id: 'ear.cadences', grade: 4, after: 'ground', name: ['Cadences', 'Cadências', 'Cadencias'] },
       { id: 'ear.voices', grade: 4, after: 'round', name: ['Two voices', 'Duas vozes', 'Dos voces'] },
+      {
+        id: 'ear.licks',
+        grade: 4,
+        after: 'penta',
+        name: ['Answer with five notes', 'Responde com cinco notas', 'Responde con cinco notas'],
+      },
       {
         id: 'ear.every',
         grade: 5,
@@ -550,6 +579,12 @@ export const SKILLS: readonly Skill[] = [
         grade: 5,
         after: 'whole',
         name: ['Two voices, four bars', 'Duas vozes, 4 compassos', 'Dos voces, 4 compases'],
+      },
+      {
+        id: 'ear.modal',
+        grade: 5,
+        after: 'modes',
+        name: ['Answer in Dorian', 'Responde em dórico', 'Responde en dórico'],
       },
     ],
   },
@@ -773,6 +808,14 @@ export const SKILLS: readonly Skill[] = [
     id: 'hand',
     name: ['Hands', 'Mãos', 'Manos'],
     steps: [
+      {
+        id: 'hand.own',
+        once: true,
+        grade: 1,
+        after: 'high',
+        name: ['Your own piano', 'O teu piano', 'Tu piano'],
+        guitar: ['Your own guitar', 'A tua guitarra', 'Tu guitarra'],
+      },
       {
         id: 'hand.sit',
         once: true,

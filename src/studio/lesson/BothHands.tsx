@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
+import { useMic } from '../../services/microphone/micSwitch';
 import { useAppStore } from '../../state/store';
 import { Board, type Mark } from '../Board';
 import { tone, type Voicing } from '../music';
@@ -24,7 +25,7 @@ import { placed } from './highLow';
 import type { Look } from './layOut';
 import { Actions, Page, type Action, type StepProps } from './parts';
 import { Bookmark } from './place';
-import { barAt, beatUnder, countedIn, FEELS, GAP, starts, together } from './pulse';
+import { barAt, beatUnder, countedIn, FEELS, GAP, hushed, starts, together } from './pulse';
 import { later } from './chords';
 import { Sheet } from './Sheet';
 import { spelled } from './spelling';
@@ -516,7 +517,9 @@ export function HandsInTime({
     notes: whole.grand ? [0] : [0, 12],
     clef: whole.grand ? 'grand' : undefined,
   });
-  const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() ? 'right' : 'both'));
+  /** Through the microphone one note is heard at a time, and only while the app is quiet. */
+  const mic = useMic((s) => s.state.kind === 'on');
+  const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() || mic ? 'right' : 'both'));
   const asked = mine === 'both' ? BOTH : [mine];
   const other = BOTH.find((h) => !asked.includes(h));
   const presses = pressesOf(whole, asked);
@@ -549,17 +552,16 @@ export function HandsInTime({
     setOver(false);
     setGap(pace);
     const beat = beatUnder(beats, lead, pace, whole, grid);
-    player.phrase(
-      'round',
-      other ? together(beat, later(heardFrom(whole, place.low, pace, { [other]: 0.5 }), lead * pace)) : beat,
-      () => {
-        setOver(true);
-        if (!tell(pace).good) setMisses(tried + 1);
-        else if (mine === 'both') done();
-        else if (part) part();
-        else if (oneAtATime()) done();
-      },
-    );
+    const sounds = other
+      ? together(beat, later(heardFrom(whole, place.low, pace, { [other]: 0.5 }), lead * pace))
+      : beat;
+    player.phrase('round', mic ? hushed(sounds, lead * pace) : sounds, () => {
+      setOver(true);
+      if (!tell(pace).good) setMisses(tried + 1);
+      else if (mine === 'both') done();
+      else if (part) part();
+      else if (oneAtATime() || mic) done();
+    });
   }
   function hit(n: number, when: number) {
     if (!on) return;
@@ -671,7 +673,15 @@ export function HandsInTime({
           : !on &&
             // What went wrong comes before what "Help" has to say.
             (!over
-              ? help.copy
+              ? (help.copy ??
+                (mic &&
+                  (mine === 'both'
+                    ? w(
+                        'The microphone hears one note at a time.',
+                        'O microfone ouve uma nota de cada vez.',
+                        'El micrófono oye una nota cada vez.',
+                      )
+                    : phrases.quiet)))
               : off.length === 1 && !read?.order
                 ? `${hands[off[0].hand]}: ${lower(slip.why)}`
                 : read?.tried && off.length > 1 && !off[0].cut

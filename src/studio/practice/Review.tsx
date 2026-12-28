@@ -5,6 +5,7 @@ import { useWords } from '../words';
 import { Practice, type Screens } from './Practice';
 import {
   coreIn,
+  isAnswer,
   SKILLS,
   type BuildStep,
   type EarStep,
@@ -37,9 +38,12 @@ export default function Review({ grade }: { grade: Grade }) {
   useEffect(() => micOff, []);
   const [[read, rhythm, ear, sing, build, hand]] = useState(() =>
     SKILLS.map((skill) => {
-      // How to learn a piece is read, and not played.
-      const steps = coreIn(skill, grade).filter((s) => s.id !== 'hand.plan');
-      return steps[Math.floor(Math.random() * steps.length)].id.split('.')[1];
+      // Not what is only read, nor what is done once, nor an answer: nobody can say that one was right.
+      const steps = coreIn(skill, grade)
+        .filter((s) => !s.once)
+        .map((s) => s.id.split('.')[1])
+        .filter((s) => !isAnswer(s));
+      return steps[Math.floor(Math.random() * steps.length)];
     }),
   );
   const screens = {

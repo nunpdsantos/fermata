@@ -65,6 +65,12 @@ export function usePhrases() {
     between,
     /** The same, where one bar alone would leave next to nothing to count. */
     bars: w('Count two bars, then play', 'Conta dois compassos e toca', 'Cuenta dos compases y toca'),
+    /** With the microphone on: the app stops counting, to hear a real instrument. */
+    quiet: w(
+      'Then the count goes quiet, and it listens.',
+      'Depois a contagem cala-se, para te ouvir.',
+      'Luego la cuenta calla, para oírte.',
+    ),
     /** A button to press, by what is written on it; "Now" once another has been. */
     press: (name: string, now?: boolean) =>
       (now ? w('Now tap “', 'Agora carrega em “', 'Ahora pulsa “') : w('Tap “', 'Carrega em “', 'Pulsa “')) +

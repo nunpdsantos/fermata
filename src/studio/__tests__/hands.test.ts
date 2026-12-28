@@ -113,7 +113,7 @@ describe('what the hands are asked to do', () => {
   it('is said in three languages, short enough for a phone', () => {
     for (const [id, ways] of STEPS)
       for (const it of [...ways.piano, ...ways.guitar]) {
-        if (it.is === 'which') continue;
+        if (it.is === 'which' || it.is === 'tune' || it.is === 'hear') continue;
         const titles = 'ask' in it ? [it.ask, ...('won' in it ? [it.won] : [])] : [it.won];
         for (const title of titles) for (const t of title) expect(t.length, `${id}: ${t}`).toBeLessThan(33);
         const copies = it.is === 'look' ? it.points : it.copy ? [it.copy] : [];

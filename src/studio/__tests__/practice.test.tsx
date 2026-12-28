@@ -26,6 +26,7 @@ import {
   coreIn,
   stepsIn,
   type BuildStep,
+  type AnswerStep,
   type EarStep,
   type HandStep,
   type Grade,
@@ -62,7 +63,7 @@ const open = (id: PracticeId) => {
     {
       read: <ReadPractice step={step as ReadStep} />,
       rhythm: <RhythmPractice step={step as RhythmStep} />,
-      ear: <EarPractice step={step as EarStep} />,
+      ear: <EarPractice step={step as EarStep | AnswerStep} />,
       sing: <SingPractice step={step as SingStep} />,
       build: <BuildPractice step={step as BuildStep} />,
       hand: <HandPractice step={step as HandStep} />,

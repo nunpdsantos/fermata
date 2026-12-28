@@ -19,7 +19,7 @@ import { COURSE, LEVELS } from './front/course';
 import { APART } from './lesson/apart';
 import { InCourse } from './lesson/neck';
 import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
-import { isTwo, PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type HandStep, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
+import { isTwo, PRACTICES, skillOf, type AnswerStep, type BuildStep, type EarStep, type Grade, type HandStep, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
@@ -126,7 +126,7 @@ function Practising() {
   if (!id) return null;
   const [skill, step] = id.split('.');
   if (skill === 'review') return <Review key={id} grade={Number(step) as Grade} />;
-  if (skill === 'ear') return <EarPractice key={id} step={step as EarStep} />;
+  if (skill === 'ear') return <EarPractice key={id} step={step as EarStep | AnswerStep} />;
   if (skill === 'build') return <BuildPractice key={id} step={step as BuildStep} />;
   if (skill === 'sing') return <SingPractice key={id} step={step as SingStep} />;
   // Another instrument is another hand: it begins again.

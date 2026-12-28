@@ -61,7 +61,9 @@ export interface Together {
   won: Said;
   copy: Said;
 }
-export type Screen = Look | Which | Fingered | Together;
+/** The learner's own piano or guitar: in tune, and heard by the app. */
+export type Own = { is: 'tune' } | { is: 'hear' };
+export type Screen = Look | Which | Fingered | Together | Own;
 export type Way = 'piano' | 'guitar';
 
 const quarters = (n: number) => Array<number>(n).fill(1);
@@ -94,6 +96,50 @@ const PLUCK: Said = [
 
 export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
   // ---- Grade 1 ----
+  own: {
+    piano: [
+      { is: 'hear' },
+      {
+        is: 'line',
+        notes: [0, 0, 0, 0],
+        beats: [1, 1, 1, 1],
+        under: '1111',
+        ask: ['Play middle C', 'Toca o dó central (C)', 'Toca el do central (C)'],
+        copy: [
+          'Left of two black keys, near the middle.',
+          'À esquerda de duas pretas, ao centro.',
+          'A la izquierda de dos negras, al centro.',
+        ],
+        won: ['That is middle C', 'Esse é o dó central', 'Ese es el do central'],
+      },
+      {
+        is: 'line',
+        notes: [4, 4, 5, 7, 7, 5, 4, 2],
+        beats: [1, 1, 1, 1, 1, 1, 1, 1],
+        under: '33455432',
+        ask: ['The tune, on your piano', 'A melodia, no teu piano', 'La melodía, en tu piano'],
+        won: ['On a real instrument!', 'Num instrumento a sério!', '¡En un instrumento real!'],
+      },
+    ],
+    guitar: [
+      { is: 'tune' },
+      { is: 'hear' },
+      {
+        is: 'line',
+        notes: [-8, -3, 2, 7, 11, 16],
+        beats: [1, 1, 1, 1, 1, 3],
+        under: 'pppima',
+        on: '000000',
+        ask: ['The six open strings', 'As seis cordas soltas', 'Las seis cuerdas al aire'],
+        copy: [
+          'From the thickest to the thinnest.',
+          'Da mais grossa à mais fina.',
+          'De la más gruesa a la más fina.',
+        ],
+        won: ['On a real instrument!', 'Num instrumento a sério!', '¡En un instrumento real!'],
+      },
+    ],
+  },
   sit: {
     piano: [
       {
@@ -1109,11 +1155,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           notes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
           beats: [...quarters(12), 4],
           under: '1313123131312',
-          ask: [
-            'Every key, one by one',
-            'Todas as teclas, uma a uma',
-            'Todas las teclas, una a una',
-          ],
+          ask: ['Every key, one by one', 'Todas as teclas, uma a uma', 'Todas las teclas, una a una'],
           copy: [
             '3 on black keys; two whites together: 1 2.',
             'O 3 nas pretas; duas brancas seguidas: 1 2.',
@@ -1273,11 +1315,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           beats: [...quarters(14), 2],
           under: '123123454321321',
           signature: 4,
-          ask: [
-            'E major, right hand',
-            'Mi maior, mão direita',
-            'Mi mayor, mano derecha',
-          ],
+          ask: ['E major, right hand', 'Mi maior, mão direita', 'Mi mayor, mano derecha'],
           copy: [
             'The long fingers lie on the black keys.',
             'Os dedos longos ficam nas pretas.',
@@ -1476,11 +1514,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
     piano: [
       {
         is: 'look',
-        ask: [
-          'A piece in 10 minutes',
-          'Uma peça em 10 minutos',
-          'Una pieza en 10 minutos',
-        ],
+        ask: ['A piece in 10 minutes', 'Uma peça em 10 minutos', 'Una pieza en 10 minutos'],
         picture: 'slow',
         points: [
           [
@@ -1540,11 +1574,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
     guitar: [
       {
         is: 'look',
-        ask: [
-          'A piece in 10 minutes',
-          'Uma peça em 10 minutos',
-          'Una pieza en 10 minutos',
-        ],
+        ask: ['A piece in 10 minutes', 'Uma peça em 10 minutos', 'Una pieza en 10 minutos'],
         picture: 'slow',
         points: [
           [

@@ -7,6 +7,7 @@ import { usePhrases } from '../lesson/usePhrases';
 import { useWords } from '../words';
 import { HANDS, spanOf, type Fingered, type Together, type Way } from './hands';
 import { LookAt } from './LookAt';
+import { HearIt, TuneIt } from './OwnInstrument';
 import type { Screens } from './Practice';
 import type { HandStep } from './skills';
 import { Which } from './Which';
@@ -48,6 +49,10 @@ export function useHands(step: HandStep, player: Player): Screens {
     HANDS[step][way].map((it, i): [string, Exclude<Screens[string], false>] => {
       const id = it.is + i;
       switch (it.is) {
+        case 'tune':
+          return [id, (props) => <TuneIt key={id} {...props} />];
+        case 'hear':
+          return [id, (props) => <HearIt key={id} {...props} />];
         case 'look':
           return [
             id,

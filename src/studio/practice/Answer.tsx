@@ -1,0 +1,185 @@
+import { useRef, useState } from 'react';
+import { useMic } from '../../services/microphone/micSwitch';
+import type { Look } from '../lesson/layOut';
+import { Actions, Instrument, Page, type StepProps } from '../lesson/parts';
+import { beatUnder, FEELS, hushed, starts, sung, together } from '../lesson/pulse';
+import { Score } from '../lesson/Score';
+import { flatsIn, write } from '../lesson/spelling';
+import { leadIn, lengthOf, PACES, toldIn, type Played, type Sound, type Tune } from '../lesson/staff';
+import { useNames } from '../lesson/useNames';
+import { useNearly } from '../lesson/useNearly';
+import { useEight, useOctave } from '../lesson/useOctave';
+import { useWords } from '../words';
+import { GROUNDS, isHome, joined, writtenDown } from './questions';
+import type { AnswerStep } from './skills';
+
+/**
+ * Two bars are heard and the next two are the learner's: any of the notes shown,
+ * whenever they like. Nothing in it is wrong. It is written down as it was
+ * played, to be seen, heard again, and answered another way.
+ */
+export function Answer({
+  player,
+  done,
+  step,
+  questions,
+}: StepProps & { step: AnswerStep; questions: readonly Tune[] }) {
+  const { w } = useWords();
+  const nearly = useNearly();
+  const ground = GROUNDS[step];
+  const [round, setRound] = useState(0);
+  const question = questions[round % questions.length];
+  const octave = useOctave(player);
+  const eight = useEight(player);
+  const called = useNames(flatsIn(question));
+  const mic = useMic((s) => s.state.kind === 'on');
+  const played = useRef<Played[]>([]);
+  /** What was answered, written down. */
+  const [mine, setMine] = useState<Tune<Sound> | null>(null);
+  const [silent, setSilent] = useState(false);
+  const gap = PACES[0] * FEELS[question.unit ?? 1].pace;
+  const count = leadIn(question);
+  /** The question comes after the count; for the microphone, a bar more for it to fade in. */
+  const [wait, setWait] = useState(0);
+  const long = lengthOf(question);
+  const { now } = player;
+  const [on, again] = [now.id === 'round', now.id === 'again'];
+  const at = on || again ? now.at : null;
+  /** The learner's turn: from half a beat before the first of it. */
+  const turn = on && at !== null && at >= long + wait - 0.5;
+  function start(to: number) {
+    const rest = mic ? ground.bar : 0;
+    nearly.begin();
+    played.current = [];
+    setRound(to);
+    setMine(null);
+    setSilent(false);
+    setWait(rest);
+    const asked = questions[to % questions.length];
+    const [lead, beats] = [leadIn(asked), 2 * lengthOf(asked) + rest];
+    const model = sung(asked, octave.low, gap);
+    const sounds = together(beatUnder(beats, lead, gap, asked, toldIn(asked)), {
+      notes: model.notes.map((n) => ({ ...n, at: n.at + lead * gap })),
+      at: model.at.map(() => undefined),
+      length: model.length + lead * gap,
+    });
+    const from = (lead + lengthOf(asked) + rest) * gap;
+    player.phrase('round', mic ? hushed(sounds, from) : sounds, () => {
+      if (!played.current.length) return setSilent(true);
+      setMine(writtenDown(played.current, gap, asked));
+      done();
+    });
+  }
+  function hit(n: number) {
+    if (!on) return;
+    const t = (performance.now() - player.began()) / 1000 - (count + long + wait) * gap;
+    if (t < -0.5 * gap) return nearly.soon();
+    played.current = [...played.current, { t, n: n - octave.low }];
+  }
+  const all = mine ? joined(question, mine) : question;
+  const hear = () => {
+    const line = sung(all, octave.low, gap);
+    player.phrase('again', together(line, beatUnder(lengthOf(all), 0, gap, all, toldIn(all))));
+  };
+  const from = starts(all.beats);
+  const look = (i: number): Look | undefined => {
+    if (at !== null && at >= from[i] && at < from[i] + all.beats[i]) return 'on';
+    return i >= question.notes.length && all.notes[i] !== null ? 'right' : undefined;
+  };
+  const home = mine && isHome(mine, ground.home);
+  const place = called(ground.home);
+  const left = at === null ? null : Math.ceil(long + wait - at);
+  return (
+    <Page
+      label={w('Your own answer', 'A tua resposta', 'Tu respuesta')}
+      verdict={mine && !again ? 'right' : undefined}
+      title={
+        mine ? (
+          w('This is your answer', 'Esta é a tua resposta', 'Esta es tu respuesta')
+        ) : on ? (
+          turn ? (
+            w('Your answer!', 'A tua resposta!', '¡Tu respuesta!')
+          ) : at !== null && at >= 0 ? (
+            <>
+              {w('Listen', 'Ouve', 'Escucha')}{' '}
+              <span className="ft-lead" aria-hidden="true">
+                {left !== null && left <= ground.bar ? left : ''}
+              </span>
+            </>
+          ) : (
+            w('Listen', 'Ouve', 'Escucha')
+          )
+        ) : silent ? (
+          w('Any note will do. Try one', 'Qualquer nota serve. Tenta', 'Vale cualquier nota. Prueba')
+        ) : (
+          w('Hear it, then answer it', 'Ouve e depois responde', 'Escucha y luego responde')
+        )
+      }
+      copy={
+        mine
+          ? home
+            ? w('It ends on ', 'Acaba em ', 'Termina en ') +
+              place +
+              w(': at home.', ': em casa.', ': en casa.')
+            : w('It stays open. ', 'Fica em aberto. ', 'Queda abierta. ') +
+              place +
+              w(' would close it.', ' fechava-a.', ' la cerraría.')
+          : !on &&
+            w(
+              'Two bars, any of these notes.',
+              'Dois compassos, com estas notas.',
+              'Dos compases, con estas notas.',
+            )
+      }
+      call={turn}
+      stage={
+        <Instrument
+          player={player}
+          flats={flatsIn(question)}
+          hold={octave.hold}
+          grip={octave.show([])}
+          guides={octave.show(ground.pool.map(octave.at), flatsIn(question))}
+          lit={[]}
+          onTap={hit}
+        />
+      }
+    >
+      <Score
+        key={`${round}${!!mine}`}
+        notes={write(all).map((x) => ({ ...x, name: undefined }))}
+        look={look}
+        // Once it is written down, the answer is what to look at.
+        follow={
+          at !== null
+            ? Math.max(0, from.filter((b) => b <= at).length - 1)
+            : mine
+              ? all.notes.length - 1
+              : undefined
+        }
+        eight={eight}
+        bar={all.bar}
+        meter
+        signature={all.signature}
+        end={!!mine}
+      />
+      <Actions
+        player={player}
+        call={!mine}
+        items={[
+          ...(mine
+            ? [{ id: 'again', label: w('Hear them both', 'Ouvir as duas', 'Oír las dos'), run: hear }]
+            : []),
+          {
+            id: 'round',
+            label: mine
+              ? w('New question', 'Nova pergunta', 'Otra pregunta')
+              : silent
+                ? w('Again', 'Outra vez', 'Otra vez')
+                : w('Start', 'Começar', 'Empezar'),
+            run: () => start(mine ? round + 1 : round),
+          },
+        ]}
+      />
+    </Page>
+  );
+}

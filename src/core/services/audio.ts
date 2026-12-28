@@ -554,8 +554,8 @@ export function playNote(
   // The registered voice takes over when it can handle this note
   const midiNumber = 12 + octave * 12 + getPitchClass(note);
   const whenOffset = startTime !== undefined ? Math.max(0, startTime - ctx.currentTime) : 0;
-  // The app is sounding (wave 3): whichever voice plays it, from its start.
-  addSoundSpan(whenOffset, duration + APP_SOUND_RELEASE_S, true);
+  // The app is sounding (wave 3): whichever voice plays it, from its start. Not with a note of no volume, which only tells the screen the time.
+  if (synthConfig.volume !== 0) addSoundSpan(whenOffset, duration + APP_SOUND_RELEASE_S, true);
   if (instrumentVoice?.playNote(midiNumber, whenOffset, duration, synthConfig.volume)) {
     return;
   }

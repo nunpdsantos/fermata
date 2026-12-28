@@ -1,4 +1,5 @@
 import { useContext, useRef, useState, type ReactNode } from 'react';
+import { useMic } from '../../services/microphone/micSwitch';
 import { useWords } from '../words';
 import { Chart } from './Chart';
 import { Circle } from './Circle';
@@ -20,6 +21,7 @@ import {
   told,
   type Score as Sounds,
   under,
+  hushed,
 } from './pulse';
 import { later } from './chords';
 import type { Card } from './cards';
@@ -641,17 +643,23 @@ export function InTime({
   const last = round === tunes.length - 1;
   const { bar = BAR, unit } = tune;
   const from = starts(tune.beats);
-  const leadOf = (t: Tune<Sound>) => (echo ? lengthOf(t) : leadIn(t));
-  const tell = (t: Tune<Sound>, g: number) => {
-    const result = judgeTune(played.current, t, leadOf(t) * g, g, drum ? 'rhythm' : 'notes');
+  /** A real instrument answers through the microphone, which hears it only while the app is quiet. */
+  const mic = useMic((s) => s.state.kind === 'on') && !drum;
+  const [quiet, setQuiet] = useState(false);
+  /** Before the learner comes in: the count, or the line to give back and, for the microphone, a bar for it to fade in. */
+  const leadOf = (t: Tune<Sound>, hush = quiet) =>
+    echo ? lengthOf(t) + (hush ? (t.bar ?? BAR) : 0) : leadIn(t);
+  const tell = (t: Tune<Sound>, g: number, hush = quiet) => {
+    const result = judgeTune(played.current, t, leadOf(t, hush) * g, g, drum ? 'rhythm' : 'notes');
     setRead(result);
     return result;
   };
   function start(to: number, tried: number) {
     const t = tunes[to];
     const pace = paces[Math.min(tried, paces.length - 1)] * FEELS[t.unit ?? 1].pace;
-    const [beats, lead] = [lengthOf(t), leadOf(t)];
+    const [beats, lead] = [lengthOf(t), leadOf(t, mic)];
     nearly.begin();
+    setQuiet(mic);
     played.current = [];
     setRound(to);
     setMisses(tried);
@@ -669,9 +677,9 @@ export function InTime({
       // The band goes on by itself, as the last voice of a round does: the screen is told.
       ...(others && others.length > (lead + beats + 2) * pace ? [told(beats, (lead + beats) * pace)] : []),
     );
-    player.phrase('round', sounds, () => {
+    player.phrase('round', mic ? hushed(sounds, lead * pace) : sounds, () => {
       setOver(true);
-      if (!tell(t, pace).good) setMisses(tried + 1);
+      if (!tell(t, pace, mic).good) setMisses(tried + 1);
       else if (to === tunes.length - 1) done();
     });
   }
@@ -785,7 +793,11 @@ export function InTime({
           say.count(leadIn(tune) / countedIn(unit), drum)
         )
       }
-      copy={good ? (wonCopies[round] ?? wonCopy) : !on && (over ? nearly.say(read).why : (help.copy ?? copy))}
+      copy={
+        good
+          ? (wonCopies[round] ?? wonCopy)
+          : !on && (over ? nearly.say(read).why : (help.copy ?? (mic ? say.quiet : copy)))
+      }
       call={on && !drum}
       stage={
         drum ? (
