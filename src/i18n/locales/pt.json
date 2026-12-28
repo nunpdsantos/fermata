@@ -590,7 +590,7 @@
   },
   "fretboard": {
     "cellLabel": "{{note}}, traste {{fret}}, corda {{string}}",
-    "openStringLabel": "{{note}}, corda solta",
+    "openStringLabel": "{{note}}, corda {{string}} solta",
     "mutedStringLabel": "Corda {{string}} abafada",
     "announce": "Corda {{string}}, traste {{fret}}, {{note}}",
     "label": "Braço da guitarra",
@@ -680,7 +680,7 @@
       "lengthOnly": "Uma sessão tem até {{length}} perguntas.",
       "newFacts_one": "Cada sessão traz {{count}} facto novo; os restantes são factos que já conheces.",
       "newFacts_other": "Cada sessão traz {{count}} factos novos; os restantes são factos que já conheces.",
-      "comeBack": "Um facto novo, ou uma pergunta que falhes, volta mais tarde na sessão, com a etiqueta Outra vez.",
+      "comeBack": "Um facto novo, ou uma pergunta que falhes, volta algumas perguntas depois, com a etiqueta Outra vez, se a sessão ainda não tiver acabado.",
       "start": "Iniciar"
     },
     "endSession": "Terminar sessão",
@@ -770,6 +770,7 @@
     },
     "clear": "Limpar",
     "done": "Concluído",
+    "scaleHint": "Toca numa nota para lhe mudar o acidente. Concluído verifica as sete.",
     "a11y": {
       "root": "fundamental",
       "quality": "qualidade",

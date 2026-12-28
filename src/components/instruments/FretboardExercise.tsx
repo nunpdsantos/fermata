@@ -30,7 +30,8 @@ export function FretboardExercise({ spec, disabled, accepted, picked, onAnswer }
   const openMidi = tuningOpenMidi(getTuningById(spec.tuningId));
   // Include both stretch frets, independent of which note is being asked.
   const from = win ? Math.max(1, win.fromFret - 1) : 1;
-  const to = win ? Math.min(spec.maxFret, win.toFret + 1) : spec.maxFret;
+  // In open position no stretch is ever an answer (placesInPosition): the neck ends where the question says.
+  const to = win ? Math.min(spec.maxFret, win.openStrings ? win.toFret : win.toFret + 1) : spec.maxFret;
   // Answered diagrams keep the learner's tap and the nearest accepted place
   // together at full cell size. Omitted frets have explicit breaks; the nut
   // stays where it is drawn. No distant answer can scroll the tap out of view.

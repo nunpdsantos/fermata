@@ -590,7 +590,7 @@
   },
   "fretboard": {
     "cellLabel": "{{note}}, traste {{fret}}, cuerda {{string}}",
-    "openStringLabel": "{{note}}, cuerda al aire",
+    "openStringLabel": "{{note}}, cuerda {{string}} al aire",
     "mutedStringLabel": "Cuerda {{string}} apagada",
     "announce": "Cuerda {{string}}, traste {{fret}}, {{note}}",
     "label": "M\u00e1stil de la guitarra",
@@ -680,7 +680,7 @@
       "lengthOnly": "Una sesión tiene hasta {{length}} preguntas.",
       "newFacts_one": "Cada sesión añade {{count}} concepto nuevo; el resto son conceptos que ya conoces.",
       "newFacts_other": "Cada sesión añade {{count}} conceptos nuevos; el resto son conceptos que ya conoces.",
-      "comeBack": "Un concepto nuevo, o una pregunta que falles, vuelve más tarde en la sesión, con la etiqueta Otra vez.",
+      "comeBack": "Un concepto nuevo, o una pregunta que falles, vuelve unas preguntas después, con la etiqueta Otra vez, si la sesión no ha terminado antes.",
       "start": "Empezar"
     },
     "endSession": "Terminar sesión",
@@ -770,6 +770,7 @@
     },
     "clear": "Borrar",
     "done": "Listo",
+    "scaleHint": "Toca una nota para cambiarle la alteración. Listo comprueba las siete.",
     "a11y": {
       "root": "fundamental",
       "quality": "calidad",

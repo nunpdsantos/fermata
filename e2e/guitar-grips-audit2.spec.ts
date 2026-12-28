@@ -161,7 +161,7 @@ test.describe('M48 and M43: what the grip says, and which grips an asked bass of
     try {
       const grid = page.getByRole('grid', { name: 'Guitar fretboard' });
       await expect(grid.getByRole('button', { name: 'C, fret 3, string 5, in the chord, finger 3', exact: true })).toBeVisible();
-      await expect(grid.getByRole('button', { name: 'G open string, in the chord', exact: true })).toBeVisible();
+      await expect(grid.getByRole('button', { name: 'G open string, string 3, in the chord', exact: true })).toBeVisible();
       await expect(grid.getByRole('button', { name: 'String 6 muted', exact: true })).toBeVisible();
       await expect(grid.getByRole('button', { name: 'F, fret 3, string 4', exact: true })).toBeVisible();
       await grid.focus();

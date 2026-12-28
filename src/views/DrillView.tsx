@@ -419,7 +419,8 @@ function RunningQuestion({
  * the counter costs nothing while showTimer is off.
  */
 function useElapsedSeconds(startedAt: number | null): number {
-  const [now, setNow] = useState<number | null>(null);
+  // Opened again, a session shows its time at once, and not 0:00 until the first tick.
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (startedAt === null) return;
@@ -428,9 +429,7 @@ function useElapsedSeconds(startedAt: number | null): number {
   }, [startedAt]);
 
   if (startedAt === null) return 0;
-  // First paint (now still null) shows 0:00 until the first tick lands.
-  const reference = now ?? startedAt;
-  return Math.max(0, Math.floor((reference - startedAt) / 1000));
+  return Math.max(0, Math.floor((now - startedAt) / 1000));
 }
 
 /**

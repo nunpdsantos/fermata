@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../../../state/store';
 import type { Note, PitchedNote } from '../../../../core/types/music';
@@ -41,6 +41,14 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
   useEffect(() => {
     onSelectionChange?.([...toggledPCs].sort((a, b) => a - b));
   }, [toggledPCs, onSelectionChange]);
+
+  // The open instrument takes the lower half: what was picked, and the button
+  // that checks it, stay in view above it.
+  const answerRef = useRef<HTMLDivElement>(null);
+  const picked = toggledPCs.size;
+  useEffect(() => {
+    if (picked > 0 && !submitted) answerRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [picked, submitted]);
 
   // While mounted, the instruments suppress Explore visuals and render the
   // toggled selection instead (see useKeyContext exercise-input mode).
@@ -137,6 +145,7 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
         <MicLines place="check" here active={!submitted} nameOf={nameOf} />
       </div>
 
+      <div ref={answerRef} className="space-y-3" data-testid="instrument-answer">
       {/* Toggled notes display */}
       {/* Its row is there from the start: the first note must not move the instrument under the finger. */}
       {(!submitted || toggledPCs.size > 0) && (
@@ -175,6 +184,7 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
           </Button>
         </div>
       )}
+      </div>
     </div>
   );
 }

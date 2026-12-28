@@ -665,6 +665,10 @@ body {
   @media (max-width: 319px) {
     .seg-btn { padding-inline: 6px; }
   }
+  /* The app's three places in one row with its tools: enlarged text grows as far as the row is wide. */
+  .app-topbar .seg-btn[role="tab"] {
+    font-size: min(var(--text-ui), max(14px, 4vw));
+  }
   .seg-btn:not([aria-checked="true"]):not([aria-selected="true"]):hover {
     color: var(--text);
   }
@@ -1138,6 +1142,22 @@ body {
     color: var(--text-muted);
     line-height: 1.25;
     overflow-wrap: anywhere;
+  }
+  /* Enlarged text (measured in the size of the text itself): the read-out has a line of its own, in whole words. */
+  .dock-panel-bar,
+  .detent-bar {
+    container-type: inline-size;
+  }
+  @container (max-width: 16rem) {
+    .dock-bar-row {
+      flex-wrap: wrap;
+      gap: 0 10px;
+    }
+    .dock-bar-row > .dock-context {
+      order: 3;
+      flex-basis: 100%;
+      min-height: 0;
+    }
   }
 
   /* Drill (D-26): the question at the top; answers, the verdict and

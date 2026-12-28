@@ -655,7 +655,8 @@
   }
   .ft-front .ft-topics {
     height: calc(60px + env(safe-area-inset-bottom));
-    font-size: max(16px, 1rem);
+    /* Five names in one row: enlarged text grows as far as the row is wide. */
+    font-size: clamp(16px, 1rem, 4.6vw);
     letter-spacing: -0.02em;
   }
   .ft-front .ft-copy {
@@ -705,7 +706,7 @@
 .ft-studio:is(:lang(pt), :lang(es)) .ft-front .ft-topics {
   display: flex;
   height: calc(60px + env(safe-area-inset-bottom));
-  font-size: max(16px, 1rem);
+  font-size: clamp(16px, 1rem, 4.6vw);
 }
 /* A low screen: the title and the button say it, and home stays one screen. */
 @media (max-height: 640px) {

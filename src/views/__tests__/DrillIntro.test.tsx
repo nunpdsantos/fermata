@@ -36,7 +36,7 @@ describe('Drill first-visit intro (brief 2026-11-09)', () => {
     expect(screen.queryByText('Reading (guitar)')).toBeNull();
     expect(screen.getByText('A session is up to 24 questions. Your first one is shorter: just the new facts.')).toBeDefined();
     expect(screen.getByText('Each session brings in 4 new facts; the rest are facts you have already met.')).toBeDefined();
-    expect(screen.getByText(/comes back later in the session, labelled Again/)).toBeDefined();
+    expect(screen.getByText(/comes back a few questions later, labelled Again/)).toBeDefined();
     expect(counter()).toBeNull();
     expect(useDrillStore.getState().activeSession).toBeNull();
   });

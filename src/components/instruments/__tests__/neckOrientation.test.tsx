@@ -305,7 +305,7 @@ describe.each(COMBOS)('nut %s, %s string on top', (nut, top) => {
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
       expect(document.activeElement).toBe(cell(drawnStrings[1], 0));
       fireEvent.keyDown(document.activeElement!, { key: 'End' });
-      expect(document.activeElement).toBe(cell(drawnStrings[1], 5));
+      expect(document.activeElement).toBe(cell(drawnStrings[1], 4));
     });
   });
 });
