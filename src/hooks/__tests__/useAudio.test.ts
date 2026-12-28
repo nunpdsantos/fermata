@@ -262,6 +262,29 @@ describe('useAudio — a note that had to wait for the sound', () => {
     expect(seen).toEqual([false, true]);
   });
 
+  it('is as loud as the sound is by then, not as it was at the touch', async () => {
+    const { result } = renderHook(() => useAudio());
+    mockResumeAudio.mockImplementationOnce(() => new Promise<void>((r) => setTimeout(r, 120)));
+    const asked = result.current.noteOn(noteC, 4);
+    act(() => useAppStore.setState({ volume: 0.2 }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120);
+      await asked;
+    });
+    expect(mockSetMasterVolume).toHaveBeenLastCalledWith(0.2);
+  });
+
+  it('never sounds on another screen', async () => {
+    const { result, unmount } = renderHook(() => useAudio());
+    mockResumeAudio.mockImplementationOnce(() => new Promise<void>((r) => setTimeout(r, 120)));
+    const asked = result.current.noteOn(noteC, 4);
+    unmount();
+    await vi.advanceTimersByTimeAsync(120);
+    await asked;
+    expect(mockStartSustainedNote).not.toHaveBeenCalled();
+    expect(useAppStore.getState().activeNotes.has(60)).toBe(false);
+  });
+
   it('changes nothing once the sound is awake: a note stops as the finger lifts', async () => {
     const result = await late(5);
     act(() => result.current.noteOff(60));

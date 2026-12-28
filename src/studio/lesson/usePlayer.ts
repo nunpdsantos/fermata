@@ -28,6 +28,8 @@ const REST: PitchedNote = { natural: 'C', accidental: '', octave: 4 };
 const SILENT: Now = { id: '', at: null };
 /** A phone may refuse sound, or never say whether it will start. */
 const PATIENCE_MS = 3000;
+/** A wait for the sound longer than this was a phone asleep, not a promise settling. */
+const ASLEEP_MS = 40;
 /** The string each note of a guitar's shape is on. */
 const strings = new WeakMap<PitchedNote, number>();
 function placed(shape: Voicing): Voicing {
@@ -60,6 +62,7 @@ export function usePlayer() {
   const [mute, setMute] = useState(false);
   const run = useRef(0);
   const began = useRef(0);
+  const struckLast = useRef(0);
   const [round] = useState(() => new ProgressionLoop());
   const opens = useMemo(() => tuningFor(tuning), [tuning]);
   /** The lesson's chords as the learner's own instrument plays them. */
@@ -168,8 +171,16 @@ export function usePlayer() {
         volume: loudness,
       }));
       setMasterVolume(volume);
+      const asked = performance.now();
+      const token = run.current;
+      const mine = ++struckLast.current;
       void resumeAudio()
-        .then(() => playTimedNotes(notes, getSynthConfig(preset)))
+        .then(() => {
+          // The phone had to wake: what was stopped or left meanwhile stays silent, and of several touches the last is heard.
+          const late = performance.now() - asked > ASLEEP_MS;
+          if (late && (token !== run.current || mine !== struckLast.current)) return;
+          playTimedNotes(notes, getSynthConfig(preset));
+        })
         .catch(() => undefined);
     },
     chord: (id: string, symbol: string) =>

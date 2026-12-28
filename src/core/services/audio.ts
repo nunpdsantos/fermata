@@ -191,8 +191,11 @@ export interface InstrumentVoice {
 }
 
 let instrumentVoice: InstrumentVoice | null = null;
+/** The instrument that was on before: what it was given to play, or is held on it, is still its own to stop. */
+let formerVoice: InstrumentVoice | null = null;
 
 export function setInstrumentVoice(voice: InstrumentVoice | null): void {
+  formerVoice = voice && instrumentVoice;
   instrumentVoice = voice;
 }
 
@@ -215,6 +218,7 @@ export function setMasterVolume(volume: number): void {
     masterGainNode.gain.setTargetAtTime(masterVolume, ctx.currentTime, 0.05);
   }
   instrumentVoice?.setVolume(masterVolume);
+  formerVoice?.setVolume(masterVolume);
 }
 
 // Get current master volume
@@ -376,6 +380,7 @@ export function _resetAppSoundForTesting(): void {
  */
 export function cancelScheduledAudio(): void {
   instrumentVoice?.cancelScheduled();
+  formerVoice?.cancelScheduled();
   cancelOneShotSpans();
   settleVisualPhrases();
   const ctx = audioContext;
@@ -403,6 +408,7 @@ export function stopPlayback(): void {
   // stay; the FM fallback's own sustained notes are still cleared below, as
   // before.
   instrumentVoice?.cancelScheduled();
+  formerVoice?.cancelScheduled();
   cancelOneShotSpans();
 
   const ctx = audioContext;
@@ -865,6 +871,7 @@ export function stopSustainedNote(midiNumber: number): void {
   if (!entry) {
     // The active voice may own this note (no synth entry was created)
     instrumentVoice?.stopNote(midiNumber);
+    formerVoice?.stopNote(midiNumber);
     return;
   }
 
