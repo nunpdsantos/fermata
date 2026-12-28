@@ -93,7 +93,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
     ? w(
         `${bar} beats each; one bar has ${first} + ${second}.`,
         `${bar} tempos cada; um compasso tem ${first} + ${second}.`,
-        `${bar} tiempos cada uno; un compás tiene ${first} + ${second}.`,
+        `${bar} tiempos cada uno; un compás, ${first} + ${second}.`,
       )
     : undefined;
   const missed = chords.findIndex((_, i) => look(i) === 'wrong');

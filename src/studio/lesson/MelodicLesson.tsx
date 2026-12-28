@@ -130,8 +130,8 @@ export default function MelodicLesson() {
             first={w('Listen to how it ends', 'Ouve como acaba a escala', 'Escucha cómo acaba')}
             copy={w(
               'A jump? And is the last step a half step?',
-              'Há um salto? O último passo é de meio-tom?',
-              '¿Hay un salto? ¿El último es un semitono?',
+              'Há um salto? E acaba com meio-tom?',
+              '¿Hay un salto? ¿Acaba con un semitono?',
             )}
             cards={deal(WHICH_MINOR, runs, ({ fifth, kind }) => {
               const notes = TOPS[kind].map((n) => n + fifth);

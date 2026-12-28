@@ -45,7 +45,7 @@ export default function DuskLesson() {
             {...props}
             label={say.watch}
             ask={
-              w('Hear chords in ', 'Ouve acordes em ', 'Escucha acordes en ') +
+              w('Hear chords in ', 'Ouve acordes em ', 'Oye acordes en ') +
               note(9) +
               w(' minor', ' menor', ' menor')
             }
