@@ -2209,6 +2209,14 @@
   .ft-lesson .ft-copy {
     margin-top: 1px;
   }
+  .ft-lesson .ft-pads:not([data-timed]) {
+    margin-top: 8px;
+  }
+  /* Three rows and a button under them. */
+  .ft-lesson .ft-chart[data-rows] {
+    --box: 33px;
+    gap: 5px;
+  }
   /* A narrow one: the line under the title stays one line, or it pushes the buttons out of sight. */
   @media (max-width: 735px) {
     .ft-lesson .ft-copy {
