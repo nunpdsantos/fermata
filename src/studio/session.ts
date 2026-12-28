@@ -5,9 +5,22 @@ import { closeProgressionPanel } from '../state/progressionPanel';
 import type { ViewMode } from '../state/storeTypes';
 
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+/**
+ * Classic, the edition before Studio, is out of the app since release 47 (December 2026, the owner's
+ * decision) and kept whole. `true` puts it back as it was: its line in the menu, its addresses, and whoever
+ * had chosen it returns to it. The last version with it live has the tag `classic-live`.
+ */
+export const CLASSIC_LIVE = false as boolean;
 // This URL switch is deliberately independent of every Classic save and share parameter.
 const editionKey = 'fermatina.edition';
 function isStudioPreferred() {
+  // Its tests still open it, by a value that no version of the app has ever saved.
+  try {
+    if (localStorage.getItem(editionKey) === 'classic-kept') return false;
+  } catch {
+    /* No storage: Studio. */
+  }
+  if (!CLASSIC_LIVE) return true;
   if (params.get('classic') === '1' || params.get('studio') === '0') return false;
   if (params.get('studio') === '1' || params.has('try') || params.has('song')) return true;
   try {
@@ -147,20 +160,7 @@ export const useStudio = create<Session>(() => initial());
 export const setStudio = useStudio.setState;
 if (studio) {
   useStudio.subscribe((s) => {
-    const {
-      topic,
-      path,
-      variant,
-      single,
-      interval,
-      symbol,
-      index,
-      made,
-      solfege,
-      classic,
-      neck,
-      tools,
-    } = s;
+    const { topic, path, variant, single, interval, symbol, index, made, solfege, classic, neck, tools } = s;
     const kept = {
       topic,
       path,

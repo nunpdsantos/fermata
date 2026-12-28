@@ -39,7 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  localStorage.setItem('fermatina.edition', 'classic');
+  localStorage.setItem('fermatina.edition', 'classic-kept');
   vi.resetModules();
 });
 

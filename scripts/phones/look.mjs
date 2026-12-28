@@ -75,14 +75,14 @@ const PRACTICE = [
 /** The pieces for two hands in each grade (src/studio/front/course.ts); the act in probe.js says when there are others. */
 const PIECES = { piano: [0, 5, 7, 5, 4], guitar: [0, 5, 7, 3, 5] };
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
-/** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
+/** The rest of the app: Explore's subjects, what opens over them, the theory lessons, the Quiz and the public pages. */
 const rest = (app) => {
   const at = (topic) => ({ ...app, [NAVIGATION_KEY]: { topic, path: 'explore' } });
   const over = (name) => ({ name: `over.${name}`, url: '/?view=explore', ready: '.ft-frame[data-topic]', act: name, scrolls: true, photo: true, saved: at('chords') });
   return [
     ...TOPICS.map((topic) => ({ name: `explore.${topic}`, url: '/?view=explore', ready: `.ft-frame[data-topic="${topic}"]`, scrolls: true, instrument: topic !== 'keys', photo: true, saved: at(topic) })),
     ...['instrument', 'search', 'settings', 'lessons', 'practise'].map(over),
-    ...['explore', 'learn', 'drill'].map((view) => ({ name: `classic.${view}`, url: `/?classic=1&view=${view}`, ready: `#${view}-panel button`, scrolls: true, photo: true, saved: app })),
+    ...['learn', 'drill'].map((view) => ({ name: `theory.${view}`, url: `/?view=${view}`, ready: `#${view}-panel button`, scrolls: true, photo: true, saved: app })),
     { name: 'page.home', url: '/pt/', ready: 'h1', scrolls: true, photo: true, saved: app },
     { name: 'page.lessons', url: '/en/lessons/', ready: 'h1', scrolls: true, photo: true, saved: app },
     { name: 'page.test', url: '/test/', ready: 'h1', scrolls: true, photo: true, saved: app },

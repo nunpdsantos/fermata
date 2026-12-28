@@ -266,7 +266,7 @@ async function browserWithAddress(browser: Browser, baseURL: string, locale: str
   await context.addInitScript(([seed, classic]) => {
     if (location.hostname !== 'fermatina.com' || sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    if (classic) localStorage.setItem('fermatina.edition', 'classic');
+    if (classic) localStorage.setItem('fermatina.edition', 'classic-kept');
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
   }, [stores, edition === 'classic'] as const);

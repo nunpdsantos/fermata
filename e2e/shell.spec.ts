@@ -13,7 +13,7 @@ const seed = (page: Page, state: Record<string, unknown>) =>
   page.addInitScript((blob) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic');
+    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({ state: { language: 'en', themeMode: 'fermata', ...state }, version: 6 }));

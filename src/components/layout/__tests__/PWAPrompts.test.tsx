@@ -69,7 +69,7 @@ describe('PWA toasts never overlap (review B1)', () => {
   });
 
   it('the install offer never covers a screen of Studio, which has a row for it; an update may', async () => {
-    window.history.replaceState(null, '', '/?studio=1');
+    localStorage.setItem('fermatina.edition', 'studio');
     const { stub, PWAPrompts } = await fresh();
     const { studio } = await import('../../../studio/session');
     const { useAppStore } = await import('../../../state/store');
@@ -84,7 +84,7 @@ describe('PWA toasts never overlap (review B1)', () => {
     expect(screen.getAllByRole('alert').map((t) => t.textContent)).toEqual([expect.stringMatching(/new version/i)]);
     act(() => useAppStore.setState({ view: 'learn' }));
     expect(screen.getAllByRole('alert')[1].textContent).toMatch(/install/i);
-    window.history.replaceState(null, '', '/');
+    localStorage.setItem('fermatina.edition', 'classic-kept');
   });
 
   it('no toast → no stack element at all', async () => {

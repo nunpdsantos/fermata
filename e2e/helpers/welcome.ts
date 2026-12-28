@@ -39,7 +39,7 @@ export const LEGACY_NECK_SAVE = JSON.stringify({ state: {}, version: 6 });
  * and `CLASSIC_EDITION` again after a `localStorage.clear()`. The key is not
  * app data to the first-visit gate, so such a visit is still a first one.
  */
-export const CLASSIC_EDITION = ['fermatina.edition', 'classic'] as const;
+export const CLASSIC_EDITION = ['fermatina.edition', 'classic-kept'] as const;
 export const classicEntry = { name: CLASSIC_EDITION[0], value: CLASSIC_EDITION[1] };
 const ORIGINS = [
   `http://localhost:${process.env.PW_PORT ?? 5173}`,
@@ -56,7 +56,7 @@ export function welcomeSeenState(origin: string) {
   return {
     cookies: [],
     origins: [{ origin, localStorage: [
-      { name: 'fermatina.edition', value: 'classic' },
+      { name: 'fermatina.edition', value: 'classic-kept' },
       { name: WELCOME_KEY, value: WELCOME_SEEN },
       { name: SETTINGS_KEY, value: LEGACY_NECK_SAVE },
     ] }],
@@ -67,7 +67,7 @@ export function welcomeSeenState(origin: string) {
 export async function seedWelcomeSeen(context: BrowserContext): Promise<void> {
   await context.addInitScript(([key, value, settingsKey, settings]) => {
     try {
-      if (!localStorage.getItem('fermatina.edition')) localStorage.setItem('fermatina.edition', 'classic');
+      if (!localStorage.getItem('fermatina.edition')) localStorage.setItem('fermatina.edition', 'classic-kept');
       if (localStorage.getItem(key) === null) {
         localStorage.setItem(key, value);
         // First load on this origin: the old neck, as for the config's

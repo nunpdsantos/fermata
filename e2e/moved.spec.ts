@@ -76,7 +76,7 @@ async function prepare(context: BrowserContext, stores: Record<string, string>) 
   await context.addInitScript((seed) => {
     if (!sessionStorage.getItem('__moved-seeded')) {
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic');
+      localStorage.setItem('fermatina.edition', 'classic-kept');
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
       sessionStorage.setItem('__moved-seeded', '1');
     }

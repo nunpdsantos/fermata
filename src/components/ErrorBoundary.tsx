@@ -244,7 +244,8 @@ export class ErrorBoundary extends Component<Props, State> {
               <Button variant="primary" onClick={this.handleResetViewSettings}>
                 {i18n.t('error.resetViewSettings')}
               </Button>
-              <a className="btn btn-secondary" href="/?classic=1&view=explore">Fermatina Classic</a>
+              {/* Another way in, should Studio itself be what fails: the theory lessons are screens of their own. */}
+              <a className="btn btn-secondary" href="/?view=learn">{i18n.t('error.theoryLessons')}</a>
               <Button variant="secondary" onClick={() => reloadPage()}>
                 {i18n.t('common.reload')}
               </Button>

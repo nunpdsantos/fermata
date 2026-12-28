@@ -85,13 +85,10 @@ test('"Try it" compares, Explore keeps the inversion on piano and guitar and ope
   await page.locator('#tab-explore').tap();
   await checkNotes(page, 4);
 });
-test('keys and transposing a song, followed by a persistent and reversible edition choice', async ({
+test('keys and transposing a song, which is there again after a reload', async ({
   page,
 }) => {
   await page.goto('/');
-  // The menu offers Classic only to whoever has used it (studio-newcomers.spec.ts).
-  await page.evaluate(() => localStorage.setItem('fermatina.edition', 'studio'));
-  await page.reload();
   await allTools(page);
   await page.locator('.ft-topics button').filter({ hasText: 'Keys' }).tap();
   await page.locator('.cof-root svg [role=button]').first().tap();
@@ -101,20 +98,33 @@ test('keys and transposing a song, followed by a persistent and reversible editi
   await enter(page, 'C G Am F');
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Transpose up' }).tap();
   await expect(page.locator('.ft-song')).toContainText('C♯m');
-  await page.getByTestId('app-menu').tap();
-  await page.getByText('Return to Classic', { exact: true }).tap();
-  await expect(page.locator('#tab-drill')).toBeVisible();
-  await page.goto('/');
-  await expect(page.locator('#tab-drill')).toBeVisible();
-  await page.getByTestId('app-menu').tap();
-  await page.getByText('Back to the new version', { exact: true }).tap();
+  await page.reload();
   await expect(page.locator('.ft-song')).toContainText('C♯m');
 });
-test('the Classic link works on a clean visit without locking a visitor into Classic', async ({ page }) => {
-  await page.goto('/?classic=1');
-  await expect(page.locator('#tab-drill')).toBeVisible();
-  await page.goto('/');
-  await expect(page.locator('.ft-frame')).toBeVisible();
+
+// Release 47: Classic is out of the app and kept (CLASSIC_LIVE in src/studio/session.ts).
+test('Classic is not offered, and whoever had chosen it, or kept its address, opens Studio with everything they had', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.clear();
+    localStorage.setItem('fermatina.edition', 'classic');
+    localStorage.setItem('fermata-welcome-v1', 'seen');
+    localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'explore', language: 'en', instrument: 'guitar', themeMode: 'fermata-night' } }));
+    localStorage.setItem('music-theory-progress', JSON.stringify({ version: 4, state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {} } } }));
+  });
+  const progress = () => page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-progress')!).state.progress.completedModules);
+  for (const address of ['/', '/?classic=1&view=explore', '/?studio=0', '/?studio=0&view=learn']) {
+    await page.goto(address);
+    await expect(page.locator('html')).toHaveClass(/ft-studio/);
+    await expect(page.locator('#tab-drill')).toHaveCount(0);
+    await page.getByTestId('app-menu').tap();
+    await expect(page.getByRole('menuitem', { name: 'Theory lessons' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /Classic|new version/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    expect(await progress()).toContain('l1u1m1');
+  }
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state)).toMatchObject({ instrument: 'guitar', themeMode: 'fermata-night' });
 });
 
 test('open strings are playable outside the nut on either side and follow the capo', async ({ page }) => {
