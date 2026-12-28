@@ -38,6 +38,8 @@ export interface DetentSheetProps {
   testId?: string;
   /** The detent the sheet SHOWS (a Full with nothing more to show is Half). */
   onShown?: (detent: Detent) => void;
+  /** Half shows every string of the neck, where the view can spare the room (detentGeometry.ts). */
+  wholeNeck?: boolean;
 }
 
 const TAP_SLOP_PX = 6;
@@ -51,7 +53,7 @@ const HALF_CONTENT_MIN_PX = 160;
 const coarsePointer = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 const estimatePeek = () => (coarsePointer() ? 44 : 36) + 28;
 
-export function DetentSheet({ detent, onDetent, available, fullGap = 0, handleLabel, detentLabels, bar, children, testId, onShown }: DetentSheetProps) {
+export function DetentSheet({ detent, onDetent, available, fullGap = 0, handleLabel, detentLabels, bar, children, testId, onShown, wholeNeck = false }: DetentSheetProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   // `content`: the content's natural height (0 until measured: no cap).
   const [geometry, setGeometry] = useState<{ rows: DockRow[]; boardBottom: number; content: number; fade?: number }>({ rows: [], boardBottom: 0, content: 0 });
@@ -94,6 +96,7 @@ export function DetentSheet({ detent, onDetent, available, fullGap = 0, handleLa
           ...(dots.length ? { dots: { top: Math.min(...dots.map((dot) => dot.top)) - origin, bottom: Math.max(...dots.map((dot) => dot.bottom)) - origin } } : {}),
           // The fret numbers go with the strings (audit P5).
           ...(el.getAttribute('data-dock-row') === 'frets' ? { withAbove: true } : {}),
+          ...(el.getAttribute('data-dock-row') === 'string' ? { string: true } : {}),
         };
       }).filter((r) => r.bottom > r.top);
       const board = content.querySelector('.fretboard-scroll');
@@ -144,7 +147,7 @@ export function DetentSheet({ detent, onDetent, available, fullGap = 0, handleLa
   const halfFloor = Math.min(peekHeight + HALF_CONTENT_MIN_PX, available - VIEW_MIN_PX);
   const fitted = fitDockDetents(
     Math.min(preferredFull, Math.max(peekHeight, Math.round(available * HALF_SHARE), halfFloor)),
-    preferredFull, available, peekHeight, geometry.rows, geometry.boardBottom, geometry.content, available - VIEW_MIN_PX, geometry.fade,
+    preferredFull, available, peekHeight, geometry.rows, geometry.boardBottom, geometry.content, available - VIEW_MIN_PX, geometry.fade, wholeNeck,
   );
   const full = fitted.full;
   const heights: Record<Detent, number> = { peek: peekHeight, half: fitted.half, full };

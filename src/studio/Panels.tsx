@@ -430,10 +430,11 @@ function Song() {
     </>
   );
 }
-/** The two ways a neck is drawn: as on somebody who sits facing you, or as in tab and in books. */
+/** The ways a neck is drawn: as on somebody who sits facing you, right-handed or left-handed, or as in tab and in books. */
 const NECKS = [
   { nut: 'right', top: 'low', name: ['Facing you', 'De frente para ti', 'De frente a ti'] },
   { nut: 'left', top: 'high', name: ['As in guitar books', 'Como nos livros', 'Como en los libros'] },
+  { nut: 'left', top: 'low', name: ['Left-handed', 'Para canhotos', 'Para zurdos'] },
 ] as const;
 /** The neck both ways round, to choose by looking: one press turns the frets and the strings. */
 function NeckWays() {
@@ -447,7 +448,7 @@ function NeckWays() {
       <div className="ft-pairs ft-necks">
         {NECKS.map((way) => (
           <button
-            key={way.nut}
+            key={way.nut + way.top}
             aria-pressed={nut === way.nut && top === way.top}
             onClick={() => {
               setNeckNutSide(way.nut);

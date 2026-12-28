@@ -130,7 +130,7 @@ describe('no concept before it is taught (W4-15)', () => {
     expect(read).toContain('Circled Numbers Name Strings');
     // A track item reads its own earlier lessons, and nothing of the levels.
     expect(readBy('l1u34m3')).toContain(trackText[1]);
-    expect(readBy('l1u34m3')).not.toContain('The five-line grid');
+    expect(readBy('l1u34m3')).not.toContain('The staff shows which notes');
   });
 
   it('every exercise prompt and keyed answer uses only terms its lessons have taught', () => {

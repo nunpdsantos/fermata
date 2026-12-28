@@ -7,6 +7,7 @@ import { siteGlossary, siteLevels, siteSongs, SITE_LANGS, type SiteLang } from '
 import { buildSite } from '../render';
 import { textOf } from '../check';
 import type { SlugRegistry } from '../slugs';
+import { PAGE_COUNT } from './served';
 
 /**
  * The checks are never published: no exercise's prompt, answer, hint or
@@ -97,7 +98,7 @@ describe('the checks are never published', () => {
     expect(counts.exercises).toBe(3 * 1016);
     expect(counts.prompts).toBeGreaterThan(2500);
     expect(counts.answers).toBeGreaterThan(1000);
-    expect(pageTexts.size).toBe(417);
+    expect(pageTexts.size).toBe(PAGE_COUNT);
     expect(leaks(pageTexts, secrets)).toEqual([]);
   });
 

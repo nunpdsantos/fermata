@@ -159,7 +159,7 @@ const curriculumL1: CurriculumLevelOverlay = {
     // ── U1 M1: El Pentagrama y las Claves ─────────────────────────────────
     l1u1m1: {
       title: 'El pentagrama y las claves',
-      subtitle: 'La cuadrícula de cinco líneas que representa la altura en el papel',
+      subtitle: 'El pentagrama muestra si las notas son más graves o más agudas',
       objectives: [
         'Identificar el pentagrama de cinco líneas como la base de la notación occidental',
         'Leer la clave de sol y la clave de fa y saber en qué alturas se centran',
@@ -169,14 +169,14 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'El pentagrama de cinco líneas',
           explanation:
-            'Toda la música escrita vive en un pentagrama — cinco líneas horizontales y cuatro espacios. Las notas colocadas más arriba en el pentagrama suenan más agudas; las notas colocadas más abajo suenan más graves. Cada línea y cada espacio representa una altura específica. El pentagrama es el mapa; las notas son los puntos de referencia.',
+            'La notación tradicional, la que se enseña aquí, se escribe en un pentagrama: cinco líneas horizontales y los cuatro espacios entre ellas. Las notas colocadas más arriba en el pentagrama suenan más agudas; las colocadas más abajo suenan más graves. Cada línea y cada espacio corresponde a una altura. (Los guitarristas también leen tablatura, un sistema distinto, con una línea para cada cuerda.)',
           tryThisLabel: 'Observa las notas organizadas por altura',
         },
         {
           title: 'Clave de Sol y clave de Fa',
           explanation:
-            'Una clave aparece al comienzo de un pentagrama e indica qué alturas representan las líneas y los espacios. La clave de sol (𝄞) se centra en el G por encima del C central — se usa para instrumentos más agudos y la mano derecha en el piano. La clave de fa (𝄢) se centra en el F por debajo del C central — se usa para instrumentos más graves y la mano izquierda en el piano. Sin una clave, el pentagrama es solo líneas — la clave les da significado. La guitarra usa la clave de sol con un pequeño 8 debajo: suena una octava por debajo de lo escrito. La unidad opcional Notación de Guitarra explica esta convención.',
-          tryThisLabel: 'De C a C en clave de sol y en clave de fa',
+            'La clave, al comienzo del pentagrama, dice qué nota corresponde a cada línea y a cada espacio. La clave de sol (𝄞) indica el sol (G) por encima del do central (C) — se usa para instrumentos más agudos y para la mano derecha en el piano. La clave de fa (𝄢) indica el fa (F) por debajo del do central — se usa para instrumentos más graves y para la mano izquierda en el piano. Sin la clave, no sabes qué nota corresponde a cada línea o espacio. La guitarra usa la clave de sol con un pequeño 8 debajo: suena una octava por debajo de lo escrito. La unidad opcional Notación de Guitarra explica esta convención.',
+          tryThisLabel: 'De do (C) a do (C), en clave de sol y en clave de fa',
         },
       ],
       tasks: [

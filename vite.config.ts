@@ -254,7 +254,7 @@ export default defineConfig({
         // (there is no `id`): an installed copy keeps being the same app.
         name: 'Fermatina — Music Theory',
         short_name: 'Fermatina',
-        description: 'Fermatina — interactive music theory through your instrument. Explore scales, chords, and keys with a piano or guitar always in reach.',
+        description: 'Learn to read and play music on the piano or the classical guitar, from the first note to grade 5. Free, with no account and no ads. Works offline.',
         theme_color: '#f5efe2',
         background_color: '#f5efe2',
         display: 'standalone',
@@ -345,7 +345,9 @@ export default defineConfig({
         // /404.html (2026-11-18, the site's not-found page, written after
         // `vite build` like the search pages) is the server's answer to an
         // address that is no file, never the app's: not precached either.
-        globIgnores: ['**/node_modules/**/*', 'en/**', 'pt/**', 'es/**', 'pages.css', 'og.png', 'test/**', 'favicon.ico', '404.html'],
+        // The pages' pictures of the app (/pictures/) and their drawn music
+        // (/notation/) are only theirs: not precached (check:sw fails if one is).
+        globIgnores: ['**/node_modules/**/*', 'en/**', 'pt/**', 'es/**', 'pictures/**', 'notation/**', 'pages.css', 'og.png', 'test/**', 'favicon.ico', '404.html'],
         // The worker's navigation fallback answers a navigation with the app's
         // index.html; since 2026-11-18 only for the app's own address (the
         // allowlist below), and this denylist is the second lock behind it,

@@ -68,7 +68,7 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
 };
 
 const RAW: Array<[string, string, string]> = [
-  ['l1u1m1', 'The Staff and Clefs', 'The five-line grid that maps pitch to paper'],
+  ['l1u1m1', 'The Staff and Clefs', 'The staff shows which notes are lower and which are higher'],
   ['l1u1m2', 'Ledger Lines and the Grand Staff', 'Extending the staff and connecting treble and bass'],
   ['l1u1m3', 'Half Steps, Whole Steps, and Accidentals', 'The smallest distances in music and the symbols that modify pitch'],
   ['l1u1m4', 'The Chromatic Scale', 'All 12 notes in order — the complete pitch vocabulary'],

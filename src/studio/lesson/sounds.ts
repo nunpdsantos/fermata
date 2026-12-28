@@ -10,7 +10,7 @@
  * (Johann Pachelbel, before 1706), its bass and the violin's first four bars,
  * moved to C: as the English Wikipedia's scores have them.
  */
-import { tone } from '../music';
+import { tone } from '../pitch';
 import { later, triad } from './chords';
 import type { Span } from './highLow';
 import { AROUND_A, HARMONIC } from './minors';

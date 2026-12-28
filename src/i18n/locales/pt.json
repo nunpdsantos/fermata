@@ -370,6 +370,7 @@
     "somethingWentWrong": "Algo correu mal",
     "unexpectedError": "Ocorreu um erro inesperado.",
     "viewError": "Esta vista encontrou um erro.",
+    "slow": "Isto está a demorar mais do que o costume.",
     "resetViewSettings": "Repor as definições de visualização (mantém o teu progresso)",
     "resetAppData": "Repor dados da aplicação — apaga o progresso guardado",
     "resetAsk": "Isto apaga tudo o que está guardado neste navegador: o curso, as lições de teoria, o que o Quiz memorizou, as tuas digitações de guitarra e as definições. Não se pode desfazer.",
@@ -1324,6 +1325,7 @@
   "capo": {
     "setting": "Capo",
     "settingHint": "O capo prende as seis cordas num traste, e cada corda passa a começar aí. Em Explorar, a guitarra mostra-o; as lições, o Treino e Praticar na guitarra mostram o braço sem ele.",
+    "settingHintStudio": "O capo prende as seis cordas num traste, e cada corda passa a começar aí. A guitarra de Explorar mostra-o. As aulas, o Quiz e Praticar na guitarra mostram o braço sem ele: aí, tira-o.",
     "none": "Sem capo",
     "onFret": "Capo {{fret}}",
     "controlLabel": "Capo",

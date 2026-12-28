@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && tsx scripts/pages/build.ts",
+    "build": "tsc -b && vite build && tsx --tsconfig tsconfig.app.json scripts/pages/build.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
@@ -14,7 +14,7 @@
     "test:e2e:preview": "npm run build && npx playwright test -c playwright.preview.config.ts",
     "check:sw": "node scripts/check-sw-coverage.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
-    "check:pages": "tsx scripts/pages/check-pages.ts",
+    "check:pages": "tsx --tsconfig tsconfig.app.json scripts/pages/check-pages.ts",
     "audit:engine": "npx tsx scripts/audit/verify-engine.ts",
     "audit:exercises": "npx tsx scripts/audit/verify-exercises.ts",
     "audit:generated": "npx tsx scripts/audit/verify-generated.ts",
@@ -24,7 +24,8 @@
     "progress:retire": "npx tsx scripts/progress/retire-exercise-ids.ts",
     "pages:slugs": "tsx scripts/pages/make-slugs.ts",
     "brand:icons": "tsx scripts/make-icons.ts",
-    "pages:og": "tsx scripts/pages/make-og.ts"
+    "pages:og": "tsx --tsconfig tsconfig.app.json scripts/pages/make-og.ts",
+    "pages:pictures": "tsx scripts/pages/make-pictures.ts"
   },
   "dependencies": {
     "framer-motion": "^12.33.0",

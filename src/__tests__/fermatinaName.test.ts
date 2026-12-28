@@ -77,15 +77,15 @@ describe('the name a person reads', () => {
   });
 
   it('the page title and description, and the installed app\'s name, short name and description', () => {
-    expect(indexHtml).toContain('<title>Fermatina — Music theory, from the instrument out</title>');
-    expect(indexHtml).toContain('<meta name="description" content="Fermatina — interactive music theory through your instrument. Explore scales, chords, and keys with a piano or guitar always in reach." />');
+    expect(indexHtml).toContain('<title>Fermatina: learn to read and play music on piano or guitar</title>');
+    expect(indexHtml).toContain('<meta name="description" content="Learn to read and play music on the piano or the classical guitar, from the first note to grade 5. Free, with no account and no ads. Works offline." />');
     expect(indexHtml).not.toMatch(OLD_NAME);
     const vite = read('../../vite.config.ts');
     // The manifest's own lines (its comments may tell the story of the rename).
     const manifest = vite.slice(vite.indexOf('manifest: {'), vite.indexOf('workbox: {')).split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
     expect(manifest).toContain("name: 'Fermatina — Music Theory',");
     expect(manifest).toContain("short_name: 'Fermatina',");
-    expect(manifest).toContain("description: 'Fermatina — interactive music theory through your instrument. Explore scales, chords, and keys with a piano or guitar always in reach.',");
+    expect(manifest).toContain("description: 'Learn to read and play music on the piano or the classical guitar, from the first note to grade 5. Free, with no account and no ads. Works offline.',");
     expect(manifest).not.toMatch(OLD_NAME);
     // The installed app stays the same app: no start_url / scope / id of its own (the defaults, '/'), the same shortcut, with a separate full-bleed icon for system masks.
     expect(manifest).not.toMatch(/\b(start_url|scope|id):/);

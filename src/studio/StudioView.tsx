@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import { ViewLoadingFallback } from '../components/ViewSlot';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { useAppStore } from '../state/store';
@@ -232,7 +233,7 @@ export default function StudioView() {
     ? level ? `${grade(level.grade)} · ${w(...level.name)}` : ''
     : step ? grade(step.grade) + (skillName ? ` · ${w(...skillName)}` : '') : '';
   return Screen ? (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ViewLoadingFallback quiet />}>
       <Where value={where}>
         <InCourse.Provider value={path === 'learn'}>
           <Screen key={open && APART.has(open) ? instrument : undefined} />

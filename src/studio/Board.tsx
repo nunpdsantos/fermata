@@ -142,7 +142,7 @@ export function Board({
   const visible = whites.slice(start, start + count);
   const frets = Array.from({ length: count }, (_, i) => start + (flip ? count - 1 - i : i));
   const openVisible = !piano && start === capo;
-  const openLabel = w('Open', 'Solta', 'Aire');
+  const openLabel = w('Open', 'Solta', 'Al aire');
   const middle = ns.reduce((a, b) => a + b, 0) / notes.length;
   const { noteOn, noteOff } = useAudio();
   const touches = useRef(new Map<number, number>());

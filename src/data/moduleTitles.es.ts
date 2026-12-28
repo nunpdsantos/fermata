@@ -3,7 +3,7 @@
 // edit the overlay, then run `npm run i18n:module-titles`.
 
 const titles: Record<string, readonly [title: string, subtitle: string]> = {
-  l1u1m1: ["El pentagrama y las claves", "La cuadrícula de cinco líneas que representa la altura en el papel"],
+  l1u1m1: ["El pentagrama y las claves", "El pentagrama muestra si las notas son más graves o más agudas"],
   l1u1m2: ["Líneas adicionales y el sistema de pentagramas", "Ampliar el pentagrama y conectar la clave de sol con la clave de fa"],
   l1u1m3: ["Semitonos, tonos y alteraciones", "Las distancias más pequeñas en la música y los símbolos que modifican la altura"],
   l1u1m4: ["La escala cromática", "Las 12 notas en orden — el vocabulario completo de alturas"],

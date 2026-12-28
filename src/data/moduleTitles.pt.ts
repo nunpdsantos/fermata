@@ -3,7 +3,7 @@
 // edit the overlay, then run `npm run i18n:module-titles`.
 
 const titles: Record<string, readonly [title: string, subtitle: string]> = {
-  l1u1m1: ["A pauta e as claves", "A grelha de cinco linhas que mapeia a altura no papel"],
+  l1u1m1: ["A pauta e as claves", "A pauta mostra se as notas são mais graves ou mais agudas"],
   l1u1m2: ["Linhas suplementares e a pauta dupla", "Estender a pauta e ligar a clave de sol à clave de fá"],
   l1u1m3: ["Meios-tons, tons e acidentes", "As menores distâncias na música e os símbolos que modificam a altura"],
   l1u1m4: ["A escala cromática", "Todas as 12 notas em ordem — o vocabulário completo de alturas"],

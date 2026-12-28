@@ -20,7 +20,7 @@ import type { Span } from './highLow';
 import type { Written } from './layOut';
 import { HARMONIC } from './minors';
 import type { Score } from './pulse';
-import { tone } from '../music';
+import { tone } from '../pitch';
 import type { Sound, Tune } from './staff';
 
 export type Line = Pick<Tune<Sound>, 'notes' | 'beats'>;

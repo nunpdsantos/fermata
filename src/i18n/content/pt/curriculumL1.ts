@@ -159,7 +159,7 @@ const curriculumL1: CurriculumLevelOverlay = {
     // ── U1 M1: The Staff and Clefs ──────────────────────────────────────────
     l1u1m1: {
       title: 'A pauta e as claves',
-      subtitle: 'A grelha de cinco linhas que mapeia a altura no papel',
+      subtitle: 'A pauta mostra se as notas são mais graves ou mais agudas',
       objectives: [
         'Identificar a pauta de cinco linhas como a base da notação ocidental',
         'Ler a clave de sol e a clave de fá e saber em que alturas se centram',
@@ -169,14 +169,14 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'A pauta de cinco linhas',
           explanation:
-            'Toda a música escrita vive numa pauta — cinco linhas horizontais e quatro espaços. Notas colocadas mais acima na pauta soam mais agudas; notas colocadas mais abaixo soam mais graves. Cada linha e cada espaço representa uma altura específica. A pauta é o mapa; as notas são os pontos de referência.',
+            'A notação tradicional, a que se ensina aqui, escreve-se numa pauta: cinco linhas horizontais e os quatro espaços entre elas. As notas colocadas mais acima na pauta soam mais agudas; as colocadas mais abaixo soam mais graves. Cada linha e cada espaço corresponde a uma altura. (Os guitarristas também leem tablatura, um sistema diferente, com uma linha para cada corda.)',
           tryThisLabel: 'Vê as notas organizadas por altura',
         },
         {
           title: 'Clave de Sol e clave de Fá',
           explanation:
-            'Uma clave aparece no início de uma pauta e indica quais alturas as linhas e espaços representam. A clave de sol (𝄞) centra-se no G acima do C central — é usada para instrumentos mais agudos e a mão direita no piano. A clave de fá (𝄢) centra-se no F abaixo do C central — é usada para instrumentos mais graves e a mão esquerda no piano. Sem uma clave, a pauta é apenas linhas — a clave dá-lhes significado. A guitarra usa a clave de sol com um pequeno 8 por baixo: soa uma oitava abaixo do que está escrito. A unidade opcional Notação de Guitarra explica esta convenção.',
-          tryThisLabel: 'De C a C na clave de sol e na clave de fá',
+            'A clave, no início da pauta, diz que nota corresponde a cada linha e a cada espaço. A clave de sol (𝄞) indica o sol (G) acima do dó central (C) — é usada para instrumentos mais agudos e para a mão direita no piano. A clave de fá (𝄢) indica o fá (F) abaixo do dó central — é usada para instrumentos mais graves e para a mão esquerda no piano. Sem a clave, não sabes que nota corresponde a cada linha ou espaço. A guitarra usa a clave de sol com um pequeno 8 por baixo: soa uma oitava abaixo do que está escrito. A unidade opcional Notação de Guitarra explica esta convenção.',
+          tryThisLabel: 'De dó (C) a dó (C), na clave de sol e na clave de fá',
         },
       ],
       tasks: [

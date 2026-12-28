@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m, AnimatePresence } from 'framer-motion';
-import type { CurriculumModule, CurriculumUnit, CurriculumLevel } from '../../core/types/curriculum';
+import type { CurriculumModule, CurriculumTask, CurriculumUnit, CurriculumLevel } from '../../core/types/curriculum';
 import type { ExerciseDefinition } from '../../core/types/exercise';
 import { getNextModuleInLevel, getPreviousModuleInLevel } from '../../data/curriculumLoader';
 import { findQuotedQueries } from '../../utils/theoryQuery';
@@ -81,6 +81,12 @@ function renderTaskInstruction(instruction: string, onTryQuery: (query: string) 
   }
   if (lastIndex < instruction.length) parts.push(instruction.slice(lastIndex));
   return parts.length > 0 ? parts : [instruction];
+}
+
+/** The quoted words that open the same demonstration as this one, in order: a cadence is named by both its chords. */
+function demoQueries(task: CurriculumTask, query: string): string[] {
+  const demo = task.demos?.[query];
+  return demo ? Object.keys(task.demos!).filter((q) => task.demos![q] === demo) : [query];
 }
 
 /**
@@ -422,6 +428,19 @@ export function ModuleView({
     if (concept && !concept.rhythm) showLessonQuery(lessonInstrumentQuery(concept.tryThisQuery));
   }, [currentSection, mode, module, isReviewMode]);
 
+  // The lesson's words in another language, while it is open: the same place in
+  // the same section, whatever the new text's length (Codex F42).
+  const readingAt = useRef<{ id: string; share: number } | null>(null);
+  const wordsIn = useRef(module);
+  useLayoutEffect(() => {
+    const other = wordsIn.current !== module && wordsIn.current.id === module.id;
+    wordsIn.current = module;
+    const at = readingAt.current;
+    const scroller = scrollerOf(rootRef.current);
+    const box = at && rootRef.current?.querySelector<HTMLElement>(`[data-section="${at.id}"]`)?.getBoundingClientRect();
+    if (other && mode === 'lesson' && at && scroller && box) scroller.scrollTop += box.top + at.share * box.height - scroller.getBoundingClientRect().top;
+  }, [module, mode]);
+
   // ── Scroll-spy: the section being read ────────────────────────────────────
   useEffect(() => {
     if (mode !== 'lesson') return;
@@ -439,6 +458,9 @@ export function ModuleView({
       if (scroller.scrollHeight > h && scroller.scrollTop + h >= scroller.scrollHeight - 4) cur = ids[ids.length - 1];
       setCurrentSection(cur);
       setReached((r) => Math.max(r, ids.indexOf(cur)));
+      const el = rootRef.current?.querySelector<HTMLElement>(`[data-section="${cur}"]`);
+      const box = el?.getBoundingClientRect();
+      readingAt.current = box && box.height > 0 ? { id: cur, share: (top - box.top) / box.height } : null;
     };
     scroller.addEventListener('scroll', onScroll, { passive: true });
     return () => scroller.removeEventListener('scroll', onScroll);
@@ -836,7 +858,7 @@ export function ModuleView({
                       </div>
                       {openQuery && (
                         <div className="px-4 pb-3">
-                          <InlineTryThis compact query={openQuery} label={`‘${phraseLabel(openQuery)}’`} demo={task.demos?.[openQuery]} names={noStaff} accent={accent} />
+                          <InlineTryThis compact query={openQuery} label={demoQueries(task, openQuery).map((q) => `‘${phraseLabel(q)}’`).join(' → ')} demo={task.demos?.[openQuery]} names={noStaff} accent={accent} />
                         </div>
                       )}
                     </div>
