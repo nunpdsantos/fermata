@@ -660,6 +660,14 @@ html[data-metro-room] .ft-frame {
 .ft-lesson .ft-board:has(> .ft-guitar) {
   min-height: 173px;
 }
+@media (max-height: 700px) and (orientation: portrait) {
+  .ft-lesson .ft-board > .ft-guitar .ft-neck {
+    min-height: 138px;
+  }
+  .ft-lesson .ft-board:has(> .ft-guitar) {
+    min-height: 161px;
+  }
+}
 /* The lowest phones: the markers at their smallest, one string's just clear of the next, and nothing to scroll. */
 @media (max-height: 600px) and (orientation: portrait) {
   .ft-lesson .ft-board > .ft-guitar .ft-neck {
