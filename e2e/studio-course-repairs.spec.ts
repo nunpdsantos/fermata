@@ -90,7 +90,7 @@ test.describe('the course, after the review', () => {
     await touch('touchEnd');
     expect(await page.locator('.ft-question').innerText()).toBe(after);
     await expect(page.locator('[data-midi="65"]')).not.toHaveAttribute('data-mark', /./);
-    expect(label).toContain('0 /');
+    expect(label).toMatch(/0\s\//);
     await context.close();
   });
 
