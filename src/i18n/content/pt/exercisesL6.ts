@@ -267,7 +267,7 @@ const overlay: ExerciseLevelOverlay = {
       'A perda de harmonia de acordes a favor de uma única melodia em uníssono',
       'A perda de repetição temática a favor de material continuamente novo',
     ],
-    hint: 'Compositores como Wagner (Tristan und Isolde) usaram cromatismo contínuo, resoluções interrompidas e ambiguidade enarmónica tão extensamente que a sensação de uma tonalidade "casa" tornou-se elusiva — abrindo caminho para a atonalidade no século XX.',
+    hint: 'Compositores como Wagner (Tristan und Isolde) usaram cromatismo contínuo, resoluções interrompidas e ambiguidade enarmónica tão extensamente que a sensação de uma tonalidade "casa" tornou-se fugidia — abrindo caminho para a atonalidade no século XX.',
   },
 
   // =========================================================================

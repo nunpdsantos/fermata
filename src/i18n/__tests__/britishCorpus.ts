@@ -105,7 +105,7 @@ export const PRACTICE_NOUNS: Phrases = [
   [/\bAnalysis Practice\b/, 'noun: a lesson title'],
   [/\bform practice:/, 'noun: "Sonata form practice:"'],
   [/\bup-and-down practice\b/, 'noun'],
-  [/\bKodaly practice\b/, 'noun'],
+  [/\bKodály practice\b/, 'noun'],
   [/\bwith practice\b/, 'noun'],
   [/\bmore practice\b/, 'noun'],
   [/\bpractice tasks?\b/i, 'noun: the lesson\'s practice tasks'],

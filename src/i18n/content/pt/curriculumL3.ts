@@ -80,7 +80,7 @@ const curriculumL3: CurriculumLevelOverlay = {
         {
           title: 'As cinco qualidades padrão',
           explanation:
-            'Sétima maior (Cmaj7): 3M+3m+3M — caloroso e luxuriante. Sétima da dominante (C7): 3M+3m+3m — tenso e exigindo resolução. Sétima menor (Cm7): 3m+3M+3m — suave e macio. Meio-diminuto (Cm7b5): 3m+3m+3M — sombrio e ansiante. Totalmente diminuto (Cdim7): 3m+3m+3m — extremamente tenso, com estrutura simétrica em que cada nota está a uma 3.ª menor de distância. Uma sexta qualidade, a sétima menor-maior (CmMaj7: 3m+3M+3M), combina uma tríade menor com uma sétima maior — rara mas inquietantemente perturbadora, usada no cinema e no jazz.',
+            'Sétima maior (Cmaj7): 3M+3m+3M — caloroso e luxuriante. Sétima da dominante (C7): 3M+3m+3m — tenso e exigindo resolução. Sétima menor (Cm7): 3m+3M+3m — suave e macio. Meio-diminuto (Cm7b5): 3m+3m+3M — sombrio e anelante. Totalmente diminuto (Cdim7): 3m+3m+3m — extremamente tenso, com estrutura simétrica em que cada nota está a uma 3.ª menor de distância. Uma sexta qualidade, a sétima menor-maior (CmMaj7: 3m+3M+3M), combina uma tríade menor com uma sétima maior — rara mas inquietantemente perturbadora, usada no cinema e no jazz.',
           tryThisLabel: 'Ouve C7 — a sétima da dominante exige resolução',
         },
         {
@@ -495,7 +495,7 @@ const curriculumL3: CurriculumLevelOverlay = {
         {
           title: 'A frase musical',
           explanation:
-            'A frase é a unidade fundamental da forma musical — tipicamente com 4 ou 8 compassos. Tem um início que estabelece a tonalidade, um meio que desenvolve o movimento harmónico e um fim marcado por uma cadência. Cada cadência assinala um limite de frase. Pensa numa frase como um pensamento musical completo, comparável a uma frase na linguagem falada — faz uma afirmação autocontida.',
+            'A frase é a unidade fundamental da forma musical — tipicamente com 4 ou 8 compassos. Tem um início que estabelece a tonalidade, um meio que desenvolve o movimento harmónico e um fim marcado por uma cadência. Cada cadência assinala um limite de frase. Pensa numa frase como um pensamento musical completo, comparável a uma frase na linguagem falada — faz uma afirmação completa em si mesma.',
           tryThisLabel: 'Vê a tonalidade de C — a maioria das frases começa e termina numa única tonalidade',
         },
         {

@@ -275,7 +275,7 @@ const l8u26m2: CurriculumModule = {
     {
       id: 'l8u26m2t2',
       instruction:
-        'Listen to a sonata-rondo finale (e.g., Beethoven\'s "Pathetique" Sonata, third movement). Identify each return of the refrain (A) and label the episodes. Where does the "development" section occur within the rondo structure?',
+        'Listen to a sonata-rondo finale (e.g., Beethoven\'s "Pathétique" Sonata, third movement). Identify each return of the refrain (A) and label the episodes. Where does the "development" section occur within the rondo structure?',
     },
     {
       id: 'l8u26m2t3',
@@ -520,7 +520,7 @@ const l8u27m4: CurriculumModule = {
   subtitle: 'Phase shifting, additive process, chance music, and new sonic resources',
   objectives: [
     'Understand minimalist compositional processes: phase shifting, additive process, pulse-based evolution',
-    'Distinguish Cage\'s chance operations from Lutoslawski\'s controlled aleatory',
+    'Distinguish Cage\'s chance operations from Lutosławski\'s controlled aleatory',
     'Recognise extended techniques: prepared piano, multiphonics, sprechstimme',
     'Survey mobile form and indeterminate notation at awareness level',
   ],
@@ -535,7 +535,7 @@ const l8u27m4: CurriculumModule = {
     {
       title: 'Aleatory and Chance Music',
       explanation:
-        'Aleatory (chance music) introduces indeterminacy into composition or performance. John Cage used I Ching operations, coin tosses, and star charts to determine pitches, durations, and dynamics — removing the composer\'s subjective choices entirely. Witold Lutoslawski developed controlled aleatory: performers choose freely within defined boundaries (pitch content fixed, rhythm free), creating passages of controlled chaos. Mobile form (Stockhausen\'s Klavierstuck XI, Boulez\'s Third Piano Sonata) lets performers play sections in any order, so each performance creates a unique formal trajectory. These approaches questioned the very definition of a musical "work."',
+        'Aleatory (chance music) introduces indeterminacy into composition or performance. John Cage used I Ching operations, coin tosses, and star charts to determine pitches, durations, and dynamics — removing the composer\'s subjective choices entirely. Witold Lutosławski developed controlled aleatory: performers choose freely within defined boundaries (pitch content fixed, rhythm free), creating passages of controlled chaos. Mobile form (Stockhausen\'s Klavierstück XI, Boulez\'s Third Piano Sonata) lets performers play sections in any order, so each performance creates a unique formal trajectory. These approaches questioned the very definition of a musical "work."',
       tryThisQuery: 'C chromatic scale',
       tryThisLabel: 'See all 12 pitch classes — aleatory draws from the full spectrum',
     },

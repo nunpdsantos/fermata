@@ -305,7 +305,7 @@ const overlay: ExerciseLevelOverlay = {
       "Mover acordes en paralelo: el paralelismo estricto (cromático) mantiene los intervalos exactos, el diatónico mantiene los intervalos exactos",
       "Mover acordes en paralelo: el paralelismo estricto (cromático) los ajusta a la escala, el diatónico los ajusta a la escala",
     ],
-    hint: 'El paralelismo mueve una forma de acorde o intervalo fija hacia arriba o abajo en paralelo. Debussy usó famosamente tríadas y acordes de novena paralelos, abandonando las reglas tradicionales de conducción de voces.',
+    hint: 'El paralelismo mueve una forma de acorde o intervalo fija hacia arriba o abajo en paralelo. Son célebres las tríadas y los acordes de novena paralelos de Debussy, abandonando las reglas tradicionales de conducción de voces.',
   },
   l8u27m3e2: {
     prompt: '¿Qué es la politonalidad?',
@@ -315,7 +315,7 @@ const overlay: ExerciseLevelOverlay = {
       "Varios compases oídos a la vez",
       "Varios compases oídos sucesivamente",
     ],
-    hint: 'La politonalidad superpone diferentes centros tonales al mismo tiempo. La bitonalidad (dos tonalidades) es el tipo más común. Milhaud y Stravinski la usaron extensivamente.',
+    hint: 'La politonalidad superpone diferentes centros tonales al mismo tiempo. La bitonalidad (dos tonalidades) es el tipo más común. Milhaud y Stravinsky la usaron extensivamente.',
   },
   l8u27m3e3: {
     prompt: '¿Qué es el pandiatonicismo?',
@@ -325,7 +325,7 @@ const overlay: ExerciseLevelOverlay = {
       "Usar una escala diatónica en progresiones funcionales, con cada dominante resolviendo en la tónica",
       "Usar las doce notas cromáticas en progresiones funcionales, con cada dominante resolviendo en la tónica",
     ],
-    hint: 'El pandiatonicismo usa material diatónico (p. ej., todas las teclas blancas) pero sin jerarquía tonal ni progresiones funcionales. Stravinski y Copland lo emplearon libremente.',
+    hint: 'El pandiatonicismo usa material diatónico (p. ej., todas las teclas blancas) pero sin jerarquía tonal ni progresiones funcionales. Stravinsky y Copland lo emplearon libremente.',
   },
 
   // ---- l8u27m4: Minimalismo y Aleatoriedad ----

@@ -575,7 +575,7 @@ const curriculumL7: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Construye un sonido cuartal: pulsa «Dm11» — contiene las notas D-G-C-F cuando se voicea en cuartas. Compara con «Dm7» — la extensión de oncena añade el apilamiento cuartal que crea la cualidad abierta y ambigua.',
+            'Construye un sonido cuartal: pulsa «Dm11» — contiene las notas D-G-C-F cuando se dispone en cuartas. Compara con «Dm7» — la extensión de oncena añade el apilamiento cuartal que crea la cualidad abierta y ambigua.',
         },
         {
           instruction:

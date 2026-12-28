@@ -647,7 +647,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Escuchar la línea de bajo',
           explanation:
-            'La línea de bajo es la puerta de entrada al dictado armónico. La nota del bajo define el acorde más que cualquier otra voz — indica la fundamental (o la inversión). Practica escuchando progresiones de acordes y cantando solo las notas del bajo. Si puedes seguir el bajo con precisión, estás la mayor parte del camino hacia identificar la armonía. Los acordes en posición fundamental tienen la relación bajo-acorde más clara. Las inversiones requieren que oigas la nota del bajo como no fundamental y después infierras el acorde real sobre ella.',
+            'La línea de bajo es la puerta de entrada al dictado armónico. La nota del bajo define el acorde más que cualquier otra voz — indica la fundamental (o la inversión). Practica escuchando progresiones de acordes y cantando solo las notas del bajo. Si puedes seguir el bajo con precisión, estás la mayor parte del camino hacia identificar la armonía. Los acordes en posición fundamental tienen la relación bajo-acorde más clara. Las inversiones requieren que oigas la nota del bajo como no fundamental y después infieras el acorde real sobre ella.',
           tryThisLabel:
             'Escucha la nota del bajo — ancla el acorde',
         },

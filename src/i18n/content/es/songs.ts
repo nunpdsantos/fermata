@@ -103,7 +103,7 @@ const overlay: SongOverlay = {
 
   'l2u6m1': [
     'El acompañamiento arpegiado en compás 6/8 demuestra el compás compuesto binario: dos tiempos principales por compás, cada uno subdividido en un grupo de tres corcheas. Un compás de 12/8 contaría cuatro de esos tiempos; en ambos, cada tiempo se divide en tres.',
-    'Alterna entre 6/8 y 3/4 — las mismas seis corcheas reagrupadas, la hemiolia clásica entre compás compuesto y simple.',
+    'Alterna entre 6/8 y 3/4 — las mismas seis corcheas reagrupadas, la hemiola clásica entre compás compuesto y simple.',
   ],
   'l2u6m2': [
     'Un ejemplo definitorio de síncopa en el ragtime — los acentos caen consistentemente entre los tiempos.',

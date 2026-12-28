@@ -347,7 +347,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         {
           title: 'Dominantes alteradas',
           explanation:
-            'As dominantes alteradas acrescentam tensão cromática ao acorde de dominante. V+ (dominante aumentada) eleva a quinta, que resolve ascendentemente para a 3.ª de I. V7b5 rebaixa a quinta, comum no jazz. V7#5 combina a quinta aumentada com uma sétima. Dominantes duplamente aplicadas (V/V/V) estendem a cadeia um nível adiante: em C, A7 → D7 → G7 → C cria um impulso cascateante através de resoluções dominantes sequenciais.',
+            'As dominantes alteradas acrescentam tensão cromática ao acorde de dominante. V+ (dominante aumentada) eleva a quinta, que resolve ascendentemente para a 3.ª de I. V7b5 rebaixa a quinta, comum no jazz. V7#5 combina a quinta aumentada com uma sétima. Dominantes duplamente aplicadas (V/V/V) estendem a cadeia um nível adiante: em C, A7 → D7 → G7 → C cria um impulso em cascata através de resoluções dominantes sequenciais.',
           tryThisLabel: 'Ouve E maior — outra mediante cromática de C',
         },
         {
@@ -364,7 +364,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Pensa na cadeia V/V/V em C: A7 resolve para D7, D7 resolve para G7, G7 resolve para C. Cada elo é uma resolução dominante-tónica criando um impulso cascateante',
+            'Pensa na cadeia V/V/V em C: A7 resolve para D7, D7 resolve para G7, G7 resolve para C. Cada elo é uma resolução dominante-tónica criando um impulso em cascata',
         },
         {
           instruction:
@@ -572,7 +572,7 @@ const curriculumL6: CurriculumLevelOverlay = {
         {
           title: 'Realização de baixo cifrado',
           explanation:
-            'A notação de baixo cifrado fornece uma linha de baixo com números indicando os intervalos acima de cada nota. Sem cifras significa posição fundamental (5/3), 6 significa primeira inversão, 6/4 significa segunda inversão, 7 significa acorde de sétima em posição fundamental. Acidentes modificam intervalos específicos. Realizar baixo cifrado — preencher as três vozes superiores em tempo real — era a competência quotidiana de todo o tecladista barroco.',
+            'A notação de baixo cifrado fornece uma linha de baixo com números indicando os intervalos acima de cada nota. Sem cifras significa posição fundamental (5/3), 6 significa primeira inversão, 6/4 significa segunda inversão, 7 significa acorde de sétima em posição fundamental. Acidentes modificam intervalos específicos. Realizar baixo cifrado — preencher as três vozes superiores em tempo real — era a competência quotidiana de qualquer teclista barroco.',
           tryThisLabel: 'Vê G maior — pratica mentalmente o baixo cifrado',
         },
         {

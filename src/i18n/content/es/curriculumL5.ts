@@ -463,7 +463,7 @@ const curriculumL5: CurriculumLevelOverlay = {
 
     // ── U16 M5: Tercera de Picardía y Mezcla Modal en el Modo Menor ─────
     l5u16m5: {
-      title: 'Tercera de picardía y mezcla modal en el modo menor',
+      title: 'Tercera de Picardía y mezcla modal en el modo menor',
       subtitle: 'Tomar prestado del modo mayor homónimo en un contexto de tonalidad menor',
       objectives: [
         'Comprender la tercera de Picardía (I mayor al final de una pieza en tonalidad menor)',
@@ -472,7 +472,7 @@ const curriculumL5: CurriculumLevelOverlay = {
       ],
       concepts: [
         {
-          title: 'La tercera de picardía',
+          title: 'La tercera de Picardía',
           explanation:
             'La tercera de Picardía es la mezcla modal en dirección opuesta: tomar prestado del modo mayor homónimo hacia una tonalidad menor. Una pieza en tonalidad menor termina su cadencia final con una tónica mayor (I en lugar de i). En C menor, el acorde final se convierte en C mayor — la tercera elevada (E natural en vez de Eb) crea un brillo inesperado, un rayo de luz al final. Habitual en la música barroca y renacentista, donde las piezas en tonalidad menor terminan a menudo con tercera de Picardía, sobre todo en las cadencias del final del Renacimiento y del comienzo del Barroco.',
           tryThisLabel: 'Escucha C mayor — la tercera de Picardía en un contexto de C menor',

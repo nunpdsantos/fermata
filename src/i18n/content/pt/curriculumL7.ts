@@ -575,7 +575,7 @@ const curriculumL7: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Constrói um som quartal: carrega em "Dm11" — contém as notas D-G-C-F quando voiceado em quartas. Compara com "Dm7" — a extensão de décima primeira acrescenta o empilhamento quartal que cria a qualidade aberta e ambígua.',
+            'Constrói um som quartal: carrega em "Dm11" — contém as notas D-G-C-F quando disposto em quartas. Compara com "Dm7" — a extensão de décima primeira acrescenta o empilhamento quartal que cria a qualidade aberta e ambígua.',
         },
         {
           instruction:

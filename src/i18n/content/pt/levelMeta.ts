@@ -42,7 +42,7 @@ const levelMeta: Record<string, LevelMetaOverlay> = {
     difficultyLabel: 'Avançado',
   },
   l9: {
-    title: 'Treino auditivo e competências aurais',
+    title: 'Treino auditivo e competências de ouvido',
     description: 'Reconhecimento de intervalos, identificação de acordes, ditado melódico, leitura à primeira vista e audição contextual.',
     difficultyLabel: 'Todos os níveis',
   },

@@ -80,7 +80,7 @@ const titles: Record<string, readonly [title: string, subtitle: string]> = {
   l5u16m2: ["Modulación a tonalidades cercanas", "Modulaciones prácticas a V, IV, vi y relativa mayor/menor"],
   l5u16m3: ["Modulación directa, por nota común y cromática", "Modulación sin acordes pivote diatónicos"],
   l5u16m4: ["Mezcla modal — acordes prestados", "Tomar prestados acordes del modo menor homónimo para obtener color expresivo"],
-  l5u16m5: ["Tercera de picardía y mezcla modal en el modo menor", "Tomar prestado del modo mayor homónimo en un contexto de tonalidad menor"],
+  l5u16m5: ["Tercera de Picardía y mezcla modal en el modo menor", "Tomar prestado del modo mayor homónimo en un contexto de tonalidad menor"],
   l5u17m1: ["Forma binaria y ternaria", "Estructuras musicales en dos y tres partes"],
   l5u17m2: ["Formas de canción e introducción a las grandes formas", "Estrofa-estribillo, AABA, forma sonata, rondó y tema con variaciones"],
   l5u17m3: ["Textura", "Monofónica, homofónica, polifónica y otros tipos de textura"],

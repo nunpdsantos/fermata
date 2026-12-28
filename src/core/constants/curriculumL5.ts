@@ -75,7 +75,7 @@ const l5u15m2: CurriculumModule = {
     {
       title: 'Secondary Dominants for Every Target',
       explanation:
-        'Each diatonic chord (except viio) gets its own secondary dominant. V/ii = A(7) targeting Dm, with chromatic C#. V/iii = B(7) targeting Em, with chromatic D# and F#. V/IV = C(7) targeting F — same notes as I, distinguished only by context. V/vi = E(7) targeting Am, with chromatic G#. The seventh chord form (V7/X) is more common because the tritone inside it creates stronger pull towards the target.',
+        'Each diatonic chord (except vii°) gets its own secondary dominant. V/ii = A(7) targeting Dm, with chromatic C#. V/iii = B(7) targeting Em, with chromatic D# and F#. V/IV = C(7) targeting F — same notes as I, distinguished only by context. V/vi = E(7) targeting Am, with chromatic G#. The seventh chord form (V7/X) is more common because the tritone inside it creates stronger pull towards the target.',
       tryThisQuery: 'A7',
       tryThisLabel: 'Hear A7 — the V7/ii in C major',
     },
@@ -122,9 +122,9 @@ const l5u15m3: CurriculumModule = {
   unitId: 'u15',
   levelId: 'l5',
   title: 'Secondary Leading-Tone Chords',
-  subtitle: 'Building and resolving viio/X chords',
+  subtitle: 'Building and resolving vii°/X chords',
   objectives: [
-    'Build viio/X and viio7/X for each diatonic target chord',
+    'Build vii°/X and vii°7/X for each diatonic target chord',
     'Understand the choice between half-diminished and fully-diminished secondary LT chords',
     'Resolve secondary leading-tone chords properly',
   ],
@@ -132,23 +132,23 @@ const l5u15m3: CurriculumModule = {
     {
       title: 'What Are Secondary Leading-Tone Chords?',
       explanation:
-        'Just as V can be "applied" to any diatonic chord, so can viio. Build a diminished triad (or seventh chord) on the note a half step below the target root. viio/V in C major = F#dim (F#–A–C), targeting G. viio/ii = C#dim (C#–E–G), targeting Dm. The leading-tone chord is a dominant substitute — it shares the same tritone as the corresponding V7 but lacks the root.',
+        'Just as V can be "applied" to any diatonic chord, so can vii°. Build a diminished triad (or seventh chord) on the note a half step below the target root. vii°/V in C major = F#dim (F#–A–C), targeting G. vii°/ii = C#dim (C#–E–G), targeting Dm. The leading-tone chord is a dominant substitute — it shares the same tritone as the corresponding V7 but lacks the root.',
       tryThisQuery: 'F#dim',
-      tryThisLabel: 'Hear F#dim — viio/V in C major',
+      tryThisLabel: 'Hear F#dim — vii°/V in C major',
     },
     {
       title: 'Fully Diminished vs. Half-Diminished',
       explanation:
-        'viio7/X (fully diminished seventh) is the more intense of the two, and the choice between them keys off the chord being tonicised rather than the home mode: minor targets take the fully diminished viio7/X, while major targets may be approached by either viio7/X or the milder viiø7/X — fully diminished secondary chords are common in major keys too. All intervals in viio7 are minor thirds, making the chord symmetrical — any note could function as the root. That symmetry enables enharmonic reinterpretation, which becomes important for distant modulation in Level 6.',
+        'vii°7/X (fully diminished seventh) is the more intense of the two, and the choice between them keys off the chord being tonicised rather than the home mode: minor targets take the fully diminished vii°7/X, while major targets may be approached by either vii°7/X or the milder viiø7/X — fully diminished secondary chords are common in major keys too. All intervals in vii°7 are minor thirds, making the chord symmetrical — any note could function as the root. That symmetry enables enharmonic reinterpretation, which becomes important for distant modulation in Level 6.',
       tryThisQuery: 'Bdim7',
       tryThisLabel: 'Hear Bdim7 — a fully diminished seventh chord',
     },
     {
       title: 'Resolution and Comparison with V/X',
       explanation:
-        'The root of the secondary leading-tone chord resolves up by half step to the root of the target, just as the diatonic leading tone resolves to the tonic. All other voices resolve by step or common tone, following standard diminished-chord resolution patterns. Comparing V7/X with viio7/X targeting the same chord reveals a shared tritone but different bass motion: V7/X moves the bass down a fifth (strong), while viio7/X moves the bass up a half step (smooth and chromatic). The choice depends on context — V/X is more emphatic, viio/X is more subtle.',
+        'The root of the secondary leading-tone chord resolves up by half step to the root of the target, just as the diatonic leading tone resolves to the tonic. All other voices resolve by step or common tone, following standard diminished-chord resolution patterns. Comparing V7/X with vii°7/X targeting the same chord reveals a shared tritone but different bass motion: V7/X moves the bass down a fifth (strong), while vii°7/X moves the bass up a half step (smooth and chromatic). The choice depends on context — V/X is more emphatic, vii°/X is more subtle.',
       tryThisQuery: 'C#dim',
-      tryThisLabel: 'Hear C#dim — viio/ii in C major, targeting Dm',
+      tryThisLabel: 'Hear C#dim — vii°/ii in C major, targeting Dm',
     },
   ],
   tasks: [
@@ -161,12 +161,12 @@ const l5u15m3: CurriculumModule = {
     {
       id: 'l5u15m3t2',
       instruction:
-        "Tap 'G#dim7' — this is viio7/vi in C major. The G# is a leading tone to A. Now tap 'Am' to hear the resolution.",
+        "Tap 'G#dim7' — this is vii°7/vi in C major. The G# is a leading tone to A. Now tap 'Am' to hear the resolution.",
     },
     {
       id: 'l5u15m3t3',
       instruction:
-        "Compare 'E7' (V7/vi) with 'G#dim7' (viio7/vi) — both target Am but the diminished chord has a smoother, more chromatic approach.",
+        "Compare 'E7' (V7/vi) with 'G#dim7' (vii°7/vi) — both target Am but the diminished chord has a smoother, more chromatic approach.",
     },
   ],
   prerequisites: ['l5u15m2'],
@@ -466,14 +466,14 @@ const l5u16m4: CurriculumModule = {
   subtitle: 'Borrowing chords from the parallel minor for expressive colour',
   objectives: [
     'Borrow chords from the parallel minor into a major-key context',
-    'Identify the most common borrowed chords: bVI, bIII, bVII, iv, iio',
+    'Identify the most common borrowed chords: bVI, bIII, bVII, iv, ii°',
     'Understand how lowered scale degrees create chromatic voice leading',
   ],
   concepts: [
     {
       title: 'What Is Mode Mixture?',
       explanation:
-        'Mode mixture means borrowing chords from the parallel key. In C major, the parallel key is C minor. Borrowing brings C-minor-family chords into a C major context. The result: unexpected darkness, wistfulness, or emotional depth that pure major harmony cannot achieve. The most common borrowed chords are iv (Fm), bVI (Ab), bVII (Bb), bIII (Eb), and iio (Ddim). Each adds a distinct colour.',
+        'Mode mixture means borrowing chords from the parallel key. In C major, the parallel key is C minor. Borrowing brings C-minor-family chords into a C major context. The result: unexpected darkness, wistfulness, or emotional depth that pure major harmony cannot achieve. The most common borrowed chords are iv (Fm), bVI (Ab), bVII (Bb), bIII (Eb), and ii° (Ddim). Each adds a distinct colour.',
       tryThisQuery: 'Ab major chord',
       tryThisLabel: 'Hear Ab — the bVI borrowed chord in C major',
     },
@@ -809,7 +809,7 @@ export const L5_UNITS: CurriculumUnit[] = [
     milestone: {
       skillsSummary: [
         'Build secondary dominants (V/X) for every diatonic target, including V7/V',
-        'Build secondary leading-tone chords (viio/X) as dominant substitutes',
+        'Build secondary leading-tone chords (vii°/X) as dominant substitutes',
         'Distinguish tonicisation from modulation and trace dominant chains descending by fifths',
       ],
       bridgeText:
