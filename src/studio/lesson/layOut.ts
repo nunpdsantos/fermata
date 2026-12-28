@@ -454,7 +454,7 @@ export function layOut(
   ];
   const leveled = notes.some((n) => n.level);
   /** How loud is written under the names, where there is room for them. */
-  const row = leveled && under === 'named' ? 2.1 : 0;
+  const row = leveled && notes.some((n) => n.name) ? 2.1 : 0;
   const [top, foot, bottom] = (() => {
     if (part?.within) return [part.within[1], part.within[0] + 0.8, part.within[0]];
     if (voice)

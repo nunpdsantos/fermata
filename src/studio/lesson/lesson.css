@@ -1975,6 +1975,16 @@
   .ft-lesson .ft-choices[data-four][data-tight] button {
     min-height: 48px;
   }
+  /* The lowest phones: what is said takes the width there is, and the gaps give way before the instrument does. */
+  .ft-lesson .ft-copy {
+    max-width: none;
+  }
+  .ft-lesson .ft-page:not(:has(.ft-keys[data-two])) .ft-choices {
+    margin-top: 12px;
+  }
+  .ft-lesson .ft-chart {
+    margin-top: 3px;
+  }
 }
 @media (max-width: 330px) and (max-height: 600px) {
   .ft-choices button {

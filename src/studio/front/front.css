@@ -713,7 +713,9 @@
   .ft-front[data-step='home'] .ft-go + .ft-go {
     margin-top: 0;
   }
-  .ft-front[data-step='home'] .ft-page:has(.ft-go + .ft-go) .ft-today:not(:has(button:not([data-done='true']))) {
+  .ft-front[data-step='home']
+    .ft-page:has(.ft-go + .ft-go)
+    .ft-today:not(:has(button:not([data-done='true']))) {
     display: none;
   }
 }
@@ -736,11 +738,19 @@
   }
   .ft-front[data-step='home'] .ft-go {
     min-height: 44px;
-    margin-top: 8px;
+    margin-top: 5px;
   }
   .ft-front[data-step='home'] .ft-more {
     margin-top: 0;
-    padding-top: 6px;
+    padding-top: 4px;
+    row-gap: 6px;
+  }
+  /* The lessons of the grade it found, by name alone. */
+  .ft-front[data-screen='level'] .ft-level small {
+    display: none;
+  }
+  .ft-front[data-screen='level'] .ft-level {
+    min-height: 42px;
   }
   .ft-front .ft-song {
     margin-top: 6px;
