@@ -110,7 +110,7 @@ test('a step is done once its last rhythm is tapped, and its note is filled at h
   await v.context.close();
 });
 
-test('Back goes from a step to its skill and then home; "Home" goes there at once', async ({ browser }) => {
+test('Back goes from a step to its skill, to all of them and then home; "Home" goes there at once', async ({ browser }) => {
   const v = await open(browser);
   const { page } = v;
   await skill(page, 0);
@@ -125,6 +125,8 @@ test('Back goes from a step to its skill and then home; "Home" goes there at onc
   await page.locator('#tab-home').click();
   await on(page, 'home');
   await skill(page, 0);
+  await page.locator('.ft-foot button').first().click();
+  await on(page, 'drills');
   await page.locator('.ft-foot button').first().click();
   await on(page, 'home');
   await v.context.close();
