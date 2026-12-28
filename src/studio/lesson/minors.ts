@@ -72,6 +72,8 @@ export const KINDS = Object.keys(KIND) as Kind[];
 export const chordOf = (root: number, kind: Kind) => KIND[kind].map((n) => n + root);
 /** Minor chords whose top note goes down by a half step. */
 export const LOWERED: readonly number[] = [2, 4, 7];
+/** On the guitar those that one hand can hold near the nut, before and after: from D, G and B. */
+export const LOWERED_ON_GUITAR: readonly number[] = [2, 7, 11];
 export const LOOKS: readonly { root: number; kind: Kind }[] = [
   { root: 0, kind: 'major' },
   { root: -1, kind: 'dim' },
@@ -97,6 +99,12 @@ export const LEADS: readonly { from: readonly number[]; to: readonly number[]; h
   { from: [-1, 2, 5], to: [0, 4], home: [0, 4, 7] },
   { from: [4, 7, 10], to: [5, 9], home: [5, 9, 12] },
 ];
+/** B diminished to C, and F sharp diminished to G, where a guitar has them under the hand. */
+export const LEADS_ON_GUITAR: typeof LEADS = [
+  { from: [11, 14, 17], to: [12, 16], home: [12, 16, 19] },
+  { from: [6, 9, 12], to: [7, 11], home: [7, 11, 14] },
+];
+export const GUITAR_SPAN: Span = { over: 19 };
 
 // 3. Chords turned over
 export interface Turning {
@@ -139,6 +147,24 @@ export const BROKEN: Tune = {
 /** With the G sharp of the scale, or without it. */
 export const PULLS: readonly boolean[] = [true, false, false, true, false, true];
 export const DUSK: Changes = { chords: [1, 1, 4, 4, 1, 4, 5, 1], beats: [4, 4, 4, 4, 4, 4, 4, 4] };
+const FOURS = Array<number>(12).fill(1);
+/**
+ * The same three chords under the fingers, note by note: on the piano one hand
+ * that hardly moves (Am, then Dm and E turned over), on the guitar the three
+ * grips, the thumb on the bass and the fingers on the third and second strings.
+ */
+export const IN_HAND: Record<'piano' | 'guitar', Tune> = {
+  piano: {
+    notes: [-3, 4, 0, 4, -3, 5, 2, 5, -4, 4, -1, 4, -3],
+    beats: [...FOURS, 4],
+    span: { under: 4, over: 5 },
+  },
+  guitar: {
+    notes: [-3, 9, 12, 9, 2, 9, 14, 9, -8, 8, 11, 8, -3],
+    beats: [...FOURS, 4],
+    span: { under: 8, over: 14 },
+  },
+};
 /** "We Three Kings", its first line, which comes twice; from the home note. */
 const ORIENT = { notes: [7, 5, 3, 0, 2, 3, 2, 0, null], beats: [2, 1, 2, 1, 1, 1, 1, 2, 1] };
 export const KINGS: Changes = {
@@ -240,6 +266,13 @@ export const GREEN: readonly Pick<Tune, 'notes' | 'beats'>[] = [
     beats: [1.5, 0.75, 0.25, 0.5, ...JIG, ...JIG, 1.5, 1.5],
   },
 ];
+/** The rhythm of it by itself: a dotted eighth note, a sixteenth and an eighth, and then a quarter and an eighth. */
+export const JIGS: Tune<Sound> = {
+  notes: [4, 4, 4, 4, 4, 4, 4, 4, 4],
+  beats: [0.75, 0.25, 0.5, 1, 0.5, 0.75, 0.25, 0.5, 1.5],
+  bar: 3,
+  unit: 1.5,
+};
 /** The first line without the note that leads on to the next. */
 export const SLEEVES: Tune = {
   notes: GREEN[0].notes.slice(0, -1),

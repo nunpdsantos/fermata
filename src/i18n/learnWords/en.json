@@ -36,5 +36,15 @@
     },
     "counted": "The staff's lines and spaces are counted from the bottom.",
     "countedLedger": "Ledger lines are counted outwards from the staff."
-  }
+  },
+  "practicePassed": "Practice answers are not scored. You have already passed the check.",
+  "library": {
+    "title": "Theory library",
+    "subtitle": "Lessons to read beside the course, in any order. They are counted apart from it.",
+    "total": "{{done}} of {{count}} theory lessons",
+    "goOn": "Continue theory",
+    "crumb": "Theory"
+  },
+  "bestAfter": "Best after: {{title}}",
+  "afterLevel": "After Level {{n}}"
 }

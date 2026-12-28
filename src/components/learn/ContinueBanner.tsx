@@ -3,6 +3,8 @@ import { m } from 'framer-motion';
 import type { CurriculumModule, CurriculumUnit, CurriculumLevel } from '../../core/types/curriculum';
 import { Card } from '../ui/Card';
 import { accentText } from '../../design/tokens/learnColors';
+import '../../i18n/learnWords/index.ts';
+import { studio } from '../../studio/session.ts';
 
 interface ContinueBannerProps {
   module: CurriculumModule;
@@ -39,7 +41,8 @@ export function ContinueBanner({ module, unit, level, onClick, context }: Contin
             className="text-caption font-bold uppercase tracking-widest"
             style={{ color: accentText(accent) }}
           >
-            {t('common.continue')}
+            {/* Studio's course has a "Continue" of its own on Home. */}
+            {t(studio ? 'learnWords.library.goOn' : 'common.continue')}
           </span>
           <h2 className="text-sm font-semibold mt-0.5" style={{ color: 'var(--text)' }}>
             {module.title}

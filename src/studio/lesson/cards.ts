@@ -27,7 +27,13 @@ export interface Card {
   /** What it needs in view of the instrument. */
   span?: Span;
   /** Chords instead of notes: which ones, what they are called, and those not named until the answer is in. */
-  chart?: { chords: readonly Place[]; names: readonly string[]; hidden: readonly number[] };
+  chart?: {
+    chords: readonly Place[];
+    names: readonly string[];
+    hidden: readonly number[];
+    /** What these are, when they are not chords. */
+    label?: string;
+  };
   /** The circle of fifths instead of notes, with this key marked: so many sharps, or below nought flats; what stands in the middle is there once it has been answered. */
   circle?: { at: number; center: string };
   /** Music for two hands instead of notes (Sheet.tsx). */

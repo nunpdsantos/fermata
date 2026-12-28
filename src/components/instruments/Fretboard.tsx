@@ -36,6 +36,7 @@ import { useDockContextStore } from '../../state/dockContextStore.ts';
 import { useGuitarShapeStore } from '../../state/guitarShapeStore.ts';
 import type { OverrideFinger } from '../../state/fingeringStore.ts';
 import { useIsMobile } from '../../hooks/useMediaQuery.ts';
+import { useInstrumentName } from '../../hooks/useSolfege.ts';
 import { useDragScroll } from '../../hooks/useDragScroll.ts';
 import { ScrollStrip } from './ScrollStrip.tsx';
 import { FULL_FRETS, CHORD_FRET_WINDOW, FRET_MARKERS, DOUBLE_MARKERS, ACCENT_FILL, ON_ACCENT_FILL } from './fretboardConstants.ts';
@@ -77,6 +78,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const neck = variant === 'neck';
   const { t, i18n } = useTranslation();
   const { displayScale, getNoteColor, spellPitchClass, chordPitchClasses } = useKeyContext();
+  const instrumentName = useInstrumentName();
   const { noteOn, noteOff } = useAudio();
   const activeNotes = useAppStore((s) => s.activeNotes);
   const selectedChord = useAppStore((s) => s.selectedChord);
@@ -229,7 +231,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       const key = keyFor(position.position, note);
       const override = note.fret > capo ? overrides[key] : undefined;
       const finger = note.fret === capo ? 0 : (override ?? note.finger);
-      const noteName = noteToString(note.note);
+      const noteName = instrumentName(note.note);
       const label = shown === 'finger' ? String(finger) : shown === 'degree' ? note.degreeLabel : noteName;
       const description = [
         finger === 0 ? t('fretboard.openString') : t('fretboard.fingerN', { finger }),
@@ -248,14 +250,14 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       byString.set(note.stringIndex, row);
     }
     return byString;
-  }, [position, editing, labelMode, overrides, keyFor, capo, t]);
+  }, [position, editing, labelMode, overrides, keyFor, capo, t, instrumentName]);
 
   // Whole-neck labels: degree or note name.
   const degreeMap = useMemo(() => scaleDegreeMap(selectedKey, selectedScale), [selectedKey, selectedScale]);
   const scaleLabelFor = useCallback(
     (pc: number) =>
-      labelMode === 'degree' ? (degreeMap.get(pc)?.label ?? noteToString(spellPitchClass(pc))) : noteToString(spellPitchClass(pc)),
-    [labelMode, degreeMap, spellPitchClass],
+      labelMode === 'degree' ? (degreeMap.get(pc)?.label ?? instrumentName(spellPitchClass(pc))) : instrumentName(spellPitchClass(pc)),
+    [labelMode, degreeMap, spellPitchClass, instrumentName],
   );
 
   // ─── Voicing lookup (chords) ──────────────────────────
@@ -397,6 +399,13 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const playFretNote = useCallback(
     (fn: FretNote) => {
       const pitched = midiToNote(fn.midiNumber);
+      // Tapped again while it rings: a new note, seen as one (a second tap takes an answer back), and not cut short by the first.
+      for (const [t, midi] of activeTimeouts.current) {
+        if (midi !== fn.midiNumber) continue;
+        clearTimeout(t);
+        activeTimeouts.current.delete(t);
+        noteOff(midi);
+      }
       noteOn(pitched, pitched.octave, fn.stringIndex).then(
         (midi) => {
           const t = setTimeout(() => {

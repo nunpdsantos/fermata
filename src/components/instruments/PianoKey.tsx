@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
 import type { PianoKey as PianoKeyData } from '../../core/utils/pianoLayout.ts';
-import { noteToString } from '../../core/types/music.ts';
+import { useInstrumentName } from '../../hooks/useSolfege.ts';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
 import type { Note } from '../../core/types/music.ts';
 import { writtenOctave } from '../../core/utils/degreeSpelling.ts';
@@ -273,7 +273,8 @@ export const PianoKeyComponent = memo(function PianoKeyComponent({
   // The printed name follows the context spelling; everything physical (octave,
   // black/white, position) stays on keyData.note.
   const spelled = displayNote ?? keyData.note;
-  const label = noteToString(spelled);
+  const nameOf = useInstrumentName();
+  const label = nameOf(spelled);
   // The always-on "C{octave}" anchor shows only when the key is DISPLAYED as a
   // natural C. Basing this on the spelling (not the physical C) means a C♯-major
   // context, which respells pitch class 0 as B♯, correctly prints "B♯" on the
@@ -387,9 +388,10 @@ export const PianoKeyComponent = memo(function PianoKeyComponent({
           {showLabel && (isHighlighted || isChordTone || isVoicingNote) && (
             <span
               className="absolute bottom-1 left-1/2 -translate-x-1/2 font-bold"
-              style={{ color: labelColor, fontSize: dims.labelSize }}
+              // "Sol♯" is wider than a phone's black key: its sign stands under it.
+              style={{ color: labelColor, fontSize: dims.labelSize, ...(label.length > 3 ? { whiteSpace: 'pre-line', textAlign: 'center', lineHeight: 1 } : {}) }}
             >
-              {withGlyphs(label)}
+              {label.length > 3 ? withGlyphs(label).replace(/(?=[♯♭𝄪𝄫])/u, '\n') : withGlyphs(label)}
             </span>
           )}
         </div>
@@ -484,7 +486,7 @@ export const PianoKeyComponent = memo(function PianoKeyComponent({
         className="absolute bottom-2 left-1/2 -translate-x-1/2 font-bold"
         style={{ color: labelColor, fontSize: dims.labelSize }}
       >
-        {showLabel && (isC ? `C${keyData.octave}` : (isHighlighted || isChordTone || isVoicingNote) ? withGlyphs(label) : '')}
+        {showLabel && (isC ? `${label}${keyData.octave}` : (isHighlighted || isChordTone || isVoicingNote) ? withGlyphs(label) : '')}
       </span>
     </div>
   );

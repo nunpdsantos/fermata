@@ -70,7 +70,14 @@ export function FeedbackStrip({ result, answerText, whyText, learnMoreLabel, onL
               <span style={{ color: 'var(--text)' }}>{` — ${answerText}`}</span>
             </>
           ) : (
-            t(reading ? 'drill.reading.nearMiss' : 'drill.feedback.nearMiss', { expected: answerText })
+            t(
+              result.reason
+                ? `drillTerms.reading.${result.reason}`
+                : reading
+                  ? 'drill.reading.nearMiss'
+                  : 'drill.feedback.nearMiss',
+              { expected: answerText },
+            )
           )
         }
         hint={whyText}

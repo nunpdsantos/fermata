@@ -30,7 +30,7 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
   const steps = useFront((s) => s.steps);
   const left = useFront((s) => s.left);
   const note = useFront((s) => s.note);
-  const { level, grade, places, done, next, practice } = useCourse();
+  const { level, grade, places, done, part, next, practice } = useCourse();
   const asked = useForPlayers();
   const home = picked === undefined;
   const players = home && asked;
@@ -42,6 +42,8 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
     : lesson.open === 'tune'
       ? [note, ODE.length]
       : [places[lesson.open].step, LESSONS[lesson.open].length];
+  /** Played, but for some screens that were gone past. */
+  const some = lesson && !players ? part(lesson) : 0;
   const further = levelAfter(level, done);
   /** On the map, once all of its lessons have been played. */
   const review = home ? undefined : REVIEWS.find((x) => x.grade === grade && !steps[x.id]);
@@ -84,11 +86,17 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
                 : w('To finish', 'Para terminar', 'Para terminar')
               : home || !lesson
                 ? w(...of.name)
-                : done(lesson)
-                  ? w('Played', 'Já tocada', 'Ya tocada')
-                  : at === next
-                    ? w('You are here', 'Estás aqui', 'Estás aquí')
-                    : w('Later', 'Mais à frente', 'Más adelante')}
+                : some
+                  ? w('Almost all played', 'Quase toda tocada', 'Casi toda tocada')
+                  : done(lesson)
+                    ? w('Played', 'Já tocada', 'Ya tocada')
+                    : at === next
+                      ? w('You are here', 'Estás aqui', 'Estás aquí')
+                      : begun
+                        ? w('Half-way', 'A meio', 'A medias')
+                        : at! < (next ?? COURSE.length)
+                          ? w('Not played yet', 'Ainda por tocar', 'Aún sin tocar')
+                          : w('Later', 'Mais à frente', 'Más adelante')}
         </p>
         {tally && (
           <span className="ft-tally">
@@ -120,7 +128,7 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
           )}
         </p>
       )}
-      <button className="ft-go" data-call={!lesson || !done(lesson) || undefined} onClick={start}>
+      <button className="ft-go" data-call={!lesson || !done(lesson) || !!some || undefined} onClick={start}>
         {step
           ? left[step.id]
             ? w('Carry on', 'Continuar', 'Continuar')
@@ -133,11 +141,14 @@ export function Here({ picked, tally }: { picked?: number | null; tally?: boolea
                 : up
                   ? w('Go on to grade ', 'Seguir para o grau ', 'Pasar al grado ') + up
                   : w('Now play with a band', 'Agora toca com uma banda', 'Ahora toca con una banda')
-            : done(lesson)
-              ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
-              : begun
-                ? w('Carry on', 'Continuar', 'Continuar') + ` · ${begun + 1} / ${whole}`
-                : w('Start', 'Começar', 'Empezar')}
+            : some
+              ? w('Finish it', 'Acabar', 'Terminarla') + ` · ${some} / ${whole}`
+              : done(lesson)
+                ? w('Play it again', 'Tocar outra vez', 'Tocar otra vez')
+                : begun
+                  ? w('Carry on', 'Continuar', 'Continuar') +
+                    ` · ${lesson.open === 'tune' ? begun : begun + 1} / ${whole}`
+                  : w('Start', 'Começar', 'Empezar')}
       </button>
     </section>
   );

@@ -10,6 +10,7 @@ import { searchBadgeColors } from './searchBadge.ts';
 import { useDegreeColorsEnabled } from '../../hooks/useDegreeColors.ts';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex.ts';
 import { useLearnerProfile } from '../../state/learnerProfile.ts';
+import { sheetOpened } from '../ui/sheetOpen.ts';
 
 const TYPE_KEYS: Record<SearchResultType, string> = {
   Scale: 'search.typeScale',
@@ -213,6 +214,7 @@ export function QuickSearch() {
   // is remembered.
   useEffect(() => {
     if (!quickSearchOpen) return;
+    sheetOpened();
     previousFocusRef.current ??= document.activeElement as HTMLElement;
     const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
     return () => {

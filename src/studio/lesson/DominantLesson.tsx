@@ -5,13 +5,16 @@ import { PadTime } from './PadTime';
 import { LessonFrame } from './parts';
 import {
   ADD,
+  ADD_ON_GUITAR,
   BY_EAR,
   DOMINANT,
   DOMINANT_SPAN,
   FOURS,
   FULL,
   FULLS,
+  GUITAR_SPAN,
   HOMEWARDS,
+  HOMEWARDS_ON_GUITAR,
   isDominant,
   type Full,
 } from './pieces';
@@ -47,7 +50,7 @@ export default function DominantLesson() {
           <Stack
             {...props}
             label={w('One more note', 'Mais uma nota', 'Una nota más')}
-            rounds={ADD.map(({ root, flats }) => {
+            rounds={(player.piano ? ADD : ADD_ON_GUITAR).map(({ root, flats }) => {
               const chord = DOMINANT.map((n) => n + root);
               const top = at(chord[3], flats);
               return {
@@ -64,7 +67,7 @@ export default function DominantLesson() {
                 ),
               };
             })}
-            span={DOMINANT_SPAN}
+            span={player.piano ? DOMINANT_SPAN : GUITAR_SPAN}
             more={more}
           />
         ),
@@ -132,7 +135,7 @@ export default function DominantLesson() {
           <Stack
             {...props}
             label={w('The way home', 'O caminho para casa', 'El camino a casa')}
-            rounds={HOMEWARDS.map(({ from, to, home, flats }) => ({
+            rounds={(player.piano ? HOMEWARDS : HOMEWARDS_ON_GUITAR).map(({ from, to, home, flats }) => ({
               ask: w('Now play ', 'Agora toca ', 'Ahora toca ') + to.map((n) => at(n, flats)).join(and),
               copy:
                 `${at(from[1], flats)} → ${at(
@@ -157,12 +160,12 @@ export default function DominantLesson() {
                 ' ' +
                 major,
               wonCopy: w(
-                'A dominant 7th always asks for home.',
-                'A 7.ª da dominante pede sempre casa.',
-                'La 7.ª de dominante siempre pide casa.',
+                'A dominant 7th likes to go home.',
+                'A 7.ª da dominante gosta de ir para casa.',
+                'A la 7.ª de dominante le gusta ir a casa.',
               ),
             }))}
-            span={DOMINANT_SPAN}
+            span={player.piano ? DOMINANT_SPAN : GUITAR_SPAN}
             more={more}
           />
         ),
@@ -170,7 +173,7 @@ export default function DominantLesson() {
           <PadTime
             {...props}
             label={say.time.label}
-            ask={w('Press once every 3 beats', 'Um toque a cada 3 tempos', 'Un toque cada 3 tiempos')}
+            ask={w('One press for each chord', 'Um toque em cada acorde', 'Un toque en cada acorde')}
             line={PARTY_7}
             pads={[1, 4, 7]}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}

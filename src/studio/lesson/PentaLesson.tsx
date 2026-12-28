@@ -97,7 +97,11 @@ export default function PentaLesson() {
               },
             ]}
             won={w('Without ', 'Sem ', 'Sin ') + name(5) + w(' and ', ' nem ', ' ni ') + name(11)}
-            wonCopy={w('Nothing in it can clash.', 'Nada nela choca.', 'Nada en ella choca.')}
+            wonCopy={w(
+              'Without half steps, little clashes.',
+              'Sem meios-tons, quase nada choca.',
+              'Sin semitonos, casi nada choca.',
+            )}
           />
         ),
         look: (props) => (

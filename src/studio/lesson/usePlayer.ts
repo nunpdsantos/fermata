@@ -8,6 +8,7 @@ import {
   type TimedNote,
 } from '../../core/services/audio';
 import type { PitchedNote } from '../../core/types/music';
+import { onSheetOpened } from '../../components/ui/sheetOpen';
 import { getSynthConfig } from '../../services/synthConfig';
 import { byHand } from '../../services/sound/human';
 import { registerWorkInProgress } from '../../services/workInProgress';
@@ -85,6 +86,8 @@ export function usePlayer() {
     document.addEventListener('visibilitychange', hidden);
     return () => document.removeEventListener('visibilitychange', hidden);
   }, [stop]);
+  // A panel over the whole screen: nobody can answer, or keep time, through it.
+  useEffect(() => onSheetOpened(stop), [stop]);
   const sounding = now.id !== '';
   useEffect(() => (sounding ? registerWorkInProgress('studio-lesson', () => true) : undefined), [sounding]);
 

@@ -54,11 +54,11 @@ describe('reading input', () => {
 
   it.each([
     ['correct pitch', 4, 1, true, false],
-    ['octave below', 1, 3, false, true],
-  ] as const)('%s uses exact-pitch grading', async (_label, stringIndex, fret, correct, nearMiss) => {
+    ['octave below', 1, 3, false, true, 'octave'],
+  ] as const)('%s uses exact-pitch grading', async (_label, stringIndex, fret, correct, nearMiss, reason?) => {
     const onGrade = await board(item('read:staff-to-fret:open:C5'));
     fireEvent.click(cell(stringIndex, fret));
-    expect(onGrade).toHaveBeenCalledWith({ correct, nearMiss });
+    expect(onGrade).toHaveBeenCalledWith({ correct, nearMiss, ...(reason && { reason }) });
   });
 
   it('offers stretch frets without revealing which one the note needs', async () => {
@@ -99,7 +99,11 @@ describe('reading input', () => {
 
   it('outside-position exact pitches are near misses and the correct window is revealed', async () => {
     const q = item('read:staff-to-fret:V:E4'); // E3: string 6 fret 12, outside V
-    expect(gradeAnswer(q, { format: 'fretboard', stringIndex: 0, fret: 12 })).toEqual({ correct: false, nearMiss: true });
+    expect(gradeAnswer(q, { format: 'fretboard', stringIndex: 0, fret: 12 })).toEqual({
+      correct: false,
+      nearMiss: true,
+      reason: 'outsidePosition',
+    });
   });
 
   it('keyboard arrows follow the mirrored neck and reach the open strings; Enter submits', async () => {

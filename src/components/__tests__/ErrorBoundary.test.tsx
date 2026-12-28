@@ -13,6 +13,8 @@ import { reloadPage } from '../../utils/pageReload';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { useAppStore } from '../../state/store';
 import { buildChord } from '../../core/constants/chords';
+import { exportAndTell } from '../../utils/backupFile';
+import { FRONT_KEY, LESSON_KEY } from '../../studio/courseSave';
 
 function Bomb(): never {
   throw new Error('boom');
@@ -21,6 +23,9 @@ function Bomb(): never {
 const APP_KEY = 'music-theory-app';
 const PROGRESS = JSON.stringify({ state: { completedModules: ['l1u1m1'], moduleScores: { l1u1m1: 1 } }, version: 3 });
 const DRILL = JSON.stringify({ state: { items: { 'keysig:major:G': { tier: 'review' } } }, version: 1 });
+
+// What it writes is tested with the backup itself (src/utils/__tests__).
+vi.mock('../../utils/backupFile', () => ({ exportAndTell: vi.fn(() => Promise.resolve([{ text: 'Backup downloaded', tone: 'success' }])) }));
 
 beforeEach(() => {
   localStorage.clear();
@@ -122,10 +127,38 @@ describe('ErrorBoundary — error screen actions (W0-01)', () => {
     expect(useAppStore.getState().lessonLoan).toBeNull();
   });
 
-  it('the destructive full reset still clears progress and drill data (unchanged behaviour)', async () => {
-    seedCrashingState();
+  it('reset view settings closes the lesson that was open in the course, and keeps the course (Codex D035)', () => {
+    const at = { key: { step: 2, runs: 1, done: true } };
+    localStorage.setItem(LESSON_KEY, JSON.stringify({ open: 'key', at }));
+    localStorage.setItem(FRONT_KEY, '{"played":true}');
+    render(<ErrorBoundary><Bomb /></ErrorBoundary>);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset view settings (keeps your progress)' }));
+    expect(JSON.parse(localStorage.getItem(LESSON_KEY)!)).toEqual({ open: null, at });
+    expect(localStorage.getItem(FRONT_KEY)).toBe('{"played":true}');
+  });
+
+  it('the full reset is asked for twice: the first press lists what goes, and nothing goes (Codex D036)', async () => {
+    localStorage.setItem('music-theory-progress', PROGRESS);
     render(<ErrorBoundary><Bomb /></ErrorBoundary>);
     fireEvent.click(screen.getByRole('button', { name: 'Reset app data — clears saved progress' }));
+    expect(screen.getByRole('alertdialog').textContent).toContain('the course, the theory lessons, what the Quiz remembers');
+    expect(localStorage.getItem('music-theory-progress')).toBe(PROGRESS);
+    fireEvent.click(screen.getByRole('button', { name: 'Save a backup first' }));
+    expect((await screen.findByRole('status')).textContent).toBe('Backup downloaded');
+    expect(exportAndTell).toHaveBeenCalledExactlyOnceWith(localStorage);
+    fireEvent.click(screen.getByRole('button', { name: 'Keep everything' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(localStorage.getItem('music-theory-progress')).toBe(PROGRESS);
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it('the destructive full reset clears progress, drill data and the course', async () => {
+    seedCrashingState();
+    for (const key of [LESSON_KEY, FRONT_KEY, 'fermatina.studio.navigation.v1']) localStorage.setItem(key, '{}');
+    render(<ErrorBoundary><Bomb /></ErrorBoundary>);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset app data — clears saved progress' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear everything' }));
+    expect(Object.keys(localStorage).filter((k) => k.startsWith('fermatina.studio'))).toEqual([]);
     expect(localStorage.getItem('music-theory-progress')).toBeNull();
     expect(localStorage.getItem('fermata-drill-v1')).toBeNull();
     await vi.waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));

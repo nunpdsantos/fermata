@@ -9,11 +9,11 @@
     },
     "seventhLadder": {
       "step": {
-        "major7": "the reference stack (M3+m3+M3)",
-        "dominant7": "maj7 with the 7th lowered a half step",
-        "minor7": "dominant 7 with the 3rd also lowered",
-        "half_diminished7": "m7 with the 5th also lowered",
-        "diminished7": "ø7 with the 7th lowered again (double-flat 7)"
+        "major7": "Stack a major 3rd, a minor 3rd and a major 3rd on the root.",
+        "dominant7": "Take the major seventh chord and lower its 7th a half step.",
+        "minor7": "Take the dominant seventh chord and lower its 3rd a half step.",
+        "half_diminished7": "Take the minor seventh chord and lower its 5th a half step.",
+        "diminished7": "Take the half-diminished seventh chord and lower its 7th one more half step, to a diminished 7th."
       }
     },
     "triadStack": {
@@ -24,5 +24,14 @@
         "augmented": "M3 + M3"
       }
     }
+  },
+  "cadence": {
+    "plagal": "The phrase ends from the subdominant to the tonic, as the “Amen” of a hymn does. In V → I it is the dominant that resolves, with a stronger pull.",
+    "half": "The phrase stops on V: the dominant waits for the tonic, so it sounds unfinished. V → I would finish it.",
+    "deceptive": "After V the ear expects I, and vi comes instead: the phrase does not end there."
+  },
+  "reading": {
+    "outsidePosition": "That is the right pitch, but outside the position asked. Play it at {{expected}}",
+    "octave": "That is the right note in another octave. Play it at {{expected}}"
   }
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getPitchClass as pc } from '../../core/constants/notes';
 import { requestProgression } from '../../state/progressionRequest';
 import { chordSymbol, fromSymbol, midi, stepNotes, type Voicing } from '../music';
@@ -63,16 +63,22 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
   const { now } = player;
   const playing = now.id === 'song';
   const counting = playing && now.at !== null && now.at < 0;
+  /** Played along with: once through the song, or every chord of it by hand. */
+  const [own, setOwn] = useState<readonly number[]>([]);
+  const through = along && playing && now.at !== null && now.at % SONG.length === SONG.length - 1;
+  useEffect(() => {
+    if (through) done();
+    // Only when it gets there: `done` is another function each time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [through]);
   const at = playing && now.at !== null ? Math.max(0, now.at) : null;
   const active = at === null ? shown : chipAt(at);
   const next = LINE[(active + 1) % LINE.length];
   const grip = player.shape(LINE[active]);
   const start = (bpm = slow ? SLOW : TEMPO) => {
     show(0);
-    if (along) {
-      player.loop('song', SONG, bpm);
-      done();
-    } else
+    if (along) player.loop('song', SONG, bpm);
+    else
       player.song('song', SONG, { end: 'G' }, () => {
         setHeard(true);
         done();
@@ -134,7 +140,9 @@ function Song({ player, done, along }: StepProps & { along?: boolean }) {
         onPick={(i) => {
           show(i);
           player.chord('chord', LINE[i]);
-          if (along) done();
+          if (!along || own.includes(i)) return;
+          setOwn([...own, i]);
+          if (own.length + 1 === LINE.length) done();
         }}
       />
       <Actions
@@ -172,6 +180,8 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
   const stranger = round.chords[round.at];
   const usual = FAMILY[round.at];
   const [listened, listen] = useState(false);
+  /** All of them have been there: before that nothing can be the odd one. */
+  const [heard, setHeard] = useState(false);
   const [tried, setTried] = useState<number[]>([]);
   const [last, setLast] = useState<number | null>(null);
   const [shown, show] = useState(round.at);
@@ -196,7 +206,7 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
   const name = written(stranger);
   const missed = !solved && last !== null;
   /** Heard to the end, and not answered yet. */
-  const asking = listened && !solved && now.id !== 'ear';
+  const asking = heard && !solved && now.id !== 'ear';
   const copy = solved
     ? level
       ? w(
@@ -262,7 +272,7 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
             data-on={at === i || (now.id === 'one' && shown === i) || undefined}
             data-call={(asking && !tried.includes(i)) || undefined}
             data-verdict={solved && i === round.at ? 'right' : tried.includes(i) ? 'wrong' : undefined}
-            disabled={!solved && (!listened || tried.includes(i))}
+            disabled={!solved && (!heard || tried.includes(i))}
             onClick={() => pick(i)}
           >
             {solved ? written(c) : i + 1}
@@ -280,7 +290,7 @@ function Ear({ player, done, level }: StepProps & { level: 0 | 1 }) {
               : w('Listen', 'Ouvir', 'Escuchar'),
             run: () => {
               listen(true);
-              player.song('ear', round.chords, { plain: true });
+              player.song('ear', round.chords, { plain: true }, () => setHeard(true));
             },
           },
           ...(level ? [original] : []),

@@ -75,13 +75,13 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'V7/V — añadir la séptima',
           explanation:
-            'La versión con séptima, V7/V, es aún más frecuente que la tríada. V7/V en C mayor = D7 (D–F#–A–C). El trítono F#–C (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B. La séptima aporta la fuerza de atracción que hace tan eficaces a las dominantes secundarias. En D7 resolviendo a G: F# asciende a G (resolución de la sensible), C desciende a B (la séptima resuelve por grado descendente). Son las mismas reglas de conducción de voces de V7 a I, aplicadas a V como objetivo temporal.',
+            'La versión con séptima, V7/V, es aún más frecuente que la tríada. V7/V en C mayor = D7 (D–F#–A–C). El tritono F#–C (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B. La séptima aporta la fuerza de atracción que hace tan eficaces a las dominantes secundarias. En D7 resolviendo a G: F# asciende a G (resolución de la sensible), C desciende a B (la séptima resuelve por grado descendente). Son las mismas reglas de conducción de voces de V7 a I, aplicadas a V como objetivo temporal.',
           tryThisLabel: 'Escucha D7 — el V7/V en C mayor',
         },
         {
           title: 'Resolución y conducción de voces',
           explanation:
-            'Las dominantes secundarias siguen las mismas reglas de resolución que V7 a I. La «sensible» cromática resuelve medio tono arriba hacia la fundamental del objetivo. La séptima (si está presente) resuelve por grado descendente. En D7 resolviendo a G: F# sube a G, C baja a B. El trítono F#–C (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B. Las notas cromáticas casi siempre resuelven en la dirección en que fueron alteradas — los sostenidos suben, los bemoles bajan.',
+            'Las dominantes secundarias siguen las mismas reglas de resolución que V7 a I. La «sensible» cromática resuelve medio tono arriba hacia la fundamental del objetivo. La séptima (si está presente) resuelve por grado descendente. En D7 resolviendo a G: F# sube a G, C baja a B. El tritono F#–C (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B. Las notas cromáticas casi siempre resuelven en la dirección en que fueron alteradas — los sostenidos suben, los bemoles bajan.',
           tryThisLabel: 'Escucha el objetivo G tras D7',
         },
       ],
@@ -92,11 +92,11 @@ const curriculumL5: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Pulsa "D7" y después "G major chord" — escucha cómo D7 crea una fuerte atracción hacia G. El trítono F#–C dentro de D7 (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B.',
+            'Pulsa "D7" y después "G major chord" — escucha cómo D7 crea una fuerte atracción hacia G. El tritono F#–C dentro de D7 (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B.',
         },
         {
           instruction:
-            'Compara "D major chord" (tríada V/V) con "D7" (V7/V). La versión con séptima tiene más tensión por el trítono. Ambos apuntan a G, pero D7 exige resolución con más urgencia.',
+            'Compara "D major chord" (tríada V/V) con "D7" (V7/V). La versión con séptima tiene más tensión por el tritono. Ambos apuntan a G, pero D7 exige resolución con más urgencia.',
         },
       ],
     },
@@ -114,13 +114,13 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Dominantes secundarias para cada objetivo',
           explanation:
-            'Cada acorde diatónico (excepto vii°) tiene su propia dominante secundaria. V/ii = A(7) apuntando a Dm, con C# cromático. V/iii = B(7) apuntando a Em, con D# y F# cromáticos. V/IV = C(7) apuntando a F — mismas notas que I, distinguido solo por el contexto. V/vi = E(7) apuntando a Am, con G# cromático. La versión con séptima (V7/X) es más habitual porque el trítono que contiene crea una atracción más fuerte hacia el objetivo.',
+            'Cada acorde diatónico (excepto vii°) tiene su propia dominante secundaria. V/ii = A(7) apuntando a Dm, con C# cromático. V/iii = B(7) apuntando a Em, con D# y F# cromáticos. V/IV = C(7) apuntando a F — mismas notas que I, distinguido solo por el contexto. V/vi = E(7) apuntando a Am, con G# cromático. La versión con séptima (V7/X) es más habitual porque el tritono que contiene crea una atracción más fuerte hacia el objetivo.',
           tryThisLabel: 'Escucha A7 — el V7/ii en C mayor',
         },
         {
           title: 'El caso especial: V/IV',
           explanation:
-            'V/IV en C mayor es C–E–G — notas idénticas a la tríada de la tónica. La distinción es puramente contextual: si C mayor va seguido de F mayor, funciona como V/IV en lugar de I. Añadir la séptima aclara la función: V7/IV = C7 (C–E–G–Bb). El Bb es cromático en C mayor y forma un trítono con E que tira hacia F. Por ello, V7/IV es mucho más frecuente que la tríada — la séptima elimina la ambigüedad.',
+            'V/IV en C mayor es C–E–G — notas idénticas a la tríada de la tónica. La distinción es puramente contextual: si C mayor va seguido de F mayor, funciona como V/IV en lugar de I. Añadir la séptima aclara la función: V7/IV = C7 (C–E–G–Bb). El Bb es cromático en C mayor y forma un tritono con E que tira hacia F. Por ello, V7/IV es mucho más frecuente que la tríada — la séptima elimina la ambigüedad.',
           tryThisLabel: 'Escucha C7 — el V7/IV en C mayor (observa el Bb)',
         },
         {
@@ -159,7 +159,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: '¿Qué son los acordes de sensible secundaria?',
           explanation:
-            'Igual que V puede «aplicarse» a cualquier acorde diatónico, lo mismo ocurre con vii°. Se construye una tríada disminuida (o acorde de séptima) sobre la nota un semitono por debajo de la fundamental del objetivo. vii°/V en C mayor = F#dim (F#–A–C), apuntando a G. vii°/ii = C#dim (C#–E–G), apuntando a Dm. El acorde de sensible es un sustituto de la dominante — comparte el mismo trítono que el V7 correspondiente, pero carece de la fundamental.',
+            'Igual que V puede «aplicarse» a cualquier acorde diatónico, lo mismo ocurre con vii°. Se construye una tríada disminuida (o acorde de séptima) sobre la nota un semitono por debajo de la fundamental del objetivo. vii°/V en C mayor = F#dim (F#–A–C), apuntando a G. vii°/ii = C#dim (C#–E–G), apuntando a Dm. El acorde de sensible es un sustituto de la dominante — comparte el mismo tritono que el V7 correspondiente, pero carece de la fundamental.',
           tryThisLabel: 'Escucha F#dim — vii°/V en C mayor',
         },
         {
@@ -171,7 +171,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Resolución y comparación con V/X',
           explanation:
-            'La fundamental del acorde de sensible secundaria resuelve un semitono arriba hacia la fundamental del objetivo, igual que la sensible diatónica resuelve hacia la tónica. Todas las demás voces resuelven por grado o por nota común, siguiendo los patrones estándar de resolución de acordes disminuidos. Al comparar V7/X con vii°7/X apuntando al mismo acorde, se revela un trítono compartido pero un movimiento diferente en el bajo: V7/X mueve el bajo una quinta descendente (fuerte), mientras que vii°7/X mueve el bajo un semitono ascendente (suave y cromático). La elección depende del contexto — V/X es más enfático, vii°/X es más sutil.',
+            'La fundamental del acorde de sensible secundaria resuelve un semitono arriba hacia la fundamental del objetivo, igual que la sensible diatónica resuelve hacia la tónica. Todas las demás voces resuelven por grado o por nota común, siguiendo los patrones estándar de resolución de acordes disminuidos. Al comparar V7/X con vii°7/X apuntando al mismo acorde, se revela un tritono compartido pero un movimiento diferente en el bajo: V7/X mueve el bajo una quinta descendente (fuerte), mientras que vii°7/X mueve el bajo un semitono ascendente (suave y cromático). La elección depende del contexto — V/X es más enfático, vii°/X es más sutil.',
           tryThisLabel: 'Escucha C#dim — vii°/ii en C mayor, apuntando a Dm',
         },
       ],

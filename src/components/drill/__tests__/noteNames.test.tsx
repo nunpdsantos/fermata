@@ -59,13 +59,13 @@ describe('the Quiz says notes as the lessons do', () => {
       '1♯',
     ]);
     expect(says(prompted('noteAbove', { root: 'D', interval: 'major 3rd' }))).toEqual([
-      'Uma 3.ª maior acima de Ré?',
+      'Que nota está uma 3.ª maior acima de Ré?',
       'Fá♯',
     ]);
-    expect(says(prompted('letterThird', { letter: 'C' }))).toEqual(['Uma terceira acima de Dó?', 'Mi']);
+    expect(says(prompted('letterThird', { letter: 'C' }))).toEqual(['Que nota está uma terceira acima de Dó?', 'Mi']);
     expect(says(prompted('relMinor', { key: 'C' }))[1]).toBe('A (Lá) menor');
     expect(says(prompted('relMinor', { key: 'C' }))[0]).toContain('C (Dó) maior');
-    expect(says(prompted('spellChord', { chord: 'C minor' }))).toEqual(['Soletra C (Dó) menor', 'Dó Mi♭ Sol']);
+    expect(says(prompted('spellChord', { chord: 'C minor' }))).toEqual(['Que notas formam o acorde de C (Dó) menor?', 'Dó Mi♭ Sol']);
     expect(says(prompted('spellChord', { chord: 'G Dominant 7th' }))[1]).toBe('Sol Si Ré Fá');
     const turned = find((x) => x.promptKey.endsWith('nameChord') && x.chord?.root === 'F' && x.chord.quality === 'major');
     expect(says(turned)[1]).toMatch(/^F \(Fá\) /);

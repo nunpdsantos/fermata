@@ -157,6 +157,8 @@ function inExplore(apply: () => void): () => void {
 // One whole chord symbol, as people type them: "Em", "f#m7", "Bb", "Dsus4", "C/E".
 // "Dim", "add" or "major" are words, not chords on D and A.
 const TYPED_CHORD = /^[A-Ga-g][#b]?(?:maj|min|dim|aug|m|M)?\d{0,2}(?:(?:sus|add|maj|b|#)\d{1,2}|sus)*(?:\/[A-Ga-g][#b]?)?$/;
+// "ré menor", "fá sustenido maior", "si bemol mayor": nothing that says scale or key (accents folded).
+const ROOT_AND_QUALITY = /^(?:do|re|mi|fa|sol|la|si|[a-g])[#b♯♭]?(?: (?:sustenido|sostenido|bemol))? (?:maior|mayor|menor)$/;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The chords of "G D Em C" (also "G, D, Em, C" and "g-d-em-c"), or null when any part is not a chord. */
@@ -293,6 +295,13 @@ export function getResults(
   // 0'. Chords read by the resolver ("C major chord", "acorde de Ré menor",
   //     "Do7" as D°7).
   for (const { resolved } of readings) if (resolved.kind === 'chord') pushChord(resolved.parsed);
+  //     A root and its quality alone in Portuguese or Spanish ("ré menor",
+  //     "sol mayor", "Dm" said in words) is the chord as much as the scale,
+  //     as "D minor" already was in English (Codex F28).
+  if (ROOT_AND_QUALITY.test(fold(q)))
+    for (const { resolved } of readings)
+      if (resolved.kind === 'scale' && (resolved.scaleType === 'major' || resolved.scaleType === 'natural_minor'))
+        pushChord({ root: resolved.root, quality: resolved.scaleType === 'major' ? 'major' : 'minor' });
 
   // A bare solfège syllable ("do", "sol") is a note name: the resolver above
   // already read it (do = C). The raw symbol parsers below would read "do"

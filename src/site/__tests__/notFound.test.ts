@@ -36,13 +36,13 @@ const plant = (html: string, from: string | RegExp, to: string) => {
 };
 
 describe('the not-found page (A21 / Q12)', () => {
-  it('passes its own checks: noindex, no script, the name, each language\'s heading, sentence, home and lesson catalogue', () => {
+  it('passes its own checks: noindex, no script, a way on in every language first, each language\'s heading, sentence, home and lesson catalogue', () => {
     expect(checkNotFoundPage(notFoundFiles())).toEqual([]);
     const d = new DOMParser().parseFromString(notFoundPage(), 'text/html');
-    expect(d.querySelector('h1')?.textContent).toBe('Fermatina');
+    expect(d.querySelector('h1')?.textContent).toBe('404');
     expect(d.title).toBe('Page not found · Página não encontrada · Página no encontrada · Fermatina');
     expect([...d.querySelectorAll('section')].map((s) => s.getAttribute('lang'))).toEqual(['en', 'pt-PT', 'es-ES']);
-    expect([...d.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/', '/en/', '/en/lessons/', '/pt/', '/pt/licoes/', '/es/', '/es/lecciones/']);
+    expect([...d.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/', '/en/', '/pt/', '/es/', '/en/', '/en/lessons/', '/pt/', '/pt/licoes/', '/es/', '/es/lecciones/']);
     const text = textOf(notFoundPage());
     for (const lang of SITE_LANGS) {
       expect(text).toContain(NEW_STRINGS[lang].notFoundTitle);
@@ -70,12 +70,13 @@ describe('the not-found page (A21 / Q12)', () => {
     expect(one((h) => plant(h, '<h1 class="hero">', '<h1 class="hero" style="color:red">'))).toContain('/404.html: inline style or event handler');
   });
 
-  it('its check catches: a language\'s words not the pages\' own, a missing language, the name gone, a link too many, in the sitemap', () => {
+  it('its check catches: a language\'s words not the pages\' own, a missing language, a language with no way on at the top, another heading, a link too many, in the sitemap', () => {
     const one = (edit: (h: string) => string) => checkNotFoundPage(notFoundFiles((f) => { f.html = edit(f.html); }));
     expect(one((h) => plant(h, NEW_STRINGS.es.notFoundLine, 'No existe.'))).toEqual(['/404.html: es: sentence "No existe.", expected "No hay ninguna página en esta dirección."']);
-    expect(one((h) => plant(h, `>${NEW_STRINGS.pt.notFoundTitle}<`, '>Página inexistente<'))).toEqual(['/404.html: pt: heading "Página inexistente", expected "Página não encontrada"']);
+    expect(one((h) => plant(h, `<span class="lt">${NEW_STRINGS.es.notFoundTitle}</span>`, '<span class="lt">Error</span>'))).toEqual(['/404.html: es: no way on under the first heading']);
+    expect(one((h) => plant(h, `>${NEW_STRINGS.pt.notFoundTitle}</h2>`, '>Página inexistente</h2>'))).toEqual(['/404.html: pt: heading "Página inexistente", expected "Página não encontrada"']);
     expect(one((h) => plant(h, /<section lang="es-ES"[\s\S]*?<\/section>/, '')).some((p) => p === '/404.html: no <section lang="es-ES">')).toBe(true);
-    expect(one((h) => plant(h, /<h1 class="hero">[\s\S]*?<\/h1>/, '<h1>Not found</h1>'))).toEqual(['/404.html: h1 "Not found", expected the name "Fermatina"']);
+    expect(one((h) => plant(h, /<h1 class="hero">[\s\S]*?<\/h1>/, '<h1>Not found</h1>'))).toEqual(['/404.html: h1 "Not found", expected "404"']);
     expect(one((h) => plant(h, '<li><a href="/en/lessons/">', '<li><a href="/en/words/">x</a></li>\n<li><a href="/en/lessons/">')).length).toBeGreaterThanOrEqual(2);
     expect(checkNotFoundPage(notFoundFiles((f) => { f.sitemap = f.sitemap.replace('</urlset>', '  <url><loc>https://fermatina.com/404.html</loc></url>\n</urlset>'); }))).toEqual(['/404.html: is in the sitemap']);
     expect(checkNotFoundPage(notFoundFiles((f) => f.files.delete('/pt/licoes/index.html')))).toEqual(['/404.html: links to /pt/licoes/, which is not in the build']);

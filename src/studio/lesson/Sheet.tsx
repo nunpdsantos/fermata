@@ -7,8 +7,8 @@ import { NoteShape, Tie } from './NoteShape';
 import { starts } from './pulse';
 import { sheetOf } from './pageOf';
 import { Brace, Figure } from './Score';
-import { sizeOf } from './staff';
 import { usePlaces } from './usePlaces';
+import { useStaffWords } from './useStaffWords';
 
 interface Props {
   duet: Duet;
@@ -47,6 +47,7 @@ export function Sheet({
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
+  const staffWords = useStaffWords();
   const { parts, grand, bar = 4, unit } = duet;
   const helped = guides?.map((g) => g.n).join();
   // Laid out once: a key pressed changes a colour, and never where a note stands.
@@ -88,29 +89,34 @@ export function Sheet({
         right: w('Fingers', 'Dedos', 'Dedos'),
         left: w('Thumb', 'Polegar', 'Pulgar'),
       };
-  const said = lines
-    .map(
-      ({ placed }, p) =>
-        names[parts[p].hand] +
-        ': ' +
-        placed
-          .filter((n) => !n.hidden)
-          .map(
-            (n, i) =>
-              (ring?.part === p && ring.event === i ? w('(this one) ', '(esta) ', '(esta) ') : '') +
-              (n.n === null
-                ? w('rest', 'pausa', 'silencio')
-                : n.heads
-                    .map((h) =>
-                      place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined),
-                    )
-                    .join(' + ')) +
-              ' · ' +
-              sizeOf(n.beats!),
-          )
-          .join(', '),
-    )
-    .join('. ');
+  const said =
+    [staffWords.signature(duet.signature), meter ? figures.join('/') : '']
+      .map((x) => x && x + '. ')
+      .join('') +
+    lines
+      .map(
+        ({ placed }, p) =>
+          names[parts[p].hand] +
+          ': ' +
+          placed
+            .filter((n) => !n.hidden)
+            .map(
+              (n, i) =>
+                (ring?.part === p && ring.event === i ? w('(this one) ', '(esta) ', '(esta) ') : '') +
+                (n.n === null
+                  ? w('rest', 'pausa', 'silencio')
+                  : n.heads
+                      .map((h) =>
+                        place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined),
+                      )
+                      .join(' + ')) +
+                (n.tie ? ' · ' + w('tied', 'ligada', 'ligada') : '') +
+                ' · ' +
+                staffWords.figure(n.beats!),
+            )
+            .join(', '),
+      )
+      .join('. ');
   /** Where two voices on one staff stand a step apart, or on the same place with other heads, the lower one steps aside. */
   const aside = (p: number, i: number) => {
     if (grand || parts[p].stems !== 'down') return 0;

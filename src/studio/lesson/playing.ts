@@ -75,6 +75,8 @@ const HILL = [0, 2, 4, 5, 7, 5, 4, 2, 0];
 const HILL_BEATS = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 4];
 export const CUT: Tune = { notes: HILL, beats: HILL_BEATS, short: HILL.slice(1).map((_, i) => i) };
 export const SMOOTH: Tune = { notes: HILL, beats: HILL_BEATS, slurs: [[0, HILL.length - 1]] };
+/** The hill upside down: it goes down by the steps it went up, which is C minor. */
+const VALLEY = { notes: HILL.map((n) => 7 - n), flats: [3] };
 export type Touch = Level | 'short' | 'smooth';
 export const LEVELS: readonly Level[] = ['pp', 'p', 'f', 'ff'];
 export const TOUCHES: readonly Touch[] = ['p', 'short', 'f', 'smooth', 'ff', 'short', 'pp', 'smooth'];
@@ -95,9 +97,9 @@ export const GOINGS: readonly { is: Going; tune: Tune }[] = [
   { is: 'softer', tune: swell([{ at: 0, is: 'f' }, { at: 3, is: 'p' }, { at: 6, is: 'pp' }]) },
   { is: 'smooth', tune: SMOOTH },
   { is: 'softer', tune: swell([{ at: 0, is: 'ff' }, { at: 3, is: 'p' }, { at: 6, is: 'pp' }], [...STEPS].reverse()) },
-  { is: 'smooth', tune: { ...SMOOTH, notes: HILL.map((n) => 7 - n) } },
+  { is: 'smooth', tune: { ...SMOOTH, ...VALLEY } },
   { is: 'louder', tune: swell([{ at: 0, is: 'p' }, { at: 4, is: 'f' }, { at: 6, is: 'ff' }], [...STEPS].reverse()) },
-  { is: 'short', tune: { ...CUT, notes: HILL.map((n) => 7 - n) } },
+  { is: 'short', tune: { ...CUT, ...VALLEY } },
 ]; // prettier-ignore
 
 // 2. The same tune, another key

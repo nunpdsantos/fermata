@@ -7,7 +7,7 @@ import { usePlayer } from '../lesson/usePlayer';
 import { nextIn, SKILLS, stepsIn } from '../practice/skills';
 import { exploreFromMap } from '../session';
 import { useWords } from '../words';
-import { COURSE, lessonsIn, LEVELS } from './course';
+import { COURSE, LEVELS } from './course';
 import {
   offerChords,
   play,
@@ -109,8 +109,9 @@ export default function Home() {
           <div className="ft-map">
             <Line
               name={w('Lessons', 'Aulas', 'Lecciones')}
-              done={lessonsIn(grade).filter(done).length}
-              all={lessonsIn(grade).length}
+              // Of the level its notes stand for: how much of the grade is on the map.
+              done={LEVELS[level].lessons.filter(done).length}
+              all={LEVELS[level].lessons.length}
               notes={LEVELS[level].lessons.map((x) => ({
                 id: x.id,
                 done: done(x),

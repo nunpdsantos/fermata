@@ -19,6 +19,8 @@ import '../../../services/microphone/micSession';
 import { useExternalNotes, loadExternalNotesListener } from '../../../services/externalNotesHost';
 import { releaseAllExternalNotes } from '../../../services/externalNotesListener';
 import { useAppStore } from '../../../state/store';
+import { useToastStore } from '../../../state/toastStore';
+import tunerWords from '../../../i18n/tuner/en.json';
 
 const { played, still } = vi.hoisted(() => ({ played: [] as number[], still: { value: false } }));
 vi.mock('../hearString.ts', () => ({
@@ -326,6 +328,20 @@ describe('TunerSheet: when the microphone cannot be used, nothing is left runnin
     rerender(<TunerSheet open={false} onClose={() => undefined} />);
     expect(live()).toBe(1);
     expect(useMic.getState().state.kind).toBe('on');
+    // And that is said, with the way to stop it.
+    const said = useToastStore.getState().toasts.at(-1)!;
+    expect(said.message).toBe(tunerWords.stillOn);
+    act(() => said.action!.onSelect());
+    expect(useMic.getState().state).toEqual({ kind: 'off' });
+    expect(live()).toBe(0);
+  });
+
+  it("the tuner closed while the browser still asks: the question goes with it, and an answer given late turns nothing on", async () => {
+    useAppStore.setState({ view: 'explore' });
+    const { rerender } = render(<TunerSheet open onClose={() => undefined} />);
+    act(() => useMic.setState({ state: { kind: 'asking', step: 'browser' } }));
+    rerender(<TunerSheet open={false} onClose={() => undefined} />);
+    expect(useMic.getState().state).toEqual({ kind: 'off' });
   });
 
   it('the tuner unmounted while listening in Learn: every track stopped', async () => {

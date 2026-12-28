@@ -41,9 +41,9 @@ export default function CopyLesson() {
             {...props}
             {...echo}
             copy={w(
-              'One bar for it, one bar for you.',
-              'Um compasso dele, um teu.',
-              'Un compás suyo, otro tuyo.',
+              'Hear one bar, then tap it back.',
+              'Ouve um compasso e depois repete-o.',
+              'Escucha un compás y después repítelo.',
             )}
             tunes={around(EASY)}
           />

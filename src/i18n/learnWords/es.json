@@ -36,5 +36,15 @@
     },
     "counted": "Las líneas y los espacios del pentagrama se cuentan de abajo arriba.",
     "countedLedger": "Las líneas adicionales se cuentan desde el pentagrama hacia fuera."
-  }
+  },
+  "practicePassed": "Las respuestas de la práctica no puntúan. Ya has aprobado la comprobación.",
+  "library": {
+    "title": "Biblioteca de teoría",
+    "subtitle": "Lecciones para leer junto al curso, en cualquier orden. Se cuentan aparte.",
+    "total": "{{done}} de {{count}} lecciones de teoría",
+    "goOn": "Seguir con la teoría",
+    "crumb": "Teoría"
+  },
+  "bestAfter": "Mejor después de: {{title}}",
+  "afterLevel": "Después del nivel {{n}}"
 }

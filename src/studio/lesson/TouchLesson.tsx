@@ -171,8 +171,12 @@ export default function TouchLesson() {
             span={TIPTOE_SPAN}
             short={SURPRISE.short}
             levels={SURPRISE.levels}
-            won={w('Short and soft: well done', 'Curtas e suaves: muito bem', 'Cortas y suaves: muy bien')}
-            wonCopy={w('Now with the orchestra.', 'Agora com a orquestra.', 'Ahora con la orquesta.')}
+            won={w('You have the notes', 'Já tens as notas', 'Ya tienes las notas')}
+            wonCopy={w(
+              'Hear it: short, and soft.',
+              'Ouve como soa: curtas e suaves.',
+              'Oye cómo suena: cortas y suaves.',
+            )}
             meter
           />
         ),

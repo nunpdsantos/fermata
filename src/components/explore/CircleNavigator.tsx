@@ -30,7 +30,7 @@ export function KeyFactsList({ fixedDo = true }: { fixedDo?: boolean }) {
     <dl className="key-facts" data-testid="key-facts">
       {facts.map((f) => (
         <div key={f.id} className="key-fact">
-          <dt><Term id={FACT_TERM[f.id]}>{f.label}</Term></dt>
+          <dt><Term id={FACT_TERM[f.id]}><span>{f.label}</span></Term></dt>
           <dd>{f.value}</dd>
         </div>
       ))}

@@ -216,6 +216,7 @@ export function InstrumentDock({ view, available, onSheetShown }: { view: DockVi
         detentLabels={{ peek: t('dock.peek'), half: t('dock.half'), full: t('dock.full') }}
         bar={bar}
         onShown={onSheetShown}
+        wholeNeck={view === 'learn'}
       >
         {region}
         {neck}

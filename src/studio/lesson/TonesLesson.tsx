@@ -33,7 +33,11 @@ export default function TonesLesson() {
           <Reach
             {...props}
             label={label}
-            copy={w('Leave out no key.', 'Não saltes nenhuma tecla.', 'No te saltes ninguna tecla.')}
+            copy={
+              player.piano
+                ? w('Leave out no key.', 'Não saltes nenhuma tecla.', 'No te saltes ninguna tecla.')
+                : w('Leave out no fret.', 'Não saltes nenhum traste.', 'No te saltes ningún traste.')
+            }
             asks={along(HALVES).map((a) => ({
               ...a,
               ask: w('Go up a half step', 'Sobe meio-tom', 'Sube un semitono'),

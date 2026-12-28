@@ -30,7 +30,18 @@ import { getProgressionOffer, openProgressionPanel } from '../state/progressionP
 import { useWords } from './words';
 import { useStudio, setStudio, showTopic, type Subject } from './session';
 import { launchLesson, selectChord, selectScale, cleanChord } from './actions';
-import { fits, chordSymbol, roots, nameOf, position, tone, type Voicing } from './music';
+import {
+  fits,
+  chordSymbol,
+  otherName,
+  roots,
+  nameOf,
+  position,
+  span,
+  tone,
+  tuningFor,
+  type Voicing,
+} from './music';
 
 const ProgressionPanel = lazy(() => import('../components/explore/progression/ProgressionPanel'));
 const GuitarPractice = lazy(() => import('../components/practice/GuitarPractice'));
@@ -78,6 +89,13 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
   };
   const list = MODULE_INDEX.map((m) => ({ ...m, title: getModuleTitle(m.id, lang) ?? m.title }));
   const open = (id: string) => launchLesson(id);
+  /** By every word that was typed, in the title or among its keywords, whatever the accents. */
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  const found = list.filter((m) => {
+    const text = plain(m.title + ' ' + m.keywords.join(' '));
+    return words.every((word) => text.includes(word));
+  });
   const resume = last && isFresh(last.at) && list.find((m) => m.id === last.moduleId);
   const row = (m: (typeof list)[number]) => (
     <button key={m.id} className="ft-list" onClick={() => open(m.id)}>
@@ -160,13 +178,23 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
           ))}
         </>
       ) : (
-        list
-          .filter(
-            (m) =>
-              m.title.toLowerCase().includes(query.trim().toLowerCase()) ||
-              m.keywords.join(' ').includes(query.toLowerCase()),
-          )
-          .map(row)
+        <>
+          {found.map(row)}
+          {!found.length && (
+            <>
+              <p role="status">
+                {w(
+                  `No lesson with “${query.trim()}”. Try one word, such as “scale”.`,
+                  `Nenhuma aula com «${query.trim()}». Tenta uma só palavra, como «escala».`,
+                  `Ninguna lección con «${query.trim()}». Prueba con una sola palabra, como «escala».`,
+                )}
+              </p>
+              <button className="ft-list" onClick={() => setQuery('')}>
+                {w('See all lessons', 'Ver todas as aulas', 'Ver todas las lecciones')} <b>→</b>
+              </button>
+            </>
+          )}
+        </>
       )}
     </>
   );
@@ -178,14 +206,17 @@ function Chooser({ chord, choose }: PanelProps) {
   const key = useAppStore((s) => s.selectedKey),
     scale = useAppStore((s) => s.selectedScale);
   const instrument = useAppStore((s) => s.instrument),
+    tuning = useAppStore((s) => s.guitarTuningId),
     capo = useAppStore((s) => s.capoFret);
-
+  const [min, max] = span(instrument === 'piano', tuningFor(tuning), capo);
+  /** The note on screen: what was chosen on the other instrument may lie beyond this one. */
+  const shown = Math.max(min, Math.min(single, max));
   const [root, setRoot] = useState<Note>(
-    topic === 'chords' ? chord.root : topic === 'notes' ? tone(single) : key,
+    topic === 'chords' ? chord.root : topic === 'notes' ? tone(shown) : key,
   );
   const [symbol, write] = useState('');
   const [bad, invalid] = useState(false);
-  const [oct, setOct] = useState(Math.floor(single / 12) - 1);
+  const [oct, setOct] = useState(Math.floor(shown / 12) - 1);
   const select = (n: Note) => {
     setRoot(n);
     write('');
@@ -196,8 +227,6 @@ function Chooser({ chord, choose }: PanelProps) {
     }
     if (topic === 'keys') selectScale(n, scale);
   };
-  const min = instrument === 'piano' ? 21 : 40 + capo,
-    max = instrument === 'piano' ? 108 : 86;
   return (
     <>
       {topic === 'chords' && (
@@ -255,7 +284,14 @@ function Chooser({ chord, choose }: PanelProps) {
       <h3>{w('Start on', 'Começar em', 'Empezar en')}</h3>
       <div className="ft-grid">
         {roots.map((_, i) => {
-          const n = pc(root) === i ? root : preferredRootSpelling(i, topic === 'chords' ? 'major' : scale);
+          const n =
+            topic === 'notes'
+              ? roots[i]
+              : pc(root) === i
+                ? root
+                : preferredRootSpelling(i, topic === 'chords' ? 'major' : scale);
+          // A black key has two names: the one it is shown under, and the other.
+          const also = topic === 'notes' ? otherName({ ...n, octave: 4 }) : null;
           return (
             <button
               key={i}
@@ -264,6 +300,7 @@ function Chooser({ chord, choose }: PanelProps) {
               onClick={() => select(n)}
             >
               {nameOf(n)}
+              {also && <small>{nameOf(also)}</small>}
             </button>
           );
         })}
@@ -393,10 +430,11 @@ function Song() {
     </>
   );
 }
-/** The two ways a neck is drawn: as on somebody who sits facing you, or as in tab and in books. */
+/** The ways a neck is drawn: as on somebody who sits facing you, right-handed or left-handed, or as in tab and in books. */
 const NECKS = [
   { nut: 'right', top: 'low', name: ['Facing you', 'De frente para ti', 'De frente a ti'] },
   { nut: 'left', top: 'high', name: ['As in guitar books', 'Como nos livros', 'Como en los libros'] },
+  { nut: 'left', top: 'low', name: ['Left-handed', 'Para canhotos', 'Para zurdos'] },
 ] as const;
 /** The neck both ways round, to choose by looking: one press turns the frets and the strings. */
 function NeckWays() {
@@ -410,7 +448,7 @@ function NeckWays() {
       <div className="ft-pairs ft-necks">
         {NECKS.map((way) => (
           <button
-            key={way.nut}
+            key={way.nut + way.top}
             aria-pressed={nut === way.nut && top === way.top}
             onClick={() => {
               setNeckNutSide(way.nut);

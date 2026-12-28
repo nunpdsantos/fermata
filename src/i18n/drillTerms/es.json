@@ -9,11 +9,11 @@
     },
     "seventhLadder": {
       "step": {
-        "major7": "el apilamiento de referencia (3M+3m+3M)",
-        "dominant7": "el maj7 con la 7.ª rebajada un semitono",
-        "minor7": "la séptima de dominante con la 3.ª también rebajada",
-        "half_diminished7": "el m7 con la 5.ª también rebajada",
-        "diminished7": "el ø7 con la 7.ª rebajada otra vez (7.ª disminuida)"
+        "major7": "Apila sobre la fundamental una 3.ª mayor, una 3.ª menor y una 3.ª mayor.",
+        "dominant7": "Parte del acorde mayor con séptima mayor y baja la 7.ª un semitono.",
+        "minor7": "Parte del acorde de séptima de dominante y baja la 3.ª un semitono.",
+        "half_diminished7": "Parte del acorde menor con séptima y baja la 5.ª un semitono.",
+        "diminished7": "Parte del acorde semidisminuido y baja la 7.ª otro semitono, hasta que sea disminuida."
       }
     },
     "triadStack": {
@@ -64,5 +64,14 @@
     "M7": "una 7.ª mayor",
     "TT": "un tritono",
     "P8": "una octava"
+  },
+  "cadence": {
+    "plagal": "La frase acaba de la subdominante a la tónica, como el «Amén» de un himno. En V → I es la dominante la que resuelve, con más atracción.",
+    "half": "La frase se detiene en V: la dominante queda a la espera de la tónica y por eso suena inacabada. V → I le daría un final.",
+    "deceptive": "Después de V el oído espera I, y en su lugar llega vi: la frase no acaba ahí."
+  },
+  "reading": {
+    "outsidePosition": "La altura es correcta, pero está fuera de la posición pedida. Tócala en {{expected}}",
+    "octave": "La nota es correcta, pero en otra octava. Tócala en {{expected}}"
   }
 }

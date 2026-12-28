@@ -218,6 +218,12 @@ export const strum = async (
     on!.onComplete();
   });
 };
+/** What the way on is called, in each language. */
+export const ONWARD: Record<string, RegExp> = {
+  en: /^(Next|Done)/,
+  pt: /^(Seguinte|Concluir)/,
+  es: /^(Siguiente|Terminar)/,
+};
 /** What every screen owes, whatever it teaches: call it inside `describe.each` over the languages. */
 export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentType>, lang: string) {
   const open = opener(screens);
@@ -235,10 +241,8 @@ export function speaksPlainly<K extends LessonId>(screens: Record<K, ComponentTy
         asksOneThing(id + step);
         expect(all('.ft-scroll [data-call]').length, id + step).toBeGreaterThan(0);
         expect(ready(), id + step).toBe(false);
-        // Nothing looks like the way on until there is one.
-        expect(all('.ft-foot button').at(-1)!.textContent, id + step).toBe(
-          { en: 'Skip this', pt: 'Passar à frente', es: 'Saltar esto' }[lang],
-        );
+        // The way on is always called the same, and does not ask to be pressed yet (`ready`).
+        expect(all('.ft-foot button').at(-1)!.textContent, id + step).toMatch(ONWARD[lang]);
         count++;
         cleanup();
       }

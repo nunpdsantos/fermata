@@ -1,5 +1,13 @@
 import type { LessonId } from '../lesson/place';
-import { nextIn, PRACTICES, STEPS, type Grade, type PracticeId, type Practised } from '../practice/skills';
+import {
+  nextIn,
+  PRACTICES,
+  REVIEWS,
+  STEPS,
+  type Grade,
+  type PracticeId,
+  type Practised,
+} from '../practice/skills';
 
 /** The course as the map shows it. */
 export type Said = readonly [en: string, pt: string, es: string];
@@ -103,7 +111,7 @@ const READING: readonly Lesson[] = [
   { id: 'sixth', name: ['Sixths', 'Sextas', 'Sextas'], open: 'sixth' },
   { id: 'gallop', name: ['Four to a beat', 'Quatro por tempo', 'Cuatro por tiempo'], open: 'gallop' },
   { id: 'trio', name: ['Three to a beat', 'Três por tempo', 'Tres por tiempo'], open: 'trio' },
-  { id: 'off', name: ['Off the beat', 'Fora do tempo', 'A contratiempo'], open: 'off' },
+  { id: 'off', name: ['Off the beat', 'Entre pulsações', 'A contratiempo'], open: 'off' },
 ];
 const EIGHTH: readonly Lesson[] = [
   { id: 'melodic', name: ['Melodic minor', 'A menor melódica', 'La menor melódica'], open: 'melodic' },
@@ -337,7 +345,11 @@ export function practiceNow(
   const now = nextIn(own, steps);
   if (now || !lessonsIn(grade).every(done)) return now;
   const place = (after: string) => COURSE.findIndex((l) => l.open === after);
-  const rest = PRACTICES.filter((s) => s.grade === grade).sort((a, b) => place(a.after) - place(b.after));
+  // The review is of everything: last, whatever lesson it goes with.
+  const ends = REVIEWS.map((x) => x.id);
+  const rest = PRACTICES.filter((s) => s.grade === grade).sort(
+    (a, b) => Number(ends.includes(a.id)) - Number(ends.includes(b.id)) || place(a.after) - place(b.after),
+  );
   return nextIn(rest, steps);
 }
 /** Not on the map: what "I already play" offers. */

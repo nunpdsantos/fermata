@@ -2,6 +2,26 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 42,
+      "date": "2026-12-28",
+      "critical": false,
+      "notes": {
+        "en": "A new sound: a concert grand and a classical guitar, recorded softly and loudly, ringing in the same room. A soft touch now sounds soft.",
+        "pt": "Um som novo: um piano de concerto e uma guitarra clássica, gravados do suave ao forte, na mesma sala. Tocar suave já soa suave.",
+        "es": "Un sonido nuevo: un piano de concierto y una guitarra clásica, grabados de suave a fuerte, en la misma sala. Tocar suave ya suena suave."
+      }
+    },
+    {
+      "release": 41,
+      "date": "2026-12-28",
+      "critical": false,
+      "notes": {
+        "en": "Hundreds of details mended after testing every screen: missed questions come back, songs keep your place, and “Next” always shows the way on.",
+        "pt": "Centenas de detalhes corrigidos depois de testar todos os ecrãs: o que falhas volta a aparecer, as canções guardam o lugar e «Seguinte» está sempre lá.",
+        "es": "Cientos de detalles corregidos tras probar todas las pantallas: lo que fallas vuelve a salir, las canciones guardan el sitio y «Siguiente» está siempre."
+      }
+    },
+    {
       "release": 40,
       "date": "2026-12-28",
       "critical": false,

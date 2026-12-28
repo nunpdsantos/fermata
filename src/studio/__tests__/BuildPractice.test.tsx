@@ -41,7 +41,7 @@ const STEPS = Object.keys(BUILT) as BuildStep[];
 /** What is drawn at random is drawn from this. */
 let seed = 0.5;
 const drawn = (step: BuildStep) => Object.entries(BUILT[step](seeded(seed * 2 ** 32)));
-const open = async (step: BuildStep, screens = 0, skip = 'Skip this') => {
+const open = async (step: BuildStep, screens = 0, skip = /^(Next|Done)/) => {
   act(() => openPractice(`build.${step}`));
   render(<BuildPractice step={step} />);
   for (let i = 0; i < screens; i++) await click(skip);
@@ -169,7 +169,8 @@ async function solve(x: Exercise, slip = false) {
       }
       return;
     default:
-      for (const [i, right] of answers(x).entries()) {
+      // The one missed at first is asked again at the end.
+      for (const [i, right] of [...answers(x), ...(slip ? [answers(x)[0]] : [])].entries()) {
         if (i) await click(/^(Another|Two more)/);
         const wrong = slip && !i;
         if (typeof right === 'number') await column(wrong ? (right ? 0 : 1) : right);
@@ -213,7 +214,7 @@ describe.each(STEPS)('%s', (step) => {
   });
 });
 
-const SKIP = { en: 'Skip this', pt: 'Passar à frente', es: 'Saltar esto' };
+const SKIP = { en: /^(Next|Done)/, pt: /^(Seguinte|Concluir)/, es: /^(Siguiente|Terminar)/ };
 describe.each([
   ['en', false],
   ['pt', false],
@@ -238,7 +239,7 @@ describe.each([
           expect(document.querySelector('.ft-lesson')!.getAttribute('data-step')).toBe(id);
           asksOneThing(step + id);
           expect(all('.ft-scroll [data-call]').length, step + id).toBeGreaterThan(0);
-          expect(all('.ft-foot button').at(-1)!.textContent).toBe(SKIP[lang]);
+          expect(all('.ft-foot button').at(-1)!.textContent).toMatch(SKIP[lang]);
           cleanup();
         }
   });

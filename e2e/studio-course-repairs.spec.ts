@@ -39,7 +39,7 @@ test.describe('the course, after the review', () => {
   ] as const)
     test(`guitar, ${id} ${step + 1}: the frets to count are on the neck`, async ({ browser }) => {
       const { context, page } = await lesson(browser, id, step, 'guitar');
-      const left = /\/ (\d)/.exec(await page.locator('.ft-overline').innerText())![1];
+      const left = /\/\s(\d)/.exec(await page.locator('.ft-overline').innerText())![1];
       for (let i = 0; i < Number(left); i++) {
         const from = page.locator('.ft-board [data-chosen]').first();
         const n = Number(await from.getAttribute('data-midi'));
@@ -90,7 +90,7 @@ test.describe('the course, after the review', () => {
     await touch('touchEnd');
     expect(await page.locator('.ft-question').innerText()).toBe(after);
     await expect(page.locator('[data-midi="65"]')).not.toHaveAttribute('data-mark', /./);
-    expect(label).toContain('0 /');
+    expect(label).toMatch(/0\s\//);
     await context.close();
   });
 

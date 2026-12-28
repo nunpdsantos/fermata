@@ -74,6 +74,10 @@ describe('two hands together', () => {
     expect(loud).toHaveLength(4);
     expect(new Set(loud.map((n) => n.volume)).size).toBe(2);
   });
+  it('two voices that meet on one note press it once, for as long as the longer and as loud as the louder', () => {
+    const heard = heardFrom(two('C4', 'C8'), 60, 1, { right: 0.7, left: 0.3 });
+    expect(heard.notes.map((n) => [n.duration, n.volume])).toEqual([[expect.closeTo(4 * 0.96), 0.7]]);
+  });
   it('a sign is written once in a bar, for all the voices of a staff together, and again where it is taken back', () => {
     const signs = (d: Duet) => writeDuet(d).map((p) => p.map((x) => x.sign ?? ''));
     expect(signs(two('^F2 ^F2 F2 G2 | ^F8', 'C,8 | C,8'))[0]).toEqual(['♯', '', '♮', '', '♯']);

@@ -24,6 +24,52 @@ export const spelled = (flats?: readonly number[]) => (n: number) => pitch(spell
 const SHARPS = [6, 1, 8, 3, 10];
 const FLATS = [10, 3, 8, 1, 6];
 export const signed = (signature: number) => (signature < 0 ? FLATS : SHARPS).slice(0, Math.abs(signature));
+/** The black keys that have a flat's name, where a line says so itself or its key signature does. */
+export const flatsIn = ({ flats, signature = 0 }: Pick<Tune<Sound>, 'flats' | 'signature'>) =>
+  flats ?? (signature < 0 ? signed(signature) : undefined);
+
+/** Flats as songs have them, none, and all five: the first of these that puts every note on its own letter. */
+const WAYS: readonly (readonly number[])[] = [[3, 8, 10], [], [1, 3, 6, 8, 10]];
+/** The flats that make so many letters from each note to the next. */
+const lettered = (notes: readonly number[], by: readonly number[]) =>
+  WAYS.find((flats) => {
+    const at = notes.map((n) => stepOf(n, flats.includes(mod(n))));
+    return by.every((d, i) => at[i + 1] - at[i] === d);
+  });
+/** By the half steps in it, how many letters an interval goes up: a minor sixth is C to A flat, never to G sharp. */
+const LETTERS_UP = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7];
+/** The flats two notes are written with, up or down, so that the staff counts what is heard. */
+export function pairFlats([a, b]: readonly [number, number]): readonly number[] {
+  const [low, high] = a < b ? [a, b] : [b, a];
+  const [octaves, rest] = [Math.floor((high - low) / 12), (high - low) % 12];
+  return lettered([low, high], [octaves * 7 + LETTERS_UP[rest]]) ?? [];
+}
+/** From a chord's own note up: its third, its fifth and perhaps its seventh. */
+const STACKS = [
+  '0,4,7',
+  '0,3,7',
+  '0,3,6',
+  '0,4,8',
+  '0,4,7,10',
+  '0,4,7,11',
+  '0,3,7,10',
+  '0,3,6,10',
+  '0,3,6,9',
+];
+/**
+ * The flats notes that sound together are written with: two by how far apart
+ * they are, a chord, turned over or not, by a third and a fifth over its own
+ * note. As songs have them, where it is neither.
+ */
+export function flatsOver(notes: readonly number[]): readonly number[] {
+  if (notes.length === 2) return pairFlats([notes[0], notes[1]]);
+  const upright = [...notes]
+    .sort((a, b) => a - b)
+    .map((root) => [...new Set(notes.map((n) => root + mod(n - root)))].sort((a, b) => a - b))
+    .find((all) => STACKS.includes(all.map((n) => n - all[0]).join()));
+  const by = upright?.slice(1).map(() => 2);
+  return (upright && lettered(upright, by!)) ?? WAYS[0];
+}
 
 /**
  * A tune as it is written: a sign where the key signature does not say it

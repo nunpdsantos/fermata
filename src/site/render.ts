@@ -375,6 +375,7 @@ ${button(appUrl(lang), newText(lang, 'openApp'))}
 <p>${esc(newText(lang, 'footer'))} ${esc(newText(lang, 'languages'))}</p>
 <section aria-labelledby="doors">
 <h2 id="doors">${esc(t('start.doorsHeading'))}</h2>
+<p>${esc(newText(lang, 'doorsNote'))}</p>
 <ul class="lessons">
 ${door('new', firstOf('sound'))}
 ${door('player', firstOf('chords'))}
@@ -384,9 +385,10 @@ ${door('theory', appDoorUrl(lang, 'theory'))}
 <section aria-labelledby="inside">
 <h2 id="inside">${esc(newText(lang, 'inside'))}</h2>
 <ul class="inside">
+${labelled(newText(lang, 'course'), newText(lang, 'courseLine'))}
 ${labelled(t('nav.explore'), t('start.door.theory.line'))}
-${labelled(t('nav.learn'), t('showMe.intro.learn'))}
-${labelled(t('nav.drill'), t('showMe.intro.drill'))}
+${labelled(newText(lang, 'theory'), newText(lang, 'theoryLine', { count }))}
+${labelled(newText(lang, 'quiz'), newText(lang, 'quizLine'))}
 ${labelled(t('tunerEntry.menuItem'), t('tuner.why'))}
 ${labelled(t('metronomeToolEntry.menuItem'), newText(lang, 'metronome', { min: MIN_TEMPO, max: MAX_TEMPO, bars }))}
 </ul>
@@ -677,7 +679,10 @@ ${LOOK}
 </div>
 </header>
 <main id="main" class="wrap">
-<h1 class="hero">${pageMark(32)}<span>${esc(name)}</span></h1>
+<h1 class="hero">404</h1>
+<ul class="lessons">
+${SITE_LANGS.map((l) => `<li lang="${htmlLangFor(l)}"><a href="${sitePath.landing(l)}"><span class="lt">${esc(newText(l, 'notFoundTitle'))}</span><span class="ls">${esc(LANGUAGE_NAMES[l])}</span></a></li>`).join('\n')}
+</ul>
 ${SITE_LANGS.map(section).join('\n')}
 </main>
 </body>

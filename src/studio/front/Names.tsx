@@ -1,21 +1,32 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useFresh } from '../lesson/fresh';
+import { Voice } from '../lesson/parts';
+import { usePlayer } from '../lesson/usePlayer';
 import { useWords } from '../words';
-import { COURSE, lessonsIn, LEVELS } from './course';
+import { LESSONS } from '../lesson/place';
+import { COURSE, lessonsIn, LEVELS, type Lesson } from './course';
 import { begin, showNames, useCourse, useFront } from './front';
 import './front.css';
 
 /** The map in words: every lesson by its name, for whoever looks for one. A name opens it. */
 export default function Names() {
   const { w } = useWords();
+  const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('names');
-  const { grade, done, next } = useCourse();
+  const { grade, level: mine, done, part, past, next } = useCourse();
   const course = useFront((s) => s.course);
   const here = next === undefined ? undefined : COURSE[next].id;
+  /** What was gone past is still to be played: said, or nobody would know. */
+  const said = (x: Lesson) =>
+    part(x) && x.open !== 'tune'
+      ? part(x) + w(' of ', ' de ', ' de ') + LESSONS[x.open].length + w(' played', ' tocados', ' tocados')
+      : w('Not played yet', 'Ainda por tocar', 'Aún sin tocar');
   // The list opens at the learner's level, with the lesson they are at in sight.
   const row = useRef<HTMLButtonElement>(null);
+  const own = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    const level = row.current?.closest('section');
+    // With all of them played there is no such lesson: at the level itself.
+    const level = row.current?.closest('section') ?? own.current;
     // At the first one there is nothing to go past: scrolled to, its name was half under the title.
     if (level?.previousElementSibling) level.scrollIntoView?.();
     row.current?.scrollIntoView?.({ block: 'nearest' });
@@ -43,7 +54,7 @@ export default function Names() {
           </section>
           <div className="ft-names">
             {LEVELS.map(({ name, lessons, grade }, l) => (
-              <section key={l}>
+              <section key={l} ref={l === mine ? own : undefined}>
                 <h2>
                   {w(...name)}
                   <span>
@@ -60,15 +71,29 @@ export default function Names() {
                         data-here={x.id === here || undefined}
                         aria-label={
                           w(...x.name) +
-                          (done(x) ? w(', done', ', feita', ', hecha') : '') +
+                          (part(x)
+                            ? ', ' + said(x)
+                            : done(x)
+                              ? w(', done', ', feita', ', hecha')
+                              : past(x)
+                                ? ', ' + said(x)
+                                : '') +
                           (x.id === here ? w(', you are here', ', estás aqui', ', estás aquí') : '')
                         }
                         onClick={() => begin(x)}
                       >
-                        <i data-done={done(x) || undefined} aria-hidden="true" />
+                        <i
+                          data-done={(done(x) && !part(x)) || undefined}
+                          data-part={!!part(x) || undefined}
+                          aria-hidden="true"
+                        />
                         <span>
                           {w(...x.name)}
-                          {x.id === here && <small>{w('You are here', 'Estás aqui', 'Estás aquí')}</small>}
+                          {x.id === here ? (
+                            <small>{w('You are here', 'Estás aqui', 'Estás aquí')}</small>
+                          ) : (
+                            (!!part(x) || past(x)) && <small>{said(x)}</small>
+                          )}
                         </span>
                         <span aria-hidden="true">›</span>
                       </button>
@@ -86,6 +111,7 @@ export default function Names() {
           {course ? w('Map', 'Mapa', 'Mapa') : w('Home', 'Início', 'Inicio')}
         </button>
       </nav>
+      <Voice player={player} />
     </div>
   );
 }

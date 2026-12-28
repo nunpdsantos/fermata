@@ -133,7 +133,7 @@ afterEach(() => {
 describe('a session saved before the update resumes after it, translated', () => {
   const EXPECT = {
     pt: {
-      question: 'De C até E é que intervalo?',
+      question: 'Que intervalo vai de C até E?',
       verdict: 'Não é bem isso — 3.ª maior',
       why: 'Conta primeiro as letras, depois define a qualidade pelos meios-tons. A resposta é 3.ª maior.',
       chips: ['3.ª menor', '2.ª maior', '3.ª maior', '4.ª perfeita'],
@@ -142,7 +142,7 @@ describe('a session saved before the update resumes after it, translated', () =>
       fnWhy: 'O acorde de A menor puxa para longe da tónica — cria tensão em direção a V — é essa a sua função harmónica.',
       quality: 'Meio-diminuto',
       tritone: 'Trítono',
-      noteAbove: 'Uma 3.ª maior acima de F♯?',
+      noteAbove: 'Que nota está uma 3.ª maior acima de F♯?',
     },
     es: {
       question: '¿Cuál es el intervalo de C a E?',
@@ -154,7 +154,7 @@ describe('a session saved before the update resumes after it, translated', () =>
       fnWhy: 'El acorde de A menor tira lejos de la tónica — crea tensión hacia V — esa es su función armónica.',
       quality: 'Semidisminuido',
       tritone: 'Tritono',
-      noteAbove: '¿Una 3.ª mayor por encima de F♯?',
+      noteAbove: '¿Qué nota está una 3.ª mayor por encima de F♯?',
     },
   } as const;
 

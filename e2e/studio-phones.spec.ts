@@ -10,13 +10,21 @@ const LONGEST = 6.6;
 const ODE = 15;
 async function phone(browser: Browser, w: number, h: number, url: string, guitar = false) {
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [] }, locale: 'pt-PT', viewport: { width: w, height: h },
-    isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',
+    storageState: { cookies: [], origins: [] },
+    locale: 'pt-PT',
+    viewport: { width: w, height: h },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
   });
   if (guitar)
     await context.addInitScript(() => {
       if (localStorage.getItem('music-theory-app')) return;
-      localStorage.setItem('music-theory-app', JSON.stringify({ state: { instrument: 'guitar', lastView: 'explore' }, version: 6 }));
+      localStorage.setItem(
+        'music-theory-app',
+        JSON.stringify({ state: { instrument: 'guitar', lastView: 'explore' }, version: 6 }),
+      );
       // An instrument chosen on an earlier visit that went no further: still a newcomer.
       localStorage.setItem('fermata-welcome-v1', 'pending');
     });
@@ -26,7 +34,9 @@ async function phone(browser: Browser, w: number, h: number, url: string, guitar
   return { context, page };
 }
 async function fits(page: Page, name: string) {
-  expect.soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name).toBeLessThanOrEqual(1);
+  expect
+    .soft(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), name)
+    .toBeLessThanOrEqual(1);
   for (const key of await page.locator('.ft-white').all()) {
     const { width, height } = (await key.boundingBox())!;
     expect.soft(height / width, name).toBeLessThanOrEqual(LONGEST);
@@ -36,11 +46,21 @@ async function fits(page: Page, name: string) {
 
 /** What each phone's browser leaves to the page, its bars showing. */
 const PHONES = {
-  'iPhone SE': [375, 549], 'iPhone 13 mini': [375, 629], 'iPhone 16': [393, 659], 'iPhone 17 Pro Max': [440, 796],
-  'Galaxy S25': [360, 652], 'Galaxy S20 FE': [412, 778], 'Galaxy S20 FE, installed': [412, 866],
-  'Galaxy Z Flip': [412, 880], 'Galaxy Z Fold, closed': [344, 748], 'Galaxy Z Fold, open': [691, 641],
-  'iPhone 13 mini, sideways': [812, 320], 'iPhone SE, sideways': [667, 331],
-  'iPad mini': [744, 1026], 'iPad mini, sideways': [1133, 650], 'iPad Pro 13-inch': [1024, 1266],
+  'iPhone SE': [375, 549],
+  'iPhone 13 mini': [375, 629],
+  'iPhone 16': [393, 659],
+  'iPhone 17 Pro Max': [440, 796],
+  'Galaxy S25': [360, 652],
+  'Galaxy S20 FE': [412, 778],
+  'Galaxy S20 FE, installed': [412, 866],
+  'Galaxy Z Flip': [412, 880],
+  'Galaxy Z Fold, closed': [344, 748],
+  'Galaxy Z Fold, open': [691, 641],
+  'iPhone 13 mini, sideways': [812, 320],
+  'iPhone SE, sideways': [667, 331],
+  'iPad mini': [744, 1026],
+  'iPad mini, sideways': [1133, 650],
+  'iPad Pro 13-inch': [1024, 1266],
   'Galaxy Tab S9, sideways': [1205, 573],
 } as const;
 for (const [name, [w, h]] of Object.entries(PHONES)) {
@@ -64,8 +84,8 @@ for (const [name, [w, h]] of Object.entries(PHONES)) {
         const at = (await page.locator('.ft-lesson').getAttribute('data-step'))!;
         await fits(page, `${lesson}, ${at}`);
         const next = page.locator('.ft-foot button').last();
-        // The last dot is filled on the last screen.
-        if (await page.locator('.ft-dots i').last().getAttribute('data-on')) break;
+        // The last dot has its ring on the last screen.
+        if (await page.locator('.ft-dots i').last().getAttribute('data-here')) break;
         await next.click();
         await expect(page.locator('.ft-lesson')).not.toHaveAttribute('data-step', at);
       }
@@ -76,17 +96,29 @@ for (const [name, [w, h]] of Object.entries(PHONES)) {
 
 /** Explore scrolls, so nothing there may need it: the whole instrument is in sight, and no string's name lies on the next. */
 for (const guitar of [false, true])
-  test(`Explore shows the whole ${guitar ? 'guitar' : 'piano'} on every phone and tablet`, async ({ browser }) => {
+  test(`Explore shows the whole ${guitar ? 'guitar' : 'piano'} on every phone and tablet`, async ({
+    browser,
+  }) => {
     test.setTimeout(120_000);
     for (const [name, [w, h]] of Object.entries(PHONES)) {
       const context = await browser.newContext({
-        storageState: { cookies: [], origins: [] }, viewport: { width: w, height: h },
-        isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block',
+        storageState: { cookies: [], origins: [] },
+        viewport: { width: w, height: h },
+        isMobile: true,
+        hasTouch: true,
+        reducedMotion: 'reduce',
+        serviceWorkers: 'block',
       });
-      await context.addInitScript((instrument) => {
-        localStorage.setItem('music-theory-app', JSON.stringify({ state: { instrument, lastView: 'explore' }, version: 6 }));
-        localStorage.setItem('fermata-welcome-v1', 'seen');
-      }, guitar ? 'guitar' : 'piano');
+      await context.addInitScript(
+        (instrument) => {
+          localStorage.setItem(
+            'music-theory-app',
+            JSON.stringify({ state: { instrument, lastView: 'explore' }, version: 6 }),
+          );
+          localStorage.setItem('fermata-welcome-v1', 'seen');
+        },
+        guitar ? 'guitar' : 'piano',
+      );
       const page = await context.newPage();
       await page.goto('/');
       await page.locator('#tab-explore').click();
@@ -94,11 +126,22 @@ for (const guitar of [false, true])
         await page.locator('.ft-topics button', { hasText: topic }).click();
         const board = page.locator(guitar ? '.ft-guitar' : '.ft-piano');
         await expect(board).toBeVisible();
-        const under = await board.evaluate((el) => el.getBoundingClientRect().bottom - document.querySelector('.ft-scroll')!.getBoundingClientRect().bottom);
-        expect.soft(under, `${name}, ${topic}`).toBeLessThanOrEqual(1);
-        const overlap = await page.locator('.ft-string > .ft-open :is(span, small)').evaluateAll((all) =>
-          Math.max(0, ...all.slice(1).map((el, i) => all[i].getBoundingClientRect().bottom - el.getBoundingClientRect().top)),
+        const under = await board.evaluate(
+          (el) =>
+            el.getBoundingClientRect().bottom -
+            document.querySelector('.ft-scroll')!.getBoundingClientRect().bottom,
         );
+        expect.soft(under, `${name}, ${topic}`).toBeLessThanOrEqual(1);
+        const overlap = await page
+          .locator('.ft-string > .ft-open :is(span, small)')
+          .evaluateAll((all) =>
+            Math.max(
+              0,
+              ...all
+                .slice(1)
+                .map((el, i) => all[i].getBoundingClientRect().bottom - el.getBoundingClientRect().top),
+            ),
+          );
         expect.soft(overlap, `${name}, ${topic}: open strings`).toBeLessThanOrEqual(3);
       }
       await context.close();
@@ -108,7 +151,12 @@ for (const guitar of [false, true])
 test('the offer to install never covers a screen of Studio', async ({ browser }) => {
   const { context, page } = await phone(browser, 412, 778, '/?try=start');
   await page.evaluate(() =>
-    window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt: async () => {}, userChoice: Promise.resolve({ outcome: 'dismissed' }) })),
+    window.dispatchEvent(
+      Object.assign(new Event('beforeinstallprompt'), {
+        prompt: async () => {},
+        userChoice: Promise.resolve({ outcome: 'dismissed' }),
+      }),
+    ),
   );
   const offer = page.getByRole('alert').filter({ hasText: 'Fermatina' });
   await page.locator('.ft-board [data-target]').first().click();

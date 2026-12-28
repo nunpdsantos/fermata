@@ -145,6 +145,35 @@ export function chordQualityLabel(key: string, lang: ContentLanguage): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+const INTERVAL_QUALITY = {
+  pt: { Perfect: 'perfeita', Major: 'maior', Minor: 'menor', Augmented: 'aumentada', Diminished: 'diminuta' },
+  es: { Perfect: 'justa', Major: 'mayor', Minor: 'menor', Augmented: 'aumentada', Diminished: 'disminuida' },
+} as const;
+const INTERVAL_ALONE = {
+  pt: { Tritone: 'Trítono', Octave: 'Oitava', Unison: 'Uníssono' },
+  es: { Tritone: 'Tritono', Octave: 'Octava', Unison: 'Unísono' },
+} as const;
+
+/** An interval's English name ("Minor 3rd", "Perfect Octave", "Tritone") as the learner reads it: "3.ª menor", "Oitava", "Tritono". Anything else as it is. */
+export function translateInterval(name: string, lang: ContentLanguage): string {
+  if (lang === 'en') return name;
+  const alone = INTERVAL_ALONE[lang];
+  const plain = name.replace(/^Perfect (?=Octave|Unison)/, '');
+  if (plain in alone) return alone[plain as keyof typeof alone];
+  if (name === 'Augmented Unison') return `${alone.Unison} aumentado`;
+  const m = /^(Perfect|Major|Minor|Augmented|Diminished) (?:(\d+)(?:st|nd|rd|th)|Octave)$/.exec(name);
+  return m ? `${m[2] ?? 8}.ª ${INTERVAL_QUALITY[lang][m[1] as 'Major']}` : name;
+}
+
+/** A step's or an interval's name in the middle of a sentence: "an Octave", "uma 3.ª menor", "un tritono". */
+export function intervalInSentence(name: string, lang: ContentLanguage): string {
+  if (/^\d+ /.test(name)) return name; // "25 semitones"
+  if (lang === 'en') return `${/^[AEIO]/.test(name) ? 'an' : 'a'} ${name}`;
+  const words = name.charAt(0).toLowerCase() + name.slice(1);
+  const she = /^(\d|oitava|octava)/.test(words);
+  return `${lang === 'pt' ? (she ? 'uma' : 'um') : she ? 'una' : 'un'} ${words}`;
+}
+
 /** Translate a direction key to the target language. EN falls through. */
 export function translateDirection(key: string, lang: ContentLanguage): string {
   if (lang === 'en') return key.replace(/_/g, ' ');

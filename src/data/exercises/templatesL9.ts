@@ -254,7 +254,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'ear_training',
         promptTemplate: 'Listen to this seventh chord and identify its quality.',
-        hintTemplate: 'maj7 = dreamy/lush. min7 = mellow/warm. dom7 = bright/needs resolution. half-dim7 = dark/unresolved. dim7 = very tense. minor-major 7th = a dark minor triad under a bright major 7th, unsettling.',
+        hintTemplate: 'First the triad, then how far the 7th is below the octave. Major triad: 1 half step in a major 7th, 2 in a dominant 7th. Minor triad: 2 in a minor 7th, 1 in a minor-major 7th. Diminished triad: 2 in a half-diminished 7th, 3 in a diminished 7th.',
         nudgeTemplate: 'Hear it in two layers. The triad: is the 3rd 4 or 3 half steps above the root, and is the 5th perfect or a half step lower? The 7th: is it 1, 2 or 3 half steps below the octave?',
         params: {
           earMode: 'chord',

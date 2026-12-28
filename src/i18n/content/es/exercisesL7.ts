@@ -100,12 +100,12 @@ const overlay: ExerciseLevelOverlay = {
     hint: 'Db7 = Db, F, Ab, Cb. La sustitución tritonal comparte el mismo intervalo de tritono (F-Cb enarmónico de F-B) del acorde G7 original. Clases de altura: 1, 5, 8, 11.',
   },
   l7u21m4e2: {
-    prompt: '¿Cuál es el principio de sustituir un acorde de séptima de dominante por otro acorde de séptima de dominante a un trítono de distancia?',
+    prompt: '¿Cuál es el principio de sustituir un acorde de séptima de dominante por otro acorde de séptima de dominante a un tritono de distancia?',
     choices: [
       "Sus terceras y séptimas son las mismas dos clases de altura, con los papeles intercambiados",
       "Sus fundamentales y quintas suelen ser las mismas dos clases de altura, con los papeles intercambiados",
       "Sus terceras y séptimas suben un tono, manteniendo los mismos papeles en el nuevo acorde",
-      'Sus fundamentales están a un trítono de distancia, y sus quintas mantienen la misma clase de altura',
+      'Sus fundamentales están a un tritono de distancia, y sus quintas mantienen la misma clase de altura',
     ],
     hint: 'G7 tiene B y F como tercera y séptima. Db7 tiene F y Cb (=B) como tercera y séptima. Las notas guía son idénticas (enarmónicamente), por lo que Db7 puede resolver a C igual que G7.',
   },

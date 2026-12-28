@@ -28,6 +28,28 @@ describe('why a rhythm did not come out', () => {
     expect(pace([0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4]).is).toBe('fast');
     expect(pace([0, 2, 4, 6, 8, 10, 12, 14]).is).toBe('slow');
   });
+  it('another note on the beat is not a beat missed; one off the beat is not another note', () => {
+    const tune = { notes: [0, 2, 4, 5, 7, 5, 4, 2], beats: [1, 1, 1, 1, 1, 1, 1, 1] };
+    const read = (off: (t: number) => number, n: (i: number) => number) =>
+      judgeTune(
+        tune.notes.map((_, t) => ({ t: off(t), n: n(t) })),
+        tune,
+        0,
+        1,
+      );
+    const wrong = read(
+      (t) => t,
+      () => 1,
+    );
+    expect([slipOf(wrong), wrong.other, wrong.kept, wrong.good]).toEqual(['other', 8, 0, false]);
+    // Half of them right but between two beats are missed ones, not other notes.
+    const loose = read(
+      (t) => t + (t % 2 ? 0.5 : 0),
+      (i) => tune.notes[i],
+    );
+    expect([loose.other, loose.good]).toEqual([undefined, false]);
+    expect(loose.kept).toBeLessThan(8);
+  });
   it('counts the notes of a tune, not its beats: one tap for a half note', () => {
     const tune = { notes: [0, 0, 0, 0, 0, 0], beats: [2, 1, 1, 2, 1, 1] };
     const taps = [0, 1, 2, 3, 4, 5, 6, 7].map((t) => ({ t, n: 0 }));

@@ -193,9 +193,11 @@ export const OUTWARDS: readonly {
   from: readonly number[];
   to: readonly number[];
   home: readonly number[];
+  /** The note the chord is named after. */
+  root: number;
 }[] = [
-  { from: [5, 11], to: [4, 12], home: [4, 7, 12] },
-  { from: [6, 12], to: [7, 11], home: [2, 7, 11] },
+  { from: [5, 11], to: [4, 12], home: [4, 7, 12], root: 0 },
+  { from: [6, 12], to: [7, 11], home: [2, 7, 11], root: 7 },
 ];
 
 // 5. Which note is the beat

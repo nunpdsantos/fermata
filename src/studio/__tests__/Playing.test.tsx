@@ -91,7 +91,7 @@ describe('Loud and soft', () => {
   it('makes Haydn’s surprise: soft, softer, and then a chord', async () => {
     open('touch', 'play');
     await press(...toPress(joined(P.TIPTOE)));
-    expect(heading()).toBe('✓Short and soft: well done');
+    expect(heading()).toBe('✓You have the notes');
     cleanup();
     audio.phrases = [];
     open('touch', 'time');
@@ -162,14 +162,14 @@ describe('Broken chords', () => {
     open('broken', 'time');
     const sonata = linesOf([{ right: played(P.RIGHT), left: played(joined(P.LEFT)) }], 'piano')[0];
     await performTwo('Start', sonata, PACES[0] * 1.5);
-    expect([ready(), heading()]).toEqual([true, '✓You played a sonata']);
+    expect([ready(), heading()]).toEqual([true, '✓Mozart, with both hands']);
     cleanup();
     // On the guitar the tune, over Mozart's left hand.
     useAppStore.setState({ instrument: 'guitar' });
     audio.phrases = [];
     open('broken', 'time');
     await perform('Start', P.RIGHT, PACES[0], { low: 48 });
-    expect([allRight(), heading()]).toEqual([true, '✓You played a sonata']);
+    expect([allRight(), heading()]).toEqual([true, '✓You played Mozart’s tune']);
     for (const n of joined(P.LEFT).notes) expect(sounded()).toContain(48 + n!);
   });
 });
@@ -277,7 +277,7 @@ describe('Twelve bars of blues', () => {
     open('blues', 'bars');
     expect(all('.ft-chart span')).toHaveLength(12);
     await chord(...P.TWELVE.chords);
-    expect(heading()).toBe('✓That is every blues');
+    expect(heading()).toBe('✓That is a blues');
     cleanup();
     open('blues', 'time');
     await strum('Start', P.TWELVE, PACES[0]);

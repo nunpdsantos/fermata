@@ -8,9 +8,9 @@ import type { TimedNote } from '../../core/services/audio';
 import { mod, tone } from '../music';
 import type { Sign } from './glyphs';
 import type { Head, Written } from './layOut';
-import { barAt, countedIn, exact, LAGS, starts, type Judged, type Score } from './pulse';
+import { barAt, countedIn, cutIn, exact, LAGS, starts, type Judged, type Score } from './pulse';
 import { signed } from './spelling';
-import { BAR, LOOSE, stepOf, THIRD, type Sound, type Tune } from './staff';
+import { BAR, LOOSE, stepOf, THIRD, toldIn, type Sound, type Tune } from './staff';
 
 export type Hand = 'right' | 'left';
 /** One note of a chord, from the lesson's C; `held`: it is the one before, going on. */
@@ -278,6 +278,34 @@ export function reachOf(presses: readonly Press[]): readonly [number, number] {
   return [Math.min(...all), Math.max(...all)];
 }
 
+/** How long the note goes on that is struck by an event of a part: with all that is tied to it. */
+function lastingOf({ events }: Part, i: number, n: number) {
+  let lasts = events[i].beats;
+  for (let k = i + 1; events[k]?.notes.some((x) => x.n === n && x.held); k++) lasts += events[k].beats;
+  return lasts;
+}
+/** Everything struck, by all the voices together, and until when it sounds: the earliest first, and then the lowest. */
+export function soundingOf({ parts }: Duet): { at: number; n: number; until: number }[] {
+  const all = new Map<string, { at: number; n: number; until: number }>();
+  for (const part of parts) {
+    const at = beginnings(part);
+    part.events.forEach((e, i) => {
+      for (const { n, held } of e.notes) {
+        if (held) continue;
+        const until = exact(at[i] + lastingOf(part, i, n));
+        const same = all.get(at[i] + '/' + n);
+        all.set(at[i] + '/' + n, { at: at[i], n, until: Math.max(until, same?.until ?? 0) });
+      }
+    });
+  }
+  return [...all.values()].sort((a, b) => a.at - b.at || a.n - b.n);
+}
+
+/** A left hand that has to leave its bass while it still sounds, to reach what stands more than a tenth above it. */
+export function needsPedal(duet: Duet): boolean {
+  const left = soundingOf({ ...duet, parts: duet.parts.filter((p) => p.hand === 'left') });
+  return left.some((a) => left.some((b) => b.n - a.n > 16 && b.at < a.until && b.until > a.at));
+}
 /** How it sounds from one beat to another, each hand as loud as said; `at` is the beat, for the first note of each. */
 export function heardFrom(
   { parts }: Duet,
@@ -287,7 +315,7 @@ export function heardFrom(
   from = 0,
   to = Infinity,
 ): Score {
-  const all: { note: TimedNote; beat: number }[] = [];
+  const all: { n: number; note: TimedNote; beat: number }[] = [];
   let end = 0;
   for (const part of parts) {
     const at = beginnings(part);
@@ -298,10 +326,16 @@ export function heardFrom(
       if (at[i] < from || at[i] >= to) return;
       for (const { n, held } of e.notes) {
         if (held) continue;
-        let lasts = e.beats;
-        for (let k = i + 1; part.events[k]?.notes.some((x) => x.n === n && x.held); k++)
-          lasts += part.events[k].beats;
+        // Two voices that meet on one key press it once: for as long as the longer of them.
+        const lasts = lastingOf(part, i, n);
+        const twin = all.find((x) => x.beat === at[i] && x.n === n);
+        if (twin) {
+          twin.note.duration = Math.max(twin.note.duration, lasts * gap * 0.96);
+          twin.note.volume = Math.max(twin.note.volume ?? 1, volume);
+          continue;
+        }
         all.push({
+          n,
           note: {
             note: tone(low + n),
             at: (at[i] - from) * gap,
@@ -330,11 +364,9 @@ export const barsOf = ({ bar = BAR, up = 0 }: Pick<Duet, 'bar' | 'up'>, gap: num
   from: up * gap,
 });
 
-/** The finest step any of its voices takes, in beats. */
-export const gridOf = ({ parts }: Duet) => {
-  const all = parts.flatMap((p) => p.events.map((e) => e.beats));
-  return all.includes(THIRD) ? THIRD : ([1, 0.5].find((g) => all.every((b) => b % g === 0)) ?? 0.25);
-};
+/** The step on which every note of its voices is told (staff.ts). */
+export const gridOf = ({ parts }: Duet) =>
+  toldIn({ beats: parts.flatMap((p) => p.events.map((e) => e.beats)) });
 
 export interface Tap {
   /** Seconds since the count began, and the note. */
@@ -364,6 +396,7 @@ export function judgeDuet(
   presses: readonly Press[],
   from: number,
   gap: number,
+  bars: Pick<Duet, 'bar' | 'up'> = {},
 ): DuetRead {
   const hands = [...new Set(presses.map((p) => p.hand))];
   /** Half way to the nearest note of the same hand is no longer this one: a quick run asks for more care than the long notes around it. */
@@ -408,16 +441,18 @@ export function judgeDuet(
         beat: presses[i].at,
         off: b - presses[i].at,
         ok: false,
+        other: Math.abs(b - presses[i].at) <= near[i],
       },
     ];
   });
-  const read = hands.map((hand): HandRead => {
+  const each = hands.map((hand): HandRead => {
     const mine = presses.flatMap((p, i) => (p.hand === hand ? [i] : []));
     const hits = [
       ...mine.flatMap((i) => (met.has(i) ? [{ beat: presses[i].at, off: met.get(i)!.off, ok: true }] : [])),
       ...astray.filter((x) => x.hand === hand),
     ];
     const kept = mine.filter((i) => status[i]).length;
+    const other = astray.filter((x) => x.hand === hand && x.other).length;
     // One in four may go wrong, but not in a bar or two.
     const spare = mine.length < 8 ? 0 : mine.length / 4;
     return {
@@ -425,10 +460,20 @@ export function judgeDuet(
       hits,
       kept,
       asked: mine.length,
+      ...(other && { other }),
       good: mine.length - kept <= spare && hits.length - kept <= spare,
       drift: 0,
     };
   });
+  /** Well played, but for a stretch left out by both hands together: one of them may have a bar to itself. */
+  const cut = each.every((h) => h.good)
+    ? cutIn(
+        [...new Set(presses.map((p) => p.at))],
+        new Set(presses.filter((_, i) => status[i]).map((p) => p.at)),
+        bars,
+      )
+    : undefined;
+  const read = cut ? each.map((h) => ({ ...h, cut, good: false })) : each;
   const moments = momentsOf(presses);
   let next = 0;
   const order =

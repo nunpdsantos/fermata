@@ -13,7 +13,7 @@ import { usePlayer } from './usePlayer';
 /** "The low notes": the left hand reads the bass clef, or the thumb the three low strings. */
 export default function BassLesson() {
   const player = usePlayer();
-  const { piano } = player;
+  const { piano, opens } = player;
   const { w } = useWords();
   const { runs } = usePlace('bass');
   const say = usePhrases();
@@ -22,6 +22,22 @@ export default function BassLesson() {
   const its = { clef, span };
   const octave = useOctave(player, span, clef);
   const song = <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>;
+  /** Where a note is, on the string it is nearest the nut on: not every tuning has it open. */
+  const string = (n: number) => {
+    const i = opens.filter((open) => open <= 48 + n).length - 1;
+    const fret = 48 + n - opens[i];
+    const at = fret ? w(`fret ${fret}`, `traste ${fret}`, `traste ${fret}`) : w('open', 'solta', 'al aire');
+    const which = 6 - i;
+    return which === 6
+      ? w(`The thickest, the 6th, ${at}.`, `A mais grossa, a 6.ª, ${at}.`, `La más gruesa, la 6.ª, ${at}.`)
+      : which === 4
+        ? w(
+            `The 4th string from the thinnest, ${at}.`,
+            `A 4.ª corda a contar da mais fina, ${at}.`,
+            `La 4.ª cuerda desde la más fina, ${at}.`,
+          )
+        : w(`The ${which}th string, ${at}.`, `A ${which}.ª corda, ${at}.`, `La ${which}.ª cuerda, ${at}.`);
+  };
   return (
     <LessonFrame
       id="bass"
@@ -44,23 +60,7 @@ export default function BassLesson() {
                     ),
                     w('And your left thumb.', 'E aqui o polegar.', 'Y aquí el pulgar.'),
                   ]
-                : [
-                    w(
-                      'The 4th string from the thinnest, open.',
-                      'A 4.ª corda a contar da mais fina, solta.',
-                      'La 4.ª cuerda desde la más fina, al aire.',
-                    ),
-                    w(
-                      'The next one, the 5th, open.',
-                      'A seguinte, a 5.ª, solta.',
-                      'La siguiente, la 5.ª, al aire.',
-                    ),
-                    w(
-                      'The thickest, the 6th, open.',
-                      'A mais grossa, a 6.ª, solta.',
-                      'La más gruesa, la 6.ª, al aire.',
-                    ),
-                  ]
+                : meet.map(string)
             }
             won={w('Three notes to count from', 'Três notas para contar', 'Tres notas para contar')}
             wonCopy={

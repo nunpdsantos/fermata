@@ -19,7 +19,7 @@ export default function Path() {
   const { w } = useWords();
   const player = usePlayer();
   const frame = useFresh<HTMLDivElement>('path');
-  const { grade, done, next } = useCourse();
+  const { grade, done, part, next } = useCourse();
   const levels = LEVELS.map((level, l) => ({ ...level, l })).filter((x) => x.grade === grade);
   const [touched, pick] = useState<number | null>(null);
   /** One touched in another grade is not here. */
@@ -65,7 +65,8 @@ export default function Path() {
                           aria-label={w(...x.name) + (done(x) ? w(', done', ', feita', ', hecha') : '')}
                           aria-pressed={n === at}
                           data-here={n === at || undefined}
-                          data-done={done(x) || undefined}
+                          data-done={(done(x) && !part(x)) || undefined}
+                          data-part={!!part(x) || undefined}
                           data-next={n === next || undefined}
                           data-filled={x.open === filled || undefined}
                           onClick={() => {

@@ -2,7 +2,7 @@ import { useWords } from '../words';
 import type { Card } from './cards';
 import { sizeIn, sizeOf, type Pair } from './intervals';
 import { FLATS } from './scales';
-import { spell, write } from './spelling';
+import { pairFlats, spell, write } from './spelling';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -32,7 +32,7 @@ export function useIntervals(player: Player) {
       w('an octave', 'uma oitava', 'una octava'),
     ][size - 2];
   /** "Go up a 3rd from C". */
-  const from = (pair: Pair, flats: readonly number[] = FLATS) => {
+  const from = (pair: Pair, flats: readonly number[] = pairFlats(pair)) => {
     const size = sizeIn(pair, flats);
     const it = size === 8 ? short(8).toLowerCase() : short(size);
     return (
@@ -43,8 +43,11 @@ export function useIntervals(player: Player) {
       noteName(spell(pair[0], flats))
     );
   };
-  /** The two notes with their names; and without the second, whose name would be the answer. */
-  const notes = (pair: Pair) => write({ notes: pair, flats: FLATS }).map((x) => ({ ...x, name: name(x.n!) }));
+  /** The two notes with their names, over as many letters as it says; and without the second, whose name would be the answer. */
+  const notes = (pair: Pair) => {
+    const flats = pairFlats(pair);
+    return write({ notes: pair, flats }).map((x) => ({ ...x, name: noteName(spell(x.n!, flats)) }));
+  };
   const second = (pair: Pair) => notes(pair).map((x, i) => (i ? { ...x, name: undefined, hidden: true } : x));
   /** How far is it, to the eye or to the ear? */
   const card = (pair: Pair, sizes: readonly number[], byEar = false): Card => ({

@@ -9,6 +9,8 @@ const CLEAR = 0.8;
 const TAIL = 300;
 /** The ball is at the edge this many cents away. */
 const EDGE = 300;
+/** How long one breath has to last to be two notes on the same line. */
+const BOTH = 900;
 /** Notes nobody sings: a door, a chair, a whistle. */
 const [LOWEST, HIGHEST] = [36, 88];
 const midiOf = ({ frequency }: PitchEstimate) => 69 + 12 * Math.log2(frequency / 440);
@@ -45,6 +47,8 @@ export function Lane(props: Props) {
     /** The note that has just been sung, until the next is asked for. */
     let sang: Target | null = null;
     let target: Target | null = null;
+    /** The same note once more: sung anew, or held for as long as both. */
+    let anew = true;
     let stop: (() => void) | undefined;
     let gone = false;
     const frame = (heard: PitchEstimate | null) => {
@@ -53,22 +57,25 @@ export function Lane(props: Props) {
       const now = latest.current;
       if (now.target !== target) {
         target = now.target;
+        anew = target.before?.note !== target.note;
         voice = { ...voice, held: 0, off: 0 };
       }
       const midi = heard && heard.clarity >= CLEAR ? midiOf(heard) : null;
       const turn = now.live && !now.done && at > quiet && target !== sang;
       voice = listen(voice, target, turn && midi && midi > LOWEST && midi < HIGHEST ? midi : null, at);
+      if (midi === null) anew = true;
       const { cents, held } = voice;
+      const need = anew ? HELD : BOTH;
       const el = box.current;
       if (el) {
         el.dataset.voice = cents === null ? 'quiet' : held ? 'near' : 'off';
         if (cents !== null) el.style.setProperty('--at', String(Math.max(-1, Math.min(1, cents / EDGE))));
-        el.style.setProperty('--held', String(Math.min(1, held / HELD)));
+        el.style.setProperty('--held', String(Math.min(1, held / need)));
       }
       const go = way(voice);
       if (go !== told) now.onWay((told = go));
       // Sung once: it is still held for a moment after.
-      if (held < HELD || target === sang) return;
+      if (held < need || target === sang) return;
       sang = target;
       now.onSung(sung(voice));
     };

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { applyUpdateOrReload } from '../hooks/usePWA.ts';
@@ -7,11 +7,38 @@ import { Button } from './ui/Button.tsx';
 
 export type ViewLoader = () => Promise<{ default: ComponentType }>;
 
-/** A view's loading sign; App.tsx also shows it while a shared link's own code is on its way. */
-export function ViewLoadingFallback({ sizeClassName }: { sizeClassName?: string }) {
+/** For so long only a sign that something is on its way is shown. */
+const SLOW_MS = 8000;
+
+/**
+ * A view's loading sign; App.tsx also shows it while a shared link's own code
+ * is on its way, and Studio (`quiet`: nothing at all for the first second, so
+ * that going from screen to screen does not blink). A file can hang without
+ * ever failing, and then no error comes: after a while it says so, with a way
+ * to try again (release 41: a screen stayed blank on an iPad).
+ */
+export function ViewLoadingFallback({ sizeClassName, quiet }: { sizeClassName?: string; quiet?: boolean }) {
+  const { t } = useTranslation();
+  const [stage, setStage] = useState(quiet ? 0 : 1);
+  useEffect(() => {
+    const timers = [setTimeout(() => setStage((s) => Math.max(s, 1)), 1000), setTimeout(() => setStage(2), SLOW_MS)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
   return (
-    <div className={`flex-1 flex items-center justify-center ${sizeClassName ?? ''}`} data-testid="view-loading">
-      <div className="w-5 h-5 border-2 rounded-full animate-spin" style={{ borderColor: 'var(--border)', borderTopColor: 'var(--text-muted)' }} />
+    <div className={`flex-1 flex flex-col items-center justify-center ${sizeClassName ?? ''}`} data-testid="view-loading">
+      {stage > 0 && (
+        <div className="w-5 h-5 border-2 rounded-full animate-spin" style={{ borderColor: 'var(--border)', borderTopColor: 'var(--text-muted)' }} />
+      )}
+      <div role="status" className="text-center">
+        {stage > 1 && (
+          <div className="p-6">
+            <p className="text-ui mb-4" style={{ color: 'var(--text-muted)' }}>{t('error.slow')}</p>
+            <Button variant="primary" onClick={() => void applyUpdateOrReload()}>
+              {t('common.tryAgain')}
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

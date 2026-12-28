@@ -57,7 +57,7 @@ describe('the first tune, left half-way', () => {
     cleanup();
     render(<front.Home />);
     expect(heading()).toBe('Your first tune');
-    await click('Carry on · 8 / 15');
+    await click('Carry on · 7 / 15');
     cleanup();
     render(<FirstTune />);
     for (let i = 7; i < 15; i++) await act(async () => void fireEvent.click(target(), { detail: 0 }));
@@ -100,7 +100,7 @@ describe('an exercise, left half-way', () => {
     act(() => app.useFront.setState({ past: true, tune: false }));
     act(() => app.openPractice('read.bass'));
     render(<app.Practice id="read.bass" player={player} screens={screens} />);
-    await click(/Skip this/);
+    await click(/^(Next|Done)/);
     expect(heading()).toBe('two');
     expect(saved()).toMatchObject({ practice: 'read.bass', left: { 'read.bass': 1 } });
 
@@ -116,7 +116,7 @@ describe('an exercise, left half-way', () => {
 
     // Done, its place is forgotten: the next time is a new one, from the beginning.
     render(<app.Practice id="read.bass" player={player} screens={screens} />);
-    await click(/Skip this/);
+    await click(/^(Next|Done)/);
     await click('three');
     expect(app.useFront.getState()).toMatchObject({ left: {}, steps: { 'read.bass': 1 } });
     await click(/Back/);
@@ -125,7 +125,7 @@ describe('an exercise, left half-way', () => {
   it('gone past to its end begins again; one that has fewer screens now opens at its last', async () => {
     const app = await reload();
     render(<app.Practice id="read.bass" player={player} screens={screens} />);
-    for (let i = 0; i < 3; i++) await click(/Skip this/);
+    for (let i = 0; i < 3; i++) await click(/^(Next|Done)/);
     expect(app.useFront.getState()).toMatchObject({ left: {}, passed: ['read.bass'], practice: null });
     cleanup();
     act(() => app.useFront.setState({ left: { 'read.bass': 9 } }));

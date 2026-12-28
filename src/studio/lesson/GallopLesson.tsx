@@ -139,9 +139,19 @@ export default function GallopLesson() {
             {...joined(SUSANNA)}
             {...SUSANNA_BAR}
             label={say.read}
-            ask={w('Play it with its gallop', 'Toca-a a galope', 'Tócala al galope')}
+            ask={w('Play the notes, no hurry', 'Toca as notas, sem pressa', 'Toca las notas, sin prisa')}
             copy={<cite>Oh! Susanna</cite>}
             lines={SUSANNA.map((l) => l.notes.length)}
+            won={w('You have the notes', 'Já tens as notas', 'Ya tienes las notas')}
+            wonCopy={w('Now with its gallop.', 'Agora a galope.', 'Ahora al galope.')}
+            meter
+          />
+        ),
+        time: (props) => (
+          <InTime
+            {...props}
+            {...say.time}
+            tunes={[{ ...joined(SUSANNA), ...SUSANNA_BAR }]}
             won={w('Oh! Susanna, don’t you cry', 'Oh! Susanna, não chores', 'Oh! Susanna, no llores')}
             wonCopy={w(
               'The whole song is in Songs.',

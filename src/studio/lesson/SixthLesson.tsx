@@ -84,11 +84,11 @@ export default function SixthLesson() {
             label={say.look}
             ask={ask}
             copy={
-              w('With ', 'Com ', 'Con ') +
+              w('No ♯ or ♭: ', 'Sem ♯ nem ♭: ', 'Sin ♯ ni ♭: ') +
               `${name(4)}–${name(5)}` +
               w(' and ', ' e ', ' y ') +
               `${name(11)}–${name(12)}` +
-              w(' inside: minor.', ' lá dentro: menor.', ' dentro: menor.')
+              w(' inside, minor.', ' dentro, menor.', ' dentro, menor.')
             }
             cards={deal(SIXTHS_SEEN, runs, (pair) => ({
               notes: pair.map((n) => ({ n })),

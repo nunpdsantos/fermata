@@ -495,19 +495,19 @@ const curriculumL9: CurriculumLevelOverlay = {
       objectives: [
         'Identificar acordes de 7.ª maior, 7.ª da dominante, 7.ª menor, meio-diminuto e diminuto de ouvido',
         'Ouvir o acorde menor-maior com 7.ª como uma qualidade distinta e inquietante',
-        'Distinguir qualidades de acordes de sétima pelo seu carácter emocional e nível de tensão',
+        'Distinguir as qualidades de acordes de sétima pela 3.ª, pela 5.ª e pela 7.ª, e dizer como cada uma te soa',
       ],
       concepts: [
         {
           title: 'Qualidades de acordes de sétima de ouvido',
           explanation:
-            'Seis qualidades distintas de acordes de sétima, cada uma com um carácter emocional único. 7.ª maior (Cmaj7): quente, exuberante, balada de jazz. 7.ª da dominante (C7): tensa, bluesy, exige resolução. 7.ª menor (Cm7): suave, macia, descontraída. Meio-diminuto (Cm7b5): ouve a tensão da 5.ª diminuta e o contraste com a 7.ª menor. Diminuto (Cdim7): maximamente tenso, cada nota quer mover-se. Menor-maior com 7.ª (CmMaj7): misterioso, inquietante — o choque entre tríade menor e 7.ª maior. Treina tocando os seis a partir da mesma fundamental em sequência.',
+            'Seis qualidades de acordes de sétima, que se distinguem pelos intervalos. 7.ª maior (Cmaj7): uma tríade maior com a 7.ª meio-tom abaixo da oitava. 7.ª da dominante (C7): a mesma tríade, com a 7.ª um tom abaixo. 7.ª menor (Cm7): uma tríade menor com essa mesma 7.ª. Meio-diminuto (Cm7b5): o acorde menor com 7.ª, com a 5.ª baixada. Diminuto (Cdim7): esse acorde com a 7.ª também baixada. Menor-maior com 7.ª (CmMaj7): uma tríade menor sob uma 7.ª maior. Palavras como quente, tenso ou sombrio ajudam a recordar um som, mas mudam com o registo, a disposição das notas e os acordes à volta: deixa que os intervalos decidam. Treina tocando os seis a partir da mesma fundamental em sequência.',
           tryThisLabel: 'Ouve 7.ª maior — quente e exuberante',
         },
         {
           title: 'A distinção 7.ª da dominante vs. 7.ª maior',
           explanation:
-            'A distinção de acordes de sétima mais importante. 7.ª maior (Cmaj7) e 7.ª da dominante (C7) partilham uma tríade maior mas diferem numa nota: B (7.ª maior) vs. Bb (7.ª menor). Essa diferença de meio-tom transforma o acorde de repouso quente para tensão bluesy. A 7.ª da dominante exige resolução — puxa para um acorde uma 5.ª abaixo (C7 quer ir para F). A 7.ª maior fica contente onde está. Esta distinção é a porta de entrada para ouvir harmonia funcional, porque a 7.ª da dominante é o motor do movimento harmónico.',
+            'A distinção de acordes de sétima mais importante. 7.ª maior (Cmaj7) e 7.ª da dominante (C7) partilham uma tríade maior mas diferem numa nota: Si (B), a 7.ª maior, e Si♭ (B♭), a 7.ª menor. Essa diferença de meio-tom transforma o acorde de repouso quente para tensão bluesy. A 7.ª da dominante exige resolução — puxa para um acorde uma 5.ª abaixo (C7 quer ir para F). A 7.ª maior fica contente onde está. Esta distinção é a porta de entrada para ouvir harmonia funcional, porque a 7.ª da dominante é o motor do movimento harmónico.',
           tryThisLabel:
             'Ouve 7.ª da dominante — tensa, bluesy, precisa de mover-se',
         },
@@ -522,11 +522,11 @@ const curriculumL9: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Toca estes acordes de sétima em sequência: "Cmaj7", "C7", "Cm7", "Cm7b5", "Cdim7". Cada um tem uma assinatura emocional distinta. Descreve o que sentes em cada um',
+            'Toca estes acordes de sétima em sequência: "Cmaj7", "C7", "Cm7", "Cm7b5", "Cdim7". Diz o que mudou de um para o outro: a 3.ª, a 5.ª ou a 7.ª. Depois descreve como cada um te soa',
         },
         {
           instruction:
-            'Compara "Cmaj7" (quente, resolvido) com "C7" (tenso, precisa de mover-se). A única diferença é uma nota — B vs. Bb. Esse único meio-tom muda o carácter inteiro',
+            'Compara "Cmaj7" (quente, resolvido) com "C7" (tenso, precisa de mover-se). A única diferença é uma nota: Si (B) e Si♭ (B♭). Esse único meio-tom muda o carácter inteiro',
         },
         {
           instruction:

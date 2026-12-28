@@ -28,6 +28,16 @@ export interface NewStrings {
   languages: string;
   /** The landing page's heading over what the app holds. */
   inside: string;
+  /** What is inside, under the names the app has on its screens (studio/front/Home.tsx, its three places). */
+  course: string;
+  courseLine: string;
+  theory: string;
+  /** {{count}} lessons. */
+  theoryLine: string;
+  quiz: string;
+  quizLine: string;
+  /** Above the three ways in: where the course is, and that the first two are pages to read. */
+  doorsNote: string;
   /** The landing page's line on the metronome ({{min}}, {{max}}, {{bars}} from the app's own limits; the metronome's own words). Shown as its bold label and the rest. */
   metronome: string;
   /** The link to the lesson index ({{count}} lessons). */
@@ -82,6 +92,13 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     onInstrument: 'On your instrument',
     languages: 'In English, Portuguese and Spanish.',
     inside: 'What is inside',
+    course: 'Lessons',
+    courseLine: 'A course in five grades, on piano or guitar. You play from the first minute, one short step at a time.',
+    theory: 'Theory',
+    theoryLine: 'Short lessons to read, each with a quick check. There are {{count}}.',
+    quiz: 'Quiz',
+    quizLine: 'A few quick questions a day keep it in memory.',
+    doorsNote: 'The course in five grades starts in the app. Of the three ways in below, the first two open a theory page to read here.',
     metronome: 'Metronome: steady clicks from {{min}} to {{max}} beats a minute, with {{bars}} beats in a bar.',
     allLessons: 'All {{count}} lessons',
     indexDescription: '{{count}} lessons in nine levels, from reading music to jazz harmony and ear training, and two short ways in: by ear, or from the chords you play.',
@@ -102,6 +119,13 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     onInstrument: 'No teu instrumento',
     languages: 'Em inglês, português e espanhol.',
     inside: 'O que há lá dentro',
+    course: 'Aulas',
+    courseLine: 'Um curso em cinco graus, no piano ou na guitarra. Tocas desde o primeiro minuto, um passo curto de cada vez.',
+    theory: 'Teoria',
+    theoryLine: 'Lições curtas para ler, cada uma com uma verificação rápida. São {{count}}.',
+    quiz: 'Quiz',
+    quizLine: 'Algumas perguntas rápidas por dia ajudam a não esquecer.',
+    doorsNote: 'O curso em cinco graus começa na app. Das três entradas abaixo, as duas primeiras abrem uma página de teoria para ler aqui.',
     metronome: 'Metrónomo: cliques regulares de {{min}} a {{max}} pulsações por minuto, com {{bars}} pulsações por compasso.',
     allLessons: 'Todas as {{count}} lições',
     indexDescription: '{{count}} lições em nove níveis, da leitura de música à harmonia de jazz e ao treino auditivo, e duas formas curtas de começar: de ouvido ou pelos acordes que tocas.',
@@ -122,6 +146,13 @@ export const NEW_STRINGS: Record<SiteLang, NewStrings> = {
     onInstrument: 'En tu instrumento',
     languages: 'En inglés, portugués y español.',
     inside: 'Lo que hay dentro',
+    course: 'Lecciones',
+    courseLine: 'Un curso en cinco grados, en el piano o la guitarra. Tocas desde el primer minuto, un paso corto cada vez.',
+    theory: 'Teoría',
+    theoryLine: 'Lecciones cortas para leer, cada una con una comprobación rápida. Son {{count}}.',
+    quiz: 'Quiz',
+    quizLine: 'Unas pocas preguntas rápidas al día ayudan a no olvidar.',
+    doorsNote: 'El curso en cinco grados empieza en la app. De las tres entradas de abajo, las dos primeras abren una página de teoría para leer aquí.',
     metronome: 'Metrónomo: clics regulares de {{min}} a {{max}} pulsos por minuto, con {{bars}} pulsos por compás.',
     allLessons: 'Las {{count}} lecciones',
     indexDescription: '{{count}} lecciones en nueve niveles, de la lectura musical a la armonía de jazz y el entrenamiento auditivo, y dos formas de empezar: de oído o desde tus acordes.',

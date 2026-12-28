@@ -387,12 +387,14 @@ export function checkNotFoundPage(site: NotFoundFiles): string[] {
     if (!url.startsWith('/') || url.startsWith('//')) where(`loads ${url}: not an absolute path of this site (the page answers at any depth)`);
     else if (!site.files.has(url.split(/[?#]/)[0])) where(`loads ${url}, which is not in the build`);
   }
-  const name = appText('en', 'nav.musicTheory');
-  if (p.h1 !== name) where(`h1 "${p.h1}", expected the name "${name}"`);
+  if (p.h1 !== '404') where(`h1 "${p.h1}", expected "404"`);
   const text = textOf(html);
   for (const marker of ['{{', '}}', 'undefined', '[object Object]', 'NaN']) if (text.includes(marker)) where(`text contains "${marker}"`);
-  // The links: the brand to the app's home, and per language its two pages, absolute, each a page of the build.
-  const want = ['/', ...SITE_LANGS.flatMap((l) => [`/${l}/`, `/${l}/${PATH_WORDS[l].lessons}/`])];
+  // The links: the brand to the app's home, a way on for every language at the very top (whoever reads only one of them
+  // sees it on the smallest phone), and per language its two pages, absolute, each a page of the build.
+  const want = ['/', ...SITE_LANGS.flatMap((l) => [`/${l}/`, `/${l}/`, `/${l}/${PATH_WORDS[l].lessons}/`])];
+  const first = html.slice(html.indexOf('<h1'), html.indexOf('<section'));
+  for (const l of SITE_LANGS) if (!first.includes(`<li lang="${htmlLangFor(l)}"><a href="/${l}/"><span class="lt">${newText(l, 'notFoundTitle')}</span>`)) where(`${l}: no way on under the first heading`);
   if ([...p.hrefs].sort().join(' ') !== [...want].sort().join(' ')) where(`links ${JSON.stringify(p.hrefs)}: expected ${JSON.stringify(want)}`);
   for (const href of want) if (!site.files.has(`${href}index.html`)) where(`links to ${href}, which is not in the build`);
   for (const lang of SITE_LANGS) {

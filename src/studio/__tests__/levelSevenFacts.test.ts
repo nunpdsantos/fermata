@@ -78,14 +78,14 @@ describe('three kinds of chord', () => {
     expect(M.KINDS.map((k) => between(M.KIND[k]))).toEqual([[4, 3], [3, 4], [3, 3]]); // prettier-ignore
   });
   it('minor turns diminished when its top note goes down by a half step', () => {
-    for (const root of M.LOWERED) {
+    for (const root of [...M.LOWERED, ...M.LOWERED_ON_GUITAR]) {
       const [minor, dim] = [M.chordOf(root, 'minor'), M.chordOf(root, 'dim')];
       expect(minor.map((n, i) => n - dim[i])).toEqual([0, 0, 1]);
       expect(minor).toEqual(triad(root, true));
     }
   });
   it('the diminished one goes home by a half step on each side', () => {
-    for (const { from, to, home } of M.LEADS) {
+    for (const { from, to, home } of [...M.LEADS, ...M.LEADS_ON_GUITAR]) {
       expect(from).toEqual(M.chordOf(from[0], 'dim'));
       expect([to[0] - from[0], from[2] - to[1]]).toEqual([1, 1]);
       expect(home).toEqual(M.chordOf(to[0], 'major'));

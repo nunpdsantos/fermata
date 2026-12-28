@@ -17,10 +17,26 @@ export const atMidi = (m: number) => getSimplestSpelling(mod(m) as PitchClass);
 export const midi = (n: PitchedNote) => 12 * (1 + n.octave) + pc(n);
 export const pitch = (n: Note, m: number): PitchedNote => ({ ...n, octave: Math.floor(m / 12) - 1 });
 export const tone = (m: number) => pitch(atMidi(m), m);
+/** The black key's other name: C♯ is D♭ too. A white key has none. */
+export const otherName = (n: PitchedNote): PitchedNote | null => {
+  if (!n.accidental) return null;
+  const up = n.accidental === '#';
+  const natural = 'CDEFGAB'[('CDEFGAB'.indexOf(n.natural) + (up ? 1 : 6)) % 7] as Note['natural'];
+  return { natural, accidental: up ? 'b' : '#', octave: n.octave };
+};
 export const tuningFor = (id: string) => getTuningById(id).strings.map(midi);
+/** The lowest and the highest note there is: of the piano, or of the guitar as it is tuned, with its capo. */
+export const span = (piano: boolean, opens: readonly number[], capo: number) =>
+  piano ? ([21, 108] as const) : ([opens[0] + capo, opens[5] + 22] as const);
 export const roots = Array.from({ length: 12 }, (_, i) => atMidi(i));
 export const base = (n: Note) => 55 + mod(pc(n) - 7);
 export const defaultChord = buildChord(roots[0], 'major');
+/** How many sharps a key signature has, by VexFlow's name for it ("Em"); flats count below nought. */
+export function signsOf(key: string | undefined): number {
+  const [, letter, sign, minor] = /^([A-G])([#b]?)(m?)$/.exec(key ?? 'C') ?? [];
+  if (!letter) return 0;
+  return 'FCGDAEB'.indexOf(letter) - 1 + (sign === '#' ? 7 : sign ? -7 : 0) - (minor ? 3 : 0);
+}
 export const position = (n: PitchedNote) =>
   nameOf(n) +
   (n.octave +

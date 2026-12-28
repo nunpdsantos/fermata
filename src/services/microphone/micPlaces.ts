@@ -15,9 +15,15 @@ export function micUsable(): boolean {
   return (useAppStore.getState().view === 'explore' && getDemoRequest() === null) || useMic.getState().check;
 }
 
-/** A sheet that carried the switch (the tuner) closed: off unless what is behind it can use it. */
-export function micSheetClosed(): void {
-  if (!micUsable()) micOff();
+/**
+ * A sheet that carried the switch (the tuner) closed: off unless what is behind
+ * it can use it; and a question still waiting for its answer goes with it.
+ * True: it listens on, and the learner is to be told so.
+ */
+export function micSheetClosed(): boolean {
+  const { kind } = useMic.getState().state;
+  if (!micUsable() || kind === 'asking') micOff();
+  return useMic.getState().state.kind === 'on';
 }
 
 /**

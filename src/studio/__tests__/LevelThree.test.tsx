@@ -140,7 +140,8 @@ describe('The dot', () => {
     open('dot', 'how');
     await click('1½ beats');
     expect(heading()).toBe('✗No, 3 beats');
-    expect(staff()).toContain('3');
+    // Whoever hears the page is told the figure, not the answer.
+    expect(staff()).toBe('Staff: on line 1 · dotted half note');
   });
   it('gives "Ode to Joy" its own rhythm', async () => {
     open('dot', 'play');
@@ -187,7 +188,7 @@ describe('A little dance', () => {
   it('is read past its rests, a line at a time', async () => {
     open('dance', 'one');
     const notes = sounded(CUCKOO[0]);
-    expect(screen.getByText(new RegExp(`0 / ${notes.length}`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`0 / ${notes.length}`), { selector: '.ft-overline' })).toBeTruthy();
     await press(...up(notes.slice(0, 2)));
     // Past the rest, on to the next note.
     expect(looks().slice(0, 4)).toEqual(['have', 'have', 'have', 'next']);
