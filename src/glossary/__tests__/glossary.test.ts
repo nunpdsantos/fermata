@@ -80,8 +80,8 @@ describe('every term has an explanation in EN, PT and ES', () => {
   it('every entry states the same numbers in EN, PT and ES', () => {
     const WORDS: Record<Lang, Record<string, number>> = {
       en: { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, seventh: 7 },
-      pt: { um: 1, uma: 1, dois: 2, duas: 2, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, sétima: 7 },
-      es: { uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, séptima: 7 },
+      pt: { um: 1, uma: 1, dois: 2, duas: 2, três: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, terças: 3, sétima: 7 },
+      es: { uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, terceras: 3, séptima: 7 },
     };
     // 1 and 2 are not compared: "um"/"un" are also articles, and "both ends"
     // is "as duas pontas" / "los dos extremos". A 7th chord is "de sétima".
