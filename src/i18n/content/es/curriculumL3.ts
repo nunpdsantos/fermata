@@ -448,27 +448,27 @@ const curriculumL3: CurriculumLevelOverlay = {
           explanation:
             'La cadencia auténtica perfecta (CAP) es V(7) a I, ambos en estado fundamental, con la soprano terminando en el 1.er grado de la escala. Es la llegada armónica más fuerte — un punto final. La cadencia auténtica imperfecta (CAI) también hace V a I pero debilita el cierre: uno de los acordes puede estar invertido, o la soprano termina en la 3.ª o 5.ª del I en lugar de la fundamental, o el vii°6 sustituye a V (CAI de sensible). Una CAI funciona como una coma en vez de un punto final.',
           tryThisLabel:
-            'Escucha V7 en C mayor — el punto de partida de las cadencias auténticas',
+            'Escucha G7 a C dos veces: un final perfecto, con C arriba, y uno imperfecto, con E arriba',
         },
         {
           title: 'Semicadencia, cadencia plagal y cadencia rota',
           explanation:
             'La semicadencia termina en V, sea cual sea el acorde anterior. Suena como una pregunta sin respuesta, creando suspense en los límites de las frases. La cadencia plagal (IV a I) es la suave cadencia del «Amén», más ligera que la auténtica. La cadencia rota (V a vi), también llamada interrumpida, subvierte la resolución esperada: vi comparte dos notas con I (en C mayor, Am comparte C y E con el acorde de C), y por eso casi suena a final, lo que sorprende al oyente y prolonga la frase. En las tonalidades menores, la cadencia rota es V a VI — un acorde mayor (p. ej., E7 a F en A menor). El VI sigue compartiendo dos notas con el i (F-A-C y A-C-E comparten A y C), pero ahora el bajo sube solo un semitono (de E a F, del 5.º grado al ♭6.º) y el acorde de llegada es mayor, lo que da a la cadencia rota en menor una sorpresa más cálida y dramática que su equivalente en mayor.',
           tryThisLabel:
-            'Escucha la tónica — el destino de las cadencias auténticas y plagales',
+            'Escucha tres finales en C mayor: semicadencia (C a G), plagal (F a C) y rota (G7 a Am)',
         },
         {
           title: 'La semicadencia frigia',
           explanation:
             'Característica de las tonalidades menores: iv6 resolviendo a V, con el bajo descendiendo por semitono del b6.º grado al 5.º. Este descenso de semitono en el bajo da a la cadencia su nombre — se asemeja al semitono descendente característico del modo frigio. Común en la música barroca, la semicadencia frigia tiene una cualidad sombría y arcaica que ninguna otra cadencia replica.',
           tryThisLabel:
-            'Escucha iv6 — la aproximación a la semicadencia frigia en A menor',
+            'Escucha iv6–V en A menor: Dm/F a E, con el bajo bajando un semitono de F a E',
         },
       ],
       tasks: [
         {
           instruction:
-            "Toca 'G7' y después 'C major chord' — esta es una cadencia auténtica perfecta (V7-I) en C mayor. La conclusión armónica más fuerte posible. Escucha la sensación completa de resolución",
+            "Toca 'G7' y después 'C major chord', con G y después C en el bajo, y C como nota más aguda al final — esta es una cadencia auténtica perfecta (V7-I) en C mayor. Con E o G arriba sería imperfecta",
         },
         {
           instruction:

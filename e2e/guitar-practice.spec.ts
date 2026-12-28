@@ -49,7 +49,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await expect(sheet.getByTestId('practice-staff').locator('svg')).toBeVisible();
     await sheet.getByTestId('practice-exercise').selectOption('brokenChord-upper');
     await expect(sheet.getByRole('status')).toContainText('three strings');
-    await sheet.getByRole('tab', { name: 'Right hand' }).click();
+    await sheet.getByRole('tab', { name: 'Plucking hand' }).click();
     await sheet.getByTestId('practice-pattern').selectOption('p+a-i-m-i');
     await expect(sheet).toContainText('I → V7 → I');
     await expect(sheet.getByTestId('practice-current')).toContainText('p · C');

@@ -939,7 +939,7 @@ for (const v of VIEWPORTS) {
         await page.getByTestId('practice-open').click();
         const practice = page.getByTestId('practice-sheet');
         await expect(practice.getByTestId('practice-player')).toBeVisible();
-        for (const name of ['Scales', 'Position walk', 'Technical set', 'Right hand']) {
+        for (const name of ['Scales', 'Position walk', 'Technical set', 'Plucking hand']) {
           await practice.getByRole('tab', { name, exact: true }).click();
           await expect(practice.getByTestId('practice-staff').locator('svg')).toBeVisible();
           await check(page, v, combo, `guitar-practice-${name}`);
@@ -1594,7 +1594,7 @@ for (const v of VIEWPORTS) {
         await page.getByTestId('practice-open').click();
         const practice = page.getByTestId('practice-sheet');
         await expect(practice.getByTestId('practice-player')).toBeVisible();
-        for (const name of ['Scales', 'Position walk', 'Technical set', 'Right hand']) {
+        for (const name of ['Scales', 'Position walk', 'Technical set', 'Plucking hand']) {
           await practice.getByRole('tab', { name, exact: true }).click();
           await expect(practice.getByTestId('practice-staff').locator('svg')).toBeVisible();
           await check(page, v, combo, `guitar-practice-${name}`);

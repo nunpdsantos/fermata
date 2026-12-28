@@ -601,7 +601,7 @@
     "all": "Todas",
     "chordPosition": "Posici\u00f3n del acorde",
     "scalePosition": "Posici\u00f3n de la escala",
-    "open": "Abierta",
+    "open": "Al aire",
     "openPositionTitle": "Posici\u00f3n abierta: cuerdas al aire y trastes 1\u20134",
     "positionTitle": "Posici\u00f3n {{numeral}}: dedo \u00edndice en el traste {{fret}}",
     "positionOneTitle": "Posici\u00f3n I: dedo \u00edndice en el traste 1, sin cuerdas al aire (la posici\u00f3n abierta las a\u00f1ade)",
@@ -1325,6 +1325,7 @@
   "capo": {
     "setting": "Capo",
     "settingHint": "El capo sujeta las seis cuerdas en un traste, y cada cuerda empieza ahí. En Explorar, la guitarra lo muestra; las lecciones, Práctica y Practicar en la guitarra muestran el mástil sin él.",
+    "settingHintStudio": "El capo es una abrazadera que sujeta las seis cuerdas en un traste, y cada cuerda empieza ahí. La guitarra de Explorar lo muestra. Las lecciones, el Quiz y Practicar en la guitarra muestran el mástil sin él: ahí, quítalo.",
     "none": "Sin capo",
     "onFret": "Capo {{fret}}",
     "controlLabel": "Capo",

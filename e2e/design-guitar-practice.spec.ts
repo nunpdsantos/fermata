@@ -12,9 +12,9 @@ import { audit, seededBrowser, LANDSCAPE, LAPTOP, PHONE, PHONE_320, TABLET, type
 
 const THEMES = [{ name: 'day', mode: 'fermata' }, { name: 'night', mode: 'fermata-night' }] as const;
 const WORDS = {
-  en: { technical: 'Technical set', right: 'Right hand', edit: 'Edit fingering' },
-  pt: { technical: 'Conjunto técnico', right: 'Mão direita', edit: 'Editar dedilhação' },
-  es: { technical: 'Conjunto técnico', right: 'Mano derecha', edit: 'Editar digitación' },
+  en: { technical: 'Technical set', right: 'Plucking hand', edit: 'Edit fingering' },
+  pt: { technical: 'Conjunto técnico', right: 'Mão que dedilha', edit: 'Editar dedilhação' },
+  es: { technical: 'Conjunto técnico', right: 'Mano que pulsa', edit: 'Editar digitación' },
 } as const;
 const CLASH = { 'fermata-fingering-v1': JSON.stringify({ state: { overrides: { 'route:1|standard|C|major|thirds-together|1|0|2|2': 3 }, labelMode: 'finger' }, version: 1 }) };
 

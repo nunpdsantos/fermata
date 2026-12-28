@@ -1325,6 +1325,7 @@
   "capo": {
     "setting": "Capo",
     "settingHint": "O capo prende as seis cordas num traste, e cada corda passa a começar aí. Em Explorar, a guitarra mostra-o; as lições, o Treino e Praticar na guitarra mostram o braço sem ele.",
+    "settingHintStudio": "O capo prende as seis cordas num traste, e cada corda passa a começar aí. A guitarra de Explorar mostra-o. As aulas, o Quiz e Praticar na guitarra mostram o braço sem ele: aí, tira-o.",
     "none": "Sem capo",
     "onFret": "Capo {{fret}}",
     "controlLabel": "Capo",

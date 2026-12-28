@@ -3,6 +3,8 @@ export interface DockRow {
   top: number; bottom: number; dots?: { top: number; bottom: number };
   /** A row that belongs with the one above it: the fret numbers under the strings. */
   withAbove?: boolean;
+  /** A string of the neck. */
+  string?: boolean;
 }
 
 /** Half ends before a row it cannot show completely; never grows into the
@@ -24,8 +26,12 @@ export interface DockRow {
  * is left, Half shows it all (the leftovers round, 21 November 2026). Only
  * where the whole band fits within `halfMax` and its foot cuts no string:
  * otherwise (a phone on its side; 320×568, 360×640) Half is as it was and
- * `halfLine` says to keep its 3 px line. */
-export function fitDockDetents(half: number, full: number, available: number, head: number, rows: readonly DockRow[], boardBottom: number, content = 0, halfMax = Infinity, fade = 0) {
+ * `halfLine` says to keep its 3 px line.
+ * `wholeNeck` (a lesson that shows something on the guitar): where Half would
+ * end among the strings, it ends after the last one and its fret numbers,
+ * within `halfMax` (Codex F36: at 360×640 the thinnest string was below the
+ * screen). */
+export function fitDockDetents(half: number, full: number, available: number, head: number, rows: readonly DockRow[], boardBottom: number, content = 0, halfMax = Infinity, fade = 0, wholeNeck = false) {
   const need = content > 0 ? head + content : Infinity;
   // Everything fits at Half: no row is cut, so no clearance under the dots
   // either (it would grow the sheet when a first dot appears).
@@ -34,6 +40,11 @@ export function fitDockDetents(half: number, full: number, available: number, he
   // rows completely, so adding a gap to each row would overlap every row.
   const halfBottomGap = rows.some((row) => row.dots) ? 4 : 0;
   let edge = half - head - halfBottomGap;
+  if (wholeNeck) {
+    const neck = rows.filter((row) => row.string || row.withAbove).map((row) => Math.max(row.bottom, row.dots?.bottom ?? row.bottom));
+    const foot = neck.length ? Math.max(...neck) : 0;
+    if (foot > edge && head + foot + halfBottomGap <= halfMax) edge = foot;
+  }
   const bounds = rows.map((row) => ({
     top: Math.min(row.top, row.dots?.top ?? row.top),
     bottom: Math.max(row.bottom, row.dots?.bottom ?? row.bottom),

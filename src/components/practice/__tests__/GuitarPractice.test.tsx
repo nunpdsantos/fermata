@@ -69,7 +69,7 @@ describe('guitar practice views', () => {
     expect(screen.queryByTestId('practice-player')).toBeNull();
     fireEvent.change(screen.getByTestId('practice-exercise'), { target: { value: 'sixths-together' } });
     expect(JSON.parse(screen.getByTestId('staff-notes').textContent!)).toHaveLength(2);
-    fireEvent.click(screen.getByRole('tab', { name: 'Right hand' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     expect(screen.getByText(/I → V7 → I/)).toBeDefined();
     const events = within(screen.getByRole('group', { name: 'Route in playing order' })).getAllByRole('button');
     expect(events.slice(0, 4).map((e) => e.firstElementChild?.textContent)).toEqual(['p', 'i', 'm', 'a']);
@@ -96,7 +96,7 @@ describe('playback ownership and cancellation', () => {
     expect(screen.getByTestId('practice-current').textContent).toContain('5 of 29');
     expect(JSON.parse(screen.getByTestId('staff-notes').textContent!)).toEqual([notes[4].note]);
     expect(useFocusNoteStore.getState().pinned?.midi).toBe(55);
-    fireEvent.click(screen.getByRole('tab', { name: 'Right hand' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     expect(cancelScheduledAudio).toHaveBeenCalledTimes(2); // start + leaving
     expect(useFocusNoteStore.getState().pinned).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: '▶ Play' })));
