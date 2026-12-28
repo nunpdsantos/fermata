@@ -16,7 +16,10 @@
  *   bars).
  * - Mutopia's: Dvořák's Largo (1893; the English horn), Schumann op. 68 no. 8 (1848; its first eight bars), Grieg op. 46
  *   no. 4 (1875), Satie's Gymnopédie (1888; its first two phrases), "Spanish Romance" (19th century, nobody knows
- *   whose; its first part).
+ *   whose; its first part). The files of Schumann's and of the "Romance" are under ShareAlike licences, so both tunes
+ *   were compared with older pages, note by note: Schumann's with the first edition (Schuberth, 1848, the Dresden
+ *   library's copy), the same in all eight bars; the "Romance" with the undated manuscript "Estudio de Dn. Antonio
+ *   Rubira", the same in bars 1 to 15 but for a grace note, and its last note is shorter there.
  * - Flute Tunes': "Old MacDonald", "Good King Wenceslas" (13th century), "Yankee Doodle", "We Wish You a Merry
  *   Christmas", "Silent Night" (Gruber, 1818), "Los peces en el río", "Neapolitan Tarantella", "El cant dels ocells",
  *   "Danny Boy" (the "Londonderry Air", 1855), "Kalinka" (Larionov, 1860; its refrain, verse and refrain), "Sakura",
