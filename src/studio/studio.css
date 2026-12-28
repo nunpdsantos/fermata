@@ -1462,6 +1462,14 @@ html[data-metro-room] .ft-frame {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  /* A song that was played to its end shows all its lines: as wide as the sheet. */
+  .ft-studio .ft-whole {
+    width: 100%;
+  }
+  .ft-studio .ft-whole .ft-paper {
+    --tall: 130px;
+    margin-bottom: 18px;
+  }
   .ft-frame :is(.ft-paper, .ft-board, .ft-staff, .ft-choices) {
     break-inside: avoid;
   }

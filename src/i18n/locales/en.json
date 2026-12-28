@@ -1324,6 +1324,7 @@
   "capo": {
     "setting": "Capo",
     "settingHint": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it; lessons, Drill and Practise on the guitar show the neck without it.",
+    "settingHintStudio": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it. The lessons, the Quiz and Practise on the guitar show the neck without it, so take it off there.",
     "none": "No capo",
     "onFret": "Capo {{fret}}",
     "controlLabel": "Capo",

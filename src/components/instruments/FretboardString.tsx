@@ -1,7 +1,7 @@
 import { memo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { noteToString } from '../../core/types/music.ts';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
+import { useInstrumentName } from '../../hooks/useSolfege.ts';
 import type { Note, PitchedNote } from '../../core/types/music.ts';
 import type { ChordShape, FingerNumber } from '../../core/constants/guitarChordShapes.ts';
 import { midiToNote } from '../../core/utils/pianoLayout.ts';
@@ -119,7 +119,8 @@ export const FretboardString = memo(function FretboardString({
   const openPc = openFretNote.pitchClass;
   // Dot label for the open string follows the context spelling like every
   // other note dot; the string-NAME column (left) never does (W1-16).
-  const openLabel = noteToString(spellPitchClass(openPc));
+  const nameOf = useInstrumentName();
+  const openLabel = nameOf(spellPitchClass(openPc));
   const isOpenRoot = rootPitchClass !== null && openPc === rootPitchClass;
 
   // Chord voicing info
@@ -158,7 +159,7 @@ export const FretboardString = memo(function FretboardString({
       title={title}
       className="rounded-full flex items-center justify-center font-bold"
       style={{
-        width: mobile ? 26 : 24,
+        ...(label.length > 2 && !context ? { minWidth: mobile ? 26 : 24, padding: '0 3px' } : { width: mobile ? 26 : 24 }),
         height: mobile ? 26 : 24,
         fontSize: 12,
         backgroundColor: solid ? bg : `${bg}30`,
@@ -244,7 +245,7 @@ export const FretboardString = memo(function FretboardString({
             : {
                 ...(fret === capo ? { capoBar: capoEnd ?? ('middle' as const) } : {}),
                 ariaLabel: t(fret === capo ? 'capo.cellAt' : 'capo.cellAbove', {
-                  note: noteToString(displayNote), fret, string: 6 - stringIdx, count: fret - capo,
+                  note: nameOf(displayNote), fret, string: 6 - stringIdx, count: fret - capo,
                 }),
               }
           : {};
@@ -252,7 +253,7 @@ export const FretboardString = memo(function FretboardString({
         // (music audit 2, M48): "C, fret 3, string 5, in the chord, finger 3".
         const spoken = isVoicingPosition ? voicingInfo.spoken : positionDot && !positionDot.context ? positionDot.spoken : undefined;
         if (spoken && !capoProps.outOfPlay) {
-          capoProps.ariaLabel = `${capoProps.ariaLabel ?? t('fretboard.cellLabel', { note: noteToString(displayNote), fret, string: 6 - stringIdx })}, ${spoken}`;
+          capoProps.ariaLabel = `${capoProps.ariaLabel ?? t('fretboard.cellLabel', { note: nameOf(displayNote), fret, string: 6 - stringIdx })}, ${spoken}`;
         }
         return (
           <FretCell

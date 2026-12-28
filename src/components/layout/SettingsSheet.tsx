@@ -200,7 +200,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 lists the marked words in this sheet (as the practice sheet does). */}
             <WordsButton />
           </div>
-          <p id="capo-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t('capo.settingHint')}</p>
+          <p id="capo-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t(studio ? 'capo.settingHintStudio' : 'capo.settingHint')}</p>
         </div>
       </SettingRow>
       <MidiRow />

@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { noteToString } from '../../core/types/music.ts';
+import { useInstrumentName } from '../../hooks/useSolfege.ts';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
 import type { Note } from '../../core/types/music.ts';
 import type { FingerNumber } from '../../core/constants/guitarChordShapes.ts';
@@ -67,6 +67,9 @@ interface FretCellProps {
   };
 }
 
+/** A dot is round while its name is short; "Sol" or "Fá♯" makes it a pill as tall. */
+const dotWidth = (label: string, size: number) => (label.length > 2 ? { minWidth: size, padding: '0 4px' } : { width: size });
+
 /**
  * On touch the finger's landing plays, and the click the same touch ends in is
  * swallowed, on whichever cell it arrives: what the first note put on screen
@@ -116,7 +119,7 @@ export const FretCell = memo(function FretCell({
   ariaLabel,
 }: FretCellProps) {
   const { t } = useTranslation();
-  const noteLabel = noteToString(displayNote);
+  const noteLabel = useInstrumentName()(displayNote);
   const solidText = readableTextOn(dotColor);
   const dotData = (kind: string) => ({
     'data-dot': kind,
@@ -257,7 +260,7 @@ export const FretCell = memo(function FretCell({
           {...dotData('voicing')}
           className="relative z-10 rounded-full flex items-center justify-center font-bold"
           style={{
-            width: isChordView ? (mobile ? 30 : 26) : (mobile ? 26 : 22),
+            ...dotWidth(fingerLabel(finger) || noteLabel, isChordView ? (mobile ? 30 : 26) : (mobile ? 26 : 22)),
             height: isChordView ? (mobile ? 30 : 26) : (mobile ? 26 : 22),
             fontSize: finger && fingerLabel(finger) && isChordView ? (mobile ? 13 : 12) : 12,
             backgroundColor: dotColor,
@@ -280,7 +283,7 @@ export const FretCell = memo(function FretCell({
           title={positionDot.description}
           className="relative z-10 rounded-full flex items-center justify-center font-bold"
           style={{
-            width: mobile ? 30 : 28,
+            ...(positionDot.context ? {} : dotWidth(positionDot.label, mobile ? 30 : 28)),
             height: mobile ? 30 : 28,
             fontSize: mobile ? 13 : 12,
             backgroundColor: dotColor,
@@ -314,7 +317,7 @@ export const FretCell = memo(function FretCell({
           {...dotData('highlight')}
           className="relative z-10 rounded-full flex items-center justify-center font-bold"
           style={{
-            width: mobile ? 26 : 24,
+            ...dotWidth(noteLabel, mobile ? 26 : 24),
             height: mobile ? 26 : 24,
             fontSize: 12,
             backgroundColor: dotColor,
@@ -331,7 +334,7 @@ export const FretCell = memo(function FretCell({
           {...dotData('scale')}
           className="relative z-10 rounded-full flex items-center justify-center font-bold transition-all"
           style={{
-            width: scaleSolid ? (mobile ? 26 : 24) : (mobile ? 24 : 22),
+            ...dotWidth(scaleLabel, scaleSolid ? (mobile ? 26 : 24) : (mobile ? 24 : 22)),
             height: scaleSolid ? (mobile ? 26 : 24) : (mobile ? 24 : 22),
             fontSize: 12,
             backgroundColor: scaleSolid ? color : `${color}30`,

@@ -29,10 +29,9 @@ v6 (`lastView` restore + `?view=` boot param + PWA "Start Drill" shortcut).
   D-17 for interval and seventh-chord names) — the explanation clauses are keyed tokens
   translated per language, and interval and seventh-chord names are translated as the
   lessons and the quality chips write them (see "The audit fixes"). Still open: the
-  lessons name maj7 / m7 / dim7 differently from the chips, the ES lessons mix
-  tritono / trítono, and a native reader should confirm "C sétima da dominante" after
-  a root; the ES degree and cadence questions still read "¿es qué grado?" /
-  "¿es qué cadencia?" (`es.json`), word order a native reader should judge.
+  lessons name maj7 / m7 / dim7 differently from the chips, and a native reader should
+  confirm "C sétima da dominante" after a root. (tritono / trítono and "¿es qué grado?"
+  were put right in release 41.)
 - The L6/L7 "Learn about this" gap: scales/modes/intervals have no deep link (only
   chords do, via qualityToModule).
 - Welcome banner in LevelsOverview is unreachable (fresh users always get the Continue

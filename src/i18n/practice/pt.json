@@ -4,7 +4,7 @@
   "tabs": {
     "scales": "Escalas",
     "technical": "Conjunto técnico",
-    "rightHand": "Mão direita",
+    "rightHand": "Mão que dedilha",
     "walk": "Percurso de posições"
   },
   "octaves": "Extensão",
@@ -38,7 +38,7 @@
     "heptatonic": "Há percursos para escalas de sete notas com uma letra por grau. Escolhe uma escala acima.",
     "majorMinor": "Este exercício requer uma tonalidade maior ou menor. Altera a escala em Explorar.",
     "noPair": "Não há uma sequência de pares tocável neste braço com a separação de cordas necessária.",
-    "standardOnly": "Os padrões de acordes da mão direita usam a afinação padrão. Altera a afinação no braço da guitarra.",
+    "standardOnly": "Os padrões para dedilhar acordes usam a afinação padrão. Altera a afinação no braço da guitarra.",
     "noGrip": "Não há uma posição de acorde que permita este padrão nesta tonalidade.",
     "beyond-neck": "As notas mais agudas não cabem em três cordas entre os trastes 0–15.",
     "bass-notes-on-one-string": "As notas graves partilham uma corda e não podem soar juntas. Experimenta a tónica uma oitava acima.",
@@ -67,7 +67,7 @@
   "audioError": "Não foi possível iniciar o áudio. Experimenta Tocar novamente.",
   "staff": "Notas atuais, clave de sol de guitarra com oitava abaixo",
   "step": "{{current}} de {{total}}",
-  "finger": "Mão esquerda {{finger}}",
+  "finger": "Mão que pisa {{finger}}",
   "fingerFor": "Dedo para {{note}}, corda {{string}}",
   "barre": "Pestana parcial",
   "barreFull": "Pestana completa",

@@ -47,28 +47,28 @@ for (const viewport of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
     const { context, page, sheet } = await open(browser, viewport);
     await tab(sheet, 'Position walk');
     await expect(current(sheet)).toContainText('1 of 63');
-    await expect(current(sheet)).toContainText('C · Left hand 2 · string 5 fret 3');
+    await expect(current(sheet)).toContainText('C · Fretting hand 2 · string 5 fret 3');
     await sheet.getByRole('button', { name: 'Edit fingering' }).click();
     const reset = sheet.getByRole('button', { name: 'Reset to suggested' });
     await expect(reset).toBeDisabled();
     await sheet.getByRole('combobox', { name: 'Finger for C, string 5' }).selectOption('3');
-    await expect(current(sheet)).toContainText('C · Left hand 3');
+    await expect(current(sheet)).toContainText('C · Fretting hand 3');
     await expect(reset).toBeEnabled();
     // Leave the tab and come back.
     await tab(sheet, 'Scales');
     await tab(sheet, 'Position walk');
-    await expect(current(sheet)).toContainText('C · Left hand 3');
+    await expect(current(sheet)).toContainText('C · Fretting hand 3');
     // A second tab of the app, open alongside.
     const other = await context.newPage();
     await other.goto(test.info().project.use.baseURL!);
     const otherSheet = await openSheet(other);
     await tab(otherSheet, 'Position walk');
-    await expect(current(otherSheet)).toContainText('C · Left hand 3');
+    await expect(current(otherSheet)).toContainText('C · Fretting hand 3');
     // A reload of the first.
     await page.reload();
     const again = await openSheet(page);
     await tab(again, 'Position walk');
-    await expect(current(again)).toContainText('C · Left hand 3');
+    await expect(current(again)).toContainText('C · Fretting hand 3');
     // The other editing tabs keep theirs too: Scales (step 1) and Technical set (the 3rds pair).
     await tab(again, 'Scales');
     await again.getByRole('button', { name: 'Edit fingering' }).click();
@@ -92,12 +92,12 @@ for (const viewport of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
     await expect(third.getByRole('combobox', { name: 'Finger for C, string 5' })).toHaveValue('4');
     // Reset in the walk: the suggestion again, here and, followed, in the other tab.
     await tab(third, 'Position walk');
-    await expect(current(third)).toContainText('C · Left hand 3');
+    await expect(current(third)).toContainText('C · Fretting hand 3');
     await third.getByRole('button', { name: 'Edit fingering' }).click();
     await third.getByRole('button', { name: 'Reset to suggested' }).click();
-    await expect(current(third)).toContainText('C · Left hand 2');
+    await expect(current(third)).toContainText('C · Fretting hand 2');
     await expect(third.getByRole('button', { name: 'Reset to suggested' })).toBeDisabled();
-    await expect(current(otherSheet)).toContainText('C · Left hand 2');
+    await expect(current(otherSheet)).toContainText('C · Fretting hand 2');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fermata-fingering-v1')!).state.overrides as Record<string, number>);
     expect(Object.keys(saved).some((k) => k.includes('|position-walk|'))).toBe(false);
     expect(Object.values(saved).sort()).toEqual([Number(chosen), 4].sort());
@@ -122,7 +122,7 @@ test('M37: a finger already on another fret at the same instant is not offered, 
   // The neck: E is string 4 (row 2), fret 2. One tap: 2 → 4.
   await sheet.getByTestId('practice-neck').locator('[data-string-row="2"][data-fret="2"]').click();
   await expect(e).toHaveValue('4');
-  await expect(current(sheet)).toContainText('E · Left hand 4');
+  await expect(current(sheet)).toContainText('E · Fretting hand 4');
   await expect(sheet.getByTestId('practice-clash')).toHaveCount(0);
   await context.close();
 });
@@ -150,7 +150,7 @@ test('M39: the stroke keeps the step and the tempo, paused and while playing, bo
   await tempo.selectOption('60');
   for (let i = 1; i < 7; i++) await next(sheet).click();
   await expect(current(sheet)).toContainText('7 of 29');
-  await expect(current(sheet)).toContainText('B · Left hand 0 · string 2 fret 0');
+  await expect(current(sheet)).toContainText('B · Fretting hand 0 · string 2 fret 0');
   for (const stroke of ['apoyando', 'tirando']) {
     await sheet.getByRole('radio', { name: stroke }).click();
     await expect(current(sheet)).toContainText('7 of 29');
@@ -174,17 +174,17 @@ test('M39: the stroke keeps the step and the tempo, paused and while playing, bo
 test('M41: B major (p+a) i m i names the barré and its strings, printed and spoken, on every stroke of the bar that holds it', async ({ browser }) => {
   for (const viewport of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
     const { context, sheet } = await open(browser, { ...viewport, key: B });
-    await tab(sheet, 'Right hand');
+    await tab(sheet, 'Plucking hand');
     await sheet.getByTestId('practice-pattern').selectOption('p+a-i-m-i');
-    await expect(current(sheet)).toContainText('p · B · Left hand 1 · string 5 fret 2 · Partial barré');
-    await expect(current(sheet)).toContainText('a · F♯ · Left hand 1 · string 1 fret 2 · Partial barré');
+    await expect(current(sheet)).toContainText('p · B · Fretting hand 1 · string 5 fret 2 · Partial barré');
+    await expect(current(sheet)).toContainText('a · F♯ · Fretting hand 1 · string 1 fret 2 · Partial barré');
     await expect(sheet.getByTestId('practice-barre')).toHaveText('Barré: finger 1 across strings 1 to 5, fret 2');
     await expect(sheet.locator('.practice-event').first()).toHaveAttribute('aria-label', 'Step 1: B + F#. Barré: finger 1 across strings 1 to 5, fret 2');
     // Step 2 plucks string 3 at fret 4: the index stays down, so the line and the step's name stay; its note has no barré word.
     await expect(sheet.locator('.practice-event').nth(1)).toHaveAttribute('aria-label', 'Step 2: B. Barré: finger 1 across strings 1 to 5, fret 2');
     await next(sheet).click();
     await expect(sheet.getByTestId('practice-barre')).toHaveText('Barré: finger 1 across strings 1 to 5, fret 2');
-    await expect(current(sheet)).toContainText(/i · B · Left hand \d · string 3 fret 4/);
+    await expect(current(sheet)).toContainText(/i · B · Fretting hand \d · string 3 fret 4/);
     await expect(current(sheet)).not.toContainText('Partial barré');
     await context.close();
   }
@@ -205,7 +205,7 @@ test('M40: what the app hands the voice sounds one note per string at a time (C 
       startNote: () => true, stopNote: () => {}, setVolume: () => {}, resume: () => Promise.resolve(), cancelScheduled: () => {},
     });
   });
-  await tab(sheet, 'Right hand');
+  await tab(sheet, 'Plucking hand');
   await sheet.getByTestId('practice-pattern').selectOption('p-i-m-i');
   await sheet.getByRole('combobox', { name: 'Tempo' }).selectOption('60');
   await sheet.getByRole('button', { name: '▶ Play' }).click();
