@@ -370,6 +370,7 @@
     "somethingWentWrong": "Algo ha ido mal",
     "unexpectedError": "Se ha producido un error inesperado.",
     "viewError": "Esta vista ha encontrado un error.",
+    "slow": "Esto está tardando más de lo habitual.",
     "resetViewSettings": "Restablecer la vista (conserva tu progreso)",
     "resetAppData": "Restablecer datos de la aplicación — borra el progreso guardado",
     "resetAsk": "Esto borra todo lo guardado en este navegador: el curso, las lecciones de teoría, lo que recuerda el Quiz, tus digitaciones de guitarra y los ajustes. No se puede deshacer.",
