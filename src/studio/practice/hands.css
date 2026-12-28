@@ -119,8 +119,8 @@
 /* The lowest phone held sideways: the whole hand, down to the wrist. */
 @media (max-height: 340px) {
   .ft-hand {
-    width: 222px;
-    margin-top: 6px;
+    width: 220px;
+    margin-top: 4px;
   }
 }
 /* A phone with little room: the picture gives way first, then the rows, which a finger still finds. */

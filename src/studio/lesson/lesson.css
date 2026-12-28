@@ -2310,6 +2310,43 @@
     height: calc(46px + env(safe-area-inset-bottom));
   }
 }
+/* The smallest phone there is, held sideways (568 × 320): a narrow column, and no height for a second line in it. */
+@media (max-height: 330px) and (min-width: 555px) and (max-width: 640px) {
+  .ft-frame.ft-lesson {
+    --q: 21px;
+  }
+  .ft-lesson .ft-copy {
+    font-size: 12px;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+  .ft-lesson .ft-paper:not([data-size='big']) {
+    padding-block: 0;
+  }
+  .ft-lesson[data-step] .ft-piano {
+    max-height: max(112px, calc((50cqw - 22px) / var(--keys, 8) * 6.4));
+  }
+  .ft-lesson .ft-pads:not([data-timed]) {
+    margin-top: 6px;
+    & button {
+      min-height: 46px;
+    }
+  }
+  .ft-lesson .ft-pads[data-timed] button {
+    font-size: 27px;
+  }
+  .ft-lesson .ft-drums .ft-drum {
+    --skin: 100px;
+  }
+  .ft-lesson .ft-fifths:not([data-big]) {
+    height: 141px;
+  }
+  .ft-lesson[data-step] .ft-choices:not([data-rows], [data-four]) button {
+    padding: 2px 3px;
+    font-size: 15.5px;
+    line-height: 1.05;
+  }
+}
 /*
  * Large text, which a phone or a browser can be set to. Measured in the size of the text itself: at the usual one no
  * phone held upright is as narrow as 17 of it, and none held sideways as narrow as 24.
