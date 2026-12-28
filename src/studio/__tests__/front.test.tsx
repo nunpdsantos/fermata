@@ -478,6 +478,7 @@ describe('home', () => {
       // The review is not of the same day: a song is, and then there is more for whoever wants it.
       if (i === 1) {
         expect(document.querySelector('.ft-overline')!.textContent).toContain('Song');
+        localStorage.clear();
         act(() => useFront.setState({ today: null }));
       }
     }
@@ -523,7 +524,9 @@ describe('home', () => {
       performed('joy');
       openHome();
     });
-    expect(screen.getByText(/You ended it with/).textContent).toBe('You ended it with Ode to Joy, first half.');
+    expect(screen.getByText(/You ended it with/).textContent).toBe(
+      'You ended it with Ode to Joy, first half.',
+    );
     expect(calls()).toBe(1);
     expect(JSON.parse(localStorage.getItem(FRONT_KEY)!).concerts).toEqual({ 1: 'joy' });
     await click('Go on to grade 2');

@@ -346,7 +346,8 @@ export default function Songs() {
   const song = duet ? undefined : same(songs);
   const shown = (duet ?? song)?.id;
   useEffect(() => {
-    if (shown && shown !== id) showSong(shown);
+    // One written for the other instrument alone: the list is on screen, and it is what is open.
+    if (id && id !== 'list' && id !== shown) showSong(shown ?? 'list');
   }, [shown, id]);
   if (song) return <Whole key={song.id} song={song} />;
   if (duet) return <PieceForTwo key={duet.id} piece={duet} shelf={shelfOf(duet.id, duets)} />;

@@ -4,7 +4,7 @@ import { frontIn, levelIn, songIn, tuneIn } from '../../state/bootView';
 import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
-import { closeLesson, openLesson, partOf, useLesson } from '../lesson/place';
+import { closeLesson, followLessons, openLesson, partOf, useLesson } from '../lesson/place';
 import { exploreFromMap, showPath, useStudio } from '../session';
 import {
   GRADES,
@@ -222,7 +222,8 @@ function initial(): Front {
     /* Private browsing, or not ours: from the beginning. */
   }
   front.past ||= !newcomer;
-  front.placing = placedAt() !== null;
+  // A lesson that is open was asked for after it.
+  front.placing = placedAt() !== null && !useLesson.getState().open;
   // A song opened by its link is a newcomer's own choice, also after a reload: the first tune waits at home.
   front.tune = !front.past && !front.song && !front.placing;
   const url = new URL(location.href);
@@ -258,35 +259,61 @@ function initial(): Front {
     const way = song.startsWith('thumb-') ? 'guitar' : song.startsWith('hands-') ? 'piano' : instrument;
     if (way !== instrument) setInstrument(way);
   }
+  // Left for something else, it does not come back over that.
+  if (!front.placing) placeAt(null);
   return front;
 }
+const linked = isSong(songIn(location.search));
 export const useFront = create<Front>(() => initial());
-const keep = (change: Partial<Front>) => {
-  useFront.setState({ ...change, ...(change.level !== undefined && { settled: change.level }) });
-  const now = useFront.getState();
-  const { settled, last, passed, left, practice, chords, song, places, parts, mine, today } = now;
+/** What is kept, as it stands now: another tab may have written it. Nothing, where it cannot be read. */
+const readFront = (): Record<string, unknown> => {
   try {
-    // Another tab may have played, or practised, since this one was opened: what is done stays done.
-    const saved = JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}') ?? {};
-    const kept = practised(saved.steps);
+    return JSON.parse(localStorage.getItem(FRONT_KEY) ?? '{}') ?? {};
+  } catch {
+    return {};
+  }
+};
+/** The day as it stands: another tab may have gone on with it, or begun the next one. */
+const dayKept = (saved = readFront()): Day | null => {
+  const { today } = useFront.getState();
+  const kept = readDay(saved.today);
+  return kept && !(today && today.day > kept.day) ? kept : today;
+};
+/** What is done stays done: here, and in another tab since this one was opened. */
+const joined = (saved: Record<string, unknown>) => {
+  const now = useFront.getState();
+  const songs = Array.isArray(saved.known) ? saved.known : [];
+  const known = (Object.keys(EARNED) as SongId[]).filter(
+    (id) => now.known.includes(id) || songs.includes(id),
+  );
+  const beat = Array.isArray(saved.timed) ? saved.timed : songs;
+  const timed = known.filter((id) => now.timed.includes(id) || beat.includes(id));
+  const gone = Array.isArray(saved.passed) ? saved.passed : [];
+  const passed = OWN_IDS.filter((id) => now.passed.includes(id) || gone.includes(id));
+  const kept = practised(saved.steps);
+  const steps: Kept = { ...kept };
+  for (const [id, times] of Object.entries(now.steps) as [OwnId, number][])
+    steps[id] = Math.max(times, kept[id] ?? 0);
+  // Done in two tabs, the later day counts.
+  const when: Record<string, readonly [number, number]> = { ...readWhen(saved.when) };
+  for (const [id, at] of Object.entries(now.when)) if (!(when[id]?.[0] > at[0])) when[id] = at;
+  const concerts = { ...readConcerts(saved.concerts), ...now.concerts };
+  return { known, timed, passed, steps, when, concerts };
+};
+const keep = (change: Partial<Front>) => {
+  const saved = readFront();
+  // Whoever changes the day has read it first (`dayKept`).
+  const today = change.today ?? dayKept(saved);
+  useFront.setState({ ...change, today, ...(change.level !== undefined && { settled: change.level }) });
+  const now = useFront.getState();
+  const { settled, last, left, practice, chords, song, places, parts, mine } = now;
+  try {
+    const { known, timed, passed, steps, when, concerts } = joined(saved);
     const played = now.played || saved.played === true;
     const past = now.past || played || saved.past === true;
     // Of the same go in two tabs, the one that is further; a new go begins at 0.
     const there = typeof saved.note === 'number' ? saved.note : 0;
     const note = now.played || !played ? (now.note && !now.played ? Math.max(now.note, there) : now.note) : 0;
-    const songs = Array.isArray(saved.known) ? saved.known : [];
-    const known = (Object.keys(EARNED) as SongId[]).filter(
-      (id) => now.known.includes(id) || songs.includes(id),
-    );
-    const beat = Array.isArray(saved.timed) ? saved.timed : songs;
-    const timed = known.filter((id) => now.timed.includes(id) || beat.includes(id));
-    const steps: Kept = { ...kept };
-    for (const [id, times] of Object.entries(useFront.getState().steps) as [OwnId, number][])
-      steps[id] = Math.max(times, kept[id] ?? 0);
-    const concerts = { ...readConcerts(saved.concerts), ...now.concerts };
-    // Done in two tabs, the later day counts.
-    const when: Record<string, readonly [number, number]> = { ...readWhen(saved.when) };
-    for (const [id, at] of Object.entries(now.when)) if (!(when[id]?.[0] > at[0])) when[id] = at;
     localStorage.setItem(
       FRONT_KEY,
       JSON.stringify({
@@ -341,6 +368,26 @@ export const partsOf = (id: PracticeId) => useFront.getState().parts[own(id)] ??
 const KEPT = ['practice', 'left', 'note', 'chords', 'song', 'places', 'parts', 'mine'] as const;
 useFront.subscribe((s, was) => {
   if (KEPT.some((k) => s[k] !== was[k])) keep({});
+});
+// What was asked for by its link is still open after a reload.
+if (linked) keep({});
+/** Come back to, this tab goes on from what was done in others meanwhile. It only reads: the last one played in is the one a reload opens. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  followLessons();
+  const saved = readFront();
+  const { level, settled, last, played, past } = useFront.getState();
+  const at = Object.keys(saved).length ? savedLevel(saved) : settled;
+  useFront.setState({
+    ...joined(saved),
+    today: dayKept(saved),
+    played: played || saved.played === true,
+    past: past || saved.played === true || saved.past === true,
+    settled: at,
+    // Another grade on screen is being looked at.
+    level: level === settled ? at : level,
+    last: COURSE.find((l) => l.open === saved.last)?.open ?? last,
+  });
 });
 export const finishTune = () => {
   if (!useFront.getState().played) {
@@ -423,7 +470,7 @@ export function learner(): Learner {
 }
 /** Today's things, of every grade that was open today, changed. */
 function change(to: (things: readonly Thing[], grade: Grade) => readonly Thing[]) {
-  const { today } = useFront.getState();
+  const today = dayKept();
   if (today?.day !== dayOf()) return;
   const of = Object.fromEntries(
     Object.entries(today.of).map(([g, things]) => [g, to(things, Number(g) as Grade)]),
@@ -436,11 +483,18 @@ const tick = (kind: Kind, id: string) => {
   const grade = lesson ? LEVELS[lesson.level].grade : PRACTICES.find((s) => s.id === id)?.grade;
   change((things, g) => ticked(things, kind, id, now, g === grade));
 };
+/** Today's things, as another tab has made them, or made now. */
+export function openToday() {
+  const today = dayKept();
+  if (today?.day === dayOf() && today.of[LEVELS[useFront.getState().level].grade])
+    useFront.setState({ today });
+  else makeToday();
+}
 /** Today's things for the grade on screen, made: the first time it is seen that day, or for whoever wants more. */
 export function makeToday() {
   const day = dayOf();
-  const { today, level } = useFront.getState();
-  const { grade } = LEVELS[level];
+  const today = dayKept();
+  const { grade } = LEVELS[useFront.getState().level];
   const things = plan(learner(), day);
   keep({ today: { day, of: { ...(today?.day === day && today.of), [grade]: things } } });
   return things;
@@ -585,7 +639,8 @@ export const songPlayed = (id: SongId, beat = true, slips = 0) => {
 export const performed = (id: SongId) => {
   const grade = gradeOf(id);
   if (!concertDue(grade)) return;
-  const { concerts, today } = useFront.getState();
+  const { concerts } = useFront.getState();
+  const today = dayKept();
   // That was the day: what there still is after the last grade begins tomorrow.
   keep({
     concerts: { ...concerts, [grade]: id },

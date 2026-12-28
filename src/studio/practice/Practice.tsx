@@ -95,7 +95,10 @@ export function Practice({ id, player, screens, parts, own, needs }: Props) {
   const counted = useRef(false);
   /** How often it went wrong: that is when it comes back (front/dayPlan.ts). */
   const slips = useRef(unfinished.get(id) ?? 0);
-  const slip = useCallback(() => void unfinished.set(id, ++slips.current), [id]);
+  const slip = useCallback(() => {
+    // Played on after it was counted: that is nobody's next time.
+    if (!counted.current) unfinished.set(id, ++slips.current);
+  }, [id]);
   const [played, setPlayed] = useState<readonly number[]>(() => {
     const was = partsOf(id);
     return must.filter((i) => (was >> i) & 1);

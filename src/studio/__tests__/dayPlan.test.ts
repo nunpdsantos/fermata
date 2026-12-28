@@ -203,13 +203,49 @@ describe('after the last grade', () => {
   it('a song played with the beat comes back: after a week, or sooner if it did not go at the first try', () => {
     expect(songKept(undefined, DAY, 0)).toEqual([DAY, 2]);
     expect(songKept(undefined, DAY, 2)).toEqual([DAY, 1]);
-    const [id] = (Object.keys(EARNED) as SongId[]).filter((id) => gradeOf(id) === 5 && !/^(hands|thumb)-/.test(id));
+    const [id] = (Object.keys(EARNED) as SongId[]).filter(
+      (id) => gradeOf(id) === 5 && !/^(hands|thumb)-/.test(id),
+    );
     const who: Learner = { ...all, known: [id], timed: [id], days: { [id]: [DAY - 7, 2] } };
     const song = (day: number) => plan(who, day).find((t) => t.slot === 'song')!.id;
     // One day in three is for one of those; the others for what is new.
     const days = [0, 1, 2].map((i) => song(DAY + i));
     expect(days.filter((x) => x === id)).toHaveLength(1);
     expect(plan({ ...who, days: { [id]: [DAY - 3, 2] } }, DAY + 1).some((t) => t.id === id)).toBe(false);
+  });
+  it('never has the same thing twice', () => {
+    const songs = Object.keys(EARNED) as SongId[];
+    const days = Object.fromEntries(songs.map((id) => [id, [DAY, 0] as const]));
+    for (const grade of GRADES) {
+      const lessons = COURSE.filter((l) => LEVELS[l.level].grade <= grade).length;
+      const own = STEPS.filter((s) => s.grade === grade);
+      for (const a of own)
+        for (const b of own) {
+          const who = learner(lessons, {
+            level: COURSE[lessons - 1].level,
+            known: songs,
+            timed: songs,
+            days,
+          });
+          const steps = Object.fromEntries(
+            Object.entries(who.steps).filter(([id]) => id !== a.id && id !== b.id),
+          );
+          const when = Object.fromEntries(Object.keys(steps).map((id) => [id, [DAY, 0] as const]));
+          const ids = plan({ ...who, steps, when }, DAY).flatMap((t) => t.id ?? []);
+          expect(new Set(ids).size, `${a.id}, ${b.id}: ${ids}`).toBe(ids.length);
+        }
+    }
+  });
+  it('one played before anybody wrote down when comes back too, after those with a day', () => {
+    const [a, b] = (Object.keys(EARNED) as SongId[]).filter(
+      (id) => gradeOf(id) === 5 && !/^(hands|thumb)-/.test(id),
+    );
+    const every = Object.keys(EARNED) as SongId[];
+    const song = (who: Learner) =>
+      [0, 1, 2].map((i) => plan(who, DAY + i).find((t) => t.slot === 'song')?.id);
+    expect(song({ ...all, known: every, timed: every }).every(Boolean)).toBe(true);
+    const back = song({ ...all, known: [a, b], timed: [a, b], days: { [b]: [DAY - 9, 2] } });
+    expect([back.includes(b), back.includes(a)]).toEqual([true, false]);
   });
   it('an earlier grade has no such days: the next one is there', () => {
     const level = LEVELS.findIndex((l) => l.grade === 2);
@@ -250,6 +286,11 @@ describe('what was saved', () => {
       day: DAY,
       of: {},
     });
+    // The day of a grade's last piece has nothing more in it; an exercise is no song.
+    expect(readDay({ day: DAY, of: { 5: [] } })).toEqual({ day: DAY, of: { 5: [] } });
+    expect(readDay({ day: DAY, of: { 1: [{ slot: 'song', id: 'read.five' }] } })!.of).toEqual({});
+    expect(readDay({ day: DAY, of: { 1: [{ slot: 'warm', id: 'joy' }] } })!.of).toEqual({});
+    expect(readDay({ day: DAY, of: { 1: [{ slot: 'again', id: 'joy' }] } })!.of[1]).toHaveLength(1);
     expect(readWhen({ 'read.five': [DAY, 2], 'gone.now': [DAY, 0], 'read.four': [DAY, 9] })).toEqual({
       'read.five': [DAY, 2],
     });

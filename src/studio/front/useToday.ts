@@ -6,7 +6,7 @@ import { useStepName } from '../practice/useSteps';
 import { useWords } from '../words';
 import { COURSE, FOR_PLAYERS, LEVELS, type SongId } from './course';
 import { DUETS } from './duets';
-import { beatIsNext, begin, learner, makeToday, openPractice, showSong, useCourse, useFront } from './front';
+import { beatIsNext, begin, learner, openPractice, openToday, showSong, useCourse, useFront } from './front';
 import { ODE } from './ode';
 import { dayOf, plan, rowsOf, type Row } from './dayPlan';
 import { SONGS } from './tunes';
@@ -30,7 +30,7 @@ export function useToday(): Row[] {
   const instrument = useAppStore((s) => s.instrument);
   const kept = front.today?.day === day ? front.today.of[grade] : undefined;
   useEffect(() => {
-    if (!kept) makeToday();
+    if (!kept) openToday();
   }, [kept, grade, day]);
   return useMemo(() => {
     const now = learner();

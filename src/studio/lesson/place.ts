@@ -105,15 +105,16 @@ const ids = Object.keys(LESSONS) as LessonId[];
 /** Every lesson at its beginning. */
 export const unplayed = () =>
   Object.fromEntries(ids.map((id) => [id, { step: 0, runs: 0 }])) as Record<LessonId, Place>;
+const placeOf = (id: LessonId, saved: unknown): Place => {
+  const place = readPlace(saved);
+  return { ...place, step: place.step < LESSONS[id].length ? place.step : 0 };
+};
 function initial(): Lessons {
   const lessons: Lessons = { open: null, at: unplayed() };
   try {
     const v = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}');
     lessons.open = ids.find((id) => id === v.open) ?? null;
-    for (const id of ids) {
-      const place = readPlace(v.at?.[id]);
-      lessons.at[id] = { ...place, step: place.step < LESSONS[id].length ? place.step : 0 };
-    }
+    for (const id of ids) lessons.at[id] = placeOf(id, v.at?.[id]);
   } catch {
     /* Private browsing, or not ours: from the beginning. */
   }
@@ -138,13 +139,21 @@ const written = ({ step, runs, done, did, screens, note, guitar, left }: Place) 
   ...(left && { left }),
   ...(note && { note, ...(guitar && { guitar }) }),
 });
+/** The places as they are kept now; none, where they cannot be read. */
+const readKept = (): Record<string, unknown> | undefined => {
+  try {
+    return JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
+  } catch {
+    return undefined;
+  }
+};
 /**
  * Another tab may have gone on with other lessons since this one was opened:
  * only what has just changed here is written over what is kept.
  */
 const save = ({ open, at }: Lessons, was?: Lessons) => {
   try {
-    const kept = JSON.parse(localStorage.getItem(LESSON_KEY) ?? '{}')?.at;
+    const kept = readKept();
     const all = ids.map((id) => {
       if (kept?.[id] && at[id] === was?.at[id]) return [id, written(readPlace(kept[id]))];
       const other = readPlace(kept?.[id]);
@@ -157,7 +166,23 @@ const save = ({ open, at }: Lessons, was?: Lessons) => {
   }
 };
 if (useLesson.getState().open) save(useLesson.getState());
-useLesson.subscribe(save);
+let saving = useLesson.subscribe(save);
+/** What other tabs did meanwhile, but in the lesson that is open here. Nothing is written: `open` is each tab's own. */
+export function followLessons() {
+  const kept = readKept();
+  if (!kept) return;
+  saving();
+  const { open, at } = useLesson.getState();
+  const others = ids
+    .filter((id) => id !== open && kept[id])
+    .map((id) => {
+      const place = placeOf(id, kept[id]);
+      const done = place.done || at[id].done;
+      return [id, { ...place, runs: Math.max(place.runs, at[id].runs), ...(done && { done }) }];
+    });
+  useLesson.setState({ at: { ...at, ...Object.fromEntries(others) } });
+  saving = useLesson.subscribe(save);
+}
 
 export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
 /** Changes the place in the lesson that is open. */

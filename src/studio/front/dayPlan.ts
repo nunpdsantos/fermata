@@ -207,12 +207,18 @@ function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
   ];
   return [...new Set(all)].filter((id) => isFor(id, way));
 }
-/** A song played before, of this grade or the one below, whose time to come back has come: the one that has waited longest. */
+/**
+ * A song played before, of this grade or the one below, whose time to come back has come: the one that has waited longest.
+ * One played before release 43 wrote down when has waited least, as an exercise has.
+ */
 function returning({ level, timed, way, days = {} }: Learner, day: number): SongId | undefined {
   const { grade } = LEVELS[level];
-  const over = (id: SongId) => day - days[id]![0] - SPACES[days[id]![1]];
+  const over = (id: SongId) => {
+    const at = days[id];
+    return at ? day - at[0] - SPACES[at[1]] : -1;
+  };
   return timed
-    .filter((id) => days[id] && isFor(id, way) && gradeOf(id) >= grade - 1 && over(id) >= 0)
+    .filter((id) => isFor(id, way) && gradeOf(id) >= grade - 1 && (!days[id] || over(id) >= 0))
     .sort((a, b) => over(b) - over(a))[0];
 }
 /** One day in three the song is one that comes back, unless another was left half-way. */
@@ -291,7 +297,7 @@ export function plan(learner: Learner, day: number): Thing[] {
   const place = () => things.length - (song ? 1 : 0);
   const more = ahead(learner, FEW).length - 1;
   for (let i = 0; i < more && things.length < FEW; i++) things.splice(place(), 0, { slot: 'lesson' });
-  let then: Practised = owed ? { ...steps, [owed.id]: 1 } : steps;
+  let then: Practised = { ...steps, ...(owed && { [owed.id]: 1 }), ...(hand && { [hand.id]: 1 }) };
   while (!next && things.length < FEW) {
     const next = practiceNow(grade, last, then, passed, done);
     if (!next) break;
@@ -350,16 +356,21 @@ export interface Day {
 export function readDay(saved: unknown): Day | null {
   const { day, of } = (saved ?? {}) as { day?: unknown; of?: unknown };
   if (!Number.isInteger(day) || !of || typeof of !== 'object') return null;
+  const song = (id: unknown) => typeof id === 'string' && Object.hasOwn(EARNED, id);
+  const step = (id: unknown) => PRACTICES.some((s) => s.id === id);
   const known = (slot: Slot, id: unknown) =>
     slot === 'lesson'
       ? COURSE.some((l) => l.open === id)
-      : PRACTICES.some((s) => s.id === id) || (typeof id === 'string' && Object.hasOwn(EARNED, id));
+      : slot === 'song'
+        ? song(id)
+        : step(id) || (slot === 'again' && song(id));
   const good = (t: Thing) =>
     SLOTS.includes(t?.slot) &&
     (t.id === undefined ? !t.done && (t.slot === 'lesson' || t.slot === 'with') : known(t.slot, t.id));
   const grades = GRADES.flatMap((g) => {
     const things = (of as Record<string, unknown>)[g];
-    return Array.isArray(things) && things.length && things.every(good)
+    // None at all is a day too: that of the piece a grade ends with.
+    return Array.isArray(things) && things.every(good)
       ? [[g, things.map(({ slot, id, done }) => ({ slot, ...(id && { id }), ...(done && { done: true }) }))]]
       : [];
   });

@@ -1,8 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useAppStore } from '../../state/store';
-import { useFront } from '../front/front';
-import { goToStep, LESSONS, openLesson, type LessonId } from '../lesson/place';
+import { setMic, useMic } from '../../services/microphone/micSwitch';
+import { closePractice, openHome, openPractice, showSong, useFront } from '../front/front';
+import { closeLesson, goToStep, LESSONS, openLesson, type LessonId } from '../lesson/place';
 import { setStudio } from '../session';
 import { all, choices, heading, press, reset } from './helpers/lessonDriver';
 
@@ -53,6 +54,30 @@ describe('Another instrument in the middle of a screen', () => {
     expect(count()).toMatch(/ 2 \/ 15$/);
     act(() => useAppStore.setState({ instrument: 'guitar' }));
     expect(count()).toMatch(/ 2 \/ 15$/);
+  });
+});
+
+describe('The microphone', () => {
+  reset();
+  it('goes off where nothing is played: on the lists as at home', async () => {
+    const on = () => useMic.getState().state.kind;
+    act(closeLesson);
+    act(() => openPractice('hand.own'));
+    setStudio({ path: 'learn' });
+    useFront.setState({ played: true, past: true, tune: false, drills: true });
+    render(<StudioView />);
+    await screen.findByRole('heading', { level: 1 });
+    act(() => setMic({ kind: 'on', heard: null }));
+    expect(on()).toBe('on');
+    act(() => closePractice());
+    expect(on()).toBe('off');
+    act(() => showSong('joy'));
+    act(() => setMic({ kind: 'on', heard: null }));
+    act(() => showSong('star'));
+    expect(on()).toBe('on');
+    act(() => showSong('list'));
+    expect(on()).toBe('off');
+    act(() => openHome());
   });
 });
 

@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
 import { useInstall } from '../../hooks/usePWA';
-import { micOff } from '../../services/microphone/micSwitch';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
@@ -35,8 +33,6 @@ export default function Home() {
   const players = useForPlayers();
   const install = useInstall();
   useFilled();
-  // Nothing here can use a played note: the microphone is on only for playing.
-  useEffect(() => micOff(), []);
   const doors: readonly [string, () => void][] = [
     [w('Lessons', 'Aulas', 'Lecciones'), () => showCourse(true)],
     [w('Exercises', 'Exercícios', 'Ejercicios'), () => showDrills(true)],

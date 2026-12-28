@@ -14,7 +14,19 @@ import { FEELS } from '../lesson/pulse';
 import { PACES } from '../lesson/staff';
 import { setStudio, useStudio } from '../session';
 import { midi } from '../music';
-import { all, audio, click, copy, heading, heard, looks, perform, press, reset, up } from './helpers/lessonDriver';
+import {
+  all,
+  audio,
+  click,
+  copy,
+  heading,
+  heard,
+  looks,
+  perform,
+  press,
+  reset,
+  up,
+} from './helpers/lessonDriver';
 
 vi.mock('../../core/services/audio', async (original) =>
   (await import('./helpers/lessonDriver')).quiet(await original()),
@@ -253,12 +265,9 @@ describe('a song', () => {
     expect(kept().songs).toBeUndefined();
   });
   it('known and not yet played with the beat, it opens there; one of today’s leads home when it is done', async () => {
-    const day = dayOf();
-    useFront.setState({
-      known: ['star'],
-      timed: [],
-      today: { day, of: { 0: [{ slot: 'play', kind: 'song', id: 'star' }] } },
-    } as never);
+    localStorage.clear();
+    const today = { day: dayOf(), of: { 1: [{ slot: 'song', id: 'star' }] } } as const;
+    useFront.setState({ known: ['star'], timed: [], today });
     open('star');
     expect(document.querySelector('.ft-overline')!.textContent).toBe('With the beat');
     await perform('Start', song('star'), PACES[0]);

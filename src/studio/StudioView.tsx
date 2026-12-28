@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { ViewLoadingFallback } from '../components/ViewSlot';
+import { micOff } from '../services/microphone/micSwitch';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { useAppStore } from '../state/store';
@@ -20,7 +21,19 @@ import { COURSE, LEVELS } from './front/course';
 import { APART } from './lesson/apart';
 import { InCourse } from './lesson/neck';
 import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
-import { isTwo, PRACTICES, skillOf, type AnswerStep, type BuildStep, type EarStep, type Grade, type HandStep, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
+import {
+  isTwo,
+  PRACTICES,
+  skillOf,
+  type AnswerStep,
+  type BuildStep,
+  type EarStep,
+  type Grade,
+  type HandStep,
+  type ReadStep,
+  type RhythmStep,
+  type SingStep,
+} from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
@@ -210,6 +223,11 @@ export default function StudioView() {
       : path === 'explore' && !tools
         ? Playground
         : null;
+  /** Something is played there: home and the lists cannot use a note, and the microphone is on only for playing. */
+  const playing = path !== 'learn' || !!open || !!practice || placing || tune || (!!song && song !== 'list');
+  useEffect(() => {
+    if (!playing) micOff();
+  }, [playing]);
   // Chords searched for are shown by the full Explore, which takes the request once it is on screen.
   const asked = useProgressionRequest() !== null && !!Screen;
   useEffect(() => {
@@ -229,9 +247,16 @@ export default function StudioView() {
   // A name too long for the corner is left out: half of it would be untrue of half the exercises.
   const skillName = own && !own.short ? own.name : undefined;
   /** Where in the course this screen is, said in its corner. */
-  const where = path !== 'learn' ? '' : open
-    ? level ? `${grade(level.grade)} · ${w(...level.name)}` : ''
-    : step ? grade(step.grade) + (skillName ? ` · ${w(...skillName)}` : '') : '';
+  const where =
+    path !== 'learn'
+      ? ''
+      : open
+        ? level
+          ? `${grade(level.grade)} · ${w(...level.name)}`
+          : ''
+        : step
+          ? grade(step.grade) + (skillName ? ` · ${w(...skillName)}` : '')
+          : '';
   return Screen ? (
     <Suspense fallback={<ViewLoadingFallback quiet />}>
       <Where value={where}>

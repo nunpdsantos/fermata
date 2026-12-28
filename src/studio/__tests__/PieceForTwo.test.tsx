@@ -190,7 +190,7 @@ describe('a piece for two hands', () => {
     cleanup();
     open('hands-minor');
     await change('guitar');
-    expect(heading()).toBe('Pick a song');
+    expect([useFront.getState().song, heading()]).toEqual(['list', 'Pick a song']);
     expect(screen.queryByText('Minuet in G minor (Petzold)')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Both hands' })).toBeNull();
   });

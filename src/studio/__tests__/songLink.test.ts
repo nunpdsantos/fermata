@@ -26,10 +26,13 @@ describe("a song's own address", () => {
     });
     // It is said once: a reload is not sent there again.
     expect(location.search).toBe('?utm=x');
-    expect(localStorage.getItem(FRONT_KEY)).toBeNull();
+    // But it is still open, and nothing else is written down.
+    const kept = () => JSON.parse(localStorage.getItem(FRONT_KEY)!);
+    expect(kept()).toMatchObject({ played: false, song: id });
+    expect(await openAt('/', kept())).toMatchObject({ song: id, tune: false, played: false });
     const saved = { played: true, level: 2, steps: { 'read.five': 1 } };
     expect(await openAt(`/?song=${id}`, saved)).toMatchObject({ song: id, played: true, level: 2 });
-    expect(JSON.parse(localStorage.getItem(FRONT_KEY)!)).toEqual(saved);
+    expect(kept()).toMatchObject({ ...saved, song: id });
   });
   it('of a piece for one instrument opens on that one, and of a tune on whichever they have', async () => {
     const at = async (id: string) => {
@@ -55,6 +58,86 @@ describe('the address of "Find my level"', () => {
       placing: true,
       song: null,
     });
+  });
+});
+
+describe('"Find my level", left for something else', () => {
+  it('does not come back over what was asked for after it', async () => {
+    const { placeAt, placedAt } = await import('../front/front');
+    for (const url of ['/?song=joy', '/?try=tune', '/?try=start', '/?try=five']) {
+      placeAt({ grade: 2, read: null });
+      expect((await openAt(url)).placing, url).toBe(false);
+      expect(placedAt(), url).toBeNull();
+    }
+    placeAt({ grade: 2, read: null });
+    expect((await openAt('/')).placing).toBe(true);
+    placeAt(null);
+  });
+});
+
+describe('two tabs of the course', () => {
+  const day = [{ slot: 'warm', id: 'hand.sit' }, { slot: 'lesson' }] as const;
+  /** This tab, and what another writes after it was opened. */
+  async function beside(mine: object, theirs: object) {
+    const { dayOf } = await import('../front/dayPlan');
+    const today = dayOf();
+    await openAt('/', { played: true, today: { day: today, of: { 1: day } }, ...mine });
+    const other = {
+      played: true,
+      today: { day: today, of: { 1: [{ ...day[0], done: true }, day[1]] } },
+      ...theirs,
+    };
+    localStorage.setItem(FRONT_KEY, JSON.stringify(other));
+    return {
+      ...(await import('../front/front')),
+      today,
+      kept: () => JSON.parse(localStorage.getItem(FRONT_KEY)!),
+    };
+  }
+  it('what was done today in one stays done when the other opens a song', async () => {
+    const { showSong, useFront, kept } = await beside({}, {});
+    showSong('joy');
+    expect(kept().today.of[1][0]).toMatchObject({ id: 'hand.sit', done: true });
+    expect(useFront.getState().today!.of[1]![0]).toMatchObject({ done: true });
+  });
+  it('a tab left open overnight takes the day the other has made', async () => {
+    const { openToday, today, kept, useFront } = await beside({}, {});
+    useFront.setState({ today: { day: today - 1, of: { 1: day } } });
+    openToday();
+    expect(useFront.getState().today).toMatchObject({ day: today, of: { 1: [{ done: true }, {}] } });
+    expect(kept().today.of[1][0].done).toBe(true);
+  });
+  it('come back to, it knows what was done meanwhile, and writes nothing', async () => {
+    const theirs = {
+      steps: { 'read.five': 2 },
+      known: ['joy'],
+      timed: ['joy'],
+      passed: ['read.octave'],
+      song: 'star',
+    };
+    const { useFront } = await beside({ steps: { 'read.five': 1 } }, theirs);
+    const { LESSON_KEY } = await import('../courseSave');
+    const { useLesson } = await import('../lesson/place');
+    const lessons = JSON.stringify({ open: 'key', at: { five: { step: 0, runs: 1, done: true } } });
+    localStorage.setItem(LESSON_KEY, lessons);
+    const before = localStorage.getItem(FRONT_KEY);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(useFront.getState()).toMatchObject({
+      steps: { 'read.five': 2 },
+      known: ['joy'],
+      passed: ['read.octave'],
+      song: null,
+    });
+    expect(useLesson.getState().at.five.done).toBe(true);
+    expect([localStorage.getItem(LESSON_KEY), localStorage.getItem(FRONT_KEY)]).toEqual([lessons, before]);
+  });
+  it('a save that cannot be read stops nothing: what is done from now on is kept', async () => {
+    localStorage.setItem(FRONT_KEY, '{"played":tr');
+    history.replaceState(null, '', '/');
+    vi.resetModules();
+    const { finishTune } = await import('../front/front');
+    finishTune();
+    expect(JSON.parse(localStorage.getItem(FRONT_KEY)!)).toMatchObject({ played: true });
   });
 });
 
