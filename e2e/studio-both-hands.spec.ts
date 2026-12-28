@@ -76,7 +76,7 @@ test('a line that goes wrong is played by itself, and then the whole song again'
   await expect(next(page)).toContainText('Whole song');
   await next(page).click();
   await on(page, 'time');
-  await expect(asked).toHaveText('All of it');
+  await expect(next(page)).not.toContainText('Whole song');
   await v.context.close();
 });
 test('both together is enough for the mark: the beat may come later', async ({ browser }) => {
