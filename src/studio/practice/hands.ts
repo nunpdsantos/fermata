@@ -1283,9 +1283,9 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
           on: '0110033001100330',
           ask: ['Pluck once for each curve', 'Um toque para cada curva', 'Un toque para cada curva'],
           copy: [
-            'The second note comes from the neck hand.',
-            'A segunda nota vem da mão do braço.',
-            'La segunda nota sale de la mano del mástil.',
+            'The neck hand plays the second.',
+            'A mão do braço toca a segunda.',
+            'La mano del mástil toca la segunda.',
           ],
         },
         { won: ['The second note sang too?', 'A segunda também cantou?', '¿La segunda también cantó?'] },
