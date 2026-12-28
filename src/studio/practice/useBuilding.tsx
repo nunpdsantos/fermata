@@ -564,9 +564,9 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             copy={
               turned
                 ? w(
-                    'In these, the note above the gap names it.',
-                    'Nestes, o nome está acima do espaço largo.',
-                    'En estos, el nombre está sobre el hueco.',
+                    'Here it is the note above the wide gap.',
+                    'Aqui é a nota acima do espaço largo.',
+                    'Aquí es la nota sobre el hueco ancho.',
                   )
                 : w(
                     'The lowest note names it.',

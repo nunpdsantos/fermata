@@ -109,7 +109,7 @@ export default function CircleLesson() {
               w('From ', 'Desde ', 'Desde ') +
               major(0) +
               w(
-                ': each ♯ a 5th up, each ♭ a 5th down.',
+                ': each ♯ a 5th up, each ♭ down.',
                 ': cada ♯, 5.ª acima; cada ♭, abaixo.',
                 ': cada ♯, 5.ª arriba; cada ♭, abajo.',
               )

@@ -72,9 +72,9 @@ export default function TurnLesson() {
             label={say.look}
             ask={w('Which chord is this?', 'Que acorde é este?', '¿Qué acorde es este?')}
             copy={w(
-              'In these, the note above the gap names it.',
-              'Nestes, o nome está acima do espaço largo.',
-              'En estos, el nombre está sobre el hueco.',
+              'Here it is the note above the wide gap.',
+              'Aqui é a nota acima do espaço largo.',
+              'Aquí es la nota sobre el hueco ancho.',
             )}
             cards={deal(GAPS, runs, ({ root, position }) => ({
               notes: [pile(turned(root, position))],
