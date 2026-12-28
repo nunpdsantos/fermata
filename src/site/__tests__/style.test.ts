@@ -15,7 +15,13 @@ describe('the pages\' stylesheet', () => {
     expect(t.night['--bg']).toBe('#181208');
     expect(t.day['--accent']).toBe('#a65a2a');
     expect(t.day['--accent-text']).toBe('#8f4a1e');
-    expect(t.type).toEqual({ '--text-caption': '12px', '--text-ui': '14px', '--text-body': '16px', '--text-title': '20px', '--text-display': '28px' });
+    expect(t.type).toEqual({
+      '--text-caption': 'max(12px, 0.75rem)',
+      '--text-ui': 'max(14px, 0.875rem)',
+      '--text-body': 'max(16px, 1rem)',
+      '--text-title': 'max(20px, 1.25rem)',
+      '--text-display': 'max(28px, 1.75rem)',
+    });
     expect([t.tap, t.tapCoarse]).toEqual(['36px', '44px']);
     expect(Object.keys(t.day)).toEqual([...THEME_TOKENS]);
     expect(t.fontFaces).toHaveLength(5);

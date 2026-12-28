@@ -123,8 +123,8 @@ describe('the Quiz of the new course', () => {
   };
   it('has nothing to ask before the lessons have taught it, says when, and goes on with them', async () => {
     const { useAppStore } = await quiz({ [LESSON_KEY]: done('high', 'five') });
-    expect(screen.getByTestId('drill-follow-empty').textContent).toBe(
-      'Nothing to ask yet. The first questions come with the lesson “The major scale”.',
+    expect(screen.getByTestId('drill-follow-empty').textContent).toMatch(
+      /^Nothing to ask yet\. The first questions come with the lesson “The major scale”\. It is lesson \d+ of \d+ in grade 1\. Open it now →$/,
     );
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Go on with the lessons' }));

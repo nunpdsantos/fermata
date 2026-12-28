@@ -5,6 +5,7 @@ import { Button } from './ui/Button';
 import { useAppStore, type AppState } from '../state/store';
 import { reloadPage } from '../utils/pageReload';
 import { requestMetronomeStop } from '../services/metronome/stopRequest';
+import type { ExportNote } from '../utils/backupFile';
 
 /**
  * The view/selection part of the main store — what the learner is LOOKING AT,
@@ -64,6 +65,12 @@ const FINGERING_STORE_KEY_LITERAL = 'fermata-fingering-v1';
  */
 const LEARN_SESSION_KEY_LITERAL = 'fermata-learn-session-v1';
 
+/**
+ * Studio's own keys (its course and where the learner is: src/studio/courseSave.ts,
+ * session.ts) all open on this. ErrorBoundary.test.tsx holds LESSON_KEY and FRONT_KEY to it.
+ */
+const STUDIO_KEYS = 'fermatina.studio.';
+
 interface Props {
   children: ReactNode;
   /** When this value changes, the boundary resets (clears the error). */
@@ -75,6 +82,10 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
+  /** "Reset app data" was pressed: what goes is listed, and it waits for a yes. */
+  asking?: boolean;
+  /** What saving a backup from here had to say. */
+  notes?: ExportNote[];
 }
 
 /**
@@ -129,6 +140,14 @@ export class ErrorBoundary extends Component<Props, State> {
    */
   private handleResetViewSettings = () => {
     localStorage.removeItem(LEARN_SESSION_KEY_LITERAL);
+    // Studio's place goes and its course stays: no lesson is open, every one is as it was.
+    localStorage.removeItem(`${STUDIO_KEYS}navigation.v1`);
+    try {
+      const course: unknown = JSON.parse(localStorage.getItem(`${STUDIO_KEYS}lesson.v1`) ?? 'null');
+      if (course && typeof course === 'object') localStorage.setItem(`${STUDIO_KEYS}lesson.v1`, JSON.stringify({ ...course, open: null }));
+    } catch {
+      // Unreadable: the course reads each part on its own (courseSave.ts).
+    }
     try {
       useAppStore.setState(VIEW_SETTINGS_DEFAULTS);
     } catch {
@@ -150,12 +169,13 @@ export class ErrorBoundary extends Component<Props, State> {
 
   /**
    * Last-resort recovery: corrupted persisted state can crash the app on
-   * every reload. Clears all app localStorage (keys prefixed 'music-theory'
-   * or matching known fermata-* store keys) and reloads fresh.
+   * every reload. Clears all app localStorage (keys prefixed 'music-theory',
+   * Studio's own, or matching known fermata-* store keys) and reloads fresh.
+   * Asked for twice: the first press lists what goes (`asking`).
    */
   private handleResetAppData = () => {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('music-theory')) {
+      if (key.startsWith('music-theory') || key.startsWith(STUDIO_KEYS)) {
         localStorage.removeItem(key);
       }
     }
@@ -174,6 +194,14 @@ export class ErrorBoundary extends Component<Props, State> {
         forgetPlace();
         reloadPage();
       });
+  };
+
+  /** A copy of what is about to go. Loaded when asked for: this file is in the entry bundle. */
+  private handleBackup = () => {
+    import('../utils/backupFile')
+      .then((m) => m.exportAndTell(localStorage))
+      .then((notes) => this.setState({ notes }))
+      .catch(() => this.setState({ notes: [{ text: i18n.t('error.unexpectedError'), tone: 'error' }] }));
   };
 
   render() {
@@ -220,10 +248,22 @@ export class ErrorBoundary extends Component<Props, State> {
               <Button variant="secondary" onClick={() => reloadPage()}>
                 {i18n.t('common.reload')}
               </Button>
-              {/* Destructive: erases Learn progress and Drill memory. */}
-              <Button variant="quiet" onClick={this.handleResetAppData} style={{ color: 'var(--danger-text)' }}>
-                {i18n.t('error.resetAppData')}
-              </Button>
+              {/* Destructive: erases the course, Learn progress and Drill memory. */}
+              {this.state.asking ? (
+                <div role="alertdialog" aria-labelledby="reset-ask" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 8 }}>
+                  <p id="reset-ask" style={{ fontSize: 14 }}>{i18n.t('error.resetAsk')}</p>
+                  {this.state.notes?.map((note) => (
+                    <p key={note.text} role="status" style={{ fontSize: 14, fontWeight: 600 }}>{note.text}</p>
+                  ))}
+                  <Button variant="secondary" onClick={this.handleBackup}>{i18n.t('error.resetBackup')}</Button>
+                  <Button variant="secondary" autoFocus onClick={() => this.setState({ asking: false })}>{i18n.t('error.resetNo')}</Button>
+                  <Button variant="quiet" onClick={this.handleResetAppData} style={{ color: 'var(--danger-text)' }}>{i18n.t('error.resetYes')}</Button>
+                </div>
+              ) : (
+                <Button variant="quiet" onClick={() => this.setState({ asking: true })} style={{ color: 'var(--danger-text)' }}>
+                  {i18n.t('error.resetAppData')}
+                </Button>
+              )}
             </div>
           </div>
         </div>

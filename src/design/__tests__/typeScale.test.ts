@@ -23,10 +23,16 @@ const SOURCES = import.meta.glob(['../../**/*.{ts,tsx}', '!../../**/__tests__/**
 
 describe('the five steps live in Tailwind v4\'s --text-* namespace', () => {
   const theme = /@theme static \{([\s\S]*?)\n\}/.exec(indexCss)?.[1] ?? '';
-  const step = (name: string) => new RegExp(`--text-${name}:\\s*(\\d+)px`).exec(theme)?.[1];
+  const step = (name: string) => new RegExp(`--text-${name}:\\s*max\\((\\d+)px, ([\\d.]+)rem\\)`).exec(theme)?.[1];
 
   it('caption 12 · ui 14 · body 16 · title 20 · display 28', () => {
     expect([step('caption'), step('ui'), step('body'), step('title'), step('display')]).toEqual(['12', '14', '16', '20', '28']);
+  });
+
+  it('each grows with the browser\'s own text size (the same at its usual 16), and never goes below its pixels (Codex D041)', () => {
+    const sizes = [...theme.matchAll(/--text-[a-z0-9]+:\s*max\((\d+)px, ([\d.]+)rem\)/g)];
+    expect(sizes).toHaveLength(12);
+    for (const [all, px, rem] of sizes) expect(Number(rem) * 16, all).toBe(Number(px));
   });
 
   it("Tailwind's stock names map onto those steps (no 11 / 13 / 15 / 18 / 24)", () => {

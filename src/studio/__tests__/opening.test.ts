@@ -53,7 +53,10 @@ describe('what opens', () => {
     expect((await open('/?try=start')).at().path).toBe('learn');
     expect(location.search).toBe('');
   });
-  it.each(['/?chord=Em', '/?key=D&scale=major', '/?prog=G,D', '/?start=theory', '/?start=player'])(
+  it('whoever says they play: home, with every tool in Explore (main.tsx offers their lesson)', async () => {
+    expect((await open('/?start=player')).at()).toMatchObject({ path: 'learn', tools: true, kept: true });
+  });
+  it.each(['/?chord=Em', '/?key=D&scale=major', '/?prog=G,D', '/?start=theory'])(
     '%s opens every tool, for a newcomer too',
     async (address) => {
       expect((await open(address)).at()).toMatchObject({ path: 'explore', tools: true, kept: true });

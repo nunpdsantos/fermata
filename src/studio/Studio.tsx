@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { subscribeExternalNotes } from '../services/externalNotes';
 import { useAppStore } from '../state/store';
 import { CircleOfFifths } from '../components/theory/CircleOfFifths';
@@ -10,6 +10,7 @@ import {
   keyLine,
   moveBy,
   panelKeyFor,
+  presetKeyFor,
   readChords,
   readSymbol,
   relativeKey,
@@ -26,6 +27,8 @@ import {
 import { DEFAULT_BPM, DEFAULT_BEATS } from '../state/progressionSave';
 import { getPitchClass as pc } from '../core/constants/notes';
 import type { Chord, PitchedNote } from '../core/types/music';
+import { buildChord, getDiatonicChordsForScale } from '../core/constants/chords';
+import { buildScale } from '../core/constants/scales';
 import { preferredRootSpelling, scaleDegreeLabels } from '../core/utils/degreeSpelling';
 import { resumeAudio, playTimedNotes, cancelScheduledAudio, setMasterVolume } from '../core/services/audio';
 import { getSynthConfig } from '../services/synthConfig';
@@ -45,8 +48,11 @@ import {
   midi,
   nameOf,
   nearestGrip,
+  otherName,
   spelledNotes,
   position,
+  roots,
+  span,
   stepNotes,
   tone,
   tuningFor,
@@ -57,7 +63,8 @@ import {
 import { compareMinor, selectChord, selectScale } from './actions';
 import { useWords } from './words';
 
-const Glossary = lazy(() => import('../glossary/GlossaryHost'));
+/** From a minor second to an octave, in half steps. */
+const DISTANCES = Array.from({ length: 12 }, (_, i) => i + 1);
 const example = { chords: ['C', 'G', 'Am', 'F'], beats: DEFAULT_BEATS, bpm: DEFAULT_BPM };
 
 export default function Studio() {
@@ -78,7 +85,6 @@ export default function Studio() {
   const loop = useLoopState(),
     panelOpen = useProgressionPanelOpen(),
     offer = useProgressionOffer();
-  const glossary = useGlossaryUi((s) => s.wanted);
   // A phone held sideways: the staff gives its empty room to the instrument.
   const sideways = useMediaQuery('(max-height: 525px) and (min-width: 555px)');
   const small = useMediaQuery('(max-height: 600px) and (orientation: portrait)');
@@ -93,6 +99,8 @@ export default function Studio() {
   const info = keyFacts(key, scale, t, noteLabel);
   const keyMode = panelKeyFor(key, scale).key;
   const progression = useMemo(() => readChords(song.chords), [song]);
+  /** The key the chords are counted in, as their editor counts them: B♭m E♭m Fm is i–iv–v of B♭ minor, also from D♭ major. */
+  const countKey = (sequence && presetKeyFor(song.chords, keyMode)) || keyMode;
   const cursor = Math.min(loop.index ?? index, Math.max(0, progression.length - 1));
   const {
     plain: chord,
@@ -113,8 +121,7 @@ export default function Studio() {
         ? centred + 12
         : centred
       : centred - 12;
-  const low = piano ? 21 : opens[0] + capo,
-    high = piano ? 108 : opens[5] + 22;
+  const [low, high] = span(piano, opens, capo);
   const chosen = Math.max(low, Math.min(single, high));
   const voicings = useMemo(() => {
     if (chords || sequence)
@@ -328,11 +335,29 @@ export default function Studio() {
     showTopic(sub);
   }
   const compare = chords && !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality);
-  const home = sequence ? keyMode.root : key;
-  function tap(value: number, staff: boolean) {
+  const home = sequence ? countKey.root : key;
+  /** Another question of the same kind, about something else. */
+  function another() {
+    const any = <T,>(from: readonly T[]) => from[Math.floor(Math.random() * from.length)];
+    stop();
+    listen('');
+    shift(null);
+    practise(false);
+    setChangedChord('');
+    const root = any(roots.filter((n) => !n.accidental && pc(n) !== pc(tonic)));
+    if (notes) {
+      const near = Array.from({ length: 25 }, (_, i) => (piano ? 48 : low + 8) + i);
+      setStudio({ single: any(near.filter((n) => n % 12 !== chosen % 12)), range: null });
+    } else if (chords) selectChord(buildChord(root, any(['major', 'minor'])), any([1, 2]));
+    else {
+      if (intervals) setStudio({ interval: any(DISTANCES.filter((n) => n !== interval)) });
+      selectScale(root, scales || keys ? any(['major', 'natural_minor']) : scale);
+    }
+  }
+  function tap(value: number, silent: boolean, staff = false) {
     const n = grip.notes.find((x) => midi(x) === value) ?? tone(value);
     if (changedChord) setChangedChord('');
-    if (staff) hear(n);
+    if (silent) hear(n);
     else {
       stop();
       if (!grip.notes.includes(n)) played(n);
@@ -344,7 +369,8 @@ export default function Studio() {
     if (target && !staff) {
       const correct = value === midi(target);
       answer({ id: attemptId, i: correct ? step + 1 : step, miss: correct ? '' : position(n) });
-    } else if (!exploring && !explain && !practice) {
+    } else if (!exploring && !explain && !practice && !staff) {
+      // The staff is there to be heard: only the instrument answers.
       // On the introductory triad the instrument is free to play, without a right or wrong answer.
       if (compare) return;
       const matching = chords
@@ -383,15 +409,17 @@ export default function Studio() {
           ? noteLabel(chord.root) + quality(chord.quality)
           : chordSymbol(actual)
         : sequence
-          ? keyName(keyMode.root, keyMode.mode === 'major' ? 'major' : 'natural_minor')
+          ? keyName(countKey.root, countKey.mode === 'major' ? 'major' : 'natural_minor')
           : keyName(key, scale);
   const gap = Math.min(...grip.notes.slice(1).map((n, i) => midi(n) - midi(grip.notes[i])));
-  const fit = sequence ? keyLine(progression, keyMode) : null;
+  const fit = sequence ? keyLine(progression, countKey) : null;
+  const other = notes ? otherName(tone(chosen)) : null;
   const songInfo = fit ? keyLineSentences(fit, progression, t, lang) : null;
   const facts = notes
     ? (440 * 2 ** ((chosen - 69) / 12)).toFixed(2) +
       ' Hz' +
-      (chosen === 60 ? w(' · Middle C', ' · Dó central', ' · Do central') : '')
+      (chosen === 60 ? w(' · Middle C', ' · Dó central', ' · Do central') : '') +
+      (other ? w(' · also ', ' · também ', ' · también ') + noteName(other) : '')
     : intervals
       ? distance(interval) + ' · ' + halfSteps(interval)
       : chords
@@ -531,11 +559,15 @@ export default function Studio() {
                         'Ouve a escala e toca a nota superior do menor passo.',
                         'Escucha la escala y toca la nota superior del paso menor.',
                       );
+  /** The chords of the scale on screen: harmonic and melodic minor raise notes, and with them some chords. */
+  const inKey = ['harmonic_minor', 'melodic_minor'].includes(scale)
+    ? getDiatonicChordsForScale(buildScale(key, scale))
+    : keyChords(keyMode);
   const circle = keys && !asking && (
     <div className="ft-circle">
       <CircleOfFifths signatureInFacts />
       <div className="ft-degrees">
-        {keyChords(keyMode).map(({ chord: c, numeral }) => (
+        {inKey.map(({ chord: c, numeral }) => (
           <button
             key={numeral}
             onClick={() => {
@@ -867,13 +899,13 @@ export default function Studio() {
                         answer({ id: '', i: 0, miss: '' });
                       },
                     )
-                  : secondary('Quiz', () => useAppStore.getState().setView('drill'))}
+                  : keys && secondary(w('Another question', 'Outra pergunta', 'Otra pregunta'), another)}
               {explain
                 ? secondary(w('Try it', 'Experimentar', 'Practicar'), () => showPath('try'))
                 : exploring
                   ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
                   : canPlayBack
-                    ? secondary('Quiz', () => useAppStore.getState().setView('drill'))
+                    ? secondary(w('Another question', 'Outra pergunta', 'Otra pregunta'), another)
                     : secondary(w('Explore', 'Explorar', 'Explorar'), () => showPath('explore'))}
             </div>
           </div>
@@ -899,11 +931,6 @@ export default function Studio() {
         />
       )}
       <ProgressionHost />
-      {glossary && (
-        <Suspense fallback={null}>
-          <Glossary />
-        </Suspense>
-      )}
     </div>
   );
 }

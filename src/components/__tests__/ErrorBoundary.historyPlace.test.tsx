@@ -38,6 +38,7 @@ describe('the error screen\'s resets forget the place', () => {
   it('"Reset app data": the same', async () => {
     render(<ErrorBoundary><Bomb /></ErrorBoundary>);
     fireEvent.click(screen.getByRole('button', { name: 'Reset app data — clears saved progress' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear everything' }));
     await vi.waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
     expect(window.history.state).toBeNull();
   });
