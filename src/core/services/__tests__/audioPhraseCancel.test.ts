@@ -18,6 +18,7 @@ import {
   playSequence,
   cancelScheduledAudio,
   stopPlayback,
+  stopSustainedNote,
 } from '../audio';
 import type { Note } from '../../types/music';
 
@@ -119,5 +120,20 @@ describe('cancel only settles phrases that were cancelled', () => {
     expect(() => cancelScheduledAudio()).not.toThrow();
     expect(bad).toHaveBeenCalledTimes(1);
     expect(good).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('another instrument while something plays', () => {
+  it('what the first was given, and what is held on it, is still told to stop', () => {
+    const other = { ...voice, stopNote: vi.fn(), cancelScheduled: vi.fn(), playNote: vi.fn(() => true) };
+    playScale(C_MAJOR_SCALE, 4, true, false, 0.3);
+    setInstrumentVoice(other);
+    vi.clearAllMocks();
+    cancelScheduledAudio();
+    expect(voice.cancelScheduled).toHaveBeenCalledTimes(1);
+    expect(other.cancelScheduled).toHaveBeenCalledTimes(1);
+    stopSustainedNote(60);
+    expect(voice.stopNote).toHaveBeenCalledExactlyOnceWith(60);
+    expect(other.stopNote).toHaveBeenCalledExactlyOnceWith(60);
   });
 });

@@ -97,7 +97,13 @@ describe('useAudio — noteOn', () => {
       noteC,
       4,
       expect.objectContaining({ volume: expect.any(Number) }),
+      undefined,
     );
+    // The string a fret was pressed on goes with it.
+    await act(async () => {
+      await result.current.noteOn(noteC, 4, 3);
+    });
+    expect(mockStartSustainedNote).toHaveBeenLastCalledWith(noteC, 4, expect.anything(), 3);
   });
 
   it('NEVER calls Karplus-Strong directly — the regression that hid the guitar sampler', async () => {
@@ -254,6 +260,29 @@ describe('useAudio — a note that had to wait for the sound', () => {
     await act(async () => void (await result.current.noteOn(noteC, 4)));
     stop();
     expect(seen).toEqual([false, true]);
+  });
+
+  it('is as loud as the sound is by then, not as it was at the touch', async () => {
+    const { result } = renderHook(() => useAudio());
+    mockResumeAudio.mockImplementationOnce(() => new Promise<void>((r) => setTimeout(r, 120)));
+    const asked = result.current.noteOn(noteC, 4);
+    act(() => useAppStore.setState({ volume: 0.2 }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120);
+      await asked;
+    });
+    expect(mockSetMasterVolume).toHaveBeenLastCalledWith(0.2);
+  });
+
+  it('never sounds on another screen', async () => {
+    const { result, unmount } = renderHook(() => useAudio());
+    mockResumeAudio.mockImplementationOnce(() => new Promise<void>((r) => setTimeout(r, 120)));
+    const asked = result.current.noteOn(noteC, 4);
+    unmount();
+    await vi.advanceTimersByTimeAsync(120);
+    await asked;
+    expect(mockStartSustainedNote).not.toHaveBeenCalled();
+    expect(useAppStore.getState().activeNotes.has(60)).toBe(false);
   });
 
   it('changes nothing once the sound is awake: a note stops as the finger lifts', async () => {

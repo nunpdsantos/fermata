@@ -1,0 +1,8 @@
+Piano: "Salamander Grand Piano" V3 (Yamaha C5) by Alexander Holm, licensed under
+Creative Commons Attribution 3.0 (CC BY 3.0).
+https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html
+https://creativecommons.org/licenses/by/3.0/
+
+Changes: some of its sixteen strengths; the two microphones brought together in
+time; each note put in tune, made as loud as its neighbours, its tone evened out,
+shortened with a fade and packed as MP3.

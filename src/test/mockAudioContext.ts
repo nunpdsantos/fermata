@@ -1,6 +1,6 @@
 /**
- * Minimal Web Audio stand-in that serves core audio, both samplers and the
- * Karplus-Strong engine at once (each builds its own context from the global
+ * Minimal Web Audio stand-in that serves core audio, the recorded instruments
+ * and the Karplus-Strong engine at once (each builds its own context from the global
  * `AudioContext`). Records every AudioBufferSourceNode so tests can assert
  * what was scheduled (start) and cancelled (stop).
  *
@@ -63,17 +63,23 @@ export function installMockAudioContext(currentTime: number): { sources: MockSou
     createConvolver() {
       return { buffer: null, connect: vi.fn(), disconnect: vi.fn() };
     }
-    createDelay() {
-      return { delayTime: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() };
-    }
     createBiquadFilter() {
-      return { type: 'lowpass', frequency: { value: 0 }, Q: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
+      return { type: 'lowpass', frequency: param(), gain: param(), Q: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
+    }
+    createWaveShaper() {
+      return { curve: null, connect: vi.fn(), disconnect: vi.fn() };
+    }
+    createChannelSplitter() {
+      return { connect: vi.fn(), disconnect: vi.fn() };
+    }
+    createChannelMerger() {
+      return { connect: vi.fn(), disconnect: vi.fn() };
     }
     createBuffer(channels: number, length: number, sampleRate: number) {
       const data = Array.from({ length: channels }, () => new Float32Array(length));
       return { numberOfChannels: channels, length, sampleRate, getChannelData: (c: number) => data[c] };
     }
-    decodeAudioData = vi.fn(async () => ({ duration: 4 }));
+    decodeAudioData = vi.fn(async () => ({ ...this.createBuffer(2, 32000, 8000), duration: 4 }));
   }
 
   vi.stubGlobal('AudioContext', MockAudioContext as unknown as typeof AudioContext);

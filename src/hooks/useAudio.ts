@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import {
   resumeAudio,
   startSustainedNote,
@@ -13,8 +13,8 @@ import { getSynthConfig } from '../services/synthConfig.ts';
 /**
  * Sustained note-on/off for the instrument components (Piano keys, Fretboard
  * frets). EVERY note routes through core audio's sustained-note path, which
- * tries the registered InstrumentVoice first (piano → sampled Salamander;
- * guitar → sampled FreePats classical, Karplus-Strong while loading/offline)
+ * tries the registered InstrumentVoice first (the recorded piano or guitar;
+ * Karplus-Strong for the guitar while it loads, or offline)
  * and only then falls back to the FM synth.
  *
  * Do NOT call an engine (karplusStrong, samplers) directly from here — the
@@ -32,15 +32,21 @@ const ASLEEP_MS = 40;
 
 export function useAudio() {
   const synthPreset = useAppStore((s) => s.synthPreset);
-  const volume = useAppStore((s) => s.volume);
   const addActiveNote = useAppStore((s) => s.addActiveNote);
   const removeActiveNote = useAppStore((s) => s.removeActiveNote);
 
   /** Notes that began late, and until when they ring at least (`performance.now`). */
   const woken = useRef(new Map<number, number>());
+  /** The keys are no longer on the screen. */
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => void (gone.current = true);
+  }, []);
 
   const noteOn = useCallback(
-    async (note: Note, octave: number) => {
+    /** `string`: the one a fret was pressed on, 0 = the lowest. */
+    async (note: Note, octave: number, string?: number) => {
       const asked = performance.now();
       const midi = 12 + octave * 12 + getPitchClass(note);
       // Still ringing for a finger that has gone: this touch is a new note, and is seen as one.
@@ -53,15 +59,18 @@ export function useAudio() {
       } catch (e) {
         console.warn('[useAudio] Failed to resume AudioContext:', e);
       }
-      setMasterVolume(volume);
+      // The phone took its time, and the keys were left meanwhile: nobody is waiting for this note.
+      if (gone.current && performance.now() - asked > ASLEEP_MS) return midi;
+      // As loud as it is now, which may not be what it was at the touch.
+      setMasterVolume(useAppStore.getState().volume);
 
-      startSustainedNote(note, octave, getSynthConfig(synthPreset));
+      startSustainedNote(note, octave, getSynthConfig(synthPreset), string);
       addActiveNote(midi);
       const now = performance.now();
       if (now - asked > ASLEEP_MS) woken.current.set(midi, now + WOKEN_MS);
       return midi;
     },
-    [synthPreset, volume, addActiveNote, removeActiveNote],
+    [synthPreset, addActiveNote, removeActiveNote],
   );
 
   const noteOff = useCallback(

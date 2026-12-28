@@ -887,6 +887,11 @@
     "export": "Exportar",
     "import": "Importar",
     "build": "versão de {{date}}",
+    "sounds": "Sons",
+    "soundsPiano": "Piano",
+    "soundsGuitar": "Guitarra",
+    "soundsHall": "Sala",
+    "soundsMeta": "Cortados, afinados e comprimidos para esta aplicação.",
     "worksOffline": "funciona offline",
     "loadError": "As Definições não carregaram. Verifica a ligação e tenta de novo."
   },

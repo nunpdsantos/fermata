@@ -111,7 +111,7 @@ describe('the host', () => {
     applyExternalNote({ midi: 62, on: true, source: 'midi', velocity: 0 });
     const volumes = (startSustainedNote.mock.calls as unknown as [unknown, number, { volume: number }][]).map((c) => c[2].volume);
     expect(volumes[0]).toBe(1);
-    expect(volumes[1]).toBeCloseTo(0.95 * 0.3, 10);
+    expect(volumes[1]).toBeCloseTo(0.95 * 0.15, 10);
     releaseAllExternalNotes();
     vi.doUnmock('../synthConfig');
   });

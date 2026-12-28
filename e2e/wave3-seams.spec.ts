@@ -701,7 +701,8 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const t = (n.textContent ?? '').replace(/\s+/g, ' ').trim();
       // The build date in the footer is the day of the build, not part of what he sees changing.
-      if (t && !(n.parentElement as HTMLElement).closest('[data-testid="midi-setting"]')) out.push(t.replace(/\d{4}-\d{2}-\d{2}/g, '#date'));
+      // "Sounds", whose recordings these are, came on 28 December 2026.
+      if (t && !(n.parentElement as HTMLElement).closest('[data-testid="midi-setting"], [data-testid="sound-credits"]')) out.push(t.replace(/\d{4}-\d{2}-\d{2}/g, '#date'));
     }
     return out;
   });

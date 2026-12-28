@@ -1,0 +1,6 @@
+The metronome's click: the first second of C5 and F#5 of
+"Salamander Grand Piano" (Yamaha C5) by Alexander Holm,
+licensed under Creative Commons Attribution 3.0 (CC-BY-3.0).
+https://archive.org/details/SalamanderGrandPianoV3
+via the Tone.js audio collection: https://tonejs.github.io/audio/salamander/
+Changes: cut to one second.
