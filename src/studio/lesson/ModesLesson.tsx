@@ -20,7 +20,7 @@ import {
 import { usePlace } from './place';
 import { InTime, Quiz, ReadLine } from './reading';
 import { write } from './spelling';
-import { useModes } from './useModes';
+import { useInside, useModes } from './useModes';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -38,7 +38,10 @@ export default function ModesLesson() {
   const note = useNames();
   const flat = useNames(B_FLAT);
   const word = useModes();
-  const lower = (text: string) => text.toLowerCase();
+  const inside = useInside();
+  const whites = player.piano
+    ? w('The white keys, from ', 'As teclas brancas, a partir de ', 'Las teclas blancas, desde ')
+    : w('The natural notes, from ', 'As notas naturais, a partir de ', 'Las notas naturales, desde ');
   const no = w('No, ', 'Não, ', 'No, ');
   const more = w('Another one', 'Outro', 'Otro');
   const sailor = <cite>Drunken Sailor</cite>;
@@ -75,12 +78,7 @@ export default function ModesLesson() {
               },
             ]}
             won={w('Dorian: a brighter minor', 'Dórico: um menor mais claro', 'Dórico: un menor más claro')}
-            wonCopy={
-              w('The white keys, from ', 'As notas brancas, a partir de ', 'Las teclas blancas, desde ') +
-              `${note(2)}: ${note(11)}, ` +
-              w('not ', 'e não ', 'y no ') +
-              `${flat(10)}.`
-            }
+            wonCopy={whites + `${note(2)}: ${note(11)}, ` + w('not ', 'e não ', 'y no ') + `${flat(10)}.`}
           />
         ),
         mixo: (props) => (
@@ -114,12 +112,7 @@ export default function ModesLesson() {
               'Mixolídio: um maior mais suave',
               'Mixolidio: un mayor más suave',
             )}
-            wonCopy={
-              w('The white keys, from ', 'As notas brancas, a partir de ', 'Las teclas blancas, desde ') +
-              `${note(7)}: ${note(5)}, ` +
-              w('not ', 'e não ', 'y no ') +
-              `${note(6)}.`
-            }
+            wonCopy={whites + `${note(7)}: ${note(5)}, ` + w('not ', 'e não ', 'y no ') + `${note(6)}.`}
           />
         ),
         look: (props) => (
@@ -127,11 +120,19 @@ export default function ModesLesson() {
             {...props}
             label={say.look}
             ask={w('Which mode is it?', 'Que modo é?', '¿Qué modo es?')}
-            copy={w(
-              'White keys only: where does it end?',
-              'Só notas brancas: onde acaba?',
-              'Solo teclas blancas: ¿dónde acaba?',
-            )}
+            copy={
+              player.piano
+                ? w(
+                    'White keys only: where does it end?',
+                    'Só teclas brancas: onde acaba?',
+                    'Solo teclas blancas: ¿dónde acaba?',
+                  )
+                : w(
+                    'Only natural notes: where does it end?',
+                    'Só notas naturais: onde acaba?',
+                    'Solo notas naturales: ¿dónde acaba?',
+                  )
+            }
             cards={deal(WHERE_FROM, runs, ({ notes, mode }) => ({
               notes: write({ notes }),
               options: MODES.map((m) => ({
@@ -144,8 +145,8 @@ export default function ModesLesson() {
                 said: `${word[m]}, ${note(WHITE_FROM[m])}`,
               })),
               right: MODES.indexOf(mode),
-              yes: say.yes + lower(word[mode]),
-              no: no + lower(word[mode]),
+              yes: say.yes + inside(word[mode]),
+              no: no + inside(word[mode]),
               span: { over: 16 },
             }))}
             hear={(card, finished) =>
@@ -176,8 +177,8 @@ export default function ModesLesson() {
               shown: write({ notes: MODE[mode].map((n) => n + root), flats: root ? [] : [3, 10] }),
               options: EAR_MODES.map((m) => ({ label: word[m] })),
               right: EAR_MODES.indexOf(mode),
-              yes: say.yes + lower(word[mode]),
-              no: no + lower(word[mode]),
+              yes: say.yes + inside(word[mode]),
+              no: no + inside(word[mode]),
               span: { over: 14 },
             }))}
             hear={(card, finished) =>

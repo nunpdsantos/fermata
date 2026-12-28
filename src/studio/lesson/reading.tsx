@@ -167,6 +167,7 @@ export function Quiz({
               answered || !card.chart!.hidden.includes(i) ? name : '?',
             )}
             look={look}
+            label={card.chart.label}
             big
           />
         ) : (
@@ -533,6 +534,8 @@ interface TimeProps extends StepProps {
   /** For each of the tunes, when they are not all the same. */
   won: string | readonly string[];
   wonCopy?: ReactNode;
+  /** For each of the tunes, when they are not all the same. */
+  wonCopies?: readonly ReactNode[];
   /** "Another rhythm". */
   more?: string;
   end?: boolean;
@@ -561,6 +564,7 @@ export function InTime({
   band,
   won,
   wonCopy,
+  wonCopies = [],
   more = '',
   end,
   meter,
@@ -724,15 +728,18 @@ export function InTime({
           ) : (
             w('Play!', 'Toca!', '¡Toca!')
           )
+        ) : ask ? (
+          ask
+        ) : // A tune that begins between two counts comes in half way through the last of them.
+        (leadIn(tune) / countedIn(unit)) % 1 ? (
+          say.between(leadIn(tune) / countedIn(unit), bar / countedIn(unit), drum)
+        ) : !drum && leadIn(tune) > bar ? (
+          say.bars
         ) : (
-          (ask ??
-          // A tune that begins between two counts comes in after the last of them.
-          (!drum && leadIn(tune) > bar
-            ? say.bars
-            : say.count(Math.ceil(leadIn(tune) / countedIn(tune.unit)), drum)))
+          say.count(leadIn(tune) / countedIn(unit), drum)
         )
       }
-      copy={good ? wonCopy : !on && (over ? nearly.say(read).why : (help.copy ?? copy))}
+      copy={good ? (wonCopies[round] ?? wonCopy) : !on && (over ? nearly.say(read).why : (help.copy ?? copy))}
       call={on && !drum}
       stage={
         drum ? (

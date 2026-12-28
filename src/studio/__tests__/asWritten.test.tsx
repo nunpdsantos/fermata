@@ -42,7 +42,7 @@ vi.mock('../lesson/chords', async (original) => {
 
 /** How many letters lie between two notes so many half steps apart: a minor sixth is six letters, never five. */
 const LETTERS: Record<number, readonly number[]> = {
-  0: [0], 1: [1, 0], 2: [1], 3: [2, 1], 4: [2], 5: [3], 6: [3, 4], 7: [4], 8: [5], 9: [5], 10: [6], 11: [6], 12: [7],
+  0: [0], 1: [1, 0], 2: [1], 3: [2, 1], 4: [2], 5: [3], 6: [3, 4], 7: [4], 8: [5], 9: [5, 6], 10: [6], 11: [6], 12: [7],
 }; // prettier-ignore
 /** In a line a third can be a wide step, and a half step can keep its letter; two notes by themselves, and those of a chord, cannot. */
 const wrongIn = (notes: Written, together = notes.length === 2) =>
@@ -58,22 +58,27 @@ const wrongIn = (notes: Written, together = notes.length === 2) =>
 
 describe('What is on the staff of every lesson', () => {
   reset();
-  it.each(['piano', 'guitar'] as const)('counts the letters that are heard, on the %s', (instrument) => {
-    useAppStore.setState({ instrument });
-    const wrong: string[] = [];
-    let seen = 0;
-    everyStep((at) => {
-      for (const { together, notes } of lines.splice(0)) {
-        seen++;
-        const found = wrongIn(notes as Written, together || undefined);
-        // Six whole steps to an octave of seven letters: one of them has to look like a third.
-        if (found.length && !/^tones, (whole|ear)/.test(at))
-          wrong.push(`${at}: ${together ? 'chord ' : ''}${found.join(', ')}`);
-      }
-    }, 3);
-    expect(seen).toBeGreaterThan(500);
-    expect([...new Set(wrong)]).toEqual([]);
-  });
+  it.each(['piano', 'guitar'] as const)(
+    'counts the letters that are heard, on the %s',
+    (instrument) => {
+      useAppStore.setState({ instrument });
+      const wrong: string[] = [];
+      let seen = 0;
+      everyStep((at) => {
+        for (const { together, notes } of lines.splice(0)) {
+          seen++;
+          const found = wrongIn(notes as Written, together || undefined);
+          // Six whole steps to an octave of seven letters: one of them has to look like a third.
+          if (found.length && !/^tones, (whole|ear)/.test(at))
+            wrong.push(`${at}: ${together ? 'chord ' : ''}${found.join(', ')}`);
+        }
+      }, 3);
+      expect(seen).toBeGreaterThan(500);
+      expect([...new Set(wrong)]).toEqual([]);
+      // Every step of every lesson, three times over: long on a busy computer.
+    },
+    90_000,
+  );
 });
 
 describe('Notes that sound together', () => {

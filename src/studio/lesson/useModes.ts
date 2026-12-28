@@ -19,3 +19,12 @@ export function useModes(): Record<Mode | Heard | Look | 'melodic' | 'chromatic'
     hungarian: w('Hungarian', 'Húngara', 'Húngara'),
   };
 }
+/** The same inside a sentence: English keeps the capital of a mode and of a country, Portuguese and Spanish of none. */
+export function useInside() {
+  const { w } = useWords();
+  return (name: string) => {
+    const lower = name.toLowerCase();
+    const proper = /^(Dorian|Lydian|Phrygian|Mixolydian|Spanish|Hungarian)/.test(name);
+    return w(proper ? name : lower, lower, lower);
+  };
+}

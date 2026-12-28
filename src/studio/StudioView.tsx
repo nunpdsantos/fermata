@@ -14,6 +14,7 @@ import {
   useFront,
 } from './front/front';
 import { COURSE, LEVELS } from './front/course';
+import { APART } from './lesson/apart';
 import { InCourse } from './lesson/neck';
 import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
 import { isTwo, PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
@@ -113,12 +114,6 @@ const EarPractice = lazy(() => import('./practice/EarPractice'));
 const SingPractice = lazy(() => import('./practice/SingPractice'));
 const BuildPractice = lazy(() => import('./practice/BuildPractice'));
 const Review = lazy(() => import('./practice/Review'));
-/**
- * Lessons with other music for the guitar than for the piano. Whoever changes
- * instrument in the middle of a screen begins that screen again: a place in
- * the one tune is no place in the other.
- */
-const APART: ReadonlySet<LessonId> = new Set<LessonId>(['bass', 'turns', 'both', 'walk', 'waltz', 'piece', 'broken', 'whole']);
 /** One step of a skill. */
 function Practising() {
   const id = useFront((s) => s.practice);

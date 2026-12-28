@@ -129,9 +129,9 @@ export default function MelodicLesson() {
             ask={w('Which minor scale?', 'Que escala menor?', '¿Qué escala menor?')}
             first={w('Listen to how it ends', 'Ouve como acaba a escala', 'Escucha cómo acaba')}
             copy={w(
-              'Plain, with a jump, or smooth.',
-              'Simples, com salto, ou seguida.',
-              'Simple, con salto, o seguida.',
+              'A jump? And is the last step a half step?',
+              'Há um salto? O último passo é de meio-tom?',
+              '¿Hay un salto? ¿El último es un semitono?',
             )}
             cards={deal(WHICH_MINOR, runs, ({ fifth, kind }) => {
               const notes = TOPS[kind].map((n) => n + fifth);

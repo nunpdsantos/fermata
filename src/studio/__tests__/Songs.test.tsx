@@ -154,7 +154,7 @@ describe('a song', () => {
     async (id) => {
       open(id);
       await click(/With the beat/);
-      expect(heading()).toMatch(/^Count (to \d|two bars), then play$/);
+      expect(heading()).toMatch(/^(Count (to \d|two bars), then play|(Count )?(\d )*\d, play on “&”)$/);
       const { unit = 1, slow = 1 } = find(id);
       await perform('Start', song(id), PACES[0] * FEELS[unit].pace * slow);
       expect(heading()).toBe('✓You played it!');

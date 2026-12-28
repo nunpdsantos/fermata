@@ -20,7 +20,7 @@ import { GAP } from './pulse';
 import { InTime, Quiz, ReadLine } from './reading';
 import { beside } from './sounds';
 import { write } from './spelling';
-import { useCadences } from './useCadences';
+import { useCadences, useMeanings } from './useCadences';
 import { useChords } from './useChords';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
@@ -36,21 +36,24 @@ export default function CloseLesson() {
   const say = usePhrases();
   const { runs } = usePlace('close');
   const cadence = useCadences();
+  const means = useMeanings();
   const note = useNames();
   const { name, shape, piano } = useChords(player);
   const octave = useOctave(player, LOW, 'bass');
+  /** Where the bass goes when each chord stands on its own note: a half cadence comes to 5 from anywhere. */
+  const steps = (c: Cadence) => (c === 'half' ? ['…', STEPS[c][1]] : STEPS[c]).join(' → ');
   /** Every way to end, and the steps of the scale the bass takes for it. */
   const answers = (ends: Cadence) => {
-    const it = cadence[ends].toLowerCase();
+    const it = `${cadence[ends].toLowerCase()}: ${means[ends]}`;
     return {
       options: CADENCES.map((c) => ({
         label: (
           <>
             {cadence[c]}
-            <small>{STEPS[c].join(' → ')}</small>
+            <small>{steps(c)}</small>
           </>
         ),
-        said: `${cadence[c]}: ${STEPS[c].join(' → ')}`,
+        said: `${cadence[c]}: ${steps(c)}`,
       })),
       right: CADENCES.indexOf(ends),
       yes: say.yes + it,
@@ -60,7 +63,8 @@ export default function CloseLesson() {
   const ask = w('How does it end?', 'Como acaba?', '¿Cómo acaba?');
   const piece = (
     <>
-      <cite>{w('Sonata in A, theme', 'Sonata em Lá, tema', 'Sonata en la, tema')}</cite>, Mozart
+      <cite>{w('Sonata in A, theme', 'Sonata em Lá, tema', 'Sonata en la, tema')}</cite>, Mozart:{' '}
+      {w('here in ', 'aqui em ', 'aquí en ') + note(0) + '.'}
     </>
   );
   return (
@@ -113,11 +117,15 @@ export default function CloseLesson() {
             {...props}
             label={say.look}
             ask={ask}
-            copy={w(
-              'Look at the last two bass notes.',
-              'Olha para as duas últimas notas do baixo.',
-              'Mira las dos últimas notas del bajo.',
-            )}
+            copy={
+              w('In ', 'Em ', 'En ') +
+              note(0) +
+              w(
+                ' major: see the last two notes.',
+                ' maior: vê as duas últimas notas.',
+                ' mayor: mira las dos últimas notas.',
+              )
+            }
             cards={deal(BASSES, runs, ({ notes, ends }) => ({
               notes: write({ notes }).map((x) => ({ ...x, name: note(x.n!) })),
               clef: 'bass',

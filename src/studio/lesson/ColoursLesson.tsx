@@ -20,7 +20,7 @@ import { MODE, WHITE_FROM } from './pieces';
 import { usePlace } from './place';
 import { InTime, Quiz, ReadLine } from './reading';
 import { write } from './spelling';
-import { useModes } from './useModes';
+import { useInside, useModes } from './useModes';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -37,10 +37,12 @@ export default function ColoursLesson() {
   const note = useNames();
   const flat = useNames(B_FLAT);
   const word = useModes();
-  const lower = (text: string) => text.toLowerCase();
+  const inside = useInside();
+  const whites = player.piano
+    ? w('The white keys, from ', 'As teclas brancas, a partir de ', 'Las teclas blancas, desde ')
+    : w('The natural notes, from ', 'As notas naturais, a partir de ', 'Las notas naturales, desde ');
   const no = w('No, ', 'Não, ', 'No, ');
-  const white = (n: number) =>
-    w('The white keys, from ', 'As notas brancas, a partir de ', 'Las teclas blancas, desde ') + note(n);
+  const white = (n: number) => whites + note(n);
   const hear = (card: Card, finished?: () => void) =>
     player.line(
       'card',
@@ -129,11 +131,19 @@ export default function ColoursLesson() {
             {...props}
             {...quiz}
             label={say.look}
-            copy={w(
-              'White keys only: where does it end?',
-              'Só notas brancas: onde acaba?',
-              'Solo teclas blancas: ¿dónde acaba?',
-            )}
+            copy={
+              player.piano
+                ? w(
+                    'White keys only: where does it end?',
+                    'Só teclas brancas: onde acaba?',
+                    'Solo teclas blancas: ¿dónde acaba?',
+                  )
+                : w(
+                    'Only natural notes: where does it end?',
+                    'Só notas naturais: onde acaba?',
+                    'Solo notas naturales: ¿dónde acaba?',
+                  )
+            }
             cards={deal(WHERE_HOME, runs, ({ notes, mode }) => ({
               notes: write({ notes }),
               options: HOME_MODES.map((m) => ({
@@ -146,8 +156,8 @@ export default function ColoursLesson() {
                 said: `${word[m]}, ${note(WHITE_FROM[m])}`,
               })),
               right: HOME_MODES.findIndex((m) => m === mode),
-              yes: say.yes + lower(word[mode]),
-              no: no + lower(word[mode]),
+              yes: say.yes + inside(word[mode]),
+              no: no + inside(word[mode]),
               span: { over: 17 },
             }))}
           />
@@ -171,8 +181,8 @@ export default function ColoursLesson() {
               }),
               options: COLOURS.map((m) => ({ label: word[m] })),
               right: COLOURS.indexOf(mode),
-              yes: say.yes + lower(word[mode]),
-              no: no + lower(word[mode]),
+              yes: say.yes + inside(word[mode]),
+              no: no + inside(word[mode]),
               span: { over: 17 },
             }))}
             byEar

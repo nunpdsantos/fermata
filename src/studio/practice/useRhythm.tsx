@@ -132,7 +132,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
     ],
     across: [
       w('Listen between the beats', 'Ouve entre os tempos', 'Escucha entre los tiempos'),
-      w('Off the beat all the way', 'Sempre fora do tempo', 'Siempre fuera del tiempo'),
+      w('Off the beat all the way', 'Sempre entre pulsações', 'Siempre entre los pulsos'),
     ],
     beat: [
       w('Follow the eighth notes', 'Segue as colcheias', 'Sigue las corcheas'),

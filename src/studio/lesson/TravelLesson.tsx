@@ -20,7 +20,7 @@ import { Reach } from './Reach';
 import { InTime, Quiz, ReadLine } from './reading';
 import { along } from './sounds';
 import { write } from './spelling';
-import { useModes } from './useModes';
+import { useInside, useModes } from './useModes';
 import { useNames } from './useNames';
 import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
@@ -36,6 +36,7 @@ export default function TravelLesson() {
   const octave = useOctave(player, AROUND);
   const note = useNames();
   const word = useModes();
+  const inside = useInside();
   const up: Record<number, string> = {
     1: w('Go up a half step', 'Sobe meio-tom', 'Sube un semitono'),
     2: w('Go up a whole step', 'Sobe um tom', 'Sube un tono'),
@@ -51,8 +52,8 @@ export default function TravelLesson() {
   const answer = <T extends keyof typeof word>(all: readonly T[], is: T) => ({
     options: all.map((k) => ({ label: word[k] })),
     right: all.indexOf(is),
-    yes: say.yes + word[is].toLowerCase(),
-    no: w('No, ', 'Não, ', 'No, ') + word[is].toLowerCase(),
+    yes: say.yes + inside(word[is]),
+    no: w('No, ', 'Não, ', 'No, ') + inside(word[is]),
   });
   const hear = (card: Card, finished?: () => void) =>
     player.line(
@@ -105,9 +106,9 @@ export default function TravelLesson() {
             span={HUNGARIAN_SPAN}
             won={w('The Hungarian scale', 'A escala húngara', 'La escala húngara')}
             wonCopy={w(
-              'A minor scale with its fourth note raised too.',
-              'Na escola chamam-lhe cigano-húngara.',
-              'También la llaman zíngara o húngara menor.',
+              'Harmonic minor with its 4th note raised.',
+              'Menor harmónica com a 4.ª nota subida.',
+              'Menor armónica con la 4.ª nota subida.',
             )}
           />
         ),

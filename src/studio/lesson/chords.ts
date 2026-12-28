@@ -268,3 +268,7 @@ export function band({ chords, beats }: Changes, home: number, gap: number, lead
   });
   return { notes, at: notes.map(() => undefined), length: (lead + beats.reduce((a, b) => a + b, 0)) * gap };
 }
+
+/** The bars that hold two chords, in a line where the others hold one: there the boxes say how many beats each has. */
+export const splitIn = (beats: readonly number[], bar = 4) =>
+  beats.some((b) => b >= bar) ? beats.flatMap((b, i) => (b < bar ? [i] : [])) : [];

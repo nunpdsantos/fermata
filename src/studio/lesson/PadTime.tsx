@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useWords } from '../words';
 import { Chart } from './Chart';
-import { later, moved, type Changes, type Place } from './chords';
+import { later, moved, splitIn, type Changes, type Place } from './chords';
 import type { Look } from './layOut';
 import { Pads } from './Pads';
 import { Actions, Page, type StepProps } from './parts';
@@ -87,6 +87,15 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
     if (at !== null && at >= 0 && i === turn) return 'on';
     return listening && !i ? 'next' : undefined;
   }
+  /** "Once in every bar" is not all there is to it where a bar holds two chords. */
+  const [first, second] = splitIn(beats, bar).map((i) => beats[i]);
+  const twice = first
+    ? w(
+        `${bar} beats each; one bar has ${first} + ${second}.`,
+        `${bar} tempos cada; um compasso tem ${first} + ${second}.`,
+        `${bar} tiempos cada uno; un compás tiene ${first} + ${second}.`,
+      )
+    : undefined;
   const missed = chords.findIndex((_, i) => look(i) === 'wrong');
   const count = at === null ? null : (((Math.floor(at) % bar) + bar) % bar) + 1;
   return (
@@ -118,7 +127,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           ask
         )
       }
-      copy={good ? wonCopy : !on && (over ? nearly.say(read, true).why : copy)}
+      copy={good ? wonCopy : !on && (over ? nearly.say(read, true).why : (copy ?? twice))}
       stage={
         <Pads
           player={player}

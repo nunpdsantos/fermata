@@ -60,7 +60,11 @@ describe('What a guitar shows together, one hand can hold', () => {
         const sounding = soundingOf(line).map((x) => ({ ...x, ...strings.get(keyAt(x.at, x.n))! }));
         for (const { at, fret } of sounding) {
           expect(fret, id).toBeLessThanOrEqual(FAR);
-          const held = sounding.filter((x) => x.at <= at && x.until > at);
+          // The same note struck again, while the other voice still holds it, is one string.
+          const held = sounding.filter(
+            (x, i, all) =>
+              x.at <= at && x.until > at && !all.some((y, k) => k > i && y.n === x.n && y.at <= at),
+          );
           const down = held.map((x) => x.fret).filter(Boolean);
           const one = new Set(held.map((x) => x.row)).size === held.length;
           if (!one || Math.max(...down) - Math.min(...down) > 4)
