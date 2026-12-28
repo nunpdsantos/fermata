@@ -17,9 +17,11 @@ const letters = (id: SongId) =>
 
 describe('the songs of the course', () => {
   it('are each in the list once, and come in the order of the lessons that earn them', () => {
-    expect(SONGS.map((s) => s.id)).toEqual(Object.keys(EARNED));
+    // Those for two hands are in a list of their own; duets.test.ts looks after them.
+    const alone = Object.entries(EARNED).filter(([id]) => !/^(hands|thumb)-/.test(id));
+    expect(SONGS.map((s) => s.id)).toEqual(alone.map(([id]) => id));
     const order = LEVELS.flatMap((l) => l.lessons.map((x) => x.open));
-    const at = Object.values(EARNED).map((id) => order.indexOf(id));
+    const at = alone.map(([, id]) => order.indexOf(id));
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(at[0]).toBeGreaterThan(-1);
   });

@@ -71,6 +71,15 @@ const SIXTH: readonly Lesson[] = [
   },
   { id: 'song', name: ['A whole song', 'Uma canção inteira', 'Una canción entera'], open: 'song' },
 ];
+/** The third level of grade 2, added in release 40: a hand for the melody and one for what goes under it. */
+const HANDS: readonly Lesson[] = [
+  { id: 'bass', name: ['The low notes', 'As notas graves', 'Las notas graves'], open: 'bass' },
+  { id: 'turns', name: ['Taking turns', 'À vez', 'Por turnos'], open: 'turns' },
+  { id: 'both', name: ['Both together', 'As duas juntas', 'Las dos juntas'], open: 'both' },
+  { id: 'walk', name: ['The bass moves', 'O baixo mexe-se', 'El bajo se mueve'], open: 'walk' },
+  { id: 'waltz', name: ['Bass, then chord', 'Baixo e acorde', 'Bajo y acorde'], open: 'waltz' },
+  { id: 'piece', name: ['Your first piece', 'A tua primeira peça', 'Tu primera pieza'], open: 'piece' },
+];
 const SEVENTH: readonly Lesson[] = [
   { id: 'lead', name: ['The minor scale', 'A escala menor', 'La escala menor'], open: 'lead' },
   { id: 'dim', name: ['Three kinds of chord', 'Três tipos de acorde', 'Tres tipos de acorde'], open: 'dim' },
@@ -216,6 +225,12 @@ export const LEVELS: readonly Level[] = [
     name: ['Chords', 'Acordes', 'Acordes'],
     end: ['Play a whole song', 'Tocar uma canção inteira', 'Tocar una canción entera'],
     lessons: SIXTH,
+  },
+  {
+    grade: 2,
+    name: ['Melody and bass', 'Melodia e baixo', 'Melodía y bajo'],
+    end: ['Play a piece with bass', 'Tocar uma peça com baixo', 'Tocar una pieza con bajo'],
+    lessons: HANDS,
   },
   {
     grade: 3,
@@ -380,6 +395,7 @@ export const EARNED = {
   tarantella: 'swing',
   rider: 'swing',
   green: 'circle',
+  minuet: 'grand',
   ocells: 'melodic',
   mountain: 'tones',
   danny: 'aug',
@@ -397,9 +413,47 @@ export const EARNED = {
   sakura: 'travel',
   vito: 'travel',
   turca: 'ornament',
-  minuet: 'whole',
+  // Two hands (duets.ts), each instrument in the order of the course.
+  'hands-mary': 'both',
+  'hands-joy': 'both',
+  'hands-star': 'walk',
+  'hands-saints': 'walk',
+  'hands-cuckoo': 'piece',
+  'hands-minuet': 'grand',
+  'hands-minor': 'grand',
+  'hands-candeur': 'sixth',
+  'hands-mozart': 'trio',
+  'hands-french': 'off',
+  'hands-elise': 'pulse',
+  'hands-sonatina': 'touch',
+  'hands-innocence': 'touch',
+  'hands-arabesque': 'broken',
+  'hands-musette': 'round',
+  'hands-prelude': 'dominant',
+  'hands-gymno': 'close',
+  'hands-sonata': 'whole',
+  'hands-chopin': 'soft',
+  'thumb-mary': 'both',
+  'thumb-joy': 'both',
+  'thumb-star': 'walk',
+  'thumb-saints': 'walk',
+  'thumb-waltz': 'piece',
+  'thumb-allegretto': 'lead',
+  'thumb-andante': 'lead',
+  'thumb-prelude': 'turn',
+  'thumb-valse': 'swing',
+  'thumb-tempo': 'gallop',
+  'thumb-scales': 'ground',
+  'thumb-minor': 'broken',
+  'thumb-study': 'broken',
+  'thumb-landler': 'round',
+  'thumb-dark': 'dominant',
+  'thumb-carcassi': 'close',
+  'thumb-study14': 'travel',
+  'thumb-minuet': 'whole',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;
+export type DuetId = Extract<SongId, `hands-${string}` | `thumb-${string}`>;
 /** The grade whose lessons teach a song. */
 export const gradeOf = (id: SongId): Grade =>
   LEVELS.find((l) => l.lessons.some((x) => x.open === EARNED[id]))!.grade;

@@ -92,6 +92,12 @@
     0 0 0 3px #fff,
     0 0 0 6px #165f56;
 }
+/* An open string to press looks as a fret does: red is only for what went wrong. */
+.ft-lesson .ft-board button[data-open][data-target]:not([data-on], [data-mark]) span {
+  border-color: var(--ring);
+  background: var(--ring);
+  color: var(--bg);
+}
 /* The sign stands on the key or fret itself. */
 .ft-lesson .ft-board button[data-mark] span {
   background: var(--yes);
@@ -897,6 +903,80 @@
   width: calc(var(--h) * var(--clef));
   background: var(--paper);
 }
+/* Which hand is the learner's, over a piece that goes by. */
+.ft-whose {
+  display: flex;
+  gap: 14px;
+  margin-block: -14px;
+}
+.ft-whose button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ft-dim);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ft-whose button[aria-pressed='true'] {
+  color: var(--ft-green);
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+/* Two staves are never drawn as small as a long line of one may be. */
+.ft-paper[data-hands]:not([data-size='big']) {
+  --least: min(var(--tall), 156px);
+}
+/* The names of the lines that help, beside the clef: the same size however small the staves are. */
+.ft-guide-tags {
+  grid-area: 1 / 1;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: calc(var(--h) * var(--clef));
+  height: var(--h);
+  pointer-events: none;
+}
+.ft-guide-tags .ft-guide-name {
+  position: absolute;
+  min-width: 20px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font: 650 12px/13px var(--ft-sans);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+/* The hand that is not asked for now. */
+.ft-paper[data-hands] .ft-beside {
+  opacity: 0.4;
+}
+/* The instrument of a piece for two hands: one, or, where its keys would be too
+   narrow for a finger, a keyboard for each hand, the right one above. */
+.ft-keys {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ft-keys p {
+  margin: 0 0 8px;
+  color: var(--ft-dim);
+  font-size: 13px;
+  line-height: 1.2;
+}
+/* On two small keyboards a name or a sign is as large as the white of the key under the black ones. */
+.ft-lesson .ft-keys[data-two] .ft-piano {
+  container-type: size;
+}
+.ft-lesson .ft-keys[data-two] .ft-white {
+  padding-bottom: 3cqh;
+}
+.ft-lesson .ft-keys[data-two] .ft-white span {
+  width: min(37px, 92%, 29cqh);
+}
 /* The keys round a circle, each a fifth from the next. */
 .ft-fifths {
   display: block;
@@ -987,6 +1067,10 @@
 .ft-score .ft-clef text {
   font-size: 15px;
 }
+/* A line of two voices is long, and drawn smaller. */
+.ft-paper[data-hands] .ft-clef text {
+  font-size: 18px;
+}
 .ft-score .ft-clef .ft-guide-name text {
   font: 650 13.6px/1 var(--ft-sans);
   fill: var(--bg);
@@ -1043,6 +1127,12 @@
 }
 .ft-head[data-look='on'] {
   --ink: #382109;
+}
+/* "Which hand plays it?": the note that is meant, whatever the colours. */
+.ft-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
 }
 .ft-here {
   fill: var(--lit);
@@ -1257,8 +1347,32 @@
   .ft-lesson .ft-page > * {
     flex: none;
   }
-  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-drum, .ft-drums, .ft-lane)) {
+  .ft-lesson .ft-stage:has(> :is(.ft-board, .ft-keys, .ft-drum, .ft-drums, .ft-lane)) {
     display: contents;
+  }
+  .ft-lesson .ft-keys,
+  .ft-lesson .ft-keys > div {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .ft-lesson .ft-keys {
+    margin-block: auto;
+  }
+  .ft-lesson .ft-keys .ft-board {
+    margin-block: 0;
+  }
+  /* Both alike, however many keys each has. */
+  .ft-lesson .ft-keys[data-two] {
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .ft-lesson .ft-keys[data-two] .ft-board {
+    min-height: 84px;
+  }
+  .ft-lesson .ft-page:has(.ft-keys[data-two]) .ft-paper[data-grand] {
+    --tall: clamp(128px, 100cqh - 480px, 230px);
   }
   .ft-lesson .ft-board {
     flex: 0 1 auto;
@@ -1337,6 +1451,11 @@
     height: clamp(150px, 100cqh - 460px, 250px);
     margin-top: 4px;
   }
+  .ft-lesson .ft-keys[data-two] .ft-piano {
+    height: calc(50cqh - 122px);
+    max-height: none;
+    aspect-ratio: auto;
+  }
   .ft-duo svg {
     max-height: clamp(130px, 29cqh, 280px);
   }
@@ -1381,6 +1500,9 @@
     & > .ft-controls > .ft-paper[data-grand] {
       --tall: clamp(170px, 100dvh - 560px, 290px);
     }
+    & > .ft-controls > .ft-paper[data-hands] {
+      --tall: clamp(160px, 100dvh - 610px, 290px);
+    }
     & > .ft-stage {
       grid-area: stage;
       align-self: stretch;
@@ -1389,14 +1511,23 @@
       place-items: center;
       margin-top: 20px;
     }
-    & > .ft-stage > .ft-board {
+    & > .ft-stage > :is(.ft-board, .ft-keys) {
       width: min(100cqw, max(560px, 210cqh), 860px);
     }
+    /* Two hands lie further apart than one. */
+    & > .ft-stage > .ft-keys,
     & > .ft-stage > .ft-board:has(.ft-guitar) {
       width: 100cqw;
     }
     & > .ft-stage .ft-piano {
       max-height: calc(100cqh - 4px);
+    }
+    & > .ft-stage > .ft-keys[data-two] {
+      width: min(100cqw, 860px);
+    }
+    & > .ft-stage > .ft-keys[data-two] .ft-piano {
+      height: calc(50cqh - 34px);
+      aspect-ratio: auto;
     }
     & > .ft-stage .ft-guitar {
       height: min(100cqh - 4px, 330px);
@@ -1509,6 +1640,23 @@
   }
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: 116px;
+  }
+  .ft-lesson .ft-keys {
+    gap: 8px;
+  }
+  .ft-lesson .ft-keys p {
+    display: none;
+  }
+  .ft-lesson:has(.ft-paper[data-grand]) .ft-keys[data-two] .ft-board {
+    min-height: 66px;
+  }
+  .ft-lesson .ft-page:has(.ft-keys[data-two]) {
+    gap: 8px;
+    padding-bottom: 6px;
+    .ft-paper[data-grand] {
+      --tall: 92px;
+      padding-block: 4px;
+    }
   }
   .ft-lesson:has(.ft-paper[data-grand]) .ft-board {
     min-height: 100px;
@@ -1677,7 +1825,29 @@
     min-height: 46px;
   }
 }
+@media (max-height: 600px) and (orientation: portrait), (max-height: 525px) and (min-width: 555px) {
+  /* The lines are closer than the letters are high: on one staff the highest goes without its name. */
+  .ft-guide-tags .ft-guide-name {
+    line-height: 11px;
+  }
+  .ft-paper:not([data-grand]) .ft-guide-tags .ft-guide-name:last-child {
+    display: none;
+  }
+}
+/* A low screen with a keyboard for each hand: the upper one is the right hand's, as its staff is, without saying so. */
+@media (max-height: 690px) {
+  .ft-lesson .ft-keys[data-two] p {
+    display: none;
+  }
+}
 @media (max-height: 600px) and (max-width: 640px) and (orientation: portrait) {
+  .ft-lesson .ft-page:has(.ft-keys[data-two]) .ft-choices {
+    margin-top: 8px;
+    & button {
+      min-height: 48px;
+      font-size: 20px;
+    }
+  }
   .ft-page:has(.ft-choices[data-four]) .ft-paper[data-size='big'] {
     --tall: 92px;
   }
@@ -1728,6 +1898,15 @@
   }
   .ft-paper[data-grand]:not([data-size='big']) {
     --tall: 110px;
+  }
+  .ft-lesson .ft-keys[data-two] {
+    gap: 8px;
+    & p {
+      display: none;
+    }
+    & .ft-piano {
+      height: calc(50dvh - 62px);
+    }
   }
   .ft-fifths:not([data-big]) {
     height: 150px;

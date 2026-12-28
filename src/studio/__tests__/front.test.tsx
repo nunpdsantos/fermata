@@ -347,20 +347,20 @@ describe('home', () => {
     await click('Go on to grade 2');
     expect(heading()).toBe(LEVELS[4].lessons[0].name[0]);
     expect(screen.getByRole('button', { name: /^Grade 2, / }).getAttribute('aria-pressed')).toBe('true');
-    act(() => [4, 5].forEach(finish));
+    act(() => [4, 5, 6].forEach(finish));
     act(() => useFront.setState({ steps: Object.fromEntries(PRACTICES.map((s) => [s.id, 1])) }));
     expect(heading()).toBe('✓Grade done!');
     await click('Go on to grade 3');
     expect(heading()).toBe('The minor scale');
-    act(() => [6, 7].forEach(finish));
+    act(() => [7, 8].forEach(finish));
     expect(heading()).toBe('✓Grade done!');
     await click('Go on to grade 4');
     expect(heading()).toBe('Melodic minor');
-    act(() => [8, 9].forEach(finish));
+    act(() => [9, 10].forEach(finish));
     expect(heading()).toBe('✓Grade done!');
     await click('Go on to grade 5');
     expect(heading()).toBe('The dominant seventh');
-    act(() => [10, 11].forEach(finish));
+    act(() => [11, 12].forEach(finish));
     expect(heading()).toBe('✓Grade done!');
     await click('Now play with a band');
     expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false });
@@ -633,8 +633,8 @@ describe('the map of the course', () => {
     expect(levelAfter(5, but('beat'))).toBeUndefined();
     expect(levelAfter(2, but())).toBeUndefined();
   });
-  it('has twelve levels, and one white key to climb for each lesson', () => {
-    expect(LEVELS).toHaveLength(12);
+  it('has thirteen levels, and one white key to climb for each lesson', () => {
+    expect(LEVELS).toHaveLength(13);
     const ids = COURSE.map((l) => l.open);
     for (const { lessons } of LEVELS) expect(lessons).toHaveLength(CLIMB.length);
     // Every lesson has its place on the map; the one for players has a way in of its own.
@@ -650,8 +650,8 @@ describe('the map of the course', () => {
       expect(opens({ level })).toBe(open);
       expect(levelSaved(savedLevel({ level }))).toEqual({ level, at: open });
     });
-    // The levels of release 38: to an older one, the level before them.
-    expect(LEVELS.map((_, i) => levelSaved(i).level)).toEqual([0, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 8]);
+    // The levels of releases 38 and 40: to an older one, the level before them.
+    expect(LEVELS.map((_, i) => levelSaved(i).level)).toEqual([0, 1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
     LEVELS.forEach((_, i) => expect(savedLevel(levelSaved(i))).toBe(i));
     // Neither: the first one.
     for (const saved of [{}, { level: 9 }, { level: -1 }, { level: 'x', at: 7 }, { at: 'nothing' }])

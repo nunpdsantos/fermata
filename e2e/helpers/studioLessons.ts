@@ -134,9 +134,11 @@ export const perform = (page: Page, notes: readonly (number | null)[]) =>
   }, notes);
 
 
-/** The same by the clock, from the moment the first note lights, for lines with notes too short to be waited for one by one. */
-export const playByClock = (page: Page, notes: readonly (number | null)[], beats: readonly number[], gap: number) =>
-  page.evaluate(([notes, beats, gap]) => {
+/** A key, or several at once, at a beat. */
+export type Moment = readonly number[];
+/** The same by the clock, from the moment the first note lights: at each moment its keys, or a tap on the drum. */
+export const playAt = (page: Page, moments: readonly Moment[], gap: number) =>
+  page.evaluate(([moments, gap]) => {
     const w = window as typeof window & { stopPlaying?: () => void };
     w.stopPlaying?.();
     const due: number[] = [];
@@ -144,23 +146,28 @@ export const playByClock = (page: Page, notes: readonly (number | null)[], beats
       if (!document.querySelector('.ft-here[data-look="on"]')) return;
       watch.disconnect();
       const from = performance.now();
-      let at = 0;
-      for (const [i, note] of notes.entries()) {
-        if (note !== null)
-          due.push(window.setTimeout(() => {
-            const drum = document.querySelector('.ft-drum');
-            for (const type of drum ? ['keydown', 'keyup'] : []) drum!.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true }));
-            if (!drum) document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click();
-          }, at * gap - (performance.now() - from)));
-        at += beats[i];
-      }
+      for (const [at, ...notes] of moments)
+        due.push(window.setTimeout(() => {
+          const drum = document.querySelector('.ft-drum');
+          for (const type of drum ? ['keydown', 'keyup'] : []) drum!.dispatchEvent(new KeyboardEvent(type, { key: ' ', bubbles: true }));
+          if (!drum) for (const note of notes) document.querySelector<HTMLElement>(`.ft-board [data-midi="${note}"]`)!.click();
+        }, at * gap - (performance.now() - from)));
     });
     watch.observe(document.querySelector('.ft-page')!, { subtree: true, attributes: true, childList: true });
     w.stopPlaying = () => {
       watch.disconnect();
       due.forEach((t) => clearTimeout(t));
     };
-  }, [notes, beats, gap] as const);
+  }, [moments, gap] as const);
+/** One line of notes, for those too short to be waited for one by one. */
+export const playByClock = (page: Page, notes: readonly (number | null)[], beats: readonly number[], gap: number) => {
+  let at = 0;
+  return playAt(page, notes.flatMap((n, i) => {
+    const from = at;
+    at += beats[i];
+    return n === null ? [] : [[from, n]];
+  }), gap);
+};
 /** Takes the hands off a line that is left halfway: what was still to come would be played into the next screen. */
 export const handsOff = (page: Page) =>
   page.evaluate(() => (window as typeof window & { stopPlaying?: () => void }).stopPlaying?.());
@@ -222,6 +229,10 @@ export type Step =
   | ['clock', readonly (number | null)[], readonly number[], number]
   /** Lines that go by, one after another, played or tapped, and how long a beat is at each go, in seconds. */
   | ['tunes', readonly Timed[], (readonly number[])?]
+  /** Two hands, at one's own pace: the keys of each moment. */
+  | ['hands', readonly Moment[]]
+  /** The same as it goes by, and how much slower than other lines. */
+  | ['duet', readonly Moment[], number]
   /** Rhythms to tap back. */
   | ['echo', readonly Beats[]]
   /** Notes one by one until they make a chord, one round after another. */
@@ -314,6 +325,28 @@ export async function walk(v: Visit, steps: readonly Step[], brief = false) {
         if (!done) break;
         await expect(page.locator('h1[data-verdict="right"]')).toBeVisible();
       }
+    } else if (step[0] === 'hands') {
+      for (const [i, [, ...notes]] of step[1].entries()) {
+        for (const n of notes) await page.locator(`.ft-board [data-midi="${n}"]`).first().click();
+        if (i === 1) await look(name + ', begun');
+      }
+    } else if (step[0] === 'duet') {
+      const [, moments, slow] = step;
+      // With a mouse one hand is asked for at first (BothHands.tsx): here the machine has both.
+      const whose = page.locator('.ft-whose button');
+      if (await whose.count()) await whose.nth(1).click();
+      // The machine may stumble where a hand would not: three goes, each slower, as anybody has.
+      for (const pace of [60 / 72, 1, 60 / 50]) {
+        await playAt(page, moments, pace * slow * 1000);
+        await main(page).click();
+        await expect(page.locator('.ft-score .ft-head[data-look="right"]').nth(1)).toBeVisible({ timeout: 30_000 });
+        if (pace < 1) await look(name + ', going by');
+        done = !brief;
+        if (!done) break;
+        await expect(page.locator('h1[data-verdict]')).toBeVisible({ timeout: 120_000 });
+        if ((await page.locator('h1[data-verdict]').getAttribute('data-verdict')) === 'right') break;
+      }
+      if (done) await expect(page.locator('h1[data-verdict="right"]')).toBeVisible();
     } else if (step[0] === 'stack') {
       const [, ...rounds] = step;
       for (const [r, notes] of rounds.entries()) {

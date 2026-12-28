@@ -600,6 +600,8 @@ html[data-metro-room] .ft-frame {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  /* It lies over the lower half of its fret: a finger on it plays that fret. */
+  pointer-events: none;
 }
 .ft-string:first-child b {
   border-radius: 6px 0 0;

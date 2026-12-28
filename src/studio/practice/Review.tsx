@@ -14,9 +14,9 @@ import {
 } from './skills';
 import { useBuilding } from './useBuilding';
 import { useEar } from './useEar';
-import { useReading } from './useReading';
 import { useRhythm } from './useRhythm';
 import { useSinging } from './useSinging';
+import { useRead } from './useTwoParts';
 
 /** What a step ends with: the screen that puts it all together. */
 const end = (screens: Screens) => Object.values(screens).filter(Boolean).at(-1)!;
@@ -32,7 +32,7 @@ export default function Review({ grade }: { grade: Grade }) {
     }),
   );
   const screens = {
-    read: end(useReading(read as ReadStep, player)),
+    read: end(useRead(read as ReadStep, player)),
     rhythm: end(useRhythm(rhythm as RhythmStep, player)),
     ear: end(useEar(ear as EarStep, player)),
     sing: end(useSinging(sing as SingStep)),

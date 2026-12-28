@@ -66,7 +66,8 @@ for (const size of SIZES)
         // Gone past, none of them is done.
         await expect(page.locator('.ft-steps [data-done]')).toHaveCount(0);
       }
-      expect(steps).toBe(4 * grades.length);
+      // Reading has one more from the third grade on: for two hands.
+      expect(steps).toBe(4 * grades.length + (name === 'reading' && grades[0] > 2 ? 1 : 0));
       // Where the ear answers there is none.
       expect(helped > 0).toBe(name !== 'ear');
       expect(v.errors).toEqual([]);

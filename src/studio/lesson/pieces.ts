@@ -320,8 +320,8 @@ export function marching(low: number, gap: number, lead: number, beats = MARCH.l
   return { notes, at: notes.map(() => undefined), length: (lead + TURCA.up! + beats) * gap };
 }
 
-// 6. A whole piece
-/** The Minuet, four bars to a line. */
+// The Minuet of the songbook, four bars to a line; the lesson "A whole piece" has its music from front/duets.ts
+/** The right hand. */
 export const MINUET: readonly Line[] = [
   {
     notes: [14, 7, 9, 11, 12, 14, 7, 7, 16, 12, 14, 16, 18, 19, 7, 7],
@@ -351,27 +351,3 @@ export const joined = (lines: readonly Line[]): Line => ({
   notes: lines.flatMap((l) => l.notes),
   beats: lines.flatMap((l) => l.beats),
 });
-const inG = (lines: readonly Line[]): Tune<Sound> => ({
-  ...joined(lines),
-  bar: 3,
-  signature: 1,
-  span: MINUET_SPAN,
-});
-export const FIRST_HALF = inG(MINUET.slice(0, 2));
-export const ALL = inG(MINUET);
-/** Two bars at a time, to look at before a note is played. */
-const bars = ({ notes, beats }: Line, from: number, to: number): Tune<Sound> => {
-  let at = 0;
-  const here = notes.flatMap((n, i) => {
-    const start = at;
-    at += beats[i];
-    return start >= from * 3 && start < to * 3 ? [{ n, beats: beats[i] }] : [];
-  });
-  return { notes: here.map((x) => x.n), beats: here.map((x) => x.beats), bar: 3, signature: 1 };
-};
-export const GLANCES = {
-  opening: bars(MINUET[0], 0, 2),
-  next: bars(MINUET[0], 2, 4),
-  pause: bars(MINUET[1], 2, 4),
-  end: bars(MINUET[3], 2, 4),
-};

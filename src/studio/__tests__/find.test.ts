@@ -3,10 +3,11 @@ import { withCourse, type SearchResult } from '../../components/navigation/quick
 import { COURSE } from '../front/course';
 import { findInCourse, type Found } from '../front/find';
 import { PRACTICES } from '../practice/skills';
+import { DUETS } from '../front/duets';
 import { SONGS } from '../front/tunes';
 
-const ids = (query: string, most?: number) =>
-  findInCourse(query, most).map((f: Found) =>
+const ids = (query: string, most?: number, way?: 'piano' | 'guitar') =>
+  findInCourse(query, most, way).map((f: Found) =>
     f.kind === 'lesson' ? 'lesson.' + f.lesson.id : f.kind === 'practice' ? f.id : f.kind + '.' + f.id,
   );
 
@@ -26,6 +27,23 @@ describe('what the search finds of the course', () => {
         .map((name) => `${id}: ${name}`),
     );
     expect(lost).toEqual([]);
+  });
+
+  it('has the pieces for two hands of the instrument in hand, and not those of the other', () => {
+    for (const { id, name, for: way } of DUETS)
+      for (const said of typeof name === 'string' ? [name] : name) {
+        expect(ids(said, 9, way), said).toContain('song.' + id);
+        expect(ids(said, 9, way === 'piano' ? 'guitar' : 'piano'), said).not.toContain('song.' + id);
+      }
+    // The name in the corner of the six lessons leads to them, in the three languages.
+    for (const heading of ['melody and bass', 'melodia e baixo', 'melodia y bajo'])
+      expect(ids(heading, 9), heading).toEqual(
+        expect.arrayContaining(
+          ['bass', 'turns', 'both', 'walk', 'waltz', 'piece'].map((id) => `lesson.${id}`),
+        ),
+      );
+    expect(ids('duas maos', 9).filter((id) => id.startsWith('song.hands-')).length).toBeGreaterThan(2);
+    expect(ids('carulli', 9, 'guitar')).toContain('song.thumb-waltz');
   });
 
   it.each([

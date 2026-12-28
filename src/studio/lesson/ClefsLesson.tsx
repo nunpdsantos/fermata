@@ -128,7 +128,7 @@ export default function ClefsLesson() {
               'A mesma melodia, outra clave',
               'La misma melodía, otra clave',
             )}
-            wonCopy={<cite>{w('Ode to Joy', 'Hino à Alegria', 'Himno de la alegría')}</cite>}
+            wonCopy={<cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>}
             meter
             end
           />

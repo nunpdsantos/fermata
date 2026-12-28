@@ -22,7 +22,7 @@ export default function ShiftLesson() {
   const name = useNames();
   const key = useKeyNames();
   const major = (signature: number) => key.major(signature) + w(' major', ' maior', ' mayor');
-  const ode = <cite>{w('Ode to Joy', 'Hino à Alegria', 'Himno de la alegría')}</cite>;
+  const ode = <cite>{w('Ode to Joy', 'Ode à Alegria', 'Himno de la alegría')}</cite>;
   return (
     <LessonFrame
       id="shift"

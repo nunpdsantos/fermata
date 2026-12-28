@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 40,
+      "date": "2026-12-28",
+      "critical": false,
+      "notes": {
+        "en": "Play with both hands: 37 pieces, on two staves for piano and with bass for guitar, six new lessons, and a clear way through every song.",
+        "pt": "Toca com as duas mãos: 37 peças, em duas pautas no piano e com baixo na guitarra, seis aulas novas, e um caminho claro em cada canção.",
+        "es": "Toca con las dos manos: 37 piezas, en dos pentagramas al piano y con bajo en la guitarra, seis lecciones nuevas y un camino claro en cada canción."
+      }
+    },
+    {
       "release": 39,
       "date": "2026-12-27",
       "critical": false,

@@ -1,7 +1,9 @@
 import { useWords } from '../words';
+import { HandsInTime } from './BothHands';
 import { deal } from './cards';
 import { pile, strummed } from './chords';
 import { Compare } from './Compare';
+import { linesOf, played } from './duet';
 import { LessonFrame } from './parts';
 import { joined } from './pieces';
 import { usePlace } from './place';
@@ -14,7 +16,9 @@ import { useOctave } from './useOctave';
 import { usePhrases } from './usePhrases';
 import { usePlayer } from './usePlayer';
 
-/** "Broken chords": the notes of a chord one after another, as Mozart's left hand plays them. */
+/** Four bars of it, on two staves. */
+const SONATA = linesOf([{ right: played(RIGHT), left: played(joined(LEFT)) }], 'piano')[0];
+/** "Broken chords": the notes of a chord one after another, as Mozart's left hand plays them; at the end both hands, on the guitar the tune alone. */
 export default function BrokenLesson() {
   const player = usePlayer();
   const { w } = useWords();
@@ -137,22 +141,32 @@ export default function BrokenLesson() {
             meter
           />
         ),
-        time: (props) => (
-          <InTime
-            {...props}
-            {...say.time}
-            copy={w(
-              'The left hand plays with you.',
-              'A mão esquerda toca contigo.',
-              'La mano izquierda toca contigo.',
-            )}
-            tunes={[{ ...RIGHT, span: RIGHT_SPAN }]}
-            band={(gap, lead) => beside(joined(LEFT), octave.low, gap, lead)}
-            won={w('You played a sonata', 'Tocaste uma sonata', 'Has tocado una sonata')}
-            wonCopy={mozart}
-            meter
-          />
-        ),
+        time: (props) =>
+          player.piano ? (
+            <HandsInTime
+              {...props}
+              {...say.time}
+              whole={SONATA}
+              slow={1.5}
+              won={w('You played a sonata', 'Tocaste uma sonata', 'Has tocado una sonata')}
+              wonCopy={mozart}
+            />
+          ) : (
+            <InTime
+              {...props}
+              {...say.time}
+              copy={w(
+                'The left hand plays with you.',
+                'A mão esquerda toca contigo.',
+                'La mano izquierda toca contigo.',
+              )}
+              tunes={[{ ...RIGHT, span: RIGHT_SPAN }]}
+              band={(gap, lead) => beside(joined(LEFT), octave.low, gap, lead)}
+              won={w('You played a sonata', 'Tocaste uma sonata', 'Has tocado una sonata')}
+              wonCopy={mozart}
+              meter
+            />
+          ),
       }}
     />
   );

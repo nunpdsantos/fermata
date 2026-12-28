@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useWords } from '../words';
-import { BASS_CLEF, C_CLEF, CLEF, FIGURE, SIGN, type Level, type Mark, type Sign } from './glyphs';
+import { CLEFS, FIGURE, SIGN, type Level, type Mark, type Sign } from './glyphs';
 import {
   columnsOf,
   figuresOf,
@@ -58,13 +58,6 @@ interface Props {
   across?: boolean;
 }
 
-/** Each clef's outline, and the staff space it names. */
-const CLEFS: Record<OneClef, readonly [path: string, at: number]> = {
-  treble: [CLEF, 1],
-  bass: [BASS_CLEF, 3],
-  tenor: [C_CLEF, 3],
-  alto: [C_CLEF, 2],
-};
 /** The least height of a staff space, in pixels, at which the smallest count under the notes (15.2 of ten to a space) is 12 pixels high. */
 const READABLE = 7.95;
 /** The same for the names beside the clef (13.6). */
@@ -81,7 +74,7 @@ export function Figure({ n, x, y, wide }: { n: number; x: number; y: number; wid
   ));
 }
 /** What joins the two staves of one instrument. */
-function Brace({ top, bottom }: { top: number; bottom: number }) {
+export function Brace({ top, bottom }: { top: number; bottom: number }) {
   const middle = (top + bottom) / 2;
   const half = (to: number) => {
     const k = Math.sign(to - middle);
@@ -153,7 +146,11 @@ export function Score({
     ...found
   } = layOut(notes, under, size, {
     ...more,
-    ...(other && { columns, stems: other.low ? 'up' : 'down', beside: other.notes }),
+    ...(other && {
+      columns,
+      stems: other.low ? 'up' : 'down',
+      beside: other.notes,
+    }),
   });
   const figures = figuresOf(bar, unit);
   const grand = clef === 'grand';
@@ -439,7 +436,10 @@ export function Score({
                   type="button"
                   key={i}
                   className="ft-column"
-                  style={{ left: (left / width) * 100 + '%', width: (wide / width) * 100 + '%' }}
+                  style={{
+                    left: (left / width) * 100 + '%',
+                    width: (wide / width) * 100 + '%',
+                  }}
                   aria-label={w('Note ', 'Nota ', 'Nota ') + (i + 1) + ', ' + said[i]}
                   data-call={call?.(i) || undefined}
                   data-verdict={how === 'right' || how === 'wrong' ? how : undefined}

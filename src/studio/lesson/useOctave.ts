@@ -1,7 +1,7 @@
-import { useAppStore } from '../../state/store';
 import { spelled } from './spelling';
 import { fretsFor, lowestC, OCTAVE, placed, type Span } from './highLow';
 import { tone } from '../music';
+import { useCapo } from './neck';
 import { isLow, type Clef, type Sound } from './staff';
 import type { Player } from './usePlayer';
 
@@ -13,7 +13,7 @@ import type { Player } from './usePlayer';
  */
 export function useOctave(player: Player, span: Span = {}, clef?: Clef) {
   const { under = 0, over = OCTAVE } = span;
-  const capo = useAppStore((s) => s.capoFret);
+  const capo = useCapo();
   const { piano, opens } = player;
   const low = isLow(clef) && piano ? 48 : clef === 'grand' ? 60 : lowestC(piano, opens, capo, under);
   const frets = fretsFor(low, opens, capo, span, clef === 'grand');

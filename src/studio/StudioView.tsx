@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useBackLayer } from '../state/appHistory';
 import { useProgressionRequest } from '../state/progressionRequest';
+import { useAppStore } from '../state/store';
 import { receiveSelection } from './actions';
 import {
   closePractice,
@@ -13,8 +14,9 @@ import {
   useFront,
 } from './front/front';
 import { COURSE, LEVELS } from './front/course';
+import { InCourse } from './lesson/neck';
 import { closeLesson, useLesson, Where, type LessonId } from './lesson/place';
-import { PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
+import { isTwo, PRACTICES, skillOf, type BuildStep, type EarStep, type Grade, type ReadStep, type RhythmStep, type SingStep } from './practice/skills';
 import { setStudio, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
@@ -56,6 +58,12 @@ const SCREENS = {
   change: lazy(() => import('./lesson/ChangeLesson')),
   under: lazy(() => import('./lesson/UnderLesson')),
   song: lazy(() => import('./lesson/SongLesson')),
+  bass: lazy(() => import('./lesson/BassLesson')),
+  turns: lazy(() => import('./lesson/TurnsLesson')),
+  both: lazy(() => import('./lesson/BothLesson')),
+  walk: lazy(() => import('./lesson/WalkLesson')),
+  waltz: lazy(() => import('./lesson/WaltzLesson')),
+  piece: lazy(() => import('./lesson/PieceLesson')),
   lead: lazy(() => import('./lesson/LeadLesson')),
   dim: lazy(() => import('./lesson/DimLesson')),
   turn: lazy(() => import('./lesson/TurnLesson')),
@@ -105,9 +113,16 @@ const EarPractice = lazy(() => import('./practice/EarPractice'));
 const SingPractice = lazy(() => import('./practice/SingPractice'));
 const BuildPractice = lazy(() => import('./practice/BuildPractice'));
 const Review = lazy(() => import('./practice/Review'));
+/**
+ * Lessons with other music for the guitar than for the piano. Whoever changes
+ * instrument in the middle of a screen begins that screen again: a place in
+ * the one tune is no place in the other.
+ */
+const APART: ReadonlySet<LessonId> = new Set<LessonId>(['bass', 'turns', 'both', 'walk', 'waltz', 'piece', 'broken', 'whole']);
 /** One step of a skill. */
 function Practising() {
   const id = useFront((s) => s.practice);
+  const instrument = useAppStore((s) => s.instrument);
   if (!id) return null;
   const [skill, step] = id.split('.');
   if (skill === 'review') return <Review key={id} grade={Number(step) as Grade} />;
@@ -115,7 +130,7 @@ function Practising() {
   if (skill === 'build') return <BuildPractice key={id} step={step as BuildStep} />;
   if (skill === 'sing') return <SingPractice key={id} step={step as SingStep} />;
   return skill === 'read' ? (
-    <ReadPractice key={id} step={step as ReadStep} />
+    <ReadPractice key={isTwo(step as ReadStep) ? id + instrument : id} step={step as ReadStep} />
   ) : (
     <RhythmPractice key={id} step={step as RhythmStep} />
   );
@@ -133,6 +148,7 @@ function Arrived() {
 
 /** Studio's screen: in Learn home and what it opens (the course, a skill, a lesson, a song), in Explore something to play, or every tool. */
 export default function StudioView() {
+  const instrument = useAppStore((s) => s.instrument);
   const open = useLesson((s) => s.open);
   const tune = useFront((s) => s.tune);
   const past = useFront((s) => s.past);
@@ -204,7 +220,9 @@ export default function StudioView() {
   return Screen ? (
     <Suspense fallback={null}>
       <Where value={where}>
-        <Screen />
+        <InCourse.Provider value={path === 'learn'}>
+          <Screen key={open && APART.has(open) ? instrument : undefined} />
+        </InCourse.Provider>
       </Where>
       <Arrived key={[path, open, practice, tune, song, names, skill, course].join()} />
     </Suspense>

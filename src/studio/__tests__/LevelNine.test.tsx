@@ -7,19 +7,17 @@ vi.mock('../../core/services/audio', async (original) =>
 );
 
 import i18n from '../../i18n';
+import { WHOLE } from '../front/duets';
 import CloseLesson from '../lesson/CloseLesson';
 import { PARTY_7 } from '../lesson/chords';
 import DominantLesson from '../lesson/DominantLesson';
+import { momentsOf, pressesOf, wholeOf } from '../lesson/duet';
 import ModesLesson from '../lesson/ModesLesson';
 import OrnamentLesson from '../lesson/OrnamentLesson';
 import {
-  ALL,
-  FIRST_HALF,
   HAVA,
   HUNGARIAN_A,
   joined,
-  MINUET,
-  MINUET_BASS,
   SAILOR,
   SPANISH_E,
   THEME,
@@ -44,6 +42,7 @@ import {
   looks,
   opener,
   perform,
+  performTwo,
   press,
   ready,
   reset,
@@ -280,41 +279,60 @@ describe('Ornaments', () => {
 });
 
 describe('A whole piece', () => {
-  it('is looked at first: its key, its beats, where it stops and where it ends', async () => {
-    open('whole', 'look');
-    const asked = [
+  const asked = {
+    piano: [
+      ['Which key is it in?', 1, '✓Yes, A major'],
+      ['How many beats to a bar?', 0, '✓Yes, two'],
+      ['Is it home yet?', 1, '✓Right, it stops on B'],
+      ['Is it home yet?', 0, '✓Yes, home is A'],
+    ],
+    guitar: [
       ['Which key is it in?', 1, '✓Yes, G major'],
       ['How many beats to a bar?', 1, '✓Yes, three'],
       ['Is it home yet?', 1, '✓Right, it stops on A'],
       ['Is it home yet?', 0, '✓Yes, home is G'],
-    ] as const;
-    for (const [i, [ask, right, said]] of asked.entries()) {
-      if (i) await click('What else?');
-      expect(heading()).toBe(ask);
-      await choose(right);
-      expect(heading()).toBe(said);
-      await finish();
-    }
-    expect(ready()).toBe(true);
-  });
-  it('is read in halves, and then played whole with its left hand', async () => {
-    open('whole', 'one');
-    await press(...played(joined(MINUET.slice(0, 2)).notes));
-    expect([heading(), copy()]).toEqual(['✓Half way there', 'It stops, but it is not home.']);
-    cleanup();
-    open('whole', 'two');
-    await press(...played(joined(MINUET.slice(2)).notes));
-    expect(copy()).toBe('Minuet in G, Petzold');
-    cleanup();
-    open('whole', 'time');
-    await perform('Start', FIRST_HALF, PACES[0]);
-    expect(allRight()).toBe(true);
-    cleanup();
-    audio.phrases = [];
-    open('whole', 'whole');
-    await perform('Start', ALL, PACES[0]);
-    expect([allRight(), heading()]).toEqual([true, '✓You played a whole piece!']);
-    for (const n of joined(MINUET_BASS).notes) expect(sounded()).toContain(60 + n!);
+    ],
+  } as const;
+  it.each(['piano', 'guitar'] as const)(
+    'on the %s is looked at first: its key, its beats, where it stops and where it ends',
+    async (instrument) => {
+      useAppStore.setState({ instrument });
+      open('whole', 'look');
+      for (const [i, [ask, right, said]] of asked[instrument].entries()) {
+        if (i) await click('What else?');
+        expect(heading()).toBe(ask);
+        await choose(right);
+        expect(heading()).toBe(said);
+        await finish();
+      }
+      expect(ready()).toBe(true);
+    },
+  );
+  // Each by itself: with all of its notes one after another they take a busy computer long.
+  describe.each(['piano', 'guitar'] as const)('on the %s, with both hands,', (instrument) => {
+    const { piece, half } = WHOLE[instrument];
+    const low = instrument === 'piano' ? 60 : 48;
+    it.each([
+      ['one', piece.lines.slice(0, half), '✓Half way there'],
+      ['two', piece.lines.slice(half), '✓And now it is home'],
+    ] as const)(
+      'half %s is read',
+      async (step, lines, won) => {
+        useAppStore.setState({ instrument });
+        open('whole', step);
+        for (const { notes } of momentsOf(pressesOf(wholeOf(lines))))
+          await press(...notes.map((n) => n + low));
+        expect([heading(), ready()]).toEqual([won, true]);
+      },
+      30_000,
+    );
+    it('it is played whole', async () => {
+      useAppStore.setState({ instrument });
+      const pace = PACES[0] * piece.slow! * FEELS[piece.lines[0].unit ?? 1].pace;
+      open('whole', 'whole');
+      await performTwo('Start', wholeOf(piece.lines), pace, { low });
+      expect([ready(), heading()]).toEqual([true, '✓You played a whole piece!']);
+    }, 30_000);
   });
 });
 

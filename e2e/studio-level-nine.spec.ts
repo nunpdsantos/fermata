@@ -4,9 +4,9 @@ import { next, on, press, visit, walk, type Opts, type Step } from './helpers/st
 /**
  * Level 9, "Real pieces", the lessons of grade 5 (26 December 2026): "The
  * dominant seventh", "Cadences in a real piece", "Modes", "Scales from
- * elsewhere", "Ornaments" and "A whole piece" (`/?try=dominant`, `close`,
- * `modes`, `travel`, `ornament`, `whole`). Their tunes are held to the printed
- * scores in src/studio/__tests__/levelNineFacts.test.ts.
+ * elsewhere" and "Ornaments" (`/?try=dominant`, `close`, `modes`, `travel`,
+ * `ornament`); "A whole piece" is in studio-both-hands.spec.ts. Their tunes are
+ * held to the printed scores in src/studio/__tests__/levelNineFacts.test.ts.
  */
 const EAR: Step = ['quiz', { ear: true }];
 const SWAY = [0.75, 0.25, 0.5, 1, 0.5];
@@ -30,9 +30,6 @@ const HAVA_BEATS = [...HORA, ...HORA, ...HORA, 1, 0.25, 0.25, 0.5, 2];
 const ANSWER = [8, 8, 5, 4, 4, 4, 5, 5, 4, 2, 2, 2, 2, 5, 4, 2, 2, 9, 8, 5, 4, 5, 4];
 const TURNS = [11, 9, 8, 9, 12, null, 14, 12, 11, 12, 16];
 const TURCA = [...TURNS, null, 17, 16, 15, 16, 23, 21, 20, 21, 23, 21, 20, 21, 24];
-const OPENING = [14, 7, 9, 11, 12, 14, 7, 7, 16, 12, 14, 16, 18, 19, 7, 7, 12, 14, 12, 11, 9, 11, 12, 11, 9, 7];
-const HALF = [...OPENING, 6, 7, 9, 11, 7, 9];
-const END = [...OPENING, 9, 11, 9, 7, 6, 7];
 /** A quarter note at the pace a line begins with: 72 beats a minute, in 6/8 a little faster. */
 const QUARTER = 60_000 / 72;
 const LESSONS: Record<string, readonly Step[]> = {
@@ -44,7 +41,6 @@ const LESSONS: Record<string, readonly Step[]> = {
     ['read', [...HAVA, ...ANSWER]], ['clock', HAVA, HAVA_BEATS, QUARTER],
   ],
   ornament: [['both'], ['both'], ['quiz'], EAR, ['read', TURNS], ['time', TURNS, TURCA]],
-  whole: [['quiz'], ['read', HALF], ['read', END], ['time', HALF], ['time', [...HALF, ...END]]],
 };
 /** Everything is played to its end on the first; the others are for how it looks. */
 const SIZES: readonly Opts[] = [

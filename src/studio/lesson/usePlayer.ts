@@ -14,6 +14,7 @@ import { useAppStore } from '../../state/store';
 import { rhythmStarting } from '../../utils/rhythmStart';
 import { fromSymbol, guitarVoicings, tuningFor, type Voicing } from '../music';
 import { ALL_CHORDS, handful, strummed, TEMPO } from './harmony';
+import { useCapo } from './neck';
 
 /** What is sounding: which control started it, and the chord it has reached. */
 interface Now {
@@ -35,7 +36,7 @@ const awake = () =>
 export function usePlayer() {
   const piano = useAppStore((s) => s.instrument) === 'piano';
   const tuning = useAppStore((s) => s.guitarTuningId);
-  const capo = useAppStore((s) => s.capoFret);
+  const capo = useCapo();
   const volume = useAppStore((s) => s.volume);
   const preset = useAppStore((s) => s.synthPreset);
   const [now, setNow] = useState(SILENT);
