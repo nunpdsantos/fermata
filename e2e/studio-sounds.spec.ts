@@ -13,7 +13,8 @@ const watched = (page: Page) => {
 };
 const errors = (page: Page) => {
   const all: string[] = [];
-  page.on('pageerror', (e) => all.push(e.message));
+  // Safari's engine calls a download that a reload has cut short an error of the page.
+  page.on('pageerror', (e) => /\/samples\/.* due to access control checks/.test(e.message) || all.push(e.message));
   return all;
 };
 async function ready(page: Page, address: string, instrument: 'piano' | 'guitar') {
