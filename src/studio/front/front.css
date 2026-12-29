@@ -844,13 +844,24 @@
 /* The lowest phone there is, held sideways. */
 @media (max-height: 340px) and (min-width: 555px) {
   .ft-front .ft-today li {
-    flex: 0 1 56px;
+    flex: 0 1 55px;
   }
   .ft-front[data-screen='level'] .ft-level {
     min-height: 42px;
   }
   .ft-front[data-screen='level'] .ft-level small {
     display: none;
+  }
+  .ft-front[data-step='home'] .ft-more {
+    margin-top: 1px;
+    padding-top: 5px;
+  }
+  .ft-front .ft-go {
+    min-height: 46px;
+    margin-top: 5px;
+  }
+  .ft-front .ft-ways {
+    margin-top: 3px;
   }
 }
 /* A phone held sideways: the three ways to play stand side by side. */

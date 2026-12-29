@@ -2,7 +2,8 @@
  * Where a piece for the fingers and the thumb is pressed on the neck: pure.
  * What sounds at once needs a string for each note, also a bass that is still
  * held under the tune: the place nearest the nut is not always one that can be
- * played. strings.test.ts checks it on every piece of the course.
+ * played. Where the print gives a finger, 0 is an open string and any other is
+ * not. strings.test.ts checks it on every piece of the course.
  */
 import { soundingOf, type Duet } from './duet';
 
@@ -33,7 +34,7 @@ export const keyAt = (at: number, n: number) => at + '/' + n;
 /** The string and the fret of every note, by the beat it is struck on and by itself, from the lowest C the lesson uses. */
 export function stringsFor(duet: Duet, low: number, opens: readonly number[]): ReadonlyMap<string, Place> {
   let ways: Way[] = [{ cost: 0, pressed: [], strings: opens.map(() => undefined) }];
-  for (const { at, n, until } of soundingOf(duet)) {
+  for (const { at, n, until, finger } of soundingOf(duet)) {
     const next = ways.flatMap(({ cost, pressed, strings }) =>
       opens.flatMap((open, row): Way[] => {
         const fret = low + n - open;
@@ -44,10 +45,12 @@ export function stringsFor(duet: Duet, low: number, opens: readonly number[]): R
           .filter((x, r) => r !== row && x && x.until > at && x.fret)
           .some((x) => fret && Math.abs(x!.fret - fret) > HAND);
         const cut = !!on && on.until > at && on.n !== n;
+        const other = !!finger && (finger === '0') !== (fret === 0);
         const it = { row, fret, n, at, until };
         return [
           {
-            cost: cost + fret + FAR * Math.max(0, fret - HAND) + (cut || stretch ? CUT : 0),
+            cost:
+              cost + fret + FAR * Math.max(0, fret - HAND) + (cut || stretch ? CUT : 0) + (other ? CUT : 0),
             pressed: [...pressed, it],
             strings: strings.map((x, r) => (r === row ? it : x)),
           },

@@ -18,6 +18,8 @@ export interface Struck {
   n: number;
   flat?: boolean;
   held?: boolean;
+  /** The finger for it (front/fingers.ts). */
+  finger?: string;
 }
 /** What one hand has at the same time; nothing: a rest, and `silent` one that is not written. */
 export interface Event {
@@ -237,6 +239,7 @@ export interface Press {
   at: number;
   n: number;
   hand: Hand;
+  finger?: string;
   where: readonly (readonly [part: number, event: number])[];
 }
 export function pressesOf({ parts }: Duet, hands: readonly Hand[] = ['right', 'left']): Press[] {
@@ -245,14 +248,16 @@ export function pressesOf({ parts }: Duet, hands: readonly Hand[] = ['right', 'l
     if (!hands.includes(part.hand)) return;
     const at = beginnings(part);
     part.events.forEach((e, i) => {
-      for (const { n, held } of e.notes) {
+      for (const { n, held, finger } of e.notes) {
         if (held) continue;
         const id = at[i] + '/' + n;
         const same = all.get(id);
+        const by = same?.finger ?? finger;
         all.set(id, {
           at: at[i],
           n,
           hand: same?.hand ?? part.hand,
+          ...(by && { finger: by }),
           where: [...(same?.where ?? []), [p, i]],
         });
       }
@@ -285,16 +290,22 @@ function lastingOf({ events }: Part, i: number, n: number) {
   return lasts;
 }
 /** Everything struck, by all the voices together, and until when it sounds: the earliest first, and then the lowest. */
-export function soundingOf({ parts }: Duet): { at: number; n: number; until: number }[] {
-  const all = new Map<string, { at: number; n: number; until: number }>();
+export function soundingOf({ parts }: Duet): { at: number; n: number; until: number; finger?: string }[] {
+  const all = new Map<string, { at: number; n: number; until: number; finger?: string }>();
   for (const part of parts) {
     const at = beginnings(part);
     part.events.forEach((e, i) => {
-      for (const { n, held } of e.notes) {
+      for (const { n, held, finger } of e.notes) {
         if (held) continue;
         const until = exact(at[i] + lastingOf(part, i, n));
         const same = all.get(at[i] + '/' + n);
-        all.set(at[i] + '/' + n, { at: at[i], n, until: Math.max(until, same?.until ?? 0) });
+        const by = same?.finger ?? finger;
+        all.set(at[i] + '/' + n, {
+          at: at[i],
+          n,
+          until: Math.max(until, same?.until ?? 0),
+          ...(by && { finger: by }),
+        });
       }
     });
   }

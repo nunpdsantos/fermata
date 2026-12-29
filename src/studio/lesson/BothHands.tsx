@@ -176,6 +176,7 @@ function Keys({
         named={spelled(place.flats)}
         canReveal
         guides={guides}
+        finger={(n) => presses.find((p) => p.at === at && place.at(p.n) === n && of.includes(p.hand))?.finger}
         tap={(n, asked) => {
           touch(of[0]);
           tap(n);
@@ -208,7 +209,11 @@ export interface PieceProps extends StepProps {
   /** How many times slower than the course's own pace it goes. */
   slow?: number;
   copy?: ReactNode;
+  /** Said once the first notes are found, for as long as it takes to read. */
+  tip?: ReactNode;
 }
+/** So many moments of the piece. */
+const TIP = 6;
 const HEAR = 'line';
 const WITH = 'with';
 /** Each hand by itself and then the two, to be heard and seen: whose is what on the page. */
@@ -325,6 +330,7 @@ export function ReadHands({
   wonCopy,
   slow = 1,
   copy,
+  tip,
   alone,
 }: PieceProps & {
   hands: readonly Hand[];
@@ -436,7 +442,7 @@ export function ReadHands({
           ? wonCopy
           : wrong !== null && near !== undefined
             ? say(wrong - place.low, near)
-            : (help.copy ?? (!found && copy))
+            : (help.copy ?? (found ? found <= TIP && tip : copy))
       }
       call={!finished}
       stage={

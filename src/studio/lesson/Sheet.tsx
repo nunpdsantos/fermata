@@ -52,7 +52,7 @@ export function Sheet({
   const { parts, grand, bar = 4, unit } = duet;
   const helped = guides?.map((g) => g.n).join();
   // Laid out once: a key pressed changes a colour, and never where a note stands.
-  const { columns, lines } = useMemo(
+  const { columns, lines, fingers } = useMemo(
     () => sheetOf(duet, { eight, meter, size, guides }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `helped` is what `guides` says
     [duet, eight, meter, size, helped],
@@ -101,6 +101,14 @@ export function Sheet({
           right: w('Fingers', 'Dedos', 'Dedos'),
           left: w('Thumb', 'Polegar', 'Pulgar'),
         };
+  /** The hand that is not asked for is pale, and too pale to read a number by. */
+  const ours = fingers.filter((f) => parts[f.part].hand !== pale);
+  const fingerOf = (finger?: string) =>
+    !finger
+      ? ''
+      : finger === '0'
+        ? w(' (open string)', ' (corda solta)', ' (cuerda al aire)')
+        : w(' (finger ', ' (dedo ', ' (dedo ') + finger + ')';
   /** One of the two hands, as many of its notes as are asked for. */
   const spoken = (p: number, which: (i: number) => boolean) =>
     lines[p].placed
@@ -112,7 +120,11 @@ export function Sheet({
           (n.n === null
             ? w('rest', 'pausa', 'silencio')
             : n.heads
-                .map((h) => place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined))
+                .map(
+                  (h, k) =>
+                    place(h.at - h.base, h.sign, grand ? (h.base ? 'lower' : 'upper') : undefined) +
+                    fingerOf(parts[p].events[i].notes[k]?.finger),
+                )
                 .join(' + ')) +
           (n.tie ? ' · ' + w('tied', 'ligada', 'ligada') : '') +
           ' · ' +
@@ -282,6 +294,21 @@ export function Sheet({
               </text>
             )}
           </svg>
+          {ours.length > 0 && (
+            <div className="ft-finger-tags" aria-hidden="true" style={{ '--rows': height } as CSSProperties}>
+              {ours.map(({ finger, at, x, part, event }) => (
+                <span
+                  key={part + '/' + event + '/' + at}
+                  style={{
+                    left: `${((x + aside(part, event)) / width / S) * 100}%`,
+                    top: `${(y(at) / height / S) * 100}%`,
+                  }}
+                >
+                  {finger}
+                </span>
+              ))}
+            </div>
+          )}
           {/* Not in the drawing: two staves are drawn small, and these letters are not. */}
           {guides && (
             <div className="ft-guide-tags" aria-hidden="true">

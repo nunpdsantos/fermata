@@ -16,6 +16,25 @@ export const ROOM = {
   bendsFrom: 0.72,
 };
 
+interface Tone {
+  type: 'highpass' | 'lowshelf' | 'peaking';
+  hz: number;
+  db?: number;
+  /** For a peak, how narrow. */
+  q?: number;
+}
+/**
+ * The guitar on a phone. Its loudspeaker gives back hardly anything under 300 Hz, where most of a nylon string is, so
+ * the bass only takes strength from it: less of that, and more of what the ear knows a string by. Through an estimate
+ * of such a loudspeaker it is 3 dB louder than the same without (December 2026). None: as on a computer.
+ */
+export const PHONE_GUITAR: readonly Tone[] = [
+  { type: 'highpass', hz: 110 },
+  { type: 'lowshelf', hz: 300, db: -3 },
+  { type: 'peaking', hz: 900, db: 5, q: 0.6 },
+  { type: 'peaking', hz: 2600, db: 4, q: 0.7 },
+];
+
 export interface InstrumentNumbers {
   /** The whole instrument, louder or softer, at a low E1 and at a high C7 (the two are as loud as each other). */
   level: readonly [low: number, high: number];
