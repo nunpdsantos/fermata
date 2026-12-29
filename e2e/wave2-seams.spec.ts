@@ -432,7 +432,7 @@ async function ownerBrowser(browser: Browser, v: View) {
   await context.addInitScript((stores) => {
     if (sessionStorage.getItem('__owner')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic');
+    localStorage.setItem('fermatina.edition', 'classic-kept');
     for (const [k, val] of Object.entries(stores)) localStorage.setItem(k, val);
     sessionStorage.setItem('__owner', '1');
   }, ownerStores());

@@ -2,7 +2,7 @@
 
 Fermatina (fermatina.com) is a free music-learning app played on an on-screen piano or guitar, in English, European Portuguese and Spanish. No accounts, no server of ours; it works offline. React 19, TypeScript, Vite 7, Tailwind 4, Zustand 5. The repository and many internal names still say "fermata".
 
-Two editions share the lessons, Drill, search, tuner and metronome: **Studio** (`src/studio/`), which the site opens, and **Classic**, behind "Return to Classic" in "⋯". Studio's Learn is its own course (`src/studio/front/`, `lesson/`); the older lessons are "Theory lessons" there.
+The app is **Studio** (`src/studio/`). **Classic**, the edition before it, is out of the app since release 47 and kept whole behind one line (`CLASSIC_LIVE` in `src/studio/session.ts`); both use the lessons, Drill, search, tuner and metronome, so what looks like Classic's code may be in use. Studio's Learn is its own course (`src/studio/front/`, `lesson/`); the older lessons are "Theory lessons" there.
 
 **Before any work,** read only the first paragraph under READ THIS FIRST in `~/Documents/Base/Music/fermata-programme/HANDOFF.md` (not in git): what is live, what is in progress, what waits for Nuno. Older paragraphs are history. Before you stop, put a new first paragraph there, under 300 words. Open follow-ups: `notes/followups.md` in the same folder.
 

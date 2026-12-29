@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, type ViewMode } from '../../state/store.ts';
-import { studio, switchEdition, useStudio, openExplore, setStudio } from '../../studio/session';
+import { CLASSIC_LIVE, studio, switchEdition, useStudio, openExplore, setStudio } from '../../studio/session';
 import { Segment } from '../ui/Segment.tsx';
 import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
@@ -185,7 +185,7 @@ export function TopBar() {
   const narrow = tiny || (micHere && phone);
   // Always one of the three, on whatever screen: the Quiz and Theory are reached from Explore.
   const at = useStudio(s=>view!=='explore'?'explore':s.path==='learn'?s.at:'explore');
-  const usedClassic = useStudio(s=>s.classic);
+  const usedClassic = useStudio(s=>s.classic) && CLASSIC_LIVE;
   const instrument = useAppStore(s=>s.instrument);
   // Studio's lesson or song on screen: an address of its own, for a pupil or a friend.
   const link = useStudio(s=>view==='explore'&&s.path==='learn'?s.link:'');

@@ -88,7 +88,7 @@ async function open(browser: Browser, v: Viewport, theme: string, state: Record<
     ([blob, progress, drill]) => {
       if (sessionStorage.getItem('__seeded')) return;
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic');
+      localStorage.setItem('fermatina.edition', 'classic-kept');
       localStorage.setItem('music-theory-app', blob);
       if (progress) localStorage.setItem('music-theory-progress', progress);
       if (drill) localStorage.setItem('fermata-drill-v1', drill);
@@ -1474,7 +1474,7 @@ async function openStart(browser: Browser, v: Viewport, theme: string, lang: str
   await context.addInitScript(([blob]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic');
+    localStorage.setItem('fermatina.edition', 'classic-kept');
     if (blob) {
       localStorage.setItem('fermata-welcome-v1', 'pending');
       localStorage.setItem('music-theory-app', blob);

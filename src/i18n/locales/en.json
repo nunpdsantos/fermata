@@ -302,6 +302,7 @@
     "unexpectedError": "An unexpected error occurred.",
     "viewError": "This view encountered an error.",
     "slow": "This is taking longer than usual.",
+    "theoryLessons": "Theory lessons",
     "resetViewSettings": "Reset view settings (keeps your progress)",
     "resetAppData": "Reset app data — clears saved progress",
     "resetAsk": "This clears everything saved in this browser: the course, the theory lessons, what the Quiz remembers, your guitar fingerings and your settings. It cannot be undone.",

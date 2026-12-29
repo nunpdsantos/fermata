@@ -156,23 +156,6 @@ for (const [w, h] of [[320, 568], [844, 390], [820, 1106], [1440, 789]] as const
     await v.context.close();
   });
 
-test('the menu offers Classic only to whoever has used it', async ({ browser }) => {
-  const { context, page } = await visit(browser, '/?try=start');
-  const menu = page.getByTestId('app-menu');
-  const classic = page.getByRole('menuitem', { name: 'Return to Classic' });
-  await menu.click();
-  await expect(page.getByRole('menuitem').first()).toBeVisible();
-  await expect(classic).toHaveCount(0);
-  await page.goto('/?classic=1');
-  await page.locator('#tab-drill').waitFor();
-  await menu.click();
-  await page.getByRole('menuitem', { name: 'Back to the new version' }).click();
-  await expect(page.locator('.ft-frame').first()).toBeVisible();
-  await menu.click();
-  await expect(classic).toBeVisible();
-  await context.close();
-});
-
 test('a lesson with most of it gone past is not done: home goes on, and it opens where it was left waiting', async ({ browser }) => {
   const { context, page } = await visit(browser, '/');
   await finished(page, []);

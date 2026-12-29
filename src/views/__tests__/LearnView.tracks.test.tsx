@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vite
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 
 // Classic's tracks: in Studio the lessons open at their beginning (ModuleView).
-vi.hoisted(() => history.replaceState(null, '', '/?classic=1'));
+vi.hoisted(() => localStorage.setItem('fermatina.edition', 'classic-kept'));
 
 vi.mock('framer-motion', async () => {
   const React = await import('react');

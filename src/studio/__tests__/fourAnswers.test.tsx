@@ -27,7 +27,7 @@ beforeEach(() => localStorage.clear());
 afterEach(async () => {
   cleanup();
   localStorage.clear();
-  localStorage.setItem(EDITION, 'classic');
+  localStorage.setItem(EDITION, 'classic-kept');
   vi.resetModules();
 });
 

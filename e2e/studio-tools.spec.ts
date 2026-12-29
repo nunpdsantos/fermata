@@ -92,6 +92,8 @@ test('the first tune is played on a real instrument, heard by the microphone, it
   const browser = await launchWithFakeMic(micFixture('studio-ode', [{ silence: 1 }, ...tune]));
   const context = await micContext(browser, baseURL!, { locale: 'en-GB', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await context.grantPermissions(['microphone']);
+  // The tests' own saved state opens the kept Classic (helpers/welcome.ts).
+  await context.addInitScript(() => localStorage.removeItem('fermatina.edition'));
   const page = await context.newPage();
   await page.goto('/?try=start');
   // Somebody who has used the app opens at home, and the tune is the first lesson.
@@ -111,6 +113,7 @@ test('a song is played on a real keyboard', async ({ browser }) => {
   await context.grantPermissions(['midi']);
   await installFakeMidi(context);
   await context.addInitScript(() => {
+    localStorage.removeItem('fermatina.edition');
     localStorage.setItem('music-theory-app', JSON.stringify({ state: { instrument: 'piano', lastView: 'explore', midiKeyboard: true }, version: 6 }));
     localStorage.setItem('fermata-welcome-v1', 'seen');
     localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true }));

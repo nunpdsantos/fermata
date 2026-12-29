@@ -882,7 +882,7 @@ export default function Studio() {
               {exploring || explain
                 ? secondary(
                     chords
-                      ? w('Related keys', 'Tonalidades', 'Tonalidades')
+                      ? w('Keys and scales', 'Tonalidades e escalas', 'Tonalidades y escalas')
                       : scales
                         ? w('Compare', 'Comparar', 'Comparar')
                         : sequence
