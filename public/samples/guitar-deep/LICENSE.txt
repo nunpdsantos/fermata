@@ -1,0 +1,9 @@
+Classical guitar (nylon strings): "Meta Nylon Guitar" (the notes played with the
+finger) from Meta Open Sound, by Meta Platforms, Inc., dedicated to the public
+domain (CC0 1.0 Universal).
+https://github.com/facebookincubator/Meta-open-sound
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: the hiss taken from under each note; each note put in tune, made as loud
+as its neighbours, brought to one channel, shortened with a fade and packed as
+MP3.

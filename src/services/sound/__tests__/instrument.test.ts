@@ -48,6 +48,12 @@ describe('a note', () => {
     expect(s.gain.gain.value).toBeCloseTo(0.6, 9);
     expect(s.playbackRate.value).toBe(1);
   });
+  it('of a mellow sound takes a softer recording, as loud as asked', async () => {
+    const { it: g } = await guitar({ touch: 0.5 }, guitarSet({ strengths: 3 }));
+    g.startNote(64, 0.65, 5);
+    expect(last().buffer!.file).toBe('5.00a1');
+    expect(last().gain.gain.value).toBeCloseTo(0.65, 9);
+  });
   it('is brought up or down by where it is on the instrument', async () => {
     const { it: g } = await guitar({ level: [1, 4] });
     g.startNote(62, 0.5, 4);

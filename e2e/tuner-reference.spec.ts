@@ -1,6 +1,8 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { GUITAR_TUNINGS } from '../src/core/constants/guitarTunings';
 import guitar from '../src/services/sound/sets/guitar';
+import guitarDeep from '../src/services/sound/sets/guitar-deep';
+import guitarWarm from '../src/services/sound/sets/guitar-warm';
 import { analysisFrameSize, centsFrom, detectPitch, SURE_CLARITY } from '../src/services/microphone/pitch';
 import { createSmoother, stringMidi, tuneState } from '../src/components/tuner/tunerReading';
 import { independentPitch } from '../src/test/independentPitch';
@@ -207,11 +209,12 @@ test.describe('the tuner\'s reference strings (audit M60)', () => {
     await context.close();
   });
 
-  test('every recording of the guitar: its pitch where it sounds (windows within 20 dB of its loudest) is its note, once the error the set says it has is taken out, within 2 cents', async ({ browser, baseURL }) => {
+  for (const [sound, guitarSet] of [['clear', guitar], ['warm', guitarWarm], ['deep', guitarDeep]] as const)
+  test(`every recording of the ${sound} guitar: its pitch where it sounds (windows within 20 dB of its loudest) is its note, once the error the set says it has is taken out, within 2 cents`, async ({ browser, baseURL }) => {
     test.setTimeout(300_000);
     const { context, page } = await openApp(browser, baseURL!, {});
     const misses: string[] = [];
-    for (const [file, midi, , , , , cents] of guitar.rows) {
+    for (const [file, midi, , , , , cents] of guitarSet.rows) {
       const d = await page.evaluate(async ([url, seconds]) => {
         const data = await (await fetch(url)).arrayBuffer();
         const buffer = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
@@ -220,11 +223,11 @@ test.describe('the tuner\'s reference strings (audit M60)', () => {
         let s = '';
         for (let k = 0; k < bytes.length; k += 0x8000) s += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
         return { b64: btoa(s), endS: Math.min(seconds, buffer.duration) };
-      }, [guitar.base + file, REFERENCE_S] as const);
+      }, [guitarSet.base + file, REFERENCE_S] as const);
       const ind = independentPitch(samples(d.b64), 44100, et(midi), 0.1, d.endS);
       if (!(Math.abs(ind.cents - cents) <= 2)) misses.push(`${file} (${midi}): measured ${ind.cents.toFixed(2)}, the set says ${cents}`);
     }
-    console.log(`[M60] ${guitar.rows.length} recordings measured`);
+    console.log(`[M60] ${sound}: ${guitarSet.rows.length} recordings measured`);
     expect(misses).toEqual([]);
     await context.close();
   });

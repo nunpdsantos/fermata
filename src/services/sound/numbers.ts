@@ -4,6 +4,8 @@
  * decibels, `S` seconds, `Ms` milliseconds. What the recordings themselves are is in `sets/`.
  */
 
+import type { GuitarSound, PianoSound } from '../../state/sounds.ts';
+
 /** The room both instruments stand in, and what no sum of notes may go past. */
 export const ROOM = {
   /**
@@ -16,7 +18,7 @@ export const ROOM = {
   bendsFrom: 0.72,
 };
 
-interface Tone {
+export interface Tone {
   type: 'highpass' | 'lowshelf' | 'peaking';
   hz: number;
   db?: number;
@@ -36,6 +38,11 @@ export const PHONE_GUITAR: readonly Tone[] = [
 ];
 
 export interface InstrumentNumbers {
+  /**
+   * Which recording is taken, as if the note were played this much softer: below 1 a mellower one, as loud as before.
+   * Not said: 1.
+   */
+  touch?: number;
   /** The whole instrument, louder or softer, at a low E1 and at a high C7 (the two are as loud as each other). */
   level: readonly [low: number, high: number];
   /** 1 is as wide as recorded, 0 is one point in the middle. */
@@ -114,6 +121,59 @@ export const GUITAR: InstrumentNumbers = {
   sympathyRingS: 0.8,
   againS: 4,
   borrow: 2,
+};
+
+/** One of the sounds an instrument can have (`state/sounds.ts`): its recordings, and how they are played. */
+export interface Sound {
+  /** Which recordings: a file in `sets/`. */
+  set: 'piano' | 'piano-upright' | 'guitar' | 'guitar-warm' | 'guitar-deep';
+  numbers: InstrumentNumbers;
+  /** On a phone: what is different, and the filters it goes through. */
+  phone?: { numbers?: Partial<InstrumentNumbers>; tones: readonly Tone[] };
+}
+/**
+ * On a phone the high notes are taken down and the low ones a little up: through an estimate of its loudspeaker they
+ * came out 8 to 10 dB apart, and the high ones are what such a loudspeaker breaks up on (the owner heard it, 29 December
+ * 2026).
+ */
+const PHONE_LEVEL = { level: [1, 1.46] } as const;
+export const SOUNDS: { piano: Record<PianoSound, Sound>; guitar: Record<GuitarSound, Sound> } = {
+  piano: {
+    clear: { set: 'piano', numbers: PIANO },
+    // The same grand, its hammers coming down more gently than the note is loud.
+    warm: { set: 'piano', numbers: { ...PIANO, touch: 0.5 } },
+    upright: { set: 'piano-upright', numbers: PIANO },
+  },
+  guitar: {
+    clear: { set: 'guitar', numbers: GUITAR, phone: { numbers: PHONE_LEVEL, tones: PHONE_GUITAR } },
+    // The same guitar, the snap of its strings half taken away; and a finger that comes back to them more softly.
+    warm: {
+      set: 'guitar-warm',
+      numbers: { ...GUITAR, stopS: [0.075, 0.033], stopHighsS: 0.024 },
+      phone: {
+        numbers: PHONE_LEVEL,
+        tones: [
+          { type: 'highpass', hz: 100 },
+          { type: 'lowshelf', hz: 270, db: -2.5 },
+          { type: 'peaking', hz: 750, db: 4.5, q: 0.6 },
+          { type: 'peaking', hz: 2600, db: 1.5, q: 0.7 },
+        ],
+      },
+    },
+    // Another guitar, played with the flesh of the finger: fuller in the bass.
+    deep: {
+      set: 'guitar-deep',
+      numbers: { ...GUITAR, stopS: [0.09, 0.035], stopHighsS: 0.03 },
+      phone: {
+        numbers: { level: [1.15, 1.6] },
+        tones: [
+          { type: 'highpass', hz: 100 },
+          { type: 'lowshelf', hz: 250, db: -3 },
+          { type: 'peaking', hz: 800, db: 7, q: 0.5 },
+        ],
+      },
+    },
+  },
 };
 
 /** The hand on the neck, when the app has to choose the string itself. */

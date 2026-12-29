@@ -123,7 +123,8 @@ for (const u of precached) {
   if (/\.mp3$/.test(u) || u.startsWith('samples/')) otherProblems.push(`${u}: an audio sample is precached (they load on first use)`);
 }
 {
-  const dirs = ['piano2', 'guitar2', 'hall', 'click'];
+  // The two the pages of release 41 and older ask for are not kept.
+  const dirs = fs.readdirSync(path.join(dist, 'samples')).filter((dir) => !['piano', 'guitar'].includes(dir));
   const route = routeList.find((r) => r.cacheName === 'recordings');
   let recordings = 0;
   for (const dir of dirs) {

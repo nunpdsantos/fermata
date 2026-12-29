@@ -5,6 +5,7 @@
  * circular imports between slices and the store barrel.
  */
 
+import type { GuitarSound, PianoSound } from './sounds.ts';
 import type { Note, ScaleType, Chord, PitchedNote } from '../core/types/music.ts';
 import type { SynthPresetName } from '../core/types/visual.ts';
 import type { Detent, DockView } from './dock.ts';
@@ -109,7 +110,13 @@ export interface AudioSlice {
    *  Karplus-Strong while samples load / offline). */
   synthPreset: SynthPresetName;
   volume: number;
+  /** Which of its sounds each instrument has (`state/sounds.ts`), once another than the first was chosen. Undefined =
+   *  the first. Optional in the v6 save: written only then. */
+  pianoSound?: PianoSound;
+  guitarSound?: GuitarSound;
   setVolume: (volume: number) => void;
+  setPianoSound: (sound: PianoSound) => void;
+  setGuitarSound: (sound: GuitarSound) => void;
 }
 
 export interface LearnDeepLink {

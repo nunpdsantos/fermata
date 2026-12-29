@@ -1,0 +1,8 @@
+Upright piano: "Meta Piano" from Meta Open Sound, by Meta Platforms, Inc.,
+dedicated to the public domain (CC0 1.0 Universal).
+https://github.com/facebookincubator/Meta-open-sound
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changes: some of its strengths and keys; the two microphones brought together in
+time; each note put in tune, made as loud as its neighbours, its tone evened out,
+shortened with a fade and packed as MP3.

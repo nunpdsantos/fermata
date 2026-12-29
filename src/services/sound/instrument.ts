@@ -67,6 +67,11 @@ export class Instrument {
   use(set: RecordingSet): Store {
     return (this.store = new Store(set, this.with.context));
   }
+  /** Another sound has taken its place: nothing sounds any more, and nothing more is fetched for it. */
+  retire(): void {
+    this.stopAll();
+    this.store?.stop();
+  }
   /** The open strings as they are tuned, and the fret of the capo, above which they ring. */
   tuned(opens: readonly number[], capo = 0): void {
     this.opens = opens;
@@ -126,7 +131,8 @@ export class Instrument {
     // Two players: the learner's hand does not stop the app's strings, nor the app's hand the learner's.
     const same = [...this.voices].filter((v) => v.own === own && !v.answer);
     const string = strings ? (note.string ?? stringFor(midi, at, this.free(), same)) : undefined;
-    const want: Wanted = { midi, string, strength: strengthFor(loudness, store.set.strengths) };
+    const touch = loudness * (numbers.touch ?? 1);
+    const want: Wanted = { midi, string, strength: strengthFor(touch, store.set.strengths) };
     const taken = this.choose(want, at);
     if (!taken) return false;
     this.takes.played(want, taken, at);
@@ -160,7 +166,7 @@ export class Instrument {
     const tone = c.createBiquadFilter();
     tone.type = 'highshelf';
     tone.frequency.value = along(numbers.shelfHz, voice.midi);
-    tone.gain.value = shelfDb(voice.loudness, taken, this.store!.set, numbers);
+    tone.gain.value = shelfDb(voice.loudness * (numbers.touch ?? 1), taken, this.store!.set, numbers);
     const gain = c.createGain();
     gain.gain.value = voice.loudness * db(taken.gainDb) * along(numbers.level, voice.midi);
     source.connect(tone);

@@ -3,7 +3,7 @@
  * Puts a prepared set of recordings into the app: its files under public/samples/, and what they are into
  * src/services/sound/sets/. A new choice of recordings is this one command and no code.
  *
- *   node scripts/sounds/pack.mjs <piano|guitar> <folder with manifest.json>
+ *   node scripts/sounds/pack.mjs <piano|guitar|guitar-warm|guitar-deep|piano-upright> <folder with manifest.json>
  *
  * manifest.json: { recordings: [{ file, midi, string?, strength, take, gain (dB), cents, bright? }], strengths:
  * [{ name, at, bright? }], first: [file], order?: [file], room?: file, releases?: [{ file, midi, gain }] }: see
@@ -14,14 +14,16 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [which, from] = process.argv.slice(2);
-if (!['piano', 'guitar'].includes(which) || !from) {
-  console.error('usage: pack.mjs <piano|guitar> <folder with manifest.json>');
+const [name, from] = process.argv.slice(2);
+const [, which, sound] = name?.match(/^(piano|guitar)(-[a-z]+)?$/) ?? [];
+if (!which || !from) {
+  console.error('usage: pack.mjs <piano|guitar>[-sound] <folder with manifest.json>');
   process.exit(2);
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(from, 'manifest.json'), 'utf8'));
 const problems = [];
-const base = `/samples/${which}2/`;
+// The first sound of each keeps the address it had when it was the only one.
+const base = `/samples/${sound ? name : which + '2'}/`;
 const to = path.join('public', base);
 /** What is there already and is no recording: the licence. */
 const kept = fs.existsSync(to) ? fs.readdirSync(to).filter((f) => !f.endsWith('.mp3')) : [];
@@ -105,7 +107,7 @@ rows.sort((a, b) => turn(a) - turn(b));
 const line = (row) => '    ' + JSON.stringify(row) + ',';
 const { releases, ...rest } = set;
 fs.writeFileSync(
-  `src/services/sound/sets/${which}.ts`,
+  `src/services/sound/sets/${name}.ts`,
   `// Written by scripts/sounds/pack.mjs: do not edit. What was recorded, and by whom: public${base}LICENSE.txt
 import type { PackedSet } from '../recordings.ts';
 
@@ -123,5 +125,5 @@ export default set;
 );
 const size = (files) => files.reduce((sum, f) => sum + fs.statSync(path.join(to, names.get(f))).size, 0);
 console.log(
-  `${which}: ${rows.length} recordings, ${(bytes / 1e6).toFixed(2)} MB; first ${first.length}, ${(size(first) / 1e6).toFixed(2)} MB`,
+  `${name}: ${rows.length} recordings, ${(bytes / 1e6).toFixed(2)} MB; first ${first.length}, ${(size(first) / 1e6).toFixed(2)} MB`,
 );

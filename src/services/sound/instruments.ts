@@ -1,69 +1,133 @@
-/** The two instruments of the app, each with its own recordings, in one room. */
-import { GUITAR, PIANO } from './numbers.ts';
+/** The two instruments of the app, each with the recordings of the sound that was chosen, in one room. */
+import type { GuitarSound, PianoSound } from '../../state/sounds.ts';
+import { SOUNDS, type Sound } from './numbers.ts';
 import { Instrument } from './instrument.ts';
-import { _outputForTesting, bus, context, openHall, resumeContext, setVolume, type Which } from './output.ts';
+import {
+  _outputForTesting,
+  bus,
+  context,
+  onPhone,
+  openHall,
+  resumeContext,
+  setVolume,
+  type Which,
+} from './output.ts';
 import { unpacked, type PackedSet } from './recordings.ts';
-import { _resetForTesting as forgetUnpacked } from './store.ts';
+import { _resetForTesting as forgetUnpacked, type Store } from './store.ts';
 
-const SETS: Record<Which, () => Promise<{ default: PackedSet }>> = {
+const SETS: Record<Sound['set'], () => Promise<{ default: PackedSet }>> = {
   piano: () => import('./sets/piano.ts'),
+  'piano-upright': () => import('./sets/piano-upright.ts'),
   guitar: () => import('./sets/guitar.ts'),
+  'guitar-warm': () => import('./sets/guitar-warm.ts'),
+  'guitar-deep': () => import('./sets/guitar-deep.ts'),
 };
 
-export function sampled(which: Which) {
-  const make = () =>
-    new Instrument({
-      numbers: which === 'piano' ? PIANO : GUITAR,
+/** One sound of an instrument: what is known of it, and what of it has come. */
+class Choice {
+  readonly instrument: Instrument;
+  private set: Promise<PackedSet> | null = null;
+  private loading: Promise<void> | null = null;
+  private store: Store | null = null;
+  private room: string | undefined;
+  readonly sound: Sound;
+
+  constructor(which: Which, sound: Sound) {
+    this.sound = sound;
+    this.instrument = new Instrument({
+      numbers: { ...sound.numbers, ...(onPhone() && sound.phone?.numbers) },
       strings: which === 'guitar',
       context,
-      output: () => bus(which),
+      output: () => bus(which, sound),
     });
-  let instrument = make();
-  let set: Promise<PackedSet> | null = null;
-  let loading: Promise<void> | null = null;
-  let room: string | undefined;
+  }
   /** What was recorded, without fetching any of it: small, and one of the app's own files. */
-  const know = () =>
-    (set ??= SETS[which]().then(
+  know(): Promise<PackedSet> {
+    return (this.set ??= SETS[this.sound.set]().then(
       (m) => m.default,
       (e: unknown) => {
-        set = null;
+        this.set = null;
         throw e;
       },
     ));
+  }
+  /** Settled once what comes first is there; the rest follows by itself. To be called again: what did not come is asked for once more. */
+  load(): Promise<void> {
+    if (this.room) void openHall(this.room);
+    return (this.loading ??= this.know().then(
+      (packed) => {
+        this.store = this.instrument.use(unpacked(packed));
+        return this.store.load().then(() => {
+          // The notes first; the hall is the softest thing in them.
+          this.room = packed.room;
+          if (this.room) void openHall(this.room);
+        });
+      },
+      () => {
+        this.loading = null;
+      },
+    ));
+  }
+  came = (): boolean => !!this.store?.came();
+}
+
+export function sampled<W extends Which>(which: W) {
+  type Name = W extends 'piano' ? PianoSound : GuitarSound;
+  const sounds = SOUNDS[which] as Record<Name, Sound>;
+  let strings: Parameters<Instrument['tuned']> | null = null;
+  const make = (name: Name) => {
+    const choice = new Choice(which, sounds[name]);
+    if (strings) choice.instrument.tuned(...strings);
+    return choice;
+  };
+  let chosen: Name = 'clear' as Name;
+  let playing: Choice | null = null;
+  const now = () => (playing ??= make(chosen));
+  const instrument = () => now().instrument;
   return {
-    know: () => void know().catch(() => undefined),
-    /** Settled once what comes first is there; the rest follows by itself. To be called again: what did not come is asked for once more. */
-    preload: () => {
-      if (room) void openHall(room);
-      return (loading ??= know().then(
-        (packed) =>
-          instrument
-            .use(unpacked(packed))
-            .load()
-            .then(() => {
-              // The notes first; the hall is the softest thing in them.
-              room = packed.room;
-              if (room) void openHall(room);
-            }),
-        () => {
-          loading = null;
-        },
-      ));
+    know: () => void now().know().catch(() => undefined),
+    preload: () => now().load(),
+    /** The sound this visit begins with. Nothing is fetched for it yet. */
+    begin: (name: Name) => {
+      chosen = name;
+      playing = null;
+    },
+    /**
+     * Another sound: the one there was plays on until the first notes of the new one have come. `false`: they did not
+     * come, or yet another was asked for meanwhile, and nothing has changed.
+     */
+    choose: async (name: Name): Promise<boolean> => {
+      // What plays now, before the other name is noted.
+      const { sound } = now();
+      chosen = name;
+      if (sound === sounds[name]) return true;
+      const next = make(name);
+      await next.load();
+      if (chosen !== name || !next.came()) {
+        next.instrument.retire();
+        // Nothing else was asked for: the one that plays is the one chosen.
+        if (chosen === name) chosen = (Object.keys(sounds) as Name[]).find((n) => sounds[n] === now().sound)!;
+        return false;
+      }
+      now().instrument.retire();
+      playing = next;
+      return true;
     },
     playNote: (midi: number, when: number, duration: number, loudness = 1, string?: number, own?: boolean) =>
-      instrument.playNote(midi, when, duration, loudness, string, own),
-    startNote: (midi: number, loudness = 1, string?: number) => instrument.startNote(midi, loudness, string),
-    stopNote: (midi: number) => instrument.stopNote(midi),
-    stopAll: () => instrument.stopAll(),
-    cancelScheduled: () => instrument.cancelScheduled(),
-    tuned: (opens: readonly number[], capo = 0) => instrument.tuned(opens, capo),
+      instrument().playNote(midi, when, duration, loudness, string, own),
+    startNote: (midi: number, loudness = 1, string?: number) => instrument().startNote(midi, loudness, string),
+    stopNote: (midi: number) => instrument().stopNote(midi),
+    stopAll: () => instrument().stopAll(),
+    cancelScheduled: () => instrument().cancelScheduled(),
+    tuned: (opens: readonly number[], capo = 0) => {
+      strings = [opens, capo];
+      playing?.instrument.tuned(opens, capo);
+    },
     setVolume,
     resumeContext,
     _resetForTesting: () => {
-      instrument = make();
-      loading = null;
-      room = undefined;
+      playing?.instrument.retire();
+      playing = null;
       _outputForTesting(null);
       forgetUnpacked();
     },
