@@ -399,9 +399,7 @@ export default defineConfig({
           },
           // (The caches of the recordings before release 42, piano-samples and
           // guitar-samples, are deleted by usePWA once this worker controls the
-          // page. Their files stay on the server for one release, for a page
-          // still running the version before: then public/samples/piano and
-          // public/samples/guitar can go.)
+          // page.)
           // (The code-chunk runtime caches of before W9b — vexflow-cache,
           // content-cache, app-chunks — are gone: every chunk is precached.
           // usePWA deletes the old caches once this worker controls the page.)

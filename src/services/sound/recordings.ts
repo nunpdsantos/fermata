@@ -127,6 +127,23 @@ export function closest(
   return best;
 }
 
+/**
+ * The same recordings for an instrument that takes softer ones than its loudness asks for (`touch`): those it will take
+ * come first, or a visit's first notes would all be played with others.
+ */
+export function forTouch(set: RecordingSet, touch = 1): RecordingSet {
+  if (touch === 1) return set;
+  const { recordings, strengths } = set;
+  const first = set.first.map((file) => recordings.find((r) => r.file === file)!);
+  const strength = strengthFor(strengths[first[0].strength] * touch, strengths);
+  const away = (r: Recording) => Math.abs(r.strength - strength);
+  return {
+    ...set,
+    first: first.map(({ midi, string }) => closest({ midi, string, strength }, recordings)!.file),
+    recordings: [...recordings].sort((a, b) => away(a) - away(b)),
+  };
+}
+
 /** When each recording last sounded, for "never the same one twice running". */
 export class Takes {
   private used = new Map<string, number>();

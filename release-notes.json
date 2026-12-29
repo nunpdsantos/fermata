@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 49,
+      "date": "2026-12-30",
+      "critical": false,
+      "notes": {
+        "en": "Piano and guitar now begin with their warm sound. Prefer another? Tap the instrument at the top and choose one of three.",
+        "pt": "O piano e a guitarra começam agora com o som Quente. Preferes outro? Toca no instrumento, em cima, e escolhe um dos três.",
+        "es": "El piano y la guitarra empiezan ahora con el sonido Cálido. ¿Prefieres otro? Toca el instrumento, arriba, y elige uno de los tres."
+      }
+    },
+    {
       "release": 48,
       "date": "2026-12-29",
       "critical": false,
