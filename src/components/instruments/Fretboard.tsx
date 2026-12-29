@@ -9,7 +9,7 @@ import type { FingerNumber } from '../../core/constants/guitarChordShapes.ts';
 import { leftOutTones } from './leftOutWords.ts';
 // The board's own words (music audit 2): a lazy namespace, loaded with this chunk.
 import '../../i18n/fretboardWords';
-import { chordChipLabel } from './chordChipLabel.ts';
+import { chordChipLabels } from './chordChipLabel.ts';
 import {
   getGuitarPosition,
   suggestGuitarPosition,
@@ -498,22 +498,10 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   }, [scaleView, stepPosition]);
 
   // Position labels for chord shapes: the learner's name in the learner's
-  // language, with or without a capo (chordChipLabel.ts; the capo rule of the
+  // language, with or without a capo (chordChipLabel.ts; two of one name say where they are; the capo rule of the
   // seat's decision S-3, final review of wave 2, now for every grip — QA
   // audit Q1: "AMaj13 barre" and "Pos 5" reached the screen).
-  const positionLabels = useMemo(() => {
-    const baseLabels = chordShapes.map((entry) => chordChipLabel(entry, capo, t));
-    const counts = new Map<string, number>();
-    for (const l of baseLabels) counts.set(l, (counts.get(l) ?? 0) + 1);
-    const indexTracker = new Map<string, number>();
-    return baseLabels.map((l) => {
-      const total = counts.get(l) ?? 1;
-      if (total === 1) return l;
-      const idx = (indexTracker.get(l) ?? 0) + 1;
-      indexTracker.set(l, idx);
-      return `${l} #${idx}`;
-    });
-  }, [chordShapes, capo, t]);
+  const positionLabels = useMemo(() => chordChipLabels(chordShapes, capo, t), [chordShapes, capo, t]);
 
   // ─── Drag-to-scroll (desktop mouse) ───────────────────
   // Shared with the mobile scroll strip via useDragScroll. On desktop the

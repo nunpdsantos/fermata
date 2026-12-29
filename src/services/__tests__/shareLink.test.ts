@@ -250,6 +250,11 @@ describe('applying a link', () => {
     }
     expect(describeShareTarget(parseShareLink({ lesson: 'l1u3m1' }))).toBe('the lesson “The Major Scale”');
     expect(describeShareTarget(parseShareLink({ key: 'F#', chord: 'C#m7' }))).toBe('F♯ Major, the C♯m7 chord');
+    // Release 46: the instrument of a lesson, and which way up a chord is.
+    expect(describeShareTarget(parseShareLink({ lesson: 'l1u3m1', inst: 'guitar' }))).toBe('the lesson “The Major Scale”, on the guitar');
+    expect(describeShareTarget(parseShareLink({ chord: 'C', inv: '1' }))).toBe('the C/E chord');
+    expect(describeShareTarget(parseShareLink({ chord: 'F#m', inv: '2' }))).toBe('the F♯m/C♯ chord');
+    expect(describeShareTarget(parseShareLink({ chord: 'C/E' }))).toBe('the C/E chord');
   });
 });
 

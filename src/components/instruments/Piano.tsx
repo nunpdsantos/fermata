@@ -99,7 +99,8 @@ export function Piano() {
 
   const sizeMode = mobile ? 'mobile' : compact ? 'tablet' : 'desktop';
   const { white: [keyWidth, whiteKeyHeight], black: [blackKeyWidth] } = PIANO_DIMS[sizeMode];
-  const containerHeight = whiteKeyHeight + 10;
+  // On a laptop the dock (260 px) holds the octaves and the keys, no more: 10 px under them made it scroll (release 46).
+  const containerHeight = whiteKeyHeight + (sizeMode === 'desktop' ? 0 : 10);
   const blackKeyOffset = keyWidth - blackKeyWidth / 2;
 
   // Drag-to-scroll state (threshold-based: distinguishes click from drag)

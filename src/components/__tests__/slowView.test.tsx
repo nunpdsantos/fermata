@@ -27,6 +27,16 @@ describe('a screen that never comes', () => {
     await pass(5000);
     expect(reloadPage).toHaveBeenCalled();
   });
+  it('"Try again" says that it is trying, and can be tapped once more if nothing comes of it', async () => {
+    render(<ViewSlot viewKey="explore" loaders={{ explore: () => new Promise(() => {}) }} />);
+    await pass(9000);
+    fireEvent.click(again()!);
+    const button = screen.getByRole('button', { name: 'Trying again…' });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    await pass(21_000);
+    expect((again() as HTMLButtonElement).disabled).toBe(false);
+  });
   it('from one screen of Studio to the next shows nothing at first', async () => {
     const { container } = render(<ViewLoadingFallback quiet />);
     expect(container.querySelector('.animate-spin')).toBeNull();

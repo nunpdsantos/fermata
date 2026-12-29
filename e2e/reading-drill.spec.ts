@@ -59,6 +59,34 @@ for (const size of [
   });
 }
 
+// Release 46: upright, the answer came in between the staff and the neck and pushed the neck away
+// from the finger; on a low phone what was right, and Continue, were under the edge of the screen.
+for (const [width, height] of [[360, 640], [375, 667], [390, 844]]) {
+  test(`a reading answer moves nothing away from the finger at ${width}×${height}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    await context.addInitScript((save) => {
+      localStorage.clear();
+      localStorage.setItem('fermatina.edition', 'classic');
+      localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'drill', language: 'en' } }));
+      localStorage.setItem('fermata-drill-v1', JSON.stringify(save));
+    }, readingSave());
+    const page = await context.newPage();
+    await page.goto('/');
+    await readingReady(page);
+    const top = async () => (await page.getByTestId('reading-board').boundingBox())!.y;
+    const before = await top();
+    await fret(page, 0, 5).click();
+    await expect(page.getByText(/Not quite/)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.reading-staff')).toBeInViewport({ ratio: 1 });
+    // The strings that say what was tapped and what was right are both in view.
+    await expect(fret(page, 0, 5)).toBeInViewport({ ratio: 1 });
+    await expect(fret(page, 3, 5)).toBeInViewport({ ratio: 1 });
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(height >= 740 ? 1 : 65);
+    await context.close();
+  });
+}
+
 // Main fails: Any-string feedback scrolls exclusively to fret 15 and hides
 // the wrong open-string tap. The string gutter scrolls away with the board.
 for (const [width, height] of [[320, 740], [360, 800], [390, 844], [844, 390], [768, 1024], [1280, 800], [1366, 768], [1440, 900], [1536, 864]]) {

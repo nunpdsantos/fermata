@@ -400,7 +400,7 @@ describe('M49: Spanish chips read the same with or without a capo (cured in rele
     unmount();
     return texts;
   };
-  it('C major at capo 0 and D♭ major at capo 1; E minor at capo 0 and F minor at capo 1, ordinals included', async () => {
+  it('C major at capo 0 and D♭ major at capo 1; E minor at capo 0 and F minor at capo 1, and where the second of a name is', async () => {
     await i18n.changeLanguage('es');
     const c0 = await chipTexts({ selectedChord: chord('C', 'major'), capoFret: 0 });
     expect(c0).toContain('forma de C');
@@ -409,10 +409,11 @@ describe('M49: Spanish chips read the same with or without a capo (cured in rele
     // 12 for C, would need fret 16 at capo 1, so that list ends one sooner).
     const c1 = await chipTexts({ selectedChord: chord('Db', 'major'), capoFret: 1 });
     expect(c1).toEqual(c0.slice(0, 5));
-    // Two grips of one shape carry an ordinal, in both paths: E minor (two E
-    // shapes, the higher at fret 14) and F minor at capo 1.
+    // Two grips of one shape: the later one says where it is (release 46), in
+    // both paths: E minor (two E shapes) and F minor at capo 1, one fret up.
     const e0 = await chipTexts({ selectedChord: chord('E', 'minor'), capoFret: 0 });
-    expect(e0).toEqual(['forma de E #1', 'forma de D', 'forma de A', 'forma de E #2']);
-    expect(await chipTexts({ selectedChord: chord('F', 'minor'), capoFret: 1 })).toEqual(e0);
+    expect(e0).toEqual(['forma de E', 'forma de D', 'forma de A', 'forma de E · Traste 12']);
+    const e1 = await chipTexts({ selectedChord: chord('F', 'minor'), capoFret: 1 });
+    expect(e1).toEqual([...e0.slice(0, 3), 'forma de E · Traste 13']);
   });
 });

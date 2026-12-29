@@ -47,8 +47,6 @@ const langOf = (file: string) => (/(?:^|[/.])(en|pt|es)\.json$/.exec(file)?.[1] 
 const OLD_NAME = /\bFermata\b/;
 /** Where the old name stays, and why. */
 const KEPT: Record<string, string> = {
-  'theme.fermata': 'a theme label no code renders (Settings shows Day / Night / Auto); the theme id it is named after is saved data',
-  'theme.fermataNight': 'as above',
   'movedEntry.toast': 'the "we\'ve moved" line names the old name on purpose',
 };
 

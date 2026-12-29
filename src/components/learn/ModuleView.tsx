@@ -905,7 +905,8 @@ export function ModuleView({
                       <Button variant={kept ? 'secondary' : 'primary'} onClick={complete} className="max-sm:w-full">{t('lesson.completeLesson')}</Button>
                     )}
                     <Button ref={startButton} variant={exercisesPassed || kept ? 'secondary' : 'primary'} onClick={() => { if (otherKept) setChoosing(true); else { startRun('check', exercises); onRunChange?.(true, 'user'); } }} className="max-sm:w-full" data-testid="check-start">
-                      {exercisesPassed ? t('lesson.checkAgain') : t('lesson.startCheck')}
+                      {/* A kept check goes when another starts: the button says so. */}
+                      {t(kept?.kind === 'check' ? 'lesson.startOver' : exercisesPassed ? 'lesson.checkAgain' : 'lesson.startCheck')}
                     </Button>
                   </div>}
                 </>

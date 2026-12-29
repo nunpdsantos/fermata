@@ -160,7 +160,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about the ii-V-I progression is true?',
-        hintTemplate: 'ii-V-I in major: min7 -> dom7 -> maj7. In minor: min7b5 -> dom7(b9) -> min(maj7). This is the backbone of jazz harmony. A ii-V-I can also establish a temporary tonic elsewhere in the key.',
+        hintTemplate: 'ii-V-I in major: min7 → dom7 → maj7. In minor: min7b5 → dom7(b9) → min(maj7). This is the backbone of jazz harmony. A ii-V-I can also establish a temporary tonic elsewhere in the key.',
         params: {
           choiceSets: [
             [
@@ -202,7 +202,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Tritone substitution: why does it work, and what does it change?',
-        hintTemplate: 'Two dom7 chords a tritone apart share the same tritone interval (3rd and 7th swap). This creates chromatic bass motion: bII7 -> I instead of V7 -> I.',
+        hintTemplate: 'Two dom7 chords a tritone apart share the same tritone interval (3rd and 7th swap). This creates chromatic bass motion: bII7 → I instead of V7 → I.',
         params: {
           choiceSets: [
             [
@@ -321,7 +321,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about chord-scale theory is true?',
-        hintTemplate: 'min7 -> Dorian. dom7 -> Mixolydian. maj7 -> Ionian or Lydian. min7b5 -> Locrian (or Locrian natural 2). An avoid note is a scale note a half step above a chord tone.',
+        hintTemplate: 'min7 → Dorian. dom7 → Mixolydian. maj7 → Ionian or Lydian. min7b5 → Locrian (or Locrian natural 2). An avoid note is a scale note a half step above a chord tone.',
         params: {
           choiceSets: [
             [

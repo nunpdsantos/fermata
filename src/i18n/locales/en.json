@@ -17,10 +17,6 @@
     "quickSearchLabel": "Quick search, Command+K",
     "languageLabel": "Language"
   },
-  "theme": {
-    "fermata": "Fermata",
-    "fermataNight": "Fermata Night"
-  },
   "backup": {
     "section": {
       "preferences": "preferences",
@@ -29,7 +25,6 @@
       "guitarFingerings": "guitar fingerings",
       "course": "course progress"
     },
-    "menuLabel": "Backup",
     "export": "Export backup",
     "import": "Import backup",
     "exported": "Backup downloaded",
@@ -40,24 +35,16 @@
   "common": {
     "back": "Back",
     "close": "Close",
-    "play": "Play",
-    "stop": "Stop",
-    "start": "Start",
     "clear": "Clear",
     "submit": "Submit",
     "reload": "Reload",
     "dismiss": "Dismiss",
     "install": "Install",
     "continue": "Continue",
-    "next": "Next",
     "previous": "Previous",
     "tryAgain": "Try Again",
-    "copy": "Copy",
-    "copied": "Copied!",
-    "print": "Print",
-    "details": "Details",
-    "replay": "Replay",
-    "record": "Record"
+    "tryingAgain": "Trying again\u2026",
+    "replay": "Replay"
   },
   "status": {
     "completed": "Completed",
@@ -71,9 +58,7 @@
     "minorVariant": "Minor scale variant",
     "diatonicChordsGroup": "Diatonic chords",
     "chordButton": "{{root}} {{quality}} chord, degree {{degree}}",
-    "scaleDegreesGroup": "Scale degrees",
     "degreeButton": "Degree {{degree}}, {{interval}}, {{note}}",
-    "scaleDegrees": "Scale Degrees",
     "chords": "Chords",
     "diatonic": "Diatonic",
     "allChords": "All Chords",
@@ -96,7 +81,6 @@
     "sharedLegend": "Shared",
     "onlyLegend": "{{name}} only",
     "vs": "vs",
-    "staffNotation": "Staff Notation",
     "noDiatonicChords": "No diatonic chords for this scale type",
     "noDiatonicChordsHint": "Try a different scale to see chord harmony",
     "playScale": "Play scale",
@@ -161,61 +145,13 @@
     }
   },
   "play": {
-    "performanceMode": "Performance Mode",
-    "sound": "Sound",
-    "volume": "Volume",
-    "octave": "Octave",
-    "nowPlaying": "Now Playing",
-    "playInstrumentBelow": "Play the instrument below",
-    "scaleReference": "Scale Reference",
-    "activeNotes": "Active notes",
-    "synthPreset": "Synth preset",
-    "baseOctave": "Base octave"
-  },
-  "preset": {
-    "piano": "Piano",
-    "pianoDesc": "FM synthesis, percussive",
-    "classic": "Classic",
-    "classicDesc": "Triangle wave, warm",
-    "organ": "Organ",
-    "organDesc": "Sustained sine, harmonic",
-    "strings": "Strings",
-    "stringsDesc": "Filtered sawtooth, slow attack",
-    "pluck": "Pluck",
-    "pluckDesc": "Quick decay, bright attack"
-  },
-  "chordProg": {
-    "title": "Chord Progression",
-    "clickToAdd": "Click chords below to build a progression.",
-    "addChord": "Add chord to progression",
-    "removeChord": "Remove {{numeral}} chord",
-    "addChordLabel": "Add {{numeral}} {{root}} chord",
-    "clickToRemove": "Click to remove"
-  },
-  "recording": {
-    "title": "Recording",
-    "startRecording": "Start recording",
-    "stopRecording": "Stop recording",
-    "recordingActive": "Recording... Play notes on the instrument.",
-    "emptyState": "Record your performances and play them back.",
-    "playRecording": "Play recording {{n}}",
-    "deleteRecording": "Delete recording {{n}}",
-    "take": "Take {{n}}"
+    "octave": "Octave"
   },
   "midiInputEntry": {
     "mark": "MIDI keyboard connected"
   },
   "songRef": {
     "title": "Songs That Use This"
-  },
-  "degree": {
-    "tonic": "Tonic",
-    "supertonic": "Supertonic",
-    "mediant": "Mediant",
-    "subdominant": "Subdominant",
-    "dominant": "Dominant",
-    "submediant": "Submediant",
-    "leading": "Leading"
   },
   "circle": {
     "currentKey": "Current key",
@@ -236,8 +172,6 @@
   "keySelector": {
     "root": "Root",
     "scale": "Scale",
-    "moreScales": "More scales\u2026 \u25be",
-    "less": "Less \u25b4",
     "label": "Key and scale selector",
     "respellAs": "Respell as {{note}}"
   },
@@ -261,10 +195,7 @@
     "unit": "Unit {{n}}",
     "module": "Module {{n}}",
     "reportMistake": "Found a mistake? Tell me (Google form)",
-    "learningObjectives": "Learning Objectives",
-    "practiceTasks": "Practice Tasks",
     "tryThis": "Try This",
-    "markModuleComplete": "Mark Module Complete",
     "exercisesLoadError": "The exercises for this module couldn't be loaded. Completion stays locked until they load.",
     "unitsModules": "{{units}} {{unitLabel}} \u00b7 {{modules}} modules",
     "unitSingular": "unit",
@@ -380,8 +311,6 @@
   },
   "toast": {
     "copiedToClipboard": "Copied to clipboard",
-    "themeChanged": "Theme: {{mode}}",
-    "languageChanged": "Language updated",
     "moduleCompleted": "Module complete: {{title}}",
     "reviewPassed": "Review passed: {{title}}",
     "reviewFailed": "Review needs more practice: {{title}}",
@@ -435,83 +364,8 @@
     "modulesCompleted": "{{count}} modules mastered",
     "continue": "Continue"
   },
-  "gamification": {
-    "streakLabel": "{{days}}-day streak",
-    "streakMilestone": "{{days}}-day streak!",
-    "xpThisWeek": "This week: +{{xp}} XP",
-    "xpTotal": "Total: {{xp}} XP",
-    "stats": "Stats",
-    "dashboard": {
-      "title": "Your Progress",
-      "back": "Back",
-      "xp": "XP",
-      "modules": "Modules",
-      "streak": "Streak",
-      "exercises": "Exercises",
-      "accuracy": "Accuracy",
-      "reviews": "Reviews",
-      "activity": "Activity",
-      "thisWeek": "This Week",
-      "achievements": "Achievements",
-      "weeks": "{{n}} weeks",
-      "noActivity": "No activity yet"
-    },
-    "ach": {
-      "firstStepsTitle": "First Steps",
-      "firstStepsDesc": "Complete your first module",
-      "level1CompleteTitle": "Level 1 Complete",
-      "level1CompleteDesc": "Complete all modules in Level 1",
-      "halfwayThereTitle": "Halfway There",
-      "halfwayThereDesc": "Complete 59 modules",
-      "theoryScholarTitle": "Theory Scholar",
-      "theoryScholarDesc": "Complete Levels 1 to 8",
-      "parallelPathTitle": "Parallel Path",
-      "parallelPathDesc": "Complete Level 9",
-      "completionistTitle": "Completionist",
-      "completionistDesc": "Complete all 118 modules",
-      "weekWarriorTitle": "Week Warrior",
-      "weekWarriorDesc": "Maintain a 7-day streak",
-      "fortnightFocusTitle": "Fortnight Focus",
-      "fortnightFocusDesc": "Maintain a 14-day streak",
-      "monthlyMomentumTitle": "Monthly Momentum",
-      "monthlyMomentumDesc": "Maintain a 30-day streak",
-      "centuryStreakTitle": "Century Streak",
-      "centuryStreakDesc": "Maintain a 100-day streak",
-      "firstPerfectTitle": "Perfect Score",
-      "firstPerfectDesc": "Get your first perfect exercise score",
-      "sharpEarTitle": "Sharp Ear",
-      "sharpEarDesc": "Demonstrate strong ear training skills",
-      "perfectModuleTitle": "Flawless Module",
-      "perfectModuleDesc": "Score 100% on a module's exercises",
-      "centuryClubTitle": "Century Club",
-      "centuryClubDesc": "Attempt 100 exercises",
-      "exerciseVeteranTitle": "Exercise Veteran",
-      "exerciseVeteranDesc": "Attempt 500 exercises",
-      "goldenFiftyTitle": "Golden Fifty",
-      "goldenFiftyDesc": "Achieve 50 lifetime perfect scores",
-      "dedicatedLearnerTitle": "Dedicated Learner",
-      "dedicatedLearnerDesc": "Practise on 5 different days in a week",
-      "reviewerTitle": "Reviewer",
-      "reviewerDesc": "Complete 10 SRS reviews",
-      "reviewBlitzTitle": "Review Blitz",
-      "reviewBlitzDesc": "Complete 5 reviews in a single day",
-      "reviewMasterTitle": "Review Master",
-      "reviewMasterDesc": "Complete 50 SRS reviews"
-    }
-  },
-  "concepts": {
-    "radarTitle": "Concept Mastery",
-    "needsWork": "Needs work",
-    "noteReading": "Notes",
-    "intervals": "Intervals",
-    "scales": "Scales",
-    "chords": "Chords",
-    "scaleDegrees": "Degrees",
-    "earTraining": "Ear"
-  },
   "panel": {
     "notes": "Notes",
-    "staff": "Staff",
     "voicing": "Voicing",
     "formula": "Formula",
     "learnMore": "Learn about this",
@@ -519,40 +373,15 @@
     "compatibleScales": "Compatible Scales",
     "moreScales_one": "+{{count}} more scale",
     "moreScales_other": "+{{count}} more scales",
-    "compatibleChords": "Compatible Chords",
     "degree": "Degree {{n}}",
     "chord": "Chord",
     "arpeggio": "Arpeggio",
-    "ascending": "Ascending",
-    "upAndDown": "Up & Down",
-    "closePanel": "Close panel",
     "slashBass": "Slash bass note",
-    "pianoRange": "Piano Range",
-    "mode": "Mode",
-    "mood": "Mood:",
-    "modeDegree": "Degree {{n}} of the parent major scale",
-    "noteCount": "{{count}} notes",
     "rootPos": "Root",
     "inv1": "1st Inv",
     "inv2": "2nd Inv",
     "inv3": "3rd Inv",
     "chordInversion": "Chord inversion"
-  },
-  "mode": {
-    "ionianDesc": "The major scale - bright, open, and resolved",
-    "dorianDesc": "Minor with raised 6th - jazzy, sophisticated",
-    "phrygianDesc": "Minor with lowered 2nd - dark, Spanish",
-    "lydianDesc": "Major with raised 4th - dreamy, floating",
-    "mixolydianDesc": "Major with lowered 7th - bluesy, rock",
-    "aeolianDesc": "The natural minor scale - darker, serious",
-    "locrianDesc": "Diminished character - unstable, tense",
-    "ionianMood": "Bright, open, stable",
-    "dorianMood": "Jazzy, soulful, sophisticated",
-    "phrygianMood": "Dark, exotic, Spanish",
-    "lydianMood": "Dreamy, ethereal, floating",
-    "mixolydianMood": "Bluesy, rock, dominant",
-    "aeolianMood": "Serious, reflective, dark",
-    "locrianMood": "Unstable, tense, dark"
   },
   "search": {
     "placeholder": "Try \"G D Em C\" or \"Am\"",
@@ -654,16 +483,7 @@
     "noMatch": "no exact match — add or remove a note",
     "otherInterpretations": "Other interpretations",
     "ofKey": "of {{key}}",
-    "staff": "Staff",
-    "staffChord": "Chord",
-    "staffArpeggio": "Arpeggio",
-    "register": {
-      "low": "Low",
-      "mid": "Mid",
-      "high": "High"
-    },
     "inversion": {
-      "root": "Root",
       "nth": "{{n}}th Inv"
     },
     "play": "Play"
@@ -718,23 +538,14 @@
       "byHeartTotal_other": "{{count}} facts by heart",
       "dueToday_one": "{{count}} due today",
       "dueToday_other": "{{count}} due today",
-      "counts": "{{byHeart}} by heart · {{total}} total",
-      "tier": {
-        "new": "New",
-        "learning": "Learning",
-        "review": "Review",
-        "byHeart": "By heart"
-      }
+      "counts": "{{byHeart}} by heart · {{total}} total"
     },
     "sprint": {
-      "title": "Sprint",
-      "start": "Start sprint",
       "timeLeft": "{{seconds}}s",
       "score_one": "{{count}} correct",
       "score_other": "{{count}} correct",
       "best": "Best: {{count}}",
       "newBest": "New best!",
-      "again": "Sprint again",
       "exit": "Done"
     },
     "reading": {

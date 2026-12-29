@@ -37,7 +37,7 @@ const VIEWPORTS = [
   { name: 'laptop', viewport: { width: 1440, height: 900 }, touch: false },
 ] as const;
 
-async function open(browser: Browser, v: (typeof VIEWPORTS)[number], lang: Lang, progress?: object) {
+async function open(browser: Browser, v: (typeof VIEWPORTS)[number], lang: Lang, progress?: object, instrument = 'piano') {
   const context = await browser.newContext({ viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.addInitScript(([blob, prog]) => {
     if (sessionStorage.getItem('__seeded')) return;
@@ -46,7 +46,7 @@ async function open(browser: Browser, v: (typeof VIEWPORTS)[number], lang: Lang,
     localStorage.setItem('music-theory-app', blob);
     if (prog) localStorage.setItem('music-theory-progress', prog);
     sessionStorage.setItem('__seeded', '1');
-  }, [JSON.stringify({ state: { themeMode: 'fermata', language: lang, lastView: 'learn', instrument: 'piano' }, version: 6 }), progress ? JSON.stringify(progress) : ''] as const);
+  }, [JSON.stringify({ state: { themeMode: 'fermata', language: lang, lastView: 'learn', instrument }, version: 6 }), progress ? JSON.stringify(progress) : ''] as const);
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#root')).not.toBeEmpty();
@@ -76,6 +76,26 @@ async function correctFor(page: Page, key: Map<string, string>) {
   return { right: right!, wrong: labels.find((l) => l !== right)! };
 }
 const option = (page: Page, label: string) => page.getByTestId('check-answers').locator(`button[data-answer="${label.replace(/"/g, '\\"')}"]`);
+
+// Release 46: with the guitar, on a phone held sideways, a hidden word of the neck's own button made
+// the page 317 px longer than the screen, and starting the check scrolled the question out of it.
+for (const [width, height] of [[844, 390], [568, 320]] as const) {
+  test(`the check's question stays on the screen with the guitar, sideways at ${width}×${height}`, async ({ browser }) => {
+    const { context, page } = await open(browser, { name: 'phone', viewport: { width, height }, touch: true } as never, 'en', undefined, 'guitar');
+    await openLesson(page, W.en.lesson);
+    await expect(page.locator('.flip-neck').first()).toBeAttached();
+    const check = page.getByRole('button', { name: W.en.check, exact: true });
+    if (await check.count()) await check.first().click();
+    await page.getByRole('button', { name: W.en.start }).click();
+    await expect(page.getByTestId('focused-check')).toBeVisible();
+    await expect(page.getByTestId('check-prompt')).toBeInViewport();
+    const over = () => page.evaluate(() => [document.scrollingElement!.scrollTop, document.scrollingElement!.scrollHeight - document.scrollingElement!.clientHeight]);
+    const [at, more] = await over();
+    expect(at).toBeLessThanOrEqual(1);
+    expect(more).toBeLessThanOrEqual(1);
+    await context.close();
+  });
+}
 
 for (const v of VIEWPORTS) {
   for (const lang of ['en', 'pt'] as const) {
