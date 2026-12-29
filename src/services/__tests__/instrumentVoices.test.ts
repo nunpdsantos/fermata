@@ -20,6 +20,7 @@ vi.mock('../pianoSampler', () => ({
   resumeContext: vi.fn().mockResolvedValue(undefined),
   preload: vi.fn().mockResolvedValue(undefined),
   know: vi.fn(),
+  begin: vi.fn(),
   tuned: vi.fn(),
 }));
 
@@ -34,6 +35,7 @@ vi.mock('../guitarSampler', () => ({
   resumeContext: vi.fn().mockResolvedValue(undefined),
   preload: vi.fn().mockResolvedValue(undefined),
   know: vi.fn(),
+  begin: vi.fn(),
   tuned: vi.fn(),
 }));
 

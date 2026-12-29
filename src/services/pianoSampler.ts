@@ -1,8 +1,10 @@
-/** The recorded piano. What was recorded: `sound/sets/piano.ts`; how it sounds: `sound/numbers.ts`. */
+/** The recorded piano, in the sound that was chosen. What was recorded: `sound/sets/`; how it sounds: `sound/numbers.ts`. */
 import { sampled } from './sound/instruments.ts';
 
 export const {
   know,
+  begin,
+  choose,
   preload,
   playNote,
   startNote,

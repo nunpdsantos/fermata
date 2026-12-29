@@ -950,7 +950,8 @@ html[data-metro-room] .ft-frame {
   color: var(--bg);
   background: var(--ft-green);
 }
-/* The neck three ways round, to choose by looking. */
+/* Its three sounds; and the neck three ways round, to choose by looking. */
+.ft-sounds,
 .ft-necks {
   grid-template-columns: repeat(3, 1fr);
 }

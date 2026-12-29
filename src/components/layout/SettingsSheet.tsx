@@ -269,6 +269,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
 const SOUNDS = [
   { key: 'soundsPiano', name: 'Salamander Grand Piano', url: 'https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html', by: 'Alexander Holm', licence: 'CC BY 3.0', terms: 'https://creativecommons.org/licenses/by/3.0/' },
   { key: 'soundsGuitar', name: 'University of Iowa Electronic Music Studios', url: 'https://theremin.music.uiowa.edu/MIS.html', by: 'Brian Penkrot' },
+  { key: 'soundsMore', name: 'Meta Open Sound', url: 'https://github.com/facebookincubator/Meta-open-sound', by: 'Meta', licence: 'CC0', terms: 'https://creativecommons.org/publicdomain/zero/1.0/' },
   { key: 'soundsHall', name: 'Brahmssaal, Hochschule für Musik Detmold', url: 'https://zenodo.org/records/4007388', by: 'S. V. Amengual Gari, B. Sahin, D. Eddy, M. Kob', licence: 'CC BY 4.0', terms: 'https://creativecommons.org/licenses/by/4.0/' },
 ] as const;
 function SoundCredits() {

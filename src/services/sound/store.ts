@@ -126,6 +126,13 @@ export class Store {
     return come;
   }
 
+  /** What was still to come is not asked for any more. */
+  stop(): void {
+    this.waiting.length = 0;
+  }
+  /** Something of it came: it can be played. */
+  came = (): boolean => this.set.first.some(this.has);
+
   /** On this device already, packed or not. */
   has = (file: string): boolean => this.files.has(file);
   /** Ready to sound this moment. */

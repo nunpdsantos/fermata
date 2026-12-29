@@ -1,16 +1,16 @@
 /**
- * Where the piano and the guitar come out: one sound engine of the browser for both, each with its width and its share
- * of the same hall, one volume, and at the end a ceiling that no chord goes through.
+ * Where the piano and the guitar come out: one sound engine of the browser for both, each sound with its width and its
+ * share of the same hall, one volume, and at the end a ceiling that no chord goes through.
  */
 import { wakeContext } from '../../core/services/wakeAudio.ts';
-import { GUITAR, PHONE_GUITAR, PIANO, ROOM, type InstrumentNumbers } from './numbers.ts';
+import { ROOM, SOUNDS, type Sound, type Tone } from './numbers.ts';
 import { smallDevice } from './store.ts';
 
 export type Which = 'piano' | 'guitar';
 interface Output {
   context: BaseAudioContext;
-  piano: AudioNode;
-  guitar: AudioNode;
+  /** The way out of each sound that has been heard. */
+  ways: Map<Sound, AudioNode>;
   volume: GainNode;
   hall: ConvolverNode;
   /** How loud the hall's file is: its share is counted from it, whatever file it is. */
@@ -69,7 +69,7 @@ function narrowed(context: BaseAudioContext, width: number, to: AudioNode): Audi
 const PHONE_WIDE = 500;
 export const onPhone = (): boolean => smallDevice() && Math.min(screen.width, screen.height) < PHONE_WIDE;
 /** One filter after another, and then on. */
-function toned(context: BaseAudioContext, tones: typeof PHONE_GUITAR, to: AudioNode): AudioNode {
+function toned(context: BaseAudioContext, tones: readonly Tone[], to: AudioNode): AudioNode {
   return tones.reduceRight((next, { type, hz, db = 0, q }) => {
     const filter = context.createBiquadFilter();
     filter.type = type;
@@ -94,28 +94,27 @@ function build(context: BaseAudioContext): Output {
   hallLevel.gain.value = 0;
   hall.connect(hallLevel);
   hallLevel.connect(master);
-  const bus = (by: InstrumentNumbers, room: number, tones: typeof PHONE_GUITAR = []) => {
-    const both = context.createGain();
-    const sent = context.createGain();
-    sent.gain.value = room;
-    both.connect(master);
-    both.connect(sent);
-    sent.connect(hall);
-    return narrowed(context, by.width, toned(context, tones, both));
-  };
-  return {
-    context,
-    piano: bus(PIANO, ROOM.piano),
-    guitar: bus(GUITAR, ROOM.guitar, onPhone() ? PHONE_GUITAR : []),
-    volume: master,
-    hall,
-    hallLevel,
-  };
+  return { context, ways: new Map(), volume: master, hall, hallLevel };
+}
+function wayOut({ context, volume, hall }: Output, sound: Sound, room: number): AudioNode {
+  const both = context.createGain();
+  const sent = context.createGain();
+  sent.gain.value = room;
+  both.connect(volume);
+  both.connect(sent);
+  sent.connect(hall);
+  const tones = (onPhone() && sound.phone?.tones) || [];
+  return narrowed(context, sound.numbers.width, toned(context, tones, both));
 }
 
 const output = (): Output => (out ??= build(new AudioContext()));
 export const context = (): BaseAudioContext => output().context;
-export const bus = (which: Which): AudioNode => output()[which];
+export function bus(which: Which, sound: Sound = SOUNDS[which].clear): AudioNode {
+  const { ways } = output();
+  const way = ways.get(sound) ?? wayOut(output(), sound, ROOM[which]);
+  ways.set(sound, way);
+  return way;
+}
 
 /** The hall as it was measured, once: the same for both instruments. Without it they are heard without a room. */
 export async function openHall(address: string): Promise<void> {

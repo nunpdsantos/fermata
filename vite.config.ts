@@ -387,10 +387,10 @@ export default defineConfig({
           // and the metronome's two clicks: fetched as they are needed, kept
           // for a year, so what was heard once is heard offline too. A file's
           // name carries what is in it (scripts/sounds/pack.mjs), so a new
-          // recording is a new address. maxEntries holds every file of both
-          // instruments with room to spare: check:sw counts them.
+          // recording is a new address. maxEntries holds every file of every
+          // sound with room to spare: check:sw counts them.
           {
-            urlPattern: /\/samples\/(?:piano2|guitar2|hall|click)\/.*\.mp3$/,
+            urlPattern: /\/samples\/(?:piano2|guitar2|guitar-warm|guitar-deep|piano-upright|hall|click)\/.*\.mp3$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'recordings',

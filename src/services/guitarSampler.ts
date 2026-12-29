@@ -1,8 +1,10 @@
-/** The recorded classical guitar. What was recorded: `sound/sets/guitar.ts`; how it sounds: `sound/numbers.ts`. */
+/** The recorded classical guitar, in the sound that was chosen. What was recorded: `sound/sets/`; how it sounds: `sound/numbers.ts`. */
 import { sampled } from './sound/instruments.ts';
 
 export const {
   know,
+  begin,
+  choose,
   preload,
   playNote,
   startNote,

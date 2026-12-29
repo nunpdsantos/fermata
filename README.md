@@ -30,6 +30,8 @@ Piano sound: [Salamander Grand Piano V3](https://freepats.zenvoid.org/Piano/acou
 
 Accidental signs (♭ ♮ ♯ 𝄪 𝄫): a subset of [Bravura Text](https://github.com/steinbergmedia/bravura) by Steinberg Media Technologies (SIL Open Font License 1.1), renamed "Fermata Accidentals" as the licence requires for a modified version; licence and provenance in `public/fonts/`.
 
-Guitar sound: guitar Raimundo 118 played by Brian Penkrot, from the [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa Electronic Music Studios ("may be downloaded and used for any projects, without restrictions"), changed in the same way (`public/samples/guitar2/LICENSE.txt`).
+Guitar sound: guitar Raimundo 118 played by Brian Penkrot, from the [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa Electronic Music Studios ("may be downloaded and used for any projects, without restrictions"), changed in the same way (`public/samples/guitar2/LICENSE.txt`, and `guitar-warm` with a softer pluck).
+
+The piano's sound "Upright" and the guitar's "Deep": [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound) by Meta ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), changed in the same way (`public/samples/piano-upright/LICENSE.txt`, `public/samples/guitar-deep/LICENSE.txt`).
 
 The hall both are heard in: the Brahmssaal, from the [Open Database of Spatial Room Impulse Responses at Detmold University of Music](https://zenodo.org/records/4007388) by S. V. Amengual Gari, B. Sahin, D. Eddy and M. Kob ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), changed: the direct sound taken out, shortened, packed as MP3.

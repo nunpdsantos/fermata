@@ -29,6 +29,7 @@ import {
 import { useLearnSessionStore, isFresh } from '../state/learnSessionStore';
 import { useProgressStore } from '../state/progressStore';
 import { getProgressionOffer, openProgressionPanel } from '../state/progressionPanel';
+import { SoundChoice } from './SoundChoice';
 import { useWords } from './words';
 import { useStudio, setStudio, showTopic, type Subject } from './session';
 import { launchLesson, selectChord, selectScale, cleanChord } from './actions';
@@ -579,6 +580,7 @@ export function Panels(props: PanelProps) {
                   </button>
                 ))}
               </div>
+              {!first && <SoundChoice key={instrument} />}
               {instrument === 'guitar' && <NeckWays />}
               {instrument === 'guitar' && !first && (
                 <>

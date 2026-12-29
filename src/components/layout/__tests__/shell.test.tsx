@@ -126,6 +126,8 @@ describe('SettingsSheet', () => {
       'Salamander Grand Piano',
       'CC BY 3.0',
       'University of Iowa Electronic Music Studios',
+      'Meta Open Sound',
+      'CC0',
       'Brahmssaal, Hochschule für Musik Detmold',
       'CC BY 4.0',
     ]);

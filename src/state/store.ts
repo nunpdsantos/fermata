@@ -14,6 +14,7 @@ import { DEFAULT_BEATS as DEFAULT_CHORD_BEATS, DEFAULT_BPM, progressionToSave, s
 import { DEFAULT_METRONOME, metronomeToSave, sanitizeSavedMetronome } from './metronomeSave.ts';
 import { mergeBy, onEmpty, type Rule } from './tabMerge.ts';
 import { tabSafeStorage, type TabStore } from './tabSafe.ts';
+import { GUITAR_SOUNDS, PIANO_SOUNDS } from './sounds.ts';
 
 // Re-export types so consumers don't need to change imports
 export type { AppState, ViewMode, InstrumentType, ColorMode, ThemeMode, NeckNutSide, NeckTopString } from './storeTypes.ts';
@@ -76,6 +77,9 @@ const OPTIONAL_VALUES: Record<string, readonly unknown[]> = {
   capoFret: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
   // Wave 3 (stream K, services/midi/): saved only while a MIDI keyboard is on.
   midiKeyboard: [true],
+  // Release 48: saved only when it is not the first of them.
+  pianoSound: PIANO_SOUNDS.slice(1),
+  guitarSound: GUITAR_SOUNDS.slice(1),
 };
 
 // Numeric ranges. baseOctave = the piano's octave tabs (0–8, whole numbers);
@@ -253,6 +257,9 @@ export const useAppStore = create<AppState>()(
           ...(Number.isInteger(state.capoFret) && state.capoFret >= 1 && state.capoFret <= 9 ? { capoFret: state.capoFret } : {}),
           // Wave 3 (stream K): written only while a MIDI keyboard is on.
           ...(state.midiKeyboard === true ? { midiKeyboard: true } : {}),
+          // Release 48: the sound of each instrument, once another than the first was chosen.
+          ...(state.pianoSound ? { pianoSound: state.pianoSound } : {}),
+          ...(state.guitarSound ? { guitarSound: state.guitarSound } : {}),
           // Wave 3 (stream M): the metronome's tempo and beats, only once the
           // learner has changed one (never whether it is running).
           ...metronomeToSave(state.metronome),
