@@ -3,7 +3,7 @@
   "releases": [
     {
       "release": 47,
-      "date": "2026-12-30",
+      "date": "2026-12-29",
       "critical": false,
       "notes": {
         "en": "The old Classic version has been retired: everyone now opens the new Fermatina. Your progress, settings and saved work are all still here.",
@@ -13,7 +13,7 @@
     },
     {
       "release": 46,
-      "date": "2026-12-30",
+      "date": "2026-12-29",
       "critical": false,
       "notes": {
         "en": "Small repairs: a theory check with the guitar stays on a sideways phone, reading answers show at once, and “Try again” says it is trying.",
