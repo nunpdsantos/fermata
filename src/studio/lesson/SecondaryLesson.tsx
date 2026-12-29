@@ -1,10 +1,11 @@
 import { useWords } from '../words';
-import { FALLING, IN_G, JINGLE, pointing, POINTING_SPAN, SECOND_PADS, SECONDS, TWO_FIFTHS } from './building';
+import { FALLING, IN_G, pointing, POINTING_SPAN, SECOND_PADS, SECONDS, TWO_FIFTHS } from './building';
 import { deal, type Card } from './cards';
 import { strummed } from './chords';
 import { Journey } from './Journey';
+import { InHand, UnderSong } from './OwnChords';
+import { SLEIGH } from './accompany';
 import { PadLine } from './PadLine';
-import { PadTime } from './PadTime';
 import { LessonFrame } from './parts';
 import { usePlace } from './place';
 import { GAP } from './pulse';
@@ -137,14 +138,20 @@ export default function SecondaryLesson() {
             )}
           />
         ),
-        song: (props) => (
-          <PadTime
+        hand: (props) => (
+          <InHand
             {...props}
-            label={say.time.label}
-            ask={w('Press once in every bar', 'Um toque por compasso', 'Un toque por compás')}
+            song={SLEIGH}
+            won={w('Four chords, one hand', 'Quatro acordes, uma mão', 'Cuatro acordes, una mano')}
+            wonCopy={w('Now with a tune on top.', 'Agora com uma melodia.', 'Ahora con una melodía.')}
+          />
+        ),
+        song: (props) => (
+          <UnderSong
+            {...props}
+            song={SLEIGH}
+            ask={w('Play under the tune', 'Toca por baixo da melodia', 'Toca bajo la melodía')}
             copy={w('Listen for ', 'Repara no ', 'Escucha el ') + name(2) + '.'}
-            line={JINGLE}
-            pads={[1, 4, 2, 7]}
             won={w('You played the whole refrain', 'Tocaste o refrão todo', 'Has tocado el estribillo')}
             wonCopy={w('Jingle Bells', 'Jingle Bells', 'Navidad, Navidad')}
           />

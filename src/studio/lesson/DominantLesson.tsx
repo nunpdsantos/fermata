@@ -1,7 +1,8 @@
 import { useWords } from '../words';
 import { deal } from './cards';
-import { PARTY_7, pile } from './chords';
-import { PadTime } from './PadTime';
+import { pile } from './chords';
+import { BIRTHDAY_CHORDS } from './accompany';
+import { InHand, UnderSong } from './OwnChords';
 import { LessonFrame } from './parts';
 import {
   ADD,
@@ -169,13 +170,19 @@ export default function DominantLesson() {
             more={more}
           />
         ),
-        party: (props) => (
-          <PadTime
+        hand: (props) => (
+          <InHand
             {...props}
-            label={say.time.label}
-            ask={w('One press for each chord', 'Um toque em cada acorde', 'Un toque en cada acorde')}
-            line={PARTY_7}
-            pads={[1, 4, 7]}
+            song={BIRTHDAY_CHORDS}
+            won={w('Three chords, one hand', 'Três acordes, uma mão', 'Tres acordes, una mano')}
+            wonCopy={w('Now with a tune on top.', 'Agora com uma melodia.', 'Ahora con una melodía.')}
+          />
+        ),
+        party: (props) => (
+          <UnderSong
+            {...props}
+            song={BIRTHDAY_CHORDS}
+            ask={w('Play under the tune', 'Toca por baixo da melodia', 'Toca bajo la melodía')}
             won={w('What a party!', 'Que festa!', '¡Qué fiesta!')}
             wonCopy={w('Happy Birthday', 'Parabéns a você', 'Cumpleaños feliz')}
           />

@@ -73,7 +73,7 @@ const PRACTICE = [
   return screens.map((screen) => [`${id}.${screen}`, ...PLACES[id], /^\d$/.test(screen) ? +screen : screen]);
 });
 /** The pieces for two hands in each grade (src/studio/front/course.ts); the act in probe.js says when there are others. */
-const PIECES = { piano: [0, 5, 5, 5, 4], guitar: [0, 5, 5, 3, 5] };
+const PIECES = { piano: [0, 5, 7, 5, 4], guitar: [0, 5, 7, 3, 5] };
 const TOPICS = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'];
 /** The rest of the app: Explore's subjects, what opens over them, the old lessons, practice, Classic and the public pages. */
 const rest = (app) => {

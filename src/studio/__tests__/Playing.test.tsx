@@ -6,6 +6,7 @@ vi.mock('../../core/services/audio', async (original) =>
   (await import('./helpers/lessonDriver')).quiet(await original()),
 );
 
+import { WALKING } from '../lesson/accompany';
 import BluesLesson from '../lesson/BluesLesson';
 import BrokenLesson from '../lesson/BrokenLesson';
 import { joined } from '../lesson/pieces';
@@ -38,7 +39,6 @@ import {
   reset,
   sounded,
   speaksPlainly,
-  strum,
   toPress,
 } from './helpers/lessonDriver';
 
@@ -279,8 +279,22 @@ describe('Twelve bars of blues', () => {
     await chord(...P.TWELVE.chords);
     expect(heading()).toBe('✓That is a blues');
     cleanup();
+    open('blues', 'walk');
+    expect(copy()).toBe('C · F · G · C');
+    await press(...toPress(WALKING.once.piano.tune, 48));
+    expect(heading()).toBe('✓The bass walks');
+    cleanup();
     open('blues', 'time');
-    await strum('Start', P.TWELVE, PACES[0]);
+    await perform('Start', WALKING.whole.piano.tune, PACES[0], { low: 48 });
+    expect([allRight(), heading()]).toEqual([true, '✓Twelve bars, all in time']);
+    // The tune goes along, an octave over the note it is written on.
+    expect(sounded()).toEqual(expect.arrayContaining([72, 75, 77, 78]));
+  });
+  it('has its bass on the guitar too, under the three chords of G', async () => {
+    useAppStore.setState({ instrument: 'guitar' });
+    open('blues', 'time');
+    expect(document.body.textContent).toContain('It begins and ends on G.');
+    await perform('Start', WALKING.whole.guitar.tune, PACES[0], { low: 48 });
     expect(heading()).toBe('✓Twelve bars, all in time');
   });
   it('is said twice, answered, and played over its chords', async () => {

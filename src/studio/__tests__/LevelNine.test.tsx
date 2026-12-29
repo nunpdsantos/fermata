@@ -9,7 +9,7 @@ vi.mock('../../core/services/audio', async (original) =>
 import i18n from '../../i18n';
 import { WHOLE } from '../front/duets';
 import CloseLesson from '../lesson/CloseLesson';
-import { PARTY_7 } from '../lesson/chords';
+import { BIRTHDAY_CHORDS } from '../lesson/accompany';
 import DominantLesson from '../lesson/DominantLesson';
 import { momentsOf, pressesOf, wholeOf } from '../lesson/duet';
 import ModesLesson from '../lesson/ModesLesson';
@@ -47,8 +47,8 @@ import {
   ready,
   reset,
   speaksPlainly,
-  strum,
   up,
+  toPress,
 } from './helpers/lessonDriver';
 
 const SCREENS = {
@@ -108,9 +108,13 @@ describe('The dominant seventh', () => {
     await press(60, 64);
     expect(heading()).toBe('✓Home: C major');
     cleanup();
+    open('dominant', 'hand');
+    expect(copy()).toBe('C · F · G7 · C');
+    await press(...toPress(BIRTHDAY_CHORDS.once.piano.tune, 48));
+    expect(heading()).toBe('✓Three chords, one hand');
+    cleanup();
     open('dominant', 'party');
-    expect(all('.ft-pads button').map((x) => x.textContent)).toContain('G7');
-    await strum('Start', PARTY_7, PACES[0]);
+    await perform('Start', BIRTHDAY_CHORDS.whole.piano.tune, PACES[0], { low: 48 });
     expect([heading(), copy()]).toEqual(['✓What a party!', 'Happy Birthday']);
   });
 });
@@ -146,7 +150,10 @@ describe('Cadences in a real piece', () => {
   it('is read, and played over Mozart’s left hand', async () => {
     open('close', 'play');
     await press(...played(joined(THEME).notes));
-    expect([heading(), copy()]).toEqual(['✓A question, and its answer', 'Sonata in A, theme, Mozart: here in C.']);
+    expect([heading(), copy()]).toEqual([
+      '✓A question, and its answer',
+      'Sonata in A, theme, Mozart: here in C.',
+    ]);
     cleanup();
     open('close', 'time');
     await perform('Start', { ...joined(THEME), bar: 3, unit: 1.5 }, PACES[0] * FEELS[1.5].pace);

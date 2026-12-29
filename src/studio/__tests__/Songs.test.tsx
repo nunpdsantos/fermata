@@ -101,7 +101,7 @@ describe('the list', () => {
     useFront.setState({ known: ['hans', 'romance'] });
     render(<Songs />);
     const titles: string[] = [];
-    for (const [i, count] of ['1 of 13', '0 of 19', '1 of 21', '0 of 14', '0 of 12'].entries()) {
+    for (const [i, count] of ['1 of 13', '0 of 19', '1 of 23', '0 of 14', '0 of 12'].entries()) {
       expect(grades()[i].getAttribute('aria-label')).toBe(`Grade ${i + 1}, ${count}`);
       await act(async () => grades()[i].click());
       expect(grades().map((b) => b.getAttribute('aria-pressed'))).toEqual(

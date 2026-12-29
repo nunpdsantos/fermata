@@ -57,13 +57,15 @@ const ELISE = by('beethoven', '1810');
 const GYMNO = by('satie', '1888');
 const THEME = by('mozart', about(1783));
 const PRELUDE = by('bach', '1722');
+const BIRTHDAY = from('Patty and Mildred Hill, 1893. Free to use in the EU since 2017 and in the USA since 2016', 'Patty e Mildred Hill, 1893. De uso livre na UE desde 2017 e nos EUA desde 2016', 'Patty y Mildred Hill, 1893. De uso libre en la UE desde 2017 y en EE. UU. desde 2016');
+const JINGLE = by('pierpont', '1857');
 
 export const ORIGINS: Record<SongId, Origin> = {
   hans: from('German song, 19th century', 'Canção alemã, século XIX', 'Canción alemana, siglo XIX'),
   buns: from('English street cry and nursery rhyme', 'Pregão e canção infantil inglesa', 'Pregón y canción infantil inglesa'),
   mary: MARY,
   joy: JOY,
-  jingle: by('pierpont', '1857'),
+  jingle: JINGLE,
   cuckoo: CUCKOO,
   star: STAR,
   ducks: from('Traditional, Germany', 'Tradicional, Alemanha', 'Tradicional, Alemania'),
@@ -75,11 +77,7 @@ export const ORIGINS: Record<SongId, Origin> = {
   london: from('Traditional, England', 'Tradicional, Inglaterra', 'Tradicional, Inglaterra'),
   yankee: from('American song, 18th century', 'Canção americana, século XVIII', 'Canción estadounidense, siglo XVIII'),
   largo: by('dvorak', '1893'),
-  birthday: from(
-    'Patty and Mildred Hill, 1893. Free to use in the EU since 2017 and in the USA since 2016',
-    'Patty e Mildred Hill, 1893. De uso livre na UE desde 2017 e nos EUA desde 2016',
-    'Patty y Mildred Hill, 1893. De uso libre en la UE desde 2017 y en EE. UU. desde 2016',
-  ),
+  birthday: BIRTHDAY,
   mananitas: from('Traditional, Mexico', 'Tradicional, México', 'Tradicional, México'),
   cucaracha: from('Traditional, Mexico', 'Tradicional, México', 'Tradicional, México'),
   auld: from('Scottish song, 18th century', 'Canção escocesa, século XVIII', 'Canción escocesa, siglo XVIII'),
@@ -128,6 +126,8 @@ export const ORIGINS: Record<SongId, Origin> = {
   'hands-star': STAR,
   'hands-saints': SAINTS,
   'hands-cuckoo': CUCKOO,
+  'hands-birthday': BIRTHDAY,
+  'hands-jingle': JINGLE,
   'hands-minuet': MINUET,
   'hands-minor': MINUET,
   'hands-candeur': by('burgmuller', '1851'),
@@ -153,8 +153,10 @@ export const ORIGINS: Record<SongId, Origin> = {
   'thumb-waltz': by('carulli'),
   'thumb-allegretto': by('sor'),
   'thumb-andante': by('sor'),
+  'thumb-birthday': BIRTHDAY,
   'thumb-prelude': by('carcassi'),
   'thumb-valse': by('carulli'),
+  'thumb-jingle': JINGLE,
   'thumb-tempo': by('carulli'),
   'thumb-scales': by('carcassi'),
   'thumb-minor': by('carcassi'),
