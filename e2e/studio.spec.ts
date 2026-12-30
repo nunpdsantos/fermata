@@ -68,7 +68,9 @@ test('"Try it" compares, Explore keeps the inversion on piano and guitar and ope
   await expect(page.locator('[data-midi][data-change]')).toHaveAttribute('data-midi', '63');
   await page.getByRole('button', { name: 'Try major' }).tap();
   await expect(page.locator('[data-midi][data-change]')).toHaveAttribute('data-midi', '64');
-  await page.locator('#tab-explore').tap();
+  // Back from the question to what it is about.
+  await page.locator('.ft-back').tap();
+  await expect(page.locator('.ft-frame')).toHaveAttribute('data-path', 'explore');
   await enter(page, 'Cmaj7/E');
   await checkNotes(page, 4);
   await page.getByRole('button', { name: 'Next voicing' }).tap();
@@ -82,7 +84,7 @@ test('"Try it" compares, Explore keeps the inversion on piano and guitar and ope
   await page.locator('.ft-links button').last().tap();
   await page.locator('.ft-sheet .ft-list').first().tap();
   await expect(page.locator('#learn-panel h1').first()).toContainText('Seventh Chord Inversions');
-  await page.locator('#tab-explore').tap();
+  await page.goBack();
   await checkNotes(page, 4);
 });
 test('keys and transposing a song, which is there again after a reload', async ({

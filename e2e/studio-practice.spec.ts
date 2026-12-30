@@ -105,7 +105,7 @@ test('a step is done once its last rhythm is tapped, and is counted in the list,
     if (again) {
       await page.reload();
       await on(page, 'home');
-      await page.getByRole('button', { name: 'Exercises', exact: true }).click();
+      await page.locator('.ft-more').getByRole('button', { name: /^Exercises/ }).click();
     }
     await on(page, 'drills');
     await expect(page.getByRole('button', { name: 'Rhythm, 1 of 5' })).toBeVisible();

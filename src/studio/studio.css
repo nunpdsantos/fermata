@@ -188,6 +188,20 @@ html[data-metro-room] .ft-frame {
   font: max(22px, 1.375rem)/1 var(--ft-sans);
   vertical-align: -1px;
 }
+/* The way back, first on every page of Explore, and over the theory lessons and the Quiz. */
+.ft-link.ft-back {
+  /* A finger's room to the left of it too, without moving the word. */
+  margin-left: -12px;
+  padding-inline: 12px;
+}
+.ft-back span {
+  margin: 0 3px 0 0;
+}
+.ft-backbar {
+  flex-shrink: 0;
+  padding-inline: max(16px, env(safe-area-inset-left));
+  font-family: var(--ft-sans);
+}
 .ft-head h1,
 .ft-question {
   font: 500 var(--q)/1.06 var(--ft-serif);
@@ -861,6 +875,23 @@ html[data-metro-room] .ft-frame {
   font-weight: 700;
   letter-spacing: 0.09em;
   margin: 18px 0 8px;
+}
+/* "Explain this": read once, then back to what it is about. */
+.ft-explain p {
+  max-width: 60ch;
+  margin-bottom: 12px;
+  font-size: max(17px, 1.0625rem);
+  line-height: 1.5;
+}
+.ft-understood {
+  width: 100%;
+  font-family: var(--ft-sans);
+  min-height: 52px;
+  border-radius: 8px;
+  background: var(--ft-green);
+  color: var(--bg);
+  font-size: max(17px, 1.0625rem);
+  font-weight: 650;
 }
 .ft-sheet > .ft-list,
 .ft-sheet details .ft-list,

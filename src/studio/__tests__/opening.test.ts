@@ -1,6 +1,6 @@
 /**
  * What Studio opens on (release 24): the course for everybody, the first tune
- * for a newcomer only, and Explore as each learner had it.
+ * for a newcomer only, and Explore on its first page.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FRONT_KEY } from '../courseSave';
@@ -86,18 +86,45 @@ describe('Lessons', () => {
 });
 
 describe('Explore', () => {
-  it('opens as it was left; its own tab, tapped there, goes to the simple one', async () => {
+  it('opens on its first page from anywhere; a reload stays on the tool that was open', async () => {
     const { at, openHome, openExplore, setStudio } = await open();
     openExplore();
-    expect(at()).toMatchObject({ path: 'explore', tools: false });
+    expect(at()).toMatchObject({ path: 'explore', tools: false, free: null, map: true });
     setStudio({ tools: true });
+    expect(saved().tools).toBe(true);
     openHome();
     openExplore();
-    expect(at()).toMatchObject({ path: 'explore', tools: true });
-    expect(saved().tools).toBe(true);
+    expect(at()).toMatchObject({ path: 'explore', tools: false, free: null });
+    openExplore('along');
+    expect(at()).toMatchObject({ tools: false, free: 'along' });
     openExplore();
-    expect(at().tools).toBe(false);
-    expect((await open()).at()).toMatchObject({ path: 'explore', tools: false });
+    expect(at().free).toBeNull();
+    expect((await open()).at()).toMatchObject({ path: 'explore', tools: false, free: null, map: false });
+    setStudio({ tools: true });
+    // What each page load keeps is what was last saved.
+    localStorage.setItem(NAV, JSON.stringify({ ...saved(), path: 'explore', tools: true }));
+    expect((await open()).at()).toMatchObject({ path: 'explore', tools: true, kept: true });
+  });
+  it('a save left on the old "Explain this" opens the tool it was about', async () => {
+    used();
+    localStorage.setItem(NAV, '{"topic":"scales","path":"explain"}');
+    expect((await open()).at()).toMatchObject({ topic: 'scales', path: 'explore', tools: true });
+  });
+  it('knows where Back goes: to Learn from its own screen, not from a theory lesson', async () => {
+    used();
+    const { at, app, openExplore, showInExplore, showPath } = await open();
+    openExplore();
+    expect(at().map).toBe(true);
+    showPath('learn');
+    expect(at().map).toBe(false);
+    app.getState().setView('learn');
+    openExplore();
+    expect(at()).toMatchObject({ path: 'explore', map: false });
+    expect(app.getState().view).toBe('explore');
+    showPath('learn');
+    app.getState().setView('learn');
+    showInExplore('keys');
+    expect(at()).toMatchObject({ topic: 'keys', tools: true, map: false });
   });
   it('keeps "Try it" over a reload, and home leaves it', async () => {
     used();

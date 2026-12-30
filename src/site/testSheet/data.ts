@@ -346,9 +346,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Invéntate una canción de cuatro acordes y haz que la app la toque una y otra vez.',
         },
         hint: {
-          en: 'In {{app:nav.explore}}, open “{{studio:chords}}” at the foot of the screen. Tap four chords, then “{{studio:playSong}}”.',
-          pt: 'Em {{app:nav.explore}}, abre «{{studio:chords}}» ao fundo do ecrã. Carrega em quatro acordes e depois em «{{studio:playSong}}».',
-          es: 'En {{app:nav.explore}}, abre «{{studio:chords}}» al pie de la pantalla. Pulsa cuatro acordes y después «{{studio:playSong}}».',
+          en: 'In {{app:nav.explore}}, open “{{studio:yourSong}}”. Tap four chords, then “{{studio:playSong}}”.',
+          pt: 'Em {{app:nav.explore}}, abre «{{studio:yourSong}}». Carrega em quatro acordes e depois em «{{studio:playSong}}».',
+          es: 'En {{app:nav.explore}}, abre «{{studio:yourSong}}». Pulsa cuatro acordes y después «{{studio:playSong}}».',
         },
       },
       {
@@ -359,9 +359,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Elige los acordes de una canción que conozcas (o usa Sol, Re, Mi menor y Do: G, D, Em y C). Haz que la app te diga a qué tonalidad pertenecen.',
         },
         hint: {
-          en: 'In {{app:nav.explore}}, open “{{studio:tools}}”, then “{{studio:progressions}}”, then “{{studio:editChords}}”, and type your chords with a space between them.',
-          pt: 'Em {{app:nav.explore}}, abre «{{studio:tools}}», depois «{{studio:progressions}}» e «{{studio:editChords}}», e escreve os teus acordes separados por espaços.',
-          es: 'En {{app:nav.explore}}, abre «{{studio:tools}}», después «{{studio:progressions}}» y «{{studio:editChords}}», y escribe tus acordes separados por espacios.',
+          en: 'In {{app:nav.explore}}, open “{{studio:progressions}}”, then “{{studio:editChords}}”, and type your chords with a space between them.',
+          pt: 'Em {{app:nav.explore}}, abre «{{studio:progressions}}», depois «{{studio:editChords}}», e escreve os teus acordes separados por espaços.',
+          es: 'En {{app:nav.explore}}, abre «{{studio:progressions}}», después «{{studio:editChords}}», y escribe tus acordes separados por espacios.',
         },
       },
       {
@@ -552,9 +552,9 @@ export const SHEET_TEMPLATES: Record<SheetId, SheetTemplate> = {
           es: 'Con el metrónomo sonando, haz que se repitan los acordes.',
         },
         where: {
-          en: '{{app:nav.explore}} → “{{studio:tools}}” → “{{studio:progressions}}” → “{{studio:loop}}”.',
-          pt: '{{app:nav.explore}} → «{{studio:tools}}» → «{{studio:progressions}}» → «{{studio:loop}}».',
-          es: '{{app:nav.explore}} → «{{studio:tools}}» → «{{studio:progressions}}» → «{{studio:loop}}».',
+          en: '{{app:nav.explore}} → “{{studio:progressions}}” → “{{studio:loop}}”.',
+          pt: '{{app:nav.explore}} → «{{studio:progressions}}» → «{{studio:loop}}».',
+          es: '{{app:nav.explore}} → «{{studio:progressions}}» → «{{studio:loop}}».',
         },
         expect: {
           en: 'The metronome stops, because the loop keeps its own time, and says so in one line.',

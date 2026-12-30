@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { subscribeExternalNotes } from '../../services/externalNotes';
+import { Back } from '../Back';
 import { Board, type Mark } from '../Board';
 import { fromSymbol, tone, type Voicing } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
@@ -19,6 +20,7 @@ import { useWords } from '../words';
 import { freshen, useFresh } from './fresh';
 import {
   Bookmark,
+  closeLesson,
   finishLesson,
   goToStep,
   keepNote,
@@ -43,7 +45,7 @@ export interface StepProps {
 }
 export type Verdict = 'right' | 'wrong';
 interface PageProps {
-  label: string;
+  label?: string;
   /** What to do now, or how it went: the one line everybody reads. */
   title: ReactNode;
   verdict?: Verdict;
@@ -57,11 +59,13 @@ interface PageProps {
   call?: boolean;
   /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
+  /** A page of Explore has its way back here, where every tool of Explore has it. */
+  back?: () => void;
 }
 /** The screen was done on an earlier visit, and is there to be done again. */
 const Before = createContext(false);
 const COUNTED = /\d+ \/ \d+$/;
-export function Page({ label, title, verdict, sign, copy, children, stage, call, corner }: PageProps) {
+export function Page({ label = '', title, verdict, sign, copy, children, stage, call, corner, back }: PageProps) {
   const { w } = useWords();
   const where = useContext(Where);
   const choice = useContext(Choice);
@@ -84,6 +88,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
     <div className="ft-page" onClick={kept}>
       <section className="ft-controls">
         <div className="ft-context">
+          {back ? <Back onClick={back} /> : (
           <p className="ft-overline">
             {before && verdict !== 'right' && (
               <i className="ft-before" role="img" aria-label={w('Played before', 'Já tocado', 'Ya tocado')}>
@@ -93,6 +98,7 @@ export function Page({ label, title, verdict, sign, copy, children, stage, call,
             {/* "0 / 7" stays in one piece, whatever the width. */}
             {label.replace(COUNTED, (count) => count.replaceAll(' ', '\u00a0'))}
           </p>
+          )}
           {corner === undefined ? choice || (where && <span className="ft-where">{where}</span>) : corner}
         </div>
         <div className="ft-ask" aria-live="polite" aria-atomic="true">
@@ -280,6 +286,8 @@ interface StepsProps {
   label: string;
   /** To a screen of it, or past the last one. */
   go: (to: number) => void;
+  /** Back from the first one, to where it was opened from. */
+  leave: () => void;
   /** A screen has been done; and it has not, after all. */
   done: (last: boolean) => void;
   undone?: () => void;
@@ -296,6 +304,7 @@ export function Steps({
   screens,
   label,
   go,
+  leave,
   done: did,
   undone,
   played,
@@ -322,7 +331,9 @@ export function Steps({
   const { stop } = player;
   const move = (to: number) => {
     stop();
-    go(to);
+    // Before the first screen is where it was opened from.
+    if (to < 0) leave();
+    else go(to);
   };
   const props = {
     player,
@@ -341,7 +352,7 @@ export function Steps({
         <Before.Provider value={ready}>{screens[id](props)}</Before.Provider>
       </div>
       <nav className="ft-foot" aria-label={label}>
-        <button disabled={!step} onClick={() => move(step - 1)}>
+        <button onClick={() => move(step - 1)}>
           <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
         <span
@@ -396,6 +407,7 @@ export function LessonFrame({ id, player, screens }: { id: LessonId; player: Pla
         screens={screens}
         label={w('Lesson steps', 'Passos da aula', 'Pasos de la lección')}
         go={(to) => (to === steps.length ? finishLesson() : goToStep(to))}
+        leave={closeLesson}
         done={tried}
         played={(i) => !!((played >> i) & 1)}
       />

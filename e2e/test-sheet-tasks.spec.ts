@@ -34,7 +34,8 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await place(page, label('lessons'));
     await on(page, 'path');
   };
-  const foot = (page: Page, id: StudioLabel) => page.locator('.ft-topics').getByRole('button', { name: label(id) }).click();
+  /** One of the doors of Explore's first page. */
+  const door = (page: Page, id: StudioLabel) => page.locator('.ft-doors button', { hasText: label(id) }).first().click();
   /** The hint names what is about to be pressed. */
   const says = (which: 'new' | 'player', id: string, ...names: string[]) => {
     const { hint } = sheet[lang].sheets[which].tasks.find((t) => t.id === id)!;
@@ -66,6 +67,7 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     // n6: the band.
     says('new', 'n6', app('nav.explore'), label('playAlong'));
     await explore(page);
+    await door(page, 'playAlong');
     await expect(page.locator('.ft-topics button[aria-pressed="true"]')).toHaveText(label('playAlong'));
     await main(page).click();
     // n8: where to tell somebody.
@@ -93,15 +95,15 @@ for (const lang of ['en', 'pt', 'es'] as const satisfies readonly SheetLang[]) {
     await page.locator('.ft-ways').getByRole('button', { name: label('byEar') }).click();
     await on(page, 'home');
     // p2: four chords, then the song.
-    says('player', 'p2', app('nav.explore'), label('chords'), label('playSong'));
+    says('player', 'p2', app('nav.explore'), label('yourSong'), label('playSong'));
     await explore(page);
-    await foot(page, 'chords');
+    await door(page, 'yourSong');
     for (const i of [0, 1, 2, 3]) await page.locator('.ft-song button').nth(i).click();
     await page.getByRole('button', { name: label('playSong') }).click();
     // p3: the key of one's own chords.
-    says('player', 'p3', label('tools'), label('progressions'), label('editChords'));
-    await foot(page, 'tools');
-    await foot(page, 'progressions');
+    says('player', 'p3', app('nav.explore'), label('progressions'), label('editChords'));
+    await explore(page);
+    await door(page, 'progressions');
     const put = async (chords: string) => {
       await page.getByRole('button', { name: label('editChords') }).click();
       await page.getByRole('dialog').locator('input').first().fill(chords);

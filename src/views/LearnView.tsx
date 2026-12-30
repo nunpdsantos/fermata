@@ -21,6 +21,8 @@ import { TrackDetail } from '../components/learn/tracks/TrackDetail';
 import { useLearnSessionStore, restorableScreen, putCheckAway, type SavedCheck } from '../state/learnSessionStore';
 import type { LearnDeepLink } from '../state/storeTypes';
 import { backTo, goTo, notePlace, placeToOpen, useBackLayer, useShowPlace } from '../state/appHistory';
+import { BackBar } from '../studio/Back';
+import { studio } from '../studio/session';
 import { learnPlace, learnScreenOf, lessonAt, type LearnScreen } from './learnPlaces';
 
 // ─── Screen state machine ───────────────────────────────────────────────────
@@ -306,6 +308,8 @@ export function LearnView() {
   );
 
   return (
+    <>
+    {studio && screen.type === 'levels' && <BackBar />}
     <div ref={scrollRef} className="learn-scroll flex-1 min-h-0 overflow-y-auto" role="region" aria-label={t('learn.region')} data-learn-scroll="">
       <AnimatePresence mode="wait" initial={false}>
         {screen.type === 'levels' && (
@@ -511,5 +515,6 @@ export function LearnView() {
         />
       )}
     </div>
+    </>
   );
 }

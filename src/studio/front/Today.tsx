@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { READY } from '../practice/skills';
+import { openExplore } from '../session';
 import { useWords } from '../words';
 import { COURSE, FOR_PLAYERS, lessonsIn, LEVELS } from './course';
 import { DUETS } from './duets';
@@ -7,7 +8,6 @@ import {
   begin,
   learner,
   makeToday,
-  play,
   showGrade,
   showShelf,
   showSong,
@@ -55,7 +55,7 @@ export function Today() {
   const { step, runs, done: played } = places.key;
   const carry = w('Carry on', 'Continuar', 'Continuar');
   const onwards = () => {
-    if (!up) return play('along');
+    if (!up) return openExplore('along');
     showGrade(up, true);
     toTitle();
   };

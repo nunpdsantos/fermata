@@ -33,10 +33,13 @@ export const studio = isStudioPreferred();
 export const subjects = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'] as const;
 export type Subject = (typeof subjects)[number];
 /** `learn` is the course (front/); `try` asks something about what is on the instrument ("Try it"). */
-const paths = ['learn', 'explore', 'explain', 'try'] as const;
+const paths = ['learn', 'explore', 'try'] as const;
 type Path = (typeof paths)[number];
+/** What there is to play in Explore besides its tools (front/Playground.tsx). */
+export type Free = 'along' | 'chords';
 type Panel =
   | 'choose'
+  | 'explain'
   | 'bass'
   | 'voicing'
   | 'instrument'
@@ -68,11 +71,13 @@ interface Session {
   classic: boolean;
   /** The guitar was chosen once with both ways to draw its neck on show (Panels.tsx). */
   neck: boolean;
-  /** Every tool of Explore, not only the simple one (front/Playground.tsx). Kept: Explore opens as it was left. */
+  /** One of Explore's tools is open, on `topic`. Saved, so that a reload stays there. */
   tools: boolean;
-  /** They were up when the page opened: Back has no simple Explore to return to. Never saved. */
+  /** It was open when the page opened: a phone's Back has no first page of Explore to return to. Never saved. */
   kept: boolean;
-  /** Explore was opened from Learn's map: Back returns there. Never saved. */
+  /** What to play is open in Explore. Neither this nor a tool: Explore's first page (front/Everything.tsx). Never saved. */
+  free: Free | null;
+  /** Explore was opened from Learn's screen, which is as it was left: Back returns there. Never saved. */
   map: boolean;
   /** Which of the bar's places a screen of the course belongs to. Never saved. */
   at: 'home' | 'lessons';
@@ -100,6 +105,7 @@ function initial(): Session {
     neck: false,
     tools: false,
     kept: false,
+    free: null,
     map: false,
     at: 'home',
     link: '',
@@ -109,7 +115,7 @@ function initial(): Session {
   try {
     const saved = localStorage.getItem(storageKey);
     const v = JSON.parse(saved ?? '{}');
-    // Whoever used the app before the simple Explore had every tool there, and keeps them.
+    // Whoever used the app before Explore had a first page is on the tool that was open.
     s.tools = saved === null ? !useWelcomeStore.getState().open : v.tools !== false;
     // "pending": the welcome of the old start screen was owed, and nobody has been past it.
     s.classic =
@@ -122,6 +128,8 @@ function initial(): Session {
     s.neck = v.neck === true;
     if (subjects.includes(v.topic)) s.topic = v.topic;
     if (paths.includes(v.path)) s.path = v.path;
+    // Until release 50 "Explain this" was a screen of its own.
+    else if (v.path === 'explain') s.path = 'explore';
     s.solfege = v.solfege === true;
     if (typeof v.made === 'string' && v.made.length <= 100) s.made = v.made;
     if (typeof v.symbol === 'string' && v.symbol.length <= 50) s.symbol = v.symbol;
@@ -159,6 +167,11 @@ function initial(): Session {
 export const useStudio = create<Session>(() => initial());
 export const setStudio = useStudio.setState;
 if (studio) {
+  // From a theory lesson or the Quiz, views of their own, Back is another matter (ways.ts): the path changes before the view.
+  useStudio.subscribe((s, was) => {
+    if ((s.path === 'learn') !== (was.path === 'learn'))
+      setStudio({ map: s.path !== 'learn' && useAppStore.getState().view === 'explore', free: null });
+  });
   useStudio.subscribe((s) => {
     const { topic, path, variant, single, interval, symbol, index, made, solfege, classic, neck, tools } = s;
     const kept = {
@@ -183,29 +196,20 @@ if (studio) {
 }
 export function showTopic(topic: Subject) {
   closeProgressionPanel();
-  setStudio((s) => ({
-    topic,
-    panel: null,
-    range: null,
-    extra: false,
-    path: s.path === 'explain' ? 'explore' : s.path,
-  }));
+  setStudio({ topic, panel: null, range: null, extra: false });
 }
 export function showPath(path: Path) {
+  setStudio({ path, panel: null, ...(path !== 'learn' && { welcome: false }) });
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
-  setStudio({ path, panel: null, ...(path === 'learn' ? { map: false } : { welcome: false }) });
 }
-/** Explore from home, simple or with every tool: a phone's Back returns there from either. */
-export function exploreFromMap(tools: boolean) {
+/** Explore, from anywhere: always its first page, or something to play. What was on in Learn stays as it is for Back. */
+export function openExplore(free: Free | null = null) {
   showPath('explore');
-  setStudio({ tools, kept: tools, map: true });
+  setStudio({ tools: false, free });
 }
-/** The Explore tab: Explore as it was left; from inside it, its first screen. */
-export function openExplore() {
-  if (useAppStore.getState().view === 'explore' && useStudio.getState().path === 'explore')
-    setStudio({ tools: false });
-  showPath('explore');
-}
+/** Back from something opened in Explore: from a tool looked at in the middle of a song to that song, or to the first page. */
+export const toExplore = () =>
+  setStudio((s) => ({ path: 'explore', tools: false, free: s.tools ? s.free : null, panel: null }));
 /** Something chosen in a lesson was opened in Explore: show it there, on its own subject. */
 export function showInExplore(topic: Subject) {
   if (!studio) return;

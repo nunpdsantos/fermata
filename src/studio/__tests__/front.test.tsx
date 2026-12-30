@@ -32,6 +32,7 @@ import {
   type Lesson,
 } from '../front/course';
 import { dayOf } from '../front/dayPlan';
+import Everything from '../front/Everything';
 import FirstTune from '../front/FirstTune';
 import {
   finishTune,
@@ -64,7 +65,7 @@ import {
   type LessonId,
 } from '../lesson/place';
 import { PRACTICES, STEPS, type PracticeId } from '../practice/skills';
-import { useStudio } from '../session';
+import { subjects, toExplore, useStudio } from '../session';
 
 class Still {
   observe() {}
@@ -118,7 +119,6 @@ beforeEach(() => {
     last: null,
     chords: null,
     filled: null,
-    free: 'along',
     song: null,
     course: false,
     names: false,
@@ -137,8 +137,8 @@ beforeEach(() => {
     shown: null,
   });
   useLesson.setState({ open: null, at: unplayed() });
-  useStudio.setState({ path: 'learn', tools: false, kept: false, map: false });
-  useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano' });
+  useStudio.setState({ path: 'learn', tools: false, kept: false, free: null, map: false });
+  useAppStore.setState({ guitarTuningId: 'standard', capoFret: 0, instrument: 'piano', view: 'explore' });
 });
 afterEach(cleanup);
 
@@ -260,10 +260,10 @@ describe('home', () => {
     act(() => fireEvent.click(document.querySelector('.ft-today button')!));
     expect(useFront.getState().practice).toBe('read.five');
     act(() => openHome());
-    await click('Lessons');
+    await click(/^Lessons/);
     expect(useFront.getState().course).toBe(true);
     act(() => openHome());
-    await click('Exercises');
+    await click(/^Exercises/);
     expect(useFront.getState().drills).toBe(true);
     act(() => openHome());
     expect(useFront.getState()).toMatchObject({ course: false, drills: false });
@@ -537,23 +537,23 @@ describe('home', () => {
   });
   it('opens everything else there is from Explore, and "Home" comes back to it, for a newcomer too', async () => {
     const home = render(<Home />);
-    await click('Explore');
-    expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false, map: true });
+    await click(/^Explore/);
+    expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: false, free: null });
     act(() => openHome());
     expect(useStudio.getState()).toMatchObject({ path: 'learn', map: false });
     expect(useFront.getState()).toMatchObject({ tune: false, past: true, played: false });
-    await click('Songs');
+    await click(/^Songs/);
     expect(useFront.getState().song).toBe('list');
     act(() => openHome());
     expect(useFront.getState().song).toBeNull();
     home.unmount();
-    render(<Playground />);
-    await click('Chords');
-    expect(useFront.getState().free).toBe('chords');
+    render(<Everything />);
+    await click(/^Your song/);
+    expect(useStudio.getState()).toMatchObject({ path: 'explore', free: 'chords', tools: false });
     for (const [name, view] of [
-      ['Quiz', 'drill'],
-      ['Theory', 'learn'],
-    ]) {
+      [/^Quiz/, 'drill'],
+      [/^Theory/, 'learn'],
+    ] as const) {
       act(() => useAppStore.setState({ view: 'explore' }));
       await click(name);
       expect(useAppStore.getState().view).toBe(view);
@@ -901,7 +901,7 @@ describe('Explore, first', () => {
     async (instrument) => {
       useAppStore.setState({ instrument });
       render(<Playground />);
-      await click('Chords');
+      await click('Your song');
       expect(heading()).toBe('Tap a chord');
       expect(screen.getByRole('button', { name: /Play your song/ }).hasAttribute('disabled')).toBe(true);
       for (const c of ['G', 'Em', 'C', 'D', 'Am']) await click(c);
@@ -921,9 +921,15 @@ describe('Explore, first', () => {
       expect(document.querySelector('.ft-mine')!.textContent).toContain('EmCDAm');
     },
   );
-  it('keeps every tool one tap away', async () => {
-    render(<Playground />);
-    await click(/All tools/);
-    expect(useStudio.getState().tools).toBe(true);
+  it('has every tool one tap away, each with a few words on what it is for', async () => {
+    render(<Everything />);
+    const doors = [...document.querySelectorAll('.ft-doors button')];
+    expect(doors).toHaveLength(12);
+    for (const door of doors) expect(door.querySelector('small')!.textContent!.length).toBeGreaterThan(8);
+    for (const topic of subjects) {
+      act(() => toExplore());
+      await click(new RegExp(`^${topic}`, 'i'));
+      expect(useStudio.getState()).toMatchObject({ path: 'explore', tools: true, topic });
+    }
   });
 });

@@ -426,6 +426,23 @@ export function backTo(v: ViewMode, s: string): void {
   notePlace(v, s);
 }
 
+/**
+ * An on-screen "Back" out of a view: the Back button's own step, to the nearest
+ * earlier entry of another view, found as it was left. False when there is
+ * none (the app opened here): the caller says where to go.
+ */
+export function backOut(): boolean {
+  if (tourPlaying() || restoring || holding) return false;
+  for (let j = cur.i - 1; j >= 0; j--) {
+    const k = known.get(j);
+    if (!k) return false;
+    if (k.v === cur.v) continue;
+    window.history.go(j - cur.i);
+    return true;
+  }
+  return false;
+}
+
 /** The screen a view opens at as it mounts (a reload, Back / Forward into it); undefined = its own choice. Pure: an initializer may call it. */
 export function placeToOpen(v: ViewMode): string | undefined {
   return opensAt === cur.i && cur.v === v ? cur.s : undefined;

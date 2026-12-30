@@ -125,6 +125,7 @@ export function Practice({ id, player, screens, parts, own, needs }: Props) {
           } as Record<string, (props: StepProps) => ReactNode>
         }
         label={w('Steps', 'Passos', 'Pasos')}
+        leave={closePractice}
         go={(to) =>
           to < steps.length
             ? go(to)

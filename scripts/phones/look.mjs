@@ -37,7 +37,7 @@ const LESSONS = [...source.matchAll(/(\w+): \[([^\]]*)\]/g)].map((m) => [m[1], m
 if (LESSONS.length < 36) throw new Error(`only ${LESSONS.length} lessons read from place.ts`);
 const keys = readFileSync(path.join(root, 'src/studio/courseSave.ts'), 'utf8');
 const [LESSON_KEY, FRONT_KEY] = ['LESSON_KEY', 'FRONT_KEY'].map((k) => keys.match(new RegExp(`${k} = '([^']+)'`))[1]);
-const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'place.line', 'place.level', 'home', 'today', 'drills', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'ear.steps.shapes', 'ear.intervals.both', 'ear.write.tune', 'sing.one.back', 'sing.five.say', 'five.say', 'sing.sight.tune', 'read.bass.meet', 'bass.meet', 'read.far.time', 'rhythm.off.gap', 'rhythm.triplets.which', 'names', 'songs', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'read.grand.line', 'read.turn.line', 'rhythm.hands.both', 'ear.dictation.rhythm', 'sing.two.alone', 'read.voices.high', 'read.long.page', 'rhythm.both.both', 'ear.cadences.all', 'ear.voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'read.chords.say', 'read.chords.time', 'rhythm.ties.hear', 'rhythm.beat.order', 'ear.scales.all', 'ear.duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'read.moving.read', 'read.eight.read', 'skill.hand', 'hand.own.0', 'hand.own.1', 'hand.sit.0', 'hand.fingers.0', 'hand.fingers.1', 'hand.scale.0', 'hand.both.0', 'hand.pedal.0', 'hand.plan.0', 'ear.answer.play', 'ear.answer.own', 'rhythm.small.tap', 'read.waltz.read']);
+const PHOTOGRAPHED = new Set(['first', 'played', 'players', 'place.line', 'place.level', 'home', 'today', 'drills', 'path', 'map', 'skill.read', 'skill.rhythm', 'skill.ear', 'path.2', 'ear.steps.shapes', 'ear.intervals.both', 'ear.write.tune', 'sing.one.back', 'sing.five.say', 'five.say', 'sing.sight.tune', 'read.bass.meet', 'bass.meet', 'read.far.time', 'rhythm.off.gap', 'rhythm.triplets.which', 'names', 'songs', 'explore', 'why', 'chords', 'key.hear', 'high.tune', 'five.play', 'copy.one', 'mood.press', 'more.find', 'change.two', 'along', 'circle.round', 'dim.look', 'read.grand.line', 'read.turn.line', 'rhythm.hands.both', 'ear.dictation.rhythm', 'sing.two.alone', 'read.voices.high', 'read.long.page', 'rhythm.both.both', 'ear.cadences.all', 'ear.voices.low', 'aug.look', 'pulse.lower', 'ground.carry', 'read.chords.say', 'read.chords.time', 'rhythm.ties.hear', 'rhythm.beat.order', 'ear.scales.all', 'ear.duet.both', 'dominant.party', 'close.bass', 'ornament.look', 'whole.whole', 'both.under', 'walk.long', 'waltz.time', 'piece.both', 'broken.time', 'whole.look', 'read.moving.read', 'read.eight.read', 'skill.hand', 'hand.own.0', 'hand.own.1', 'hand.sit.0', 'hand.fingers.0', 'hand.fingers.1', 'hand.scale.0', 'hand.both.0', 'hand.pedal.0', 'hand.plan.0', 'ear.answer.play', 'ear.answer.own', 'rhythm.small.tap', 'read.waltz.read']);
 const NAVIGATION_KEY = readFileSync(path.join(root, 'src/studio/session.ts'), 'utf8').match(/storageKey = '([^']+)'/)[1];
 /** The steps of every skill, where its list has them (src/studio/practice/skills.ts): the skill, the grade, the place in it. */
 const skills = readFileSync(path.join(root, 'src/studio/practice/skills.ts'), 'utf8').split('export const SKILLS')[1];
@@ -91,7 +91,7 @@ const rest = (app) => {
 const HOME = '.ft-front[data-step="home"] .ft-go';
 const screens = (instrument, course) => {
   const app = { 'music-theory-app': { state: { instrument, lastView: 'explore' }, version: 6 } };
-  // Somebody on the course: Explore is the simple one. Whoever used the app before it keeps every tool there (src/studio/session.ts).
+  // Somebody on the course.
   const front = { [FRONT_KEY]: { played: true, past: true }, [NAVIGATION_KEY]: { path: 'learn', tools: false } };
   // The first tune greets whoever has done nothing yet, an instrument chosen or not (src/state/welcomeGate.ts).
   const fresh = { ...app, 'fermata-welcome-v1': 'pending' };
@@ -112,7 +112,9 @@ const screens = (instrument, course) => {
     { name: 'map', url: '/', ready: HOME, act: 'later', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
     { name: 'names', url: '/', ready: HOME, act: 'names', scrolls: true, saved: { ...app, ...front, [FRONT_KEY]: { played: true, level: 3, last: 'scale' }, [LESSON_KEY]: { open: null, at: Object.fromEntries(LESSONS.slice(1, 20).map(([id]) => [id, { step: 0, runs: 1, done: true }])) } } },
     { name: 'songs', url: '/', ready: HOME, act: 'songs', scrolls: true, saved: { ...app, ...front } },
+    { name: 'explore', url: '/', ready: HOME, act: 'explore', scrolls: true, saved: { ...app, ...front } },
     { name: 'along', url: '/', ready: HOME, act: 'along', saved: { ...app, ...front } },
+    { name: 'why', url: '/', ready: HOME, act: 'why', scrolls: true, saved: { ...app, ...front } },
     { name: 'chords', url: '/', ready: HOME, act: 'chords', saved: { ...app, ...front } },
     // Every piece for two hands, both together, and one with the beat.
     ...PIECES[instrument].flatMap((many, i) =>

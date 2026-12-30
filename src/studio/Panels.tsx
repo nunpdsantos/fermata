@@ -530,7 +530,7 @@ export function Panels(props: PanelProps) {
   const app = useAppStore.getState();
   /** The guitar was taken for the first time just now: only how to see its neck is asked. */
   const [first, setFirst] = useState(false);
-  if (!panel) return null;
+  if (!panel || panel === 'explain') return null;
   const titles = {
     choose: labels[topic],
     bass: w('Choose the bass', 'Escolher o baixo', 'Elegir el bajo'),

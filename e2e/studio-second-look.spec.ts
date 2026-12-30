@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { course, door, next, on, skill, visit } from './helpers/studioLessons';
+import { course, door, exploreDoor, next, on, skill, visit } from './helpers/studioLessons';
 
 /**
  * What a second reviewer found on 26 December 2026 and was still true of
@@ -16,7 +16,7 @@ for (const [w, lang] of [[320, 'en'], [375, 'pt'], [390, 'en'], [412, 'en'], [43
     await been(page);
     await page.goto('/');
     await door(page, 3).click();
-    await page.locator('.ft-topics').getByRole('button', { name: 'Quiz', exact: true }).click();
+    await exploreDoor(page, 'quiz').click();
     await expect(page.locator('#drill-panel')).toBeVisible();
     const over = await page.locator('.app-topbar').evaluate((bar) => {
       const parts = Array.from(bar.querySelectorAll(':scope > div > .app-mark, .app-brand, button'))
@@ -64,14 +64,19 @@ test('four chords of one\'s own are still there after a chord was looked up', as
   await been(page);
   await page.goto('/');
   await door(page, 3).tap();
-  await page.locator('.ft-topics').getByRole('button', { name: 'Chords', exact: true }).tap();
+  await exploreDoor(page, 'song').tap();
   for (const c of ['Am', 'C', 'Em', 'D']) await page.locator('.ft-song').getByRole('button', { name: c, exact: true }).tap();
-  await page.keyboard.press('Control+k');
-  await page.getByRole('dialog').locator('input').fill('Fmaj7');
-  await page.getByRole('option').first().tap();
-  await expect(page.getByTestId('studio-title')).toBeVisible();
+  for (const back of [() => page.goBack(), () => page.locator('.ft-back').tap()]) {
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog').locator('input').fill('Fmaj7');
+    await page.getByRole('option').first().tap();
+    await expect(page.getByTestId('studio-title')).toBeVisible();
+    await back();
+    await expect(page.locator('.ft-mine li')).toHaveText(['Am', 'C', 'Em', 'D']);
+  }
+  // And from the song to the first page of Explore, not to the chord again.
   await page.goBack();
-  await expect(page.locator('.ft-mine li')).toHaveText(['Am', 'C', 'Em', 'D']);
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'explore');
   await context.close();
 });
 

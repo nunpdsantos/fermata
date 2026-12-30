@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
+import { allTools, exploreDoor } from './helpers/studioLessons';
 
 /**
  * Studio's way in (for everybody since 24 December 2026, release 24): a first
@@ -61,8 +62,7 @@ const course = async (page: Page) => {
 };
 /** Home's doors, and what is behind the last of them. */
 const more = (page: Page, name: string) =>
-  page.locator('.ft-more, .ft-topics').getByRole('button', { name, exact: true });
-const tools = (page: Page) => page.locator('.ft-topics button').last();
+  page.locator('.ft-more').getByRole('button', { name: new RegExp(`^${name}`) });
 /** The lit key or fret, whichever it is. */
 const tapLit = (page: Page) => page.locator('.ft-board [data-target]').first().click();
 async function playTune(page: Page) {
@@ -180,6 +180,9 @@ for (const [lang, w, h, how] of SCREENS) {
     await expect(page.locator('.ft-names button')).toHaveCount(78);
     await look('the list', true);
     await page.locator('#tab-explore').click();
+    await step(page, 'explore');
+    await look('explore', true);
+    await exploreDoor(page, 'band').click();
     await step(page, 'along');
     await look('along');
     await main(page).click();
@@ -258,17 +261,17 @@ test('a first visit plays a tune, takes a lesson and comes back to the next one'
   await context.close();
 });
 
-test('every tool is one tap away, and Back or the tab returns to the simple Explore', async ({ browser }) => {
+test('every tool is one tap away, and Back or the tab returns to the first page of Explore', async ({ browser }) => {
   const { context, page } = await visit(browser);
+  for (const tool of ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'] as const) {
+    await allTools(page, tool);
+    await expect(page.locator('.ft-frame')).toHaveAttribute('data-topic', tool);
+    await page.goBack();
+    await step(page, 'explore');
+  }
+  await allTools(page);
   await page.locator('#tab-explore').click();
-  await step(page, 'along');
-  await tools(page).click();
-  await expect(page.getByTestId('studio-title')).toBeVisible();
-  await page.goBack();
-  await step(page, 'along');
-  await tools(page).click();
-  await page.locator('#tab-explore').click();
-  await step(page, 'along');
+  await step(page, 'explore');
   // Something looked for opens where it can be seen.
   const search = async (words: string, found: string) => {
     await page.keyboard.press('Control+k');
@@ -310,7 +313,7 @@ async function returning(browser: Browser, saved: Record<string, string>, url = 
   return { context, page };
 }
 
-test('someone who has used the app is not greeted as new, and keeps every tool in Explore', async ({
+test('someone who has used the app is not greeted as new, and a reload in Explore stays where it was', async ({
   browser,
 }) => {
   const nav = {
@@ -325,17 +328,18 @@ test('someone who has used the app is not greeted as new, and keeps every tool i
     const { context, page } = await returning(browser, saved);
     await step(page, 'home');
     await expect(title(page)).toHaveText('Your first tune');
-    await page.locator('#tab-explore').click();
+    await allTools(page);
+    await page.reload();
     await expect(page.getByTestId('studio-title')).toBeVisible();
-    // Home and back: Explore is as it was left. The tab again: its simple screen, remembered after a reload.
+    // The tab is always the first page, from inside Explore and from home.
+    await page.locator('#tab-explore').click();
+    await step(page, 'explore');
     await page.locator('#tab-home').click();
     await step(page, 'home');
     await page.locator('#tab-explore').click();
-    await expect(page.getByTestId('studio-title')).toBeVisible();
-    await page.locator('#tab-explore').click();
-    await step(page, 'along');
+    await step(page, 'explore');
     await page.reload();
-    await step(page, 'along');
+    await step(page, 'explore');
     await context.close();
   }
 });
@@ -389,7 +393,7 @@ test('the older lessons are in Explore, at the one left open', async ({ browser 
   await page.locator('#tab-home').click();
   await step(page, 'home');
   await more(page, 'Explore').click();
-  await more(page, 'Theory').click();
+  await exploreDoor(page, 'theory').click();
   await expect(page.locator('#learn-panel h1').first()).toHaveText(name);
   await context.close();
 });
@@ -416,7 +420,7 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
     ['Lessons', '.ft-front[data-step="path"]', 'Lessons'],
     ['Exercises', '.ft-front[data-step="drills"]', 'Home'],
     ['Songs', '.ft-front[data-step="songs"]', 'Home'],
-    ['Explore', '.ft-front[data-step="along"]', 'Explore'],
+    ['Explore', '.ft-front[data-step="explore"]', 'Explore'],
   ] as const) {
     await more(page, name).click();
     await expect(page.locator(there)).toBeVisible();
@@ -431,15 +435,17 @@ test('home opens everything, and Back or "Home" returns to it from everywhere', 
   // What is behind Explore, and back one screen at a time.
   await more(page, 'Explore').click();
   for (const [name, there] of [
-    ['Theory', '#learn-panel'],
-    ['Quiz', '#drill-panel'],
-    ['All tools', '[data-testid="studio-title"]'],
+    ['band', '.ft-front[data-step="along"]'],
+    ['song', '.ft-front[data-step="chords"]'],
+    ['theory', '#learn-panel'],
+    ['quiz', '#drill-panel'],
+    ['chords', '[data-testid="studio-title"]'],
   ] as const) {
-    await more(page, name).click();
+    await exploreDoor(page, name).click();
     await expect(page.locator(there)).toBeVisible();
     await marked('Explore', name);
     await page.goBack();
-    await step(page, 'along');
+    await step(page, 'explore');
   }
   await page.goBack();
   await step(page, 'home');
@@ -507,7 +513,9 @@ for (const [w, h, lang] of [
     await step(page, 'home');
     await fits('home');
     await more(page, names[2]).click();
-    await more(page, 'Quiz').click();
+    await step(page, 'explore');
+    await fits('Explore');
+    await exploreDoor(page, 'quiz').click();
     await expect(page.locator('#drill-panel')).toBeVisible();
     await fits('the Quiz');
     await page.goto('/?try=beat');

@@ -92,7 +92,7 @@ for (const [lang, w, h, words] of [
     const { context, page, errors } = await visit(browser, '/', { lang, w, h });
     await finished(page, ['high']);
     await page.goto('/');
-    const quiz = page.locator('.ft-topics').getByRole('button', { name: words.quiz, exact: true });
+    const quiz = page.locator('.ft-doors').getByRole('button', { name: new RegExp(`^${words.quiz}`) });
     const intro = page.getByTestId('drill-intro');
     await door(page, 3).click();
     await quiz.click();
