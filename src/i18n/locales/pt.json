@@ -700,6 +700,9 @@
   },
   "lesson": {
     "sections": "Secções da lição",
+    "top": "Início",
+    "readMore": "Ler mais",
+    "readLess": "Ler menos",
     "intro": "O que vais aprender",
     "conceptItem": "{{n}} · {{title}}",
     "tasksPiano": "No teu piano",

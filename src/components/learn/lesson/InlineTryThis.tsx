@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo } from 'react';
+import { Suspense, lazy, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RhythmPattern } from '../../../core/types/exercise';
 import { cancelScheduledAudio, playPitchedArpeggio, playPitchedNotes, playScale, playTimedNotes, resumeAudio } from '../../../core/services/audio';
@@ -11,7 +11,6 @@ import { useAppStore } from '../../../state/store';
 import { Button } from '../../ui/Button';
 import { RhythmStaff } from '../../notation/RhythmStaff';
 import { StaffNotationSkeleton } from '../../notation/StaffNotationSkeleton';
-import { accentText } from '../../../design/tokens/learnColors';
 import { tryThisPicture, type TryThisPicture } from './tryThisPicture';
 import { DemoStaffPlaceholder } from './DemoStaffPlaceholder';
 import { useNoteLabel } from '../../../hooks/useSolfege';
@@ -49,6 +48,8 @@ interface InlineTryThisProps {
   descending?: boolean;
   /** A demonstration written out note by note (the concept's or task's `demo`, second audit M50–M56): played and drawn instead of the query's picture. */
   demo?: Demonstration;
+  /** The button that opens the rest of the explanation. */
+  more?: ReactNode;
 }
 
 /** The pitch classes the lesson's instrument would show for a picture of the query, if it shows notes. */
@@ -65,7 +66,7 @@ function shownPitchClasses(picture: TryThisPicture): Set<number> | null {
  * Explore" keeps the old executor behaviour (jump to Explore with it
  * selected) for anyone who wants the full workbench.
  */
-export function InlineTryThis({ query, label, accent, rhythm, compact = false, prompt, clefs = false, names = false, descending = false, demo }: InlineTryThisProps) {
+export function InlineTryThis({ query, label, accent, rhythm, compact = false, prompt, clefs = false, names = false, descending = false, demo, more }: InlineTryThisProps) {
   const { t } = useTranslation();
   const noteLabel = useNoteLabel();
   const instrument = useAppStore((s) => s.instrument);
@@ -137,25 +138,26 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
     executeTheoryQuery(query);
   };
 
+  const explore = !rhythm && showsDemoNotes && (
+    <Button variant="quiet" onClick={openInExplore}>
+      {t('lesson.openInExplore')}
+    </Button>
+  );
   const canShow = !rhythm && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
   return (
+    <>
     <div
       className={`rounded-2xl grid gap-3 items-center ${compact ? 'p-3' : 'p-3.5 sm:grid-cols-[1fr_minmax(0,1fr)]'}`}
       style={{ border: `1.5px solid ${accent}`, backgroundColor: 'var(--card)' }}
       data-testid="inline-try-this"
     >
       <div className="flex flex-col gap-1.5 min-w-0">
-        {!compact && (
-          <span className="type-label" style={{ color: accentText(accent) }}>
-            {t('learn.tryThis')}
-          </span>
-        )}
         <span className="text-body" style={{ color: 'var(--text)' }}>{label}</span>
         {prompt && <span className="text-ui" style={{ color: 'var(--text-muted)' }}>{prompt}</span>}
         <div className="flex flex-wrap gap-2 mt-1">
           {(rhythm || picture.kind !== 'none') && (
             <Button
-              variant="secondary"
+              variant={compact ? 'secondary' : 'primary'}
               onClick={() => { void hear(); }}
               startIcon={<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" /></svg>}
             >
@@ -167,11 +169,7 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
               {t(instrument === 'guitar' ? 'lesson.showOnGuitar' : 'lesson.showOnPiano')}
             </Button>
           )}
-          {!rhythm && showsDemoNotes && (
-            <Button variant="quiet" onClick={openInExplore}>
-              {t('lesson.openInExplore')}
-            </Button>
-          )}
+          {compact && explore}
         </div>
       </div>
       {rhythm ? (
@@ -230,5 +228,13 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
         </Suspense>
       ) : null}
     </div>
+    {/* Under the card, on one line: the rest of the explanation, and the full workbench. */}
+    {!compact && (more || explore) && (
+      <div className="flex flex-wrap items-center justify-between gap-x-2 mt-1 print:hidden">
+        {more || <span />}
+        {explore}
+      </div>
+    )}
+    </>
   );
 }

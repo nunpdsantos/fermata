@@ -70,19 +70,19 @@ const curriculumL5: CurriculumLevelOverlay = {
           title: 'A ideia central: V de V',
           explanation:
             'Qualquer acorde diatónico (exceto o diminuto) pode ser temporariamente tratado como "tónica" e receber a sua própria dominante. V/V significa "a dominante da dominante". Em C maior, V = G maior. A dominante de G é D maior. D maior contém F# — uma nota cromática que funciona como sensível de G. Esta é a forma mais simples de cromatismo: emprestar uma nota de fora da tonalidade para reforçar o movimento em direção a um acorde diatónico.',
-          tryThisLabel: 'Ouve D maior — o V/V em C maior',
+          tryThisLabel: 'Ouve C → D → G: o D maior puxa para o G',
         },
         {
           title: 'V7/V — acrescentar a sétima',
           explanation:
             'A forma com sétima, V7/V, é ainda mais comum do que a tríade. V7/V em C maior = D7 (D–F#–A–C). O trítono F#–C (uma 5.ª diminuta) contrai-se para dentro, até à 3.ª maior G–B. A sétima acrescenta a força de atração que torna as dominantes secundárias tão eficazes. Em D7 a resolver para G: F# sobe a G (resolução da sensível), C desce a B (a sétima resolve por grau descendente). Estas são as mesmas regras de condução de vozes de V7 para I, apenas aplicadas a V como alvo temporário.',
-          tryThisLabel: 'Ouve D7 — o V7/V em C maior',
+          tryThisLabel: 'Ouve C → D7 → G: com a sétima, puxa mais',
         },
         {
           title: 'Resolução e condução de vozes',
           explanation:
             'As dominantes secundárias seguem as mesmas regras de resolução que V7 para I. A "sensível" cromática resolve meio-tom acima para a fundamental do alvo. A sétima (se presente) resolve por grau descendente. Em D7 a resolver para G: F# sobe a G, C desce a B. O trítono F#–C (uma 5.ª diminuta) contrai-se para dentro, até à 3.ª maior G–B. As notas cromáticas quase sempre resolvem na direção em que foram alteradas — sustenidos sobem, bemóis descem.',
-          tryThisLabel: 'Ouve o alvo G depois de D7',
+          tryThisLabel: 'Ouve D7 → G7 → C: cada acorde puxa para o seguinte',
         },
       ],
       tasks: [

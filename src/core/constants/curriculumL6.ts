@@ -28,15 +28,15 @@ const l6u18m1: CurriculumModule = {
       title: 'Why First Inversion (bII6)?',
       explanation:
         'In first inversion, the bass note is the 4th scale degree (F in C minor), which connects smoothly to the dominant via the bass motion 4 \u2192 5 \u2014 the same motion as IV \u2192 V. The chromatic drama lives in the upper voices, where the lowered 2nd degree (Db) resolves downwards to the leading tone or tonic. Root position bII is rarer but appears in Romantic music for a more emphatic, surprising effect.',
-      tryThisQuery: 'Db/F',
-      tryThisLabel: 'Hear Db/F \u2014 Neapolitan in first inversion',
+      tryThisQuery: 'chords: Fm Db/F G',
+      tryThisLabel: 'Hear Fm → Db/F → G: one note moves, then the bass steps up',
     },
     {
       title: 'Voice Leading and Emotional Effect',
       explanation:
         'The lowered 2nd degree is a strong tendency tone that must resolve downwards \u2014 either to the leading tone when moving to V, or directly to the tonic. Never double it. The b6 (fifth of bII) also resolves down to 5. The Neapolitan sounds dark, majestic, and weighty, importing a Phrygian-mode colour into the harmony. It is a signature sound of Beethoven, Schubert, and modern film scores.',
-      tryThisQuery: 'C minor scale',
-      tryThisLabel: 'See C minor \u2014 the Neapolitan\u2019s home context',
+      tryThisQuery: 'chords: Cm Db/F G7 Cm',
+      tryThisLabel: 'Hear Cm → Db/F → G7 → Cm: the Neapolitan at work',
     },
   ],
   tasks: [

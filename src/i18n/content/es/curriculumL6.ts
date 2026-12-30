@@ -78,13 +78,13 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: '¿Por qué la primera inversión (bII6)?',
           explanation:
             'En primera inversión, la nota del bajo es el 4.º grado (F en C menor), que se enlaza suavemente con la dominante mediante el movimiento del bajo 4 → 5 — el mismo movimiento de IV → V. El drama cromático reside en las voces superiores, donde el 2.º grado rebajado (Db) resuelve descendentemente hacia la sensible o la tónica. El napolitano en posición fundamental es más raro, pero aparece en la música romántica para un efecto más enfático y sorprendente.',
-          tryThisLabel: 'Escucha Db/F — napolitano en primera inversión',
+          tryThisLabel: 'Escucha Fm → Db/F → G: cambia una nota, luego el bajo sube un grado',
         },
         {
           title: 'Conducción de voces y efecto emocional',
           explanation:
             'El 2.º grado rebajado es una nota de tendencia fuerte que debe resolver descendentemente — hacia la sensible al moverse a V, o directamente hacia la tónica. Nunca se duplica. El b6 (quinta del bII) también resuelve descendentemente hacia el 5.º grado. El napolitano suena sombrío, majestuoso y solemne, importando un color de modo frigio a la armonía. Es un sonido característico de Beethoven, Schubert y de bandas sonoras modernas.',
-          tryThisLabel: 'Observa C menor — el contexto natural del napolitano',
+          tryThisLabel: 'Escucha Cm → Db/F → G7 → Cm: el napolitano en acción',
         },
       ],
       tasks: [

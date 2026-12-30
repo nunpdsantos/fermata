@@ -70,19 +70,19 @@ const curriculumL5: CurriculumLevelOverlay = {
           title: 'La idea central: V de V',
           explanation:
             'Cualquier acorde diatónico (excepto el disminuido) puede ser tratado temporalmente como «tónica» y recibir su propia dominante. V/V significa «la dominante de la dominante». En C mayor, V = G mayor. La dominante de G es D mayor. D mayor contiene F# — una nota cromática que funciona como sensible de G. Esta es la forma más sencilla de cromatismo: tomar prestada una nota ajena a la tonalidad para reforzar el movimiento hacia un acorde diatónico.',
-          tryThisLabel: 'Escucha D mayor — el V/V en C mayor',
+          tryThisLabel: 'Escucha C → D → G: el D mayor tira hacia el G',
         },
         {
           title: 'V7/V — añadir la séptima',
           explanation:
             'La versión con séptima, V7/V, es aún más frecuente que la tríada. V7/V en C mayor = D7 (D–F#–A–C). El tritono F#–C (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B. La séptima aporta la fuerza de atracción que hace tan eficaces a las dominantes secundarias. En D7 resolviendo a G: F# asciende a G (resolución de la sensible), C desciende a B (la séptima resuelve por grado descendente). Son las mismas reglas de conducción de voces de V7 a I, aplicadas a V como objetivo temporal.',
-          tryThisLabel: 'Escucha D7 — el V7/V en C mayor',
+          tryThisLabel: 'Escucha C → D7 → G: con la séptima, tira más',
         },
         {
           title: 'Resolución y conducción de voces',
           explanation:
             'Las dominantes secundarias siguen las mismas reglas de resolución que V7 a I. La «sensible» cromática resuelve medio tono arriba hacia la fundamental del objetivo. La séptima (si está presente) resuelve por grado descendente. En D7 resolviendo a G: F# sube a G, C baja a B. El tritono F#–C (una 5.ª disminuida) se contrae hacia dentro, hasta la 3.ª mayor G–B. Las notas cromáticas casi siempre resuelven en la dirección en que fueron alteradas — los sostenidos suben, los bemoles bajan.',
-          tryThisLabel: 'Escucha el objetivo G tras D7',
+          tryThisLabel: 'Escucha D7 → G7 → C: cada acorde tira hacia el siguiente',
         },
       ],
       tasks: [

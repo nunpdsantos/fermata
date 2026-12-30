@@ -139,22 +139,22 @@ const l7u21m3: CurriculumModule = {
       title: 'Major ii-V-I',
       explanation:
         'The ii-V-I is the foundational unit of jazz harmony. In C major: Dm7-G7-Cmaj7. The ii chord (Dm7) acts as a pre-dominant, setting up the V7 (G7) whose tritone (B-F) creates maximum tension, resolving to Cmaj7. The voice leading is remarkably smooth: the 3rd of ii (F) becomes the 7th of V, the 7th of ii (C) steps down to the 3rd of V (B), and the tritone of V resolves inwards to the root and 3rd of I. This three-chord unit drives virtually every jazz standard.',
-      tryThisQuery: 'Dm7',
-      tryThisLabel: 'Start the ii-V-I: play Dm7 (ii in C)',
+      tryThisQuery: 'chords: Dm7 G7 Cmaj7',
+      tryThisLabel: 'Hear Dm7 → G7 → Cmaj7: ii-V-I in C major',
     },
     {
       title: 'Minor ii-V-i',
       explanation:
         'The minor ii-V-i uses the half-diminished ii and an altered dominant V. In C minor: Dm7b5-G7b9-Cm7. The Dm7b5 (half-diminished) has a darker pre-dominant colour than the minor 7th used in major. The G7b9 adds the b9 (Ab) — the dark, tense alteration that pulls towards a minor resolution. The b9 is the b6 of the target minor key, which is why it sounds "right" resolving to minor. Many jazz musicians use G7alt instead of G7b9 for even more chromatic tension.',
-      tryThisQuery: 'Dm7b5',
-      tryThisLabel: 'Build Dm7b5 — the half-diminished ii for minor',
+      tryThisQuery: 'chords: Dm7b5 G7b9 Cm7',
+      tryThisLabel: 'Hear Dm7b5 → G7b9 → Cm7: ii-V-i in C minor',
     },
     {
       title: 'Related ii-V Pairs',
       explanation:
         'Every dominant 7th chord can be preceded by its related ii chord — the minor 7th built a perfect 4th below the dominant root (or a 5th above). This "prepares" the dominant and creates smoother voice leading. If a song has E7 resolving somewhere, you can insert Bm7 before it: Bm7-E7 is a ii-V pair. Jazz musicians chain these pairs across key centres: Bm7-E7-Am7-D7-Gmaj7 is a chain of ii-V pairs cascading through the cycle of fifths, each pair targeting the next key.',
-      tryThisQuery: 'G7',
-      tryThisLabel: 'Hear G7 — the V of the ii-V-I in C',
+      tryThisQuery: 'chords: Bm7 E7 Am7 D7 Gmaj7',
+      tryThisLabel: 'Hear Bm7 → E7 → Am7 → D7 → Gmaj7: each pair leads to the next',
     },
   ],
   tasks: [

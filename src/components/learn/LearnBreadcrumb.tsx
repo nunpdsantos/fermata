@@ -9,6 +9,7 @@ interface BreadcrumbSegment {
 interface LearnBreadcrumbProps {
   segments: BreadcrumbSegment[];
   accentColor: string;
+  className?: string;
 }
 
 /**
@@ -16,10 +17,10 @@ interface LearnBreadcrumbProps {
  * the separators are decorative, and the current page is marked for
  * assistive tech.
  */
-export function LearnBreadcrumb({ segments, accentColor }: LearnBreadcrumbProps) {
+export function LearnBreadcrumb({ segments, accentColor, className = '' }: LearnBreadcrumbProps) {
   const { t } = useTranslation();
   return (
-    <nav className="flex items-center flex-wrap gap-x-0.5 text-ui min-w-0" aria-label={t('learn.breadcrumb')}>
+    <nav className={`flex items-center flex-wrap gap-x-0.5 text-ui min-w-0 ${className}`} aria-label={t('learn.breadcrumb')}>
       {segments.map((seg, i) => {
         const isLast = i === segments.length - 1;
         return (

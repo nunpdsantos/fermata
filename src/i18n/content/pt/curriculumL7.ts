@@ -172,19 +172,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'ii-V-I maior',
           explanation:
             'A ii-V-I é a unidade fundamental da harmonia jazz. Em C maior: Dm7-G7-Cmaj7. O ii (Dm7) funciona como pré-dominante, preparando o V7 (G7) cujo trítono (B-F) cria tensão máxima, resolvendo para Cmaj7. A condução de vozes é notavelmente suave: a terça do ii (F) torna-se a sétima do V, a sétima do ii (C) desce para a terça do V (B), e o trítono do V resolve para dentro, para a fundamental e a terça do I. Esta unidade de três acordes impulsiona virtualmente todos os standards de jazz.',
-          tryThisLabel: 'Começa a ii-V-I: toca Dm7 (ii em C)',
+          tryThisLabel: 'Ouve Dm7 → G7 → Cmaj7: ii-V-I em C maior',
         },
         {
           title: 'ii-V-i menor',
           explanation:
             'A ii-V-i menor usa o ii semidiminuto e um V dominante alterado. Em C menor: Dm7b5-G7b9-Cm7. O Dm7b5 (semidiminuto) tem uma cor pré-dominante mais escura do que o m7 usado no modo maior. O G7b9 adiciona a b9 (Ab) — a alteração escura e tensa que puxa para uma resolução menor. A b9 é a b6 da tonalidade menor de destino, razão pela qual soa "certa" ao resolver para menor. Muitos músicos de jazz usam G7alt em vez de G7b9 para uma tensão cromática ainda maior.',
-          tryThisLabel: 'Constrói Dm7b5 — o ii semidiminuto para menor',
+          tryThisLabel: 'Ouve Dm7b5 → G7b9 → Cm7: ii-V-i em C menor',
         },
         {
           title: 'Pares ii-V relacionados',
           explanation:
             'Todo acorde de sétima da dominante pode ser precedido pelo seu ii relacionado — o m7 construído uma quarta perfeita abaixo da fundamental do dominante (ou uma quinta acima). Isto "prepara" o dominante e cria uma condução de vozes mais suave. Se uma música tem E7 a resolver para algum lado, podes inserir Bm7 antes: Bm7-E7 é um par ii-V. Os músicos de jazz encadeiam estes pares em centros tonais diferentes: Bm7-E7-Am7-D7-Gmaj7 é uma cadeia de pares ii-V em cascata pelo ciclo de quintas, cada par a apontar para a tonalidade seguinte.',
-          tryThisLabel: 'Ouve G7 — o V da ii-V-I em C',
+          tryThisLabel: 'Ouve Bm7 → E7 → Am7 → D7 → Gmaj7: cada par leva ao seguinte',
         },
       ],
       tasks: [

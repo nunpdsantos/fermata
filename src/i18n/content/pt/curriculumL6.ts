@@ -78,13 +78,13 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Porque a primeira inversão (bII6)?',
           explanation:
             'Na primeira inversão, a nota do baixo é o 4.º grau (F em C menor), que se liga suavemente à dominante pelo movimento do baixo 4 → 5 — o mesmo movimento de IV → V. O drama cromático vive nas vozes superiores, onde o 2.º grau rebaixado (Db) resolve descendentemente para a sensível ou a tónica. O napolitano em posição fundamental é mais raro, mas aparece na música romântica para um efeito mais enfático e surpreendente.',
-          tryThisLabel: 'Ouve Db/F — napolitano na primeira inversão',
+          tryThisLabel: 'Ouve Fm → Db/F → G: muda uma nota, depois o baixo sobe um grau',
         },
         {
           title: 'Condução de vozes e efeito emocional',
           explanation:
             'O 2.º grau rebaixado é uma nota de tendência forte que deve resolver descendentemente — para a sensível ao mover-se para V, ou diretamente para a tónica. Nunca o dupliques. O b6 (quinta do bII) também resolve descendentemente para o 5.º grau. O napolitano soa sombrio, majestoso e pesado, importando uma cor de modo frígio para a harmonia. É um som característico de Beethoven, Schubert e de bandas sonoras modernas.',
-          tryThisLabel: 'Vê C menor — o contexto natural do napolitano',
+          tryThisLabel: 'Ouve Cm → Db/F → G7 → Cm: o napolitano em ação',
         },
       ],
       tasks: [

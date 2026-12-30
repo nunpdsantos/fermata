@@ -172,19 +172,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'ii-V-I mayor',
           explanation:
             'La ii-V-I es la unidad fundamental de la armonía jazz. En C mayor: Dm7-G7-Cmaj7. El ii (Dm7) funciona como predominante, preparando el V7 (G7) cuyo tritono (B-F) crea tensión máxima, resolviendo a Cmaj7. La conducción de voces es notablemente suave: la tercera del ii (F) se convierte en la séptima del V, la séptima del ii (C) desciende a la tercera del V (B), y el tritono del V resuelve hacia dentro, hacia la fundamental y la tercera del I. Esta unidad de tres acordes impulsa virtualmente todos los estándares de jazz.',
-          tryThisLabel: 'Inicia la ii-V-I: toca Dm7 (ii en C)',
+          tryThisLabel: 'Escucha Dm7 → G7 → Cmaj7: ii-V-I en C mayor',
         },
         {
           title: 'ii-V-i menor',
           explanation:
             'La ii-V-i menor utiliza el ii semidisminuido y un V dominante alterado. En C menor: Dm7b5-G7b9-Cm7. El Dm7b5 (semidisminuido) tiene un color predominante más oscuro que el m7 del modo mayor. El G7b9 añade la b9 (Ab) — la alteración oscura y tensa que tira hacia una resolución menor. La b9 es la b6 de la tonalidad menor de destino, razón por la cual suena «correcta» al resolver a menor. Muchos músicos de jazz utilizan G7alt en lugar de G7b9 para una tensión cromática aún mayor.',
-          tryThisLabel: 'Construye Dm7b5 — el ii semidisminuido para menor',
+          tryThisLabel: 'Escucha Dm7b5 → G7b9 → Cm7: ii-V-i en C menor',
         },
         {
           title: 'Pares ii-V relacionados',
           explanation:
             'Todo acorde de séptima de dominante puede estar precedido por su ii relacionado — el m7 construido una cuarta justa por debajo de la fundamental del dominante (o una quinta por encima). Esto «prepara» el dominante y crea una conducción de voces más suave. Si una pieza tiene E7 que resuelve a algún lugar, puedes insertar Bm7 antes: Bm7-E7 es un par ii-V. Los músicos de jazz encadenan estos pares en centros tonales diferentes: Bm7-E7-Am7-D7-Gmaj7 es una cadena de pares ii-V en cascada por el ciclo de quintas, donde cada par apunta a la tonalidad siguiente.',
-          tryThisLabel: 'Escucha G7 — el V de la ii-V-I en C',
+          tryThisLabel: 'Escucha Bm7 → E7 → Am7 → D7 → Gmaj7: cada par lleva al siguiente',
         },
       ],
       tasks: [

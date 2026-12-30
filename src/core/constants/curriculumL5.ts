@@ -20,22 +20,22 @@ const l5u15m1: CurriculumModule = {
       title: 'The Core Idea: V of V',
       explanation:
         'Any diatonic chord (except diminished) can be temporarily treated as a "tonic" and given its own dominant. V/V means "the dominant of the dominant." In C major, V = G major. The dominant of G is D major. D major contains F# — a chromatic note that acts as a leading tone to G. This is the simplest form of chromaticism: borrowing a note from outside the key to strengthen motion towards a diatonic chord.',
-      tryThisQuery: 'D major chord',
-      tryThisLabel: 'Hear D major — the V/V in C major',
+      tryThisQuery: 'chords: C D G',
+      tryThisLabel: 'Hear C → D → G: D major pulls towards G',
     },
     {
       title: 'V7/V — Adding the Seventh',
       explanation:
         'The seventh chord form V7/V is even more common than the triad. V7/V in C major = D7 (D–F#–A–C). The tritone F#–C (a diminished 5th) contracts inwards to the major 3rd G–B. The seventh adds the pulling power that makes secondary dominants so effective. In D7 resolving to G: F# rises to G (leading tone resolution), C falls to B (seventh resolves down by step). These are the same voice-leading rules as V7 to I, just applied to V as the temporary target.',
-      tryThisQuery: 'D7',
-      tryThisLabel: 'Hear D7 — the V7/V in C major',
+      tryThisQuery: 'chords: C D7 G',
+      tryThisLabel: 'Hear C → D7 → G: with the seventh it pulls harder',
     },
     {
       title: 'Resolution and Voice Leading',
       explanation:
         'Secondary dominants follow the same resolution rules as V7 to I. The chromatic "leading tone" resolves up by half step to the root of the target. The seventh (if present) resolves down by step. In D7 resolving to G: F# rises to G, C falls to B. The tritone F#–C (a diminished 5th) contracts inwards to the major 3rd G–B. Chromatic notes almost always resolve in the direction they were altered — sharps up, flats down.',
-      tryThisQuery: 'G major chord',
-      tryThisLabel: 'Hear the G target after D7',
+      tryThisQuery: 'chords: D7 G7 C',
+      tryThisLabel: 'Hear D7 → G7 → C: each chord pulls to the next',
     },
   ],
   tasks: [
