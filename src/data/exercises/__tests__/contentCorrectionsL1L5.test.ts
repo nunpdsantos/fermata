@@ -438,8 +438,8 @@ describe('secondary dominants can be triads or sevenths (W5-38, l5u15m2)', () =>
     const t = template('l5u15m2', 0);
     expect(t.promptTemplate).not.toMatch(/every secondary dominant/i);
     expect(t.hintTemplate).toMatch(/triad/);
-    // l5u15m1 (the module before) teaches V/V as a plain D major triad
-    expect(mod('l5u15m1').concepts[0].tryThisQuery).toBe('D major chord');
+    // l5u15m1 (the module before) teaches V/V as a plain D major triad, heard on its way to G
+    expect(mod('l5u15m1').concepts[0].tryThisQuery).toBe('chords: C D G');
     const m = /([A-G][#b]?)7 \(([A-G][#b]?(?:-[A-G][#b]?)+)\)[^.]*tonicising ([A-G][#b]?) minor/.exec(t.hintTemplate);
     expect(m, t.hintTemplate).not.toBeNull();
     const [, root, spelled, target] = m!;

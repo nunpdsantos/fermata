@@ -188,7 +188,6 @@
 "en l4u14m4 task0.instruction#0":{"fx":["chord explore A natural_minor C|major|E|C,E,G","chord explore A natural_minor C|major||C,E,G inv=1"],"finding":"review item 7"},
 "pt l4u14m4 task0.instruction#0":{"fx":["chord explore A natural_minor C|major|E|C,E,G","chord explore A natural_minor C|major||C,E,G inv=1"],"finding":"review item 7"},
 "es l4u14m4 task0.instruction#0":{"fx":["chord explore A natural_minor C|major|E|C,E,G","chord explore A natural_minor C|major||C,E,G inv=1"],"finding":"review item 7"},
-"en l6u18m1 concept1.tryThisQuery":{"fx":["chord explore A natural_minor Db|major|F|Db,F,Ab","chord explore A natural_minor Db|major||Db,F,Ab inv=1"],"finding":"review item 7"},
 "en l6u18m1 task1.query":{"fx":["chord explore A natural_minor Db|major|F|Db,F,Ab","chord explore A natural_minor Db|major||Db,F,Ab inv=1"],"finding":"review item 7"},
 "en l6u18m1 task1.instruction#0":{"fx":["chord explore A natural_minor Db|major|F|Db,F,Ab","chord explore A natural_minor Db|major||Db,F,Ab inv=1"],"finding":"review item 7"},
 "pt l6u18m1 task1.instruction#0":{"fx":["chord explore A natural_minor Db|major|F|Db,F,Ab","chord explore A natural_minor Db|major||Db,F,Ab inv=1"],"finding":"review item 7"},
@@ -217,4 +216,12 @@
 "pt l7u23m3 task0.instruction#2":{"finding":"A25","q":["C altered scale","B altered scale"],"res":["scale C altered","scale B altered"],"fx":["scale explore C altered none","scale explore B altered none"]},
 "es l7u23m3 task0.instruction#1":{"finding":"A25","q":["C lydian dominant","F lydian dominant"],"res":["scale C lydian_dominant","scale F lydian_dominant"],"fx":["scale explore C lydian_dominant none","scale explore F lydian_dominant none"]},
 "es l7u23m3 task0.instruction#2":{"finding":"A25","q":["C altered scale","B altered scale"],"res":["scale C altered","scale B altered"],"fx":["scale explore C altered none","scale explore B altered none"]},
-"en l8u26m2 task1.instruction#0":{"finding":"spelling","q":["Pathetique","Pathétique"]}}
+"en l8u26m2 task1.instruction#0":{"finding":"spelling","q":["Pathetique","Pathétique"]},
+"en l5u15m1 concept0.tryThisQuery":{"q":["D major chord","chords: C D G"],"res":["chord D|major||D,F#,A","progression C D G"],"fx":["chord explore A natural_minor D|major||D,F#,A","progression explore A natural_minor none prog=C,D,G"],"finding":"whole progression"},
+"en l5u15m1 concept1.tryThisQuery":{"q":["D7","chords: C D7 G"],"res":["chord D|dominant7||D,F#,A,C","progression C D7 G"],"fx":["chord explore A natural_minor D|dominant7||D,F#,A,C","progression explore A natural_minor none prog=C,D7,G"],"finding":"whole progression"},
+"en l5u15m1 concept2.tryThisQuery":{"q":["G major chord","chords: D7 G7 C"],"res":["chord G|major||G,B,D","progression D7 G7 C"],"fx":["chord explore A natural_minor G|major||G,B,D","progression explore A natural_minor none prog=D7,G7,C"],"finding":"whole progression"},
+"en l6u18m1 concept1.tryThisQuery":{"q":["Db/F","chords: Fm Db/F G"],"res":["chord Db|major|F|Db,F,Ab","progression Fm Db/F G"],"fx":["chord explore A natural_minor Db|major|F|Db,F,Ab","progression explore A natural_minor none prog=Fm,Db/F,G"],"finding":"whole progression"},
+"en l6u18m1 concept2.tryThisQuery":{"q":["C minor scale","chords: Cm Db/F G7 Cm"],"res":["scale C natural_minor","progression Cm Db/F G7 Cm"],"fx":["scale explore C natural_minor none","progression explore A natural_minor none prog=Cm,Db/F,G7,Cm"],"finding":"whole progression"},
+"en l7u21m3 concept0.tryThisQuery":{"q":["Dm7","chords: Dm7 G7 Cmaj7"],"res":["chord D|minor7||D,F,A,C","progression Dm7 G7 Cmaj7"],"fx":["chord explore A natural_minor D|minor7||D,F,A,C","progression explore A natural_minor none prog=Dm7,G7,Cmaj7"],"finding":"whole progression"},
+"en l7u21m3 concept1.tryThisQuery":{"q":["Dm7b5","chords: Dm7b5 G7b9 Cm7"],"res":["chord D|half_diminished7||D,F,Ab,C","progression Dm7b5 G7b9 Cm7"],"fx":["chord explore A natural_minor D|half_diminished7||D,F,Ab,C","progression explore A natural_minor none prog=Dm7b5,G7b9,Cm7"],"finding":"whole progression"},
+"en l7u21m3 concept2.tryThisQuery":{"q":["G7","chords: Bm7 E7 Am7 D7 Gmaj7"],"res":["chord G|dominant7||G,B,D,F","progression Bm7 E7 Am7 D7 Gmaj7"],"fx":["chord explore A natural_minor G|dominant7||G,B,D,F","progression explore A natural_minor none prog=Bm7,E7,Am7,D7,Gmaj7"],"finding":"whole progression"}}

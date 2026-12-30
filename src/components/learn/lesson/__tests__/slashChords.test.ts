@@ -52,9 +52,9 @@ const slash = queries.flatMap((q) => {
 const midi = (p: { natural: string; accidental: string; octave: number }) => getMidiNumber(p as never, p.octave);
 
 describe('every slash chord a lesson opens', () => {
-  it('the lessons open exactly these fourteen slash chords, at 36 places in 10 lessons and one milestone, every one an inversion', () => {
+  it('the lessons open exactly these fourteen slash chords, at 35 places in 10 lessons and one milestone, every one an inversion', () => {
     expect(slash.map(([q]) => q).sort()).toEqual(['Am/C', 'C/E', 'C/G', 'C7/G', 'Cmaj7/B', 'Cmaj7/E', 'Cmaj7/G', 'Db/F', 'Dm/F', 'Dm7/C', 'F/A', 'G7/B', 'G7/D', 'G7/F']);
-    expect(places.filter((q) => slash.some(([s]) => s === q))).toHaveLength(36);
+    expect(places.filter((q) => slash.some(([s]) => s === q))).toHaveLength(35);
     expect(slash.every(([, c]) => slashChordInversion(c) !== null)).toBe(true);
   });
 

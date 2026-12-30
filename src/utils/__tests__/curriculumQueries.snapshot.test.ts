@@ -213,6 +213,6 @@ describe('the curriculum queries resolve as they did at 6de6c0e, except where a 
     }
     expect(unexpected).toEqual([]);
     expect(listedButSame).toEqual([]);
-    expect(Object.values(CHANGED).filter((c) => !['A2', 'A3', 'review item 7', 'A23', 'A25', 'A27', 'A29', 'spelling'].includes(c.finding))).toEqual([]);
+    expect(Object.values(CHANGED).filter((c) => !['A2', 'A3', 'review item 7', 'A23', 'A25', 'A27', 'A29', 'spelling', 'whole progression'].includes(c.finding))).toEqual([]);
   });
 });

@@ -105,6 +105,8 @@ function renderLesson(units: CurriculumUnit[], id: string) {
 
 /** The concept's own Try This panel (the n-th concept of the lesson). */
 const conceptPanel = (n: number) => screen.getAllByTestId('inline-try-this')[n];
+/** The part of the lesson the panel stands in: "Open in Explore" is under the panel, beside "Read more". */
+const part = (panel: HTMLElement) => within(panel.closest('section')!);
 
 /** Press "Hear it" in one panel: every note the voice was handed, by onset then pitch. */
 async function hear(panel: HTMLElement): Promise<Heard[]> {
@@ -417,13 +419,13 @@ describe('"Show on the piano" and "Open in Explore" only where the query shows t
     renderLesson(units, id);
     const panel = conceptPanel(concept);
     expect(!!within(panel).queryByRole('button', { name: 'Show on the piano' }), 'Show on the piano').toBe(shown);
-    expect(!!within(panel).queryByRole('button', { name: 'Open in Explore' }), 'Open in Explore').toBe(shown);
+    expect(!!part(panel).queryByRole('button', { name: 'Open in Explore' }), 'Open in Explore').toBe(shown);
   });
   it('without a demonstration both stay, as before (l7u22m5 c1, D5)', () => {
     renderLesson(L7_UNITS, 'l7u22m5');
     const panel = conceptPanel(1);
     expect(within(panel).getByRole('button', { name: 'Show on the piano' })).toBeTruthy();
-    expect(within(panel).getByRole('button', { name: 'Open in Explore' })).toBeTruthy();
+    expect(part(panel).getByRole('button', { name: 'Open in Explore' })).toBeTruthy();
   });
 });
 

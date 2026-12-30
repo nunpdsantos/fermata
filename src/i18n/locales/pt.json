@@ -128,7 +128,6 @@
     "reportMistake": "Encontraste um erro? Diz-me (formulário Google)",
     "unit": "Unidade {{n}}",
     "module": "Módulo {{n}}",
-    "tryThis": "Experimenta isto",
     "exercisesLoadError": "Não foi possível carregar os exercícios deste módulo. A conclusão fica bloqueada até carregarem.",
     "unitsModules": "{{units}} {{unitLabel}} · {{modules}} módulos",
     "unitSingular": "unidade",

@@ -128,7 +128,6 @@
     "unit": "Unit {{n}}",
     "module": "Module {{n}}",
     "reportMistake": "Found a mistake? Tell me (Google form)",
-    "tryThis": "Try This",
     "exercisesLoadError": "The exercises for this module couldn't be loaded. Completion stays locked until they load.",
     "unitsModules": "{{units}} {{unitLabel}} · {{modules}} modules",
     "unitSingular": "unit",
