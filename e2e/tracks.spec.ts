@@ -322,7 +322,7 @@ for (const v of [PHONE, LAPTOP] as View[]) {
       const progress = JSON.parse((await page.evaluate(() => localStorage.getItem('music-theory-progress')))!).state.progress;
       expect(progress.completedModules).toEqual(CHORDS.modules.map((m) => m.id));
       // The track's page and card show it all done.
-      await page.getByRole('navigation', { name: /breadcrumb|navegação/i }).first().getByText(p.track).click();
+      await page.locator('[data-section="intro"]').getByRole('button').first().click(); // "←"
       await expect(page.getByTestId('track-page-chords').getByTestId('track-progress')).toHaveText(p.progress(10), { timeout: 15_000 });
       await page.getByRole('navigation', { name: /breadcrumb|navegação/i }).first().getByText(w.learn).click();
       await expect(page.getByTestId('tracks-start-here').getByTestId('track-card-chords')).toContainText(p.progress(10), { timeout: 15_000 });
