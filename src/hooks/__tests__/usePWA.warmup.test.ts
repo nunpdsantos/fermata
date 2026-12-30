@@ -33,7 +33,7 @@ describe('warm the runtime caches once the worker takes over (review item 6)', (
       `${location.origin}/assets/vexflow-abc.js`,
       `${location.origin}/assets/curriculumL1-def.js`,
       `${location.origin}/assets/curriculumL1-def.js`,
-      `${location.origin}/samples/piano/C4.mp3`,
+      `${location.origin}/samples/piano2/C4.mp3`,
       `${location.origin}/fonts/source-serif-4-latin.woff2`,
       'https://elsewhere.example/assets/x.js',
     ]);
@@ -43,7 +43,7 @@ describe('warm the runtime caches once the worker takes over (review item 6)', (
 
     container.dispatchEvent(new Event('controllerchange'));
     const urls = (fetchSpy.mock.calls as unknown as Array<[string]>).map((c) => new URL(c[0]).pathname).sort();
-    expect(urls).toEqual(['/assets/curriculumL1-def.js', '/assets/vexflow-abc.js', '/samples/piano/C4.mp3']);
+    expect(urls).toEqual(['/assets/curriculumL1-def.js', '/assets/vexflow-abc.js', '/samples/piano2/C4.mp3']);
 
     container.dispatchEvent(new Event('controllerchange')); // later takeovers (updates) don't repeat it
     expect(fetchSpy).toHaveBeenCalledTimes(3);

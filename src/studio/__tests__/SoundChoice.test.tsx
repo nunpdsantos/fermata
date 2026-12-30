@@ -25,17 +25,17 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it('begins with the clear one; another is heard as soon as it is chosen, and kept', async () => {
+it('begins with the warm one; another is heard as soon as it is chosen, and kept', async () => {
   render(<SoundChoice />);
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Clear', 'Warm', 'Deep']);
-  expect(pressed()).toEqual(['Clear']);
-  fireEvent.click(button(/Warm/));
-  await waitFor(() => expect(pressed()).toEqual(['Warm']));
-  expect(guitarSampler.choose).toHaveBeenCalledWith('warm');
+  expect(pressed()).toEqual(['Warm']);
+  fireEvent.click(button(/Clear/));
+  await waitFor(() => expect(pressed()).toEqual(['Clear']));
+  expect(guitarSampler.choose).toHaveBeenCalledWith('clear');
   expect(cancelScheduledAudio).toHaveBeenCalled();
   // One note on each string, from the lowest.
   expect(vi.mocked(playTimedNotes).mock.calls[0][0].map((n) => n.string)).toEqual([0, 1, 2, 3, 4, 5]);
-  expect(useAppStore.getState().guitarSound).toBe('warm');
+  expect(useAppStore.getState().guitarSound).toBe('clear');
   expect(useAppStore.getState().pianoSound).toBeUndefined();
 });
 it('the piano has its own three', async () => {
@@ -51,7 +51,7 @@ it('one that does not come leaves things as they were, and says so', async () =>
   render(<SoundChoice />);
   fireEvent.click(button(/Deep/));
   await screen.findByText('That sound did not arrive. Check your connection and try again.');
-  expect(pressed()).toEqual(['Clear']);
+  expect(pressed()).toEqual(['Warm']);
   expect(playTimedNotes).not.toHaveBeenCalled();
   expect(useAppStore.getState().guitarSound).toBeUndefined();
   fireEvent.click(button(/Deep/));
@@ -62,8 +62,8 @@ it('of two pressed one after the other the last is taken', async () => {
   let first = (_: boolean) => {};
   vi.mocked(guitarSampler.choose).mockImplementationOnce(() => new Promise((done) => (first = done)));
   render(<SoundChoice />);
-  fireEvent.click(button(/Warm/));
-  expect(button(/Warm/).getAttribute('aria-busy')).toBe('true');
+  fireEvent.click(button(/Clear/));
+  expect(button(/Clear/).getAttribute('aria-busy')).toBe('true');
   fireEvent.click(button(/Deep/));
   await waitFor(() => expect(pressed()).toEqual(['Deep']));
   await act(async () => first(false));

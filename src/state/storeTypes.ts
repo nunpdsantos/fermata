@@ -110,8 +110,8 @@ export interface AudioSlice {
    *  Karplus-Strong while samples load / offline). */
   synthPreset: SynthPresetName;
   volume: number;
-  /** Which of its sounds each instrument has (`state/sounds.ts`), once another than the first was chosen. Undefined =
-   *  the first. Optional in the v6 save: written only then. */
+  /** Which of its sounds each instrument has (`state/sounds.ts`), once one was chosen. Undefined = the one both
+   *  begin with (`USUAL_SOUND`). Optional in the v6 save: written only then. */
   pianoSound?: PianoSound;
   guitarSound?: GuitarSound;
   setVolume: (volume: number) => void;

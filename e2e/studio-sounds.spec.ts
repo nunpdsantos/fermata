@@ -37,8 +37,8 @@ for (const [instrument, sounds, folder] of [
     await page.locator('.ft-voice').click();
     const choice = page.getByTestId('sound-choice');
     await expect(choice.getByRole('button')).toHaveText([...sounds]);
-    await expect(choice.getByRole('button', { name: 'Clear' })).toHaveAttribute('aria-pressed', 'true');
-    for (const i of [1, 2]) {
+    await expect(choice.getByRole('button', { name: 'Warm' })).toHaveAttribute('aria-pressed', 'true');
+    for (const i of [0, 2]) {
       await choice.getByRole('button', { name: sounds[i] }).click();
       await expect(choice.getByRole('button', { name: sounds[i] })).toHaveAttribute('aria-pressed', 'true');
       await expect(choice.locator('[aria-pressed="true"]')).toHaveCount(1);
@@ -50,7 +50,7 @@ for (const [instrument, sounds, folder] of [
     await expect(choice.getByRole('button', { name: sounds[2] })).toHaveAttribute('aria-pressed', 'true');
     // The first touch fetched the sound that was chosen, and not the one everybody begins with.
     await expect.poll(() => asked).toContain(folder[2]);
-    expect(asked).not.toContain(folder[0]);
+    expect(asked).not.toContain(folder[1]);
     expect(wrong).toEqual([]);
   });
 
@@ -62,7 +62,7 @@ test('a sound that cannot be fetched says so, and the one there was stays', asyn
   const choice = page.getByTestId('sound-choice');
   await choice.getByRole('button', { name: 'Deep' }).click();
   await expect(page.getByText('That sound did not arrive. Check your connection and try again.')).toBeVisible();
-  await expect(choice.getByRole('button', { name: 'Clear' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(choice.getByRole('button', { name: 'Warm' })).toHaveAttribute('aria-pressed', 'true');
   await page.unroute('**/samples/guitar-deep/**');
   await choice.getByRole('button', { name: 'Deep' }).click();
   await expect(choice.getByRole('button', { name: 'Deep' })).toHaveAttribute('aria-pressed', 'true');

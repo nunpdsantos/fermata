@@ -3,7 +3,7 @@ import { cancelScheduledAudio, playTimedNotes, resumeAudio, setMasterVolume } fr
 import * as guitarSampler from '../services/guitarSampler';
 import * as pianoSampler from '../services/pianoSampler';
 import { getSynthConfig } from '../services/synthConfig';
-import { GUITAR_SOUNDS, PIANO_SOUNDS, type GuitarSound, type PianoSound } from '../state/sounds';
+import { GUITAR_SOUNDS, PIANO_SOUNDS, USUAL_SOUND, type GuitarSound, type PianoSound } from '../state/sounds';
 import { useAppStore } from '../state/store';
 import { tone } from './music';
 import { useWords } from './words';
@@ -32,7 +32,7 @@ function hear(which: 'piano' | 'guitar') {
 export function SoundChoice() {
   const { w } = useWords();
   const which = useAppStore((s) => s.instrument);
-  const has = useAppStore((s) => (which === 'piano' ? s.pianoSound : s.guitarSound)) ?? 'clear';
+  const has = useAppStore((s) => (which === 'piano' ? s.pianoSound : s.guitarSound)) ?? USUAL_SOUND;
   /** The one on its way, and one that did not come. */
   const [coming, wait] = useState<string | null>(null);
   const [missing, miss] = useState(false);

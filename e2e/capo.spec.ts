@@ -90,7 +90,7 @@ for (const v of VIEWS) {
     test.setTimeout(90_000);
     const { context, page } = await contextFor(browser, v);
     const samples: string[] = [];
-    page.on('request', (r) => { if (/\/samples\/guitar2\//.test(r.url())) samples.push(r.url()); });
+    page.on('request', (r) => { if (/\/samples\/guitar-warm\//.test(r.url())) samples.push(r.url()); });
     await page.goto('/');
     const dock = page.getByTestId('instrument-dock');
     await expect(dock.locator('[role="grid"]')).toBeVisible({ timeout: 15_000 });

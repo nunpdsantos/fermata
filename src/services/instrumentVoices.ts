@@ -22,7 +22,7 @@ import * as ks from './karplusStrong.ts';
 import { getTuningById } from '../core/constants/guitarTunings.ts';
 import { getPitchClass } from '../core/constants/notes.ts';
 import { useBareNeck } from '../state/capo.ts';
-import { GUITAR_SOUNDS, PIANO_SOUNDS } from '../state/sounds.ts';
+import { USUAL_SOUND } from '../state/sounds.ts';
 import { useAppStore, type AppState, type InstrumentType } from '../state/store.ts';
 
 /** Long enough for the page to come first. */
@@ -83,8 +83,8 @@ export function registerInstrumentVoices(): () => void {
   let current = useAppStore.getState().instrument;
 
   // Which of its sounds each has (state/sounds.ts): from the first note on.
-  pianoSampler.begin(useAppStore.getState().pianoSound ?? PIANO_SOUNDS[0]);
-  guitarSampler.begin(useAppStore.getState().guitarSound ?? GUITAR_SOUNDS[0]);
+  pianoSampler.begin(useAppStore.getState().pianoSound ?? USUAL_SOUND);
+  guitarSampler.begin(useAppStore.getState().guitarSound ?? USUAL_SOUND);
 
   // Sample banks download on FIRST USE (audit W8-03 / D-22): the first tap or
   // key press anywhere, or the first note a voice is asked for — whichever

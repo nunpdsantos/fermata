@@ -1,5 +1,5 @@
 /** The two instruments of the app, each with the recordings of the sound that was chosen, in one room. */
-import type { GuitarSound, PianoSound } from '../../state/sounds.ts';
+import { USUAL_SOUND, type GuitarSound, type PianoSound } from '../../state/sounds.ts';
 import { SOUNDS, type Sound } from './numbers.ts';
 import { Instrument } from './instrument.ts';
 import {
@@ -12,7 +12,7 @@ import {
   setVolume,
   type Which,
 } from './output.ts';
-import { unpacked, type PackedSet } from './recordings.ts';
+import { forTouch, unpacked, type PackedSet } from './recordings.ts';
 import { _resetForTesting as forgetUnpacked, type Store } from './store.ts';
 
 const SETS: Record<Sound['set'], () => Promise<{ default: PackedSet }>> = {
@@ -56,7 +56,7 @@ class Choice {
     if (this.room) void openHall(this.room);
     return (this.loading ??= this.know().then(
       (packed) => {
-        this.store = this.instrument.use(unpacked(packed));
+        this.store = this.instrument.use(forTouch(unpacked(packed), this.sound.numbers.touch));
         return this.store.load().then(() => {
           // The notes first; the hall is the softest thing in them.
           this.room = packed.room;
@@ -80,7 +80,7 @@ export function sampled<W extends Which>(which: W) {
     if (strings) choice.instrument.tuned(...strings);
     return choice;
   };
-  let chosen: Name = 'clear' as Name;
+  let chosen = USUAL_SOUND as Name;
   let playing: Choice | null = null;
   const now = () => (playing ??= make(chosen));
   const instrument = () => now().instrument;
