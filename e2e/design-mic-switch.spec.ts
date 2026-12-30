@@ -126,8 +126,8 @@ async function expectSwitch(page: Page, place: Place, lang: Lang, on: boolean, w
       box: el.getBoundingClientRect().toJSON() as DOMRect,
     };
   });
-  // The words: wherever they are drawn (inline always; the top bar from 1200 px).
-  const wordy = place !== 'bar' || page.viewportSize()!.width >= 1200;
+  // The words: wherever they are drawn (inline always; the top bar from 1400 px).
+  const wordy = place !== 'bar' || page.viewportSize()!.width >= 1400;
   expect.soft(look.words, `${where}: the switch's words`).toBe(wordy ? `${w.mic} ${on ? w.on : w.off}` : null);
   expect.soft(look.dot, `${where}: the dot (on only)`).toBe(on);
   expect.soft(look.mask, `${where}: the icon`).toContain(on ? "rx='3' fill='black'" : 'M4 4l16 16');
@@ -261,7 +261,7 @@ const WIDTHS = [320, 344, 360, 390, 393, 412, 430, 639, 640, 667, 744, 768, 820,
 type Where = 'home' | 'explore' | 'learn' | 'drill' | 'check';
 // The check last: a check left unfinished is restored by the next load.
 const WHERE: Where[] = ['home', 'explore', 'learn', 'drill', 'check'];
-const ADDRESS = { home: '/?view=explore', explore: '/?chord=C', learn: '/?view=learn', drill: '/?view=drill', check: '/?lesson=l1u3m4' };
+const ADDRESS = { home: '/', explore: '/?chord=C', learn: '/?view=learn', drill: '/?view=drill', check: '/?lesson=l1u3m4' };
 const SHOWN = { home: '.ft-lesson[data-step="home"]', explore: '.ft-board [data-midi]', learn: '#learn-panel', drill: '#drill-panel', check: '#learn-panel' };
 const MORE_WORDS = {
   en: { search: 'Search', searchButton: 'Quick search, Command+K' },
@@ -355,10 +355,10 @@ async function everywhere(browser: Browser, lang: Lang, touch: boolean, widths: 
   await context.close();
   return seen;
 }
-/** The three names stand where they stand in Explore. */
+/** The three names stand where they stand in Explore. (In a check up to 380 px the sign beside "Home" gives its room to the switch: studio.css.) */
 function expectStill(seen: Record<Where, Record<number, Bar>>, widths: number[], what: string) {
   for (const width of widths)
-    for (const where of WHERE)
+    for (const where of WHERE.filter((x) => x !== 'check' || width > 380))
       for (const [i, left] of seen[where][width].names.entries())
         expect.soft(Math.abs(left - seen.explore[width].names[i]), `${what} ${width}px: name ${i + 1} in ${where} (${left}) where it is in Explore (${seen.explore[width].names[i]})`).toBeLessThanOrEqual(3);
 }

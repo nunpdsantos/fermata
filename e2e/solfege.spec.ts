@@ -4,7 +4,7 @@ import { auditPage, type AuditResult } from './helpers/designAudit';
 import { allTools } from './helpers/studioLessons';
 
 /**
- * "Also show Dó, Ré, Mi" (wave 1, stream E). With the setting on, in PT and
+ * "Notes as Dó, Ré, Mi" (wave 1, stream E). With the setting on, in PT and
  * ES: a tool of Explore names its scale with the letter AND the fixed-do name,
  * and the instrument's keys say the fixed-do names; a theory lesson writes
  * both under its Try This. Each passes the design audit (no text under 12 px,
@@ -96,10 +96,12 @@ for (const lang of ['pt', 'es'] as const) {
       test(`${lang} ${v.name} ${tone} ${instrument}: with the setting on, a scale in Explore shows both names and passes the design audit`, async ({ browser }) => {
         const { context, page } = await open(browser, v.viewport, seed(lang, true, v.theme, instrument), v.touch);
         await allTools(page, 'scales');
-        await expect(page.getByTestId('studio-title')).toHaveText(EXPECT[lang].title);
+        await expect(page.getByTestId('studio-title')).toHaveText(`${EXPECT[lang].title}⌄`);
         await expect.poll(() => chosen(page)).toEqual(EXPECT[lang].keys);
         await page.waitForTimeout(500);
-        expectClean(await auditPage(page, { minFontPx: 12, minTapPx: v.touch ? 44 : 36 }), `${lang} ${v.name} ${instrument}`);
+        // The eight notes on a phone's staff are tall and 38 px wide, with the
+        // setting off too: they share its width, as the keys share the piano's.
+        expectClean(await auditPage(page, { minFontPx: 12, minTapPx: v.touch ? 44 : 36, tapExempt: '[data-score]' }), `${lang} ${v.name} ${instrument}`);
         expect(await misplaced(page.locator('.ft-board [data-midi] span'))).toEqual([]);
         await shot(page, `solfege-on-${lang}-${v.name}-${instrument}-${tone}`);
         await context.close();
@@ -127,7 +129,7 @@ for (const lang of ['pt', 'es'] as const) {
     for (const setting of [undefined, false]) {
       const { context, page } = await open(browser, PHONES[0].viewport, seed(lang, setting));
       await allTools(page, 'scales');
-      await expect(page.getByTestId('studio-title')).toHaveText(EXPECT[lang].plain);
+      await expect(page.getByTestId('studio-title')).toHaveText(`${EXPECT[lang].plain}⌄`);
       await expect.poll(() => chosen(page)).toEqual(LETTERS);
       await page.goto('/?lesson=l1u34m2');
       await expect(page.getByTestId('try-this-names').first()).toHaveText('ABCDEFGA', { timeout: 15_000 });
@@ -140,7 +142,7 @@ test('pt: the setting in Settings → Language (on, off), and not offered in Eng
   const { context, page } = await open(browser, PHONES[0].viewport, seed('pt', undefined));
   await page.getByTestId('app-menu').getByRole('button').first().click();
   await page.getByRole('menuitem', { name: 'Definições' }).click();
-  const chip = page.getByRole('button', { name: 'Mostrar também Dó, Ré, Mi' });
+  const chip = page.getByRole('button', { name: 'Notas em Dó, Ré, Mi' });
   await expect(chip).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('solfege-setting')).toContainText('(C = Dó)');
   await shot(page, 'solfege-settings-pt-390-day');

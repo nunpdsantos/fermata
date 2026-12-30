@@ -222,8 +222,8 @@ export function ModuleView({
   const nextModule = getNextModuleInLevel(module.id, level);
   // A starting track (wave 2): named on its own (not as part of its level),
   // Try This writes notes by name instead of a staff (both tracks need no
-  // reading), "Start with sound" opens at its first Try This, and the last
-  // lesson ends on the track's closing card instead of a next lesson.
+  // reading), and the last lesson ends on the track's closing card instead of
+  // a next lesson.
   const track = unit.track ?? null;
   const noStaff = track !== null;
   const allTasksDone = completedTaskCount >= module.tasks.length;

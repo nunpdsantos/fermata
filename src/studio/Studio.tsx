@@ -46,6 +46,7 @@ import {
   guitarVoicings,
   interpret,
   keyboardVoicings,
+  comingDown,
   locate,
   midi,
   nameOf,
@@ -682,7 +683,7 @@ export default function Studio() {
       return;
     }
     play(
-      grip,
+      scales && i ? comingDown(grip, key, scale, opens, capo) : grip,
       notes
         ? 'chord'
         : intervals

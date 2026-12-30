@@ -4,8 +4,8 @@ import { smallScreenAssertions, dialogButtonsFit } from './smallScreenAssertions
 import { EMPTY_BROWSER } from './welcome';
 
 /**
- * Shared by the wave-1 integration specs (wave1-seams.spec.ts,
- * wave1-journeys.spec.ts): a TRULY new browser (no welcome flag, no settings
+ * Shared by the integration specs of waves 1 to 3 (wave1-seams.spec.ts,
+ * wave2-seams.spec.ts, wave3-seams.spec.ts) and others: a TRULY new browser (no welcome flag, no settings
  * save — the configs seed both for every other spec), a seeded one, the
  * design audit, and what the guitar neck draws.
  */
@@ -151,7 +151,3 @@ export async function neckDrawn(page: Page): Promise<{ strings: number[]; nut: '
     return { strings: rows.map((r) => r.string), nut: sides.length === 1 ? sides[0] : null };
   });
 }
-
-/** The Explore view now shown: Simple or Full (ExploreView's data-detail). */
-export const exploreDetail = (page: Page) =>
-  page.locator('.explore-root').first().getAttribute('data-detail');

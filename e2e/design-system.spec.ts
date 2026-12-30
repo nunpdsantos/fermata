@@ -5,31 +5,32 @@ import { auditPage, type AuditResult } from './helpers/designAudit';
 import { fret, readingFits, readingReady, readingSave, readingTargets, READING_QUEUE } from './helpers/readingDrill';
 import { learnScreens } from './helpers/learnDesignScreens';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
-import { EMPTY_BROWSER } from './helpers/welcome';
+import { DRAWN_UP, openPractice } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
 
 /**
  * Design system v2 acceptance (W11-A, D-28 / D-26), in a real browser.
  *
  * Viewports: phone 390×844 and phone landscape 844×390 and tablet 768×1024
- * (touch), laptop 1440×900 (mouse); day and night. Screens: Explore (piano,
- * guitar; a chord selected in each of In key / All / Build, its detail open
- * in place; a linked focus note; the scale actions "⋯" menu and the Compare
- * sheet; the phone's key-picker sheet with the circle; the landscape
- * full-neck guitar view — W11-B), the "⋯" menu
- * and the Settings sheet open, the instrument dock (phone: Peek / Half /
- * Full), Learn (level list, a returning learner's review queue, a lesson, an
+ * (touch), laptop 1440×900 (mouse); day and night. Screens: the instrument
+ * dock of the theory lessons, piano and guitar (phone: Peek / Half / Full;
+ * the landscape full-neck guitar view — W11-B), the "⋯" menu and the
+ * Settings sheet open, the guitar's practice sheet, the circle of fifths of
+ * Explore's Keys under a mouse, a word's explanation and the word list, the
+ * theory lessons (level list, a returning learner's review queue, a lesson, an
  * exercise in its wrong-answer and right-answer states; W4a's question
  * screens: a key signature on a question staff — 1–2 and 5–6 sharps or
- * flats — half / whole step and interval-number answers), Drill (a question, a wrong answer's feedback,
+ * flats — half / whole step and interval-number answers), the Quiz (a question, a wrong answer's feedback,
  * settings, the mastery map, the session summary). Portuguese and Spanish at
- * 390 px for the main screens and W4a's question screens. On every screen:
+ * 390 px for the main screens and W4a's question screens. (Studio's own
+ * screens pass the same audit in their own specs.) On every screen:
  *  - no text renders below 12 px (SVG text measured at its on-screen size);
  *  - every enabled control is ≥ 44 px on touch / ≥ 36 px with a mouse;
  *  - every text colour is ≥ 4.5:1 on what is painted under it (3:1 large);
  *  - no horizontal page scroll;
  *  - no visible text is cut off (ellipsis, line clamp, or overflow clipping);
  * a Tab walk finds a visible focus indicator on every stop, never covered;
- * and a full toast stack (update + offline-ready + install + an app toast)
+ * and a full toast stack (update + install + an app toast)
  * stays on screen, off the instrument dock bar / sheet, the top bar and
  * Drill's answers, with every toast button the hit target at its centre
  * (phone at Peek / Half / Full, landscape, tablet, laptop) — and Reload works.
@@ -304,9 +305,8 @@ async function hasDevModules(page: Page) {
   return devModules;
 }
 
-/** 4 (update, offline-ready, install, app toast), or 3 where offline-ready draws no card. */
-const expectedToastCards = (page: Page) =>
-  page.evaluate(() => (matchMedia('(max-width: 639px), (max-height: 500px)').matches ? 3 : 4));
+/** Update, install and an app toast: "ready for offline use" is announced to screen readers and draws no card. */
+const TOAST_CARDS = 3;
 
 async function raiseToastStack(page: Page): Promise<boolean> {
   if (!(await hasDevModules(page))) return false;
@@ -329,12 +329,8 @@ async function raiseToastStack(page: Page): Promise<boolean> {
     const ts = await import('/src/state/toastStore.ts');
     ts.toast('Backup downloaded', 'success', 0);
   })()`);
-  // Phones and short screens (the instrument sheet's SHEET_QUERY): the
-  // offline-ready notice is announced to screen readers, not drawn over the
-  // page (2026-11-09) — three cards there, four elsewhere.
-  const cards = await expectedToastCards(page);
-  await expect(page.locator('.toast-card')).toHaveCount(cards);
-  if (cards === 3) await expect(page.getByTestId('offline-ready-status')).toHaveText('App ready for offline use');
+  await expect(page.locator('.toast-card')).toHaveCount(TOAST_CARDS);
+  await expect(page.getByTestId('offline-ready-status')).toHaveText('App ready for offline use');
   await page.waitForTimeout(400); // the layout settles (sheet re-measures)
   // The update toast's "What's new" line shows exactly where the region has
   // room for it (PWAPrompts NOTE_MIN_ROOM_PX = 160) — not over a phone's
@@ -366,7 +362,7 @@ async function toastsClear(page: Page, where: string, avoid: string[]) {
   const vp = page.viewportSize()!;
   const cards = page.locator('.toast-card');
   const n = await cards.count();
-  expect.soft(n, `${where}: the toast stack is up`).toBe(await expectedToastCards(page));
+  expect.soft(n, `${where}: the toast stack is up`).toBe(TOAST_CARDS);
   const avoidBoxes: { sel: string; box: Box }[] = [];
   for (const sel of avoid) {
     const loc = page.locator(sel).first();
@@ -779,23 +775,13 @@ async function drillWrong(page: Page, notQuite: RegExp, continueName: string) {
   throw new Error('never reached a wrong-answer feedback');
 }
 
-/**
- * Choose a root by pitch class: the Root select on a tablet / laptop, the
- * key-picker sheet's chips on a phone (W11-B) — audited there once.
- */
-async function chooseRoot(page: Page, v: Viewport, pc: number, audit?: () => Promise<void>) {
-  if (v.viewport.width >= 640) {
-    await page.getByRole('combobox', { name: 'Root' }).selectOption(String(pc));
-    return;
-  }
-  await page.getByTestId('key-picker').click();
-  const sheet = page.getByRole('dialog', { name: 'Key' });
-  await expect(sheet).toBeVisible();
-  await page.waitForTimeout(300);
-  if (audit) await audit();
-  await sheet.getByRole('radiogroup', { name: 'Root' }).getByRole('radio').nth(pc).click();
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
+/** The theory lessons with their instrument drawn up to Half on a sheet: the settings a learner leaves there. */
+const DOCKED = { ...DRAWN_UP, dockDetents: { explore: 'half', learn: 'half' } };
+async function openDock(browser: Browser, v: Viewport, theme: string, state: Record<string, unknown>, extra: { lang?: string } = {}) {
+  const opened = await open(browser, v, theme, { ...DOCKED, ...state }, extra);
+  await expect(opened.page.locator(DOCK)).toBeVisible({ timeout: 15_000 });
+  await expect(opened.page.locator(DOCK).locator('[role="grid"], [data-piano-key]').first()).toBeVisible({ timeout: 15_000 });
+  return opened;
 }
 
 /** Where the instrument is a pull-up sheet: phones and short screens (SHEET_QUERY). */
@@ -808,84 +794,32 @@ const ANSWERS = '[data-testid="drill-answers"]';
 for (const v of VIEWPORTS) {
   for (const th of THEMES) {
     const combo = `${v.name}-${th.name}`;
-    test(`${combo} explore: type ≥ 12 px, targets ≥ ${v.touch ? 44 : 36} px, contrast, no clipping, focus, no sideways scroll, toasts clear`, async ({ browser }) => {
+    test(`${combo} menu, Settings, toasts: type ≥ 12 px, targets ≥ ${v.touch ? 44 : 36} px, contrast, no clipping, focus, no sideways scroll, toasts clear`, async ({ browser }) => {
       test.setTimeout(240_000);
       const where = (s: string) => `${combo} ${s}`;
 
-      // Explore; sharp and flat keys on the piano; the chord panel in
-      // Diatonic / All / Build; a Tab walk; the toast over Explore; the "⋯"
-      // menu and Settings; the whole toast stack, then Reload.
+      // The piano's dock, with sharp and flat keys; the "⋯" menu and
+      // Settings; the whole toast stack, then Reload.
+      for (const [screen, selectedKey] of [['dock-piano-sharps', { natural: 'D', accidental: '' }], ['dock-piano-flats', { natural: 'E', accidental: 'b' }]] as const) {
+        // Black keys carrying a sharp, then a flat (D major: F♯ C♯; E♭ major: E♭ A♭ B♭).
+        const { context, page } = await openDock(browser, v, th.mode, { instrument: 'piano', selectedKey });
+        await check(page, v, combo, screen);
+        await context.close();
+      }
       {
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore' });
+        const { context, page } = await openDock(browser, v, th.mode, { instrument: 'piano' });
         expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(v.touch);
-        await check(page, v, combo, 'explore');
+        await check(page, v, combo, 'dock-piano');
         if (v.name === 'phone-landscape') {
           // A sheet, not a docked panel, and the view keeps real room (review M3).
           await expect(page.getByRole('separator', { name: 'Instrument panel' })).toHaveCount(1);
           const mainH = (await page.locator('#main-content').boundingBox())!.height;
           expect.soft(mainH, where('landscape: room left for the view')).toBeGreaterThanOrEqual(120);
         }
-        await focusWalk(page, where('explore'));
-        // Black keys carrying a sharp, then a flat (D major: F♯ C♯; E♭ major: E♭ A♭ B♭).
-        await chooseRoot(page, v, 2, () => check(page, v, combo, 'key-sheet'));
-        await page.waitForTimeout(400);
-        await check(page, v, combo, 'explore-sharps');
-        await chooseRoot(page, v, 3);
-        await page.waitForTimeout(400);
-        await check(page, v, combo, 'explore-flats');
-        await chooseRoot(page, v, 0);
-        await page.waitForTimeout(300);
-        // A linked focus note: B in the staff strip, lit on the instrument.
-        await page.locator('.strip-col[data-note="B"]').first().click();
-        await expect(page.locator('[data-piano-key][data-focus-note]').first()).toBeAttached();
-        await page.waitForTimeout(300);
-        await check(page, v, combo, 'explore-focus');
-        // The detail opens in place under the chord row (W11-B).
-        await page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-        await expect(page.getByRole('radiogroup', { name: 'Chord inversion' })).toBeVisible();
-        await page.waitForTimeout(500);
-        await check(page, v, combo, 'explore-chord-diatonic');
-        {
-          const row = await boxOf(page, '.chord-row');
-          const detail = await boxOf(page, '[data-testid="chord-detail"]');
-          expect.soft(detail.top, where('chord detail opens under the chord row')).toBeGreaterThanOrEqual(row.bottom - 1);
-        }
-        await page.getByRole('tab', { name: 'All Chords' }).click();
-        await page.waitForTimeout(500);
-        await check(page, v, combo, 'explore-chord-all');
-        await page.getByRole('tab', { name: 'Build' }).click();
-        await page.waitForTimeout(500);
-        await check(page, v, combo, 'explore-chord-build');
-        await page.getByRole('tab', { name: 'In key' }).click();
-        // The chord detail open again: no toast may cover it (or the dock).
-        await page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-        await expect(page.getByTestId('chord-detail')).toBeVisible();
-        await page.waitForTimeout(400);
+        // No toast may cover the dock.
         const toast = await exportToast(page);
         const dock = await boxOf(page, DOCK);
         expect(overlaps(toast, dock), where('toast vs dock')).toBe(false);
-        const detailBox = await boxOf(page, '[data-testid="chord-detail"]');
-        if (detailBox.bottom > 0) expect(overlaps(toast, detailBox), where('toast vs chord detail')).toBe(false);
-        // The scale actions "⋯" (Copy / Print / Compare, D-29; Practise on
-        // the guitar since 2026-11-09, on the piano too; Copy link — or Share
-        // link on a touch screen with a share sheet — since wave 1) and Compare;
-        // on a phone, with no room for the Simple / Full switch, "Simple view"
-        // last (the seat's decision 2, 2026-11-10).
-        await page.getByRole('button', { name: 'Scale actions' }).click();
-        await expect(page.getByRole('menu', { name: 'Scale actions' })).toBeVisible();
-        await expect(page.getByRole('menuitem')).toHaveText([
-          'Copy scale summary to clipboard', /^(Copy|Share) link$/, 'Print scale diagram', 'Compare scales', 'Practise on the guitar',
-          ...(v.name === 'phone' ? ['Simple view'] : []),
-        ]);
-        await check(page, v, combo, 'explore-menu');
-        await page.getByRole('menuitem', { name: 'Compare scales' }).click();
-        const compare = page.getByRole('dialog', { name: 'Compare Scales' });
-        await expect(compare).toBeVisible();
-        await compare.getByRole('combobox', { name: 'Select scale to compare' }).selectOption('natural_minor');
-        await page.waitForTimeout(300);
-        await check(page, v, combo, 'explore-compare');
-        await page.keyboard.press('Escape');
-        await expect(compare).toHaveCount(0);
         // The "⋯" menu, then the Settings sheet.
         await page.getByRole('button', { name: 'More', exact: true }).click();
         await expect(page.getByRole('menu', { name: 'More' })).toBeVisible();
@@ -895,12 +829,12 @@ for (const v of VIEWPORTS) {
         await check(page, v, combo, 'settings');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(300);
-        // The whole stack over Explore at the default detent.
-        const avoidDock = [DOCK, isSheet(v) ? '.detent-head' : '.dock-panel-bar', TOPBAR, '[data-testid="chord-detail"]'];
-        if (await toastsInAndOut(page, where('explore'), [DOCK, INSTRUMENT, '#main-content', '[data-testid="chord-detail"]'], avoidDock)) {
+        // The whole stack over the page and its dock.
+        const avoidDock = [DOCK, isSheet(v) ? '.detent-head' : '.dock-panel-bar', TOPBAR];
+        if (await toastsInAndOut(page, where('dock'), [DOCK, INSTRUMENT, '#main-content'], avoidDock)) {
           await raiseToastStack(page);
           await check(page, v, combo, 'toasts');
-          await reloadFromToast(page, where('explore'));
+          await reloadFromToast(page, where('dock'));
           // "Later" (round 5): the toast goes, a dot on "⋯" and its name say an
           // update waits; the menu item reloads.
           await expect(page.locator('#root')).not.toBeEmpty();
@@ -930,14 +864,11 @@ for (const v of VIEWPORTS) {
       test.setTimeout(240_000);
       const where = (s: string) => `${combo} ${s}`;
 
-      // Guitar + the dock's detents (a sheet on phones and short screens).
+      // The guitar's practice sheet, from Explore.
       {
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar', lastView: 'explore' });
-        await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-        await check(page, v, combo, 'explore-guitar');
-        await page.getByTestId('practice-open').click();
+        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar' });
+        await openPractice(page);
         const practice = page.getByTestId('practice-sheet');
-        await expect(practice.getByTestId('practice-player')).toBeVisible();
         for (const name of ['Scales', 'Position walk', 'Technical set', 'Plucking hand']) {
           await practice.getByRole('tab', { name, exact: true }).click();
           await expect(practice.getByTestId('practice-staff').locator('svg')).toBeVisible();
@@ -951,16 +882,13 @@ for (const v of VIEWPORTS) {
         await practice.getByRole('tab', { name: 'Scales', exact: true }).click();
         await practice.getByRole('button', { name: 'Edit fingering' }).click();
         await check(page, v, combo, 'guitar-practice-edit');
-        await practice.getByRole('button', { name: 'Close', exact: true }).click();
-        if (v.name === 'laptop') {
-          // The circle of fifths stands beside the work (D-30).
-          await page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-          await expect(page.getByTestId('cof-chord-mark')).toHaveCount(1);
-          await page.waitForTimeout(400);
-          await check(page, v, combo, 'explore-guitar-chord-circle');
-          await page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-          await page.waitForTimeout(300);
-        }
+        await context.close();
+      }
+
+      // Guitar + the dock's detents (a sheet on phones and short screens).
+      {
+        const { context, page } = await openDock(browser, v, th.mode, { instrument: 'guitar' });
+        await check(page, v, combo, 'dock-guitar');
         if (v.name === 'phone-landscape') {
           // The full-neck view (D-26 extra): all six strings, frets 0–12.
           await page.getByTestId('neck-open').click();
@@ -1155,6 +1083,8 @@ for (const v of VIEWPORTS) {
         await expect(panel.getByTestId('drill-intro')).toBeVisible({ timeout: 15_000 });
         await check(page, v, combo, 'drill-intro');
         await focusWalk(page, where('drill-intro'));
+        // It follows the lessons, and none is done yet: the learner chooses the topics.
+        await panel.getByRole('button', { name: 'Choose topics myself' }).click();
         await panel.getByRole('button', { name: 'Start' }).click();
         await expect(panel.getByTestId('drill-answers')).toBeVisible({ timeout: 15_000 });
         await check(page, v, combo, 'drill-question');
@@ -1187,51 +1117,6 @@ for (const v of VIEWPORTS) {
   }
 }
 
-// Common laptop sizes (W11-B), with a mouse: the workbench where it cannot
-// all fit — only the work column may scroll; the circle (facts beside it
-// below 900 px tall) and the instrument stay put; the same audit rules.
-const LAPTOPS = [
-  { name: 'laptop-1280x800', viewport: { width: 1280, height: 800 }, touch: false },
-  { name: 'laptop-1366x768', viewport: { width: 1366, height: 768 }, touch: false },
-  { name: 'laptop-1536x864', viewport: { width: 1536, height: 864 }, touch: false },
-] as unknown as Viewport[];
-for (const v of LAPTOPS) {
-  for (const th of THEMES) {
-    const combo = `${v.name}-${th.name}`;
-    test(`${combo}: the workbench — only the work column scrolls; type, targets, contrast, clipping`, async ({ browser }) => {
-      test.setTimeout(120_000);
-      for (const instrument of ['piano', 'guitar'] as const) {
-        const { context, page } = await open(browser, v, th.mode, { instrument, lastView: 'explore' });
-        if (instrument === 'guitar') await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-        await check(page, v, combo, `explore-${instrument}`);
-        await page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-        await expect(page.getByTestId('chord-detail')).toBeVisible();
-        await check(page, v, combo, `explore-${instrument}-chord`);
-        const s = await page.evaluate(() => {
-          const se = document.scrollingElement!;
-          const aside = document.querySelector('.explore-aside')!;
-          const onScreen = (sel: string) => {
-            const r = document.querySelector(sel)!.getBoundingClientRect();
-            return r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.left >= -0.5 && r.right <= innerWidth + 0.5;
-          };
-          return {
-            page: se.scrollHeight - se.clientHeight,
-            aside: aside.scrollHeight - aside.clientHeight,
-            circle: onScreen('[data-testid="circle-card"]'),
-            facts: onScreen('[data-testid="key-facts"]'),
-            dock: onScreen('[data-testid="instrument-dock"]'),
-          };
-        });
-        const where = `${combo} ${instrument}`;
-        expect.soft(s.page, `${where}: page scroll`).toBeLessThanOrEqual(0);
-        expect.soft(s.aside, `${where}: the circle column scrolls`).toBeLessThanOrEqual(1);
-        expect.soft([s.circle, s.facts, s.dock], `${where}: circle, facts and dock on screen`).toEqual([true, true, true]);
-        await context.close();
-      }
-    });
-  }
-}
-
 // Circle of fifths under a real mouse (W11-A review round 5): hovering any
 // wedge tints it (and its relative); every label must stay >= 4.5:1. The old
 // tint put them at 3.6-3.7:1 — this test fails on it (checked).
@@ -1239,7 +1124,8 @@ for (const th of THEMES) {
   test(`laptop-${th.name}: every circle-of-fifths wedge hovered keeps its label readable`, async ({ browser }) => {
     test.setTimeout(120_000);
     const v = VIEWPORTS[3];
-    const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore', dockDetents: { explore: 'peek', learn: 'peek' } });
+    const { context, page } = await open(browser, v, th.mode, { instrument: 'piano' });
+    await allTools(page, 'keys');
     const wedges = page.locator('g[role="button"][data-key]');
     const n = await wedges.count();
     expect(n, 'the circle of fifths is on the page').toBe(24);
@@ -1261,27 +1147,15 @@ for (const th of THEMES) {
   });
 }
 
-// Clipping at the widths where the chord cards are narrowest (1024 px, the
-// review saw "Diminished" / "Disminuido" cut off there), in all three languages.
+// Clipping at 1024 px, the narrowest docked instrument, in all three languages.
 const CLIP_VIEWPORT = { name: 'desktop-1024', viewport: { width: 1024, height: 768 }, touch: false } as unknown as Viewport;
 for (const lang of ['en', 'pt', 'es'] as const) {
-  test(`1024-${lang}: chord cards and the dock at 1024 px are not cut off`, async ({ browser }) => {
+  test(`1024-${lang}: the dock at 1024 px is not cut off`, async ({ browser }) => {
     test.setTimeout(120_000);
     const combo = `desktop-1024-${lang}-day`;
     for (const instrument of ['piano', 'guitar'] as const) {
-      const { context, page } = await open(browser, CLIP_VIEWPORT, 'fermata', { instrument, lastView: 'explore' }, { lang });
-      await page.waitForTimeout(500);
-      await check(page, CLIP_VIEWPORT, combo, `explore-${instrument}`);
-      if (instrument === 'piano') {
-        // All Chords + Build (the second and third tabs) in any language.
-        const tabs = page.getByRole('tablist').last().getByRole('tab');
-        await tabs.nth(1).click();
-        await page.waitForTimeout(500);
-        await check(page, CLIP_VIEWPORT, combo, 'explore-chord-all');
-        await tabs.nth(2).click();
-        await page.waitForTimeout(500);
-        await check(page, CLIP_VIEWPORT, combo, 'explore-chord-build');
-      }
+      const { context, page } = await openDock(browser, CLIP_VIEWPORT, 'fermata', { instrument }, { lang });
+      await check(page, CLIP_VIEWPORT, combo, `dock-${instrument}`);
       await context.close();
     }
   });
@@ -1289,8 +1163,8 @@ for (const lang of ['en', 'pt', 'es'] as const) {
 
 // Portuguese and Spanish at 390 px: longer words, same rules.
 const LANGS = [
-  { lang: 'pt', notQuite: /Não é bem isso|Mesmo som/, cont: 'Continuar', more: 'Mais', settings: 'Definições', start: 'Iniciar' },
-  { lang: 'es', notQuite: /Incorrecto|Mismo sonido/, cont: 'Continuar', more: 'Más', settings: 'Ajustes', start: 'Empezar' },
+  { lang: 'pt', notQuite: /Não é bem isso|Mesmo som/, cont: 'Continuar', more: 'Mais', settings: 'Definições', myself: 'Escolher eu os tópicos', start: 'Iniciar' },
+  { lang: 'es', notQuite: /Incorrecto|Mismo sonido/, cont: 'Continuar', more: 'Más', settings: 'Ajustes', myself: 'Elegir yo los temas', start: 'Empezar' },
 ] as const;
 
 for (const L of LANGS) {
@@ -1300,8 +1174,8 @@ for (const L of LANGS) {
     test(`${combo}: the main screens in ${L.lang.toUpperCase()} pass the same rules`, async ({ browser }) => {
       test.setTimeout(240_000);
       {
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore' }, { lang: L.lang });
-        await check(page, v, combo, 'explore');
+        const { context, page } = await openDock(browser, v, th.mode, { instrument: 'piano' }, { lang: L.lang });
+        await check(page, v, combo, 'dock-piano');
         await page.getByRole('button', { name: L.more, exact: true }).click();
         await page.getByRole('menuitem', { name: L.settings }).click();
         await expect(page.getByRole('dialog', { name: L.settings })).toBeVisible();
@@ -1310,9 +1184,8 @@ for (const L of LANGS) {
         await context.close();
       }
       {
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar', lastView: 'explore' }, { lang: L.lang });
-        await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-        await check(page, v, combo, 'explore-guitar');
+        const { context, page } = await openDock(browser, v, th.mode, { instrument: 'guitar' }, { lang: L.lang });
+        await check(page, v, combo, 'dock-guitar');
         await context.close();
       }
       {
@@ -1337,6 +1210,7 @@ for (const L of LANGS) {
         const { context, page } = await open(browser, v, th.mode, { lastView: 'drill' }, { lang: L.lang });
         await expect(page.locator('#drill-panel').getByTestId('drill-intro')).toBeVisible({ timeout: 15_000 });
         await check(page, v, combo, 'drill-intro');
+        await page.locator('#drill-panel').getByRole('button', { name: L.myself }).click();
         await page.locator('#drill-panel').getByRole('button', { name: L.start }).click();
         await expect(page.locator('#drill-panel').getByTestId('drill-answers')).toBeVisible({ timeout: 15_000 });
         await check(page, v, combo, 'drill-question');
@@ -1356,41 +1230,6 @@ for (const th of THEMES) {
     await learnScreens(browser, VIEWPORTS[0], th.mode, `phone-es-${th.name}`, 'es');
   });
 }
-
-// PT and ES on narrow phones, 360 and 320 px (W11-B review: the chords' In
-// key / All / Build tabs ran off the card — "Construir" 44 % visible at 360,
-// ~2 % at 320). Explore with each tab open: the tabs stay inside the card,
-// and the same audit rules hold.
-for (const L of LANGS) {
-  for (const width of [360, 320] as const) {
-    for (const th of THEMES) {
-      const v = { name: `phone-${width}`, viewport: { width, height: width === 320 ? 568 : 740 }, touch: true } as unknown as Viewport;
-      const combo = `phone${width}-${L.lang}-${th.name}`;
-      test(`${combo}: Explore in ${L.lang.toUpperCase()} at ${width} px — the chord tabs fit, same rules`, async ({ browser }) => {
-        test.setTimeout(120_000);
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore', dockDetents: { explore: 'peek', learn: 'peek' } }, { lang: L.lang });
-        await check(page, v, combo, 'explore');
-        const tabs = page.getByTestId('chords-card').getByRole('tab');
-        await expect(tabs).toHaveCount(3);
-        for (let i = 0; i < 3; i++) {
-          await tabs.nth(i).click();
-          await page.waitForTimeout(300);
-          const fit = await page.getByTestId('chords-card').evaluate((card) => {
-            const c = card.getBoundingClientRect();
-            return Array.from(card.querySelectorAll('[role="tab"]')).map((t) => {
-              const r = t.getBoundingClientRect();
-              return r.left >= c.left - 0.5 && r.right <= c.right + 0.5 && r.right <= innerWidth + 0.5;
-            });
-          });
-          expect.soft(fit, `${combo}: every chord tab inside the card (tab ${i} open)`).toEqual([true, true, true]);
-          await check(page, v, combo, `explore-chords-tab-${i}`);
-        }
-        await context.close();
-      });
-    }
-  }
-}
-
 
 // W10: the staff-reading input and revealed neck, with the same design audit.
 for (const v of VIEWPORTS.filter((v) => v.name !== 'tablet')) {
@@ -1420,29 +1259,23 @@ for (const v of VIEWPORTS.filter((v) => v.name !== 'tablet')) {
 // 320/360 and every portrait guitar Half row boundary.
 for (const width of [320, 360, 390]) {
   for (const lang of ['en', 'pt', 'es']) {
-    test(`PR A ${width} ${lang}: nav, strip, select and Half rows`, async ({ browser }) => {
+    test(`PR A ${width} ${lang}: nav, select and Half rows`, async ({ browser }) => {
       const v = { name: 'phone', viewport: { width, height: width === 320 ? 568 : 844 }, touch: true } as Viewport;
-      const { context, page } = await open(browser, v, 'fermata', { instrument: 'piano', lastView: 'explore', dockDetents: { explore: 'peek', learn: 'peek' }, dockChosen: { explore: true, learn: false } }, { lang });
-      await smallScreenAssertions(page, 'explore');
-      const strip = page.locator('.strip-scroll');
-      await page.locator('.strip-col').first().focus();
-      await page.keyboard.press('End');
-      await page.waitForTimeout(300);
-      await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-      await smallScreenAssertions(page, 'explore-focus');
-      await page.getByTestId('chords-card').getByRole('tab').nth(2).click();
-      await smallScreenAssertions(page, 'explore-build');
+      const { context, page } = await openDock(browser, v, 'fermata', { instrument: 'piano', dockDetents: { explore: 'peek', learn: 'peek' } }, { lang });
+      await smallScreenAssertions(page, 'learn');
       // Reload with a guitar Half save, preserving the requested language.
       await page.evaluate(() => {
         const save = JSON.parse(localStorage.getItem('music-theory-app')!);
         save.state.instrument = 'guitar';
-        save.state.dockDetents.explore = 'half';
+        save.state.dockDetents.learn = 'half';
         localStorage.setItem('music-theory-app', JSON.stringify(save));
       });
       await page.reload();
       await expect(page.locator('[data-string-row="5"]').first()).toBeAttached();
       await page.waitForTimeout(300);
-      await smallScreenAssertions(page, 'dock-half');
+      // At 320×568 a lesson's Half shows every string and ends across the
+      // Position row, under its fade: tight-screens.spec.ts holds that.
+      if (width > 320) await smallScreenAssertions(page, 'dock-half');
       await context.close();
     });
   }
@@ -1459,118 +1292,6 @@ for (const th of THEMES) {
 }
 
 
-// Wave 1: the start screen (a first visit's own page) and the start hint (one
-// line under the top bar in Explore after a "new" / "player" door), same
-// rules: day and night at every sweep viewport, plus PT and ES at 320 px.
-// Day is a real first visit (empty storage); night is the one way the start
-// screen meets a saved theme — still owed ("pending", e.g. after a visit that
-// opened a shared link) with Night saved.
-async function openStart(browser: Browser, v: Viewport, theme: string, lang: string) {
-  const context = await browser.newContext({
-    viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block',
-    locale: lang === 'pt' ? 'pt-PT' : lang === 'es' ? 'es-ES' : 'en-GB', storageState: EMPTY_BROWSER,
-  });
-  await context.addInitScript(([blob]) => {
-    if (sessionStorage.getItem('__seeded')) return;
-    localStorage.clear();
-    if (blob) {
-      localStorage.setItem('fermata-welcome-v1', 'pending');
-      localStorage.setItem('music-theory-app', blob);
-    }
-    sessionStorage.setItem('__seeded', '1');
-  }, [theme === 'fermata' ? '' : JSON.stringify({ state: { themeMode: theme, language: lang }, version: 6 })] as const);
-  const page = await context.newPage();
-  await page.goto('/');
-  await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 15_000 });
-  await page.waitForTimeout(600);
-  return { context, page };
-}
-
-async function startHintScreens(browser: Browser, v: Viewport, theme: string, lang: string, combo: string) {
-  for (const door of ['new', 'player'] as const) {
-    const { context, page } = await open(browser, v, theme, { instrument: door === 'new' ? 'guitar' : 'piano', lastView: 'explore', learnerProfile: door, startHint: door }, { lang });
-    await expect(page.getByTestId('start-hint')).toBeVisible({ timeout: 15_000 });
-    await check(page, v, combo, `start-hint-${door}`);
-    const hint = await boxOf(page, '[data-testid="start-hint"]');
-    const dock = await boxOf(page, DOCK);
-    expect.soft(hint.bottom, `${combo}: the start hint ends above the instrument`).toBeLessThanOrEqual(dock.top + 1);
-    if (v.name === 'phone-landscape') {
-      const mainH = (await page.locator('#main-content').boundingBox())!.height;
-      expect.soft(mainH, `${combo}: landscape room left for the view with the start hint`).toBeGreaterThanOrEqual(120);
-    }
-    await context.close();
-  }
-}
-
-// "Show me" (brief B): the tour's caption bar on top of the real screens it
-// visits — the first step, the chord step (spotlight + bar beside the detail),
-// Learn, and the end card — under the same audit, at every sweep viewport,
-// day and night; PT and ES at 320 px. (Its behaviour: e2e/tour.spec.ts.)
-const TOUR_MENU = { en: { more: 'More', item: 'Show me around', next: 'Next' }, pt: { more: 'Mais', item: 'Mostra-me como funciona', next: 'Seguinte' }, es: { more: 'Más', item: 'Enséñame cómo funciona', next: 'Siguiente' } } as const;
-
-async function tourScreens(page: Page, lang: keyof typeof TOUR_MENU, onScreen: (screen: string) => Promise<void>) {
-  const L = TOUR_MENU[lang];
-  await page.getByRole('button', { name: L.more, exact: true }).click();
-  await page.getByRole('menuitem', { name: L.item }).click();
-  const bar = page.getByTestId('tour-bar');
-  const wanted = new Set(['key', 'chord', 'learn', 'end']);
-  for (let i = 0; i < 12; i++) {
-    await expect(bar).toHaveAttribute('data-phase', 'holding', { timeout: 15_000 });
-    await expect(bar).toHaveAttribute('data-measured', 'true');
-    await page.waitForTimeout(1100); // the tap cue has gone
-    const step = (await bar.getAttribute('data-step'))!;
-    if (wanted.has(step)) await onScreen(`tour-${step}`);
-    const next = page.getByRole('button', { name: L.next, exact: true });
-    if (!(await next.count())) break;
-    await next.click();
-  }
-  await expect(page.getByTestId('tour-restore')).toBeVisible();
-}
-
-for (const v of VIEWPORTS) {
-  for (const th of THEMES) {
-    const combo = `${v.name}-${th.name}`;
-    test(`${combo} start screen and start hint: same rules, keyboard walk`, async ({ browser }) => {
-      test.setTimeout(120_000);
-      const { context, page } = await openStart(browser, v, th.mode, 'en');
-      await check(page, v, combo, 'start');
-      await focusWalk(page, `${combo} start`, 12, /watch the one-minute tour/i);
-      await context.close();
-      await startHintScreens(browser, v, th.mode, 'en', combo);
-    });
-    test(`${combo} tour: the caption bar passes the same rules`, async ({ browser }) => {
-      test.setTimeout(180_000);
-      const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore' });
-      await tourScreens(page, 'en', (s) => check(page, v, combo, s));
-      await context.close();
-    });
-  }
-}
-
-for (const lang of ['pt', 'es'] as const) {
-  for (const th of THEMES) {
-    for (const width of [390, 320] as const) {
-      const v = { name: `phone-${width}`, viewport: { width, height: width === 320 ? 568 : 844 }, touch: true } as unknown as Viewport;
-      const combo = `phone${width}-${lang}-${th.name}`;
-      test(`${combo}: start screen and start hint in ${lang.toUpperCase()}`, async ({ browser }) => {
-        test.setTimeout(120_000);
-        const { context, page } = await openStart(browser, v, th.mode, lang);
-        await check(page, v, combo, 'start');
-        await context.close();
-        await startHintScreens(browser, v, th.mode, lang, combo);
-      });
-    }
-    const v = { name: 'phone-320', viewport: { width: 320, height: 568 }, touch: true } as unknown as Viewport;
-    const combo = `phone320-${lang}-${th.name}`;
-    test(`${combo} tour: the caption bar in ${lang.toUpperCase()} at 320 px`, async ({ browser }) => {
-      test.setTimeout(180_000);
-      const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore' }, { lang });
-      await tourScreens(page, lang, (s) => check(page, v, combo, s));
-      await context.close();
-    });
-  }
-}
-
 // Brief D (2026-11-10): the guitar steps again in the TAB view — nut on the
 // left, thin string on top, as tab and chord charts draw it (the no-save
 // default from 10 to 14 November, kept by those saves; "Flip neck" turns any
@@ -1586,18 +1307,19 @@ for (const v of VIEWPORTS) {
     test(`${combo}: guitar steps in the tab and chord-chart neck pass the same rules`, async ({ browser }) => {
       test.setTimeout(240_000);
       {
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar', lastView: 'explore', ...TAB_NECK });
-        await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-        await check(page, v, combo, 'explore-guitar');
-        await page.getByTestId('practice-open').click();
+        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar', ...TAB_NECK });
+        await openPractice(page);
         const practice = page.getByTestId('practice-sheet');
-        await expect(practice.getByTestId('practice-player')).toBeVisible();
         for (const name of ['Scales', 'Position walk', 'Technical set', 'Plucking hand']) {
           await practice.getByRole('tab', { name, exact: true }).click();
           await expect(practice.getByTestId('practice-staff').locator('svg')).toBeVisible();
           await check(page, v, combo, `guitar-practice-${name}`);
         }
-        await practice.getByRole('button', { name: 'Close', exact: true }).click();
+        await context.close();
+      }
+      {
+        const { context, page } = await openDock(browser, v, th.mode, { instrument: 'guitar', ...TAB_NECK });
+        await check(page, v, combo, 'dock-guitar');
         if (v.name === 'phone-landscape') {
           await page.getByTestId('neck-open').click();
           const neck = page.getByTestId('neck-view');
@@ -1613,10 +1335,8 @@ for (const v of VIEWPORTS) {
       }
       {
         // The whole neck, at Full on a sheet (the widest board).
-        const sheet = isSheet(v) ? { dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false } } : {};
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar', lastView: 'explore', guitarScalePosition: 'all', ...sheet, ...TAB_NECK });
-        await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-        await check(page, v, combo, 'explore-guitar-whole-neck');
+        const { context, page } = await openDock(browser, v, th.mode, { ...DRAWN_UP, instrument: 'guitar', guitarScalePosition: 'all', ...TAB_NECK });
+        await check(page, v, combo, 'dock-guitar-whole-neck');
         await context.close();
       }
       if (v.name !== 'tablet') {
@@ -1638,7 +1358,7 @@ for (const v of VIEWPORTS) {
 for (const lang of ['en', 'pt', 'es']) {
   test(`320-${lang}: Settings → Guitar neck fits and reads`, async ({ browser }) => {
     const v = { name: 'phone', viewport: { width: 320, height: 568 }, touch: true } as unknown as Viewport;
-    const { context, page } = await open(browser, v, 'fermata', { instrument: 'guitar', lastView: 'explore', ...TAB_NECK }, { lang });
+    const { context, page } = await open(browser, v, 'fermata', { instrument: 'guitar', ...TAB_NECK }, { lang });
     await page.getByRole('button', { name: { en: 'More', pt: 'Mais', es: 'Más' }[lang], exact: true }).click();
     await page.getByRole('menuitem', { name: { en: 'Settings', pt: 'Definições', es: 'Ajustes' }[lang] }).click();
     const row = page.getByTestId('neck-settings');
@@ -1648,107 +1368,64 @@ for (const lang of ['en', 'pt', 'es']) {
   });
 }
 
-// Wave 1 (brief C): plain words. Simple view, an open explanation (laptop:
-// the popover; phone / short screen: the sheet) and "Words on this screen"
-// with a word opened, under the same audit — phone, landscape, tablet and
-// laptop, day and night; then PT and ES at 320 px.
+// Wave 1 (brief C): plain words. A word's explanation (laptop: the popover;
+// phone / short screen: the sheet) and "Words on this screen" with a word
+// opened, under the same audit — phone, landscape, tablet and laptop, day and
+// night; then PT and ES, on a laptop and at 320 px.
+const IDENTIFY = /Identify a chord from notes|Identificar pelas notas|Identificar por las notas/;
+/** The major and the minor chord's explanations, from the name of the chord on the instrument. */
+async function chordWords(page: Page, v: Viewport, combo: string) {
+  await allTools(page);
+  await page.getByTestId('studio-title').click();
+  const sheet = page.getByTestId('studio-sheet');
+  await sheet.getByRole('button', { name: IDENTIFY }).click();
+  await expect(sheet.getByTestId('builder-readout')).toBeVisible();
+  const strip = sheet.locator('[aria-pressed]');
+  await strip.nth(7).click();
+  // The longest plain texts: PT's and ES's minor chord at the 220 cap (the seat's decision 6).
+  for (const [entry, third, other] of [['majorChord', 4, 3], ['minorChord', 3, 4]] as const) {
+    if (entry === 'minorChord') await strip.nth(other).click();
+    await strip.nth(third).click();
+    await sheet.locator(`.term[data-term="${entry}"]`).click();
+    const words = page.getByTestId(isSheet(v) ? 'glossary-sheet' : 'glossary-popover');
+    await expect(words.locator(`[data-entry="${entry}"]`)).toBeVisible();
+    await page.waitForTimeout(300);
+    await check(page, v, combo, `words-${entry}`);
+    await page.keyboard.press('Escape');
+    await expect(words).toBeHidden();
+  }
+}
+
 for (const v of VIEWPORTS) {
   for (const th of THEMES) {
     const combo = `${v.name}-${th.name}`;
-    test(`${combo} plain words: an explanation, the word list and Simple view pass the same rules`, async ({ browser }) => {
-      test.setTimeout(180_000);
-      const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore' });
-      await page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-      await expect(page.getByTestId('chord-detail')).toBeVisible();
-      await page.waitForTimeout(400);
-      // A word's explanation (the chord detail's "V · dominant").
-      await page.getByTestId('chord-role').locator('.term').click();
-      await expect(page.getByRole('dialog', { name: 'Dominant' })).toBeVisible();
-      await check(page, v, combo, 'words-explanation');
+    test(`${combo} plain words: an explanation and the word list pass the same rules`, async ({ browser }) => {
+      test.setTimeout(120_000);
+      const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar' });
+      await chordWords(page, v, combo);
       await page.keyboard.press('Escape');
-      await expect(page.getByRole('dialog', { name: 'Dominant' })).toBeHidden();
+      await expect(page.getByTestId('studio-sheet')).toBeHidden();
       // Every word on the screen, one opened.
-      await page.getByTestId('words-open').first().click();
-      const sheet = page.getByTestId('glossary-sheet');
-      await sheet.locator('[data-word="inversion"] button').click();
+      await openPractice(page);
+      await page.getByTestId('practice-sheet').getByTestId('words-open').click();
+      const list = page.getByTestId('glossary-sheet');
+      await list.locator('[data-word="key"] button').first().click();
       await check(page, v, combo, 'words-list');
-      await page.keyboard.press('Escape');
-      await expect(sheet).toBeHidden();
       await context.close();
-      // Simple view, a chord open.
-      const simple = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore', exploreDetail: 'simple' });
-      await check(simple.page, v, combo, 'simple');
-      await simple.page.getByRole('button', { name: 'G Major chord, degree 5' }).click();
-      await expect(simple.page.getByTestId('see-everything')).toBeVisible();
-      await simple.page.waitForTimeout(400);
-      await check(simple.page, v, combo, 'simple-chord');
-      await simple.page.getByTestId('key-summary').locator('.term[data-term~="keySignature"]').click();
-      await expect(simple.page.getByRole('dialog', { name: 'Key signature' })).toBeVisible();
-      await check(simple.page, v, combo, 'simple-explanation');
-      await simple.context.close();
     });
   }
 }
 
 for (const L of LANGS) {
   for (const th of THEMES) {
-    const v = { name: 'phone-320', viewport: { width: 320, height: 568 }, touch: true } as unknown as Viewport;
-    const combo = `phone320-${L.lang}-${th.name}`;
-    test(`${combo} plain words: Simple view, the "⋯" switch and an explanation fit at 320 px`, async ({ browser }) => {
-      test.setTimeout(120_000);
-      const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore', exploreDetail: 'simple', dockDetents: { explore: 'peek', learn: 'peek' } }, { lang: L.lang });
-      await check(page, v, combo, 'simple');
-      await page.locator('.chord-row button').nth(4).click();
-      await expect(page.getByTestId('see-everything')).toBeVisible();
-      await page.waitForTimeout(300);
-      await check(page, v, combo, 'simple-chord');
-      await page.getByTestId('key-summary').locator('.term').first().click();
-      await expect(page.getByTestId('glossary-sheet')).toBeVisible();
-      await check(page, v, combo, 'simple-explanation');
-      await page.keyboard.press('Escape');
-      await expect(page.getByTestId('glossary-sheet')).toBeHidden();
-      // The minor and major chord explanations (the seat's decision 6: the
-      // longest plain texts, PT's and ES's minor at the 220 cap) in the sheet.
-      // (V is open: a tap on it again would close it, so ii first.)
-      for (const [row, entry] of [[1, 'minorChord'], [4, 'majorChord']] as const) {
-        await page.locator('.chord-row button').nth(row).click();
-        await expect(page.getByTestId('see-everything')).toBeVisible();
-        await page.getByTestId('chord-detail').locator('.chord-detail-name .term').click();
-        const sheet = page.getByTestId('glossary-sheet');
-        await expect(sheet.locator(`[data-entry="${entry}"]`)).toBeVisible();
-        await page.waitForTimeout(300);
-        await check(page, v, combo, `simple-explanation-${entry}`);
-        await page.keyboard.press('Escape');
-        await expect(sheet).toBeHidden();
-      }
-      await page.getByTestId('explore-menu').getByRole('button').click();
-      await check(page, v, combo, 'simple-menu');
-      await context.close();
-    });
-  }
-}
-
-// The same two explanations in the laptop's popover, PT and ES (the seat's
-// decision 6: PT's and ES's minor-chord texts sit at the 220 cap).
-for (const L of LANGS) {
-  for (const th of THEMES) {
-    const v = VIEWPORTS[3];
-    const combo = `${v.name}-${L.lang}-${th.name}`;
-    test(`${combo} plain words: the major and minor chord explanations fit their popover`, async ({ browser }) => {
-      test.setTimeout(120_000);
-      const { context, page } = await open(browser, v, th.mode, { instrument: 'piano', lastView: 'explore', exploreDetail: 'simple' }, { lang: L.lang });
-      for (const [row, entry] of [[4, 'majorChord'], [1, 'minorChord']] as const) {
-        await page.locator('.chord-row button').nth(row).click();
-        await expect(page.getByTestId('see-everything')).toBeVisible();
-        await page.getByTestId('chord-detail').locator('.chord-detail-name .term').click();
-        const pop = page.getByTestId('glossary-popover');
-        await expect(pop.locator(`[data-entry="${entry}"]`)).toBeVisible();
-        await page.waitForTimeout(300);
-        await check(page, v, combo, `simple-popover-${entry}`);
-        await page.keyboard.press('Escape');
-        await expect(pop).toHaveCount(0);
-      }
-      await context.close();
-    });
+    for (const v of [VIEWPORTS[3], { name: 'phone-320', viewport: { width: 320, height: 568 }, touch: true } as unknown as Viewport]) {
+      const combo = `${v.name}-${L.lang}-${th.name}`;
+      test(`${combo} plain words: the major and minor chord explanations fit`, async ({ browser }) => {
+        test.setTimeout(120_000);
+        const { context, page } = await open(browser, v, th.mode, { instrument: 'piano' }, { lang: L.lang });
+        await chordWords(page, v, combo);
+        await context.close();
+      });
+    }
   }
 }

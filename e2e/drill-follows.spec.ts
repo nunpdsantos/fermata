@@ -81,6 +81,16 @@ for (const v of VIEWS) {
       await context.close();
     });
 
+    test(`${combo}: a lesson opened from the Quiz: Back is the Quiz again, not home`, async ({ browser }) => {
+      const { context, page } = await open(browser, v, lang, []);
+      const intro = page.locator('#drill-panel').getByTestId('drill-intro');
+      await intro.getByTestId('drill-follow-empty').getByRole('button').click();
+      await expect(page.locator('#explore-panel .ft-question')).toBeVisible();
+      await page.goBack();
+      await expect(intro).toBeVisible();
+      await context.close();
+    });
+
     test(`${combo}: after l1u34m5, a session asks only its triads; turning the switch off gives today's Drill`, async ({ browser }) => {
       const { context, page } = await open(browser, v, lang, ['l1u34m5']);
       const panel = page.locator('#drill-panel');

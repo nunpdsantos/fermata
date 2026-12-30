@@ -180,6 +180,7 @@ export default function StudioView() {
   const tools = useStudio((s) => s.tools);
   const free = useStudio((s) => s.free);
   const kept = useStudio((s) => s.kept);
+  const away = useStudio((s) => s.away);
   const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
   useEffect(() => {
@@ -193,8 +194,8 @@ export default function StudioView() {
   useBackLayer(learn && drills, () => showDrills(false));
   useBackLayer(learn && !!skill, () => showSkill(null));
   useBackLayer(learn && names, () => showNames(false));
-  // What was opened from there goes back there.
-  useBackLayer(learn && !!open, closeLesson);
+  // What was opened from there goes back there; from another view, to that view.
+  useBackLayer(learn && !!open && open !== away, closeLesson);
   useBackLayer(learn && !open && !!practice, closePractice);
   useBackLayer(learn && !open && tune && past, () => showTune(false));
   // "Find my level", back to the first tune or to home, wherever it was asked for.
@@ -210,6 +211,9 @@ export default function StudioView() {
   useEffect(() => {
     if (kept && !tools) setStudio({ kept: false });
   }, [kept, tools]);
+  useEffect(() => {
+    if (away && open !== away) setStudio({ away: null });
+  }, [away, open]);
   const Screen =
     path === 'learn'
       ? open

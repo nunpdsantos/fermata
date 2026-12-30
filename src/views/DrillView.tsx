@@ -43,7 +43,8 @@ import {
   readingInForce,
 } from '../services/drillFollow';
 import { sessionHasNothing } from '../services/drillSession';
-import { BackBar } from '../studio/Back';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { BackBar, BackHere } from '../studio/Back';
 import { courseLessonOpening, isCourseLesson, nextInCourse, readCourseLessons, withCourse } from '../data/courseUnlocks';
 import type { FollowInfo } from '../components/drill/FollowLessons';
 import type { NothingReason } from '../components/drill/DrillIntro';
@@ -146,10 +147,7 @@ export function DrillView() {
       onGoOn: () => void import('../studio/front/front').then((m) => m.openHome()),
       onOpenLesson: (moduleId) => {
         if (isCourseLesson(moduleId))
-          return void import('../studio/front/front').then((m) => {
-            m.openHome();
-            m.begin({ open: moduleId });
-          });
+          return void import('../studio/front/front').then((m) => m.beginFromAway({ open: moduleId }));
         const target = learnTargetOf(moduleId);
         if (target) useAppStore.getState().openLearnTarget(target);
       },
@@ -227,9 +225,14 @@ export function DrillView() {
     ? (sprintWork ? () => t('backNav.sprintKept') : null)
     : subScreen === null && sessionWork ? (to) => (to.v === 'drill' ? null : t('backNav.drillKept')) : null);
 
+  // On a phone, either way up, a question needs the height of a bar: Back stands on its own first line.
+  const lowRoom = useMediaQuery('(max-width: 639px), (max-height: 500px)');
+  const intro = !activeSession && !sessionComplete && (!introDone || openedWithNothing || nothingToAsk);
+  const backInside = lowRoom && !intro && !sessionComplete && !!item;
+
   return (
     <>
-    {!subScreen && <BackBar />}
+    {!subScreen && !backInside && <BackBar />}
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
       <h1 className="sr-only">Quiz</h1>
       {/* min-h-full + flex: on a phone the running question fills the screen so
@@ -274,7 +277,7 @@ export function DrillView() {
             onRecord={recordSprint}
             onExit={closeSub}
           />
-        ) : !activeSession && !sessionComplete && (!introDone || openedWithNothing || nothingToAsk) ? (
+        ) : intro ? (
           <DrillIntro
             settings={settings}
             families={families}
@@ -297,6 +300,7 @@ export function DrillView() {
           />
         ) : item ? (
           <RunningQuestion
+            back={backInside}
             item={item}
             presentationKey={presentationKey}
             phase={phase}
@@ -325,6 +329,8 @@ export function DrillView() {
 // ─── Running question (base screen) ───────────────────────────────────────────
 
 interface RunningQuestionProps {
+  /** Back on the counter's line, not in a bar of its own. */
+  back: boolean;
   item: DrillItem;
   presentationKey: string;
   phase: 'answering' | 'feedback';
@@ -343,6 +349,7 @@ interface RunningQuestionProps {
 }
 
 function RunningQuestion({
+  back,
   item,
   presentationKey,
   phase,
@@ -369,6 +376,7 @@ function RunningQuestion({
   return (
     <>
       <QuestionCard
+        back={back ? <BackHere /> : undefined}
         stimulus={item.family === 'read' ? <ReadingStaff staff={item.staff} /> : undefined}
         asked={position}
         total={total}

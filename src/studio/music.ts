@@ -5,6 +5,7 @@ import { buildChord } from '../core/constants/chords';
 import { chordShapesForCapo } from '../core/constants/guitarChordShapes';
 import { getTuningById } from '../core/constants/guitarTunings';
 import { spellIntervalAbove } from '../core/utils/degreeSpelling';
+import { classicalDescendingNotes, classicalDescendingType } from '../core/utils/classicalScale';
 import { withGlyphs } from '../core/utils/accidentalGlyphs';
 import { noteToString } from '../core/types/music';
 import { readSymbol, symbolFor } from '../components/explore/progression/progressionModel';
@@ -104,6 +105,24 @@ export function stepNotes(root: Note, scale: ScaleType, span: number | null, anc
     ...buildScale(root, scale).notes.map((n, i) => pitch(n, anchor + SCALE_FORMULAS[scale][i])),
     pitch(root, anchor + 12),
   ];
+}
+
+/** The scale on screen, going down: melodic minor comes down with the notes of the natural minor, under the same hand. */
+export function comingDown(up: Voicing, root: Note, scale: ScaleType, opens: number[], capo: number): Voicing {
+  if (classicalDescendingType(scale) === scale) return up;
+  const spelled = classicalDescendingNotes(root, scale);
+  const notes = up.notes.map((n, i) => {
+    const to = spelled[i % spelled.length];
+    return pitch(to, midi(n) - mod(midi(n) - pc(to)));
+  });
+  return {
+    notes,
+    stops: up.stops.map((s, i) => {
+      const n = midi(notes[i]);
+      const row = s.fret - (s.n - n) >= capo ? s.row : s.row - 1;
+      return { row, n, fret: n - opens[row] };
+    }),
+  };
 }
 
 // A melody can use a string twice. Keep the entire melody in one small fret range.

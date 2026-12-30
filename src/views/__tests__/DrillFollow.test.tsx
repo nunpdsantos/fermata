@@ -29,7 +29,7 @@ const sent = vi.hoisted(() => [] as unknown[]);
 vi.mock('../../studio/front/front', async (real) => ({
   ...(await real<object>()),
   openHome: () => void sent.push('home'),
-  begin: (to: unknown) => void sent.push(to),
+  beginFromAway: (to: unknown) => void sent.push(to),
 }));
 vi.mock('../../components/drill/answerAudio', () => ({ playAnswerAudio: vi.fn() }));
 
@@ -78,9 +78,9 @@ describe('a new learner with nothing completed', () => {
   it('"Open it now" opens the lesson of the course that brings the first questions; "Go on with the lessons" goes back to the course', async () => {
     render(<DrillView />);
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Open it now' })));
-    await vi.waitFor(() => expect(sent).toEqual(['home', { open: 'scale' }]));
+    await vi.waitFor(() => expect(sent).toEqual([{ open: 'scale' }]));
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Go on with the lessons' })));
-    await vi.waitFor(() => expect(sent).toEqual(['home', { open: 'scale' }, 'home']));
+    await vi.waitFor(() => expect(sent).toEqual([{ open: 'scale' }, 'home']));
   });
 
   it('on the guitar the first questions come earlier, with the notes read at the nut', () => {
@@ -130,7 +130,7 @@ describe('a new learner with nothing completed', () => {
     // Every locked caption that names a lesson is a button.
     expect(document.querySelectorAll('[data-follow-caption="locked"] button').length).toBe(10);
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Unlocks with “Three at once”' })));
-    await vi.waitFor(() => expect(sent).toEqual(['home', { open: 'triad' }]));
+    await vi.waitFor(() => expect(sent).toEqual([{ open: 'triad' }]));
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Unlocks with “Scale Degree Names and Functions”' })));
     expect(useAppStore.getState().pendingLearnTarget).toEqual({ levelId: 'l2', unitId: 'u4', moduleId: 'l2u4m2' });
     expect(useAppStore.getState().view).toBe('learn');

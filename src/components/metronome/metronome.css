@@ -21,6 +21,11 @@
 }
 /* In an empty stretch of the top bar (the last resort, placement.ts): above it. */
 .metro-bar[data-in-top-bar] { z-index: 67; box-shadow: none; }
+/* A phone on its side: the top bar is 45 px high there, and the small form fits in it. */
+@media (max-height: 500px) {
+  .metro-bar[data-compact] { padding: 0 4px; border: 0; }
+  .metro-bar[data-compact]:not([data-in-top-bar]) { box-shadow: 0 0 0 1px var(--border), var(--shadow-lg); }
+}
 /* Unplaced = transparent, not hidden: it can take focus in the frame it is placed. */
 .metro-bar[data-measured="false"] { opacity: 0; pointer-events: none; }
 

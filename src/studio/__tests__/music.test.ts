@@ -11,7 +11,10 @@ import {
   midi,
   tuningFor,
   roots,
+  atMidi,
+  nameOf,
   stepNotes,
+  comingDown,
   locate,
   fromSymbol,
   otherName,
@@ -80,6 +83,34 @@ describe('Studio connects the same musical data to sound, staff and board', () =
           );
         }
       }
+  });
+});
+
+describe('a scale coming down', () => {
+  const opens = tuningFor('standard');
+  it('melodic minor comes down with the notes of the natural minor, spelled so', () => {
+    const a = atMidi(9);
+    const up = { notes: stepNotes(a, 'melodic_minor', null, 57), stops: [] };
+    expect(comingDown(up, a, 'melodic_minor', opens, 0).notes.map((n) => [nameOf(n), midi(n)])).toEqual([
+      ['A', 57], ['B', 59], ['C', 60], ['D', 62], ['E', 64], ['F', 65], ['G', 67], ['A', 69],
+    ]);
+  });
+  it('any other scale comes down as it went up', () => {
+    for (const scale of (Object.keys(SCALE_FORMULAS) as ScaleType[]).filter((s) => s !== 'melodic_minor')) {
+      const up = locate(stepNotes(roots[2], scale, null, 50), opens, 0);
+      expect(comingDown(up, roots[2], scale, opens, 0)).toBe(up);
+    }
+  });
+  it('on the neck: a real place for each note, in every key, tuning and capo, the shared notes where they were', () => {
+    for (const t of GUITAR_TUNINGS)
+      for (const root of roots)
+        for (const capo of [0, 3, 7]) {
+          const strings = tuningFor(t.id);
+          const up = locate(stepNotes(root, 'melodic_minor', null, 48), strings, capo);
+          const down = comingDown(up, root, 'melodic_minor', strings, capo);
+          expect(down.stops.every((s, i) => s.n === midi(down.notes[i]) && s.row >= 0 && s.fret >= capo && s.fret <= 22 && strings[s.row] + s.fret === s.n)).toBe(true);
+          expect(down.stops.map((s, i) => s.n === up.stops[i].n && s.row === up.stops[i].row)).toEqual(up.stops.map((_, i) => i !== 5 && i !== 6));
+        }
   });
 });
 

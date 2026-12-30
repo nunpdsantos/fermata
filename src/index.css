@@ -1013,6 +1013,14 @@ body {
     min-width: 0;
   }
   /* Wave 3: a MIDI keyboard is connected (components/layout/MidiMark.tsx). */
+  .midi-word {
+    flex: none;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: 600 var(--text-caption)/1.4 var(--font-sans);
+    color: var(--text-muted);
+  }
   .midi-mark {
     flex: none;
     display: inline-flex;
@@ -1071,6 +1079,17 @@ body {
     }
   }
 
+  /* A narrow phone with "Again" or the clock on the same line: Back is its sign, its word still read aloud. */
+  @media (max-width: 399px) {
+    .drill-question-header:has([data-testid="drill-again"], .font-mono) .ft-back b {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
   /* The reading instrument owns its space inside Drill, never the dock. */
   .drill-content--read { max-width: 36rem; padding-top: 24px; }
   @media (max-width: 639px) {
@@ -1093,6 +1112,10 @@ body {
     .drill-run--read .reading-board { margin-top: auto; }
   }
   @media (max-width: 639px) and (max-height: 740px) {
+    .drill-content--read { padding-top: 2px; }
+    .drill-run--read .drill-thumb { gap: 6px; }
+    .drill-run--read .drill-thumb > button { min-height: 44px; padding-block: 8px; }
+    .drill-run--read .reading-staff { margin-bottom: 2px; }
     .drill-run--read:has(.drill-feedback) .drill-question-prompt > p { display: none; }
   }
   @media (max-height: 500px) and (min-width: 640px) {
@@ -1954,10 +1977,9 @@ html[data-metro-room] .learn-scroll {
    chip, the same everywhere. On = the chip's solid "on" look AND the
    microphone without its slash AND a dot AND the word: never colour alone.
    Nothing pulses. In the top bar it is an icon-only --tap square (its name
-   is its aria-label) below 1200 px, icon and words from 1200 px: measured
-   (brief U), the words beside search and "⋯" pushed the tabs sideways up to
-   919 px in English and 1,075 px in Spanish on this Mac (and made a 640 px
-   page scroll sideways in PT / ES); Linux's text is about 8 % wider. */
+   is its aria-label) below 1400 px, icon and words from there: beside the
+   instrument, search and "⋯" the words pushed the three places sideways at
+   1200 px in Spanish, in the views that have them. */
 .chip.mic-switch { gap: 6px; padding: 0 10px; }
 .mic-switch-text b { font-weight: 600; }
 .mic-switch-icon {
@@ -1979,10 +2001,16 @@ html[data-metro-room] .learn-scroll {
   background: currentColor;
   flex: none;
 }
-@media (max-width: 1199px) {
+@media (max-width: 1399px) {
   .chip.mic-switch[data-place="bar"] { position: relative; width: var(--tap); padding: 0; }
   .mic-switch[data-place="bar"] .mic-switch-text { display: none; }
   .mic-switch[data-place="bar"] .mic-switch-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; }
+}
+/* With a MIDI keyboard's mark beside it the words need more. */
+@media (max-width: 1559px) {
+  .midi-word ~ .chip.mic-switch { position: relative; width: var(--tap); padding: 0; }
+  .midi-word ~ .mic-switch .mic-switch-text { display: none; }
+  .midi-word ~ .mic-switch .mic-switch-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; }
 }
 /* What the top bar's switch has to say: an overlay just under the bar, at its
    right edge (the page does not move). */

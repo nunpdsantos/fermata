@@ -2,6 +2,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { seededBrowser, savedState, LAPTOP, PHONE, type View } from './helpers/wave1';
 import { goTo } from './helpers/places';
+import { allTools, main } from './helpers/studioLessons';
 
 // "Feedback or a problem" (2026-11-12, "Report a problem" until 2026-11-14), the row after the metronome where it is offered: its words from the locale file.
 const REPORT = (lang: 'en' | 'pt' | 'es') => (JSON.parse(fs.readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')) as { report: { menuItem: string } }).report.menuItem;
@@ -28,6 +29,7 @@ const pending = (page: Page) =>
 const audioNow = (page: Page) =>
   page.evaluate(`(async () => (await import('/src/services/metronome/clickVoice.ts')).clickClock())()`) as Promise<{ now: number; state: string } | null>;
 
+const key = (page: Page, midi: number) => page.locator(`.ft-board [data-midi="${midi}"]`);
 const bar = (page: Page) => page.getByRole('region', { name: 'Metronome' });
 
 /**
@@ -54,8 +56,8 @@ async function start(browser: Browser, v: View, settings: Record<string, unknown
     themeMode: 'fermata', language: 'en', lastView: 'explore', instrument: 'piano',
     selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major', ...settings,
   });
-  await page.goto('/');
-  await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
+  await page.goto('/?chord=C');
+  await expect(key(page, 60)).toBeVisible({ timeout: 15_000 });
   return { context, page };
 }
 
@@ -144,12 +146,12 @@ test('it keeps time while a scale plays, while the learner plays notes and opens
   await expect.poll(async () => (await clicks(page)).length).toBeGreaterThan(1);
   const t0 = (await audioNow(page))!.now;
 
-  await page.getByRole('button', { name: 'Play scale' }).click();
+  await page.locator('.ft-topics').getByRole('button', { name: 'Scales', exact: true }).click();
+  await page.getByRole('button', { name: 'Ascend' }).click();
   await page.waitForTimeout(600);
-  for (const midi of [60, 62, 64]) await page.locator(`[data-piano-key][data-midi="${midi}"]:visible`).first().click();
-  await page.getByRole('button', { name: 'C Major chord, degree 1' }).click();
-  await expect(page.getByTestId('chord-detail')).toBeVisible();
-  await page.getByTestId('chord-detail').getByRole('button', { name: 'Chord', exact: true }).click();
+  for (const midi of [60, 62, 64]) await key(page, midi).click();
+  await page.locator('.ft-topics').getByRole('button', { name: 'Chords', exact: true }).click();
+  await page.getByRole('button', { name: 'Play chord' }).click();
   await page.waitForTimeout(2500);
 
   await expect(bar(page)).toHaveAttribute('data-running', 'true');
@@ -170,9 +172,9 @@ test('it stops when the Progression loop starts — one line says why — and �
   await page.getByTestId('metronome-play').click();
   await expect.poll(() => pending(page), { intervals: [50] }).toBeGreaterThan(0);
 
-  await page.getByTestId('progression-toggle').click();
-  await page.getByTestId('progression-play').click();
-  await expect(page.getByTestId('progression-play')).toHaveAttribute('aria-pressed', 'true');
+  await allTools(page, 'progressions');
+  await main(page).click();
+  await expect(main(page)).toContainText('Stop');
   await expect(bar(page)).not.toHaveAttribute('data-running', 'true');
   expect(await pending(page)).toBe(0);
   await expect(page.getByTestId('metronome-loop-note')).toHaveText('The Progression loop plays its own clicks to count you in, so the metronome stops when the loop starts.');
@@ -180,7 +182,7 @@ test('it stops when the Progression loop starts — one line says why — and �
   // ▶ on the metronome: the newer clock wins.
   await page.getByTestId('metronome-play').click();
   await expect(bar(page)).toHaveAttribute('data-running', 'true');
-  await expect(page.getByTestId('progression-play')).toHaveAttribute('aria-pressed', 'false');
+  await expect(main(page)).not.toContainText('Stop');
   await context.close();
 });
 
@@ -197,7 +199,7 @@ test('a lesson\'s rhythm brings its own count-in: never opened, the metronome lo
   await page.keyboard.press('Control+k');
   const search = page.getByRole('dialog').filter({ has: page.locator('input') });
   await search.locator('input').fill('Note Values and Rests');
-  await search.getByRole('option', { name: /^Note Values and Rests\s+Lesson$/ }).click();
+  await search.getByRole('option', { name: /^Note Values and Rests\s+Theory$/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Note Values and Rests' })).toBeVisible({ timeout: 15_000 });
   const tryThis = page.getByTestId('inline-try-this').filter({ has: page.getByTestId('rhythm-staff') }).first();
   const hear = tryThis.getByRole('button', { name: 'Hear it' });
@@ -250,7 +252,7 @@ test('the page hidden stops it, and nothing stays queued', async ({ browser }) =
   await context.close();
 });
 
-test('not in Drill, not while the tour plays', async ({ browser }) => {
+test('not in the Quiz', async ({ browser }) => {
   const { context, page } = await start(browser, LAPTOP);
   await openMetronome(page);
   await page.getByTestId('metronome-play').click();
@@ -259,25 +261,14 @@ test('not in Drill, not while the tour plays', async ({ browser }) => {
   expect(await pending(page)).toBe(0);
   // Where the bar is never shown the menu does not offer it.
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Tuner' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Metronome' })).toHaveCount(0);
-  // Wave 3 integration: the Drill menu, exactly (the tuner stays: it is a sheet, not tied to a view); since 2026-11-12 "Feedback or a problem" last.
-  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
+  // The Quiz's menu, exactly (the tuner stays: it is a sheet, not tied to a view); "Feedback or a problem" last.
+  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Theory lessons', 'Quiz', 'Tuner', REPORT('en')]);
   await page.keyboard.press('Escape');
   await goTo(page, 'explore');
   await expect(bar(page)).toBeVisible();
   await expect(bar(page)).not.toHaveAttribute('data-running', 'true');
-
-  // Running when the tour is asked for: it stops (so the tour is not refused as "work in progress") and the bar goes.
-  await page.getByTestId('metronome-play').click();
-  await page.getByRole('button', { name: 'More', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Show me around' }).click();
-  await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
-  await expect(bar(page)).toHaveCount(0);
-  expect(await pending(page)).toBe(0);
-  await page.getByTestId('tour-close').click();
-  await expect(page.getByTestId('tour')).toHaveCount(0);
-  await expect(bar(page)).toBeVisible();
   await context.close();
 });
 
@@ -293,7 +284,7 @@ test('done means: 72 by tapping, a clear first beat in four, the C major scale p
 
   // The C major scale, played on the screen's piano.
   for (const midi of [60, 62, 64, 65, 67, 69, 71, 72]) {
-    await page.locator(`[data-piano-key][data-midi="${midi}"]:visible`).first().click();
+    await key(page, midi).click();
     await page.waitForTimeout(150);
   }
   await expect(bar(page)).toHaveAttribute('data-running', 'true');
@@ -323,13 +314,13 @@ test('the owner: nothing new on any screen but the menu item, and his save untou
   // His save: no metronome field (and no profile). The bar is never shown unless he opens it.
   const { context, page } = await start(browser, LAPTOP);
   await expect(page.getByTestId('metronome')).toHaveCount(0);
-  for (const tab of ['Learn', 'Explore']) {
-    await page.getByRole('tab', { name: tab }).click();
+  for (const place of ['learn', 'explore'] as const) {
+    await goTo(page, place);
     await page.waitForTimeout(400);
     await expect(page.getByTestId('metronome')).toHaveCount(0);
   }
   await page.getByRole('button', { name: 'More', exact: true }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Theory lessons', 'Quiz', 'Tuner', 'Metronome', REPORT('en')]);
   await page.keyboard.press('Escape');
   // Opening it, starting and stopping it writes nothing; only a change of tempo or bar does.
   await openMetronome(page);

@@ -14,8 +14,8 @@ import { expectAt, goTo } from './helpers/places';
  * Wave 2, "Start with sound" end to end (phone 390×844 and laptop 1440×900,
  * English and Portuguese, the dev server):
  *  - a TRULY new visitor who opens the theory lessons, the track's card and
- *    its lesson 1 finds its first Try This on screen and not under the
- *    dock: one tap on "Hear it" sounds it, its notes are written by name;
+ *    its lesson 1 is at the lesson's beginning, and its first Try This is one
+ *    tap from sound: "Hear it" sounds it, its notes are written by name;
  *  - all five lessons, start to finish: the two tasks ticked, the check
  *    passed (every question answered by ear or on the piano; no staff in a
  *    lesson or a check), the lesson completed, "Next lesson" — and the last
@@ -38,12 +38,12 @@ test.use({ storageState: EMPTY_BROWSER });
 
 const W = {
   en: {
-    learn: 'Theory library', hear: 'Hear it', start: 'Start the check', submit: 'Submit', build: 'Check Answer', cont: 'Continue',
+    learn: 'Theory', hear: 'Hear it', start: 'Start the check', submit: 'Submit', build: 'Check Answer', cont: 'Continue',
     complete: 'Complete the lesson', next: 'Next lesson', ending: 'Where next?', otherWays: 'Other ways in', track: 'Start with sound',
     lessons: ['High and Low', 'The Seven Letters', 'Half Steps and Whole Steps', 'A Scale Is a Ladder', 'Three Notes Make a Chord'],
   },
   pt: {
-    learn: 'Biblioteca de teoria', hear: 'Ouvir', start: 'Começar a verificação', submit: 'Enviar', build: 'Verificar resposta', cont: 'Continuar',
+    learn: 'Teoria', hear: 'Ouvir', start: 'Começar a verificação', submit: 'Enviar', build: 'Verificar resposta', cont: 'Continuar',
     complete: 'Concluir a lição', next: 'Lição seguinte', ending: 'E agora?', otherWays: 'Outras formas de começar', track: 'Começa pelo som',
     lessons: ['Agudo e grave', 'As sete letras', 'Meios-tons e tons', 'Uma escala é uma escada', 'Três notas fazem um acorde'],
   },
@@ -132,7 +132,7 @@ async function answerCheck(page: Page, lang: Lang, key: ReturnType<typeof answer
 
 for (const v of [PHONE, LAPTOP] as View[]) {
   for (const lang of ['en', 'pt'] as const) {
-    test(`newcomer ${v.name} ${lang}: the track's card → lesson 1 with its Try This one tap away → all five lessons and checks, no staff → the closing card`, async ({ browser }) => {
+    test(`newcomer ${v.name} ${lang}: the track's card → lesson 1 from its beginning, its Try This one tap from sound → all five lessons and checks, no staff → the closing card`, async ({ browser }) => {
       test.setTimeout(300_000);
       const w = W[lang];
       const key = answerKey(lang);
@@ -142,13 +142,14 @@ for (const v of [PHONE, LAPTOP] as View[]) {
       await page.getByRole('button', { name: new RegExp(w.lessons[0]) }).first().click();
       await expect(page.getByRole('heading', { level: 1, name: w.lessons[0] })).toBeVisible({ timeout: 15_000 });
 
-      // Lesson 1 opens with its first Try This on screen, above the dock: one tap to hear.
+      // It opens at its beginning, title and all; "Hear it", scrolled to, is clear of the dock.
       await page.waitForTimeout(800);
+      await expect(page.getByRole('heading', { level: 1, name: w.lessons[0] })).toBeInViewport();
       const first = page.getByTestId('inline-try-this').first();
       const hear = first.getByRole('button', { name: w.hear });
+      await hear.scrollIntoViewIfNeeded();
       const hb = (await hear.boundingBox())!;
       const dock = (await page.getByTestId('instrument-dock').boundingBox())!;
-      expect(hb.y, 'Hear it is on screen').toBeGreaterThanOrEqual(0);
       expect(hb.y + hb.height, 'Hear it is above the dock').toBeLessThanOrEqual(dock.y + 1);
       await expect(first.getByTestId('try-this-names')).toBeVisible();
       await hear.click();
@@ -166,14 +167,9 @@ for (const v of [PHONE, LAPTOP] as View[]) {
         await expect(page.getByRole('heading', { level: 1, name: w.lessons[i] })).toBeVisible({ timeout: 15_000 });
         await page.waitForTimeout(400);
         if (i > 0) {
-          // Opened by "Next lesson" from the bottom of the one before: its first
-          // Try This is in reach too, one tap from sound (final review of wave 2).
+          // Opened by "Next lesson" from the bottom of the one before: from its beginning too.
           await page.waitForTimeout(800);
-          const hearNext = page.getByTestId('inline-try-this').first().getByRole('button', { name: w.hear });
-          const nb = (await hearNext.boundingBox())!;
-          const nd = (await page.getByTestId('instrument-dock').boundingBox())!;
-          expect(nb.y, `lesson ${i + 1}: Hear it is on screen`).toBeGreaterThanOrEqual(0);
-          expect(nb.y + nb.height, `lesson ${i + 1}: Hear it is above the dock`).toBeLessThanOrEqual(nd.y + 1);
+          await expect(page.getByRole('heading', { level: 1, name: w.lessons[i] })).toBeInViewport();
         }
         // No staff anywhere in the lesson; every Try This writes its notes.
         expect(await staves(page, '#learn-panel')).toBe(0);

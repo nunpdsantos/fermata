@@ -12,8 +12,9 @@ import type { Accidental, ChordQuality, NaturalNote } from '../src/core/types/mu
  *  - Explore: turning it on in Settings asks once, for the least (no sysex,
  *    no software synths), and names the keyboard; C–E–G pressed lights the
  *    three keys, sounds them in the instrument voice (recorded on the app's
- *    own core audio seam — dev server only) and names them; releasing ends them; the time from the MIDI message to the
- *    call that starts the sound is measured and reported;
+ *    own core audio seam — dev server only) and names them; releasing ends
+ *    them; the time from the MIDI message to the call that starts the sound is
+ *    measured and reported;
  *  - a lesson's "Build a C major triad" check answered from the keyboard
  *    (every build of the check, in fact), graded right;
  *  - the cable pulled mid-chord releases everything;
@@ -64,8 +65,13 @@ test('Explore: C–E–G on the keyboard sounds, lights and names them; releasin
   // Off by default: nothing asked.
   expect(await midiCalls(page)).toEqual([]);
   const dev = await recordVoice(page);
+  const mark = page.getByTestId('app-topbar').getByTestId('midi-mark');
+  await expect(mark).toHaveCount(0);
   await turnOnInSettings(page);
   expect(await midiCalls(page)).toEqual([{ sysex: false, software: false }]);
+  // The top bar says a keyboard is connected.
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute('aria-label', 'MIDI keyboard connected');
 
   for (const m of [60, 64, 67]) await sendMidi(page, noteOn(m));
   for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('data-on', 'true');

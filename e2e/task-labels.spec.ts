@@ -71,7 +71,7 @@ for (const [lang, want] of [
     const panel = page.locator('[data-section="tasks"] [data-testid="inline-try-this"]');
     await expect(panel).toContainText(want[3]);
     await panel.getByRole('button', { name: OPEN[lang] }).click();
-    await expect(page.getByTestId('studio-title')).toHaveText(want[3].slice(1, -1), { timeout: 15_000 });
+    await expect(page.getByTestId('studio-title')).toHaveText(`${want[3].slice(1, -1)}⌄`, { timeout: 15_000 });
     await context.close();
   });
 }
@@ -82,7 +82,7 @@ test('pt: a chord in words, tapped and opened in Explore: the chord\'s heading i
   const panel = page.locator('[data-section="tasks"] [data-testid="inline-try-this"]');
   await expect(panel).toContainText('‘G Maior’');
   await panel.getByRole('button', { name: OPEN.pt }).click();
-  await expect(page.getByTestId('studio-title')).toHaveText('G maior', { timeout: 15_000 });
+  await expect(page.getByTestId('studio-title')).toHaveText('G maior⌄', { timeout: 15_000 });
   await context.close();
 });
 

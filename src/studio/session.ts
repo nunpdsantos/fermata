@@ -44,6 +44,8 @@ interface Session {
   tools: boolean;
   /** It was open when the page opened: a phone's Back has no first page of Explore to return to. Never saved. */
   kept: boolean;
+  /** The lesson that was opened over another view, the Quiz: Back is that view, and not home. */
+  away: string | null;
   /** What to play is open in Explore. Neither this nor a tool: Explore's first page (front/Everything.tsx). Never saved. */
   free: Free | null;
   /** Explore was opened from Learn's screen, which is as it was left: Back returns there. Never saved. */
@@ -73,6 +75,7 @@ function initial(): Session {
     neck: false,
     tools: false,
     kept: false,
+    away: null,
     free: null,
     map: false,
     at: 'home',

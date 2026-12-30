@@ -6,8 +6,9 @@ import {
 } from './helpers/wave1';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
 import { EMPTY_BROWSER } from './helpers/welcome';
-import { DRAWN_UP, goTo, openPractice } from './helpers/places';
+import { goTo, openPractice } from './helpers/places';
 import { allTools } from './helpers/studioLessons';
+import { sinceClassic } from '../src/state/__tests__/fixtures/sinceClassic';
 
 /**
  * The seams between wave 2's four branches (integration, 2026-11-10), each
@@ -36,7 +37,6 @@ async function editChords(page: Page) {
 // Read lazily: the owner's test also runs (to record) on wave2/base, which has no tracks.
 const unit = (id: string) => L1_UNITS.find((u) => u.id === id)!;
 const CHORDS = { get modules() { return unit('u35').modules; } };
-const SOUND = { get modules() { return unit('u34').modules; } };
 
 /** The Try This of a lesson whose query is this chord list. */
 const tryThisWith = (page: Page, names: string[]) =>
@@ -100,7 +100,7 @@ test.describe('1. a lesson opens the progression', () => {
       await expect(go).toContainText(NAME);
       await go.click();
       await expect(song(page)).toHaveText(inARow(mine.chords), { timeout: 15_000 });
-      await expect(page.locator('.ft-topics [aria-current="page"]')).toHaveText(NAME);
+      await expect(page.locator('.ft-topics button[aria-pressed="true"]')).toHaveText(NAME);
       await expect(page.getByTestId('progression-offer')).toHaveCount(0);
       expect((await savedState(page)).progression).toEqual(mine);
       await context.close();
@@ -222,11 +222,11 @@ test.describe('5. the word "capo": listed in Settings and on the practice note; 
 });
 
 // ─── 6. The Quiz's table meets the real lessons ────────────────────────────
-test.describe('6. the Quiz: "Open it now" opens the track lesson; captions name it in every language', () => {
-  const TITLES: Record<Lang, { m4: string; m5: string; follows: string; open: string }> = {
-    en: { m4: 'A Scale Is a Ladder', m5: 'Three Notes Make a Chord', follows: 'It follows your lessons', open: 'Open it now' },
-    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'Segue as tuas aulas', open: 'Abri-la já' },
-    es: { m4: 'Una escala es una escalera', m5: 'Tres notas forman un acorde', follows: 'Sigue tus lecciones', open: 'Abrirla ya' },
+test.describe('6. the Quiz: "Open it now" opens the lesson it names; so do the mastery map\'s captions', () => {
+  const TITLES: Record<Lang, { lesson: string; first: string; follows: string; open: string }> = {
+    en: { lesson: 'The major scale', first: 'Go up a whole step', follows: 'It follows your lessons', open: 'Open it now' },
+    pt: { lesson: 'A escala maior', first: 'Sobe um tom', follows: 'Segue as tuas aulas', open: 'Abri-la já' },
+    es: { lesson: 'La escala mayor', first: 'Sube un tono', follows: 'Sigue tus lecciones', open: 'Abrirla ya' },
   };
   const QUOTE: Record<Lang, (s: string) => string> = { en: (s) => `“${s}”`, pt: (s) => `«${s}»`, es: (s) => `«${s}»` };
 
@@ -238,14 +238,14 @@ test.describe('6. the Quiz: "Open it now" opens the track lesson; captions name 
       const intro = page.locator('#drill-panel').getByTestId('drill-intro');
       await expect(intro).toBeVisible({ timeout: 15_000 });
       await expect(page.getByTestId('drill-follow-lead')).toContainText(w.follows);
-      await expect(page.getByTestId('drill-follow-empty')).toContainText(QUOTE[lang](w.m4));
+      await expect(page.getByTestId('drill-follow-empty')).toContainText(QUOTE[lang](w.lesson));
       await page.getByRole('button', { name: w.open }).click();
-      await expect(page.getByRole('heading', { level: 1, name: w.m4 })).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('.ft-lesson').getByRole('heading', { level: 1, name: w.first })).toBeVisible({ timeout: 15_000 });
       await context.close();
     });
   }
 
-  test('en laptop: a locked topic on the mastery map opens its lesson (l1u34m5)', async ({ browser }) => {
+  test('en laptop: a locked topic on the mastery map opens its theory lesson', async ({ browser }) => {
     const { context, page } = await seededBrowser(browser, LAPTOP, { lastView: 'drill', language: 'en', learnerProfile: 'new' });
     await page.goto('/');
     const panel = page.locator('#drill-panel');
@@ -254,15 +254,14 @@ test.describe('6. the Quiz: "Open it now" opens the track lesson; captions name 
     await panel.getByRole('button', { name: /^Choose topics$/ }).click();
     await panel.getByTestId('drill-follow-switch').click();
     await panel.getByRole('button', { name: /Mastery map/ }).click();
-    await panel.getByRole('button', { name: `Unlocks with “${SOUND.modules[4].title}”` }).click();
-    await expect(page.getByRole('heading', { level: 1, name: SOUND.modules[4].title })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('navigation', { name: /breadcrumb/i }).first()).toContainText('Start with sound');
+    await panel.getByRole('button', { name: 'Unlocks with “Scale Degree Names and Functions”' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Scale Degree Names and Functions' })).toBeVisible({ timeout: 15_000 });
     await context.close();
   });
 });
 
 // ─── 8. A first visit by link ──────────────────────────────────────────────
-test('8. ?prog=G,D,Em,C in a new browser: the welcome steps aside, Explore opens on the chords, no profile is saved; the first tune is still owed, at home', async ({ browser }) => {
+test('8. ?prog=G,D,Em,C in a new browser: the welcome steps aside, Explore opens on the chords, no profile is saved; the next visit opens where it was left', async ({ browser }) => {
   const { context, page } = await freshBrowser(browser, PHONE);
   await page.goto('/?prog=G,D,Em,C');
   await expect(song(page)).toHaveText(inARow(['G', 'D', 'Em', 'C']), { timeout: 15_000 });
@@ -272,8 +271,7 @@ test('8. ?prog=G,D,Em,C in a new browser: the welcome steps aside, Explore opens
   const s = await savedState(page);
   for (const k of ['learnerProfile', 'showSolfege']) expect(s).not.toHaveProperty(k);
   await page.goto('/');
-  await goTo(page, 'home');
-  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'first');
+  await expect(song(page)).toHaveText(inARow(['G', 'D', 'Em', 'C']), { timeout: 15_000 });
   await context.close();
 });
 
@@ -282,11 +280,12 @@ test('8. ?prog=G,D,Em,C in a new browser: the welcome steps aside, Explore opens
  * His save as production holds it (the frozen v6 fixture: B♭ Dorian, guitar
  * in Drop D, Portuguese, Learn last, no profile, no neck fields, no welcome
  * flag) and months of progress, a Drill history with a session under way,
- * fingerings and Learn's empty session record. What he SEES is compared with
- * what wave2/base (main + three contract files) showed the same save:
- * `e2e/fixtures/wave2-owner-main.json`, recorded there with
- * RECORD_OWNER_MAIN=1 (visible text per screen, the level grid's geometry,
- * the chords card's height). Wave 2 may add only what the briefs name.
+ * fingerings and Learn's empty session record. What he SEES in the theory
+ * lessons and in the Quiz is compared with what wave2/base (main + three
+ * contract files) showed the same save: `e2e/fixtures/wave2-owner-main.json`,
+ * recorded there (visible text per screen). It may differ only by what is
+ * named below. (Its pixel positions and its Explore were Classic's, gone from
+ * the app in December 2026.)
  */
 const OWNER_FIXTURE = 'e2e/fixtures/wave2-owner-main.json';
 /** A store as the app writes it (compact JSON): the fixtures on disk are pretty-printed. */
@@ -345,37 +344,31 @@ const visibleText = (page: Page, root: string, exclude: string[] = []) => page.e
 const rectsOf = (page: Page, selector: string, exclude: string) => page.locator(selector).evaluateAll((els, ex) =>
   els.filter((e) => !e.closest(ex)).map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height), (e.textContent ?? '').slice(0, 40)]; }), exclude);
 
-interface OwnerView { learn: string[]; learnButtons: unknown[]; level1: string[]; explore: string[]; chordsCard: string[]; chordsCardHeight: number; drill: string[] }
+type Rect = [number, number, string];
+interface OwnerView { learn: string[]; learnButtons: Rect[]; level1: string[]; drill: string[] }
 
-async function ownerSession(page: Page, v: View): Promise<OwnerView> {
+async function ownerSession(page: Page): Promise<OwnerView> {
   await page.goto('/');
-  // Learn (his last view): the overview.
+  // The theory lessons (his last view): the overview.
   const learn = page.locator('#learn-panel');
   await expect(learn.locator('button').filter({ hasText: 'Fundamentos' }).first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(800);
   const view: Partial<OwnerView> = {};
   view.learn = (await visibleText(page, '#learn-panel', ['[data-testid="tracks-other"]']))!;
-  view.learnButtons = await rectsOf(page, '#learn-panel button', '[data-testid="tracks-other"]');
+  view.learnButtons = await rectsOf(page, '#learn-panel button', '[data-testid="tracks-other"]') as Rect[];
   // Level 1.
   await learn.locator('button').filter({ hasText: 'Fundamentos' }).first().click();
   await page.waitForTimeout(800);
   view.level1 = (await visibleText(page, '#learn-panel'))!;
-  // Explore.
-  await goTo(page, 'explore');
-  await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-  if (v.touch) {
-    // His dock is at Full; the sheet then covers the view: lower it to see the work.
-    await page.locator('[data-testid="instrument-dock"] [role="separator"]').focus();
-    await page.keyboard.press('ArrowDown');
-  }
-  await page.waitForTimeout(800);
-  view.explore = (await visibleText(page, '#main-content'))!;
-  view.chordsCard = (await visibleText(page, '[data-testid="chords-card"]'))!;
-  view.chordsCardHeight = Math.round((await page.getByTestId('chords-card').boundingBox())!.height);
-  if (v.touch) {
-    await page.locator('[data-testid="instrument-dock"] [role="separator"]').focus();
-    await page.keyboard.press('ArrowUp');
-  }
+  // Home, the lessons, and his scale in Explore.
+  await goTo(page, 'home');
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'home');
+  await goTo(page, 'lessons');
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'path');
+  await allTools(page, 'scales');
+  await expect(page.getByTestId('studio-title')).toContainText('B♭ dórico');
+  await expect(page.locator('.ft-guitar')).toBeVisible();
+  await page.waitForTimeout(500);
   // Drill.
   await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
@@ -389,88 +382,55 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
 }
 
 for (const v of [PHONE, LAPTOP]) {
-  test(`10. the owner (${v.name}): every screen as on main, plus only the named additions; his whole save byte for byte`, async ({ browser }) => {
+  test(`10. the owner (${v.name}): the theory lessons and the Quiz as they were, plus only the named additions; his whole save byte for byte`, async ({ browser }) => {
     test.setTimeout(120_000);
     const { context, page } = await ownerBrowser(browser, v);
     const before = ownerStores();
-    const seen = await ownerSession(page, v);
+    const seen = await ownerSession(page);
     const after = await allStorage(page);
+    const main = JSON.parse(fs.readFileSync(OWNER_FIXTURE, 'utf8'))[v.name] as OwnerView;
 
-    if (process.env.RECORD_OWNER_MAIN) {
-      const all = fs.existsSync(OWNER_FIXTURE) ? JSON.parse(fs.readFileSync(OWNER_FIXTURE, 'utf8')) : {};
-      const changedKeys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => after[k] !== before[k]);
-      all[v.name] = { ...seen, storageUnchanged: changedKeys.length === 0, changedKeys };
-      // Pixel positions depend on the system's fonts: say where they were measured.
-      all.platform = process.platform;
-      fs.mkdirSync('e2e/fixtures', { recursive: true });
-      fs.writeFileSync(OWNER_FIXTURE, `${JSON.stringify(all, null, 1)}\n`);
-      await context.close();
-      return;
-    }
-    const recorded = JSON.parse(fs.readFileSync(OWNER_FIXTURE, 'utf8'));
-    const main = recorded[v.name] as OwnerView;
-    // The recording's pixel positions hold only on the system that made it
-    // (a level card's text wraps differently under another system's fonts:
-    // GitHub's Linux runners draw one card 19 px taller than the Mac that
-    // recorded it). Elsewhere the same promise is proved without pixels from
-    // the recording: the same buttons in the same order, and the additions
-    // moving nothing above them (below).
-    const samePlatform = recorded.platform === process.platform;
-
-    // No start screen, no hint; Full view; his neck; no capo.
-    await goTo(page, 'explore');
-    await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-    await expect(startScreen(page)).toHaveCount(0);
-    await expect(page.getByTestId('start-hint')).toHaveCount(0);
-    expect(await exploreDetail(page)).toBe('full');
-    expect(await neckDrawn(page)).toEqual({ strings: [6, 5, 4, 3, 2, 1], nut: 'right' });
-    await expect(page.locator('[data-capo-bar]')).toHaveCount(0);
-    await expect(page.getByTestId('capo-control')).toHaveCount(0);
-    // The chords card: its three tabs, plus only the new "Progressão" button, at the same height.
-    await expect(page.getByTestId('chords-card').getByRole('tab')).toHaveCount(3);
-    expect(seen.chordsCard.filter((t) => t !== 'Progressão')).toEqual(main.chordsCard);
-    expect(seen.chordsCard.filter((t) => t === 'Progressão')).toHaveLength(1);
-    expect(seen.chordsCardHeight).toBe(main.chordsCardHeight);
-    // The whole of Explore: the same words, plus that one — and, first, the
-    // view's one top heading, read by screen readers and not drawn (audit
-    // 2026-11-18, Q14: Explore had no h1; e2e/explore-tools-audit.spec.ts).
-    // The circle's inner ring holds minor keys only (26 December 2026): Gm stands where the mode's G° (vi°) did.
-    const circle = main.explore.findIndex((x, k) => x === 'G°' && main.explore[k + 1] === 'vi°');
-    expect(circle >= 0, 'the circle is on the laptop\'s page').toBe(v === LAPTOP);
-    const explore = circle < 0 ? main.explore : [...main.explore.slice(0, circle), 'Gm', ...main.explore.slice(circle + 2)];
-    expect(seen.explore.filter((t) => t !== 'Progressão')).toEqual(['Explorar', ...explore]);
-    // Learn's overview: unchanged above the level grid (same words, every button where it was), the two track cards below it.
-    // The review queue counts months from today, so the number falls as they pass: the words are compared, not the count.
+    // The overview, below its new heading: the same words. (The review queue counts months from
+    // today, so the number falls as they pass: the words are compared, not the count.)
     const undated = (words: string[]) => words.map((x) => x.replace(/daqui a \d+ meses/, 'daqui a N meses'));
-    expect(undated(seen.learn)).toEqual(undated(main.learn));
-    type Rect = [number, number, string];
-    expect((seen.learnButtons as Rect[]).map((b) => b[2])).toEqual((main.learnButtons as Rect[]).map((b) => b[2]));
-    if (samePlatform) expect(seen.learnButtons).toEqual(main.learnButtons);
-    await goTo(page, 'learn');
+    const renamed = (words: string[]) => words.map((x) => (x === 'Continuar' ? 'Continuar a teoria' : x === 'Aprender' ? 'Teoria' : x));
+    expect(undated(seen.learn)).toEqual([
+      '‹', 'Voltar', 'Biblioteca de teoria', 'Lições para ler a par do curso, por qualquer ordem. Contam-se à parte.', '13 de 118 lições principais de teoria',
+      ...undated(renamed(main.learn.slice(3))),
+    ]);
+    // Every button, in the same order, after "Voltar" and the card that goes on.
+    expect(seen.learnButtons.map((b) => b[2]).slice(2)).toEqual(main.learnButtons.map((b) => b[2]).slice(1));
+    // Level 1: as on main (its counts included).
+    expect(seen.level1).toEqual(renamed(main.level1));
+    // The Quiz: as on main, no "follows" wording, below the way back and its heading.
+    expect(seen.drill).toEqual(['‹', 'Voltar', 'Quiz', ...main.drill]);
+    expect(seen.drill.join(' ')).not.toMatch(/segue as tuas aulas|Seguir as minhas aulas|Follow my lessons/);
+    // Not greeted as somebody new; his neck; no capo.
+    await expect(page.locator('.ft-front')).toHaveCount(0);
+    expect(await neckDrawn(page)).toEqual({ strings: [6, 5, 4, 3, 2, 1], nut: 'right' });
+
+    // The two track cards stand below the level grid and move nothing above them: every button
+    // of the overview is exactly where it is with the cards taken out of the page.
+    await page.goto('/?view=learn');
     const other = page.getByTestId('tracks-other');
     await expect(other).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('tracks-start-here')).toHaveCount(0);
     await expect(other.getByTestId('track-card-sound')).toBeVisible();
     await expect(other.getByTestId('track-card-chords')).toBeVisible();
-    // On every system: every button of the overview stands exactly where it
-    // stands with the track cards taken out of the page, and the cards come
-    // below the last of them.
     await page.waitForTimeout(300);
-    const withCards = await rectsOf(page, '#learn-panel button', '[data-testid="tracks-other"]') as Rect[];
+    const buttons = async () => await rectsOf(page, '#learn-panel button', '[data-testid="tracks-other"]') as Rect[];
+    const withCards = await buttons();
     await other.evaluate((el) => { (el as HTMLElement).style.display = 'none'; });
-    const withoutCards = await rectsOf(page, '#learn-panel button', '[data-testid="tracks-other"]') as Rect[];
+    const withoutCards = await buttons();
     await other.evaluate((el) => { (el as HTMLElement).style.display = ''; });
-    expect(withCards.length).toBe((main.learnButtons as Rect[]).length);
+    expect(withCards.length).toBe(main.learnButtons.length + 1);
     expect(withCards).toEqual(withoutCards);
     const lastLevel = withCards.reduce((m, [top, h]) => Math.max(m, top + h), 0);
     expect((await other.boundingBox())!.y).toBeGreaterThanOrEqual(lastLevel);
-    // Level 1: as on main (its counts included).
-    expect(seen.level1).toEqual(main.level1);
-    // Drill: as on main, no "follows" wording; and, first, its one top heading, for screen readers and not drawn (December 2026).
-    expect(seen.drill).toEqual(['Treino', ...main.drill]);
-    expect(seen.drill.join(' ')).not.toMatch(/segue as tuas aulas|Seguir as minhas aulas|Follow my lessons/);
-    // His whole save, every store, byte for byte, after a session through every view.
-    expect(after).toEqual(before);
+
+    // His whole save, every store, byte for byte, after a session through every view — but for the
+    // choices that belonged to Classic's screens; beside it, only the course's own stores.
+    expect(Object.fromEntries(Object.entries(after).filter(([k]) => !k.startsWith('fermatina.studio.')))).toEqual({ ...before, 'music-theory-app': sinceClassic(before['music-theory-app']) });
     await context.close();
   });
 }

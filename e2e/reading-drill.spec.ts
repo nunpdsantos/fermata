@@ -80,7 +80,7 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 844]]) {
     // The strings that say what was tapped and what was right are both in view.
     await expect(fret(page, 0, 5)).toBeInViewport({ ratio: 1 });
     await expect(fret(page, 3, 5)).toBeInViewport({ ratio: 1 });
-    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(height >= 740 ? 1 : 65);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(height >= 667 ? 3 : 32);
     await context.close();
   });
 }

@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { goTo } from './helpers/places';
 import { seededBrowser, LAPTOP, PHONE, PHONE_320, type Lang, type View } from './helpers/wave1';
 
 /**
  * "Feedback or a problem" (2026-11-12, "Report a problem" until 2026-11-14) in a real browser, in both configs (dev
  * server and the production build under its CSP):
  * - nothing leaves the device before the tap: loading the app and visiting
- *   Explore, Learn, Drill and a lesson ask no other origin for anything;
+ *   Explore, the theory lessons, the Quiz and a lesson ask no other origin for anything;
  * - "⋯" → "Feedback or a problem" opens the English form in a new tab, the details
  *   box filled in through the link; in Portuguese, the Portuguese form;
  * - offline, a one-line notice and no new tab;
@@ -70,14 +71,14 @@ async function tapRowForPopup(context: BrowserContext, page: Page, lang: Lang) {
   return popup;
 }
 
-test('nothing leaves the device before the tap: loading and visiting Explore, Learn, Drill and a lesson ask no other origin', async ({ browser, baseURL }) => {
+test('nothing leaves the device before the tap: loading and visiting Explore, the theory lessons, the Quiz and a lesson ask no other origin', async ({ browser, baseURL }) => {
   test.setTimeout(90_000);
   const { context, page, toGoogle } = await start(browser, LAPTOP, 'en');
   const other = watchOtherOrigins(context, baseURL!);
   await page.goto('/');
-  await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-  for (const tab of ['Learn', 'Drill', 'Explore']) {
-    await page.getByRole('tab', { name: tab }).click();
+  await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
+  for (const place of ['learn', 'drill', 'explore'] as const) {
+    await goTo(page, place);
     await page.waitForTimeout(800);
   }
   await page.goto('/?lesson=l1u1m1');
@@ -103,7 +104,7 @@ for (const v of [LAPTOP, PHONE]) {
   test(`${v.name}: "⋯" → "Feedback or a problem" opens the English form in a new tab, the details in the link`, async ({ browser }) => {
     const { context, page, toGoogle } = await start(browser, v, 'en');
     await page.goto('/');
-    await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
     const popup = await tapRowForPopup(context, page, 'en');
     const url = popup.url();
     expect(url.startsWith(`${FORMS.en.url}?usp=pp_url&entry.${FORMS.en.entry}=`)).toBe(true);
@@ -118,12 +119,12 @@ for (const v of [LAPTOP, PHONE]) {
     // The stub, not Google, answered: exactly one request, the form's.
     expect(toGoogle).toEqual([url]);
     // The app stays where it was.
-    await expect(page.getByTestId('explore-root')).toBeVisible();
+    await expect(page.locator('#explore-panel')).toBeVisible();
     await context.close();
   });
 }
 
-test('in Portuguese, the Portuguese form (from Drill)', async ({ browser }) => {
+test('in Portuguese, the Portuguese form (from the Quiz)', async ({ browser }) => {
   const { context, page } = await start(browser, PHONE, 'pt', 'drill');
   await page.goto('/');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
@@ -136,7 +137,7 @@ test('in Portuguese, the Portuguese form (from Drill)', async ({ browser }) => {
 test('offline: the notice, and no new tab', async ({ browser }) => {
   const { context, page, toGoogle } = await start(browser, PHONE, 'es');
   await page.goto('/');
-  await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
   await context.setOffline(true);
   let opened = 0;
   context.on('page', () => { opened += 1; });
@@ -202,7 +203,7 @@ for (const lang of ['en', 'pt', 'es'] as const) {
     const shots = process.env.REPORT_SHOTS;
     const { context, page } = await start(browser, PHONE_320, lang);
     await page.goto('/');
-    await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
     for (const width of [320, 360, 390]) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 780 });
       await page.waitForTimeout(400);

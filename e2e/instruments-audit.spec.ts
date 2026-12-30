@@ -410,9 +410,9 @@ for (const viewport of [{ w: 1440, h: 900 }, { w: 1280, h: 800 }, { w: 1024, h: 
         const { context, page } = await open(browser, { ...viewport, lang, instrument: 'guitar', url: CHORD_LESSON });
         try {
           await showC(page);
-          // Where it is a sheet, all of it.
+          // Where it is a sheet, drawn up as far as it goes (Half, where that shows it all).
           const handle = page.getByTestId('instrument-dock').getByRole('separator');
-          if (await handle.count()) { await handle.focus(); await page.keyboard.press('End'); await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'full'); }
+          if (await handle.count()) { await handle.focus(); await page.keyboard.press('End'); await page.waitForTimeout(400); }
           if (wide) await page.addStyleTag({ content: '.fretboard-controls, .fretboard-controls * { letter-spacing: 0.04em !important; }' });
           const r = await chordControls(page);
           results[`${lang}${wide ? ' wide' : ''}`] = r;

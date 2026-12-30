@@ -19,8 +19,8 @@ const VIEWS = {
 } as const;
 
 const TEXT = {
-  en: { words: 'Words on this screen', build: /Identify a chord from notes/, major: 'Major chord', example: 'C Major is C E G', hear: 'Hear it', key: 'Key' },
-  pt: { words: 'Palavras neste ecrã', build: /Identificar pelas notas/, major: 'Acorde maior', example: 'C Maior é C E G', hear: 'Ouvir', key: 'Tonalidade' },
+  en: { words: 'Words on this screen', build: /Identify a chord from notes/, major: 'Major chord', hear: 'Hear it', key: 'Key' },
+  pt: { words: 'Palavras neste ecrã', build: /Identificar pelas notas/, major: 'Acorde maior', hear: 'Ouvir', key: 'Tonalidade' },
 } as const;
 
 async function open(browser: Browser, view: keyof typeof VIEWS, state: Record<string, unknown> = {}) {
@@ -72,7 +72,7 @@ for (const view of ['phone', 'laptop'] as const) {
         await page.keyboard.press('Enter');
         const dialog = page.getByRole('dialog', { name: TEXT[lang].major, exact: true });
         await expect(dialog).toBeVisible();
-        await expect(dialog.getByTestId('glossary-example')).toContainText(TEXT[lang].example);
+        await expect(dialog.getByTestId('glossary-example')).toHaveText('C: C E G.');
         expect(await layout(sheet), 'opening an explanation moves nothing').toEqual(before);
         if (view === 'laptop') {
           // Beside the word, not over it.

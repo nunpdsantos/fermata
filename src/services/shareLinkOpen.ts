@@ -36,6 +36,7 @@ import type { RawShareParams } from '../state/shareParams.ts';
 import { setCapoFret } from '../state/capo.ts';
 import { requestProgression } from '../state/progressionRequest.ts';
 import { selectChordAsWritten, inversionOfBass } from '../utils/chordSelection.ts';
+import { showInExplore } from '../studio/session.ts';
 import { noteToString } from '../core/types/music.ts';
 
 /** How often a held link checks whether the work is over. */
@@ -70,6 +71,8 @@ export function applyShareTarget(target: ShareTarget): void {
   }
   if (!target.key && !target.scale && !target.chord && !target.prog) return;
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
+  // On the link's own subject, wherever the learner is by now: home too.
+  showInExplore(target.prog ? 'progressions' : target.chord ? 'chords' : target.scale ? 'scales' : 'keys');
   // Scale before key: setScale never respells, so the link's spelling stands.
   if (target.scale) useAppStore.getState().setScale(target.scale);
   if (target.key) useAppStore.getState().setKey(target.key);

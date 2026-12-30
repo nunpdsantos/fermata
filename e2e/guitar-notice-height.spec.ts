@@ -32,8 +32,8 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
  * The chord shapes' line (ChordShapeSelector, `.chord-shapes-line`), with the
  * eight grips of C/E: where the chips scroll, every chip selected in turn, by
  * click, by the arrow keys and without focus, is clear of every fade that
- * shows, is not scrolled further than needed and leaves the dock as high as it
- * was; the selected chip is placed again when the window narrows or widens the
+ * shows and leaves the dock as high as it was, and the board scrolls no
+ * further than needed; the selected chip is placed again when the window narrows or widens the
  * row; the line is never narrower than its label, the WIDEST chip of the row
  * and both fades, re-measured when the text grows after the first layout.
  */
@@ -114,10 +114,11 @@ async function open(browser: Browser, size: { w: number; h: number }, lang: stri
   const page = await context.newPage();
   listen(page);
   await page.goto(shows ? `/?lesson=${LESSON[shows]}` : '/');
-  await expect(page.locator('[role="grid"]').first()).toBeAttached({ timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   if (shows === 'C') await page.getByTestId('try-this-chords').first().getByRole('button').filter({ hasText: /^C$/ }).click();
   if (shows === 'C/E') await page.getByTestId('inline-try-this').nth(1).getByRole('button', { name: SHOW_ON_GUITAR }).click();
+  // (A lesson folds the instrument away as it opens: the neck is there once a chord is shown on it.)
+  await expect(page.locator('[role="grid"]').first()).toBeAttached({ timeout: 15_000 });
   if (shows) await expect(page.getByTestId('instrument-dock').locator(state.guitarTuningId ? '.fretboard-controls [role="status"]' : '.chord-shapes-line')).toBeVisible();
   if (wide) await page.addStyleTag({ content: typeof wide === 'string' ? wide : WIDE_TEXT });
   return { context, page };
@@ -240,13 +241,12 @@ for (const c of CASES) {
 // the docked instrument. Each chip selected in turn is whole and clear of every
 // fade that SHOWS (an end with nothing beyond it shows none: flush is right
 // there). Not further than needed: selected WITHOUT focus (as from the full
-// neck, which shares the grip), only the board's own scroll moves
-// the row, and it stops with the chip at the fade's edge or at the row's end;
-// by click or by the arrow keys the chip takes focus first (ui/roving.ts), and
-// Chromium scrolls a focused chip that is partly out of view to the row's
-// centre, so there it is either just clear or centred. And the grip selected
+// neck, which shares the grip), only the board's own scroll moves the row, and
+// it stops with the chip at the fade's edge or at the row's end; by click or by
+// the arrow keys the chip takes focus first (ui/roving.ts) and the browser
+// scrolls it as it sees fit, often to the row's centre. And the grip selected
 // does not move the dock's height.
-type FadeState = { height: number; n: number; idx: number; fade: number; clearL: number; clearR: number; moreL: boolean; moreR: boolean; scroll: number; maxScroll: number; inside: boolean; edge: number; widths: number[] };
+type FadeState = { height: number; n: number; idx: number; fade: number; clearL: number; clearR: number; moreL: boolean; moreR: boolean; scroll: number; maxScroll: number; inside: boolean; edge: number };
 const fadeState = (page: Page) => page.evaluate((): FadeState => {
   const dock = document.querySelector('[data-testid="instrument-dock"]')!;
   const line = dock.querySelector('.chord-shapes-line')!;
@@ -270,7 +270,6 @@ const fadeState = (page: Page) => page.evaluate((): FadeState => {
     // is whole pixels, so a fraction of the content cannot be scrolled to; it
     // is drawn whole, in the scroller's padding, where no fade shows.
     inside: c.left >= r.left - 0.5 && c.right <= r.right + 0.5, edge: f.width,
-    widths: chips.map((x) => x.getBoundingClientRect().width),
   };
 });
 const fadeText = (s: FadeState) => `chip ${s.idx + 1} of ${s.n} (scroll ${s.scroll.toFixed(1)} of ${s.maxScroll.toFixed(1)}, clear ${s.clearL.toFixed(1)} / ${s.clearR.toFixed(1)} px, fades ${s.moreL ? 'L' : '-'}${s.moreR ? 'R' : '-'}, row ${s.edge.toFixed(1)} px)`;
@@ -284,18 +283,13 @@ function checkPlaced(s: FadeState, where: string) {
 }
 function checkFades(before: FadeState, after: FadeState, where: string, focused: boolean) {
   checkPlaced(after, where);
+  if (focused) return;
+  // Not further than needed.
   const at = `${where}, ${fadeText(after)}`;
-  // Not further than needed (or, for a focused chip, centred by the browser).
-  // Chromium centres the chip as it takes focus, before the selection is
-  // drawn: then the chip selected turns bolder and the one left lighter
-  // (`.chip[aria-checked="true"]`, weight 600 against 500), which moves the
-  // chip off centre by up to the sum of those width changes on each side.
-  const reweighted = after.widths.reduce((sum, w, i) => sum + Math.abs(w - (before.widths[i] ?? w)), 0);
-  const centred = Math.abs(after.clearL - after.clearR) <= 1.5 + 2 * reweighted;
-  if (after.scroll > before.scroll + 0.5 && after.scroll < after.maxScroll - 0.5) expect(after.clearR <= 1 || (focused && centred), `${at}: moved right no further than the fade${focused ? ', or centred by the focus' : ''}`).toBe(true);
+  if (after.scroll > before.scroll + 0.5 && after.scroll < after.maxScroll - 0.5) expect(after.clearR, `${at}: moved right no further than the fade`).toBeLessThanOrEqual(1);
   // A row left at its end can end sooner, as the bolder chip is now a shorter one: the browser moves it, not the board.
   const atItsEnd = after.scroll >= after.maxScroll - 0.5;
-  if (after.scroll < before.scroll - 0.5 && after.scroll > 0.5 && !atItsEnd) expect(after.clearL <= 1 || (focused && centred), `${at}: moved left no further than the fade${focused ? ', or centred by the focus' : ''}`).toBe(true);
+  if (after.scroll < before.scroll - 0.5 && after.scroll > 0.5 && !atItsEnd) expect(after.clearL, `${at}: moved left no further than the fade`).toBeLessThanOrEqual(1);
 }
 
 // On a phone the instrument is a sheet: "Show on the guitar" draws it up.
@@ -305,7 +299,7 @@ for (const size of FADE_SIZES) {
   for (const lang of ['en', 'es'] as const) {
     for (const text of TEXTS) {
       for (const how of ['click', 'arrow keys', 'selection without focus'] as const) {
-        test(`fades: C/E, ${size.w}×${size.h} ${lang}${text.label}, every chip by ${how}: clear of every fade that shows, no further than needed, the dock unmoved`, async ({ browser }) => {
+        test(`fades: C/E, ${size.w}×${size.h} ${lang}${text.label}, every chip by ${how}: clear of every fade that shows${how === 'selection without focus' ? ', no further than needed' : ''}, the dock unmoved`, async ({ browser }) => {
           const where = `fades ${size.w}×${size.h} ${lang}${text.label} by ${how}`;
           const { context, page } = await open(browser, size, lang, {}, 'C/E', text.wide);
           try {

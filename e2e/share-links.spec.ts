@@ -65,7 +65,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
-/** The name of what is open in Explore: "A major" is the chord, or the scale. */
+/** The name of what is open in Explore ("A major" is the chord, or the scale), with the mark that it opens the list. */
 const title = (page: Page) => page.getByTestId('studio-title');
 const savedKey = (page: Page) => page.evaluate(() => {
   const { selectedKey, selectedScale } = JSON.parse(localStorage.getItem('music-theory-app') ?? '{"state":{}}').state;
@@ -74,7 +74,7 @@ const savedKey = (page: Page) => page.evaluate(() => {
 
 async function expectDMajorAChordGuitar(page: Page) {
   await expect(page.locator('#explore-panel .ft-frame')).toHaveAttribute('data-topic', 'chords', { timeout: 15_000 });
-  await expect(title(page)).toHaveText('A major');
+  await expect(title(page)).toHaveText('A major⌄');
   await expect(page.locator('.ft-guitar')).toBeVisible();
   await expect.poll(() => savedKey(page)).toBe('D major');
   // The address bar is clean: a refresh does not open the link again.
@@ -82,7 +82,7 @@ async function expectDMajorAChordGuitar(page: Page) {
 }
 /** "Share", at the end of a tool's "Keys and scales" or "More". */
 async function share(page: Page) {
-  await page.getByRole('button', { name: /^(Keys and scales|More)/ }).click();
+  await page.locator('.ft-frame').getByRole('button', { name: /^(Keys and scales|More)/ }).click();
   await page.getByTestId('studio-sheet').getByRole('button', { name: /^Share/ }).click();
 }
 
@@ -98,7 +98,7 @@ for (const d of DEVICES) {
     await expect(page.getByTestId('toast-region')).not.toContainText('link');
     // The link's key is there too, a tap away.
     await allTools(page, 'scales');
-    await expect(title(page)).toHaveText('D major');
+    await expect(title(page)).toHaveText('D major⌄');
     await context.close();
   });
 
@@ -119,7 +119,7 @@ test('a broken or hostile link opens the app as usual and says so', async ({ bro
   await page.goto(`/?key=%3Cscript%3Ealert(1)%3C%2Fscript%3E&scale=constructor&chord=${'C7'.repeat(40)}&lesson=..%2F..%2F&inst=banjo`);
   await expect(page.locator('#explore-panel .ft-frame')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('toast-region')).toContainText('This link could not be read, so Fermatina opened as usual.');
-  await expect(title(page)).toHaveText('C major');
+  await expect(title(page)).toHaveText('C major⌄');
   expect(new URL(page.url()).search).toBe('');
   expect(errors).toEqual([]);
   await context.close();
@@ -188,7 +188,7 @@ test('a link opened in a second tab, the first on Learn, draws Explore with the 
     const cdp = await context.newCDPSession(second);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
     await second.goto('/?key=G&scale=major');
-    await expect(title(second), `walk ${walk}: Explore, with the link's key`).toHaveText('G major', { timeout: 15_000 });
+    await expect(title(second), `walk ${walk}: Explore, with the link's key`).toHaveText('G major⌄', { timeout: 15_000 });
     await expectAt(second, 'explore');
     // Drawn, not only present: Explore's panel is the one view panel, at full
     // opacity (Playwright counts opacity 0 as visible).
@@ -253,10 +253,10 @@ test('while the link’s own code is on its way the work area shows the loading 
   await expect(page.locator('#explore-panel h1, #explore-panel h2')).toHaveCount(0);
 
   code.release();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   await expect(loading).toHaveCount(0);
   expect((await entry()).length, 'the link applied without a new entry').toBe(before.length);
-  expect(await page.evaluate(() => (window as unknown as { __keys: string[] }).__keys)).toEqual(['G major']);
+  expect(await page.evaluate(() => (window as unknown as { __keys: string[] }).__keys)).toEqual(['G major⌄']);
   await context.close();
 });
 
@@ -279,7 +279,7 @@ test('going to another view while the link’s own code is on its way: that view
   expect(await savedKey(page), 'not applied over Learn').toBe('C major');
 
   await open.click();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   await context.close();
 });
 
@@ -298,7 +298,7 @@ test('going Home while the link’s own code is on its way: Home draws, and “O
   await expect(region).toContainText('Ready to open the link: G Major', { timeout: 15_000 });
   await expectAt(page, 'home');
   await region.getByRole('button', { name: 'Open' }).click();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   await expectAt(page, 'explore');
   await context.close();
 });
@@ -315,7 +315,7 @@ test('a link whose own code cannot be fetched: the app opens as usual and says s
   const tryAgain = region.getByRole('button', { name: 'Try Again' });
 
   await page.goto('/?key=G&scale=major');
-  await expect(title(page)).toHaveText('C major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('C major⌄', { timeout: 15_000 });
   await expect(region).toContainText('The link could not open.');
   await expect(page.getByTestId('view-loading')).toHaveCount(0);
   expect(new URL(page.url()).search).toBe('');
@@ -327,7 +327,7 @@ test('a link whose own code cannot be fetched: the app opens as usual and says s
   await goTo(page, 'learn');
   await expect(page.locator('#learn-panel h1').first()).toBeVisible({ timeout: 15_000 });
   await allTools(page, 'scales');
-  await expect(title(page)).toHaveText('C major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('C major⌄', { timeout: 15_000 });
   const entry = () => page.evaluate(() => ({ length: history.length, i: (history.state as { i?: number } | null)?.i }));
   const before = await entry();
   expect(before.i).toBeGreaterThan(1);
@@ -337,14 +337,14 @@ test('a link whose own code cannot be fetched: the app opens as usual and says s
   await expect.poll(() => asked, { timeout: 15_000 }).toBe(2);
   await expect(tryAgain).toBeVisible({ timeout: 15_000 });
   await expect(region).toContainText('The link could not open.');
-  await expect(title(page)).toHaveText('C major');
+  await expect(title(page)).toHaveText('C major⌄');
   expect(new URL(page.url()).search).toBe('');
   await expect.poll(entry, { timeout: 10_000 }).toEqual(before);
 
   // The connection is back: Try Again opens the link as a first visit does.
   fail = false;
   await tryAgain.click();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   expect(asked).toBe(3);
   await expect(region).not.toContainText('The link could not open.');
   expect(new URL(page.url()).search).toBe('');
@@ -460,15 +460,15 @@ test('a key chosen through Quick Search while the link waits, in the same view: 
   await input.fill('Eb major');
   await expect(page.getByRole('dialog').getByRole('option').first()).toContainText('E♭ Major');
   await input.press('Enter');
-  await expect(title(page)).toHaveText('E♭ major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('E♭ major⌄', { timeout: 15_000 });
   await expect(page.getByTestId('view-loading')).toHaveCount(0);
 
   code.release();
   const region = page.getByTestId('toast-region');
   await expect(region).toContainText('Ready to open the link: G Major', { timeout: 15_000 });
-  await expect(title(page)).toHaveText('E♭ major');
+  await expect(title(page)).toHaveText('E♭ major⌄');
   await region.getByRole('button', { name: 'Open' }).click();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   await context.close();
 });
 
@@ -482,7 +482,6 @@ test('the instrument switched while the link waits: drawn at once, never overwri
   await page.getByRole('radio', { name: 'Guitar' }).first().click();
   await expect(page.locator('#learn-panel h1').first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('view-loading')).toHaveCount(0);
-  await expect(page.locator('[role="grid"]').first()).toBeVisible();
   code.release();
   await expect(page.getByTestId('toast-region')).toContainText('Ready to open the link: G Major, on the piano', { timeout: 15_000 });
   await expect(page.getByRole('radio', { name: 'Guitar' }).first()).toHaveAttribute('aria-checked', 'true');
@@ -607,7 +606,7 @@ test('Back pressed while the link is held by a check in progress: that entry’s
   expect(await savedKey(page), 'nothing applied by itself').toBe('C major');
   await expectAt(page, 'learn');
   await open.click();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   await context.close();
 });
 
@@ -672,7 +671,7 @@ test('the popstate listeners on window: N with no link, N + 1 while the link wai
     }
     release();
     const region = page.getByTestId('toast-region');
-    if (outcome === 'applied') await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+    if (outcome === 'applied') await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
     if (outcome === 'offered') await expect(region).toContainText('Ready to open the link: G Major', { timeout: 15_000 });
     if (outcome === 'failed') await expect(region).toContainText('The link could not open.', { timeout: 15_000 });
     await expect.poll(count, { message: `${outcome}: once settled`, timeout: 5_000 }).toBe(n);
@@ -708,7 +707,7 @@ test('a capo chosen in Settings while the link waits: drawn at once, never overw
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByRole('dialog').getByRole('combobox', { name: /capo/i }).first().selectOption({ label: 'Capo 3' });
   await page.keyboard.press('Escape');
-  await expect(title(page)).toHaveText('C major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('C major⌄', { timeout: 15_000 });
   await expect(page.getByTestId('view-loading')).toHaveCount(0);
   code.release();
   await expect(page.getByTestId('toast-region')).toContainText('Ready to open the link: G Major, a capo on fret 2', { timeout: 15_000 });
@@ -725,7 +724,7 @@ test('notes played on the computer’s keyboard while the link waits make no off
   await page.locator('body').press('s');
   await expect(page.getByTestId('view-loading')).toBeVisible();
   code.release();
-  await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
   await page.waitForTimeout(500);
   await expect(page.getByTestId('toast-region')).not.toContainText('Ready to open the link');
   await context.close();
@@ -743,7 +742,7 @@ test('what is not the learner’s act here does not turn an open into an offer: 
     await page.goto('/?key=G&scale=major');
     await expect.poll(code.asked, { timeout: 15_000 }).toBe(1);
     await other.goto('/?key=Eb&scale=major');
-    await expect(title(other)).toHaveText('E♭ major', { timeout: 15_000 });
+    await expect(title(other)).toHaveText('E♭ major⌄', { timeout: 15_000 });
     await openInstrument(other);
     await other.getByTestId('studio-sheet').getByRole('button', { name: 'Guitar', exact: true }).click();
     await other.keyboard.press('Escape');
@@ -757,12 +756,12 @@ test('what is not the learner’s act here does not turn an open into an offer: 
     await expect(page.getByTestId('settings-sheet')).toHaveCount(0);
     await expect(page.getByTestId('view-loading')).toBeVisible();
     code.release();
-    await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+    await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
     await expect(page.getByTestId('toast-region')).not.toContainText('Ready to open the link');
     await context.close();
   }
   // A first visit (nothing saved) by a link with ?lang=pt, then with ?start=theory: applied, never offered.
-  for (const [address, key] of [['/?lang=pt&key=G&scale=major', /^G .*maior$/], ['/?start=theory&key=G&scale=major', /^G major$/]] as const) {
+  for (const [address, key] of [['/?lang=pt&key=G&scale=major', /^G .*maior⌄$/], ['/?start=theory&key=G&scale=major', /^G major⌄$/]] as const) {
     const context = await browser.newContext({ ...NO_WORKER, reducedMotion: 'reduce', storageState: EMPTY_BROWSER });
     const page = await context.newPage();
     const code = await holdLinkCode(page);
@@ -786,7 +785,7 @@ test('offline, Try Again never turns the page into the browser’s error page: w
     const region = page.getByTestId('toast-region');
     const tryAgain = region.getByRole('button', { name: 'Try Again' });
     await expect(tryAgain).toBeVisible({ timeout: 15_000 });
-    await expect(title(page)).toHaveText('C major', { timeout: 15_000 }); // Explore's own code is here
+    await expect(title(page)).toHaveText('C major⌄', { timeout: 15_000 }); // Explore's own code is here
     await context.setOffline(true);
     await tryAgain.click();
     // The tapped toast leaves as its replacement comes: one, then.
@@ -795,13 +794,13 @@ test('offline, Try Again never turns the page into the browser’s error page: w
     await expect(region).toContainText('The link could not open.');
     await page.waitForTimeout(1500);
     expect(page.url()).toBe(`${baseURL}/`);
-    await expect(title(page)).toHaveText('C major');
+    await expect(title(page)).toHaveText('C major⌄');
     expect(await boots(), 'no reload').toHaveLength(1);
     // Back online: the same Try Again opens the link it kept.
     await context.setOffline(false);
     await page.unroute(LINK_CODE);
     await tryAgain.click();
-    await expect(title(page)).toHaveText('F♯ major', { timeout: 15_000 });
+    await expect(title(page)).toHaveText('F♯ major⌄', { timeout: 15_000 });
     await expect(page.locator('.ft-guitar')).toBeVisible();
     expect((await boots())[1]).toBe(`${baseURL}/?key=F#&inst=guitar`);
     await context.close();
@@ -818,7 +817,7 @@ test('offline, Try Again never turns the page into the browser’s error page: w
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 30_000 });
       await context.setOffline(true);
       await tryAgain.click();
-      await expect(title(page)).toHaveText('G major', { timeout: 15_000 });
+      await expect(title(page)).toHaveText('G major⌄', { timeout: 15_000 });
       expect(page.url()).toBe(`${baseURL}/`);
     } else {
       test.info().annotations.push({ type: 'note', description: 'No service worker on the dev server: the half with a worker in control runs on the build' });
@@ -839,7 +838,7 @@ test('laptop: Share in Explore and Copy link in a lesson put the expected addres
   // chord's 3rd, so D/F♯ opens as D major in first inversion and the link
   // carries it so (review of b94d761, item 7).
   await page.goto('/?key=F%23&scale=natural_minor&chord=D%2FF%23&inst=piano');
-  await expect(title(page)).toHaveText('D major', { timeout: 15_000 });
+  await expect(title(page)).toHaveText('D/F♯⌄', { timeout: 15_000 });
   await expect(page.locator('.ft-variants')).toContainText('First inversion');
   await share(page);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/?key=F%23&scale=natural_minor&chord=D&inst=piano&inv=1`);
