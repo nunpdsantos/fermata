@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import { tone } from '../music';
-import { showPath } from '../session';
+import { openExplore } from '../session';
 import { useWords } from '../words';
 import { HIGH, LOW, moveTo, OCTAVE, PAIRS, speed, TUNE, wavePath, type Move } from './highLow';
 import { Actions, Instrument, LessonFrame, Page, type StepProps } from './parts';
@@ -598,7 +598,7 @@ function Use({ player, done }: StepProps) {
             className="ft-link"
             onClick={() => {
               finishLesson();
-              showPath('explore');
+              openExplore();
             }}
           >
             {w('Explore on your own', 'Explorar por tua conta', 'Explorar por tu cuenta')}{' '}

@@ -3,16 +3,26 @@ import { COUNT, HAND } from '../lesson/harmony';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
 import { usePlayer, type Player } from '../lesson/usePlayer';
 import { chordSymbol, fromSymbol, midi, tone } from '../music';
-import { setStudio } from '../session';
+import { Explain } from '../Explain';
+import { explainedPlay } from '../explained';
+import { openExplore, setStudio, toExplore, useStudio } from '../session';
 import { useAppStore } from '../../state/store';
 import { useWords } from '../words';
 import { qualityName } from '../../utils/qualityName';
 import { BAND, BAND_BPM, FIVE, OWN, SONG_LENGTH } from './band';
-import { showFree, useFront } from './front';
+import { useFront } from './front';
 import './front.css';
 
 const written = (symbol: string) => chordSymbol(fromSymbol(symbol).actual);
 
+function Why() {
+  const { w } = useWords();
+  return (
+    <button className="ft-link" onClick={() => setStudio({ panel: 'explain' })}>
+      {w('Explain this', 'Explicar', 'Explícame')} <span aria-hidden="true">→</span>
+    </button>
+  );
+}
 /** A band going round four chords, and the five notes to make something up with over it. */
 function Along({ player }: { player: Player }) {
   const { w, noteName } = useWords();
@@ -26,7 +36,8 @@ function Along({ player }: { player: Player }) {
   const five = Array.from({ length: 37 }, (_, i) => low + i).filter((n) => FIVE.includes(n % 12));
   return (
     <Page
-      label={w('Play along', 'Toca com a banda', 'Toca con la banda')}
+      back={toExplore}
+      corner={<Why />}
       title={
         counting
           ? w('Ready…', 'Prepara-te…', 'Prepárate…')
@@ -104,7 +115,8 @@ function Chords({ player }: { player: Player }) {
   }
   return (
     <Page
-      label={w('Chords', 'Acordes', 'Acordes')}
+      back={toExplore}
+      corner={<Why />}
       title={
         chord
           ? noteLabel(chord.root) + ' ' + qualityName(chord.quality, lang).toLocaleLowerCase()
@@ -166,33 +178,32 @@ function Chords({ player }: { player: Player }) {
   );
 }
 
-/** Explore, first: two things to do and no words to know. Everything else is behind "All tools". */
+/** Explore, to play: two things to do and no words to know. */
 export default function Playground() {
-  const { w } = useWords();
+  const words = useWords();
+  const { w } = words;
   const player = usePlayer();
-  const chords = useFront((s) => s.free === 'chords');
-  const go = (to: 'along' | 'chords') => {
+  const free = useStudio((s) => s.free) ?? 'along';
+  const explain = useStudio((s) => s.panel === 'explain');
+  const chords = free === 'chords';
+  const band = w('Band', 'Banda', 'Banda');
+  const song = w('Your song', 'A tua canção', 'Tu canción');
+  const go = (to: typeof free) => {
     player.stop();
-    showFree(to);
+    openExplore(to);
   };
   return (
     <div className="ft-frame ft-lesson ft-front" data-step={chords ? 'chords' : 'along'}>
       <div className="ft-scroll">{chords ? <Chords player={player} /> : <Along player={player} />}</div>
       <nav className="ft-topics" aria-label={w('Explore', 'Explorar', 'Explorar')}>
         <button aria-pressed={!chords} onClick={() => go('along')}>
-          {w('Band', 'Banda', 'Banda')}
+          {band}
         </button>
         <button aria-pressed={chords} onClick={() => go('chords')}>
-          {w('Chords', 'Acordes', 'Acordes')}
-        </button>
-        <button onClick={() => useAppStore.getState().setView('learn')}>
-          {w('Theory', 'Teoria', 'Teoría')}
-        </button>
-        <button onClick={() => useAppStore.getState().setView('drill')}>Quiz</button>
-        <button onClick={() => setStudio({ tools: true })}>
-          {w('All tools', 'Tudo', 'Todo')} <span aria-hidden="true">›</span>
+          {song}
         </button>
       </nav>
+      {explain && <Explain name={chords ? song : band} text={explainedPlay(words, free)} />}
       <Voice player={player} />
     </div>
   );

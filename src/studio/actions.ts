@@ -1,8 +1,9 @@
 import { useAppStore } from '../state/store';
-import { setStudio, showTopic, useStudio } from './session';
+import { setStudio, showTopic, useStudio, type Subject } from './session';
 import { interpret } from './music';
 import type { Chord, Note, ScaleType } from '../core/types/music';
 import {
+  keyChords,
   panelKeyFor,
   readChords,
   scaleForKey,
@@ -14,6 +15,7 @@ import { cancelScheduledAudio } from '../core/services/audio';
 import { MODULE_INDEX } from '../data/moduleIndex';
 import { getPitchClass } from '../core/constants/notes';
 import { buildChord } from '../core/constants/chords';
+import { DEFAULT_BEATS, DEFAULT_BPM } from '../state/progressionSave';
 
 export function selectChord(c: Chord, inv = 0, variant = 0) {
   stopLoop();
@@ -28,6 +30,23 @@ export function selectScale(root: Note, scale: ScaleType) {
   app.setKey(root);
   app.setScale(scale);
   setStudio({ panel: null, range: null });
+}
+export const EXAMPLE = { chords: ['C', 'G', 'Am', 'F'], beats: DEFAULT_BEATS, bpm: DEFAULT_BPM };
+/** One of Explore's subjects, ready to be looked at: with no progression yet, one in the key on screen. */
+export function openSubject(topic: Subject) {
+  const { selectedKey, selectedScale, progression, setProgression } = useAppStore.getState();
+  const { key } = panelKeyFor(selectedKey, selectedScale);
+  if (topic === 'progressions' && !progression) {
+    const diatonic = keyChords(key);
+    const chords = [0, 4, 5, 3].map((i) => symbolFor(diatonic[i].chord));
+    if (chords.every((x): x is string => !!x)) {
+      setProgression({ ...EXAMPLE, chords });
+      setStudio({ made: chords.join(' ') });
+    }
+  }
+  if (topic === 'keys' && !['major', 'natural_minor'].includes(selectedScale))
+    selectScale(key.root, key.mode === 'minor' ? 'natural_minor' : 'major');
+  showTopic(topic);
 }
 export function launchLesson(id: string) {
   const m = MODULE_INDEX.find((x) => x.id === id);

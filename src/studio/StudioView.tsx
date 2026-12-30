@@ -8,7 +8,6 @@ import { useAppStore } from '../state/store';
 import { receiveSelection } from './actions';
 import {
   closePractice,
-  openHome,
   showCourse,
   showDrills,
   showNames,
@@ -35,7 +34,7 @@ import {
   type RhythmStep,
   type SingStep,
 } from './practice/skills';
-import { setStudio, useStudio } from './session';
+import { setStudio, showPath, toExplore, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
 
@@ -153,6 +152,7 @@ function Practising() {
   );
 }
 const Playground = lazy(() => import('./front/Playground'));
+const Everything = lazy(() => import('./front/Everything'));
 
 /** The button that led here is gone: the keyboard, and a screen reader, go on from the new screen's title. */
 function Arrived() {
@@ -163,7 +163,7 @@ function Arrived() {
   return null;
 }
 
-/** Studio's screen: in Learn home and what it opens (the course, a skill, a lesson, a song), in Explore something to play, or every tool. */
+/** Studio's screen: in Learn home and what it opens (the course, a skill, a lesson, a song), in Explore its first page and what that opens. */
 export default function StudioView() {
   const instrument = useAppStore((s) => s.instrument);
   const open = useLesson((s) => s.open);
@@ -178,6 +178,7 @@ export default function StudioView() {
   const placing = useFront((s) => s.placing);
   const path = useStudio((s) => s.path);
   const tools = useStudio((s) => s.tools);
+  const free = useStudio((s) => s.free);
   const kept = useStudio((s) => s.kept);
   const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
@@ -186,21 +187,26 @@ export default function StudioView() {
     return () => useBareNeck.setState({ bare: false });
   }, [path]);
   // A phone's Back: the map of the course and the steps of a skill lie over home, the lessons by name over either.
-  useBackLayer(path === 'learn' && course, () => showCourse(false));
-  useBackLayer(path === 'learn' && drills, () => showDrills(false));
-  useBackLayer(path === 'learn' && !!skill, () => showSkill(null));
-  useBackLayer(path === 'learn' && names, () => showNames(false));
-  // What was opened from there goes back there; every tool to the simple Explore, or to home if that opened it.
-  useBackLayer(path === 'learn' && !!open, closeLesson);
-  useBackLayer(path === 'learn' && !open && !!practice, closePractice);
-  useBackLayer(path === 'learn' && !open && tune && past, () => showTune(false));
+  // It is all still there under Explore, when that was opened over it.
+  const learn = path === 'learn' || map;
+  useBackLayer(learn && course, () => showCourse(false));
+  useBackLayer(learn && drills, () => showDrills(false));
+  useBackLayer(learn && !!skill, () => showSkill(null));
+  useBackLayer(learn && names, () => showNames(false));
+  // What was opened from there goes back there.
+  useBackLayer(learn && !!open, closeLesson);
+  useBackLayer(learn && !open && !!practice, closePractice);
+  useBackLayer(learn && !open && tune && past, () => showTune(false));
   // "Find my level", back to the first tune or to home, wherever it was asked for.
-  useBackLayer(path === 'learn' && placing, () => showPlacing(false));
+  useBackLayer(learn && placing, () => showPlacing(false));
   // From a song to the list of them, and from the list home.
-  useBackLayer(path === 'learn' && !open && !!song, () => showSong(null));
-  useBackLayer(path === 'learn' && !open && !!song && song !== 'list', () => showSong('list'));
-  useBackLayer(path !== 'learn' && map, openHome);
-  useBackLayer(path !== 'learn' && tools && !kept, () => setStudio({ tools: false, path: 'explore' }));
+  useBackLayer(learn && !open && !!song, () => showSong(null));
+  useBackLayer(learn && !open && !!song && song !== 'list', () => showSong('list'));
+  // From Explore to what was on before it, from what it opens to its first page, and from a question to what it is about.
+  useBackLayer(path !== 'learn' && map, () => showPath('learn'));
+  useBackLayer(path !== 'learn' && !!free, toExplore);
+  useBackLayer(path !== 'learn' && tools && !kept, toExplore);
+  useBackLayer(path === 'try', () => showPath('explore'));
   useEffect(() => {
     if (kept && !tools) setStudio({ kept: false });
   }, [kept, tools]);
@@ -226,10 +232,15 @@ export default function StudioView() {
                         ? Path
                         : Home
       : path === 'explore' && !tools
-        ? Playground
+        ? free
+          ? Playground
+          : Everything
         : null;
-  /** Something is played there: home and the lists cannot use a note, and the microphone is on only for playing. */
-  const playing = path !== 'learn' || !!open || !!practice || placing || tune || (!!song && song !== 'list');
+  /** Something is played there: home, the lists and Explore's first page cannot use a note, and the microphone is on only for playing. */
+  const playing =
+    path === 'learn'
+      ? !!open || !!practice || placing || tune || (!!song && song !== 'list')
+      : Screen !== Everything;
   useEffect(() => {
     if (!playing) micOff();
   }, [playing]);

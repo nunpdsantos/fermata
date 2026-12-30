@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { allTools, exploreDoor } from './helpers/studioLessons';
 
 /**
  * Tall phones (24 December 2026; the owner's own, 412 × 778 inside another
@@ -121,7 +122,7 @@ for (const guitar of [false, true])
       );
       const page = await context.newPage();
       await page.goto('/');
-      await page.locator('#tab-explore').click();
+      await allTools(page);
       for (const topic of ['Notes', 'Chords', 'Scales', 'Progressions']) {
         await page.locator('.ft-topics button', { hasText: topic }).click();
         const board = page.locator(guitar ? '.ft-guitar' : '.ft-piano');
@@ -163,9 +164,9 @@ test('the offer to install never covers a screen of Studio', async ({ browser })
   await expect(page.locator('.ft-tally')).toHaveText('1 / 15');
   await expect(offer).toHaveCount(0);
   await page.locator('#tab-explore').click();
-  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'along');
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'explore');
   await expect(offer).toHaveCount(0);
-  await page.locator('.ft-topics button').last().click();
+  await exploreDoor(page, 'chords').click();
   await expect(page.getByTestId('studio-title')).toBeVisible();
   await expect(offer).toHaveCount(0);
   await context.close();

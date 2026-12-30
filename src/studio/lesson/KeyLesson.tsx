@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getPitchClass as pc } from '../../core/constants/notes';
 import { requestProgression } from '../../state/progressionRequest';
 import { chordSymbol, fromSymbol, midi, stepNotes, type Voicing } from '../music';
-import { setStudio, showPath } from '../session';
+import { showInExplore } from '../session';
 import { useWords } from '../words';
 import {
   brought,
@@ -490,9 +490,8 @@ function Use({ player, done }: StepProps) {
               className="ft-link"
               onClick={() => {
                 requestProgression({ chords: LINE, bpm: TEMPO });
-                setStudio({ tools: true });
                 finishLesson();
-                showPath('explore');
+                showInExplore('progressions');
               }}
             >
               {w('Open the song in Explore', 'Abrir a canção em Explorar', 'Abrir la canción en Explorar')}{' '}

@@ -161,14 +161,24 @@
         await until(() => document.querySelector('.ft-lesson').dataset.step !== was, `the screen after ${was}`);
       }
     },
-    async along() {
+    async explore() {
       document.querySelector('#tab-explore').click();
+      await shown('.ft-front[data-step="explore"]');
+    },
+    async along() {
+      await ACTS.explore();
+      all('.ft-doors button')[0].click();
       await shown('.ft-front[data-step="along"]');
     },
     async chords() {
-      await ACTS.along();
-      all('.ft-topics button')[1].click();
+      await ACTS.explore();
+      all('.ft-doors button')[1].click();
       await shown('.ft-front[data-step="chords"]');
+    },
+    async why() {
+      await ACTS.along();
+      all('.ft-context .ft-link').at(-1).click();
+      await shown('.ft-explain');
     },
   };
 

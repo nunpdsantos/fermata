@@ -2,7 +2,7 @@ import { useInstall } from '../../hooks/usePWA';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
-import { exploreFromMap } from '../session';
+import { openExplore } from '../session';
 import { useWords } from '../words';
 import {
   offerChords,
@@ -33,11 +33,28 @@ export default function Home() {
   const players = useForPlayers();
   const install = useInstall();
   useFilled();
-  const doors: readonly [string, () => void][] = [
-    [w('Lessons', 'Aulas', 'Lecciones'), () => showCourse(true)],
-    [w('Exercises', 'Exercícios', 'Ejercicios'), () => showDrills(true)],
-    [w('Songs', 'Canções', 'Canciones'), () => showSong('list')],
-    [w('Explore', 'Explorar', 'Explorar'), () => exploreFromMap(false)],
+  /** What each is for: a tall enough screen says it under the name. */
+  const doors: readonly [string, string, () => void][] = [
+    [
+      w('Lessons', 'Aulas', 'Lecciones'),
+      w('The course, step by step', 'O curso, passo a passo', 'El curso, paso a paso'),
+      () => showCourse(true),
+    ],
+    [
+      w('Exercises', 'Exercícios', 'Ejercicios'),
+      w('One skill at a time', 'Uma coisa de cada vez', 'Una cosa cada vez'),
+      () => showDrills(true),
+    ],
+    [
+      w('Songs', 'Canções', 'Canciones'),
+      w('Pieces to play', 'Peças para tocar', 'Piezas para tocar'),
+      () => showSong('list'),
+    ],
+    [
+      w('Explore', 'Explorar', 'Explorar'),
+      w('Chords, scales, a band', 'Acordes, escalas, uma banda', 'Acordes, escalas, una banda'),
+      () => openExplore(),
+    ],
   ];
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="home">
@@ -48,9 +65,10 @@ export default function Home() {
             className="ft-more"
             aria-label={w('More to explore', 'Mais para explorar', 'Más para explorar')}
           >
-            {doors.map(([label, go]) => (
+            {doors.map(([label, what, go]) => (
               <button key={label} onClick={go}>
                 {label}
+                <small className="ft-what">{what}</small>
               </button>
             ))}
             {install && (

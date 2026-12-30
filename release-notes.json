@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 50,
+      "date": "2026-12-30",
+      "critical": false,
+      "notes": {
+        "en": "Easier to find your way: Explore opens on one page with everything in it, every page has a Back button, and \"Explain this\" is always there.",
+        "pt": "Mais fácil de te orientares: o Explorar abre numa página com tudo, todas as páginas têm um botão Voltar, e há sempre um «Explicar».",
+        "es": "Más fácil orientarte: Explorar se abre en una página con todo, cada página tiene un botón Atrás, y siempre está «Explícame»."
+      }
+    },
+    {
       "release": 49,
       "date": "2026-12-30",
       "critical": false,

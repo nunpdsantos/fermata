@@ -43,6 +43,7 @@ import {
   readingInForce,
 } from '../services/drillFollow';
 import { sessionHasNothing } from '../services/drillSession';
+import { BackBar } from '../studio/Back';
 import { studio } from '../studio/session';
 import { courseLessonOpening, isCourseLesson, nextInCourse, readCourseLessons, withCourse } from '../data/courseUnlocks';
 import type { FollowInfo } from '../components/drill/FollowLessons';
@@ -229,7 +230,9 @@ export function DrillView() {
     : subScreen === null && sessionWork ? (to) => (to.v === 'drill' ? null : t('backNav.drillKept')) : null);
 
   return (
-    <div className="flex-1 overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
+    <>
+    {studio && !subScreen && <BackBar />}
+    <div className="flex-1 min-h-0 overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
       <h1 className="sr-only">{studio ? 'Quiz' : t('nav.drill')}</h1>
       {/* min-h-full + flex: on a phone the running question fills the screen so
           its answers can sit in the thumb zone (D-26). */}
@@ -317,6 +320,7 @@ export function DrillView() {
         )}
       </div>
     </div>
+    </>
   );
 }
 

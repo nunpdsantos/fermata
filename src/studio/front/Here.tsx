@@ -1,11 +1,11 @@
 import { LESSONS } from '../lesson/place';
 import { READY, REVIEWS } from '../practice/skills';
+import { openExplore } from '../session';
 import { useWords } from '../words';
 import { COURSE, lessonsIn, levelAfter, LEVELS } from './course';
 import {
   begin,
   openPractice,
-  play,
   showGrade,
   showLevel,
   toTitle,
@@ -45,7 +45,7 @@ export function Here({ picked }: { picked: number | null }) {
     if (further !== undefined) showLevel(further);
     else if (review) return openPractice(review.id);
     else if (up) showGrade(up, true);
-    else return play('along');
+    else return openExplore('along');
     toTitle();
   };
   return (

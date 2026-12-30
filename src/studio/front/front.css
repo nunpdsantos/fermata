@@ -356,6 +356,67 @@
   font-size: max(13px, 0.8125rem);
   font-weight: 450;
 }
+/* What a door of home is for: only where there is room to spare. */
+.ft-more .ft-what {
+  color: var(--ft-dim);
+  line-height: 1.25;
+}
+.ft-more button:has(.ft-what) {
+  padding: 7px 8px;
+}
+@media (max-height: 760px) {
+  .ft-more .ft-what {
+    display: none;
+  }
+}
+/* Explore's first page: everything there is, a door for each. */
+.ft-front[data-step='explore'] .ft-page {
+  display: block;
+  width: min(100%, 900px);
+  margin-inline: auto;
+  padding-top: 14px;
+}
+.ft-front[data-step='explore'] h2 {
+  margin: 16px 0 8px;
+  color: var(--ft-fire);
+  font-size: max(13px, 0.8125rem);
+  font-weight: 740;
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.ft-doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr));
+  gap: 8px;
+}
+/* Two, six and four of them: whole rows on a wide screen. */
+@media (min-width: 641px) {
+  .ft-doors {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ft-doors:not(:has(:nth-child(5))):has(> :nth-child(4)) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.ft-doors button {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-rule) 48%, var(--bg));
+  color: var(--text);
+  font-size: max(16px, 1rem);
+  font-weight: 640;
+  line-height: 1.25;
+  text-align: left;
+}
+.ft-doors small {
+  color: var(--ft-dim);
+  font-size: max(14px, 0.875rem);
+  font-weight: 450;
+}
 /* "Find my level": how somebody plays, a door for each way; and what is in the grade it ends with. */
 .ft-ways {
   display: grid;

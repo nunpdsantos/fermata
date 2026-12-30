@@ -5,7 +5,7 @@ import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, followLessons, openLesson, partOf, useLesson } from '../lesson/place';
-import { exploreFromMap, showPath, useStudio } from '../session';
+import { showPath, useStudio } from '../session';
 import {
   GRADES,
   ofInstrument,
@@ -50,8 +50,7 @@ import {
 /**
  * Studio's way in, for everybody since release 24 (24 December 2026): a first
  * tune instead of a question; then, since release 27, home: since release 43
- * three or four things for today and the doors to everything else; and an
- * Explore with two things in it. The full Explore stays behind "All tools". `/?try=start`,
+ * three or four things for today and the doors to everything else. `/?try=start`,
  * the testers' link from before that, opens Learn.
  */
 interface Front {
@@ -93,8 +92,6 @@ interface Front {
   chords: number | null;
   /** The lesson or the step just done: its note fills in as the learner comes back. */
   filled: Lesson['open'] | PracticeId | null;
-  /** What the simple Explore shows. */
-  free: 'along' | 'chords';
   /** The learner's own song there, kept; and the chord on the instrument, for as long as the app is open. */
   mine: readonly string[];
   shown: string | null;
@@ -174,7 +171,6 @@ function initial(): Front {
     note: 0,
     chords: null,
     filled: null,
-    free: 'along',
     mine: [],
     shown: null,
     known: [],
@@ -525,7 +521,6 @@ const HOME = {
   drills: false,
   placing: false,
 } as const;
-export const showFree = (free: Front['free']) => useFront.setState({ free });
 /** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
 function arrive() {
   const { open, at } = useLesson.getState();
@@ -656,10 +651,6 @@ export function concertDue(grade: Grade) {
 }
 /** The button pressed is gone, or says something else: the keyboard goes on from the title. */
 export const toTitle = () => document.querySelector<HTMLElement>('.ft-front h1')?.focus();
-export const play = (free: 'along' | 'chords') => {
-  showFree(free);
-  exploreFromMap(false);
-};
 /**
  * What was just finished, for the screens that show it, until the one it was
  * shown on has gone. In development React takes every new screen away and puts

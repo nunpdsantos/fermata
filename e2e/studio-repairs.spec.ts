@@ -1,5 +1,5 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { allTools, tryIt } from './helpers/studioLessons';
+import { allTools, exploreDoor, tryIt } from './helpers/studioLessons';
 
 /**
  * Studio's repairs of 22 December 2026, each as a visitor meets it: the way back to an open lesson, a phone held sideways, replies that
@@ -26,14 +26,14 @@ test('Back returns to the lesson Explore was opened from; "Home" is home, with t
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await allTools(page);
   await expect(page.locator('.ft-guitar')).toBeVisible();
-  // Through the simple Explore, as it was opened.
+  // Through Explore's first page, as it was opened.
   await page.goBack();
   await page.goBack();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await page.locator('#tab-home').tap();
   await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'home');
-  await page.locator('.ft-more').getByRole('button', { name: 'Explore' }).tap();
-  await page.locator('.ft-topics').getByRole('button', { name: 'Theory' }).tap();
+  await page.locator('.ft-more').getByRole('button', { name: /^Explore/ }).tap();
+  await exploreDoor(page, 'theory').tap();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await context.close();
 });

@@ -2,6 +2,7 @@ import type { SearchResult } from '../../components/navigation/quickSearchResult
 import type { NaturalNote } from '../../core/types/music';
 import { solfegeName } from '../../i18n/solfege';
 import { useAppStore } from '../../state/store';
+import { openExplore } from '../session';
 import { SKILLS } from '../practice/skills';
 import type { Said } from './course';
 import { findInCourse, type Found } from './find';
@@ -9,7 +10,6 @@ import {
   begin,
   openHome,
   openPractice,
-  play,
   showDrills,
   showNames,
   showPlacing,
@@ -30,7 +30,7 @@ function open(found: Found) {
   else if (found.id === 'level') showPlacing(true);
   else if (found.id === 'theory' || found.id === 'quiz')
     useAppStore.getState().setView(found.id === 'quiz' ? 'drill' : 'learn');
-  else play(found.id === 'band' ? 'along' : 'chords');
+  else openExplore(found.id === 'band' ? 'along' : 'chords');
   // The search is gone: the keyboard goes on from the new screen's title.
   setTimeout(() => {
     if (document.activeElement === document.body)

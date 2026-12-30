@@ -254,6 +254,8 @@ export function QuickSearch() {
       if(studio && (r.type==='Chord'||r.type==='Scale'||r.type==='Key')){
         showTopic(r.type==='Chord'?'chords':r.type==='Key'?'keys':'scales');
         setStudio({path:'explore',variant:0,tools:true});
+        // Found from a theory lesson or the Quiz: a phone's Back returns there.
+        if(before!=='explore') setStudio({map:false});
       }
       setQuickSearchOpen(false);
       setQuery('');

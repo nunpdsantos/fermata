@@ -68,21 +68,22 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
   };
   return { context, page, look, errors, low: how === 'guitar' ? 48 : 60 };
 }
-/** Explore with every tool, from any screen: a newcomer's Explore opens on the simple one. */
-export async function allTools(page: Page) {
+/** The doors of Explore's first page (src/studio/front/Everything.tsx), in order. */
+export const DOORS = ['band', 'song', 'notes', 'intervals', 'chords', 'scales', 'keys', 'progressions', 'theory', 'quiz', 'tuner', 'metronome'] as const;
+export const exploreDoor = (page: Page, name: (typeof DOORS)[number]) => page.locator('.ft-doors button').nth(DOORS.indexOf(name));
+/** One of Explore's tools, from any screen: its tab always opens the first page. */
+export async function allTools(page: Page, tool: 'notes' | 'intervals' | 'chords' | 'scales' | 'keys' | 'progressions' = 'chords') {
   await page.locator('#tab-explore').click();
-  const title = page.getByTestId('studio-title');
-  const all = page.locator('.ft-front .ft-topics button').last();
-  await expect(title.or(all)).toBeVisible();
-  if (await all.isVisible()) await all.click();
-  await expect(title).toBeVisible();
+  await exploreDoor(page, tool).click();
+  await expect(page.getByTestId('studio-title')).toBeVisible();
 }
-/** The question about what is on the instrument: "Explain this", then "Try it". */
+/** "Explain this", on any page of Explore. */
+export const explain = (page: Page) => page.locator('.ft-context .ft-link').last();
+/** The question about what is on the instrument: "Explain this", then the question. */
 export async function tryIt(page: Page) {
   await allTools(page);
-  await page.locator('.ft-context .ft-link').click();
-  await expect(page.locator('.ft-frame')).toHaveAttribute('data-path', 'explain');
-  await page.locator('.ft-links button').last().click();
+  await explain(page).click();
+  await page.getByTestId('studio-explain').getByRole('button', { name: /question|pergunta|pregunta/ }).click();
   await expect(page.locator('.ft-frame')).toHaveAttribute('data-path', 'try');
 }
 export type Visit = Awaited<ReturnType<typeof visit>>;
