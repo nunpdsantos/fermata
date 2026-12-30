@@ -402,8 +402,9 @@ for (const v of [PHONE, LAPTOP]) {
     expect(seen.learnButtons.map((b) => b[2]).slice(2)).toEqual(main.learnButtons.map((b) => b[2]).slice(1));
     // Level 1: as on main (its counts included).
     expect(seen.level1).toEqual(renamed(main.level1));
-    // The Quiz: as on main, no "follows" wording, below the way back and its heading.
-    expect(seen.drill).toEqual(['‹', 'Voltar', 'Quiz', ...main.drill]);
+    // The Quiz: as on main, no "follows" wording, below the way back and its heading (on a phone the way back
+    // stands on the counter's line, after the heading).
+    expect(seen.drill).toEqual([...(v === PHONE ? ['Quiz', '‹', 'Voltar'] : ['‹', 'Voltar', 'Quiz']), ...main.drill]);
     expect(seen.drill.join(' ')).not.toMatch(/segue as tuas aulas|Seguir as minhas aulas|Follow my lessons/);
     // Not greeted as somebody new; his neck; no capo.
     await expect(page.locator('.ft-front')).toHaveCount(0);
