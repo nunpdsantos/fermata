@@ -621,8 +621,9 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
         const { context, page, chunkUrl, arrive } = await held(browser);
         const log: string[] = [];
         if (code === 'loaded') {
-          // The reference: the code fetched and drawn first (Ctrl+K is no user activation: no entry), closed.
-          await page.keyboard.press('Control+k');
+          // The reference: the code fetched and drawn first by a key nobody pressed (it leaves no entry;
+          // a real Ctrl+K does since release 53, and the counts below would be one apart), closed.
+          await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })));
           await arrive();
           await expect(dialogOf(page).locator('input')).toBeFocused();
           await page.keyboard.press('Escape');
