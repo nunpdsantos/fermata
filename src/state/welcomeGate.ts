@@ -1,11 +1,8 @@
 import { create } from 'zustand';
 
 /**
- * The first-visit gate. Since wave 1 (2026-11-10) it opens the START SCREEN
- * (components/start/), a page of its own in place of the app, with three
- * doors (state/startLink.ts) as the only ways out; before that (2026-11-09)
- * it opened a welcome sheet over Explore. Same flag, same rule: shown to
- * someone with NO saved state only, until they act on it; then never again.
+ * The first-visit gate: Studio's welcome (studio/front/), shown to someone
+ * with NO saved state only, until they act on it; then never again.
  *
  * Why a boot snapshot: every persisted store writes on its first `set`, and
  * App's boot `setView` writes `music-theory-app` on the very first load. So
@@ -97,13 +94,13 @@ export function shouldShowWelcome(storage: ReadableStorage): boolean {
   if (flag === 'seen') return false;
   // 'pending' survives a reload or a closed tab — but not real use since
   // (after a shared-link visit, the app was used without a door): that
-  // visitor is a returning learner now and never gets the start screen.
+  // visitor is a returning learner now and never gets the welcome.
   if (flag === 'pending') return !hasLearningData(storage);
   return !hasSavedAppData(storage);
 }
 
 interface WelcomeState {
-  /** The sheet is up. */
+  /** The welcome is up. */
   open: boolean;
   /** The welcome was shown in this page (the offline-ready notice is skipped — PWAPrompts). */
   shownThisPage: boolean;

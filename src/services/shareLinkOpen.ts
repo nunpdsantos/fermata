@@ -18,16 +18,11 @@
  *     "Open" — nothing opens by itself. Choosing
  *     Open when work has started again waits again. The held link lives in
  *     this page only (the address bar was already cleaned): a reload drops it.
- *     The tour playing counts here as work does (`busy`): its end puts back
- *     what it found, which would undo a link applied under it, so a link
- *     arriving, or "Open" tapped, while it plays waits for its end (the tour
- *     clears its request last, after putting things back: services/tour/
- *     session.ts `finish`).
  *  3. It never pulls the learner back: one who, while the link was not yet
  *     applied (the work area showed the loading sign), went elsewhere or
  *     chose anything the link would set is offered the link with "Open"
  *     (App.tsx watches; asked at the moment of applying, after every wait).
- *     Work in progress (or the tour) comes first: then the link is held, and
+ *     Work in progress comes first: then the link is held, and
  *     offered with "Open" once that is over, which keeps both rules.
  */
 import i18n from '../i18n/index.ts';
@@ -154,7 +149,7 @@ function offerReady(target: ShareTarget): void {
   });
 }
 
-/** "Open" on the offer: apply, unless work has started again or the tour plays — then wait again. */
+/** "Open" on the offer: apply, unless work has started again — then wait again. */
 export function openNowOrWait(target: ShareTarget): void {
   if (busy()) offerWhenFree(target);
   else applyShareTarget(target);
@@ -184,8 +179,8 @@ export async function openShareLink(raw: RawShareParams | null, asTyped?: RawSha
   // A lesson's title in the learner's language, for the toasts (English if
   // that index cannot load).
   if (target.lesson) await loadModuleIndex(i18n.language || 'en').catch(() => null);
-  // Asked once, now (it also ends App's watch). Work in progress or the tour
-  // wins over it: held, then offered with "Open" once over (rules 2 and 3).
+  // Asked once, now (it also ends App's watch). Work in progress wins
+  // over it: held, then offered with "Open" once over (rules 2 and 3).
   const elsewhere = moved?.();
   if (busy()) {
     offerWhenFree(target);

@@ -23,7 +23,7 @@ import { focusableIn } from '../ui/focus.ts';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** A first guess at the bar's width on a tablet / laptop, before it has been drawn (it is as wide as its controls). */
 const BAR_MAX_WIDTH = 720;
-/** Below this the bar takes the window's width (less the gutters), as the tour's does on a phone. */
+/** Below this the bar takes the window's width (less the gutters). */
 const PHONE_QUERY = '(max-width: 639px)';
 /** From this width the visible labels show (metronome.css hides them below 900 px). */
 const LABELS_QUERY = '(min-width: 900px)';
@@ -101,8 +101,8 @@ function shownBox(selector: string, vh: number): Box | null {
 
 /**
  * Where the bar goes, measured every frame while it shows (the dock moves, a
- * check's answers come and go, a chord's detail opens) — as the tour's bar
- * is. It keeps the last size each form was drawn at, per window width.
+ * check's answers come and go). It keeps the last size each form was drawn
+ * at, per window width.
  */
 function usePlacement(barRef: React.RefObject<HTMLElement | null>): MetronomePlace | null {
   const [place, setPlace] = useState<MetronomePlace | null>(null);
@@ -123,9 +123,7 @@ function usePlacement(barRef: React.RefObject<HTMLElement | null>): MetronomePla
       if (full || small) {
         const topBar = document.querySelector('.app-topbar')?.getBoundingClientRect();
         const dock = document.querySelector('[data-testid="instrument-dock"]')?.getBoundingClientRect();
-        const hint = document.querySelector('[data-testid="start-hint"]')?.getBoundingClientRect();
         const answers = shownBox('[data-testid="check-answer-zone"]', vh);
-        const detail = shownBox('[data-testid="chord-detail"]', vh);
         const cap = (w: number) => Math.min(w, vw - 2 * GUTTER);
         // Before a form has been drawn at this width: a guess that errs on the large side.
         const fullSize = full ?? { w: cap(BAR_MAX_WIDTH), h: (small?.h ?? 52) * 2 };
@@ -144,14 +142,12 @@ function usePlacement(barRef: React.RefObject<HTMLElement | null>): MetronomePla
         const next = placeMetronome({
           viewport: { width: vw, height: vh },
           topBarBottom: panel ? 0 : topBar?.bottom ?? 0,
-          topClear: !panel && hint && hint.height > 0 ? hint.bottom : undefined,
           floor: floorAt,
           fullWidth: cap(fullSize.w),
           fullHeight: fullSize.h,
           compactWidth: cap(smallSize.w),
           compactHeight: smallSize.h,
           hard: [...(answers && !panel ? [answers] : []), ...(panel && !bottomSheet ? [toBox(panel)] : [])],
-          soft: detail && !panel ? [detail] : [],
           topBarSpans: panel ? [] : topBarSpans(),
           sheetHeadingSpans: panelEl ? sheetHeadingSpans(panelEl) : [],
         });

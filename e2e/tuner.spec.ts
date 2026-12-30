@@ -1,5 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { launchWithFakeMic, micContext, micFixture, RECORD_STREAMS, tapMicOn, turnOnMic } from './helpers/micFixtures';
+import { DRAWN_UP, goTo } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
 
 /**
  * Wave 3, brief T, and the one microphone switch (brief U): the microphone,
@@ -9,14 +11,14 @@ import { launchWithFakeMic, micContext, micFixture, RECORD_STREAMS, tapMicOn, tu
  * headers, so the microphone opens there under the production
  * Permissions-Policy, `microphone=(self)`).
  *
- *  - The guitar's "Tune", the switch at the tuner's top: the low E a little
- *    flat is named E, string 6, "flat", "tighten"; in tune reads "In tune".
- *    "⋯" → Tuner works too.
+ *  - "⋯" → Tuner, the switch at the tuner's top: the low E a little flat is
+ *    named E, string 6, "flat", "tighten"; in tune reads "In tune". The
+ *    guitar's "Tune" in the theory lessons opens it too.
  *  - The auto-off table, each row ending with no live track (asserted on the
  *    tracks themselves) and, where there is one, a true sentence: the view
- *    changed, the page hidden, the tuner closed over Drill, the tour asked
- *    for, three minutes with no note (the page's clock advanced), refused,
- *    missing, busy, unplugged.
+ *    changed, the page hidden, the tuner closed over the Quiz, three minutes
+ *    with no note (the page's clock advanced), refused, missing, busy,
+ *    unplugged.
  *  - The switch in a real chord_build check: C, E and G played one at a
  *    time are EMITTED (services/externalNotes.ts) and, through the one
  *    listener (stream K), fill the answer.
@@ -31,7 +33,7 @@ const C_E_G = micFixture('c-e-g', [
 ]);
 
 const SAVE = (instrument: 'guitar' | 'piano', lastView: 'explore' | 'learn') =>
-  JSON.stringify({ state: { instrument, lastView, language: 'en', themeMode: 'fermata' }, version: 6 });
+  JSON.stringify({ state: { ...DRAWN_UP, instrument, lastView, language: 'en', themeMode: 'fermata' }, version: 6 });
 
 async function openApp(browser: Browser, baseURL: string, instrument: 'guitar' | 'piano', lastView: 'explore' | 'learn' = 'explore', init?: () => void) {
   const context = await micContext(browser, baseURL, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
@@ -45,6 +47,7 @@ async function openApp(browser: Browser, baseURL: string, instrument: 'guitar' |
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#root')).not.toBeEmpty();
+  if (lastView === 'explore') await allTools(page);
   return { context, page };
 }
 
@@ -54,8 +57,9 @@ const tracks = (page: Page) => page.evaluate(() => {
   return { live: all.filter((t) => t.readyState === 'live').length, ended: all.filter((t) => t.readyState === 'ended').length };
 });
 
-async function openTunerFromDock(page: Page) {
-  await page.getByTestId('dock-tune').click();
+async function openTuner(page: Page) {
+  await page.getByRole('button', { name: /^More/ }).click();
+  await page.getByRole('menuitem', { name: 'Tuner' }).click();
   const sheet = page.getByRole('dialog', { name: /^Tuner/ });
   await expect(sheet).toBeVisible();
   return sheet;
@@ -82,14 +86,14 @@ test.describe('the tuner hears the low E string a little flat', () => {
     await browser.close();
   });
 
-  test('Tune → the switch at its top: E, string 6, flat, tighten; closed over Explore it stays on (the top bar says so), the top bar\'s switch turns it off: no track', async ({ baseURL }) => {
+  test('"⋯" → Tuner, the switch at its top: E, string 6, flat, tighten; closed over Explore it stays on (the top bar says so), the top bar\'s switch turns it off: no track', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, 'guitar');
     // On the production build (preview serves vercel.json's headers) the page
     // is served with the policy that lets it use the microphone; the dev
     // server sends no such headers.
     const headers = (await page.request.get('/')).headers();
     if (headers['content-security-policy']) expect(headers['permissions-policy']).toBe('camera=(), microphone=(self), geolocation=()');
-    const sheet = await openTunerFromDock(page);
+    const sheet = await openTuner(page);
     await expect(sheet.getByText('To tell you which note you play and whether it is in tune, Fermatina listens through the microphone; the sound never leaves this device.')).toBeVisible();
     await expect(sheet.getByRole('button', { name: 'Microphone' })).toHaveAttribute('aria-pressed', 'false');
     expect(await tracks(page)).toEqual({ live: 0, ended: 0 });
@@ -125,7 +129,7 @@ test.describe('the tuner hears the low E string a little flat', () => {
 
   test('the page hidden while listening: no track running, and it says so', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, 'guitar');
-    const sheet = await openTunerFromDock(page);
+    const sheet = await openTuner(page);
     await turnOnMic(sheet);
     await hideThePage(page);
     await expect.poll(() => tracks(page)).toEqual({ live: 0, ended: 1 });
@@ -134,11 +138,9 @@ test.describe('the tuner hears the low E string a little flat', () => {
     await context.close();
   });
 
-  test('"⋯" → Tuner with the piano: the note heard, no strings', async ({ baseURL }) => {
+  test('with the piano: the note heard, no strings', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, 'piano');
-    await page.getByRole('button', { name: /^More/ }).click();
-    await page.getByRole('menuitem', { name: 'Tuner' }).click();
-    const sheet = page.getByRole('dialog', { name: /^Tuner/ });
+    const sheet = await openTuner(page);
     await turnOnMic(sheet);
     await expect(sheet.getByTestId('tuner-note')).toHaveText('E', { timeout: 10_000 });
     await expect(sheet.getByTestId('tuner-strings')).toHaveCount(0);
@@ -146,13 +148,13 @@ test.describe('the tuner hears the low E string a little flat', () => {
   });
 
   // ─── The auto-off table (brief U), each row ending with no live track ───
-  test('off: the view changes (Explore → Learn): no sentence, no track', async ({ baseURL }) => {
+  test('off: the view changes (Explore → the theory lessons): no sentence, no track', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, 'piano');
     await turnOnMic(page);
     expect(await tracks(page)).toEqual({ live: 1, ended: 0 });
-    await page.getByRole('tab', { name: 'Learn' }).click();
+    await goTo(page, 'learn');
     await expect.poll(() => tracks(page)).toEqual({ live: 0, ended: 1 });
-    await page.getByRole('tab', { name: 'Explore' }).click();
+    await goTo(page, 'explore');
     await expect(barSwitch(page)).toHaveAttribute('data-state', 'off');
     await expect(page.getByTestId('mic-bar-note')).toHaveCount(0);
     await context.close();
@@ -174,28 +176,16 @@ test.describe('the tuner hears the low E string a little flat', () => {
     await context.close();
   });
 
-  test('off: the tuner closes over Drill (nothing behind it can use a played note): no track; Drill\'s top bar has no switch', async ({ baseURL }) => {
+  test('off: the tuner closes over the Quiz (nothing behind it can use a played note): no track; the Quiz\'s top bar has no switch', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, 'piano');
-    await page.getByRole('tab', { name: 'Drill' }).click();
+    await goTo(page, 'drill');
     await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('mic-switch')).toHaveCount(0);
-    await page.getByRole('button', { name: /^More/ }).click();
-    await page.getByRole('menuitem', { name: 'Tuner' }).click();
-    const sheet = page.getByRole('dialog', { name: /^Tuner/ });
+    const sheet = await openTuner(page);
     await turnOnMic(sheet);
     expect(await tracks(page)).toEqual({ live: 1, ended: 0 });
     await sheet.getByRole('button', { name: 'Close the tuner' }).click();
     await expect.poll(() => tracks(page)).toEqual({ live: 0, ended: 1 });
-    await context.close();
-  });
-
-  test('off: the tour is asked for ("⋯" → Show me around): the switch leaves the bar, no track', async ({ baseURL }) => {
-    const { context, page } = await openApp(browser, baseURL!, 'piano');
-    await turnOnMic(page);
-    await page.getByRole('button', { name: /^More/ }).click();
-    await page.getByRole('menuitem', { name: 'Show me around' }).click();
-    await expect.poll(() => tracks(page)).toEqual({ live: 0, ended: 1 });
-    await expect(page.getByTestId('mic-switch')).toHaveCount(0);
     await context.close();
   });
 
@@ -234,7 +224,7 @@ test.describe('three minutes with no note heard (the page\'s clock advanced)', (
     const page = await context.newPage();
     await page.clock.install();
     await page.goto('/');
-    await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
+    await allTools(page);
     await turnOnMic(page);
     expect(await tracks(page)).toEqual({ live: 1, ended: 0 });
     await page.clock.fastForward('02:58');
@@ -246,7 +236,7 @@ test.describe('three minutes with no note heard (the page\'s clock advanced)', (
     await expect(page.getByTestId('mic-problem')).toHaveText('The microphone turned itself off after three minutes without recognising a note.');
     await expect.poll(() => tracks(page)).toEqual({ live: 0, ended: 1 });
     // Until the next tap: a tap anywhere else closes the line.
-    await page.getByTestId('explore-root').click({ position: { x: 5, y: 5 } });
+    await page.mouse.click(5, 450);
     await expect(page.getByTestId('mic-bar-note')).toHaveCount(0);
     await context.close();
   });
@@ -261,9 +251,10 @@ test.describe('the tuner reads the low E in tune', () => {
     await browser.close();
   });
 
-  test('In tune ✓', async ({ baseURL }) => {
-    const { context, page } = await openApp(browser, baseURL!, 'guitar');
-    const sheet = await openTunerFromDock(page);
+  test('the guitar\'s "Tune" in the theory lessons: In tune ✓', async ({ baseURL }) => {
+    const { context, page } = await openApp(browser, baseURL!, 'guitar', 'learn');
+    await page.getByTestId('dock-tune').click();
+    const sheet = page.getByRole('dialog', { name: /^Tuner/ });
     await turnOnMic(sheet);
     await expect(sheet.getByTestId('tuner-reading')).toHaveAttribute('data-state', 'inTune', { timeout: 10_000 });
     await expect(sheet.getByTestId('tuner-words')).toHaveText('In tune ✓');
@@ -291,7 +282,7 @@ test.describe('when the microphone cannot be used', () => {
       await page.evaluate((errorName) => {
         navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', errorName));
       }, error);
-      const sheet = await openTunerFromDock(page);
+      const sheet = await openTuner(page);
       await tapMicOn(sheet);
       await expect(sheet.getByTestId('tuner-message')).toContainText(sentence);
       await expect(sheet.getByTestId('tuner-message')).toContainText('You can still tune by ear: “Hear” plays each string.');
@@ -316,7 +307,7 @@ test.describe('refused by the browser itself', () => {
 
   test('the permission refused: no track, a true sentence, Hear still works', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, 'guitar');
-    const sheet = await openTunerFromDock(page);
+    const sheet = await openTuner(page);
     await tapMicOn(sheet);
     await expect(sheet.getByTestId('tuner')).toHaveAttribute('data-phase', 'problem', { timeout: 10_000 });
     await expect(sheet.getByTestId('tuner-message')).toContainText("The microphone is blocked for Fermatina, so the tuner can't hear you.");
@@ -371,7 +362,7 @@ test.describe('answering a check by playing', () => {
   test('the switch in a real chord_build check emits C, E and G as they are played', async ({ baseURL }) => {
     test.setTimeout(90_000);
     const { context, page } = await openApp(browser, baseURL!, 'piano', 'learn');
-    await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
     await page.keyboard.press('Control+k');
     const search = page.getByRole('dialog', { name: 'Quick search' });
     await search.locator('input').fill('Major Triads');
@@ -435,7 +426,7 @@ test.describe('answering a check by playing', () => {
   test('the answer fills in from the notes played (through the one listener)', async ({ baseURL }) => {
     test.setTimeout(90_000);
     const { context, page } = await openApp(browser, baseURL!, 'piano', 'learn');
-    await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
     await page.keyboard.press('Control+k');
     const search = page.getByRole('dialog', { name: 'Quick search' });
     await search.locator('input').fill('Major Triads');

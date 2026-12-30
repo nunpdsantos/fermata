@@ -31,7 +31,7 @@ async function visit(browser: Browser, url: string, { lang = 'en', w = 390, h = 
   await page.goto(url);
   await expect(page.locator('.ft-frame').first()).toBeVisible();
   const look = async (name: string) => {
-    const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
+    const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36 });
     expect.soft(audit.fontViolations, name).toEqual([]);
     expect.soft(audit.contrastViolations, name).toEqual([]);
     expect.soft(audit.clipViolations, name).toEqual([]);

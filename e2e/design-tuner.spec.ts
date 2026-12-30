@@ -2,6 +2,7 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { auditPage, type AuditResult } from './helpers/designAudit';
 import { smallScreenAssertions, dialogButtonsFit } from './helpers/smallScreenAssertions';
+import { DRAWN_UP } from './helpers/places';
 import { launchWithFakeMic, micContext, micFixture, RECORD_STREAMS } from './helpers/micFixtures';
 
 /**
@@ -16,7 +17,8 @@ import { launchWithFakeMic, micContext, micFixture, RECORD_STREAMS } from './hel
  * and night; PT and ES at 320 and 360 px (and 390 / 1440 for PT's shots).
  * The microphone is Chromium's fake device playing a WAV (micFixtures.ts).
  *
- * `open` / `settle` / `check` repeat design-capo.spec.ts's. DESIGN_AUDIT_OUT
+ * The guitar's "Tune" is on the instrument's bar in the theory lessons;
+ * Explore opens the tuner from "⋯". DESIGN_AUDIT_OUT
  * =<dir> writes a screenshot of each screen at 390×844, 844×390 and
  * 1440×900 (the sizes the review asks for).
  */
@@ -133,7 +135,7 @@ async function tunerScreens(browser: Browser, v: Viewport, theme: string, combo:
   const w = WORDS[lang];
   // Off (before asking), then listening to a flat low E, then off again.
   {
-    const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore' }, lang);
+    const { context, page } = await open(browser, v, theme, { ...DRAWN_UP, instrument: 'guitar' }, lang);
     // The two ways in: the dock bar's "Tune" (not on an upright phone: no room on its bar) and the "⋯" menu's "Tuner".
     if (v.viewport.width >= 640) await expect(page.getByTestId('dock-tune')).toBeVisible();
     else await expect(page.getByTestId('dock-tune')).toHaveCount(0);
@@ -157,7 +159,7 @@ async function tunerScreens(browser: Browser, v: Viewport, theme: string, combo:
   }
   // Asking (the browser's question still open), from the menu.
   {
-    const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore' }, lang, ASKING);
+    const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore' }, lang, ASKING, '/?chord=C');
     const sheet = await openTuner(page, lang, 'menu');
     await sheet.getByRole('button', { name: w.mic }).click();
     await sheet.getByRole('button', { name: w.allow }).click();
@@ -167,8 +169,8 @@ async function tunerScreens(browser: Browser, v: Viewport, theme: string, combo:
   }
   // Refused, with another tuning's strings (Drop D).
   {
-    const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore', guitarTuningId: 'drop-d' }, lang, REFUSED);
-    const sheet = await openTuner(page, lang, 'dock');
+    const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore', guitarTuningId: 'drop-d' }, lang, REFUSED, '/?chord=C');
+    const sheet = await openTuner(page, lang, 'menu');
     await expect(sheet.getByTestId('tuner-strings')).toHaveAttribute('data-tuning', 'drop-d');
     await sheet.getByRole('button', { name: w.mic }).click();
     await sheet.getByRole('button', { name: w.allow }).click();
@@ -281,12 +283,10 @@ test.describe('the dock bar with "Tune"', () => {
     [{ name: 'laptop1280', viewport: { width: 1280, height: 800 }, touch: false }, 'en'],
     [{ name: 'phone320', viewport: { width: 320, height: 568 }, touch: true }, 'pt'],
   ];
-  // With a capo the context line is at its longest ("Open position · Capo on fret 3").
-  const cases = [...sizes.map(([v, lang]) => [v, lang, false] as const), ...sizes.map(([v, lang]) => [v, lang, true] as const)];
-  for (const [v, lang, capo] of cases) {
-    test(`${v.name}-${lang}${capo ? ' with a capo' : ''}: the bar keeps its height and the instrument its place`, async ({ baseURL }) => {
+  for (const [v, lang] of sizes) {
+    test(`${v.name}-${lang}: the bar keeps its height and the instrument its place`, async ({ baseURL }) => {
       base = baseURL!;
-      const { context, page } = await open(browser, v, 'fermata', { instrument: 'guitar', lastView: 'explore', ...(capo ? { capoFret: 3 } : {}) }, lang);
+      const { context, page } = await open(browser, v, 'fermata', { ...DRAWN_UP, instrument: 'guitar' }, lang);
       // An upright phone's bar has no room: no button there ("⋯" → Tuner).
       if (v.viewport.width < 640) {
         await expect(page.getByTestId('instrument-dock')).toBeVisible();
@@ -332,7 +332,7 @@ test.describe('the tuner in tune', () => {
       test(`${combo}: in tune`, async ({ baseURL }) => {
         base = baseURL!;
         test.setTimeout(120_000);
-        const { context, page } = await open(browser, v, th.mode, { instrument: 'guitar', lastView: 'explore' });
+        const { context, page } = await open(browser, v, th.mode, { ...DRAWN_UP, instrument: 'guitar' });
         const sheet = await openTuner(page, 'en', 'dock');
         await sheet.getByRole('button', { name: WORDS.en.mic }).click();
         await sheet.getByRole('button', { name: WORDS.en.allow }).click();

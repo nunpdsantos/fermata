@@ -8,7 +8,8 @@ import { buildChord } from '../src/core/constants/chords';
 import { buildScale } from '../src/core/constants/scales';
 import { getPitchClass } from '../src/core/constants/notes';
 import type { Accidental, ChordQuality, NaturalNote, ScaleType } from '../src/core/types/music';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
+import { goTo } from './helpers/places';
 
 /**
  * The seams between wave 3's three branches (integration, 2026-11-11) — the
@@ -502,10 +503,10 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
     return list;
   };
   expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
-  await page.getByRole('tab', { name: 'Drill' }).click();
+  await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
   expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
-  await page.getByRole('tab', { name: 'Explore' }).click();
+  await goTo(page, 'explore');
   await page.getByRole('button', { name: /^More/ }).click();
   await page.getByRole('menuitem', { name: 'Show me around' }).click();
   await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
@@ -599,12 +600,11 @@ function ownerStores(): Record<string, string> {
 async function ownerBrowser(browser: Browser, v: View): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.pt, storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE.pt, storageState: EMPTY_BROWSER,
   });
   await context.addInitScript((stores) => {
     if (sessionStorage.getItem('__owner')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     for (const [k, val] of Object.entries(stores)) localStorage.setItem(k, val);
     sessionStorage.setItem('__owner', '1');
   }, ownerStores());
@@ -649,8 +649,7 @@ const rectsOf = (page: Page, selector: string, exclude = '[data-none]') => page.
     const b = e.getBoundingClientRect();
     return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)];
   }), exclude) as Promise<Rect[]>;
-// Everything saved but the edition, which these tests set themselves to be in Classic.
-const allStorage = (page: Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k !== 'fermatina.edition').sort().map((k) => [k, localStorage.getItem(k)!])));
+const allStorage = (page: Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)!])));
 
 interface OwnerView {
   learn: string[]; level1: string[]; explore: string[]; dockBar: string[]; dockBarButtons: Rect[]; menu: string[]; settings: string[]; drill: string[];
@@ -674,7 +673,7 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
   await learn.locator('button').filter({ hasText: 'Fundamentos' }).first().click();
   await page.waitForTimeout(800);
   view.level1 = (await visibleText(page, '#learn-panel'))!;
-  await page.locator('[data-tab="explore"]').click();
+  await goTo(page, 'explore');
   await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
   if (v.touch) {
     await page.locator('[data-testid="instrument-dock"] [role="separator"]').focus();
@@ -708,11 +707,11 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
   });
   await page.keyboard.press('Escape');
   await expect(settings).toHaveCount(0);
-  await page.locator('[data-tab="drill"]').click();
+  await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1000);
   view.drill = (await visibleText(page, '#drill-panel'))!;
-  await page.locator('[data-tab="learn"]').click();
+  await goTo(page, 'learn');
   await expect(learn).toBeVisible();
   await page.waitForTimeout(500);
   return view as OwnerView;
@@ -773,7 +772,7 @@ for (const v of [PHONE, LAPTOP]) {
     if (samePlatform) expect(seen.dockBarButtons.filter((r) => r[4] !== TUNE)).toEqual(base.dockBarButtons);
 
     // In this run, with and without each addition: it moves nothing else.
-    await page.locator('[data-tab="explore"]').click();
+    await goTo(page, 'explore');
     await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('start-hint')).toHaveCount(0);
     await page.waitForTimeout(600);
@@ -859,7 +858,7 @@ for (const v of [PHONE, LAPTOP]) {
     await expect(page.getByTestId('mic-switch')).toHaveAttribute('data-state', 'off');
     await expect(page.getByTestId('metronome')).toHaveCount(0);
     // Drill's top bar has no switch (nothing there can use a played note); nor has Learn's (below).
-    await page.locator('[data-tab="drill"]').click();
+    await goTo(page, 'drill');
     await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('mic-switch')).toHaveCount(0);
     // Still nothing asked; his whole save, every store, byte for byte, after a session through every view.
@@ -869,7 +868,7 @@ for (const v of [PHONE, LAPTOP]) {
     expect(askedAfter.filter((a) => /getUserMedia|enumerateDevices|getDisplayMedia|requestMIDIAccess|microphone|midi|camera/.test(a))).toEqual([]);
     expect(after).toEqual(before);
     // And once more after these measurements, back where he was.
-    await page.locator('[data-tab="learn"]').click();
+    await goTo(page, 'learn');
     await expect(page.locator('#learn-panel')).toBeVisible();
     await page.waitForTimeout(500);
     await expect(page.getByTestId('mic-switch')).toHaveCount(0);

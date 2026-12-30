@@ -1,6 +1,7 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { seededBrowser, LAPTOP, PHONE, settle, type Lang, type View } from './helpers/wave1';
+import { goTo } from './helpers/places';
 
 /**
  * Search and sharing, the audit of 18 November 2026 (stream B), as the
@@ -148,7 +149,7 @@ test.describe('A4: a chord chosen in Drill or Learn opens Explore, and the place
     await expect(chordHeading(page)).toContainText('Minor 7th');
     await expect(chordHeading(page)).toHaveText(/^D/);
 
-    await page.getByRole('tab', { name: 'Drill' }).click();
+    await goTo(page, 'drill');
     await expect(panel.locator('.drill-question-prompt')).toHaveText(before!);
     await expect(panel.locator('.drill-question-header')).toHaveText(header!);
     await context.close();
@@ -172,7 +173,7 @@ test.describe('A4: a chord chosen in Drill or Learn opens Explore, and the place
     await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
     await expect(chordHeading(page)).toContainText('Minor 7th');
 
-    await page.getByRole('tab', { name: 'Learn' }).click();
+    await goTo(page, 'learn');
     await expect(page.getByTestId('focused-check')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('check-position')).toHaveText(position!);
     await expect(page.getByTestId('check-prompt')).toHaveText(prompt!);
@@ -637,7 +638,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
           await page.keyboard.press('Escape');
           await expect(dialogOf(page)).toHaveCount(0);
         }
-        await page.locator('[role="tab"][data-tab="learn"]').click();
+        await goTo(page, 'learn');
         await expect(page.locator('#learn-panel h1, #learn-panel h2').first()).toBeVisible({ timeout: 15_000 });
         await page.waitForTimeout(1500); // Learn notes its place on its entry
         log.push(`on Learn: ${await where(page)}`);

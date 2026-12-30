@@ -5,7 +5,7 @@ import { auditPage, type AuditResult } from './helpers/designAudit';
 import { fret, readingFits, readingReady, readingSave, readingTargets, READING_QUEUE } from './helpers/readingDrill';
 import { learnScreens } from './helpers/learnDesignScreens';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
 
 /**
  * Design system v2 acceptance (W11-A, D-28 / D-26), in a real browser.
@@ -88,7 +88,6 @@ async function open(browser: Browser, v: Viewport, theme: string, state: Record<
     ([blob, progress, drill]) => {
       if (sessionStorage.getItem('__seeded')) return;
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       localStorage.setItem('music-theory-app', blob);
       if (progress) localStorage.setItem('music-theory-progress', progress);
       if (drill) localStorage.setItem('fermata-drill-v1', drill);
@@ -1066,7 +1065,7 @@ for (const v of VIEWPORTS) {
       // Learn: level list, a lesson, an exercise selected / wrong / right.
       {
         const { context, page } = await open(browser, v, th.mode, { lastView: 'learn' });
-        await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
         await check(page, v, combo, 'learn-levels');
         await openFirstLesson(page);
         await check(page, v, combo, 'learn-lesson');
@@ -1078,7 +1077,7 @@ for (const v of VIEWPORTS) {
       // Learn: an exercise answered on the instrument; an ear-training one.
       {
         const { context, page } = await open(browser, v, th.mode, { lastView: 'learn', instrument: 'piano' });
-        await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
         await openLessonBySearch(page, 'The Major Scale');
         await startCheck(page);
         const checkAnswer = page.getByRole('button', { name: 'Check Answer' });
@@ -1107,7 +1106,7 @@ for (const v of VIEWPORTS) {
       {
         // The piano answers the build exercises the loop gets past.
         const { context, page } = await open(browser, v, th.mode, { lastView: 'learn', instrument: 'piano' });
-        await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
         await questionScreens(page, 'en', (s) => check(page, v, combo, s));
         await context.close();
       }
@@ -1469,12 +1468,11 @@ for (const th of THEMES) {
 async function openStart(browser: Browser, v: Viewport, theme: string, lang: string) {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block',
-    locale: lang === 'pt' ? 'pt-PT' : lang === 'es' ? 'es-ES' : 'en-GB', storageState: CLASSIC_ONLY,
+    locale: lang === 'pt' ? 'pt-PT' : lang === 'es' ? 'es-ES' : 'en-GB', storageState: EMPTY_BROWSER,
   });
   await context.addInitScript(([blob]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     if (blob) {
       localStorage.setItem('fermata-welcome-v1', 'pending');
       localStorage.setItem('music-theory-app', blob);

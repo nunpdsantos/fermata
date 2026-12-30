@@ -62,8 +62,8 @@ export interface SearchResult {
  * The app's tools as results (review of b94d761, item 8): named by the "⋯"
  * menu's own labels, found by them and by their obvious words in the three
  * languages, opened exactly as the menu opens them, and offered only where the
- * menu offers them (layout/TopBar.tsx: the tuner everywhere but while the
- * tour plays; the metronome neither in Drill nor while the tour plays).
+ * menu offers them (layout/TopBar.tsx: the tuner everywhere; the metronome
+ * not in the Quiz).
  */
 const TOOLS: readonly { label: string; words: readonly string[]; offered: (view: string) => boolean; open: () => void }[] = [
   { label: 'tunerEntry.menuItem', words: ['tuner', 'tune', 'tuning', 'afinador', 'afinar', 'afinacao', 'afinacion'], offered: () => true, open: openTuner },

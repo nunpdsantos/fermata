@@ -1,7 +1,8 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { auditPage } from './helpers/designAudit';
-import { WELCOME_KEY, WELCOME_SEEN, classicEntry } from './helpers/welcome';
+import { WELCOME_KEY, WELCOME_SEEN } from './helpers/welcome';
+import { expectAt } from './helpers/places';
 
 /**
  * A returning learner follows a link in another language (audit 2, P9, 19
@@ -33,7 +34,7 @@ type Lang = keyof typeof ASK;
 async function withStorage(browser: Browser, stores: Record<string, string>, viewport = { width: 1440, height: 900 }, touch = false, locale = 'en-GB') {
   const origin = new URL(test.info().project.use.baseURL!).origin;
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [{ origin, localStorage: [classicEntry, ...Object.entries(stores).map(([name, value]) => ({ name, value }))] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [...Object.entries(stores).map(([name, value]) => ({ name, value }))] }] },
     viewport, isMobile: touch, hasTouch: touch, locale, serviceWorkers: 'block', reducedMotion: 'reduce',
   });
   return { context, page: await context.newPage() };
@@ -51,7 +52,7 @@ test('saved English, /?lang=pt: one toast in Portuguese; English until the tap; 
   await page.goto('/?lang=pt');
   await expect(toast(page, 'pt')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible();
+  await expectAt(page, 'explore');
   await expect(toast(page, 'pt').getByText(ASK.pt)).toHaveAttribute('lang', 'pt-PT');
   await expect.poll(() => page.evaluate(() => location.search)).toBe('');
   expect(await savedLanguage(page)).toBe('en');
@@ -59,11 +60,11 @@ test('saved English, /?lang=pt: one toast in Portuguese; English until the tap; 
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(1);
   await toast(page, 'pt').getByRole('button', { name: ACTION.pt, exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible();
+  await expectAt(page, 'explore');
   await expect.poll(() => savedLanguage(page)).toBe('pt');
   await expect(toast(page, 'pt')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible({ timeout: 15_000 });
+  await expectAt(page, 'explore');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await context.close();
@@ -77,7 +78,7 @@ test('saved English, /?lang=es, ✕: stays English, and nothing comes back after
   await expect(toast(page, 'es')).toHaveCount(0);
   expect(await savedLanguage(page)).toBe('en');
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible({ timeout: 15_000 });
+  await expectAt(page, 'explore');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -90,7 +91,7 @@ test('a first visit by /?lang=pt: the app starts in Portuguese and offers nothin
   await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
   await page.getByRole('button', { name: /^Sei alguma teoria/ }).click();
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible({ timeout: 15_000 });
+  await expectAt(page, 'explore');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await context.close();
@@ -99,7 +100,7 @@ test('a first visit by /?lang=pt: the app starts in Portuguese and offers nothin
 test('saved Portuguese, /?lang=pt: they agree, nothing is offered', async ({ browser }) => {
   const { context, page } = await withStorage(browser, returning('pt'));
   await page.goto('/?lang=pt');
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible({ timeout: 15_000 });
+  await expectAt(page, 'explore');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await context.close();
@@ -181,7 +182,7 @@ test('Switch tapped during a Drill session: told at once why nothing changed; sw
   await expect(later).toBeVisible();
   await panel.getByRole('button', { name: END.en }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT', { timeout: 4000 });
-  await expect(page.getByRole('tab', { name: 'Treino' })).toBeVisible();
+  await expectAt(page, 'drill');
   // Told at that moment, in its language; nothing else left in the region.
   const now = page.getByTestId('toast-region').getByText(NOW.pt);
   await expect(now).toBeVisible();

@@ -1,6 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { seededBrowser, savedState, LAPTOP, PHONE, type View } from './helpers/wave1';
+import { goTo } from './helpers/places';
 
 // "Feedback or a problem" (2026-11-12, "Report a problem" until 2026-11-14), the row after the metronome where it is offered: its words from the locale file.
 const REPORT = (lang: 'en' | 'pt' | 'es') => (JSON.parse(fs.readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')) as { report: { menuItem: string } }).report.menuItem;
@@ -253,7 +254,7 @@ test('not in Drill, not while the tour plays', async ({ browser }) => {
   const { context, page } = await start(browser, LAPTOP);
   await openMetronome(page);
   await page.getByTestId('metronome-play').click();
-  await page.getByRole('tab', { name: 'Drill' }).click();
+  await goTo(page, 'drill');
   await expect(bar(page)).toHaveCount(0);
   expect(await pending(page)).toBe(0);
   // Where the bar is never shown the menu does not offer it.
@@ -263,7 +264,7 @@ test('not in Drill, not while the tour plays', async ({ browser }) => {
   // Wave 3 integration: the Drill menu, exactly (the tuner stays: it is a sheet, not tied to a view); since 2026-11-12 "Feedback or a problem" last.
   await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
   await page.keyboard.press('Escape');
-  await page.getByRole('tab', { name: 'Explore' }).click();
+  await goTo(page, 'explore');
   await expect(bar(page)).toBeVisible();
   await expect(bar(page)).not.toHaveAttribute('data-running', 'true');
 
@@ -298,7 +299,7 @@ test('done means: 72 by tapping, a clear first beat in four, the C major scale p
   await expect(bar(page)).toHaveAttribute('data-running', 'true');
 
   // A lesson, read with it going.
-  await page.getByRole('tab', { name: 'Learn' }).click();
+  await goTo(page, 'learn');
   await page.getByRole('button', { name: /The Staff and Clefs/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'The Staff and Clefs' })).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1500);

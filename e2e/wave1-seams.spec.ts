@@ -3,6 +3,7 @@ import {
   PHONE, PHONE_320, LANDSCAPE, TABLET, LAPTOP, type Lang,
   freshBrowser, seededBrowser, appKeys, savedState, audit, overlap, boxOf, neckDrawn, exploreDetail,
 } from './helpers/wave1';
+import { goTo } from './helpers/places';
 
 /**
  * The seams between wave 1's five branches (integration, 2026-11-10), each
@@ -169,7 +170,7 @@ test.describe('3. start screen ↔ plain words', () => {
       await page.getByTestId(`start-door-${door}`).click();
       if (door === 'new') {
         await expect(page.getByRole('heading', { level: 1, name: 'High and Low' })).toBeVisible({ timeout: 15_000 });
-        await page.getByRole('tab', { name: 'Explore' }).click();
+        await goTo(page, 'explore');
       }
       await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
       expect(await exploreDetail(page)).toBe(door === 'theory' ? 'full' : 'simple');

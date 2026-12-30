@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { levelCorpus } from '../src/data/exercises/__tests__/learnCorpus';
 import { MODULE_INDEX } from '../src/data/moduleIndex';
 import { OPTIONAL_UNIT_IDS } from '../src/core/constants/optionalCurriculum';
+import { goTo, openPractice } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
 
 /**
  * The browser's Back and Forward inside Fermatina (second audit round, QA
@@ -39,7 +41,7 @@ interface Seed {
   settings?: Record<string, unknown>;
   progress?: unknown;
   drill?: string;
-  /** Nothing saved at all: the start screen shows. */
+  /** Nothing saved at all: a first visit. */
   fresh?: boolean;
 }
 
@@ -50,7 +52,6 @@ async function open(browser: Browser, mode: Mode, seed: Seed = {}, path = '/', w
     // Once per context (a second tab of it, or a reload, must keep what the first saved).
     if (!localStorage.getItem('__seeded')) {
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       if (!s.fresh) {
         localStorage.setItem('fermata-welcome-v1', 'seen');
         localStorage.setItem('music-theory-app', JSON.stringify({ state: { themeMode: 'fermata', language: 'en', instrument: 'piano', lastView: 'explore', ...s.settings }, version: 6 }));
@@ -83,8 +84,11 @@ async function open(browser: Browser, mode: Mode, seed: Seed = {}, path = '/', w
 }
 
 const press = (mode: Mode, target: Locator) => (mode.touch ? target.tap() : target.click());
-const tab = (page: Page, view: 'explore' | 'learn' | 'drill') => page.locator(`[role="tab"][data-tab="${view}"]`);
-const expectView = (page: Page, view: 'explore' | 'learn' | 'drill') => expect(tab(page, view)).toHaveAttribute('aria-selected', 'true');
+/** 'explore' is the app's own view: the home, the lessons' path and Explore. */
+const expectView = async (page: Page, view: 'explore' | 'learn' | 'drill') => {
+  await expect(page.locator(`#${view}-panel`)).toBeVisible();
+  await expect(page.locator('#explore-panel, #learn-panel, #drill-panel')).toHaveCount(1);
+};
 const entry = (page: Page) => page.evaluate(() => history.state as { i: number; v: string; s?: string; l: number } | null);
 const historyLength = (page: Page) => page.evaluate(() => history.length);
 /** After a load (a reload too), the history module has run: its chunk is fetched once the first screen is up. */
@@ -146,7 +150,7 @@ async function checkState(page: Page) {
 }
 
 const lessonHeading = (page: Page, title: string) => page.getByRole('heading', { level: 1, name: title });
-const overview = (page: Page) => page.getByRole('heading', { name: 'Learn Music Theory' });
+const overview = (page: Page) => page.getByRole('heading', { name: 'Theory library' });
 const levelOneCard = (page: Page) => page.getByRole('button', { name: /Foundations of Music Literacy/ }).first();
 const levelOnePage = (page: Page) => page.locator('#learn-panel').getByRole('heading', { name: 'Foundations of Music Literacy' });
 const unitPage = (page: Page) => page.locator('#learn-panel').getByRole('heading', { name: LESSON.unit });
@@ -157,11 +161,11 @@ for (const mode of MODES) {
       const { context, page } = await open(browser, mode);
       await expectView(page, 'explore');
       const start = await historyLength(page);
-      await press(mode, tab(page, 'learn'));
+      await goTo(page, 'learn');
       await expect(overview(page)).toBeVisible();
-      await press(mode, tab(page, 'drill'));
+      await goTo(page, 'drill');
       await expect(page.getByTestId('drill-intro')).toBeVisible();
-      expect(await historyLength(page)).toBe(start + 2);
+      expect(await historyLength(page), 'two each: "⋯", then the place').toBe(start + 4);
 
       // With a mouse, its own back button; with touch, the browser's Back.
       await (mode.touch ? back(page) : mouseBack(page));
@@ -174,7 +178,7 @@ for (const mode of MODES) {
       await forward(page);
       await expectView(page, 'drill');
       await expect(page.getByTestId('drill-intro')).toBeVisible();
-      expect(await noPushWithoutActivation(page)).toBe(2);
+      expect(await noPushWithoutActivation(page)).toBe(4);
 
       await back(page);
       await back(page);
@@ -192,7 +196,7 @@ for (const mode of MODES) {
       const key = answerKey();
       expect(key.size).toBe(LESSON.questions);
       const { context, page } = await open(browser, mode);
-      await press(mode, tab(page, 'learn'));
+      await goTo(page, 'learn');
       await expect(overview(page)).toBeVisible();
       await press(mode, levelOneCard(page));
       await expect(levelOnePage(page)).toBeVisible();
@@ -275,10 +279,11 @@ for (const mode of MODES) {
       test.setTimeout(90_000);
       const { context, page } = await open(browser, mode);
       const panel = page.locator('#drill-panel');
-      await press(mode, tab(page, 'drill'));
+      await goTo(page, 'drill');
       const intro = panel.getByTestId('drill-intro');
       await expect(intro).toBeVisible();
-      await press(mode, intro.getByRole('button', { name: /Choose topics/ }));
+      await press(mode, intro.getByRole('button', { name: 'Choose topics myself' }));
+      await press(mode, intro.getByRole('button', { name: 'Choose topics', exact: true }));
       await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
       await back(page);
       await expect(intro).toBeVisible();
@@ -321,7 +326,7 @@ for (const mode of MODES) {
       await forward(page);
       await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
       // P10: the active Drill tab leaves the mastery map for Drill's question; Back returns to the map.
-      await press(mode, tab(page, 'drill'));
+      await goTo(page, 'drill');
       await expect(panel.getByRole('heading', { name: 'Mastery' })).toHaveCount(0);
       await expect(prompt).toHaveText(where.prompt!);
       await back(page);
@@ -334,7 +339,7 @@ for (const mode of MODES) {
       test.setTimeout(60_000);
       const { context, page } = await open(browser, mode, { drill: SPRINT_READY });
       const panel = page.locator('#drill-panel');
-      await press(mode, tab(page, 'drill'));
+      await goTo(page, 'drill');
       await expect(panel.getByText('4 of 9')).toBeVisible();
       await press(mode, panel.getByRole('button', { name: 'End session' }));
       await press(mode, panel.getByRole('button', { name: 'Sprint', exact: true }));
@@ -372,9 +377,9 @@ for (const mode of MODES) {
     test('sheets and dialogs: Back closes the top one, as Escape does, and moves nowhere else', async ({ browser }) => {
       test.setTimeout(90_000);
       const { context, page } = await open(browser, mode, { settings: { instrument: 'guitar' } });
-      await press(mode, tab(page, 'learn'));
+      await goTo(page, 'learn');
       await expect(overview(page)).toBeVisible();
-      await press(mode, tab(page, 'explore'));
+      await goTo(page, 'explore');
       await expectView(page, 'explore');
       const closesOnBack = async (opener: () => Promise<void>, dialog: Locator) => {
         const before = await entry(page);
@@ -405,7 +410,7 @@ for (const mode of MODES) {
         await press(mode, page.getByRole('menuitem', { name: 'Tuner' }));
       }, page.getByTestId('tuner-sheet'));
       // The guitar practice sheet, with a word explained inside it: the word first, then the sheet.
-      await press(mode, page.getByTestId('practice-open'));
+      await openPractice(page);
       const practice = page.getByTestId('practice-sheet');
       await expect(practice).toBeVisible();
       // Its "Words on this screen": a second sheet over it. Back closes that one first.
@@ -418,12 +423,13 @@ for (const mode of MODES) {
       await back(page);
       await expect(practice).toHaveCount(0);
       await expectView(page, 'explore');
-      // A word on the workbench: the popover (mouse) or its sheet (touch).
-      await closesOnBack(() => press(mode, page.getByTestId('key-summary').locator('.term[data-term="relativeKey"]')),
-        mode.touch ? page.getByTestId('glossary-sheet') : page.getByTestId('glossary-popover'));
-      // The key sheet (a phone's key picker).
-      if (mode.touch) await closesOnBack(() => press(mode, page.getByTestId('key-picker')), page.getByTestId('key-sheet'));
-      // Then Back goes on as usual: to Learn, where the tab was before.
+      // What a tool's title opens: every chord to choose from.
+      await allTools(page);
+      await closesOnBack(() => press(mode, page.getByTestId('studio-title')), page.getByTestId('studio-sheet'));
+      // Then Back goes on as usual: from the tool to Explore's own page, and on to Learn, where the tab was before.
+      await back(page);
+      await expectView(page, 'explore');
+      await expect(page.getByTestId('studio-title')).toHaveCount(0);
       await back(page);
       await expectView(page, 'learn');
       // The unlock dialog (a locked level).
@@ -438,37 +444,13 @@ for (const mode of MODES) {
       await context.close();
     });
 
-    test('the start screen: Back leaves it; the tour from it ends on Back and the start screen returns; a door replaces it', async ({ browser }) => {
-      const { context, page } = await open(browser, mode, { fresh: true });
-      const startScreen = page.getByTestId('start-screen');
-      await expect(startScreen).toBeVisible();
-      await press(mode, page.getByTestId('start-tour'));
-      await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
-      await back(page);
-      await expect(page.getByTestId('tour-bar')).toHaveCount(0);
-      await expect(startScreen).toBeVisible({ timeout: 10_000 });
-      // A door: its screen takes the start screen's place (which never shows again), so Back leaves.
-      await press(mode, startScreen.getByRole('button', { name: /I know some theory/ }));
-      await expectView(page, 'explore');
-      await noPushWithoutActivation(page);
-      await back(page);
-      await expectLeft(page);
-      await context.close();
-    });
   });
 }
 
-test('Learn deep links: Quick Search, "Learn about this" and Drill\'s family link — Back returns where they were opened', async ({ browser }) => {
+test('Learn deep links: Quick Search and the Quiz\'s family link — Back returns where they were opened', async ({ browser }) => {
   test.setTimeout(90_000);
   const mode = MODES[0];
   const { context, page } = await open(browser, mode, { drill: DRILL_SAVE });
-  // Explore → "Learn about this" on a chord → the lesson → Back: Explore.
-  await page.getByTestId('chords-card').getByRole('button').filter({ hasText: /^V/ }).first().click();
-  await page.getByTestId('chord-detail').getByRole('button', { name: /Learn about this/ }).click();
-  await expectView(page, 'learn');
-  await expect(page.locator('#learn-panel h1')).toBeVisible();
-  await back(page);
-  await expectView(page, 'explore');
   // Quick Search's lesson result, from Explore → Back: Explore.
   await page.keyboard.press('Control+k');
   const search = page.getByRole('dialog').filter({ has: page.locator('input') });
@@ -479,7 +461,7 @@ test('Learn deep links: Quick Search, "Learn about this" and Drill\'s family lin
   await expectView(page, 'explore');
   await expect(search).toHaveCount(0);
   // Drill's family link under a missed answer → the lesson → Back: the same question, its verdict.
-  await tab(page, 'drill').click();
+  await goTo(page, 'drill');
   const panel = page.locator('#drill-panel');
   await expect(panel.getByText('4 of 9')).toBeVisible();
   const prompt = await panel.locator('p.text-xl').first().textContent();
@@ -509,7 +491,7 @@ test('a lesson reopened while its check is kept: the lesson, its card offering t
   const mode = MODES[0];
   const key = answerKey();
   const { context, page } = await open(browser, mode);
-  await tab(page, 'learn').click();
+  await goTo(page, 'learn');
   await levelOneCard(page).click();
   await page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.unit) }).first().click();
   const row = page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.title) }).first();
@@ -527,7 +509,7 @@ test('a lesson reopened while its check is kept: the lesson, its card offering t
   await expect(page.getByTestId('focused-check')).toHaveCount(0);
   await expect(page.getByTestId('check-kept')).toHaveText(`Your check is kept: question 2 of ${LESSON.questions}.`);
   // Quick Search's lesson result, the same.
-  await tab(page, 'explore').click();
+  await goTo(page, 'explore');
   await page.keyboard.press('Control+k');
   const search = page.getByRole('dialog').filter({ has: page.locator('input') });
   await search.locator('input').fill(LESSON.title);
@@ -536,8 +518,8 @@ test('a lesson reopened while its check is kept: the lesson, its card offering t
   // Into the check, then away by a tab and back by the tab: the check itself, as before this change.
   await page.getByTestId('check-continue').click();
   expect(await checkState(page)).toEqual(state);
-  await tab(page, 'drill').click();
-  await tab(page, 'learn').click();
+  await goTo(page, 'drill');
+  await goTo(page, 'learn');
   await expect(page.getByTestId('focused-check')).toBeVisible();
   expect(await checkState(page)).toEqual(state);
   await noPushWithoutActivation(page);
@@ -591,7 +573,7 @@ test('a review: Back from one with an answer keeps it; Re-read from its result o
 test('a reload anywhere keeps the place, and Back and Forward still work after it', async ({ browser }) => {
   test.setTimeout(90_000);
   const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE });
-  await tab(page, 'learn').click();
+  await goTo(page, 'learn');
   await levelOneCard(page).click();
   await expect(levelOnePage(page)).toBeVisible();
   await page.reload();
@@ -604,7 +586,7 @@ test('a reload anywhere keeps the place, and Back and Forward still work after i
   await forward(page);
   await expect(levelOnePage(page)).toBeVisible();
   // Drill's mastery map, reloaded.
-  await tab(page, 'drill').click();
+  await goTo(page, 'drill');
   const panel = page.locator('#drill-panel');
   await panel.getByRole('button', { name: 'Quiz settings' }).click();
   await panel.getByRole('button', { name: /Mastery map/ }).click();
@@ -620,17 +602,15 @@ test('a reload anywhere keeps the place, and Back and Forward still work after i
   await context.close();
 });
 
-test('no entry for what is not a screen: a chord, a key, a scale, Play, a section read, a task ticked, a Drill answer', async ({ browser }) => {
+test('no entry for what is not a screen: a note, Play, a section read, a task ticked, a Drill answer', async ({ browser }) => {
   const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE });
+  await allTools(page, 'scales');
   const length = await historyLength(page);
-  const chords = page.getByTestId('chords-card').getByRole('button').filter({ hasText: /^(I|ii|iii|IV|V|vi)/ });
-  await chords.nth(1).click();
-  await chords.nth(3).click();
-  await page.getByTestId('scale-strip').locator('button[data-midi]').nth(2).click();
-  await page.getByRole('button', { name: /Play scale/ }).first().click();
-  await page.getByTestId('scale-picker').selectOption('dorian');
+  for (const n of [1, 3]) await page.locator('.ft-board [data-midi]').nth(n).click();
+  await page.locator('.ft-actions [data-main]').click();
+  await expect(page.locator('.ft-actions [data-main]')).toHaveText(/Stop/);
   expect(await historyLength(page)).toBe(length);
-  await tab(page, 'drill').click();
+  await goTo(page, 'drill');
   const panel = page.locator('#drill-panel');
   await expect(panel.getByText('4 of 9')).toBeVisible();
   const after = await historyLength(page);
@@ -638,7 +618,7 @@ test('no entry for what is not a screen: a chord, a key, a scale, Play, a sectio
   await page.waitForTimeout(1200);
   expect(await historyLength(page)).toBe(after);
   // A lesson is one screen: its sections, a Try This, a task ticked are not.
-  await tab(page, 'learn').click();
+  await goTo(page, 'learn');
   await page.keyboard.press('Control+k');
   const search = page.getByRole('dialog').filter({ has: page.locator('input') });
   await search.locator('input').fill('The Major Scale');
@@ -659,52 +639,24 @@ test('no entry for what is not a screen: a chord, a key, a scale, Play, a sectio
 test('a first visit by a link: Back leaves (a lesson page\'s "Open this lesson", a shared chord)', async ({ browser }) => {
   for (const path of ['/?lesson=l1u1m1&lang=en', '/?key=G&scale=major&chord=D7']) {
     const { context, page } = await open(browser, MODES[1], { fresh: true }, path);
-    await expect(page.getByTestId('start-screen')).toHaveCount(0);
+    await expect(page.locator('.ft-front[data-step="first"]')).toHaveCount(0);
     await back(page);
     await expectLeft(page);
     await context.close();
   }
 });
 
-test('the tour leaves no history behind it: one entry of its own, and Back ends it', async ({ browser }) => {
-  test.setTimeout(60_000);
-  const { context, page } = await open(browser, MODES[0]);
-  const length = await historyLength(page);
-  await page.getByTestId('app-menu').getByRole('button').first().click();
-  await page.getByRole('menuitem', { name: 'Show me around' }).click();
-  await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
-  // Step by step (under reduced motion the tour waits for Next) until it has shown Learn and Drill:
-  // the tour moves the screen itself, and a tap on Next is a user activation.
-  const seen = new Set<string>();
-  for (let i = 0; i < 14 && !(seen.has('learn') && seen.has('drill')); i++) {
-    const next = page.getByTestId('tour-next');
-    await expect(next).toBeEnabled({ timeout: 15_000 });
-    await next.click();
-    await page.waitForTimeout(700);
-    for (const v of ['learn', 'drill'] as const) if ((await tab(page, v).getAttribute('aria-selected')) === 'true') seen.add(v);
-  }
-  expect([...seen].sort(), 'the tour showed Learn and Drill').toEqual(['drill', 'learn']);
-  expect(await historyLength(page)).toBe(length + 1);
-  await back(page);
-  await expect(page.getByTestId('tour-bar')).toHaveCount(0);
-  await expectView(page, 'explore');
-  await back(page);
-  await expectLeft(page);
-  await context.close();
-});
-
 test('the landscape full neck: Back closes it', async ({ browser }) => {
   const mode = { name: 'landscape', viewport: { width: 844, height: 390 }, touch: true };
   const { context, page } = await open(browser, mode, { settings: { instrument: 'guitar' } });
-  await press(mode, tab(page, 'learn'));
-  await press(mode, tab(page, 'explore'));
+  await goTo(page, 'learn');
   await press(mode, page.getByTestId('neck-open'));
   await expect(page.getByTestId('neck-view')).toBeVisible();
   await back(page);
   await expect(page.getByTestId('neck-view')).toHaveCount(0);
-  await expectView(page, 'explore');
-  await back(page);
   await expectView(page, 'learn');
+  await back(page);
+  await expectView(page, 'explore');
   await context.close();
 });
 
@@ -719,7 +671,7 @@ test('the build, with the service worker in control and then offline: Back, Forw
   const key = answerKey();
 
   const walk = async () => {
-    await press(mode, tab(page, 'learn'));
+    await goTo(page, 'learn');
     await press(mode, levelOneCard(page));
     await press(mode, page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.unit) }).first());
     await press(mode, page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.title) }).first());
@@ -776,7 +728,7 @@ async function devModule<T>(page: Page, path: string, fn: string): Promise<T | u
 
 /** A check of LESSON started from its card, with question 1 missed once (an answer given; its second try pending). */
 async function startAnswered(mode: Mode, page: Page, key: Map<string, string>) {
-  await press(mode, tab(page, 'learn'));
+  await goTo(page, 'learn');
   await press(mode, levelOneCard(page));
   await press(mode, page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.unit) }).first());
   await press(mode, page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.title) }).first());
@@ -790,7 +742,7 @@ async function startAnswered(mode: Mode, page: Page, key: Map<string, string>) {
 test.describe('review B-1', () => {
   test('A1: the skip link moves focus and adds no entry; an entry the app did not write never traps Back', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0]);
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await expect(overview(page)).toBeVisible();
     const length = await historyLength(page);
     await page.locator('a[href="#main-content"]').focus();
@@ -878,7 +830,7 @@ test.describe('review B-1', () => {
     });
   }
 
-  test('A4: a check on screen holds the tour, a shared link and an update; one Back has put away holds nothing', async ({ browser }) => {
+  test('A4: a check on screen holds a shared link and an update; one Back has put away holds nothing', async ({ browser }) => {
     test.setTimeout(90_000);
     const mode = MODES[0];
     const { context, page } = await open(browser, mode);
@@ -891,12 +843,7 @@ test.describe('review B-1', () => {
     await linked.waitForTimeout(800);
     expect(await linked.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state.selectedKey?.natural ?? 'C'), 'held: not applied').not.toBe('G');
     await linked.close();
-    await page.getByTestId('app-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Show me around' }).click();
-    await expect(page.getByTestId('toast-region')).toContainText('Finish or leave your check first.');
-    await expect(page.getByTestId('tour-bar')).toHaveCount(0);
     // Put away by Back: kept, and nothing is held.
-    await page.keyboard.press('Escape');
     await back(page);
     await expect(page.getByTestId('check-kept')).toBeVisible();
     expect(await devModule<boolean>(page, '/src/services/workInProgress.ts', 'hasWorkInProgress') ?? false).toBe(false);
@@ -904,15 +851,9 @@ test.describe('review B-1', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('fermata-learn-session-v1')!).state.check.away)).toBe(true);
     const linked2 = await context.newPage();
     await linked2.goto('/?key=G&scale=major');
-    // Applied, and read off that tab's Explore: its work area shows the link's key. (From the second
-    // audit round this row read the saved key instead, because with the views' exit animation of
-    // release 16 a second tab's Explore now and then stayed empty; release 17 removed that exit.
-    // See share-links.spec.ts, "a link opened in a second tab".)
-    await expect(linked2.getByTestId('key-summary')).toContainText('G Major', { timeout: 15_000 });
+    // Applied, and read off that tab's Explore.
+    await expect(linked2.getByTestId('studio-title')).toContainText('G major', { timeout: 15_000 });
     await linked2.close();
-    await page.getByTestId('app-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Show me around' }).click();
-    await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
     await context.close();
   });
 
@@ -921,7 +862,7 @@ test.describe('review B-1', () => {
     const mode = MODES[0];
     const { context, page } = await open(browser, mode);
     await startAnswered(mode, page, answerKey());
-    await tab(page, 'explore').click();
+    await goTo(page, 'explore');
     await expectView(page, 'explore');
     expect(await devModule<boolean>(page, '/src/services/workInProgress.ts', 'hasWorkInProgress') ?? true).toBe(true);
     expect((await page.evaluate(() => JSON.parse(localStorage.getItem('fermata-learn-session-v1')!).state.check)).away).toBeUndefined();
@@ -933,66 +874,27 @@ test.describe('review B-1', () => {
     await expect(lessonHeading(page, 'Relative and Parallel Keys')).toBeVisible();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('fermata-learn-session-v1')!).state.check.away)).toBe(true);
     expect(await devModule<boolean>(page, '/src/services/workInProgress.ts', 'hasWorkInProgress') ?? false).toBe(false);
-    await page.getByTestId('app-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Show me around' }).click();
-    await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
     await context.close();
   });
 
-  test('A6: Back into Explore brings the chord back as it was left (its detail open); tapping Explore\'s own tab still clears it', async ({ browser }) => {
-    const { context, page } = await open(browser, MODES[0]);
-    await page.getByTestId('chords-card').getByRole('button').filter({ hasText: /^V/ }).first().click();
-    const detail = page.getByTestId('chord-detail');
-    await expect(detail).toBeVisible();
-    const before = (await detail.innerText()).slice(0, 40);
-    await detail.getByRole('button', { name: /Learn about this/ }).click();
-    await expectView(page, 'learn');
-    await back(page);
-    await expectView(page, 'explore');
-    await expect(detail).toBeVisible();
-    expect((await detail.innerText()).slice(0, 40)).toBe(before);
-    await tab(page, 'explore').click();
-    await expect(detail).toHaveCount(0);
-    await context.close();
-  });
-
-  // A6's one failure on GitHub's build shard (run 44688260743, first attempt; right on the retry), then
-  // reproduced: Back pressed while the lesson is still opening. The view on its way out stayed mounted
-  // for an exit animation then, the lesson finished mounting there, and it drove the instrument and
-  // wrote its screen: Explore came back with the LESSON's chord and its entry said "Learn, this lesson",
-  // so a reload opened the lesson. The window runs from Learn's panel mounting to the lesson appearing:
-  // on a first, cold open of the build about 170 to 490 ms after the tap on this Mac (the cold review's
-  // measurement), 0 to 35 ms once the lesson's code is fetched. The page's CPU is slowed 6 times to
-  // widen it and Back is pressed at several moments across it: without the fix the row fails at 300 ms,
-  // on the dev server and on the build (on another machine the moments may miss the window, and then
-  // it proves less, never something false). Mouse mode, the worker blocked. It holds the chord, the
-  // entry and the reload; Explore's key did not move in this lesson even before the fix (its first
-  // concept names a chord), so the key is checked only as a guard. A view writes only while it is the
-  // view on screen (appHistory `shown`, lessonInstrument `showLessonQuery`; their unit tests are exact).
-  // And the second fault behind A6's retries (it failed again with those guards in, run 44697593749):
-  // Back pressed 60 to 120 ms after the tab changed, just as Learn's view was arriving, left the LESSON
-  // on screen under the Explore tab until a tab was tapped: the view on its way out never finished its
-  // exit, so Explore never mounted (8 of 60 here on the build, slowed 6 times, with and without reduced
-  // motion). Views no longer fade out (App.tsx; `src/__tests__/viewLeavesAtOnce.test.tsx` is exact):
-  // the moments 50 and 100 ms (100 twice: where it failed most) and the one view on screen are asserted
-  // here for it. A weak detector on its own: against the build with the exit animation this row failed
-  // about one run in six (the fourth cold review's count); the unit test is what holds it.
   test('Back pressed while a lesson is still opening: Explore comes back with its own chord, its entry stays Explore\'s, and a reload opens Explore', async ({ browser }) => {
     test.setTimeout(180_000);
     for (const wait of [50, 100, 100, 150, 300, 400, 500, 700]) {
       const at = `Back ${wait} ms after the tap`;
-      const { context, page } = await open(browser, MODES[0]);
+      const { context, page } = await open(browser, MODES[0], {}, '/?chord=G7');
       await historyReady(page);
-      const picker = page.getByTestId('explore-header').getByTestId('key-picker');
-      await picker.selectOption({ label: 'G' });
-      await page.getByTestId('chords-card').getByRole('button').filter({ hasText: /^V/ }).first().click();
-      const detail = page.getByTestId('chord-detail');
-      await expect(detail).toBeVisible();
-      const before = { chord: (await detail.innerText()).slice(0, 40), key: await picker.inputValue(), entry: (await entry(page))! };
+      await page.keyboard.press('Control+k');
+      const search = page.getByRole('dialog').filter({ has: page.locator('input') });
+      await search.locator('input').fill('Relative and Parallel Keys');
+      const lesson = search.getByRole('option', { name: /^Relative and Parallel Keys/ }).first();
+      await expect(lesson).toBeVisible();
+      const title = page.getByTestId('studio-title');
+      await expect(title).toContainText('G7');
+      const before = { entry: (await entry(page))! };
       expect(before.entry.v, at).toBe('explore');
       const cdp = await context.newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-      await detail.getByRole('button', { name: /Learn about this/ }).click();
+      await lesson.click();
       await expectView(page, 'learn');
       await page.waitForTimeout(wait);
       await back(page);
@@ -1001,14 +903,12 @@ test.describe('review B-1', () => {
       await page.waitForTimeout(3_000);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       expect(await page.locator('#explore-panel, #learn-panel, #drill-panel').evaluateAll((panels) => panels.map((p) => p.id)), `${at}: the one view on screen is Explore`).toEqual(['explore-panel']);
-      await expect(detail, `${at}: the chord's detail`).toBeVisible();
-      expect((await detail.innerText()).slice(0, 40), `${at}: the chord as it was left`).toBe(before.chord);
-      expect(await picker.inputValue(), `${at}: Explore's key`).toBe(before.key);
+      await expect(title, `${at}: the chord as it was left`).toContainText('G7');
       const now = (await entry(page))!;
       expect({ i: now.i, v: now.v, s: now.s ?? null }, `${at}: the entry Back landed on is still Explore's`).toEqual({ i: before.entry.i, v: 'explore', s: null });
       await page.reload();
       await expectView(page, 'explore');
-      expect(await page.getByTestId('explore-header').getByTestId('key-picker').inputValue(), `${at}: after a reload, Explore on its own key`).toBe(before.key);
+      await expect(title, `${at}: after a reload`).toContainText('G7');
       await context.close();
     }
   });
@@ -1018,19 +918,19 @@ test.describe('review B-1', () => {
     const mode = MODES[0];
     const { context, page } = await open(browser, mode, { drill: SPRINT_READY });
     const { state } = await startAnswered(mode, page, answerKey());
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await expect(overview(page)).toBeVisible();
     await expect(page.getByTestId('toast-region')).toContainText(`Your check is kept: question 1 of ${LESSON.questions}.`);
     await page.getByTestId('toast-region').getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByTestId('focused-check')).toBeVisible();
     expect(await checkState(page)).toEqual(state);
     // A Sprint.
-    await tab(page, 'drill').click();
+    await goTo(page, 'drill');
     const panel = page.locator('#drill-panel');
     await panel.getByRole('button', { name: 'End session' }).click();
     await panel.getByRole('button', { name: 'Sprint', exact: true }).click();
     await expect(panel.getByText(/^\d+s$/)).toBeVisible();
-    await tab(page, 'drill').click();
+    await goTo(page, 'drill');
     await expect(panel.getByText('Session complete')).toBeVisible();
     await expect(page.getByTestId('toast-region')).toContainText('Your Sprint is paused, with the time it had left.');
     await page.getByTestId('toast-region').getByRole('button', { name: 'Continue' }).click();
@@ -1047,7 +947,7 @@ test.describe('review B-1', () => {
     const schedules = Object.fromEntries(done.map((id) => [id, { completedAt: now - 1000, nextReviewAt: now + 86_400_000, intervalLevel: 0, reviewCount: 0, lastReviewedAt: now - 1000 }]));
     const progress = { state: { progress: { completedModules: done, moduleProgress: { l1u3m4: tasks }, exerciseResults: { l1u3m4: { scores: {}, totalAttempts: 1, lastAttemptAt: now, passed: true } }, reviewSchedules: schedules } }, version: 2 };
     const { context, page } = await open(browser, MODES[0], { progress });
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await levelOneCard(page).click();
     await page.locator('#learn-panel').getByRole('button', { name: /Your First Chords/ }).first().click(); // the level's Continue
     const lesson = page.getByRole('heading', { level: 1, name: /Your First Chords/ });
@@ -1078,27 +978,9 @@ test.describe('review B-1', () => {
     await context.close();
   });
 
-  test('A10: Learn and Drill tapped in one moment leave Drill\'s entry with no screen named; Back from Quiz settings is Drill\'s question, not Learn', async ({ browser }) => {
-    const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE });
-    await tab(page, 'drill').click();
-    const panel = page.locator('#drill-panel');
-    await expect(panel.getByText('4 of 9')).toBeVisible();
-    await page.evaluate(() => {
-      (document.querySelector('[role="tab"][data-tab="learn"]') as HTMLElement).click();
-      (document.querySelector('[role="tab"][data-tab="drill"]') as HTMLElement).click();
-    });
-    await page.waitForTimeout(800);
-    await panel.getByRole('button', { name: 'Quiz settings' }).click();
-    await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
-    await back(page);
-    await expectView(page, 'drill');
-    await expect(panel.getByText('4 of 9')).toBeVisible();
-    await context.close();
-  });
-
   test('A11: after the app\'s own ← a Back never shows the screen it left nor one it went back past; closed layers cost no press', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE });
-    await tab(page, 'drill').click();
+    await goTo(page, 'drill');
     const panel = page.locator('#drill-panel');
     await expect(panel.getByText('4 of 9')).toBeVisible();
     await panel.getByRole('button', { name: 'Quiz settings' }).click();
@@ -1109,7 +991,7 @@ test.describe('review B-1', () => {
     await back(page);
     await expectView(page, 'explore');
     // Learn: a lesson, Next lesson, its ← to the unit, then Back: the level, not either lesson.
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await levelOneCard(page).click();
     await page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.unit) }).first().click();
     await page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.title) }).first().click();
@@ -1137,12 +1019,12 @@ test.describe('review B-1', () => {
 
   test('A13: after Back changes the screen, focus is on its heading (its name is read), not on the page body', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0]);
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await levelOneCard(page).click();
     await expect(levelOnePage(page)).toBeVisible();
     await back(page);
     await expect(overview(page)).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Learn Music Theory');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Theory library');
     await back(page);
     await expectView(page, 'explore');
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('#explore-panel') && /^H[12]$/.test(document.activeElement.tagName))).toBe(true);
@@ -1156,7 +1038,7 @@ test.describe('review B-1', () => {
       await context.close();
       return;
     }
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await back(page); // a traversal disarms
     expect(await devModule<boolean>(page, '/src/state/appHistory.ts', 'isArmedForTests')).toBe(false);
     for (const key of ['Escape', 'Shift', 'Control', 'Alt', 'Meta', 'Alt+ArrowLeft', 'Meta+BracketLeft']) {
@@ -1177,7 +1059,7 @@ test.describe('review B-1', () => {
       await context.close();
       return;
     }
-    await press(mode, tab(page, 'learn'));
+    await goTo(page, 'learn');
     await back(page); // a traversal disarms
     expect(await armed()).toBe(false);
     const cdp = await context.newCDPSession(page);
@@ -1186,7 +1068,7 @@ test.describe('review B-1', () => {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForTimeout(300);
     expect(await armed()).toBe(false);
-    await press(mode, page.getByTestId('key-summary'));
+    await press(mode, page.locator('.ft-frame').first());
     expect(await armed()).toBe(true);
     await context.close();
   });
@@ -1195,7 +1077,7 @@ test.describe('review B-1', () => {
     const { context, page } = await open(browser, MODES[0]);
     const b = await context.newPage();
     await b.goto('/');
-    await b.locator('[role="tab"][data-tab="learn"]').click();
+    await goTo(b, 'learn');
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state.lastView)).toBe('learn');
     await page.reload();
     await expectView(page, 'explore');
@@ -1205,7 +1087,7 @@ test.describe('review B-1', () => {
 
   test('a running Sprint: Back, reload, Forward — the same question, score and time', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0], { drill: SPRINT_READY });
-    await tab(page, 'drill').click();
+    await goTo(page, 'drill');
     const panel = page.locator('#drill-panel');
     await panel.getByRole('button', { name: 'End session' }).click();
     await panel.getByRole('button', { name: 'Sprint', exact: true }).click();
@@ -1228,30 +1110,6 @@ test.describe('review B-1', () => {
     await context.close();
   });
 
-  test('the tour ended with "Stay here": the entry follows the view it ended on, and Back goes on from there', async ({ browser }) => {
-    test.setTimeout(120_000);
-    // From Learn, which the tour always leaves (its first steps are Explore's, its last Drill's).
-    const { context, page } = await open(browser, MODES[0], { settings: { lastView: 'learn' } });
-    await expect(overview(page)).toBeVisible();
-    await page.getByTestId('app-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Show me around' }).click();
-    await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
-    const caption = page.getByTestId('tour-caption');
-    for (let i = 0; i < 16 && !(await page.getByTestId('tour-stay').count()); i++) {
-      // Let the step finish what it shows (a view it opens) before moving on.
-      await page.waitForTimeout(1200);
-      const before = (await caption.textContent()) ?? '';
-      await page.getByTestId('tour-next').click();
-      await expect(caption).not.toHaveText(before, { timeout: 15_000 });
-    }
-    const view = await page.locator('[role="tab"][data-tab][aria-selected="true"]').getAttribute('data-tab');
-    await page.getByTestId('tour-stay').click();
-    await expect(page.getByTestId('tour-bar')).toHaveCount(0);
-    expect(view, 'the tour ended away from where it began').not.toBe('learn');
-    expect((await entry(page))!.v).toBe(view);
-    await expectView(page, view as 'explore' | 'drill');
-    await context.close();
-  });
 });
 
 // ── The second cold review (review B-2), each in a real browser ─────────────────────────────────
@@ -1311,74 +1169,13 @@ test.describe('review B-2', () => {
     await context.close();
   });
 
-  // Item 2: each part by itself, from a state where it differs from what Explore opens with.
-  const exploreState = (page: Page) => page.evaluate(() => {
-    const tab = ['diatonic', 'all', 'build'].find((id) => document.getElementById(`chords-tab-${id}`)?.getAttribute('aria-selected') === 'true') ?? null;
-    const detail = document.querySelector('[data-testid="chord-detail"]');
-    return {
-      tab,
-      name: detail?.querySelector('h3, h2, [data-testid="chord-name"]')?.textContent?.trim() ?? (detail ? detail.textContent!.trim().slice(0, 12) : null),
-      inversion: detail?.querySelector('[role="radio"][aria-checked="true"]')?.textContent?.trim() ?? null,
-      blocks: document.querySelectorAll('[role="group"][aria-label^="Chromatic strip"] button[aria-pressed="true"]').length,
-      category: document.querySelector('[data-testid="chords-card"] [role="radiogroup"] [role="radio"][aria-checked="true"]')?.textContent?.trim() ?? null,
-    };
-  });
   async function leaveAndComeBack(page: Page) {
-    await tab(page, 'learn').click();
+    await goTo(page, 'learn');
     await expectView(page, 'learn');
-    // Explore gone (its panel is unmounted the moment the view changes; while views still had an exit
-    // animation, a Back within the fade revived the same Explore, its card's own state intact, and
-    // tested nothing).
-    await expect(page.locator('#explore-panel')).toHaveCount(0);
     await expect(overview(page)).toBeVisible();
     await back(page);
     await expectView(page, 'explore');
-    await expect(page.getByTestId('chords-card')).toBeVisible();
   }
-
-  test('item 2: Back into Explore brings back each part as it was: the chord and 1st / 2nd inversion (In key), All Chords\' category and its chord\'s detail, the built chord on Build', async ({ browser }) => {
-    test.setTimeout(90_000);
-    const { context, page } = await open(browser, MODES[0]);
-    const detail = page.getByTestId('chord-detail');
-    // In key: V on its 1st inversion, then on its 2nd.
-    for (const k of [1, 2]) {
-      await page.getByTestId('chords-card').getByRole('button').filter({ hasText: /^V/ }).first().click();
-      await detail.getByRole('radio').nth(k).click();
-      const left = await exploreState(page);
-      expect(left.inversion).toBe(k === 1 ? '1st Inv' : '2nd Inv');
-      await leaveAndComeBack(page);
-      await expect.poll(() => exploreState(page)).toEqual(left);
-      await tab(page, 'explore').click(); // Explore's own tab clears it, as before
-      await expect(detail).toHaveCount(0);
-    }
-    // All Chords, a chord of a later category: the category and the chord's detail come back.
-    await page.locator('#chords-tab-all').click();
-    await page.getByTestId('chords-card').getByRole('radio').nth(2).click();
-    await page.getByTestId('chords-card').locator('button[data-quality]').nth(1).click();
-    await expect(detail).toBeVisible();
-    const all = await exploreState(page);
-    expect(all.tab).toBe('all');
-    await leaveAndComeBack(page);
-    await expect.poll(() => exploreState(page)).toEqual(all);
-    await expect(detail).toBeVisible();
-    // Build: C, E, G built, on its 1st inversion.
-    await page.locator('#chords-tab-build').click();
-    const strip = page.getByRole('group', { name: /Chromatic strip/ }).locator('button');
-    await strip.nth(4).click();
-    await strip.nth(7).click();
-    await expect(detail).toBeVisible();
-    await detail.getByRole('radio').nth(1).click();
-    const built = await exploreState(page);
-    expect(built).toMatchObject({ tab: 'build', blocks: 3, inversion: '1st Inv' });
-    await leaveAndComeBack(page);
-    await expect.poll(() => exploreState(page)).toEqual(built);
-    // Forward and Back again: the same.
-    await forward(page);
-    await expectView(page, 'learn');
-    await back(page);
-    await expect.poll(() => exploreState(page)).toEqual(built);
-    await context.close();
-  });
 
   test('item 2: the degree and the detail flag come back with no chord too (no screen reads them today: set through the store, dev server)', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0]);
@@ -1405,7 +1202,6 @@ test.describe('review B-2', () => {
     await context.addInitScript(() => {
       if (!localStorage.getItem('__seeded')) {
         localStorage.clear();
-        localStorage.setItem('fermatina.edition', 'classic-kept');
         localStorage.setItem('fermata-welcome-v1', 'seen');
         localStorage.setItem('music-theory-app', JSON.stringify({ state: { themeMode: 'fermata', language: 'en', instrument: 'piano', lastView: 'learn' }, version: 6 }));
         localStorage.setItem('__seeded', '1');
@@ -1428,7 +1224,7 @@ test.describe('review B-2', () => {
     const length = await historyLength(page);
     await page.locator('#learn-panel').getByRole('button', { name: new RegExp(`^(Back|${esc(LESSON.unit)})`) }).first().click(); // the lesson's ←
     await page.waitForTimeout(100);
-    await tab(page, 'drill').click(); // while the history is still moving
+    await goTo(page, 'drill'); // while the history is still moving
     await expectView(page, 'drill');
     await expect.poll(() => entry(page), { timeout: 5_000 }).toMatchObject({ i: lesson.i, v: 'drill' });
     expect(await historyLength(page), 'nothing pushed').toBe(length);
@@ -1505,12 +1301,12 @@ test.describe('review B-2', () => {
     pt: {
       practice: 'A tua ronda de prática em «A pauta e as claves» ficou guardada: pergunta 2 de 3. Se começares esta revisão, essa perde-se.',
       review: 'A tua revisão de «A pauta e as claves» ficou guardada: pergunta 2 de 3. Se começares esta verificação, essa perde-se.',
-      back: 'Voltar a «A pauta e as claves»', startReview: 'Começar esta revisão', startCheck: 'Começar esta verificação', cancel: 'Cancelar', overview: 'Aprender teoria musical',
+      back: 'Voltar a «A pauta e as claves»', startReview: 'Começar esta revisão', startCheck: 'Começar esta verificação', cancel: 'Cancelar', overview: 'Biblioteca de teoria',
     },
     es: {
       practice: 'Tu ronda de práctica en «El pentagrama y las claves» se ha guardado: pregunta 2 de 3. Si empiezas este repaso, lo guardado se pierde.',
       review: 'Tu repaso de «El pentagrama y las claves» se ha guardado: pregunta 2 de 3. Si empiezas esta comprobación, lo guardado se pierde.',
-      back: 'Volver a «El pentagrama y las claves»', startReview: 'Empezar este repaso', startCheck: 'Empezar esta comprobación', cancel: 'Cancelar', overview: 'Aprender teoría musical',
+      back: 'Volver a «El pentagrama y las claves»', startReview: 'Empezar este repaso', startCheck: 'Empezar esta comprobación', cancel: 'Cancelar', overview: 'Biblioteca de teoría',
     },
   } as const;
   for (const lang of ['pt', 'es'] as const) {
@@ -1556,7 +1352,7 @@ test.describe('review B-2', () => {
   // The rows the review found missing.
   test('a Sprint ended by its ✕: Forward onto its entry starts no new Sprint, nor its clock (DrillView\'s `reopenable`)', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0], { drill: SPRINT_READY });
-    await tab(page, 'drill').click();
+    await goTo(page, 'drill');
     const panel = page.locator('#drill-panel');
     await panel.getByRole('button', { name: 'End session' }).click();
     await panel.getByRole('button', { name: 'Sprint', exact: true }).click();
@@ -1574,7 +1370,7 @@ test.describe('review B-2', () => {
     await context.close();
   });
 
-  test('a review on screen with an answer is Learn\'s current screen: not put away, and it holds the tour (LearnView\'s `showsRun` for a review)', async ({ browser }) => {
+  test('a review on screen with an answer is Learn\'s current screen: not put away (LearnView\'s `showsRun` for a review)', async ({ browser }) => {
     test.setTimeout(90_000);
     const now = Date.now();
     const day = 86_400_000;
@@ -1589,10 +1385,6 @@ test.describe('review B-2', () => {
     const check = await page.evaluate(() => JSON.parse(localStorage.getItem('fermata-learn-session-v1')!).state.check);
     expect(check).toMatchObject({ kind: 'review', moduleId: LESSON.id });
     expect(check.away).toBeUndefined();
-    await page.getByTestId('app-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Show me around' }).click();
-    await expect(page.getByTestId('toast-region')).toContainText('Finish or leave your check first.');
-    await expect(page.getByTestId('tour-bar')).toHaveCount(0);
     await context.close();
   });
 
@@ -1603,14 +1395,14 @@ test.describe('review B-2', () => {
         await page.goto(`/?lesson=${LESSON.id}`);
         await expect(lessonHeading(page, LESSON.title)).toBeVisible({ timeout: 15_000 });
       } else {
-        await tab(page, 'drill').click();
+        await goTo(page, 'drill');
         await page.locator('#drill-panel').getByRole('button', { name: 'Quiz settings' }).click();
         await expect.poll(async () => (await entry(page))?.s).toBe('settings');
       }
       const here = await entry(page);
       const b = await context.newPage();
       await b.goto('/');
-      await b.locator(`[role="tab"][data-tab="${where === 'a lesson' ? 'drill' : 'explore'}"]`).click();
+      await goTo(b, where === 'a lesson' ? 'drill' : 'explore');
       await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state.lastView)).toBe(where === 'a lesson' ? 'drill' : 'explore');
       await page.reload();
       await expectView(page, where === 'a lesson' ? 'learn' : 'drill');
@@ -1653,7 +1445,7 @@ test.describe('review B-2', () => {
     const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE, settings: { lastView: 'drill' } });
     await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#drill-panel button').first()).toBeVisible({ timeout: 15_000 });
-    await tab(page, 'explore').click();
+    await goTo(page, 'explore');
     await expectView(page, 'explore');
     await back(page);
     await expectView(page, 'drill');
@@ -1700,7 +1492,7 @@ test.describe('reloads that replace the save, and a view that will not load', ()
       expect(JSON.parse(readFileSync(file, 'utf8')).data['music-theory-app'].state.lastView).toBe(kind);
       await page.keyboard.press('Escape');
       // The learner moves on to Explore, opens Settings there, and brings the file back in.
-      await tab(page, 'explore').click();
+      await goTo(page, 'explore');
       await expectView(page, 'explore');
       await page.getByTestId('app-menu').getByRole('button').first().click();
       await page.getByRole('menuitem', { name: 'Settings' }).click();
@@ -1723,7 +1515,7 @@ test.describe('reloads that replace the save, and a view that will not load', ()
     });
   }
 
-  for (const [view, file, other] of [['learn', 'LearnView', 'explore'], ['drill', 'DrillView', 'learn'], ['explore', 'ExploreView', 'learn']] as const) {
+  for (const [view, file, other] of [['learn', 'LearnView', 'explore'], ['drill', 'DrillView', 'learn'], ['explore', 'StudioView', 'learn']] as const) {
     test(`a view whose file keeps failing (${view}): "Try again" reloads into the view its ENTRY names though the save names another, which fails again; the tabs and Back still lead out, and the entry follows them`, async ({ browser }) => {
       test.setTimeout(90_000);
       // The file fails from the first load (Explore's code is fetched at idle, so it must fail before that).
@@ -1733,7 +1525,6 @@ test.describe('reloads that replace the save, and a view that will not load', ()
       await context.addInitScript((last) => {
         if (!localStorage.getItem('__seeded')) {
           localStorage.clear();
-          localStorage.setItem('fermatina.edition', 'classic-kept');
           localStorage.setItem('fermata-welcome-v1', 'seen');
           localStorage.setItem('music-theory-app', JSON.stringify({ state: { themeMode: 'fermata', language: 'en', instrument: 'piano', lastView: last }, version: 6 }));
           localStorage.setItem('__seeded', '1');
@@ -1750,7 +1541,7 @@ test.describe('reloads that replace the save, and a view that will not load', ()
       await page.goto('/');
       await historyReady(page);
       await expectView(page, other);
-      await tab(page, view).click();
+      await goTo(page, view);
       const tryAgain = page.getByRole('button', { name: /try again/i });
       await expect(tryAgain).toBeVisible({ timeout: 10_000 });
       expect(await entry(page)).toMatchObject({ v: view });
@@ -1770,7 +1561,7 @@ test.describe('reloads that replace the save, and a view that will not load', ()
       await expectView(page, view);
       await expect(tryAgain).toBeVisible({ timeout: 10_000 });
       // Not stuck: another tab works, and a reload then keeps that one.
-      await tab(page, other).click();
+      await goTo(page, other);
       await expectView(page, other);
       await expect(page.locator(`#${other}-panel`).getByRole('button').first()).toBeVisible({ timeout: 15_000 });
       await page.reload();

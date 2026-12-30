@@ -336,7 +336,7 @@ export function putCheckAway(): void {
 
 /**
  * True while a check is under way, not finished, and Learn's current screen
- * (W9b asks before a silent update; a shared link and the tour wait). A
+ * (W9b asks before a silent update; a shared link waits). A
  * check put away by Back is kept and is not work in progress (the seat's
  * ruling, second audit round: it is what 153caab counted).
  */

@@ -281,12 +281,6 @@ function framesHolding(fret: number, maxFret: number, shared: boolean): HandFram
   return out;
 }
 
-/** The finger (1–4) a frame puts on `fret`, or 0 when no finger is there (the lower one on a shared fret). */
-export function fingerInFrame(frame: HandFrame, fret: number): LeftHandFinger {
-  const i = frame.frets.indexOf(fret);
-  return (i < 0 ? 0 : i + 1) as LeftHandFinger;
-}
-
 /** Every finger a frame puts on `fret` (two on a shared fret). */
 function fingersInFrame(frame: HandFrame, fret: number): LeftHandFinger[] {
   const out: LeftHandFinger[] = [];

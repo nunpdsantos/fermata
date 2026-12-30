@@ -18,7 +18,7 @@ import { applyShareLinkRule, startLinkPending } from './state/startGate.ts'
 import { noteBootAddress } from './state/shareParams.ts'
 import { lost } from './state/lost.ts'
 
-// A shared link wins over the start screen on this visit (state/startGate.ts):
+// A shared link wins over the welcome on this visit (state/startGate.ts):
 // one answer, read off the address as it arrived, before the first render.
 noteBootAddress(window.location.search, window.location.hash);
 applyShareLinkRule();

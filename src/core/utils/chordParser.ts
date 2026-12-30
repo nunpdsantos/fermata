@@ -22,10 +22,6 @@ export interface ParsedChord {
   algorithmicParsed?: ParsedChordSymbol;
 }
 
-// Special marker type for algorithmic chords
-// This extends ChordQuality conceptually but is handled specially in the system
-export type ExtendedChordQuality = ChordQuality | 'algorithmic';
-
 /**
  * Materialize a ParsedChord into a playable/selectable Chord: algorithmic
  * notes win when present, otherwise the quality formula builds the notes; a

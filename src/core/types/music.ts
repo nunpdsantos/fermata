@@ -193,15 +193,6 @@ export interface Mode {
   characteristicNote?: Note;
 }
 
-// Circle of Fifths position
-export interface CirclePosition {
-  major: Note;
-  minor: Note;
-  position: number; // 0-11, clockwise from C
-  sharps: number;
-  flats: number;
-}
-
 // Helper to convert Note to display string
 export function noteToString(note: Note): string {
   return `${note.natural}${note.accidental}`;

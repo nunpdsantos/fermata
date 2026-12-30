@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { PHONE, LAPTOP, type View, freshBrowser, seededBrowser, savedState, neckDrawn, exploreDetail } from './helpers/wave1';
+import { goTo, expectAt } from './helpers/places';
 
 /**
  * Wave 1 end to end (integration, 2026-11-10): three people, phone and
@@ -67,7 +68,7 @@ for (const v of [PHONE, LAPTOP] as View[]) {
     // Wave 2: the door opens lesson 1 of "Start with sound"; the hint waits for Explore.
     await expect(page.getByRole('heading', { level: 1, name: 'High and Low' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('start-hint')).toHaveCount(0);
-    await page.getByRole('tab', { name: 'Explore' }).click();
+    await goTo(page, 'explore');
     await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
     expect(await exploreDetail(page)).toBe('simple');
     const hint = page.getByTestId('start-hint');
@@ -235,7 +236,7 @@ for (const v of [PHONE, LAPTOP] as View[]) {
     await expect(page.getByTestId('key-summary').locator('.explore-summary-key')).toHaveText(keyName!);
     await expect(page.getByTestId('chord-detail').locator('h3')).toHaveText(chordName!);
     await expect(page.getByRole('radio', { name: 'Guitar' }).first()).toHaveAttribute('aria-checked', 'true');
-    await expect(page.locator('[data-tab="explore"]')).toHaveAttribute('aria-selected', 'true');
+    await expectAt(page, 'explore');
     expect(await page.evaluate((ks) => ks.map((k) => localStorage.getItem(k)), Object.keys(OTHER))).toEqual(othersBefore);
     const after = JSON.parse((await page.evaluate(() => localStorage.getItem('music-theory-app')))!);
     for (const k of ['learnerProfile', 'startHint', 'exploreDetail', 'neckNutSide', 'neckTopString', 'showSolfege']) expect(after.state).not.toHaveProperty(k);

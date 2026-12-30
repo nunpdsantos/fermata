@@ -1,4 +1,6 @@
-# Classic's front door: start screen, tour, plain words, share links
+# The first front door: start screen, tour, plain words, share links
+
+> **Release 51 (30 December 2026) took Classic out of the code.** What this file says of the start screen, the tour and Simple view is history: the files are gone (the tag `classic-live` has them). Still in use: the glossary (`Term`, in the theory lessons, the Quiz, the tuner and the metronome), share links, `/?start=player` (opens the home) and `/?start=theory` (opens Explore), the neck's orientation and Dó-Ré-Mi.
 
 ### Wave 1: the front door (2026-11-10 — five branches, integrated on `integration/2026-11-10-wave1`)
 

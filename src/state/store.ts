@@ -231,8 +231,8 @@ export const useAppStore = create<AppState>()(
           lastView: state.lastView,
           dockDetents: state.dockDetents,
           dockChosen: state.dockChosen,
-          // Wave 1 (start screen): written only once set, so the save of
-          // anyone never asked stays exactly as it was.
+          // Written only once set, so the save of anyone never asked stays
+          // exactly as it was.
           ...(state.learnerProfile !== null ? { learnerProfile: state.learnerProfile } : {}),
           // Optional (brief D): written only when it differs from the legacy
           // view, which a save without the field means (merge below).

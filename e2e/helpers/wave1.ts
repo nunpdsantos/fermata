@@ -1,7 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import { auditPage } from './designAudit';
 import { smallScreenAssertions, dialogButtonsFit } from './smallScreenAssertions';
-import { CLASSIC_ONLY } from './welcome';
+import { EMPTY_BROWSER } from './welcome';
 
 /**
  * Shared by the wave-1 integration specs (wave1-seams.spec.ts,
@@ -36,7 +36,7 @@ export async function freshBrowser(browser: Browser, v: View, lang: Lang = 'en',
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch,
     reducedMotion: opts.reducedMotion === false ? 'no-preference' : 'reduce',
-    serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER,
     permissions: opts.permissions,
   });
   const page = await context.newPage();
@@ -57,13 +57,12 @@ export async function seededBrowser(
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch,
     reducedMotion: opts.reducedMotion === false ? 'no-preference' : 'reduce',
-    serviceWorkers: 'block', locale: LOCALE[opts.lang ?? 'en'], storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE[opts.lang ?? 'en'], storageState: EMPTY_BROWSER,
     permissions: opts.permissions,
   });
   await context.addInitScript(([blob, items]) => {
     if (sessionStorage.getItem('__w1seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('fermata-welcome-v1', 'seen');
     localStorage.setItem('music-theory-app', blob);
     for (const [k, val] of Object.entries(items)) localStorage.setItem(k, val);

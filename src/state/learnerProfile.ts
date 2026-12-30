@@ -4,8 +4,8 @@
  *   'new'    — new to music
  *   'player' — plays an instrument, never learned theory
  *   'theory' — knows some theory; wants the tools
- *   null     — never asked: a learner from before the start screen, or a first
- *              visit not answered yet.
+ *   null     — never asked: a learner who came before the question was, or
+ *              arrived by any other way.
  *
  * Saved with the other preferences (`music-theory-app`, field
  * `learnerProfile`, so it travels in the backup file): set by a public

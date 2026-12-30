@@ -54,9 +54,7 @@ function safeLocalStorage(): Storage | null {
 /**
  * The value of the switch in force. Saved → that. Never set → ON for whoever
  * has no Drill history yet, unless they said they know the theory; OFF for
- * everyone who has, so nobody already drilling sees a change. (Until December
- * 2026 Classic, which asked at the start, kept it off for whoever had not
- * answered.)
+ * everyone who has, so nobody already drilling sees a change.
  */
 export function followInForce(saved: boolean | undefined, profile: LearnerProfile | null, hasDrillHistory: boolean): boolean {
   if (saved !== undefined) return saved;

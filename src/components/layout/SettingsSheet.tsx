@@ -159,7 +159,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           options={THEMES.map((o) => ({ value: o.value, label: t(o.key) }))}
         />
       </SettingRow>
-      {/* Asked by the start screen until December 2026, and by a public page's door since; whoever was never asked is not told that they "know some theory". */}
+      {/* Set by a public page's door; whoever was never asked is not told that they "know some theory". */}
       {profile && <SettingRow label={t('start.settingsLabel')}>
           <ChipGroup
             label={t('start.settingsLabel')}

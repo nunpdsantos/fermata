@@ -7,7 +7,6 @@
 
 import type { GuitarSound, PianoSound } from './sounds.ts';
 import type { Note, ScaleType, Chord, PitchedNote } from '../core/types/music.ts';
-import type { SynthPresetName } from '../core/types/visual.ts';
 import type { Detent, DockView } from './dock.ts';
 import type { SavedProgression } from './progressionSave.ts';
 import type { SavedMetronome } from './metronomeSave.ts';
@@ -17,12 +16,14 @@ import type { SavedMetronome } from './metronomeSave.ts';
 export type ViewMode = 'explore' | 'learn' | 'drill';
 export type InstrumentType = 'piano' | 'guitar';
 export type ColorMode = 'functional' | 'absolute';
+/** The synthesiser's voices, heard until the recordings have loaded. */
+export type SynthPresetName = 'piano' | 'classic' | 'organ' | 'strings' | 'pluck';
 /** Day, Night, or Auto (follows the system, W11-A). */
 export type ThemeMode = 'fermata' | 'fermata-night' | 'auto';
 /** 0 = Open position, 1–12 = I–XII, 'all' = whole neck, null = automatic. */
 export type GuitarPositionChoice = number | 'all' | null;
 /**
- * Who the learner says they are (wave 1, the start screen). Exported to the
+ * Who the learner says they are (the first visit's question). Exported to the
  * app from state/learnerProfile.ts — import it from there.
  */
 export type LearnerProfile = 'new' | 'player' | 'theory';
@@ -153,10 +154,10 @@ export interface PreferencesSlice {
   /** Instrument dock detent per view (D-26), persisted. */
   dockDetents: Record<DockView, Detent>;
   /** Which views' detent the LEARNER set (drag, tap, keys, Show / Hide).
-   *  Until then Explore follows the screen: Peek when short, else Half. */
+   *  `explore` is no longer read: Classic's Explore had this dock. */
   dockChosen: Record<DockView, boolean>;
   /**
-   * The start screen's answer (state/learnerProfile.ts owns the API). null =
+   * The first visit's answer (state/learnerProfile.ts owns the API). null =
    * never asked (every learner from before wave 1): treat as 'theory'. Saved
    * only once set — a save without it is unchanged.
    */

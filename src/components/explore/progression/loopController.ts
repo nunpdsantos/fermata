@@ -39,11 +39,6 @@ export function setLoopClock(clock?: LoopClock): void {
   loop = new ProgressionLoop(clock);
 }
 
-/** Test seam: cycles handed to the audio clock by the current loop object. */
-export function loopCycles(): number {
-  return loop.cycles;
-}
-
 export function stopLoop(reason: StopReason = 'user'): void {
   loop.stop(reason);
 }

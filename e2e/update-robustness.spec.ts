@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { startDeployProxy, type DeployProxy } from './helpers/deployProxy';
 import { seedWelcomeSeen } from './helpers/welcome';
+import { goTo, expectAt } from './helpers/places';
 
 /**
  * W9b — update robustness, in a real browser on the PRODUCTION build
@@ -195,7 +196,7 @@ for (const place of ['overview', 'lesson'] as const) {
   test(`Learn ${place}: back after 31 min applies silently`, async ({ page }) => {
     await firstVisit(page);
     if (place === 'lesson') await openLesson(page, 'The Staff and Clefs');
-    else await page.getByRole('tab', { name: 'Learn' }).click();
+    else await goTo(page, 'learn');
     await deployAndFind(page);
     await expect(updateToast(page)).toBeVisible();
     const before = await loads(page);
@@ -359,7 +360,7 @@ test('a silent apply whose takeover comes late: the prompt after 4 s, then "Relo
  */
 async function openDrillWithSave(page: Page, save: string) {
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [DRILL_KEY, save] as const);
-  await page.getByRole('tab', { name: 'Drill' }).click(); // also makes Drill the view a launch restores
+  await goTo(page, 'drill'); // also makes Drill the view a launch restores
   await expect(page.locator('#drill-panel')).toBeVisible();
 }
 const drillPrompt = (page: Page) => page.locator('#drill-panel p.text-xl').first();
@@ -371,7 +372,7 @@ test('another tab saving idle cannot hide a live Drill session from either updat
   const before = await loads(page);
   const tab2 = await context.newPage();
   await tab2.goto(`${proxy.origin}/?view=explore`);
-  await expect(tab2.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true');
+  await expectAt(tab2, 'explore');
   await tab2.evaluate((key) => {
     const saved = JSON.parse(localStorage.getItem(key)!);
     saved.state.activeSession = null;
@@ -535,11 +536,11 @@ test('a page left on the old build opens every lazy view and level with the old 
   const errorScreen = page.getByText('This view encountered an error.');
 
   // Every view…
-  await page.getByRole('tab', { name: 'Learn' }).click();
+  await goTo(page, 'learn');
   await expect(page.getByText('Foundations of Music Literacy').first()).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('tab', { name: 'Drill' }).click();
+  await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('tab', { name: 'Explore' }).click();
+  await goTo(page, 'explore');
   await page.getByRole('radio', { name: 'Guitar' }).click(); // the lazy fretboard
   await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 10_000 });
   // …every level (its curriculum, exercises and notation), via Quick Search…

@@ -1,12 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
-async function seed(page: Page, view: 'learn' | 'explore') {
-  await page.addInitScript((lastView) => {
+/** The theory lessons, their instrument at its bar or drawn up. */
+async function seed(page: Page, learn: 'peek' | 'full') {
+  await page.addInitScript((learn) => {
     localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: {
-      instrument: 'piano', lastView, language: 'en', baseOctave: 4, selectedKey: { natural: 'C', accidental: '' },
-      selectedScale: 'major', scaleOctaves: 1, themeMode: 'fermata', dockDetents: { explore: 'full', learn: 'peek' },
+      instrument: 'piano', lastView: 'learn', language: 'en', baseOctave: 4, selectedKey: { natural: 'C', accidental: '' },
+      selectedScale: 'major', scaleOctaves: 1, themeMode: 'fermata', dockDetents: { explore: 'half', learn },
+      dockChosen: { explore: false, learn: learn === 'full' },
     } }));
-  }, view);
+  }, learn);
   await page.goto('/');
 }
 
@@ -32,7 +34,7 @@ for (const height of [900, 390]) {
     test.setTimeout(240_000);
     const context = await browser.newContext({ viewport: { width: 360, height }, hasTouch: height === 390, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await seed(page, 'explore');
+    await seed(page, 'full');
     await expect(page.locator('.piano-scroll')).toBeVisible();
     for (let width = 360; width <= 1920; width++) {
       await page.setViewportSize({ width, height });
@@ -92,7 +94,7 @@ for (const [width, height] of VIEWPORTS) {
     test.setTimeout(120_000);
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1024 || height < 500, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await seed(page, 'learn');
+    await seed(page, 'peek');
     await openInstrumentQuestion(page);
     await expectOctaveInView(page, 4);
     const chooser = page.getByRole('radiogroup', { name: 'Base octave', exact: true });

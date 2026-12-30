@@ -431,7 +431,24 @@ function Song() {
         </p>
       )}
       <ProgressionPanel />
+      {!!saved?.chords.length && <Share before={openProgressionPanel} />}
     </>
+  );
+}
+/** The link to what is on screen; `before` puts it where the link is made from. */
+function Share({ before }: { before: () => void }) {
+  const { w } = useWords();
+  return (
+    <button
+      className="ft-list"
+      onClick={() => {
+        before();
+        close();
+        void shareExploreLink();
+      }}
+    >
+      {w('Share', 'Partilhar', 'Compartir')} →
+    </button>
   );
 }
 /** The ways a neck is drawn: as on somebody who sits facing you, right-handed or left-handed, or as in tab and in books. */
@@ -553,7 +570,8 @@ export function Panels(props: PanelProps) {
       onClose={close}
       title={titles[panel]}
       closeLabel={w('Close', 'Fechar', 'Cerrar')}
-      testId="studio-sheet"
+      // The practice sheet has a width of its own (index.css).
+      testId={panel === 'guitar' ? 'practice-sheet' : 'studio-sheet'}
       companions={panel === 'guitar'}
     >
       <div className="ft-sheet">
@@ -731,22 +749,16 @@ export function Panels(props: PanelProps) {
               <button className="ft-list" onClick={() => setStudio({ panel: 'course' })}>
                 {titles.course} →
               </button>
-              {['chords', 'scales', 'keys', 'progressions'].includes(topic) && (
-                <button
-                  className="ft-list"
-                  onClick={() => {
+              {['chords', 'scales', 'keys'].includes(topic) && (
+                <Share
+                  before={() => {
                     if (topic === 'chords') selectChord(chord, inv, useStudio.getState().variant);
-                    else if (topic === 'progressions') openProgressionPanel();
                     else {
                       app.setKey(key);
                       app.setScale(scale);
                     }
-                    close();
-                    void shareExploreLink();
                   }}
-                >
-                  {w('Share', 'Partilhar', 'Compartir')} →
-                </button>
+                />
               )}
             </>
           )}

@@ -78,10 +78,6 @@ export function readableTextOn(bg: string): string {
 export const ACCENT_FILL = 'var(--accent-hover)';
 export const ON_ACCENT_FILL = 'var(--bg)';
 
-// Shared chip look (audit W3-14): ≥ 24 px tap targets, 12 px text, theme
-// tokens only — inactive text is --text-muted on --bg, active is --bg on
-// --accent (contrast checked in __tests__/fretboardContrast.test.ts).
-export const CHIP_CLASS = 'inline-flex items-center justify-center rounded transition-colors font-medium';
 export const CHIP_TEXT_PX = 12;
 export const CHIP_MIN_PX = 28;
 
@@ -98,4 +94,3 @@ export function chipStyle(isActive: boolean, disabled = false): React.CSSPropert
     cursor: disabled ? 'default' : 'pointer',
   };
 }
-

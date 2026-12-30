@@ -1,11 +1,11 @@
 import { test, expect, type Browser } from '@playwright/test';
-import { WELCOME_KEY, WELCOME_SEEN, classicEntry } from './helpers/welcome';
+import { WELCOME_KEY, WELCOME_SEEN } from './helpers/welcome';
 
 /**
  * A phone lets a page make sound only once a finger is lifted: a press alone
  * is no permission (the HTML standard's "activation triggering input event").
  * The first note anybody touches must be heard all the same, in the lessons,
- * on the opening page and in Classic (`core/services/wakeAudio.ts`).
+ * on the opening page and in the theory lessons (`core/services/wakeAudio.ts`).
  */
 test.use({ launchOptions: { args: ['--autoplay-policy=document-user-activation-required'] } });
 
@@ -14,7 +14,11 @@ const guitar = [
   { name: 'music-theory-app', value: '{"state":{"instrument":"guitar"},"version":6}' },
   { name: WELCOME_KEY, value: 'pending' },
 ];
-const classic = [classicEntry, { name: WELCOME_KEY, value: WELCOME_SEEN }];
+// The theory lessons' piano drawn up, as a learner leaves it.
+const theory = [
+  { name: 'music-theory-app', value: '{"state":{"instrument":"piano","lastView":"learn","dockDetents":{"explore":"half","learn":"half"},"dockChosen":{"explore":false,"learn":true}},"version":6}' },
+  { name: WELCOME_KEY, value: WELCOME_SEEN },
+];
 const FIRST: readonly [name: string, url: string, spot: string, saved?: typeof guitar][] = [
   ['the green key of the first tune', '/', '.ft-board [data-target]'],
   ['the drum', '/?try=beat', '.ft-drum'],
@@ -24,7 +28,7 @@ const FIRST: readonly [name: string, url: string, spot: string, saved?: typeof g
   ['a fret of the opening page', '/', '.ft-board .ft-fret', guitar],
   ['a key of Explore', '/?chord=C', '.ft-board [data-midi="60"]'],
   ['a fret of Explore', '/?chord=C&inst=guitar', '.ft-board .ft-fret'],
-  ['a key of Classic', '/', '[data-piano-key][data-midi="60"]', classic],
+  ['a key of a theory lesson', '/?lesson=l1u1m1', '[data-piano-key][data-midi="60"]', theory],
 ];
 const phone = (browser: Browser, baseURL: string, saved: typeof guitar = []) =>
   browser.newContext({

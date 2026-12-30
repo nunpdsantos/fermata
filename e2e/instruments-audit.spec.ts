@@ -2,6 +2,7 @@ import { test, expect, type Browser, type Locator, type Page } from '@playwright
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { recordVoice, voiceLog } from './helpers/fakeMidi';
+import { openPractice } from './helpers/places';
 
 /**
  * QA audit of 18 November 2026, the instruments stream (builder D):
@@ -15,6 +16,8 @@ import { recordVoice, voiceLog } from './helpers/fakeMidi';
  *  - Q6: a chord above the nut named its starting fret twice ("2" and "2fr").
  *  - Q14: no octave pill is cut off at 320-430 px: the row fits, or it
  *    scrolls (its edge fade says so) and rests on whole pills.
+ * The piano, the neck, the grips and the octaves here are those of the theory
+ * lessons' instrument, drawn up; the practice sheet opens from Explore.
  */
 
 const practice = (lang: string) => JSON.parse(readFileSync(resolve(process.cwd(), `src/i18n/practice/${lang}.json`), 'utf8')) as { next: string; previous: string; play: string };
@@ -34,18 +37,25 @@ async function open(browser: Browser, opts: { w: number; h: number; touch?: bool
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({
     state: {
-      language: opts.lang ?? 'en', lastView: 'explore', instrument: opts.instrument ?? 'piano', baseOctave: 4,
+      language: opts.lang ?? 'en', lastView: 'learn', instrument: opts.instrument ?? 'piano', baseOctave: 4,
       selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major',
-      ...(opts.touch ? { dockDetents: { explore: 'half', learn: 'peek' }, dockChosen: { explore: true, learn: false } } : {}),
+      dockDetents: { explore: 'half', learn: 'half' }, dockChosen: { explore: false, learn: true },
       ...opts.state,
     },
     version: 6,
   }));
   const page = await context.newPage();
   await page.goto(opts.url ?? '/');
-  await expect(page.getByTestId('scale-strip')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#instrument-region')).toBeVisible({ timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready);
   return { context, page };
+}
+
+/** C major on the lessons' neck, as a learner puts it there: the lesson "Your Chords Live in a Key" lists G, C, D and Em. */
+const CHORD_LESSON = '/?lesson=l1u35m1';
+async function showC(page: Page) {
+  await page.getByTestId('try-this-chords').first().getByRole('button').filter({ hasText: /^C$/ }).click();
+  await expect(page.locator('.chord-shapes-line')).toBeAttached();
 }
 
 /** Two frames and a pause: whatever the app scrolls on mount has happened. */
@@ -69,7 +79,7 @@ for (const viewport of [{ w: 1440, h: 900 }, { w: 390, h: 844, touch: true }, { 
     test(`Q3: the practice sheet opens at its top and stays there on every tab, ${viewport.w}×${viewport.h} ${lang}`, async ({ browser }) => {
       const { context, page } = await open(browser, { ...viewport, lang, instrument: 'guitar' });
       try {
-        await page.getByTestId('practice-open').click();
+        await openPractice(page);
         const sheet = page.getByTestId('practice-sheet');
         await expect(sheet.getByTestId('practice-player')).toBeVisible();
         await settle(page);
@@ -110,7 +120,7 @@ for (const viewport of [{ w: 1440, h: 900 }, { w: 1024, h: 768 }, { w: 390, h: 8
     test.setTimeout(240_000);
     const { context, page } = await open(browser, { ...viewport, instrument: 'guitar' });
     try {
-      await page.getByTestId('practice-open').click();
+      await openPractice(page);
       const sheet = page.getByTestId('practice-sheet');
       await expect(sheet.getByTestId('practice-player')).toBeVisible();
       const next = sheet.getByRole('button', { name: practice('en').next, exact: true });
@@ -271,12 +281,12 @@ const visibleFretRow = (page: Page) => page.locator('[data-dock-row="frets"]').f
 for (const nut of ['right', 'left'] as const) {
   test(`Q6: a chord above the nut names its starting fret once, nut on the ${nut}`, async ({ browser }) => {
     const { context, page } = await open(browser, {
-      w: 1440, h: 900, instrument: 'guitar',
+      w: 1440, h: 900, instrument: 'guitar', url: CHORD_LESSON,
       state: { neckNutSide: nut, neckTopString: 'low' },
     });
     try {
-      // I · C, then its A-shape barre at fret 3: the window starts at fret 2.
-      await page.locator('.chord-row button').first().click();
+      // C, then its A-shape barre at fret 3: the window starts at fret 2.
+      await showC(page);
       await page.getByRole('radiogroup', { name: 'Chord position' }).getByRole('radio', { name: 'A barre', exact: true }).click();
       await expect(page.locator('[data-dock-row="frets"]').first()).toBeVisible();
       const row = await visibleFretRow(page);
@@ -317,7 +327,7 @@ for (const lang of LANGS) {
   for (const pointer of ['touch', 'mouse'] as const) {
     test(`Q14: no octave pill is cut off from 320 to 430 px, ${lang}, ${pointer}`, async ({ browser }) => {
       for (const w of [320, 344, 360, 375, 390, 400, 414, 430]) {
-        const { context, page } = await open(browser, { w, h: 844, touch: pointer === 'touch', lang, state: { dockDetents: { explore: 'half', learn: 'peek' }, dockChosen: { explore: true, learn: false } } });
+        const { context, page } = await open(browser, { w, h: 844, touch: pointer === 'touch', lang });
         try {
           await page.waitForTimeout(300);
           const row = await octaveRow(page);
@@ -370,7 +380,7 @@ test('Q14: in the dock bar of a piano check on a short screen, the octaves stay 
 });
 
 // ─── Chord-position chips: one line (review of a611beb, item 5) ─────────────
-/** The controls row of the chord the page opened with, as drawn. */
+/** The controls row of the chord on the neck, as drawn. */
 async function chordControls(page: Page) {
   await expect(page.locator('.fretboard-controls .chord-shapes-line')).toBeVisible();
   await page.waitForTimeout(500);
@@ -397,8 +407,12 @@ for (const viewport of [{ w: 1440, h: 900 }, { w: 1280, h: 800 }, { w: 1024, h: 
     const results: Record<string, Awaited<ReturnType<typeof chordControls>>> = {};
     for (const lang of LANGS) {
       for (const wide of [false, true]) {
-        const { context, page } = await open(browser, { ...viewport, lang, instrument: 'guitar', url: '/?key=C&scale=major&chord=C&inst=guitar', state: viewport.touch ? { dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false } } : {} });
+        const { context, page } = await open(browser, { ...viewport, lang, instrument: 'guitar', url: CHORD_LESSON });
         try {
+          await showC(page);
+          // Where it is a sheet, all of it.
+          const handle = page.getByTestId('instrument-dock').getByRole('separator');
+          if (await handle.count()) { await handle.focus(); await page.keyboard.press('End'); await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'full'); }
           if (wide) await page.addStyleTag({ content: '.fretboard-controls, .fretboard-controls * { letter-spacing: 0.04em !important; }' });
           const r = await chordControls(page);
           results[`${lang}${wide ? ' wide' : ''}`] = r;

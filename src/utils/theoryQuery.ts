@@ -309,11 +309,6 @@ export function readSolfegeSymbol(query: string): SolfegeSymbol | null {
   return { symbol: `${SOLFEGE_TO_LETTER[m[1].toLowerCase()]}${accidental}${rest}`, accidental };
 }
 
-/** "Fá#m7" → "F#m7", "Do/Mi" → "C/E"; null when it is not a syllable + chord symbol. */
-export function solfegeChordSymbol(query: string): string | null {
-  return readSolfegeSymbol(query)?.symbol ?? null;
-}
-
 /**
  * How a reading was found: `letters` (the query as typed: English words and
  * chord symbols with letter roots), `words` (Portuguese / Spanish words, letter

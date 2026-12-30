@@ -18,7 +18,8 @@ for (const vp of [{ w: 1280, h: 900 }, { w: 390, h: 844 }]) {
     const gate = new Promise<void>((r) => { release = r; });
     await context.route(FRETBOARD_CHUNK, async (route) => { await gate; await route.continue(); });
 
-    await page.goto('/');
+    await page.goto('/?view=learn');
+    await page.getByRole('button', { name: 'Show instrument' }).or(page.getByTestId('instrument-dock').getByRole('button', { name: 'Show' })).first().click();
     const dock = page.locator('[data-tour="play-note"]');
     await expect(dock).toBeVisible();
     await page.getByRole('radio', { name: 'Guitar' }).click();

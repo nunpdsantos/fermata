@@ -26,7 +26,7 @@ for (const s of SCENARIOS) {
       localStorage.setItem('music-theory-app', JSON.stringify({
         state: {
           selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major', instrument: 'guitar',
-          guitarTuningId: 'standard', guitarScalePosition: 5, language: lang, lastView: 'explore',
+          guitarTuningId: 'standard', guitarScalePosition: 5, language: lang, lastView: 'learn', dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true },
           themeMode: 'fermata', baseOctave: 4, scaleOctaves: 1, volume: 0.7, colorMode: 'functional',
           preferencesUpdatedAt: 1,
         },

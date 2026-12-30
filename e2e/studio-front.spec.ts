@@ -104,7 +104,6 @@ for (const [lang, w, h, how] of SCREENS) {
       const audit = await auditPage(page, {
         minFontPx: 12,
         minTapPx: w < 1000 ? 43.5 : 36,
-        tapExempt: '[data-midi]',
       });
       expect.soft(audit.fontViolations, name).toEqual([]);
       expect.soft(audit.contrastViolations, name).toEqual([]);

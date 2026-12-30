@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { audit, seededBrowser, LANDSCAPE, LAPTOP, PHONE, PHONE_320, TABLET, type Lang, type View } from './helpers/wave1';
+import { openPractice } from './helpers/places';
 
 /**
  * The design rules (e2e/helpers/designAudit.ts: type ≥ 12 px, targets ≥ 36 / 44 px, contrast, no sideways scroll,
@@ -23,7 +24,7 @@ async function openSheet(browser: Browser, v: View, theme: string, lang: Lang, k
     themeMode: theme, language: lang, lastView: 'explore', instrument: 'guitar', selectedKey: key, selectedScale: 'major',
   }, extra, { lang });
   await page.goto('/');
-  await page.getByTestId('practice-open').click();
+  await openPractice(page);
   const sheet = page.getByTestId('practice-sheet');
   await expect(sheet.getByTestId('practice-player')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

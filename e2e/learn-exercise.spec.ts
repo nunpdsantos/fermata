@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { goTo } from './helpers/places';
 
 /**
  * Real Learn check journey (audit R-02, redone for W4b / D-09): a wrong first
@@ -19,8 +20,8 @@ function screenWithHeading(page: Page, heading: string | RegExp) {
 
 async function openStaffAndClefs(page: Page) {
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Learn' }).click();
-  const overview = screenWithHeading(page, 'Learn');
+  await goTo(page, 'learn');
+  const overview = screenWithHeading(page, 'Theory library');
   const level1 = overview.getByRole('button').filter({ hasText: 'Foundations of Music Literacy' });
   await expect(level1).toBeVisible({ timeout: 10_000 });
   await level1.click();

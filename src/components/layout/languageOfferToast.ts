@@ -11,7 +11,7 @@
  *    ToastRegion), one action, ✕ to put it away; marked with its language
  *    (`lang`), so a screen reader reads it as Portuguese or Spanish.
  *  - Never over work in progress (a check, a Drill session with answers, a
- *    Sprint — services/workInProgress.ts) or the tour: it waits, looking
+ *    Sprint — services/workInProgress.ts): it waits, looking
  *    every 1.5 s, as a shared link's offer does. A tap on it while work has
  *    started again (review of bd14071) changes nothing yet: the tap is
  *    remembered, and one line in the link's language says so at once ("O
@@ -33,7 +33,7 @@ import { useAppStore } from '../../state/store.ts';
 import { useToastStore } from '../../state/toastStore.ts';
 import { hasWorkInProgress } from '../../services/workInProgress.ts';
 
-/** How often a waiting offer looks whether the work (or the tour) is over. */
+/** How often a waiting offer looks whether the work is over. */
 export const LANGUAGE_OFFER_POLL_MS = 1500;
 /** How long "…when you finish what you are doing" shows (a shared link's waiting line, shareLinkOpen.ts). */
 export const LANGUAGE_LATER_MS = 8000;
@@ -138,7 +138,7 @@ function take(lang: AppLanguage): void {
 /**
  * Offer `lang` (the boot link's, not the one the visit started in) once in
  * this visit. `bootLanguage` is the app's language at boot: if the learner
- * has chosen another one since (the start screen), or the two agree, there is
+ * has chosen another one since (the welcome), or the two agree, there is
  * nothing to offer. Called on every mount of the shell (LanguageOffer.tsx):
  * a wait under way goes on (a toast raised while the shell is away shows
  * with it), a toast still up stays, one put away (✕) ends the offer.
@@ -162,12 +162,6 @@ export function offerLanguage(lang: AppLanguage, bootLanguage: string): void {
     return;
   }
   wait(lang);
-}
-
-/** Test seam: the toast was put away with ✕ (the store removed it). */
-export function languageOfferState(): State {
-  if (state === 'shown' && toastId !== null && !useToastStore.getState().toasts.some((t) => t.id === toastId)) settle();
-  return state;
 }
 
 /** Test seam: a fresh visit. */

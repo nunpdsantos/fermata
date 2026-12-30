@@ -59,7 +59,7 @@
  *    a screen the learner opened meanwhile goes onto the entry after the
  *    landing (one step on), never onto a pushed one (`release`).
  *  - Leaving a screen that holds work in progress by Back or Forward (or by
- *    tapping its view's active tab) never drops it (the Learn session store
+ *    choosing its view again in "⋯") never drops it (the Learn session store
  *    and the Drill store keep it, as they do across a reload); the view that
  *    holds it says so (`useWorkKeeper`): a toast with "Continue", which
  *    returns — and a lesson's check card offers its kept check.
@@ -395,7 +395,7 @@ export function placeToOpen(v: ViewMode): string | undefined {
 }
 
 /**
- * A view shows the screens Back / Forward (and its active tab) ask for while
+ * A view shows the screens Back / Forward (and `openFirst`) ask for while
  * it is mounted; `undefined` = as its tab would show it. It registers before
  * the page paints, and then shows the screen the entry names if that changed
  * after the view chose its first screen (a Forward pressed right after a
@@ -419,8 +419,8 @@ export function useShowPlace(v: ViewMode, show: (s: string | undefined, dir: Dir
 
 /**
  * A view holding work in progress (a check under way, a Drill session with
- * answers, a Sprint with time left) says, when Back or Forward (or its active
- * tab) leaves it for `to`, what is kept — or null when there is nothing to
+ * answers, a Sprint with time left) says, when Back or Forward (or
+ * `openFirst`) leaves it for `to`, what is kept — or null when there is nothing to
  * say (`to` shows the work itself, or nothing was answered). It may put the
  * work away there.
  */
@@ -641,6 +641,19 @@ function onPopState(e: PopStateEvent): void {
   release(false);
   if (kept) offerReturn(kept, -dir);
   focusScreen(to.v);
+}
+
+/**
+ * A view chosen in "⋯" while it is the one on screen: its first screen — the
+ * theory lessons' list, the Quiz's question — as a screen of its own (Back
+ * returns), through the same keepers as Back out of work under way.
+ */
+export function openFirst(v: ViewMode): void {
+  if (cur.v !== v || cur.s === '' || !shows.has(v)) return;
+  const kept = keepers.get(v)?.({ ...cur, i: cur.i + 1, s: '', l: 0 }) ?? null;
+  goTo(v, '');
+  shows.get(v)?.('', -1);
+  if (kept) offerReturn(kept, -1);
 }
 
 /**

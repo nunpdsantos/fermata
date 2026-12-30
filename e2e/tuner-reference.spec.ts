@@ -6,6 +6,7 @@ import guitarWarm from '../src/services/sound/sets/guitar-warm';
 import { analysisFrameSize, centsFrom, detectPitch, SURE_CLARITY } from '../src/services/microphone/pitch';
 import { createSmoother, stringMidi, tuneState } from '../src/components/tuner/tunerReading';
 import { independentPitch } from '../src/test/independentPitch';
+import { allTools, main } from './helpers/studioLessons';
 
 /**
  * Audit M60 (19 November 2026): the tuner's "Hear" plays each reference
@@ -14,7 +15,7 @@ import { independentPitch } from '../src/test/independentPitch';
  *
  * What is measured is what Chromium renders: the app is driven as a learner
  * drives it (a tuning saved, the tuner opened, each "Hear" pressed; Explore's
- * ▶ Play scale), every AudioBufferSourceNode it starts is captured with the
+ * ▶ Ascend), every AudioBufferSourceNode it starts is captured with the
  * playback rate the app set, and that very buffer is rendered again at that
  * rate in an OfflineAudioContext at 44.1 and at 48 kHz (Chromium's own MP3
  * decoding and resampling). The rendered sound is then measured in Node by
@@ -74,7 +75,7 @@ async function openApp(browser: Browser, baseURL: string, state: Record<string, 
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#root')).not.toBeEmpty();
-  await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
+  await allTools(page);
   return { context, page };
 }
 
@@ -141,7 +142,8 @@ test.describe('the tuner\'s reference strings (audit M60)', () => {
     test(`${tuning.name}: "Hear" plays each string within ±2 cents (independent estimate) at 44.1 and 48 kHz, and the tuner reads it in tune`, async ({ browser, baseURL }) => {
       test.setTimeout(120_000);
       const { context, page } = await openApp(browser, baseURL!, { guitarTuningId: tuning.id });
-      await page.getByTestId('dock-tune').click();
+      await page.getByRole('button', { name: 'More', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Tuner' }).click();
       const sheet = page.getByRole('dialog', { name: /^Tuner/ });
       await expect(sheet).toBeVisible();
       // The samples download when the tuner opens; until one is decoded "Hear" plucks the Karplus-Strong voice
@@ -174,10 +176,11 @@ test.describe('the tuner\'s reference strings (audit M60)', () => {
     });
   }
 
-  test('the same guitar voice in Explore: ▶ Play scale (C major, C3–C4) plays every note within ±2 cents', async ({ browser, baseURL }) => {
+  test('the same guitar voice in Explore: ▶ Ascend (C major, C3–C4) plays every note within ±2 cents', async ({ browser, baseURL }) => {
     test.setTimeout(120_000);
     const { context, page } = await openApp(browser, baseURL!, {});
-    const play = page.getByRole('button', { name: 'Play scale ascending' });
+    await allTools(page, 'scales');
+    const play = main(page);
     // C major ascending in the guitar's register: C3 D3 E3 F3 G3 A3 B3 C4, one voice each, in order, all
     // scheduled in the tap. The first tap warms the guitar's samples (its notes are the Karplus-Strong
     // pluck): play again until a whole scale is played from them.

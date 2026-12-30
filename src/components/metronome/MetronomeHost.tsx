@@ -15,21 +15,17 @@ export interface MetronomeHostProps {
 /**
  * The metronome's lazy chunk (wave 3, stream M), mounted by the top bar the
  * first time "⋯" → "Metronome" is chosen and kept mounted after. It shows
- * the bar while it is open in Explore and Learn — not in Drill, not under
+ * the bar while it is open in Explore and Learn — not in the Quiz, not under
  * the landscape full-neck view (it covers the whole app; the metronome stops
- * as it opens: services/metronome/fullScreenCover.ts), and not while the tour
- * plays (the start screen has no top bar, so no metronome).
- * Asking for the tour stops it here (synchronously, before the tour asks
- * whether work is in progress). Going into Drill is stopped by the service
- * (`metronome.ts`, a store subscription) and ✕ by the bar's close(): one
- * place each, so a test fails if one of them goes.
+ * as it opens: services/metronome/fullScreenCover.ts). Going into the Quiz is
+ * stopped by the service (`metronome.ts`, a store subscription) and ✕ by the
+ * bar's close(): one place each, so a test fails if one of them goes.
  */
 /**
  * Where the bar is portalled: the page, or — while a sheet that keeps tools
  * in reach is open (the guitar practice sheet: `Sheet companions`) — the
  * room inside that sheet, so ■ stays above its scrim, in its Tab cycle and
- * in what a screen reader reads (wave 3 integration, seam 5), as the tour's
- * layer stands above sheets.
+ * in what a screen reader reads (wave 3 integration, seam 5).
  */
 function useBarHome(): HTMLElement | null {
   const find = () => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-sheet-companions]'));

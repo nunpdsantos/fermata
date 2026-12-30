@@ -89,6 +89,11 @@ export function TopBar() {
   const { t, i18n } = useTranslation();
   const view = useAppStore((s) => s.view);
   const setView = useAppStore((s) => s.setView);
+  /** The theory lessons or the Quiz: as they were left, or their first screen when they are the ones on screen. */
+  const openView = (v: 'learn' | 'drill') => {
+    if (view === v) void import('../../state/appHistory').then((h) => h.openFirst(v));
+    else setView(v);
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Mounted from the first open on (the sheet animates out and returns focus).
   const [settingsMounted, setSettingsMounted] = useState(false);
@@ -228,8 +233,8 @@ export function TopBar() {
             ...(micShown && !micHere ? [{ id: 'microphone', label: t('micSwitchEntry.label'), onSelect: tapMic }] : []),
             ...(link ? [{ id: 'ft-link', label: linkLabel, onSelect: () => void deliverLink(`${window.location.origin}/?${link}`) }] : []),
             { id: 'settings', label: t('settings.title'), onSelect: openSettings },
-            { id:'ft-course', label:text('Theory lessons','Aulas de teoria','Lecciones de teoría'), onSelect:()=>setView('learn') },
-            { id:'ft-practice', label:'Quiz', onSelect:()=>setView('drill') },
+            { id:'ft-course', label:text('Theory lessons','Aulas de teoria','Lecciones de teoría'), onSelect:()=>openView('learn') },
+            { id:'ft-practice', label:'Quiz', onSelect:()=>openView('drill') },
             { id: 'tuner', label: t('tunerEntry.menuItem'), onSelect: openTuner },
             ...(offerMetronome ? [{ id: 'metronome', label: t('metronomeToolEntry.menuItem'), onSelect: openMetronome }] : []),
             { id: 'report', label: t('report.menuItem'), onSelect: reportProblem },

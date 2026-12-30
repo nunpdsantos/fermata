@@ -2911,15 +2911,6 @@ export function getChordShapes(
   return results;
 }
 
-// Get the best/default shape for a chord (usually the first available)
-export function getDefaultChordShape(
-  root: Note,
-  quality: string
-): { shape: ChordShape; baseFret: number } | null {
-  const shapes = getChordShapes(root, quality);
-  return shapes.length > 0 ? shapes[0] : null;
-}
-
 // Import the algorithmic generator for fallback
 import { generateChordShapes as generateAlgorithmicShapes } from '../utils/guitarVoicingGenerator';
 import { GUITAR_MAX_FRET } from '../utils/guitarPositions';

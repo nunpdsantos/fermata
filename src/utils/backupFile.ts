@@ -24,8 +24,8 @@ const LONG_TOAST_MS = 8000;
 
 /**
  * A chosen file, read and vetted — the ONE way in, for Settings → Your data →
- * Import and the start screen's "I have a progress file": not JSON, or any
- * section its own store would refuse, and nothing is offered (W9-18).
+ * Import: not JSON, or any section its own store would refuse, and nothing
+ * is offered (W9-18).
  */
 export async function readBackupFile(file: Pick<File, 'text'>): Promise<BackupValidation> {
   let parsed: unknown;

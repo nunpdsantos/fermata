@@ -42,7 +42,6 @@ async function open(browser: Browser, v: (typeof VIEWPORTS)[number], lang: Lang,
   await context.addInitScript(([blob, prog]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('music-theory-app', blob);
     if (prog) localStorage.setItem('music-theory-progress', prog);
     sessionStorage.setItem('__seeded', '1');
@@ -321,7 +320,7 @@ test('Unlock anyway persists across a reload; Level 9 shows "Pairs with Level n"
   // the overview is the screen before it.
   await expect(page.getByTestId('unlocked-early')).toBeVisible({ timeout: 15_000 });
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-progress')!).state.progress.unlockedLevels);
   expect(stored).toEqual(['l3']);
   const l3card = page.locator('#learn-panel').getByRole('button').filter({ hasText: 'Harmony Foundations' }).first();

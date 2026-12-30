@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { seededBrowser, LAPTOP, PHONE, LANDSCAPE, TABLET, type View } from './helpers/wave1';
+import { goTo } from './helpers/places';
 
 /**
  * Audit fixes, 18 November 2026 (stream E), Q9 — the metronome's bar, as the
@@ -130,7 +131,7 @@ test.describe('the bar never covers what cannot be moved out from under it', () 
       await expect(page.getByTestId('check-prompt')).toBeVisible();
       await page.waitForTimeout(600);
       report.check = await stuckUnderBar(page);
-      await page.getByRole('tab', { name: 'Explore' }).click();
+      await goTo(page, 'explore');
       await expect(page.getByTestId('explore-header')).toBeVisible({ timeout: 15_000 });
       await page.waitForTimeout(600);
       report.explore = await stuckUnderBar(page);
@@ -184,11 +185,11 @@ test.describe('a metronome that sounds can be stopped on screen; a hidden one do
     await page.getByTestId('metronome-play').click();
     await expect(bar(page)).toHaveAttribute('data-running', 'true');
     await expect.poll(() => clickCount(page)).toBeGreaterThan(2);
-    await page.getByRole('tab', { name: 'Drill' }).click();
+    await goTo(page, 'drill');
     await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
     await expect(bar(page)).toHaveCount(0);
     await expectSilent(page);
-    await page.getByRole('tab', { name: 'Explore' }).click();
+    await goTo(page, 'explore');
     await expect(bar(page)).toBeVisible();
     await expect(bar(page)).not.toHaveAttribute('data-running', 'true');
     await context.close();

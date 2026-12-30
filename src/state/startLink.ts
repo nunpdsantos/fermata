@@ -7,8 +7,9 @@
  * for whoever plays already. On a first visit the door saves who they are, turns
  * Dó-Ré-Mi on in Portuguese and Spanish (the owner's decision, 2026-11-10: here
  * and in the course's own first lesson, never for an existing save), opens the
- * view the address asks for (`&view=drill`) or Explore, and marks the first-visit
- * flag 'seen'.
+ * view the address asks for (`&view=drill`) or the app's own place for them
+ * (studio/session.ts: the home for whoever plays, Explore for whoever knows some
+ * theory), and marks the first-visit flag 'seen'.
  *
  * Read as `shareParams` reads a link: a query over MAX_SHARE_SEARCH_LENGTH
  * counts for nothing; the first value; at most MAX_SHARE_VALUE_LENGTH; one of

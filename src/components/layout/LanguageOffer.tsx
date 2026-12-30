@@ -4,7 +4,7 @@ import { useAppStore } from '../../state/store.ts';
 
 // The language this visit started in (the saved one, on a visit that offers
 // anything), read when the shell's code is evaluated at boot, before the
-// learner could change it (the start screen has a language switch).
+// learner could change it (the welcome has a language switch).
 const bootLanguage = useAppStore.getState().language;
 
 /**

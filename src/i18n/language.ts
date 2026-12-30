@@ -15,7 +15,7 @@
  *   is ignored — a saved language always wins. Either way the address bar
  *   loses it as it loses a shared link's parameters (state/shareParams.ts
  *   `cleanedAddress`). It is not a shared link: `?lang=pt` alone still shows
- *   the start screen, in Portuguese.
+ *   the welcome, in Portuguese.
  * - The one-tap offer (audit 2, P9; the owner, 18 November 2026: "a saved
  *   language always wins; a link must never change a learner's setting by
  *   itself"): on a visit WITH saved data, a link whose language differs from

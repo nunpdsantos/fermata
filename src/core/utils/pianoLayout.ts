@@ -3,14 +3,6 @@
 import { Note, NaturalNote, PitchedNote } from '../types/music';
 import { getPitchClass } from '../constants/notes';
 
-// Piano key dimensions
-export const PIANO_DIMENSIONS = {
-  whiteKey: { width: 40, height: 160 },
-  blackKey: { width: 24, height: 100 },
-  gap: 2,
-  blackKeyOffset: 28, // from left edge of preceding white key
-};
-
 // Natural notes in order (one octave)
 export const WHITE_KEY_NATURALS: NaturalNote[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
@@ -33,11 +25,6 @@ export interface PianoKey {
   midiNumber: number;
   // Position info (calculated during rendering)
   whiteKeyIndex?: number; // Index among white keys only (for positioning)
-}
-
-// Check if a note is a black key (has sharp/flat accidental)
-export function isBlackKey(note: Note): boolean {
-  return note.accidental === '#' || note.accidental === 'b';
 }
 
 // Convert Note + octave to MIDI number (A0 = 21, C4 = 60, C8 = 108)
@@ -144,82 +131,6 @@ export function generateKeyboardKeys(startOctave: number, endOctave: number): Pi
   }
 
   return keys;
-}
-
-// Get only white keys from a key array
-export function getWhiteKeys(keys: PianoKey[]): PianoKey[] {
-  return keys.filter((k) => !k.isBlack);
-}
-
-// Get only black keys from a key array
-export function getBlackKeys(keys: PianoKey[]): PianoKey[] {
-  return keys.filter((k) => k.isBlack);
-}
-
-// Calculate the x position of a black key based on its preceding white key index
-export function getBlackKeyPosition(precedingWhiteKeyIndex: number): number {
-  const whiteKeyWidth = PIANO_DIMENSIONS.whiteKey.width + PIANO_DIMENSIONS.gap;
-  return precedingWhiteKeyIndex * whiteKeyWidth + PIANO_DIMENSIONS.blackKeyOffset;
-}
-
-// Check if two notes are the same (considering enharmonic equivalents)
-export function notesMatch(note1: Note, octave1: number, note2: Note, octave2: number): boolean {
-  if (octave1 !== octave2) return false;
-  return getPitchClass(note1) === getPitchClass(note2);
-}
-
-// Check if a PitchedNote matches a PianoKey
-export function pitchedNoteMatchesKey(pitchedNote: PitchedNote, key: PianoKey): boolean {
-  return notesMatch(pitchedNote, pitchedNote.octave, key.note, key.octave);
-}
-
-// Get the display label for a key
-export function getKeyLabel(key: PianoKey, showOctaveNumber: boolean = false): string {
-  const noteName = key.note.natural + key.note.accidental;
-  if (showOctaveNumber && key.note.natural === 'C') {
-    return `${noteName}${key.octave}`;
-  }
-  return noteName;
-}
-
-// Calculate total keyboard width based on number of white keys
-export function getKeyboardWidth(whiteKeyCount: number): number {
-  return (
-    whiteKeyCount * (PIANO_DIMENSIONS.whiteKey.width + PIANO_DIMENSIONS.gap) - PIANO_DIMENSIONS.gap
-  );
-}
-
-// White key index offsets within one octave (for scroll position calculation)
-const WHITE_KEY_NOTE_INDEX: Record<NaturalNote, number> = {
-  C: 0,
-  D: 1,
-  E: 2,
-  F: 3,
-  G: 4,
-  A: 5,
-  B: 6,
-};
-
-/**
- * Get the x-pixel position of a note on the keyboard.
- * Used for auto-scrolling the container to show highlighted notes.
- */
-export function getNoteScrollPosition(note: Note, octave: number, startOctave: number): number {
-  const step = PIANO_DIMENSIONS.whiteKey.width + PIANO_DIMENSIONS.gap; // 42px
-  const octaveOffset = (octave - startOctave) * 7;
-  const noteOffset = WHITE_KEY_NOTE_INDEX[note.natural];
-  return (octaveOffset + noteOffset) * step;
-}
-
-// Find which white key index a black key should be positioned after
-export function getBlackKeyPrecedingWhiteIndex(keys: PianoKey[], blackKey: PianoKey): number {
-  // Find the white key that this black key comes after
-  for (let i = keys.indexOf(blackKey) - 1; i >= 0; i--) {
-    if (!keys[i].isBlack) {
-      return keys[i].whiteKeyIndex!;
-    }
-  }
-  return 0;
 }
 
 /**

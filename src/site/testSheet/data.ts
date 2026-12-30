@@ -5,12 +5,11 @@
  * for someone watching a tester.
  *
  * Rewritten on 23 December 2026 for Studio and its new way in (`/?try=start`,
- * which "Open Fermatina" opens): until then it sent testers to Classic's start
- * screen, tour, tracks and Drill. The answers' key changed with it (model.ts),
+ * which "Open Fermatina" opens): until then it sent testers through the old edition. The answers' key changed with it (model.ts),
  * so an answer to an old task never shows under a new one.
  *
  * NO APP LABEL IS TYPED HERE. Wherever the sheet names something in the app
- * (a menu item, a tab, a button, a door of the start screen, a lesson), it
+ * (a menu item, a button, a lesson), it
  * writes a placeholder that resolve.ts fills in at build time:
  *   {{app:<key>}}            the app's own locale files, by key (as the public
  *                            pages' `appText` does; a missing key fails the

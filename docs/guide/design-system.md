@@ -1,5 +1,7 @@
 # Design system, shell and Explore workbench
 
+> **Release 51 (30 December 2026) took Classic out of the code.** What this file says of the Explore workbench (header, scale strip, chords card, circle card) is history: the files are gone (the tag `classic-live` has them). Still in use: the tokens, the `ui/` components, the top bar, and the instrument dock, which only the theory lessons have now (no capo there, and its bar names only what is shown: "Whole neck", "Position II"). Studio's Explore draws its own instrument (`Board.tsx`).
+
 ### Design system v2 (W11-A, 2026-10-31, decision D-28 "Editorial")
 
 Tokens and component classes live in `src/index.css`; components in `src/components/ui/`. Mockups: the design review's `system.html` / `phone-shell.html` (Option A).

@@ -157,7 +157,7 @@ for (const [what, lang, w, h] of SCREENS) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const look = async (name: string) => {
-      const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36, tapExempt: '[data-midi]' });
+      const audit = await auditPage(page, { minFontPx: 12, minTapPx: w < 1000 ? 43.5 : 36 });
       expect.soft(audit.fontViolations, name).toEqual([]);
       expect.soft(audit.contrastViolations, name).toEqual([]);
       expect.soft(audit.clipViolations, name).toEqual([]);

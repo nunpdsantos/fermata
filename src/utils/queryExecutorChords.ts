@@ -86,11 +86,6 @@ export function chordListPitchesAt(chord: Chord, octave: number): PitchedNote[] 
     : chordVoicingPitches(chord.notes as Note[], octave);
 }
 
-/** The pitches one chord of a list sounds on its own (its bass, or root, in octave 3). */
-export function chordListPitches(chord: Chord): PitchedNote[] {
-  return chordListPitchesAt(chord, 3);
-}
-
 /**
  * The inversion a slash chord's bass names (1 = its 3rd in the bass …), or
  * null for no slash, a bass on the root, or a bass that is not a chord tone.

@@ -2,7 +2,7 @@
 
 Fermatina (fermatina.com) is a free music-learning app played on an on-screen piano or guitar, in English, European Portuguese and Spanish. No accounts, no server of ours; it works offline. React 19, TypeScript, Vite 7, Tailwind 4, Zustand 5. The repository and many internal names still say "fermata".
 
-The app is **Studio** (`src/studio/`). **Classic**, the edition before it, is out of the app since release 47 and kept whole behind one line (`CLASSIC_LIVE` in `src/studio/session.ts`); both use the lessons, Drill, search, tuner and metronome, so what looks like Classic's code may be in use. Studio's Learn is its own course (`src/studio/front/`, `lesson/`); the older lessons are "Theory lessons" there.
+The app is **Studio** (`src/studio/`), with Drill (called Quiz on screen), search, the tuner and the metronome beside it. Its Learn is its own course (`src/studio/front/`, `lesson/`); the older lessons are "Theory lessons" there. **Classic**, the edition before Studio, was taken out of the code in release 51: the last version that had it is the tag `classic-live`. The guide's older files describe it at length.
 
 **Before any work,** read only the first paragraph under READ THIS FIRST in `~/Documents/Base/Music/fermata-programme/HANDOFF.md` (not in git): what is live, what is in progress, what waits for Nuno. Older paragraphs are history. Before you stop, put a new first paragraph there, under 300 words. Open follow-ups: `notes/followups.md` in the same folder.
 
@@ -55,15 +55,15 @@ Some are long: read the headings first, then the part you need. If two files dis
 
 | File | Read it when |
 |---|---|
-| `studio.md` | you touch `src/studio/`: the default edition, its course, songs, how a screen speaks; also how a phone's first touch sounds |
+| `studio.md` | you touch `src/studio/`: the course, Explore, songs, how a screen speaks; also how a phone's first touch sounds |
 | `content-and-translations.md` | you edit a lesson, a question or any translation, or a score might be retired |
 | `commands-and-deploy.md` | a check or CI fails, you need a command's options, or you deploy; also the visit counter |
 | `updates-and-offline.md` | you touch the service worker, updates, release notes or what works offline |
 | `gotchas.md` | you touch `index.html`, `vercel.json`, VexFlow, Tailwind or Framer Motion: some mistakes there break only the live site |
 | `instruments-and-audio.md` | you touch sound, piano, fretboard, guitar shapes, positions or note spelling |
-| `design-system.md` | you change Classic's look, shell, dock, Explore or Drill's screens, or use a shared `ui/` component |
+| `design-system.md` | you change Drill's or the theory lessons' look, their instrument dock, or use a shared `ui/` component |
 | `learn.md` | you change how a lesson, a check, ear training, rhythm or unlocking works |
-| `front-door.md` | you touch Classic's start screen, tour, glossary, Simple view, share links or Dó-Ré-Mi |
+| `front-door.md` | you touch the glossary, share links, start links or Dó-Ré-Mi |
 | `progressions-capo-tracks.md` | you touch the Progression panel, the capo, the two starting tracks or Drill following lessons; or you add a track lesson |
 | `microphone-midi-metronome.md` | you touch the tuner, microphone, MIDI or metronome; it holds the privacy promise |
 | `name-and-addresses.md` | you touch the app's name, the old address, or moving progress between them |

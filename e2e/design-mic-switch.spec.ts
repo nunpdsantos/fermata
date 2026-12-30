@@ -14,10 +14,12 @@ import { launchWithFakeMic, micContext, micFixture, RECORD_STREAMS } from './hel
  * 390×844, phone sideways 844×390, tablet 768×1024 (touch) and laptop
  * 1440×900, day and night; PT and ES at 320 and 360 px; reduced motion.
  *
- * Also: the phone's top bar at 320, 360, 390 and 430 px in EN, PT and ES
- * (the three tabs whole, every control a full --tap target; where Search
- * moved, logged), and from 640 px up the switch moves nothing else in the
- * top bar, measured with and without it in the same run.
+ * On an upright phone the bar has no room for it: it is turned on from "⋯",
+ * and stands in the bar while it listens.
+ *
+ * Also: the top bar from 320 to 1440 px in EN, PT and ES (the three names
+ * whole, every control a full --tap target, Search once: in the bar or in
+ * "⋯"), and the three names in the same place in every view.
  *
  * DESIGN_AUDIT_OUT=<dir> writes a screenshot of each screen at 390×844,
  * 844×390 and 1440×900.
@@ -41,9 +43,9 @@ const SHOT_SIZES = new Set(['390x844', '844x390', '1440x900']);
 let base = '';
 
 const WORDS = {
-  en: { mic: 'Microphone', on: 'On', off: 'Off', allow: 'Turn on the microphone', more: 'More', tuner: 'Tuner', checkStart: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check Answer', tabs: ['Explore', 'Learn', 'Drill'] },
-  pt: { mic: 'Microfone', on: 'Ligado', off: 'Desligado', allow: 'Ligar o microfone', more: 'Mais', tuner: 'Afinador', checkStart: 'Começar a verificação', submit: 'Enviar', next: /^(Continuar|Seguinte)$/, check: 'Verificar resposta', tabs: ['Explorar', 'Aprender', 'Treino'] },
-  es: { mic: 'Micrófono', on: 'Activado', off: 'Desactivado', allow: 'Activar el micrófono', more: 'Más', tuner: 'Afinador', checkStart: 'Empezar la comprobación', submit: 'Enviar', next: /^(Continuar|Siguiente)$/, check: 'Comprobar respuesta', tabs: ['Explorar', 'Aprender', 'Práctica'] },
+  en: { mic: 'Microphone', on: 'On', off: 'Off', allow: 'Turn on the microphone', more: 'More', tuner: 'Tuner', checkStart: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check Answer' },
+  pt: { mic: 'Microfone', on: 'Ligado', off: 'Desligado', allow: 'Ligar o microfone', more: 'Mais', tuner: 'Afinador', checkStart: 'Começar a verificação', submit: 'Enviar', next: /^(Continuar|Seguinte)$/, check: 'Verificar resposta' },
+  es: { mic: 'Micrófono', on: 'Activado', off: 'Desactivado', allow: 'Activar el micrófono', more: 'Más', tuner: 'Afinador', checkStart: 'Empezar la comprobación', submit: 'Enviar', next: /^(Continuar|Siguiente)$/, check: 'Comprobar respuesta' },
 } as const;
 
 const ASKING = () => {
@@ -158,8 +160,8 @@ async function reach(browser: Browser, v: Viewport, theme: string, lang: Lang, p
     await page.getByTestId('check-mic').scrollIntoViewIfNeeded();
     return { context, page, scope: page.getByTestId('check-mic') };
   }
-  const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore' }, lang, init);
-  await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
+  const { context, page } = await open(browser, v, theme, { instrument: 'guitar', lastView: 'explore' }, lang, init, '/?chord=C');
+  await expect(page.getByTestId('studio-title')).toBeVisible({ timeout: 15_000 });
   if (place === 'bar') return { context, page, scope: page.getByTestId('mic-bar-note') };
   await page.getByRole('button', { name: w.more, exact: true }).click();
   await page.getByRole('menuitem', { name: w.tuner }).click();
@@ -172,11 +174,19 @@ async function reach(browser: Browser, v: Viewport, theme: string, lang: Lang, p
 async function screens(browser: Browser, v: Viewport, theme: string, combo: string, lang: Lang, place: Place) {
   const w = WORDS[lang];
   const sw = (page: Page) => page.locator(`[data-testid="mic-switch"][data-place="${place}"]`);
+  // An upright phone's bar shows it only while it listens or asks: until then it is in "⋯".
+  const inMenu = place === 'bar' && v.viewport.width < 640;
+  const tap = async (page: Page) => {
+    if (!inMenu) return sw(page).click();
+    await expect(sw(page)).toHaveCount(0);
+    await page.getByRole('button', { name: w.more, exact: true }).click();
+    await page.getByRole('menuitem', { name: w.mic }).click();
+  };
   {
     const { context, page, scope } = await reach(browser, v, theme, lang, place);
-    await expectSwitch(page, place, lang, false, `${combo} ${place}-off`);
+    if (!inMenu) await expectSwitch(page, place, lang, false, `${combo} ${place}-off`);
     await check(page, v, combo, `${place}-off`);
-    await sw(page).click();
+    await tap(page);
     await expect(scope.getByRole('button', { name: w.allow })).toBeVisible();
     await expect(sw(page)).toHaveAttribute('data-state', 'asking');
     await expectSwitch(page, place, lang, false, `${combo} ${place}-asking-why`);
@@ -186,12 +196,13 @@ async function screens(browser: Browser, v: Viewport, theme: string, combo: stri
     await expectSwitch(page, place, lang, true, `${combo} ${place}-on`);
     await check(page, v, combo, `${place}-on`);
     await sw(page).click();
-    await expect(sw(page)).toHaveAttribute('data-state', 'off');
+    if (inMenu) await expect(sw(page)).toHaveCount(0);
+    else await expect(sw(page)).toHaveAttribute('data-state', 'off');
     await context.close();
   }
   for (const [state, init] of [['asking-browser', ASKING], ['problem', REFUSED]] as const) {
     const { context, page, scope } = await reach(browser, v, theme, lang, place, init);
-    await sw(page).click();
+    await tap(page);
     await scope.getByRole('button', { name: w.allow }).click();
     await expect(sw(page)).toHaveAttribute('data-state', state === 'problem' ? 'problem' : 'asking', { timeout: 10_000 });
     if (state === 'problem') await expect(page.getByTestId(place === 'tuner' ? 'tuner-message' : 'mic-problem')).toBeVisible();
@@ -239,68 +250,41 @@ test.describe('the microphone switch: off, asking, on, a problem — in the top 
 
 
 /**
- * The top bar holds still (brief U2): the switch is offered only where a
- * played note can be used, so the bar keeps its place by width — 360–639 px
- * the switch takes the magnifier's place where it is offered ("Search" first
- * in "⋯"), elsewhere main's bar; below 360 px and from 640 to 1023 px an
- * empty, inert slot of its width where it is not offered; from 1024 px no
- * slot. Measured in Explore, Learn, Drill, a check answered on the instrument
- * (l1u3m4) and the tour, each at every width (the window resized in place),
- * on a touch screen up to 1024 px and with a mouse from 640 px.
+ * The top bar in every view: the switch is offered only where a played note
+ * can be used (Explore, and a check answered on the instrument, l1u3m4), and
+ * from 640 px up it is in the bar there; below, in "⋯". The three names —
+ * Home, Lessons, Explore — are what a learner steers by: they hold their
+ * place from one view to the next. Measured at each width (the window resized
+ * in place), on a touch screen up to 1024 px and with a mouse from 640 px.
  */
 const WIDTHS = [320, 344, 360, 390, 393, 412, 430, 639, 640, 667, 744, 768, 820, 1023, 1024, 1200, 1440];
-const touchWidths = (touch: boolean) => WIDTHS.filter((w) => (touch ? w <= 1024 : w >= 640));
-type Where = 'explore' | 'learn' | 'drill' | 'tour' | 'check';
-// The check last: a check left unfinished is restored by the next load (and the tour is not started over work in progress).
-const WHERE: Where[] = ['explore', 'learn', 'drill', 'tour', 'check'];
+type Where = 'home' | 'explore' | 'learn' | 'drill' | 'check';
+// The check last: a check left unfinished is restored by the next load.
+const WHERE: Where[] = ['home', 'explore', 'learn', 'drill', 'check'];
+const ADDRESS = { home: '/?view=explore', explore: '/?chord=C', learn: '/?view=learn', drill: '/?view=drill', check: '/?lesson=l1u3m4' };
+const SHOWN = { home: '.ft-lesson[data-step="home"]', explore: '.ft-board [data-midi]', learn: '#learn-panel', drill: '#drill-panel', check: '#learn-panel' };
 const MORE_WORDS = {
-  en: { search: 'Search', searchButton: 'Quick search, Command+K', tour: 'Show me around' },
-  pt: { search: 'Pesquisar', searchButton: 'Pesquisa rápida, Command+K', tour: 'Mostra-me como funciona' },
-  es: { search: 'Buscar', searchButton: 'Búsqueda rápida, Command+K', tour: 'Enséñame cómo funciona' },
+  en: { search: 'Search', searchButton: 'Quick search, Command+K' },
+  pt: { search: 'Pesquisar', searchButton: 'Pesquisa rápida, Command+K' },
+  es: { search: 'Buscar', searchButton: 'Búsqueda rápida, Command+K' },
 } as const;
 const NO_MIC = () => {
   if (navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: undefined });
 };
-const MEASURE_OUT = process.env.MIC_BAR_OUT;
 
-/** The top bar's tabs and controls, measured. */
+/** The top bar's three names and its controls, measured. */
 const topBar = (page: Page) => page.evaluate(() => {
   const bar = document.querySelector('.app-topbar')!;
-  const tabs = document.querySelector('.app-tabs')!;
-  const track = tabs.getBoundingClientRect();
-  let worstEdge = Infinity;
-  for (const tab of Array.from(tabs.querySelectorAll('button'))) {
-    const range = document.createRange();
-    range.selectNodeContents(tab);
-    const t = range.getBoundingClientRect();
-    worstEdge = Math.min(worstEdge, t.left - track.left, track.right - t.right);
-  }
+  const names = Array.from(bar.querySelectorAll<HTMLElement>('.ft-paths button'));
   const r1 = (n: number) => Math.round(n * 10) / 10;
-  const controls = Array.from(bar.querySelectorAll('button')).filter((b) => (b as HTMLElement).offsetParent !== null).map((b) => {
+  const controls = Array.from(bar.querySelectorAll<HTMLElement>('button')).filter((b) => b.offsetParent !== null).map((b) => {
     const r = b.getBoundingClientRect();
-    return { name: (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 24), x: r1(r.left), w: r1(r.width), h: r1(r.height) };
+    return { name: (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().slice(0, 24), w: r1(r.width), h: r1(r.height) };
   });
-  const slot = bar.querySelector('[data-testid="mic-slot"]') as HTMLElement | null;
-  const brand = bar.querySelector('.app-brand')!.getBoundingClientRect();
   return {
-    tabsLeft: track.left,
-    tabsWidth: track.width,
-    worstEdge: r1(worstEdge),
-    tabsWhole: Array.from(tabs.querySelectorAll('button')).every((b) => b.scrollWidth <= b.clientWidth + 0.5),
+    names: names.map((b) => r1(b.getBoundingClientRect().left)),
+    whole: names.every((b) => b.scrollWidth <= b.clientWidth + 0.5),
     controls,
-    slot: slot && slot.offsetParent !== null ? { x: r1(slot.getBoundingClientRect().left), w: r1(slot.getBoundingClientRect().width) } : null,
-    brand: [r1(brand.left), r1(brand.width)],
-    // 2026-11-14: once, on GitHub (run 43595472893, attempt 1), five single
-    // measurements in Spanish came out about 33 px narrower and re-centred, and
-    // were never seen again. If it returns, these say what the strip held:
-    // each tab's words and width, and whether a font was still loading.
-    labels: Array.from(tabs.querySelectorAll('button')).map((b) => `${(b.textContent ?? '').trim()}=${r1(b.getBoundingClientRect().width)}`),
-    fonts: (() => {
-      let loading = 0;
-      document.fonts.forEach((f) => { if (f.status === 'loading') loading += 1; });
-      return `${document.fonts.status}, ${loading} loading`;
-    })(),
-    search: controls.some((c) => /Command/.test(c.name)),
     pageScroll: document.documentElement.scrollWidth - innerWidth,
     barScroll: bar.scrollWidth - bar.clientWidth,
   };
@@ -318,24 +302,16 @@ async function barSession(browser: Browser, lang: Lang, touch: boolean, noMic = 
   return { context, page: await context.newPage() };
 }
 
-/** Into a view (from a fresh load): Explore, Learn, Drill, the tour (from "⋯", over Explore) or a chord_build check. */
+/** Into a view, from a fresh load. */
 async function goTo(page: Page, lang: Lang, where: Where) {
+  await page.goto(ADDRESS[where]);
+  await expect(page.locator(SHOWN[where]).first()).toBeVisible({ timeout: 15_000 });
   if (where === 'check') {
-    await page.goto('/?lesson=l1u3m4');
     const start = page.getByRole('button', { name: WORDS[lang].checkStart });
     await expect(start).toBeAttached({ timeout: 15_000 });
     await start.scrollIntoViewIfNeeded();
     await start.click();
     await expect(page.getByTestId('focused-check')).toBeVisible();
-  } else {
-    await page.goto(`/?view=${where === 'tour' ? 'explore' : where}`);
-    await expect(page.locator(`#${where === 'tour' ? 'explore' : where}-panel`)).toBeVisible({ timeout: 15_000 });
-    await expect(page.locator(`[data-tab="${where === 'tour' ? 'explore' : where}"]`)).toHaveAttribute('aria-selected', 'true');
-  }
-  if (where === 'tour') {
-    await page.getByRole('button', { name: WORDS[lang].more, exact: true }).click();
-    await page.getByRole('menuitem', { name: MORE_WORDS[lang].tour }).click();
-    await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
   }
   await page.evaluate(() => document.fonts.ready);
 }
@@ -364,123 +340,73 @@ async function resize(page: Page, width: number) {
   await page.waitForTimeout(150);
 }
 
-const px = (n: number) => Math.round(n * 10) / 10;
+/** The bar measured in every view at every width. */
+async function everywhere(browser: Browser, lang: Lang, touch: boolean, widths: number[]) {
+  const { context, page } = await barSession(browser, lang, touch);
+  const seen = {} as Record<Where, Record<number, Bar>>;
+  for (const where of WHERE) {
+    await goTo(page, lang, where);
+    seen[where] = {};
+    for (const width of widths) {
+      await resize(page, width);
+      seen[where][width] = await topBar(page);
+    }
+  }
+  await context.close();
+  return seen;
+}
+/** The three names stand where they stand in Explore. */
+function expectStill(seen: Record<Where, Record<number, Bar>>, widths: number[], what: string) {
+  for (const width of widths)
+    for (const where of WHERE)
+      for (const [i, left] of seen[where][width].names.entries())
+        expect.soft(Math.abs(left - seen.explore[width].names[i]), `${what} ${width}px: name ${i + 1} in ${where} (${left}) where it is in Explore (${seen.explore[width].names[i]})`).toBeLessThanOrEqual(3);
+}
 
-test.describe('the top bar holds still between views (brief U2)', () => {
+test.describe('the top bar in every view', () => {
   for (const lang of ['en', 'pt', 'es'] as const) {
     for (const touch of [true, false]) {
-      test(`${lang}, ${touch ? 'touch up to 1024' : 'mouse from 640'} px: the tab strip holds its place in Explore, Learn, Drill, a check and the tour (it moves only by its own bolder selected word); no tab clipped; every control a full --tap; no sideways scroll`, async ({ browser, baseURL }) => {
+      test(`${lang}, ${touch ? 'touch up to 1024' : 'mouse from 640'} px: the switch where a played note can be used; the names whole, every control a full --tap, no sideways scroll; on a phone the names hold their place`, async ({ browser, baseURL }) => {
         base = baseURL!;
         test.setTimeout(240_000);
         const tap = touch ? 44 : 36;
-        const widths = touchWidths(touch);
-        const { context, page } = await barSession(browser, lang, touch);
-        const seen: Record<string, Record<number, Bar>> = {};
-        for (const where of WHERE) {
-          await goTo(page, lang, where);
-          seen[where] = {};
+        const widths = WIDTHS.filter((w) => (touch ? w <= 1024 : w >= 640));
+        const seen = await everywhere(browser, lang, touch, widths);
+        for (const where of WHERE)
           for (const width of widths) {
-            await resize(page, width);
-            const m = await topBar(page);
-            seen[where][width] = m;
+            const m = seen[where][width];
             const at = `${lang} ${width}px ${touch ? 'touch' : 'mouse'} ${where}`;
-            // Where the switch is offered it is in the bar (known positive for the views that show it).
-            const offered = where === 'explore' || where === 'check';
+            const offered = where === 'check' || (where !== 'learn' && where !== 'drill' && width >= 640);
             expect.soft(m.controls.filter((c) => c.name === WORDS[lang].mic).length, `${at}: the switch`).toBe(offered ? 1 : 0);
-            expect.soft(m.tabsWhole, `${at}: the tabs whole`).toBe(true);
-            expect.soft(m.worstEdge, `${at}: every tab's word ≥ 4 px inside its pill`).toBeGreaterThanOrEqual(4);
+            expect.soft(m.whole, `${at}: the names whole`).toBe(true);
             for (const c of m.controls) expect.soft(Math.min(c.w, c.h), `${at}: ${c.name} a full --tap (${tap} px)`).toBeGreaterThanOrEqual(tap);
             expect.soft(m.pageScroll, `${at}: no sideways scroll`).toBeLessThanOrEqual(0);
             expect.soft(m.barScroll, `${at}: the bar does not scroll`).toBeLessThanOrEqual(0);
           }
-        }
-        const rows: string[] = [];
-        for (const width of widths) {
-          const e = seen.explore[width];
-          rows.push(`${lang} ${touch ? 'touch' : 'mouse'} ${String(width).padStart(4)}px  tabs ${WHERE.map((w) => `${w} ${px(seen[w][width].tabsLeft)}+${px(seen[w][width].tabsWidth)}`).join(' | ')}`);
-          for (const where of WHERE) {
-            const m = seen[where][width];
-            // The selected tab's word is bolder (as on main), so the strip's OWN width changes with the view: by
-            // under half a pixel on a Mac, by one or two whole pixels under Linux's text (GitHub's run on ad19cf5:
-            // 162 / 163 px in English, 201 / 203 px in Portuguese, 209 / 210 / 212 px in Spanish). Nothing else may
-            // move it: each edge moves by no more than that width change, which itself stays within 3 px (a switch
-            // or a slot out of place moves the strip by 24 to 48 px).
-            const dw = Math.abs(m.tabsWidth - e.tabsWidth);
-            expect.soft(dw, `${lang} ${width}px ${where}: the tabs' width as in Explore but for the bolder selected word (${px(m.tabsWidth)} / ${px(e.tabsWidth)}) [here: ${m.labels.join(' ')}; fonts ${m.fonts} | Explore: ${e.labels.join(' ')}; fonts ${e.fonts}]`).toBeLessThanOrEqual(3);
-            expect.soft(Math.abs(m.tabsLeft - e.tabsLeft), `${lang} ${width}px ${where}: the tabs' left edge as in Explore (${px(m.tabsLeft)} / ${px(e.tabsLeft)}; width change ${px(dw)})`).toBeLessThanOrEqual(dw + 0.5);
-            expect.soft(Math.abs(m.tabsLeft + m.tabsWidth - e.tabsLeft - e.tabsWidth), `${lang} ${width}px ${where}: the tabs' right edge as in Explore (${px(m.tabsLeft + m.tabsWidth)} / ${px(e.tabsLeft + e.tabsWidth)}; width change ${px(dw)})`).toBeLessThanOrEqual(dw + 0.5);
-          }
-        }
-        console.log(rows.join('\n'));
-        test.info().annotations.push({ type: 'measured', description: rows.join('\n') });
-        if (MEASURE_OUT) {
-          fs.mkdirSync(MEASURE_OUT, { recursive: true });
-          fs.writeFileSync(`${MEASURE_OUT}/tabs-${lang}-${touch ? 'touch' : 'mouse'}.json`, JSON.stringify(seen, null, 1));
-        }
-        await context.close();
+        if (touch) expectStill(seen, widths.filter((w) => w < 640), `${lang} touch`);
       });
     }
   }
 
-  for (const lang of ['en', 'pt', 'es'] as const) {
+  test('from 640 px up too, the three names hold their place from one view to the next', async ({ browser, baseURL }) => {
+    base = baseURL!;
+    test.setTimeout(240_000);
+    for (const [lang, touch, widths] of [['en', true, [640, 768, 820, 1024]], ['es', false, [1024, 1200, 1440]]] as const)
+      expectStill(await everywhere(browser, lang, touch, [...widths]), [...widths], `${lang} ${touch ? 'touch' : 'mouse'}`);
+  });
+
+  test('where no microphone can work there is no switch, in the bar or in "⋯"', async ({ browser, baseURL }) => {
+    base = baseURL!;
     for (const touch of [true, false]) {
-      test(`${lang}, ${touch ? 'touch' : 'mouse'}: Learn's and Drill's bar is main's (the microphone unsupported, the same run) from 360 to 639 px and from 1024 px; in Explore the switch stands exactly where Learn's magnifier stands; elsewhere the slot's shift logged`, async ({ browser, baseURL }) => {
-        base = baseURL!;
-        test.setTimeout(240_000);
-        const widths = touchWidths(touch);
-        const runs: Record<'mic' | 'none', Record<string, Record<number, Bar>>> = { mic: {}, none: {} };
-        for (const kind of ['mic', 'none'] as const) {
-          const { context, page } = await barSession(browser, lang, touch, kind === 'none');
-          for (const where of ['learn', 'drill', 'explore'] as const) {
-            await goTo(page, lang, where);
-            runs[kind][where] = {};
-            for (const width of widths) {
-              await resize(page, width);
-              runs[kind][where][width] = await topBar(page);
-            }
-          }
-          await context.close();
-        }
-        const rows: string[] = [];
-        for (const width of widths) {
-          const phone = width >= 360 && width < 640;
-          for (const where of ['learn', 'drill'] as const) {
-            const withCode = runs.mic[where][width];
-            const main = runs.none[where][width];
-            // Known positive: without a microphone API there is no switch and no slot, anywhere.
-            expect.soft(main.slot, `${lang} ${width}px ${where}: no slot without a microphone`).toBeNull();
-            expect.soft(main.controls.map((c) => c.name)).not.toContain(WORDS[lang].mic);
-            const shift = px(withCode.tabsLeft - main.tabsLeft);
-            rows.push(`${lang} ${touch ? 'touch' : 'mouse'} ${String(width).padStart(4)}px ${where}: slot ${withCode.slot ? `at ${withCode.slot.x}+${withCode.slot.w}` : 'none'}; tabs ${px(withCode.tabsLeft)}+${px(withCode.tabsWidth)} vs main ${px(main.tabsLeft)}+${px(main.tabsWidth)} (shift ${shift})`);
-            if (phone || width >= 1024) {
-              expect.soft(withCode.slot, `${lang} ${width}px ${where}: no slot`).toBeNull();
-              expect.soft(withCode.controls, `${lang} ${width}px ${where}: every control of the bar as on main`).toEqual(main.controls);
-              expect.soft(withCode.brand, `${lang} ${width}px ${where}: the name as on main`).toEqual(main.brand);
-              expect.soft(px(withCode.tabsLeft), `${lang} ${width}px ${where}: the tabs as on main`).toBe(px(main.tabsLeft));
-            } else {
-              // The slot stands where the switch stands in Explore.
-              const sw = runs.mic.explore[width].controls.find((c) => c.name === WORDS[lang].mic);
-              expect.soft(withCode.slot, `${lang} ${width}px ${where}: the slot`).not.toBeNull();
-              expect.soft(withCode.slot, `${lang} ${width}px ${where}: the slot where Explore's switch is`).toEqual(sw ? { x: sw.x, w: sw.w } : 'no switch');
-            }
-          }
-          if (phone) {
-            const sw = runs.mic.explore[width].controls.find((c) => c.name === WORDS[lang].mic);
-            const magnifier = runs.mic.learn[width].controls.find((c) => c.name === MORE_WORDS[lang].searchButton.slice(0, 24));
-            expect.soft(magnifier, `${lang} ${width}px: Learn's magnifier (known positive)`).toBeTruthy();
-            expect.soft(sw, `${lang} ${width}px: Explore's switch where Learn's magnifier stands`).toEqual(magnifier ? { ...magnifier, name: WORDS[lang].mic } : 'no magnifier');
-            expect.soft(runs.mic.explore[width].search, `${lang} ${width}px: no magnifier beside the switch`).toBe(false);
-          }
-        }
-        console.log(rows.join('\n'));
-        test.info().annotations.push({ type: 'measured', description: rows.join('\n') });
-        if (MEASURE_OUT) {
-          fs.mkdirSync(MEASURE_OUT, { recursive: true });
-          fs.writeFileSync(`${MEASURE_OUT}/main-${lang}-${touch ? 'touch' : 'mouse'}.txt`, rows.join('\n'));
-        }
-      });
+      const { context, page } = await barSession(browser, 'en', touch, true);
+      await goTo(page, 'en', 'explore');
+      await expect(page.getByTestId('mic-switch')).toHaveCount(0);
+      await page.getByRole('button', { name: WORDS.en.more, exact: true }).click();
+      await expect(page.getByRole('menuitem', { name: WORDS.en.tuner })).toBeVisible();
+      await expect(page.getByRole('menuitem', { name: WORDS.en.mic })).toHaveCount(0);
+      await context.close();
     }
-  }
+  });
 
   for (const lang of ['en', 'pt', 'es'] as const) {
     test(`${lang}: "Search" is reachable in every view at 320, 390, 768 and 1440 px — by the magnifier or first in "⋯", never both, never neither — and it opens Quick Search`, async ({ browser, baseURL }) => {
@@ -519,35 +445,6 @@ test.describe('the top bar holds still between views (brief U2)', () => {
           }
         }
         await context.close();
-      }
-    });
-  }
-});
-
-test.describe('the top bar with the switch, from 1024 px', () => {
-  for (const lang of ['en', 'pt', 'es'] as const) {
-    test(`${lang}: from 1024 px up the switch moves nothing else in the top bar (with and without it, the same run)`, async ({ browser, baseURL }) => {
-      base = baseURL!;
-      test.setTimeout(120_000);
-      for (const width of [1024, 1200, 1280, 1440]) {
-        for (const touch of width === 1440 ? [false] : [false, true]) {
-          const { context, page } = await barSession(browser, lang, touch);
-          await page.setViewportSize({ width, height: 800 });
-          await goTo(page, lang, 'explore');
-          await page.waitForTimeout(300);
-          const withIt = await topBar(page);
-          await page.locator('[data-testid="mic-switch"]').evaluate((el) => { (el as HTMLElement).style.display = 'none'; });
-          await page.waitForTimeout(150);
-          const without = await topBar(page);
-          const others = withIt.controls.filter((c) => c.name !== WORDS[lang].mic);
-          test.info().annotations.push({ type: 'measured', description: `${lang} ${width}px${touch ? ' touch' : ''}: with ${JSON.stringify(withIt.controls)}; without ${JSON.stringify(without.controls)}` });
-          expect(withIt.pageScroll, `${lang} ${width}: no sideways scroll`).toBeLessThanOrEqual(0);
-          expect(withIt.tabsWhole).toBe(true);
-          expect(others.length, 'known positive: the tabs, search and "⋯" are measured').toBe(5);
-          expect(others, `${lang} ${width}${touch ? ' touch' : ''}: every other control where it was`).toEqual(without.controls);
-          expect(withIt.brand).toEqual(without.brand);
-          await context.close();
-        }
       }
     });
   }

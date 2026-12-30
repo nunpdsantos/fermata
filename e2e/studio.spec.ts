@@ -104,8 +104,8 @@ test('keys and transposing a song, which is there again after a reload', async (
   await expect(page.locator('.ft-song')).toContainText('C♯m');
 });
 
-// Release 47: Classic is out of the app and kept (CLASSIC_LIVE in src/studio/session.ts).
-test('Classic is not offered, and whoever had chosen it, or kept its address, opens Studio with everything they had', async ({ page }) => {
+// The first edition, Classic, left the app in December 2026: its choice and its addresses mean nothing now.
+test('whoever had chosen the old edition, or kept its address, opens the app with everything they had', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');

@@ -1,9 +1,9 @@
 /* The metronome's bar (wave 3, stream M). In the metronome's own lazy chunk.
    A fixed OVERLAY, never in the page flow: nothing moves when it comes or
-   goes (the toast rule, CLAUDE.md "ToastRegion"). Placed as the tour's bar
-   is (placement.ts): just above the instrument, under the top bar, never
+   goes (the toast rule, CLAUDE.md "ToastRegion"). Placed by
+   placement.ts: just above the instrument, under the top bar, never
    over either, never over a check's answers. Under the menus (60), toasts
-   (65), the top bar (66), the tour (67) and sheets (70); toasts never reach
+   (65), the top bar (66) and sheets (70); toasts never reach
    it anyway: the bar registers with useToastAvoid. */
 .metro-bar {
   position: fixed;
@@ -21,7 +21,7 @@
 }
 /* In an empty stretch of the top bar (the last resort, placement.ts): above it. */
 .metro-bar[data-in-top-bar] { z-index: 67; box-shadow: none; }
-/* Unplaced = transparent (as the tour's bar: it can take focus in the frame it is placed). */
+/* Unplaced = transparent, not hidden: it can take focus in the frame it is placed. */
 .metro-bar[data-measured="false"] { opacity: 0; pointer-events: none; }
 
 .metro-row {

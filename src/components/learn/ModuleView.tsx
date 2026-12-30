@@ -304,7 +304,7 @@ export function ModuleView({
     return () => { live = false; };
   }, [choosing, lang]);
 
-  // Leaving a run under way by Back or Forward (or the active tab) for another
+  // Leaving a run under way by Back or Forward (or "⋯") for another
   // screen: it is put away (kept, no longer work in progress) and, with an
   // answer in it, a toast says it is kept, with Continue — its own lesson's
   // card says it instead.

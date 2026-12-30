@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-// Main (03fc07d): 220 px. Losing the laptop padding utility adds 8 px to
-// the dock and takes those pixels from both Explore workbench columns.
+// 220 px. Losing the laptop padding utility adds 8 px to the dock and takes
+// those pixels from the lesson above it.
 for (const language of ['en', 'pt', 'es'] as const) {
-  test(`1440×900 ${language}: docked guitar retains main's 220 px grid height`, async ({ browser }) => {
+  test(`1440×900 ${language}: the lessons' docked guitar keeps its 220 px grid height, on a scale and on every chord of a lesson`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       isMobile: false,
@@ -14,11 +14,11 @@ for (const language of ['en', 'pt', 'es'] as const) {
     try {
       await context.addInitScript((lang) => {
         localStorage.clear();
-        localStorage.setItem('fermatina.edition', 'classic-kept');
         localStorage.setItem('music-theory-app', JSON.stringify({
           state: {
-            themeMode: 'fermata', language: lang, lastView: 'explore', instrument: 'guitar',
+            themeMode: 'fermata', language: lang, lastView: 'learn', instrument: 'guitar',
             selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major', guitarScalePosition: 0,
+            dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true },
           },
           version: 6,
         }));
@@ -28,26 +28,25 @@ for (const language of ['en', 'pt', 'es'] as const) {
       const dock = page.getByTestId('instrument-dock');
       const grid = dock.getByRole('grid');
       await expect(grid).toBeVisible({ timeout: 15_000 });
-      await expect(page.getByTestId('scale-strip')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.getByTestId('explore-work')).toHaveAttribute('data-layout', 'workbench');
       await expect(dock.getByRole('separator')).toHaveCount(0);
 
-      const expectMainHeight = async (state: string) => {
+      const expectHeight = async (state: string) => {
         await expect.poll(
           () => grid.evaluate((element) => element.getBoundingClientRect().height),
-          { message: `${language} ${state}: docked laptop fretboard matches main's 220 px height` },
+          { message: `${language} ${state}: the docked laptop fretboard is 220 px high` },
         ).toBe(220);
       };
       // Open position includes the translated badge ("Abierta" in Spanish).
-      await expectMainHeight('open position');
-      const chords = page.locator('.chord-row button');
-      await expect(chords).toHaveCount(7);
-      for (let index = 0; index < 7; index++) {
+      await expectHeight('open position');
+      // "Your Chords Live in a Key": each chord of its first list, put on the neck.
+      await page.goto('/?lesson=l1u35m1');
+      const chords = page.getByTestId('try-this-chords').first().getByRole('button');
+      await expect(chords).toHaveCount(4, { timeout: 15_000 });
+      for (let index = 0; index < 4; index++) {
         await chords.nth(index).click();
-        await expect(chords.nth(index)).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.getByTestId('chord-detail')).toBeVisible();
-        await expectMainHeight(`chord ${index + 1}`);
+        await expect(dock.locator('.chord-shapes-line')).toBeVisible();
+        await expectHeight(`chord ${index + 1}`);
       }
     } finally {
       await context.close();

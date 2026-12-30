@@ -4,7 +4,7 @@
  * there. They load with that code, not with the entry bundle (the `moved`
  * namespace; the pattern of `i18n/midiInput`). Only the toast's own line and
  * its button, which show before this loads, are in the locale files
- * (`movedEntry`); the start screen's "I have a progress file" is `start.progressFile`.
+ * (`movedEntry`).
  */
 import i18n from '../index';
 import en from './en.json';

@@ -2,19 +2,22 @@ import { test, expect, type Browser, type Locator, type Page } from '@playwright
 import * as fs from 'node:fs';
 import {
   PHONE, LAPTOP, type View, type Lang, LOCALE,
-  freshBrowser, seededBrowser, appKeys, savedState, neckDrawn, exploreDetail,
+  freshBrowser, seededBrowser, savedState, neckDrawn,
 } from './helpers/wave1';
 import { L1_UNITS } from '../src/core/constants/curriculumL1';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
+import { DRAWN_UP, goTo, openPractice } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
 
 /**
  * The seams between wave 2's four branches (integration, 2026-11-10), each
  * proved in a real browser; the branches' own specs prove each part alone.
- *   1. a lesson opens the Progression panel   6. Drill's table ↔ the real lessons
- *   2. one name for the panel                 7. (saved fields: unit, wave2Fields.test)
+ *   1. a lesson opens the progression         6. the Quiz's table ↔ the real lessons
+ *   2. one name for it                        7. (saved fields: unit, wave2Fields.test)
  *   3. the capo, panel ↔ neck ↔ link          8. a first visit by ?prog=
- *   4. tunings: one rule on both surfaces     9. the doors and the tour
- *   5. the word "capo" ↔ the glossary        10. the owner
+ *   4. tunings: capo ideas in another one    10. the owner
+ *   5. the word "capo" ↔ the glossary
+ * (9 was Classic's start screen and tour, which left the app in December 2026.)
  * The sound of the loop with a capo is proved in src/__tests__/wave2CapoLoop.test.ts
  * (what is handed to the audio clock), the panel ↔ neck naming for every
  * chord of every preset in wave2Seams.test.ts, tunings in wave2Tunings.test.tsx.
@@ -23,8 +26,13 @@ import { CLASSIC_ONLY } from './helpers/welcome';
  */
 
 const chipNames = (page: Page) => page.locator('[data-testid="progression-chips"] .prog-chip-name').allTextContents();
-const startScreen = (page: Page) => page.getByTestId('start-screen');
-const bar = (page: Page) => page.getByTestId('tour-bar');
+/** The chords in a row on Explore's progression page, and the way into their editor. */
+const song = (page: Page) => page.locator('.ft-song button');
+const inARow = (names: readonly string[]) => [...names, '＋'];
+async function editChords(page: Page) {
+  await page.getByRole('button', { name: 'Edit progression', exact: true }).click();
+  await expect(page.getByTestId('progression-panel')).toBeVisible();
+}
 // Read lazily: the owner's test also runs (to record) on wave2/base, which has no tracks.
 const unit = (id: string) => L1_UNITS.find((u) => u.id === id)!;
 const CHORDS = { get modules() { return unit('u35').modules; } };
@@ -34,28 +42,18 @@ const SOUND = { get modules() { return unit('u34').modules; } };
 const tryThisWith = (page: Page, names: string[]) =>
   page.getByTestId('inline-try-this').filter({ has: page.getByTestId('try-this-chords').filter({ hasText: names.join('') }) }).first();
 
-async function stepToEnd(page: Page, next = 'Next') {
-  for (let i = 0; i < 14; i++) {
-    await expect(bar(page)).toHaveAttribute('data-phase', 'holding', { timeout: 20_000 });
-    const b = page.getByRole('button', { name: next, exact: true });
-    if (!(await b.count())) return;
-    await b.click();
-  }
-}
-
-// Everything saved but the edition, which these tests set themselves to be in Classic.
 const allStorage = (page: Page) => page.evaluate(() => {
   const out: Record<string, string> = {};
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k !== 'fermatina.edition') out[k] = localStorage.getItem(k)!; }
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; out[k] = localStorage.getItem(k)!; }
   return out;
 });
 
-// ─── 1 + 2. A lesson opens the Progression panel; one name for it ──────────
-test.describe('1. a lesson opens the Progression panel', () => {
+// ─── 1 + 2. A lesson opens the progression; one name for it ────────────────
+test.describe('1. a lesson opens the progression', () => {
   const firstList = () => CHORDS.modules[0].concepts.find((c) => c.tryThisQuery.startsWith('chords:'))!.tryThisQuery.slice('chords:'.length).trim().split(/\s+/);
 
   for (const v of [PHONE, LAPTOP]) {
-    test(`${v.name}: "Open in Explore" on a chord list in lesson 1 opens the panel with exactly those chords (the learner has none)`, async ({ browser }) => {
+    test(`${v.name}: "Open in Explore" on a chord list in lesson 1 opens Explore on exactly those chords (the learner has none)`, async ({ browser }) => {
       const { context, page } = await seededBrowser(browser, v, { language: 'en', instrument: 'piano' });
       await page.goto('/?lesson=l1u35m1');
       await expect(page.getByRole('heading', { level: 1, name: CHORDS.modules[0].title })).toBeVisible({ timeout: 15_000 });
@@ -64,8 +62,7 @@ test.describe('1. a lesson opens the Progression panel', () => {
       const block = tryThisWith(page, first);
       await block.scrollIntoViewIfNeeded();
       await block.getByRole('button', { name: 'Open in Explore' }).click();
-      await expect(page.getByTestId('progression-panel')).toBeVisible({ timeout: 15_000 });
-      expect(await chipNames(page)).toEqual(first);
+      await expect(song(page)).toHaveText(inARow(first), { timeout: 15_000 });
       await expect(page.getByTestId('progression-offer')).toHaveCount(0);
       expect((await savedState(page)).progression).toEqual({ chords: first, bpm: 90, beats: 4 });
       await context.close();
@@ -91,8 +88,8 @@ test.describe('1. a lesson opens the Progression panel', () => {
   });
 
   for (const lang of ['en', 'pt', 'es'] as const) {
-    test(`${lang}: the chords track's closing card opens the panel on what the learner has, and both name it the same way (seam 2)`, async ({ browser }) => {
-      const NAME = { en: 'Progression', pt: 'Progressão', es: 'Progresión' }[lang];
+    test(`${lang}: the chords track's closing card opens what the learner has, and both name it the same way (seam 2)`, async ({ browser }) => {
+      const NAME = { en: 'Progressions', pt: 'Progressões', es: 'Progresiones' }[lang];
       const mine = { chords: ['D', 'A', 'Bm', 'G'], bpm: 90, beats: 4 };
       const { context, page } = await seededBrowser(browser, LAPTOP, { language: lang, instrument: 'piano', progression: mine }, {}, { lang });
       await page.goto('/?lesson=l1u35m10');
@@ -102,26 +99,22 @@ test.describe('1. a lesson opens the Progression panel', () => {
       const go = ending.getByRole('button').first();
       await expect(go).toContainText(NAME);
       await go.click();
-      const panel = page.getByTestId('progression-panel');
-      await expect(panel).toBeVisible({ timeout: 15_000 });
-      await expect(page.getByTestId('chords-card').getByRole('heading', { name: NAME, exact: true })).toBeVisible();
-      expect(await chipNames(page)).toEqual(mine.chords);
+      await expect(song(page)).toHaveText(inARow(mine.chords), { timeout: 15_000 });
+      await expect(page.locator('.ft-topics [aria-current="page"]')).toHaveText(NAME);
       await expect(page.getByTestId('progression-offer')).toHaveCount(0);
-      // Closed, the card's own button says the same word.
-      await page.getByTestId('progression-toggle').click();
-      await expect(page.getByTestId('progression-toggle')).toHaveText(NAME);
+      expect((await savedState(page)).progression).toEqual(mine);
       await context.close();
     });
   }
 
-  test('the closing card with nothing saved: the panel opens empty (its first-use state)', async ({ browser }) => {
+  test('the closing card with nothing saved: Explore opens on its example, and saves none of it', async ({ browser }) => {
     const { context, page } = await seededBrowser(browser, LAPTOP, { language: 'en', instrument: 'piano' });
     await page.goto('/?lesson=l1u35m10');
     const ending = page.getByTestId('track-ending');
     await expect(ending).toBeAttached({ timeout: 15_000 });
     await ending.scrollIntoViewIfNeeded();
     await ending.getByRole('button', { name: 'Loop your own songs in Progressions' }).click();
-    await expect(page.getByTestId('progression-panel')).toHaveAttribute('data-state', 'empty', { timeout: 15_000 });
+    await expect(song(page)).toHaveText(inARow(['C', 'G', 'Am', 'F']), { timeout: 15_000 });
     expect(await savedState(page)).not.toHaveProperty('progression');
     await context.close();
   });
@@ -130,77 +123,57 @@ test.describe('1. a lesson opens the Progression panel', () => {
 // ─── 3. The capo, end to end ───────────────────────────────────────────────
 test.describe('3. the capo: panel ↔ neck ↔ link', () => {
   const KEY_BB = { selectedKey: { natural: 'B', accidental: 'b' }, selectedScale: 'major' };
-  const LINES = ['B♭: the G shape, capo on fret 3', 'E♭: the C shape, capo on fret 3', 'F: the D shape, capo on fret 3'];
+  const nut = (page: Page) => page.locator('.ft-guitar .ft-open').first();
 
   for (const v of [PHONE, LAPTOP]) {
-    test(`${v.name}: a capo idea sets the capo; the neck draws it and names, chord by chord, the shape the panel names; "No capo" clears both`, async ({ browser }) => {
+    test(`${v.name}: a capo idea sets the capo; the neck begins at it; "No capo" clears both`, async ({ browser }) => {
       test.setTimeout(90_000);
       const { context, page } = await seededBrowser(browser, v, { language: 'en', instrument: 'guitar', ...KEY_BB, progression: { chords: ['Bb', 'Eb', 'F'], bpm: 200, beats: 2 } });
       await page.goto('/');
-      const dock = page.getByTestId('instrument-dock');
-      await expect(dock.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-      await expect(dock.locator('[data-capo-bar]')).toHaveCount(0);
-      await page.getByTestId('progression-toggle').click();
-      await expect(page.getByTestId('progression-panel')).toBeVisible();
+      await allTools(page, 'progressions');
+      await expect(page.locator('.ft-guitar')).toBeVisible();
+      await expect(page.locator('.ft-guitar')).not.toContainText('Capo');
+      await editChords(page);
       await page.getByRole('radio', { name: 'Fret 3: G, C, D' }).click();
       await expect(page.getByTestId('progression-capo-now')).toHaveText('Capo on fret 3: play G, C, D.');
       expect((await savedState(page)).capoFret).toBe(3);
-      // The neck: the capo drawn across the strings, its own control on 3.
-      await expect(dock.locator('[data-capo-bar]').first()).toBeAttached();
-      await expect(dock.getByTestId('capo-control')).toHaveValue('3');
-      // Loop: each chord, as it sounds, is the neck's chord — its line names the panel's shape.
-      const play = page.getByTestId('progression-play');
-      await play.scrollIntoViewIfNeeded();
-      await play.click();
-      const seen = new Set<string>();
-      await expect.poll(async () => {
-        for (const t of await dock.getByTestId('capo-line').allTextContents()) seen.add(t);
-        return [...seen].sort();
-      }, { timeout: 20_000, intervals: [100] }).toEqual([...LINES].sort());
-      await play.click();
-      await expect(page.locator('.prog-chip[data-playing]')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('progression-panel')).toHaveCount(0);
+      // The neck: the capo where the nut would be.
+      await expect(nut(page)).toHaveText('Capo 3');
       // "No capo": gone from the panel, the neck and the save.
+      await editChords(page);
       await page.getByRole('radio', { name: 'No capo' }).click();
       await expect(page.getByTestId('progression-capo-now')).toHaveCount(0);
-      await expect(dock.locator('[data-capo-bar]')).toHaveCount(0);
-      await expect(dock.getByTestId('capo-control')).toHaveCount(0);
-      await expect(dock.getByTestId('capo-line')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('progression-panel')).toHaveCount(0);
+      await expect(page.locator('.ft-guitar')).not.toContainText('Capo');
       expect(await savedState(page)).not.toHaveProperty('capoFret');
       await context.close();
     });
   }
 
-  test('laptop: a link with ?prog=…&capo=3 shows the same: the panel\'s line, the capo on the neck, its line', async ({ browser }) => {
+  test('laptop: a link with ?prog=…&capo=3 shows the same: the capo on the neck, the panel\'s line', async ({ browser }) => {
     const { context, page } = await seededBrowser(browser, LAPTOP, { language: 'en', instrument: 'piano' });
     await page.goto('/?key=Bb&scale=major&inst=guitar&prog=Bb,Eb,F&capo=3');
-    await expect(page.getByTestId('progression-panel')).toBeVisible({ timeout: 15_000 });
+    await expect(song(page)).toHaveText(inARow(['B♭', 'E♭', 'F']), { timeout: 15_000 });
+    await expect(nut(page)).toHaveText('Capo 3');
+    await editChords(page);
     await expect(page.getByTestId('progression-capo-now')).toHaveText('Capo on fret 3: play G, C, D.');
-    const dock = page.getByTestId('instrument-dock');
-    await expect(dock.locator('[data-capo-bar]').first()).toBeAttached({ timeout: 15_000 });
-    await expect(dock.getByTestId('capo-control')).toHaveValue('3');
-    // The panel open, the chords card has no In key row: the loop selects B♭.
-    await page.getByTestId('progression-play').click();
-    await expect.poll(() => dock.getByTestId('capo-line').allTextContents(), { timeout: 15_000 }).toContain(LINES[0]);
-    await page.getByTestId('progression-play').click();
     expect(new URL(page.url()).search).toBe('');
     await context.close();
   });
 });
 
-// ─── 4. Tunings: one rule ──────────────────────────────────────────────────
-test('4. Drop D: the panel says capo ideas need standard tuning, and the neck says its shapes do', async ({ browser }) => {
+// ─── 4. Tunings ────────────────────────────────────────────────────────────
+test('4. Drop D: the panel says capo ideas need standard tuning, and offers none', async ({ browser }) => {
   const { context, page } = await seededBrowser(browser, LAPTOP, {
     language: 'en', instrument: 'guitar', guitarTuningId: 'drop-d', capoFret: 3,
     selectedKey: { natural: 'B', accidental: 'b' }, selectedScale: 'major', progression: { chords: ['Bb', 'Eb', 'F'], bpm: 90, beats: 4 },
   });
   await page.goto('/');
-  const dock = page.getByTestId('instrument-dock');
-  await expect(dock.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Bb Major chord, degree 1' }).click();
-  // With the capo on (3) the frets behind it are blank: "from the capo up" (final review of wave 2).
-  await expect(dock.getByText('Chord shapes are for standard tuning only. Showing the chord\'s notes from the capo up.')).toBeVisible();
-  await expect(dock.getByTestId('capo-line')).toHaveCount(0);
-  await page.getByTestId('progression-toggle').click();
+  await allTools(page, 'progressions');
+  await editChords(page);
   await expect(page.getByTestId('progression-capo-standard')).toHaveText("Capo ideas need standard tuning: Fermatina's chord shapes are for standard tuning only.");
   await expect(page.getByRole('radiogroup', { name: 'Capo ideas, for shapes with open strings' })).toHaveCount(0);
   await expect(page.getByTestId('progression-capo-now')).toHaveCount(0);
@@ -208,7 +181,7 @@ test('4. Drop D: the panel says capo ideas need standard tuning, and the neck sa
 });
 
 // ─── 5. The word "capo" ────────────────────────────────────────────────────
-test.describe('5. the word "capo": listed on the board, in Settings and on the practice note; its entry opens', () => {
+test.describe('5. the word "capo": listed in Settings and on the practice note; its entry opens', () => {
   for (const v of [PHONE, LAPTOP]) {
     test(`${v.name}`, async ({ browser }) => {
       test.setTimeout(90_000);
@@ -216,37 +189,29 @@ test.describe('5. the word "capo": listed on the board, in Settings and on the p
         language: 'en', instrument: 'guitar', capoFret: 3, selectedKey: { natural: 'B', accidental: 'b' }, selectedScale: 'major',
       });
       await page.goto('/');
-      const dock = page.getByTestId('instrument-dock');
-      await expect(dock.getByTestId('capo-control')).toBeVisible({ timeout: 15_000 });
-      const words = async (scope: Page | Locator) => {
+      const words = async (scope: Locator) => {
         await scope.getByTestId('words-open').first().click();
         const sheet = page.getByTestId('glossary-sheet');
         await expect(sheet).toBeVisible();
         return sheet;
       };
-      // The board (the page's own list).
-      let sheet = await words(page);
-      await expect(sheet.locator('[data-word="capo"]')).toHaveCount(1);
-      await sheet.locator('[data-word="capo"] button').click();
-      await expect(sheet.locator('[data-word="capo"]')).toContainText('A clamp across all the strings at one fret.');
-      await page.keyboard.press('Escape');
-      await expect(sheet).toBeHidden();
       // Settings → Guitar neck (the sheet's own list).
       await page.getByRole('button', { name: /^More/ }).click();
       await page.getByRole('menuitem', { name: 'Settings' }).click();
       const settings = page.getByRole('dialog', { name: 'Settings' });
       await settings.getByTestId('capo-setting').scrollIntoViewIfNeeded();
-      sheet = await words(settings.getByTestId('capo-setting'));
+      let sheet = await words(settings.getByTestId('capo-setting'));
       await expect(sheet.locator('[data-word]')).toHaveCount(1);
       await expect(sheet.locator('[data-word="capo"]')).toHaveCount(1);
       await sheet.locator('[data-word="capo"] button').click();
       await expect(sheet.locator('[data-word="capo"]')).toContainText('G shapes with a capo on fret 2 sound in A');
+      await expect(sheet.locator('[data-word="capo"]')).toContainText('A clamp across all the strings at one fret.');
       await page.keyboard.press('Escape');
       await expect(sheet).toBeHidden();
       await settings.getByRole('button', { name: 'Close', exact: true }).click();
       await expect(settings).toBeHidden();
       // The practice sheet's note.
-      await page.getByTestId('practice-open').click();
+      await openPractice(page);
       const practice = page.getByRole('dialog').filter({ has: page.getByTestId('practice-capo-note') });
       await expect(practice.getByTestId('practice-capo-note')).toBeVisible({ timeout: 15_000 });
       sheet = await words(practice);
@@ -256,12 +221,12 @@ test.describe('5. the word "capo": listed on the board, in Settings and on the p
   }
 });
 
-// ─── 6. Drill's table meets the real lessons ───────────────────────────────
-test.describe('6. Drill: "Open the lesson" opens the track lesson; captions name it in every language', () => {
+// ─── 6. The Quiz's table meets the real lessons ────────────────────────────
+test.describe('6. the Quiz: "Open it now" opens the track lesson; captions name it in every language', () => {
   const TITLES: Record<Lang, { m4: string; m5: string; follows: string; open: string }> = {
-    en: { m4: 'A Scale Is a Ladder', m5: 'Three Notes Make a Chord', follows: 'It follows your lessons', open: 'Open the lesson' },
-    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'Segue as tuas aulas', open: 'Abrir a aula' },
-    es: { m4: 'Una escala es una escalera', m5: 'Tres notas forman un acorde', follows: 'Sigue tus lecciones', open: 'Abrir la lección' },
+    en: { m4: 'A Scale Is a Ladder', m5: 'Three Notes Make a Chord', follows: 'It follows your lessons', open: 'Open it now' },
+    pt: { m4: 'Uma escala é uma escada', m5: 'Três notas fazem um acorde', follows: 'Segue as tuas aulas', open: 'Abri-la já' },
+    es: { m4: 'Una escala es una escalera', m5: 'Tres notas forman un acorde', follows: 'Sigue tus lecciones', open: 'Abrirla ya' },
   };
   const QUOTE: Record<Lang, (s: string) => string> = { en: (s) => `“${s}”`, pt: (s) => `«${s}»`, es: (s) => `«${s}»` };
 
@@ -297,96 +262,19 @@ test.describe('6. Drill: "Open the lesson" opens the track lesson; captions name
 });
 
 // ─── 8. A first visit by link ──────────────────────────────────────────────
-test('8. ?prog=G,D,Em,C in a new browser: the start screen steps aside, Explore opens on the panel, no door is saved; the next plain visit shows the start screen', async ({ browser }) => {
+test('8. ?prog=G,D,Em,C in a new browser: the welcome steps aside, Explore opens on the chords, no profile is saved; the first tune is still owed, at home', async ({ browser }) => {
   const { context, page } = await freshBrowser(browser, PHONE);
   await page.goto('/?prog=G,D,Em,C');
-  await expect(page.getByTestId('progression-panel')).toBeVisible({ timeout: 15_000 });
-  await expect(startScreen(page)).toHaveCount(0);
-  expect(await chipNames(page)).toEqual(['G', 'D', 'Em', 'C']);
+  await expect(song(page)).toHaveText(inARow(['G', 'D', 'Em', 'C']), { timeout: 15_000 });
   expect(new URL(page.url()).search).toBe('');
-  expect(await appKeys(page)).toEqual(['fermata-welcome-v1', 'music-theory-app']);
-  expect(await page.evaluate(() => localStorage.getItem('fermata-welcome-v1'))).toBe('pending');
+  expect(Object.keys(await allStorage(page)).sort()).toEqual(['fermata-welcome-v1', 'fermatina.studio.navigation.v1', 'music-theory-app']);
+  expect((await allStorage(page))['fermata-welcome-v1']).toBe('pending');
   const s = await savedState(page);
-  for (const k of ['learnerProfile', 'startHint', 'exploreDetail', 'showSolfege']) expect(s).not.toHaveProperty(k);
+  for (const k of ['learnerProfile', 'showSolfege']) expect(s).not.toHaveProperty(k);
   await page.goto('/');
-  await expect(startScreen(page)).toBeVisible({ timeout: 15_000 });
+  await goTo(page, 'home');
+  await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'first');
   await context.close();
-});
-
-// ─── 9. The doors and the tour ─────────────────────────────────────────────
-test.describe('9. the doors and the tour', () => {
-  for (const v of [PHONE, LAPTOP]) {
-    test(`${v.name}: "New to music" lands in lesson 1 of Start with sound, sound one tap away`, async ({ browser }) => {
-      const { context, page } = await freshBrowser(browser, v);
-      await page.goto('/');
-      await expect(startScreen(page)).toBeVisible({ timeout: 15_000 });
-      await page.getByTestId('start-door-new').click();
-      await expect(page.getByRole('heading', { level: 1, name: SOUND.modules[0].title })).toBeVisible({ timeout: 15_000 });
-      const hear = page.getByTestId('inline-try-this').first().getByRole('button', { name: 'Hear it' });
-      await expect(hear).toBeInViewport();
-      const dock = await page.getByTestId('instrument-dock').boundingBox();
-      const box = (await hear.boundingBox())!;
-      if (dock) expect(box.y + box.height, 'Hear it above the dock').toBeLessThanOrEqual(dock.y + 1);
-      await context.close();
-    });
-
-    test(`${v.name}: "I play" lands in Explore; its hint's link opens chord-first lesson 1`, async ({ browser }) => {
-      const { context, page } = await freshBrowser(browser, v);
-      await page.goto('/');
-      await page.getByTestId('start-door-player').click();
-      await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-      const link = page.getByTestId('start-hint').getByTestId('start-hint-lesson');
-      await expect(link).toHaveText('Theory from the chords you know: lesson 1 →');
-      await link.click();
-      await expect(page.getByRole('heading', { level: 1, name: CHORDS.modules[0].title })).toBeVisible({ timeout: 15_000 });
-      await context.close();
-    });
-
-    test(`${v.name}: "I know some theory" is as before: Explore, Full view, no hint`, async ({ browser }) => {
-      const { context, page } = await freshBrowser(browser, v);
-      await page.goto('/');
-      await page.getByTestId('start-door-theory').click();
-      await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-      expect(await exploreDetail(page)).toBe('full');
-      await expect(page.getByTestId('start-hint')).toHaveCount(0);
-      await context.close();
-    });
-  }
-
-  test('the tour from the start screen runs to its end and writes nothing', async ({ browser }) => {
-    test.setTimeout(150_000);
-    const { context, page } = await freshBrowser(browser, LAPTOP);
-    await page.goto('/');
-    await expect(startScreen(page)).toBeVisible({ timeout: 15_000 });
-    const before = await allStorage(page);
-    await page.getByTestId('start-tour').click();
-    await stepToEnd(page);
-    await page.getByTestId('tour-done').click();
-    await expect(startScreen(page)).toBeVisible();
-    expect(await allStorage(page)).toEqual(before);
-    await context.close();
-  });
-
-  for (const v of [PHONE, LAPTOP]) {
-    test(`${v.name}: the tour from the menu with the Progression panel open runs, puts the panel back, and writes nothing`, async ({ browser }) => {
-      test.setTimeout(150_000);
-      const { context, page } = await seededBrowser(browser, v, { language: 'en', instrument: 'piano', progression: { chords: ['G', 'D', 'Em', 'C'], bpm: 90, beats: 4 } });
-      await page.goto('/');
-      await page.getByTestId('progression-toggle').click();
-      await expect(page.getByTestId('progression-panel')).toBeVisible({ timeout: 15_000 });
-      const before = await allStorage(page);
-      await page.getByRole('button', { name: /^More/ }).click();
-      await page.getByRole('menuitem', { name: 'Show me around' }).click();
-      await stepToEnd(page);
-      await expect(page.getByTestId('tour-caption')).toHaveText('Your turn.');
-      await page.getByTestId('tour-restore').click();
-      await expect(bar(page)).toHaveCount(0);
-      await expect(page.getByTestId('progression-panel')).toBeVisible();
-      expect(await chipNames(page)).toEqual(['G', 'D', 'Em', 'C']);
-      expect(await allStorage(page)).toEqual(before);
-      await context.close();
-    });
-  }
 });
 
 // ─── 10. The owner ─────────────────────────────────────────────────────────
@@ -427,12 +315,11 @@ function ownerStores(): Record<string, string> {
 async function ownerBrowser(browser: Browser, v: View) {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.pt, storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE.pt, storageState: EMPTY_BROWSER,
   });
   await context.addInitScript((stores) => {
     if (sessionStorage.getItem('__owner')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     for (const [k, val] of Object.entries(stores)) localStorage.setItem(k, val);
     sessionStorage.setItem('__owner', '1');
   }, ownerStores());
@@ -474,7 +361,7 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
   await page.waitForTimeout(800);
   view.level1 = (await visibleText(page, '#learn-panel'))!;
   // Explore.
-  await page.locator('[data-tab="explore"]').click();
+  await goTo(page, 'explore');
   await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
   if (v.touch) {
     // His dock is at Full; the sheet then covers the view: lower it to see the work.
@@ -490,12 +377,12 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
     await page.keyboard.press('ArrowUp');
   }
   // Drill.
-  await page.locator('[data-tab="drill"]').click();
+  await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1000);
   view.drill = (await visibleText(page, '#drill-panel'))!;
   // Back to where he was.
-  await page.locator('[data-tab="learn"]').click();
+  await goTo(page, 'learn');
   await expect(learn).toBeVisible();
   await page.waitForTimeout(500);
   return view as OwnerView;
@@ -531,7 +418,7 @@ for (const v of [PHONE, LAPTOP]) {
     const samePlatform = recorded.platform === process.platform;
 
     // No start screen, no hint; Full view; his neck; no capo.
-    await page.locator('[data-tab="explore"]').click();
+    await goTo(page, 'explore');
     await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
     await expect(startScreen(page)).toHaveCount(0);
     await expect(page.getByTestId('start-hint')).toHaveCount(0);
@@ -559,7 +446,7 @@ for (const v of [PHONE, LAPTOP]) {
     type Rect = [number, number, string];
     expect((seen.learnButtons as Rect[]).map((b) => b[2])).toEqual((main.learnButtons as Rect[]).map((b) => b[2]));
     if (samePlatform) expect(seen.learnButtons).toEqual(main.learnButtons);
-    await page.locator('[data-tab="learn"]').click();
+    await goTo(page, 'learn');
     const other = page.getByTestId('tracks-other');
     await expect(other).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('tracks-start-here')).toHaveCount(0);

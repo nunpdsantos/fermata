@@ -12,8 +12,7 @@
  * playing (a lesson's or a check's: `playRhythm` counts in too; it says so
  * through `utils/rhythmStart.ts`, which imports nothing of this), on the way into Drill,
  * when the landscape full-neck view opens over everything (`fullScreenCover.ts`),
- * when the app's error boundary replaces the whole screen (`stopRequest.ts`)
- * and when the tour is asked for (the bar is not shown there). Starting it
+ * and when the app's error boundary replaces the whole screen (`stopRequest.ts`). Starting it
  * while the loop plays stops the loop: the newer clock wins. While it runs
  * it is work in progress (`services/workInProgress.ts`): an update waits.
  *

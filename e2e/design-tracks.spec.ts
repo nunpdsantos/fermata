@@ -76,7 +76,6 @@ async function open(browser: Browser, v: Viewport, theme: string, lang: Lang, se
   await context.addInitScript(([blob]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('fermata-welcome-v1', 'seen');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
@@ -370,36 +369,4 @@ for (const v of NARROW) {
       await chordScreens(browser, v, 'fermata', lang, combo);
     });
   }
-}
-
-// The player hint's lesson link (wave 2): the chords track's lesson 1 exists,
-// so the hint shows WITH the link: it must still fit at 320×568 in PT (and
-// ES), above the instrument, under the top bar, and pass the design rules.
-for (const lang of ['pt', 'es'] as const) {
-  test(`phone-320-${lang}: the player hint with its lesson link fits`, async ({ browser }) => {
-    const v = NARROW[0];
-    const context = await browser.newContext({ viewport: v.viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
-    await context.addInitScript(([blob]) => {
-      if (sessionStorage.getItem('__seeded')) return;
-      localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
-      localStorage.setItem('fermata-welcome-v1', 'seen');
-      localStorage.setItem('music-theory-app', blob);
-      sessionStorage.setItem('__seeded', '1');
-    }, [JSON.stringify({ state: { themeMode: 'fermata', language: lang, lastView: 'explore', instrument: 'guitar', learnerProfile: 'player', startHint: 'player', showSolfege: true, neckNutSide: 'left', neckTopString: 'high' }, version: 6 })] as const);
-    const page = await context.newPage();
-    await page.goto('/');
-    const hint = page.getByTestId('start-hint');
-    await expect(hint).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('start-hint-lesson')).toHaveText(lang === 'pt' ? 'Teoria a partir dos acordes que conheces: lição 1 →' : 'Teoría desde los acordes que conoces: lección 1 →');
-    const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
-    const h = await box('[data-testid="start-hint"]');
-    const top = await box('.app-topbar');
-    const dock = await box('[data-testid="instrument-dock"]');
-    expect(h.y).toBeGreaterThanOrEqual(top.y + top.height - 1);
-    expect(h.y + h.height).toBeLessThanOrEqual(dock.y + 1);
-    await check(page, v, `phone-320-${lang}-day`, 'player-hint-with-link');
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/tracks--phone-320-${lang}-day--player-hint-with-link.png` });
-    await context.close();
-  });
 }

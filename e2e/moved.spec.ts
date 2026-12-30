@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Browser, type BrowserContext, type Page, type Route } from '@playwright/test';
 import { LAPTOP, LOCALE, PHONE, audit, type Lang, type View } from './helpers/wave1';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
+import { goTo, expectAt } from './helpers/places';
 
 /**
  * Fermata becomes Fermatina (2026-11-14), in a real browser, in both configs
@@ -76,7 +77,6 @@ async function prepare(context: BrowserContext, stores: Record<string, string>) 
   await context.addInitScript((seed) => {
     if (!sessionStorage.getItem('__moved-seeded')) {
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
       sessionStorage.setItem('__moved-seeded', '1');
     }
@@ -121,7 +121,7 @@ interface Opened { context: BrowserContext; page: Page; toNew: string[]; served:
 async function oldAddress(browser: Browser, baseURL: string, v: View, lang: Lang, stores: Record<string, string>, colorScheme: 'light' | 'dark' = 'light'): Promise<Opened> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', colorScheme,
-    serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER,
   });
   const local = new URL(baseURL).origin;
   const served: string[] = [];
@@ -143,7 +143,7 @@ async function oldAddress(browser: Browser, baseURL: string, v: View, lang: Lang
 async function normalAddress(browser: Browser, v: View, lang: Lang, stores: Record<string, string>): Promise<Opened> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER,
   });
   const toNew: string[] = [];
   await context.route(/^https?:\/\/(www\.)?fermatina\.com(\/|$)/, (route) => {
@@ -289,7 +289,7 @@ test('old address, 390×844, Explore with the instrument at Full: the reminder i
     expect.soft(explore.clipped, `${where}: its words not cut`).toBe(false);
     expect.soft(explore.top, `${where}: under the top bar`).toBeGreaterThanOrEqual(explore.barBottom - 0.5);
     expect.soft(explore.bottom, `${where}: above the instrument sheet`).toBeLessThanOrEqual(explore.dockTop + 0.5);
-    await page.locator('[data-tab="learn"]').click();
+    await goTo(page, 'learn');
     await expect(page.locator('#learn-panel')).toBeVisible({ timeout: 15_000 });
     const learn = await toastAt(page, lang);
     expect.soft(learn.queued, `${lang} Learn: not queued`).toBe(false);
@@ -368,7 +368,7 @@ test('the start screen: a file exported on the old address in this test brings t
   // 2. The new address (here the normal test address) in a browser that has never opened the app.
   const context = await browser.newContext({
     viewport: PHONE.viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.en, storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE.en, storageState: EMPTY_BROWSER,
   });
   const page = await context.newPage();
   await page.goto('/');
@@ -390,7 +390,7 @@ test('the start screen: a file exported on the old address in this test brings t
   // 3. In the app, with exactly that save: his view (Learn), his language, every store byte for byte.
   await expect(page.locator('#learn-panel')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId('start-screen')).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Aprender' })).toHaveAttribute('aria-selected', 'true');
+  await expectAt(page, 'learn');
   expect(navigations).toBeGreaterThan(0);
   expect(dialogs).toEqual([]);
   await page.waitForTimeout(1500);
@@ -410,7 +410,7 @@ test('the start screen: a file exported on the old address in this test brings t
 test('the start screen: a file that is not a backup says so by the link, in the page; nothing changes', async ({ browser }) => {
   for (const lang of ['en', 'pt'] as const) {
     const context = await browser.newContext({
-      viewport: LAPTOP.viewport, reducedMotion: 'reduce', serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
+      viewport: LAPTOP.viewport, reducedMotion: 'reduce', serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER,
     });
     const page = await context.newPage();
     await page.goto('/');
@@ -520,7 +520,7 @@ test.describe('screenshots', () => {
     test.setTimeout(120_000);
     for (const lang of ['en', 'pt'] as const) {
       for (const v of [PHONE, LAPTOP]) {
-        const context = await browser.newContext({ viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY });
+        const context = await browser.newContext({ viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER });
         const page = await context.newPage();
         await page.goto('/');
         const start = page.getByTestId('start-screen');

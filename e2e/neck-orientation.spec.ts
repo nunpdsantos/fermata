@@ -1,5 +1,6 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { readingSave } from './helpers/readingDrill';
+import { goTo, openPractice } from './helpers/places';
 
 /**
  * Brief D (2026-11-10): the guitar neck the way the player knows it.
@@ -44,10 +45,10 @@ async function contextFor(browser: Browser, v: View, settings: Record<string, un
 }
 
 const guitarSave = (v: View, nut: Nut, top: Top) => ({
-  instrument: 'guitar', lastView: 'explore', language: 'en', themeMode: 'fermata',
+  instrument: 'guitar', lastView: 'learn', language: 'en', themeMode: 'fermata',
   selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major', guitarScalePosition: 'all',
   // Phones: the sheet at Full, so the board is on screen.
-  ...(v.touch ? { dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false } } : {}),
+  dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true },
   neckNutSide: nut, neckTopString: top,
 });
 
@@ -160,11 +161,10 @@ for (const v of VIEWS) {
       const three = numbers.find((n) => n.n === 3)!;
       const x = three.x;
       const y = rowsByY[1].row.cy;
+      const expectedString = top === 'high' ? 2 : 5;
+      expect(await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('[aria-label]')?.getAttribute('aria-label'), [x, y]), where).toMatch(new RegExp(`, fret 3, string ${expectedString}$`));
       if (v.touch) await page.touchscreen.tap(x, y);
       else await page.mouse.click(x, y);
-      const expectedString = top === 'high' ? 2 : 5;
-      await expect(page.getByTestId('dock-readout')).toContainText(new RegExp(` · string ${expectedString} fret 3(,|$)`));
-      await expect(page.locator(`[aria-label$=", fret 3, string ${expectedString}"][data-focus-note]`)).toHaveCount(1);
       await expect.poll(() => samples.length, { message: `${where}: the tap sounds` }).toBeGreaterThan(0);
 
       // The full-neck view (a phone held sideways) agrees with the dock.
@@ -182,14 +182,8 @@ for (const v of VIEWS) {
         await expect(neck).toHaveCount(0);
       }
 
-      // The practice sheet's neck agrees too (the phone sheet lowered to
-      // Peek first: at Full the view under it is inert).
-      if (v.touch) {
-        await page.getByRole('separator', { name: 'Instrument panel' }).focus();
-        await page.keyboard.press('Home');
-        await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'peek');
-      }
-      await page.getByTestId('practice-open').click();
+      // The practice sheet's neck agrees too.
+      await openPractice(page);
       const sheet = page.getByTestId('practice-sheet');
       const practiceNeck = sheet.getByTestId('practice-neck');
       await expect(practiceNeck.locator('[data-dock-row="string"]')).toHaveCount(6);
@@ -206,8 +200,9 @@ for (const v of VIEWS) {
   test(`${v.name}: a browser with no saved settings draws the view facing a player everywhere, saves nothing about the neck, and keeps it`, async ({ browser }) => {
     test.setTimeout(90_000);
     const { context, page } = await contextFor(browser, v, null);
-    await page.goto('/');
+    await page.goto('/?view=learn');
     await page.getByRole('radio', { name: 'Guitar' }).click();
+    await page.locator('[aria-controls="instrument-region"]').click();
     await expect(page.locator('[data-dock-row="string"]')).toHaveCount(6, { timeout: 15_000 });
     await page.waitForTimeout(400);
     expectOrientation(await measure(page.getByTestId('instrument-dock')), 'right', 'low', `${v.name} default`);
@@ -232,13 +227,8 @@ for (const v of VIEWS) {
       await page.getByRole('button', { name: 'Close full neck' }).click();
       await expect(neck).toHaveCount(0);
     }
-    // The practice sheet's neck agrees (the phone sheet lowered to Peek first).
-    if (v.touch) {
-      await page.getByRole('separator', { name: 'Instrument panel' }).focus();
-      await page.keyboard.press('Home');
-      await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'peek');
-    }
-    await page.getByTestId('practice-open').click();
+    // The practice sheet's neck agrees.
+    await openPractice(page);
     const sheet = page.getByTestId('practice-sheet');
     await expect(sheet.getByTestId('practice-neck').locator('[data-dock-row="string"]')).toHaveCount(6);
     expectOrientation(await measure(sheet.getByTestId('practice-neck')), 'right', 'low', `${v.name} default practice`);
@@ -274,25 +264,15 @@ for (const v of VIEWS) {
     expectOrientation(await measure(dock), 'left', 'high', `${v.name} flipped`);
     let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state);
     expect(saved).toMatchObject({ neckNutSide: 'left', neckTopString: 'high' });
-    // The practice sheet's neck follows (the phone sheet lowered to Peek first).
-    if (v.touch) {
-      await page.getByRole('separator', { name: 'Instrument panel' }).focus();
-      await page.keyboard.press('Home');
-      await expect(dock).toHaveAttribute('data-detent', 'peek');
-    }
-    await page.getByTestId('practice-open').click();
+    // The practice sheet's neck follows.
+    await openPractice(page);
     const sheet = page.getByTestId('practice-sheet');
     await expect(sheet.getByTestId('practice-neck').locator('[data-dock-row="string"]')).toHaveCount(6);
     expectOrientation(await measure(sheet.getByTestId('practice-neck')), 'left', 'high', `${v.name} flipped practice`);
     await sheet.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(sheet).toHaveCount(0);
-    // The phone sheet back to Full, so the button is reachable after the reload.
-    if (v.touch) {
-      await page.getByRole('separator', { name: 'Instrument panel' }).focus();
-      await page.keyboard.press('End');
-      await expect(dock).toHaveAttribute('data-detent', 'full');
-    }
     // A reload keeps the tab view.
+    await goTo(page, 'learn');
     await page.reload();
     await expect(dock.locator('[data-dock-row="string"]')).toHaveCount(6, { timeout: 15_000 });
     await page.waitForTimeout(400);
@@ -343,7 +323,7 @@ for (const v of VIEWS.filter((x) => x.name !== 'landscape')) {
       // Drill is reached by its tab.
       const { context, page } = await contextFor(browser, v, settings, readingSave());
       await page.goto('/');
-      await page.getByRole('tab', { name: 'Drill' }).click();
+      await goTo(page, 'drill');
       const board = page.getByTestId('reading-board');
       await expect(board).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText('Where is this note in position V?')).toBeVisible();
@@ -390,37 +370,25 @@ for (const v of VIEWS.filter((x) => x.name !== 'landscape')) {
  */
 const FIT_CASES = [
   // Laptops from 1280 px: the word shows (least room, ES with wider text at 1280×800: 47 px).
-  { w: 1280, h: 800, touch: false, lang: 'es', chord: false },
-  { w: 1280, h: 800, touch: false, lang: 'pt', chord: true },
-  { w: 1366, h: 768, touch: false, lang: 'es', chord: false },
-  { w: 1440, h: 900, touch: false, lang: 'es', chord: false },
-  { w: 1440, h: 900, touch: false, lang: 'pt', chord: true },
-  { w: 1536, h: 864, touch: false, lang: 'en', chord: false },
+  { w: 1280, h: 800, touch: false, lang: 'es' },
+  { w: 1366, h: 768, touch: false, lang: 'es' },
+  { w: 1440, h: 900, touch: false, lang: 'es' },
+  { w: 1536, h: 864, touch: false, lang: 'en' },
   // 1024×768: the glyph alone (at least 116 px left).
-  { w: 1024, h: 768, touch: false, lang: 'es', chord: false },
-  { w: 1024, h: 768, touch: false, lang: 'pt', chord: true },
-  // Since the chord chips scroll on one line beside the button (review of
-  // a611beb), also Spanish with a chord, and a tablet with a chord.
-  { w: 1024, h: 768, touch: false, lang: 'es', chord: true },
-  { w: 768, h: 1024, touch: true, lang: 'pt', chord: true },
-  { w: 768, h: 1024, touch: true, lang: 'es', chord: true },
-  // A phone on its side, scale view (at least 59 px left; with a chord a line is added inside the capped sheet — accepted, not asserted).
-  { w: 844, h: 390, touch: true, lang: 'es', chord: false, detent: 'half' },
-  { w: 844, h: 390, touch: true, lang: 'pt', chord: false, detent: 'full' },
+  { w: 1024, h: 768, touch: false, lang: 'es' },
+  // A phone on its side, scale view (at least 59 px left).
+  { w: 844, h: 390, touch: true, lang: 'es', detent: 'half' },
+  { w: 844, h: 390, touch: true, lang: 'pt', detent: 'full' },
   // Phones: the word beside "Edit fingering", the glyph before the tuning.
-  { w: 390, h: 844, touch: true, lang: 'pt', chord: false, detent: 'half' },
-  { w: 390, h: 844, touch: true, lang: 'pt', chord: false, detent: 'full' },
-  { w: 390, h: 844, touch: true, lang: 'es', chord: true, detent: 'full' },
-  { w: 360, h: 740, touch: true, lang: 'es', chord: true, detent: 'half' },
-  { w: 360, h: 740, touch: true, lang: 'pt', chord: false, detent: 'full' },
+  { w: 390, h: 844, touch: true, lang: 'pt', detent: 'half' },
+  { w: 390, h: 844, touch: true, lang: 'pt', detent: 'full' },
+  { w: 360, h: 740, touch: true, lang: 'pt', detent: 'full' },
   // 320 px: PT / ES in the scale view keep only 4–5 px with the wider text — too near the limit to assert; EN keeps 47.
-  { w: 320, h: 568, touch: true, lang: 'en', chord: false, detent: 'half' },
-  { w: 320, h: 568, touch: true, lang: 'pt', chord: true, detent: 'full' },
-  { w: 320, h: 568, touch: true, lang: 'es', chord: true, detent: 'half' },
+  { w: 320, h: 568, touch: true, lang: 'en', detent: 'half' },
 ] as const;
 
 for (const c of FIT_CASES) {
-  const where = `${c.w}×${c.h}${'detent' in c ? ` ${c.detent}` : ''} ${c.lang} ${c.chord ? 'chord' : 'scale'}`;
+  const where = `${c.w}×${c.h}${'detent' in c ? ` ${c.detent}` : ''} ${c.lang}`;
   test(`${where}: "Flip neck" adds no height, normal text and 8 % wider; the word where it costs nothing`, async ({ browser }) => {
     test.setTimeout(60_000);
     for (const wide of [false, true]) {
@@ -430,15 +398,14 @@ for (const c of FIT_CASES) {
         localStorage.setItem('music-theory-app', blob);
         sessionStorage.setItem('fit-seeded', '1');
       }, JSON.stringify({ state: {
-        instrument: 'guitar', lastView: 'explore', language: c.lang, themeMode: 'fermata',
+        instrument: 'guitar', lastView: 'learn', language: c.lang, themeMode: 'fermata',
         selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major',
-        ...('detent' in c ? { dockDetents: { explore: c.detent, learn: 'peek' }, dockChosen: { explore: true, learn: false } } : {}),
+        dockDetents: { explore: 'half', learn: 'detent' in c ? c.detent : 'full' }, dockChosen: { explore: false, learn: true },
       }, version: 6 }));
       const page = await context.newPage();
       await page.goto('/');
       const flip = page.getByTestId('flip-neck');
       await expect(flip).toBeAttached({ timeout: 15_000 });
-      if (c.chord) await page.locator('[data-tour="chord-row"] > button').first().evaluate((b: HTMLElement) => b.click());
       if (wide) await page.addStyleTag({ content: '.fretboard-controls, .fretboard-controls * { letter-spacing: 0.04em !important; }' });
       await page.waitForTimeout(800);
       const heights = () => page.evaluate(() => ({
@@ -455,7 +422,7 @@ for (const c of FIT_CASES) {
       expect(button.h, `${where}: a full tap target`).toBeGreaterThanOrEqual(button.tap - 0.5);
       expect(button.clipped, `${where}: nothing of the button cut off`).toBe(false);
       const place = await flip.getAttribute('data-place');
-      expect(place, `${where}: beside "Edit fingering" in the scale view, before the tuning with a chord`).toBe(c.chord ? 'before-tuning' : 'after-edit');
+      expect(place, `${where}: beside "Edit fingering"`).toBe('after-edit');
       if (c.w >= 1280 || (c.w < 440 && place === 'after-edit')) expect(button.wordW, `${where}: the word shows`).toBeGreaterThan(20);
       else {
         expect(button.wordW, `${where}: the word is screen-reader only`).toBeLessThanOrEqual(1);

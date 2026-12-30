@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { goTo } from './helpers/places';
 
 /**
  * Audit W9-03: a view whose file failed to download recovers from "Try
@@ -14,7 +15,7 @@ test('Learn recovers from a failed download via "Try again"', async ({ page }) =
 
   // Make the Learn view's file fail to download.
   await page.context().route(/LearnView[^/]*\.(js|tsx)(\?.*)?$/, (route) => route.abort('internetdisconnected'));
-  await page.getByRole('tab', { name: 'Learn' }).click();
+  await goTo(page, 'learn');
   const tryAgain = page.getByRole('button', { name: /try again/i });
   await expect(tryAgain).toBeVisible({ timeout: 10_000 });
 

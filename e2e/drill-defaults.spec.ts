@@ -1,16 +1,18 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { auditPage } from './helpers/designAudit';
-import { welcomeSeenState, CLASSIC_ONLY } from './helpers/welcome';
+import { welcomeSeenState, EMPTY_BROWSER } from './helpers/welcome';
+import { goTo } from './helpers/places';
 
 /**
  * Drill's defaults and start (audit 2, 19 November 2026), as the learner
  * meets them in the browser:
  *
- *  - P4: a first visit that chooses the piano on the start screen gets no
- *    "Reading (guitar)" (294 cards of the guitar's neck) in Drill; one that
- *    chooses the guitar does. The first session saves the value in force.
- *  - P6: with every topic off there is nothing to start: the intro says so,
+ *  - P4: a first visit on the piano gets no "Reading (guitar)" (294 cards of
+ *    the guitar's neck) among the Quiz's topics; one that says it has a guitar
+ *    does. The first session saves the value in force.
+ *  - P6: with every topic off there is nothing to start: the intro of a
+ *    learner who chooses the topics (not "Follow my lessons") says so,
  *    offers "Choose topics", and no session of nothing ("0 of 0 correct")
  *    is ever shown; nor with 0 new facts and no fact met.
  *  - The new lines in PT and ES at 320 and 390 px, day and night: whole, on
@@ -32,7 +34,7 @@ const FAMILIES = ['keysig', 'circle', 'scale', 'degree', 'interval', 'triad', 's
 const drillSave = (patch: { families?: Record<string, boolean>; newPerSession?: number; introDone?: boolean; lifetime?: { answered: number; correct: number } }) => JSON.stringify({
   state: {
     items: {},
-    settings: { length: 24, newPerSession: patch.newPerSession ?? 4, families: patch.families ?? Object.fromEntries(FAMILIES.filter((f) => f !== 'read').map((f) => [f, true])), sound: false, showTimer: false },
+    settings: { length: 24, newPerSession: patch.newPerSession ?? 4, families: patch.families ?? Object.fromEntries(FAMILIES.filter((f) => f !== 'read').map((f) => [f, true])), sound: false, showTimer: false, followLessons: false },
     sprintBests: {}, lifetime: patch.lifetime ?? { answered: 0, correct: 0 }, activeSession: null, sprint: null, introDone: patch.introDone ?? false,
   },
   version: 3,
@@ -72,21 +74,20 @@ async function audit(page: Page, where: string, touch: boolean) {
   expect.soft(r.hScroll.scrollWidth, `${where}: sideways scroll`).toBeLessThanOrEqual(r.hScroll.clientWidth + 1);
 }
 
-test.describe('P4: a first visit chooses its instrument on the start screen', () => {
-  test.use({ storageState: CLASSIC_ONLY });
+test.describe('P4: a first visit says which instrument it has', () => {
+  test.use({ storageState: EMPTY_BROWSER });
 
   for (const instrument of ['Piano', 'Guitar'] as const) {
     test(`${instrument}: Drill's intro ${instrument === 'Piano' ? 'leaves guitar reading out' : 'lists guitar reading'}, and the first session saves it so`, async ({ browser }) => {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', serviceWorkers: 'block', reducedMotion: 'reduce', storageState: CLASSIC_ONLY });
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', serviceWorkers: 'block', reducedMotion: 'reduce', storageState: EMPTY_BROWSER });
       const page = await context.newPage();
       await page.goto('/');
-      await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 15_000 });
-      await page.getByRole('radiogroup', { name: "I'll use:" }).getByRole('radio', { name: instrument }).click();
-      await page.getByRole('button', { name: /^I know some theory/ }).click();
-      await expect(page.getByTestId('app-topbar')).toBeVisible({ timeout: 15_000 });
-      await page.getByRole('tab', { name: 'Drill' }).click();
+      await expect(page.locator('.ft-front[data-step="first"]')).toBeVisible({ timeout: 15_000 });
+      if (instrument === 'Guitar') await page.getByRole('button', { name: 'I have a guitar' }).click();
+      await goTo(page, 'drill');
       const intro = page.locator('#drill-panel').getByTestId('drill-intro');
       await expect(intro).toBeVisible({ timeout: 15_000 });
+      await intro.getByRole('button', { name: 'Choose topics myself' }).click();
       await expect(intro.getByText('Key signatures')).toBeVisible();
       if (instrument === 'Piano') await expect(intro.getByText(READING.en)).toHaveCount(0);
       else await expect(intro.getByText(READING.en)).toBeVisible();
@@ -110,7 +111,8 @@ test.describe('P6: nothing to ask is said, never run', () => {
   test('the audit\'s path: every topic off from the intro — no Start, the line, Choose topics; never "0 of 0"', async ({ browser }) => {
     const { context, page } = await learner(browser, { lang: 'en' });
     const panel = page.locator('#drill-panel');
-    await panel.getByRole('button', { name: 'Choose topics' }).click();
+    await panel.getByRole('button', { name: 'Choose topics myself' }).click();
+    await panel.getByRole('button', { name: 'Choose topics', exact: true }).click();
     const group = panel.getByRole('group', { name: 'Topics' });
     for (const chip of await group.getByRole('button').all()) {
       if ((await chip.getAttribute('aria-pressed')) === 'true') await chip.click();
@@ -121,7 +123,7 @@ test.describe('P6: nothing to ask is said, never run', () => {
     await expect(intro.getByTestId('drill-nothing')).toHaveText(LINES.en.topics);
     await expect(intro.getByRole('button', { name: 'Start' })).toHaveCount(0);
     await expect(panel.getByText(/0 of 0/)).toHaveCount(0);
-    await intro.getByRole('button', { name: 'Choose topics' }).click();
+    await intro.getByRole('button', { name: 'Choose topics', exact: true }).click();
     await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
     expect((await savedDrill(page)).activeSession).toBeNull();
     await context.close();

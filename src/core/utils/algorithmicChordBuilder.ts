@@ -723,35 +723,6 @@ export function buildAlgorithmicChord(symbol: string): AlgorithmicChordResult | 
 }
 
 /**
- * Check if a string looks like it could be a chord symbol
- * Used to determine if we should try algorithmic parsing
- */
-export function looksLikeAlgorithmicChord(s: string): boolean {
-  const trimmed = s.trim();
-
-  // Must start with a note letter
-  if (!/^[A-Ga-g]/.test(trimmed)) return false;
-
-  // Should not contain question words or sentence-like patterns
-  if (/\s+(is|are|the|a|an)\s+/i.test(trimmed)) return false;
-
-  // Check if this looks like a written-word chord (e.g., "G7sharp5b11", "E flat major 9")
-  const chordWordPattern = /\b(sharp|flat|diminished|augmented|minor|major|dominant|sus|add)\b/i;
-  const hasChordWords = chordWordPattern.test(trimmed);
-
-  // For written-word chords, allow longer strings
-  if (hasChordWords) {
-    if (trimmed.length > 40) return false;
-  } else {
-    // Should be relatively compact for symbol notation
-    if (trimmed.length > 25) return false;
-  }
-
-  // Try to parse it
-  return parseChordSymbol(trimmed) !== null;
-}
-
-/**
  * Get interval labels for an algorithmically-built chord
  * Useful for displaying interval information on the chord card
  */
