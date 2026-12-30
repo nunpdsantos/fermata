@@ -90,6 +90,9 @@ async function hasDevModules(page: Page) {
   return devModules;
 }
 
+/** Where the lesson says it stands: the whole path, or on a phone the one step "←" takes. */
+const lessonPath = (page: Page) => page.getByRole('navigation', { name: /breadcrumb|navegação/i }).or(page.getByTestId('lesson-unit')).filter({ visible: true }).first();
+
 /** VexFlow staves drawn inside an element (the known positive: any Level 1 lesson). */
 const staves = (page: Page, scope: string) => page.locator(`${scope} svg .vf-stave, ${scope} svg.vf-stave, ${scope} [data-testid="rhythm-staff"], ${scope} .staff-skeleton`).count();
 
@@ -178,7 +181,7 @@ for (const v of [PHONE, LAPTOP] as View[]) {
         expect(await page.getByTestId('try-this-names').count()).toBe(4);
         await expect(page.locator('[data-section="songs"]')).toHaveCount(0);
         // Breadcrumb: the track, not Level 1.
-        const crumb = page.getByRole('navigation', { name: /breadcrumb|navegação/i }).first();
+        const crumb = lessonPath(page);
         await expect(crumb).toContainText(w.track);
         await expect(crumb).not.toContainText(lang === 'pt' ? 'Nível 1' : 'Level 1');
         // The two tasks.
@@ -297,7 +300,7 @@ for (const v of [PHONE, LAPTOP] as View[]) {
         expect(await page.getByTestId('try-this-chords').count()).toBe(lists);
         expect(await page.getByTestId('try-this-names').count()).toBe(mod.concepts.length - lists);
         await expect(page.locator('[data-section="songs"]')).toHaveCount(0);
-        const crumb = page.getByRole('navigation', { name: /breadcrumb|navegação/i }).first();
+        const crumb = lessonPath(page);
         await expect(crumb).toContainText(p.track);
         await expect(crumb).not.toContainText(p.level);
         const tasks = page.locator('[data-section="tasks"] button[aria-pressed]');

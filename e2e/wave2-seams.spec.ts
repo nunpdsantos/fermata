@@ -41,6 +41,8 @@ const CHORDS = { get modules() { return unit('u35').modules; } };
 /** The Try This of a lesson whose query is this chord list. */
 const tryThisWith = (page: Page, names: string[]) =>
   page.getByTestId('inline-try-this').filter({ has: page.getByTestId('try-this-chords').filter({ hasText: names.join('') }) }).first();
+/** It stands under the card, beside "Read more". */
+const openInExplore = (tryThis: Locator) => tryThis.locator('..').getByRole('button', { name: 'Open in Explore' });
 
 const allStorage = (page: Page) => page.evaluate(() => {
   const out: Record<string, string> = {};
@@ -61,7 +63,7 @@ test.describe('1. a lesson opens the progression', () => {
       expect(first).toEqual(['G', 'C', 'D', 'Em']);
       const block = tryThisWith(page, first);
       await block.scrollIntoViewIfNeeded();
-      await block.getByRole('button', { name: 'Open in Explore' }).click();
+      await openInExplore(block).click();
       await expect(song(page)).toHaveText(inARow(first), { timeout: 15_000 });
       await expect(page.getByTestId('progression-offer')).toHaveCount(0);
       expect((await savedState(page)).progression).toEqual({ chords: first, bpm: 90, beats: 4 });
@@ -74,7 +76,7 @@ test.describe('1. a lesson opens the progression', () => {
     const { context, page } = await seededBrowser(browser, LAPTOP, { language: 'en', instrument: 'piano', progression: mine });
     await page.goto('/?lesson=l1u35m1');
     await expect(page.getByRole('heading', { level: 1, name: CHORDS.modules[0].title })).toBeVisible({ timeout: 15_000 });
-    await tryThisWith(page, firstList()).getByRole('button', { name: 'Open in Explore' }).click();
+    await openInExplore(tryThisWith(page, firstList())).click();
     const offer = page.getByTestId('progression-offer');
     await expect(offer).toBeVisible({ timeout: 15_000 });
     await expect(offer).toContainText('These chords are ready to use: G, C, D, Em.');

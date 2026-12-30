@@ -718,7 +718,7 @@ export function ModuleView({
                 }
               />
               {/* A phone has room for one step of the path, and "←" to take it. */}
-              <span className="sm:hidden min-w-0 text-ui font-semibold" style={{ color: accentText(accent) }}>{unit.title}</span>
+              <span data-testid="lesson-unit" className="sm:hidden min-w-0 text-ui font-semibold" style={{ color: accentText(accent) }}>{unit.title}</span>
               <LearnBreadcrumb
                 className="max-sm:hidden"
                 accentColor={accent}

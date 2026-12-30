@@ -17,8 +17,8 @@ import { levelCorpus } from '../src/data/exercises/__tests__/learnCorpus';
 
 const MODULE = 'l2u5m3'; // Relative and Parallel Keys: 9 multiple-choice questions
 const W = {
-  en: { lesson: 'Relative and Parallel Keys', start: 'Start the check', submit: 'Submit', cont: 'Continue', show: 'Show on the piano', hear: 'Hear it', retry: /have another go\.$/, hint: /^(Hint: |Look again at)/, second: 'Correct on the second try', practise: "Practise the one I didn't get first time", practiceScore: '1 of 1 right', check: 'Check' },
-  pt: { lesson: 'Tonalidades relativas e homónimas', start: 'Começar a verificação', submit: 'Enviar', cont: 'Continuar', show: 'Mostrar no piano', hear: 'Ouvir', retry: /tenta outra vez\.$/, hint: /^(Dica: |Volta a ver)/, second: 'Correto à segunda tentativa', practise: 'Praticar a que não acertei à primeira', practiceScore: '1 de 1 certas', check: 'Verificação' },
+  en: { lesson: 'Relative and Parallel Keys', start: 'Start the check', submit: 'Submit', cont: 'Continue', hear: 'Hear it', retry: /have another go\.$/, hint: /^(Hint: |Look again at)/, second: 'Correct on the second try', practise: "Practise the one I didn't get first time", practiceScore: '1 of 1 right', check: 'Check' },
+  pt: { lesson: 'Tonalidades relativas e homónimas', start: 'Começar a verificação', submit: 'Enviar', cont: 'Continuar', hear: 'Ouvir', retry: /tenta outra vez\.$/, hint: /^(Dica: |Volta a ver)/, second: 'Correto à segunda tentativa', practise: 'Praticar a que não acertei à primeira', practiceScore: '1 de 1 certas', check: 'Verificação' },
 } as const;
 type Lang = keyof typeof W;
 
@@ -126,8 +126,9 @@ for (const v of VIEWPORTS) {
 
       // Try This in place: hear it, then show it on the instrument (the dock opens, the view stays Learn).
       const tryThis = page.locator('[data-section="c1"] [data-testid="inline-try-this"]');
-      await tryThis.getByRole('button', { name: w.hear }).click();
-      await tryThis.getByRole('button', { name: w.show }).click();
+      // A progression: each of its chords is a button that shows it there.
+      await tryThis.getByRole('button', { name: w.hear, exact: true }).click();
+      await tryThis.getByTestId('try-this-chords').getByRole('button').first().click();
       await expect(page.locator('#learn-panel')).toBeVisible();
       if (v.name === 'laptop') await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'half');
 
