@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, run } from '../utils/demonstration';
+import { demonstration, run, note, chord, lineBreak } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 1, Unit 1: Notation and Pitch
@@ -174,7 +174,7 @@ const l1u2m1: CurriculumModule = {
     {
       title: 'The Duration Hierarchy',
       explanation:
-        'Music organises time through a hierarchy of note values. A whole note lasts the longest. A half note is half as long. A quarter note is half of that — and so on down to eighth and sixteenth notes. Each level divides by two: 1 whole = 2 halves = 4 quarters = 8 eighths = 16 sixteenths. This system lets musicians write any rhythm with precision.',
+        'Each note value lasts half as long as the one before it. A whole note lasts the longest. A half note is half as long. A quarter note is half of that — and so on down to eighth and sixteenth notes. Each level divides by two: 1 whole = 2 halves = 4 quarters = 8 eighths = 16 sixteenths. This system lets musicians write any rhythm with precision.',
       tryThisQuery: 'C major scale',
       tryThisLabel: 'Hear one bar each of whole, half, quarter and eighth notes',
       rhythm: { time: '4/4', notes: 'w | h h | q q q q | 8 8 8 8 8 8 8 8' },
@@ -369,14 +369,28 @@ const l1u3m3: CurriculumModule = {
       explanation:
         'When two notes sound one after another, the interval is melodic — you hear it as a leap or step in a melody. When two notes sound at the same time, the interval is harmonic — you hear it as a blend or clash. The size is the same either way; only the presentation differs.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'Hear melodic 2nds — step by step',
+      tryThisLabel: 'Hear C, then E: a melodic 3rd; then both at once: a harmonic 3rd',
+      demo: demonstration('l1u3m3 c1', {
+        tempo: 90, time: '4/4',
+        voices: [{ staff: 'treble', events: [...run('q', ['C4', 'E4']), chord('h', ['C4', 'E4'])] }],
+      }),
     },
     {
       title: 'Intervals in the Major Scale',
       explanation:
         'Every note in the major scale forms a specific interval with the root. From C: C-D is a 2nd, C-E is a 3rd, C-F is a 4th, C-G is a 5th, C-A is a 6th, C-B is a 7th, C-C is an octave. These are the basic interval numbers. Later you will learn that each number has a quality too (major, minor, perfect) — for now, the number is enough.',
-      tryThisQuery: 'circle of fifths',
-      tryThisLabel: 'See the Circle of Fifths — built on 5th intervals',
+      tryThisQuery: 'C major scale',
+      tryThisLabel: 'Hear each interval from C: 2nd, 3rd, 4th, 5th, 6th, 7th and octave',
+      demo: demonstration('l1u3m3 c2', {
+        tempo: 90, time: '2/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C4', 'D4', 'C4', 'E4', 'C4', 'F4', 'C4']),
+            lineBreak(note('q', 'G4')),
+            ...run('q', ['C4', 'A4', 'C4', 'B4', 'C4', 'C5']),
+          ] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -409,16 +423,16 @@ const l1u3m4: CurriculumModule = {
     {
       title: 'Building Triads from Any Root',
       explanation:
-        'The formula works from any starting note. G major = G-B-D. D major = D-F#-A. F major = F-A-C. Count 4 half steps up from the root for the 3rd, then 3 more half steps for the 5th (or 7 total from root to 5th). The bright, stable character of a major triad comes from this specific combination of intervals.',
+        'The same recipe, a root, a major 3rd and a perfect 5th, makes a major chord on any note. G major = G-B-D. D major = D-F#-A. F major = F-A-C. Count 4 half steps up from the root for the 3rd, then 3 more half steps for the 5th (or 7 total from root to 5th). The bright, stable character of a major triad comes from this specific combination of intervals.',
       tryThisQuery: 'G major chord',
       tryThisLabel: 'Build G major',
     },
     {
       title: 'The Major Triad Sound',
       explanation:
-        'Play several major triads — C, G, D, F. They all share the same bright, open, resolved quality despite starting on different notes. This is because they all use the same interval structure: major 3rd + minor 3rd (root to 3rd = 4 half steps, 3rd to 5th = 3 half steps). That consistent structure is what makes them all sound "major."',
-      tryThisQuery: 'F major chord',
-      tryThisLabel: 'Build F major',
+        'The major triads of C, G, D and F have one sound in common. They all share the same bright, open, resolved quality despite starting on different notes. This is because they all use the same interval structure: major 3rd + minor 3rd (root to 3rd = 4 half steps, 3rd to 5th = 3 half steps). That consistent structure is what makes them all sound "major."',
+      tryThisQuery: 'chords: C G D F',
+      tryThisLabel: 'Hear C → G → D → F: four major chords, one kind of sound',
     },
   ],
   tasks: [
@@ -1037,7 +1051,7 @@ const chordsTrack: CurriculumUnit = {
         },
         {
           title: 'Root, Third and Fifth',
-          explanation: 'The three notes have names. The root, 1, is the chord\'s own note and gives it its name. The third, 3, makes it major or minor: it is the middle note you moved in the last lesson. The fifth, 5, is the highest of the three when they are stacked up from the root.',
+          explanation: "The three notes are called the root, the third and the fifth. The root, 1, is the chord's own note and gives it its name. The third, 3, makes it major or minor: it is the middle note you moved in the last lesson. The fifth, 5, is the highest of the three when they are stacked up from the root.",
           tryThisQuery: 'D major chord',
           tryThisLabel: 'Hear D major: D, F♯ and A',
         },
@@ -1209,7 +1223,7 @@ const chordsTrack: CurriculumUnit = {
         },
         {
           title: 'F in the Key of G: ♭VII',
-          explanation: 'F major is F, A and C. The key of G has F♯, not F, so F is not one of its chords. It stands on the 7th note of the key lowered by a half step, F instead of F♯, and it is major, so it is written ♭VII. F major is one of the chords of G minor, the minor key on the same home note, so F is called a borrowed chord: borrowed from G minor.',
+          explanation: 'F major, which is F, A and C, often turns up in songs in G. The key of G has F♯, not F, so F is not one of its chords. It stands on the 7th note of the key lowered by a half step, F instead of F♯, and it is major, so it is written ♭VII. F major is one of the chords of G minor, the minor key on the same home note, so F is called a borrowed chord: borrowed from G minor.',
           tryThisQuery: 'F major chord',
           tryThisLabel: 'Hear F: F, A and C, with F instead of F♯',
         },

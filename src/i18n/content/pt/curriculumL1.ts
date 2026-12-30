@@ -322,7 +322,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'A hierarquia de durações',
           explanation:
-            'A música organiza o tempo através de uma hierarquia de figuras rítmicas. A semibreve é a mais longa. A mínima dura metade. A semínima é metade disso — e assim por diante até às colcheias e semicolcheias. Cada nível divide por dois: 1 semibreve = 2 mínimas = 4 semínimas = 8 colcheias = 16 semicolcheias. Este sistema permite aos músicos escrever qualquer ritmo com precisão.',
+            'Cada figura rítmica dura metade da anterior. A semibreve é a mais longa. A mínima dura metade. A semínima é metade disso — e assim por diante até às colcheias e semicolcheias. Cada nível divide por dois: 1 semibreve = 2 mínimas = 4 semínimas = 8 colcheias = 16 semicolcheias. Este sistema permite aos músicos escrever qualquer ritmo com precisão.',
           tryThisLabel: 'Ouve um compasso de cada: semibreves, mínimas, semínimas e colcheias',
         },
         {
@@ -497,13 +497,13 @@ const curriculumL1: CurriculumLevelOverlay = {
           title: 'Intervalos melódicos e harmónicos',
           explanation:
             'Quando duas notas soam uma após a outra, o intervalo é melódico — ouves um salto ou passo numa melodia. Quando duas notas soam ao mesmo tempo, o intervalo é harmónico — ouves uma combinação ou choque. O tamanho é o mesmo nos dois casos; só a apresentação difere.',
-          tryThisLabel: 'Ouve 2.as melódicas — passo a passo',
+          tryThisLabel: 'Ouve C e depois E: uma 3.ª melódica; depois as duas ao mesmo tempo: uma 3.ª harmónica',
         },
         {
           title: 'Intervalos na escala maior',
           explanation:
             'Cada nota da escala maior forma um intervalo específico com a fundamental. A partir de C: C-D é uma 2.ª, C-E é uma 3.ª, C-F é uma 4.ª, C-G é uma 5.ª, C-A é uma 6.ª, C-B é uma 7.ª, C-C é uma oitava. Estes são os números básicos dos intervalos. Mais tarde aprenderás que cada número tem também uma qualidade (maior, menor, perfeito) — por agora, o número é suficiente.',
-          tryThisLabel: 'Vê o Círculo de Quintas — construído sobre intervalos de 5.ª',
+          tryThisLabel: 'Ouve cada intervalo a partir de C: 2.ª, 3.ª, 4.ª, 5.ª, 6.ª, 7.ª e oitava',
         },
       ],
       tasks: [
@@ -542,14 +542,14 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Construir tríades a partir de qualquer fundamental',
           explanation:
-            'A fórmula funciona a partir de qualquer nota inicial. G maior = G-B-D. D maior = D-F#-A. F maior = F-A-C. Conta 4 meios-tons acima da fundamental para a 3.ª, depois mais 3 meios-tons para a 5.ª (ou 7 no total da fundamental à 5.ª). O carácter brilhante e estável de uma tríade maior provém desta combinação específica de intervalos.',
+            'A mesma receita, fundamental, 3.ª maior e 5.ª perfeita, faz um acorde maior em qualquer nota. G maior = G-B-D. D maior = D-F#-A. F maior = F-A-C. Conta 4 meios-tons acima da fundamental para a 3.ª, depois mais 3 meios-tons para a 5.ª (ou 7 no total da fundamental à 5.ª). O carácter brilhante e estável de uma tríade maior provém desta combinação específica de intervalos.',
           tryThisLabel: 'Constrói G maior',
         },
         {
           title: 'O som da tríade maior',
           explanation:
-            'Toca várias tríades maiores — C, G, D, F. Todas partilham a mesma qualidade brilhante, aberta e resolvida, apesar de começarem em notas diferentes. Isto acontece porque todas usam a mesma estrutura intervalar: 3.ª maior + 3.ª menor (fundamental à 3.ª = 4 meios-tons, 3.ª à 5.ª = 3 meios-tons). Essa estrutura consistente é o que as faz soar todas "maiores".',
-          tryThisLabel: 'Constrói F maior',
+            'As tríades maiores de C, G, D e F têm um som em comum. Todas partilham a mesma qualidade brilhante, aberta e resolvida, apesar de começarem em notas diferentes. Isto acontece porque todas usam a mesma estrutura intervalar: 3.ª maior + 3.ª menor (fundamental à 3.ª = 4 meios-tons, 3.ª à 5.ª = 3 meios-tons). Essa estrutura consistente é o que as faz soar todas "maiores".',
+          tryThisLabel: 'Ouve C → G → D → F: quatro acordes maiores, o mesmo tipo de som',
         },
       ],
       tasks: [
@@ -841,7 +841,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         },
         {
           title: 'A relativa menor',
-          explanation: 'O acorde Em, o vi de G, é a casa de uma tonalidade própria, a de E menor, que usa as mesmas sete notas que G maior, a começar no E: E, F♯, G, A, B, C e D. Duas tonalidades que partilham as sete notas são relativas: a de E menor é a relativa menor de G maior. A relativa menor de C é A menor, e a de D, B menor. Qual das duas é a tonalidade depende do acorde que soa como a casa.',
+          explanation: 'O acorde Em, o vi de G, é a casa de outra tonalidade, a de E menor. Essa tonalidade usa as mesmas sete notas que G maior, a começar no E: E, F♯, G, A, B, C e D. Duas tonalidades que partilham as sete notas são relativas: a de E menor é a relativa menor de G maior. A relativa menor de C é A menor, e a de D, B menor. Qual das duas é a tonalidade depende do acorde que soa como a casa.',
           tryThisLabel: 'Ouve as mesmas notas com Em como casa: Em, C, D e Em',
         },
       ],
@@ -931,7 +931,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         },
         {
           title: 'Fundamental, terceira e quinta',
-          explanation: 'As três notas têm nome. A fundamental, 1, é a nota do próprio acorde e dá-lhe o nome. A terceira, 3, torna-o maior ou menor: é a nota do meio que mudaste na lição anterior. A quinta, 5, é a mais aguda das três quando se empilham a partir da fundamental.',
+          explanation: 'As três notas chamam-se fundamental, terceira e quinta. A fundamental, 1, é a nota do próprio acorde e dá-lhe o nome. A terceira, 3, torna-o maior ou menor: é a nota do meio que mudaste na lição anterior. A quinta, 5, é a mais aguda das três quando se empilham a partir da fundamental.',
           tryThisLabel: 'Ouve D maior: D, F♯ e A',
         },
         {
@@ -1071,7 +1071,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         },
         {
           title: 'F na tonalidade de G: ♭VII',
-          explanation: 'F maior é F, A e C. A tonalidade de G tem F♯, não F, por isso F não é um dos seus acordes. Fica sobre a 7.ª nota da tonalidade baixada meio-tom, F em vez de F♯, e é maior, por isso escreve-se ♭VII. F maior é um dos acordes de G menor, a tonalidade menor com a mesma nota de casa, por isso diz-se que F é um acorde emprestado: emprestado de G menor.',
+          explanation: 'F maior, ou seja, F, A e C, aparece muitas vezes em canções em G. A tonalidade de G tem F♯, não F, por isso F não é um dos seus acordes. Fica sobre a 7.ª nota da tonalidade baixada meio-tom, F em vez de F♯, e é maior, por isso escreve-se ♭VII. F maior é um dos acordes de G menor, a tonalidade menor com a mesma nota de casa, por isso diz-se que F é um acorde emprestado: emprestado de G menor.',
           tryThisLabel: 'Ouve F: F, A e C, com F em vez de F♯',
         },
         {

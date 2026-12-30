@@ -71,20 +71,20 @@ const curriculumL9: CurriculumLevelOverlay = {
           title: 'Correspondência de altura',
           explanation:
             'A competência auditiva mais fundamental é ouvir uma nota e reproduzi-la — cantando ou encontrando-a num instrumento. Começa com notas isoladas no registo médio (perto do C central), depois expande para fora. Treina tocando uma nota no piano e tentando encontrá-la de novo com os olhos fechados. Isto constrói a ligação interna ouvido-mão que sustenta todo o treino auditivo posterior. O objetivo não é ouvido absoluto (que é em grande parte inato) mas ouvido relativo fiável — ouvir uma nota em relação a uma referência.',
-          tryThisLabel: 'Toca a escala de C maior como referência de altura',
+          tryThisLabel: 'Ouve G, canta-o no silêncio e depois ouve-o outra vez',
         },
         {
           title: 'Direção do movimento',
           explanation:
             'Consegues dizer se uma melodia sobe, desce ou se mantém? Isto é mais intuitivo do que parece — mas tornar o julgamento consciente e preciso é o objetivo. Toca duas notas em sequência e identifica a direção. Movimento ascendente vai para altura mais aguda; descendente vai para mais grave. Começa com saltos amplos (uma oitava de distância) e estreita progressivamente até conseguires detetar movimento de um único meio-tom. Isto treina a perceção de contorno que vais precisar para o ditado melódico mais tarde.',
-          tryThisLabel: 'Ouve movimento por graus ascendentes',
+          tryThisLabel: 'Ouve três grupos: um sobe, um desce, um fica',
         },
         {
           title: 'Perceção de registo',
           explanation:
             'Agudo vs. grave é sempre relativo: o "agudo" de um clarinete baixo é o "grave" de uma flauta. Perceção de registo significa identificar se uma nota se situa na zona superior, média ou inferior da extensão do instrumento. No piano, a oitava mais grave tem uma qualidade profunda e retumbante; as oitavas médias soam claras e equilibradas; a oitava mais aguda é brilhante e fina. Treina tocando notas ao longo de toda a extensão e identificando em que região de oitava se encontram sem olhar. Esta audição espacial é essencial para compreender voicings orquestrais e arranjos.',
           tryThisLabel:
-            'Toca A maior — depois experimenta noutra oitava',
+            'Ouve três notas graves e depois as mesmas três agudas',
         },
       ],
       tasks: [
@@ -117,22 +117,22 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Acordes maiores vs. menores',
           explanation:
-            'O reconhecimento de qualidade mais básico no treino auditivo. Acordes maiores soam brilhantes, abertos e resolvidos. Acordes menores soam sombrios, melancólicos e introspetivos. A explicação teórica — a diferença está no terceiro grau, elevado ou baixado meio-tom — é secundária nesta fase. Treina tocando acordes maiores e menores lado a lado a partir da mesma fundamental até a distinção se tornar instantânea e automática. Isto é um sentimento visceral primeiro, compreensão intelectual depois.',
-          tryThisLabel: 'Ouve maior — depois experimenta "C minor chord"',
+            'Entre um acorde maior e um menor só muda uma nota, e o ouvido nota-o logo. Acordes maiores soam brilhantes, abertos e resolvidos. Acordes menores soam sombrios, melancólicos e introspetivos. A explicação teórica — a diferença está no terceiro grau, elevado ou baixado meio-tom — é secundária nesta fase. Treina tocando acordes maiores e menores lado a lado a partir da mesma fundamental até a distinção se tornar instantânea e automática. Isto é um sentimento visceral primeiro, compreensão intelectual depois.',
+          tryThisLabel: 'Ouve C → Cm: brilhante e depois escuro',
         },
         {
           title: 'Tonalidade maior vs. menor',
           explanation:
             'Para lá de acordes individuais, tonalidades e melodias inteiras têm carácter maior ou menor. Uma melodia em C maior soa brilhante e assente; o mesmo contorno em C menor soa mais sombrio e introspetivo. Ouve a cor emocional geral em vez de analisares notas individuais. Toca a escala de C maior seguida da escala de C menor natural — a mudança de atmosfera é inconfundível. Este reconhecimento de tonalidade é a base para todo o treino auditivo de qualidade posterior.',
           tryThisLabel:
-            'Ouve a tonalidade menor — compara com a escala de C maior',
+            'Ouve o mesmo caminho duas vezes: em C maior e depois em C menor',
         },
         {
           title: 'Treinar o julgamento instantâneo',
           explanation:
             'O objetivo do reconhecimento maior/menor não é análise, mas reflexo. Deves ouvir a qualidade antes de a tua mente consciente a nomear. Isto requer repetição: toca acordes maiores e menores aleatórios a partir de diferentes fundamentais e identifica a qualidade o mais rápido possível. A velocidade importa porque a música real não faz pausa para analisares. Experimenta fundamentais menos familiares — Ab, Db, F# — onde a tua familiaridade com o instrumento não pode ajudar. Quando conseguires identificar maior vs. menor em menos de um segundo a partir de qualquer fundamental, a competência está internalizada.',
           tryThisLabel:
-            'Experimenta maior a partir de uma fundamental menos familiar — continua brilhante?',
+            'Ouve Ab → Abm e depois E → Em: o brilhante vem sempre primeiro',
         },
       ],
       tasks: [
@@ -172,15 +172,15 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Consonância perfeita vs. imperfeita',
           explanation:
-            'Os intervalos deste módulo dividem-se em duas famílias. Consonâncias perfeitas (1P, 4P, 5P) soam "abertas" e "ocas" — como um sino ou uma corda solta. Têm uma qualidade austera e despojada. Consonâncias imperfeitas (3m, 3M) soam "quentes" e "fundidas" — as notas combinam-se suavemente mas com mais cor. Segundas (2m, 2M) são dissonâncias — soam "ásperas" ou "crocantes" quando tocadas em simultâneo. O trítono é uma das dissonâncias mais ásperas (com a 2.ª menor e a 7.ª maior) — tenso, instável e exigindo resolução. Aprender a categorizar por consonância/dissonância é mais rápido do que memorizar cada intervalo individualmente. (No contraponto de espécies, estudado nos Níveis 4 e 6, a 4.ª perfeita acima do baixo é tratada como dissonância; a classificação acústica de "perfeita" usada aqui está orientada para o treino auditivo.)',
+            'Alguns intervalos soam abertos, outros quentes, outros ásperos. Consonâncias perfeitas (1P, 4P, 5P) soam "abertas" e "ocas" — como um sino ou uma corda solta. Têm uma qualidade austera e despojada. Consonâncias imperfeitas (3m, 3M) soam "quentes" e "fundidas" — as notas combinam-se suavemente mas com mais cor. Segundas (2m, 2M) são dissonâncias — soam "ásperas" ou "crocantes" quando tocadas em simultâneo. O trítono é uma das dissonâncias mais ásperas (com a 2.ª menor e a 7.ª maior) — tenso, instável e exigindo resolução. Aprender a categorizar por consonância/dissonância é mais rápido do que memorizar cada intervalo individualmente. (No contraponto de espécies, estudado nos Níveis 4 e 6, a 4.ª perfeita acima do baixo é tratada como dissonância; a classificação acústica de "perfeita" usada aqui está orientada para o treino auditivo.)',
           tryThisLabel:
-            'Ouve a 3.ª maior (C a E) e a 5.ª perfeita (C a G)',
+            'Ouve C–G e C–F, abertos; C–E, quente; C–D, áspero',
         },
         {
           title: 'Ascendente vs. descendente',
           explanation:
             'Cada intervalo tem um carácter diferente ascendente vs. descendente. A 2.ª menor ascendente soa tensa e rastejante. A 2.ª menor descendente soa suspirante e resolutiva. A 4.ª perfeita ascendente soa como uma fanfarra. A 4.ª perfeita descendente soa assente e cadencial. Tens de treinar ambas as direções independentemente — saber identificar uma 5.ª perfeita ascendente não significa automaticamente que a consegues identificar descendente. Usa também associações com canções descendentes: 2M descendente = Mary Had a Little Lamb (primeiras duas notas), 3m descendente = Hey Jude (hey-Jude). Constrói o conjunto descendente como uma competência separada.',
-          tryThisLabel: 'Ouve o trítono dentro de C7 (E a Bb)',
+          tryThisLabel: 'Ouve C–G a subir e a descer e depois C–F a subir e a descer',
         },
       ],
       tasks: [
@@ -213,8 +213,8 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Associações com canções: intervalos amplos',
           explanation:
-            'Continuando a abordagem mnemónica para a metade superior da oitava. 6.ª menor = The Entertainer (ascendente: o salto de E para C que se segue às notas iniciais D-D#-E; o tema "Where Do I Begin" de Love Story é o exemplo descendente clássico). 6.ª maior = My Bonnie (my-bon). 7.ª menor = Somewhere (West Side Story). 7.ª maior = Take On Me (as duas primeiras notas do refrão, take-on). Oitava = Somewhere Over the Rainbow. Intervalos amplos são mais difíceis de identificar porque parecem "grandes saltos" e as diferenças de tamanho entre eles são proporcionalmente menores. As sextas e sétimas são particularmente árduas — são inversões de terças e segundas, portanto o seu carácter está relacionado mas é mais largo. Treina contrastando pares: 6m vs. 6M, 7m vs. 7M.',
-          tryThisLabel: 'Ouve o intervalo de 7.ª maior (C a B)',
+            'Uma melodia que conheces pode fixar cada intervalo grande no teu ouvido. 6.ª menor = The Entertainer (ascendente: o salto de E para C que se segue às notas iniciais D-D#-E; o tema "Where Do I Begin" de Love Story é o exemplo descendente clássico). 6.ª maior = My Bonnie (my-bon). 7.ª menor = Somewhere (West Side Story). 7.ª maior = Take On Me (as duas primeiras notas do refrão, take-on). Oitava = Somewhere Over the Rainbow. Intervalos amplos são mais difíceis de identificar porque parecem "grandes saltos" e as diferenças de tamanho entre eles são proporcionalmente menores. As sextas e sétimas são particularmente árduas — são inversões de terças e segundas, portanto o seu carácter está relacionado mas é mais largo. Treina contrastando pares: 6m vs. 6M, 7m vs. 7M.',
+          tryThisLabel: 'Ouve os intervalos grandes a partir de C: C–Ab, C–A, C–Bb, C–B e C–C',
         },
         {
           title: 'Intervalos amplos descendentes',
@@ -228,7 +228,7 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'Intervalos amplos são inversões de intervalos pequenos: uma 6.ª maior é uma 3.ª menor invertida, uma 7.ª menor é uma 2.ª maior invertida, uma 7.ª maior é uma 2.ª menor invertida. Isto significa que o seu "sabor" está relacionado — uma 3.ª menor e uma 6.ª maior partilham calor, uma 2.ª maior e uma 7.ª menor partilham uma qualidade bluesy. Se ouves um intervalo amplo e não o consegues identificar diretamente, tenta invertê-lo mentalmente: soa como uma 3.ª menor invertida? Então é uma 6.ª maior. Esta técnica de referência cruzada acelera a aprendizagem de intervalos amplos.',
           tryThisLabel:
-            'Ouve a 7.ª menor (C a Bb) — inversão de uma 2.ª maior',
+            'Ouve a 3.ª C–E tornar-se a 6.ª E–C e depois a 2.ª C–D a 7.ª D–C',
         },
       ],
       tasks: [
@@ -262,20 +262,20 @@ const curriculumL9: CurriculumLevelOverlay = {
           title: 'Intervalos harmónicos',
           explanation:
             'Ouvir intervalos quando ambas as notas tocam simultaneamente é mais difícil do que intervalos melódicos (sequenciais) porque os sons fundem-se. Consonâncias perfeitas (5P, 8P) soam "abertas" e "ocas." Consonâncias imperfeitas (3.as, 6.as) soam "quentes" e "fundidas." Dissonâncias (2.as, 7.as, trítono) soam "ásperas" ou "tensas." Aprende primeiro intervalos melódicos, depois transita para harmónicos. A distinção de qualidade — consonante vs. dissonante — é a tua pista principal quando as notas soam simultaneamente.',
-          tryThisLabel: 'Ouve B contra C — um intervalo de 7.ª maior',
+          tryThisLabel: 'Ouve C e G um após o outro e depois juntos; a seguir, C e E',
         },
         {
           title: 'Intervalos compostos',
           explanation:
             'Após dominar intervalos simples (dentro de uma oitava), expande para intervalos compostos que ultrapassam a oitava. Uma 9.ª = oitava + 2.ª. Uma 10.ª = oitava + 3.ª. Uma 11.ª = oitava + 4.ª. Uma 13.ª = oitava + 6.ª. Os intervalos compostos soam como os seus equivalentes simples mas "mais largos" e mais espaçosos. As regras de qualidade transferem-se: uma 9.ª maior tem a mesma qualidade que uma 2.ª maior. Ouves estes constantemente em acordes de jazz estendidos — a 9.ª num Cmaj9 é D, uma oitava mais uma 2.ª maior acima da fundamental (C).',
-          tryThisLabel: 'Ouve o trítono dentro de C7 (E a Bb)',
+          tryThisLabel: 'Ouve C–E, uma 3.ª, e depois de C ao E seguinte: uma 10.ª',
         },
         {
           title: 'Exercícios de velocidade e fluência',
           explanation:
             'O reconhecimento de intervalos só é útil se for rápido. Na música real, as notas passam depressa — não tens tempo para deliberar. O objetivo é passar de "analisar, depois nomear" para "ouvir e saber instantaneamente." Treina com exercícios cronometrados: toca duas notas aleatórias e identifica o intervalo em três segundos. Acompanha a precisão ao longo das sessões. Começa com um conjunto restrito (apenas intervalos perfeitos, ou apenas consonâncias) e expande quando a precisão ultrapassar 80 porcento. Misturar apresentações melódicas, harmónicas, ascendentes e descendentes no mesmo exercício constrói reconhecimento robusto e independente do contexto.',
           tryThisLabel:
-            'Ouve três intervalos de uma vez — 5P, 3M e 3m',
+            'Diz o nome de cada um ao ouvi-lo: 5.ª, 3.ª, 6.ª, 2.ª, oitava',
         },
       ],
       tasks: [
@@ -308,15 +308,15 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Formas maiores vs. menores',
           explanation:
-            'Construindo sobre o reconhecimento básico maior/menor: agora identifica formas menores específicas. A escala menor natural soa sombria e folclórica — sem atração forte no final porque o 7.º grau está um tom abaixo da tónica (subtónica, não sensível). A escala menor harmónica eleva o 7.º grau, criando uma sensível e uma 2.ª aumentada exótica entre os graus 6 e 7 — um som inconfundível. A escala menor melódica eleva tanto o 6.º como o 7.º graus ascendentes, suavizando a 2.ª aumentada — soa jazzística e sofisticada. Treina tocando as três a partir da mesma fundamental (p. ex. A) e isolando as diferenças.',
+            'As três formas da escala menor só diferem na 6.ª e na 7.ª notas. A escala menor natural soa sombria e folclórica — sem atração forte no final porque o 7.º grau está um tom abaixo da tónica (subtónica, não sensível). A escala menor harmónica eleva o 7.º grau, criando uma sensível e uma 2.ª aumentada exótica entre os graus 6 e 7 — um som inconfundível. A escala menor melódica eleva tanto o 6.º como o 7.º graus ascendentes, suavizando a 2.ª aumentada — soa jazzística e sofisticada. Treina tocando as três a partir da mesma fundamental (p. ex. A) e isolando as diferenças.',
           tryThisLabel:
-            'Ouve o 7.º grau elevado exótico na menor harmónica',
+            'Ouve o topo da menor natural, da harmónica e da melódica de C',
         },
         {
           title: 'Método de treino: isolamento',
           explanation:
             'A chave para o reconhecimento de escalas é isolar o que muda entre escalas semelhantes. Toca A maior, depois A menor natural — três notas mudam (C#/C, F#/F, G#/G). Agora toca A menor natural, depois A menor harmónica — apenas uma nota muda (G para G#). Finalmente, A menor harmónica para A menor melódica ascendente — novamente uma nota (F para F#). Ao estreitares o foco para os graus específicos que diferem, treinas mais rápido do que tentando ouvir a escala inteira como uma unidade.',
-          tryThisLabel: 'Ouve menor melódica — suave e jazzística',
+          tryThisLabel: 'Ouve mudar uma só nota: E–F–G–A e depois E–F–G♯–A',
         },
         {
           title: 'Ancoragem ao centro tonal',
@@ -363,7 +363,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Método de treino: semelhante a maior vs. semelhante a menor',
           explanation:
-            'Começa por separar modos em dois grupos. Modos semelhantes a maior têm 3.ª maior: Jónico (maior puro), Lídio (#4 — sonhador), Mixolídio (b7 — bluesy). Modos semelhantes a menor têm 3.ª menor: Eólio (menor puro), Dórico (6.ª natural — quente), Frígio (b2 — sombrio), Lócrio (b2 e b5 — instável). Primeiro aprende a identificar o grupo, depois afunila para o modo específico. Esta primeira passagem binária reduz as tuas opções a metade imediatamente e é muito mais fiável do que adivinhar entre sete opções.',
+            'Pergunta primeiro se o modo soa maior ou menor; depois procura a nota diferente. Modos semelhantes a maior têm 3.ª maior: Jónico (maior puro), Lídio (#4 — sonhador), Mixolídio (b7 — bluesy). Modos semelhantes a menor têm 3.ª menor: Eólio (menor puro), Dórico (6.ª natural — quente), Frígio (b2 — sombrio), Lócrio (b2 e b5 — instável). Primeiro aprende a identificar o grupo, depois afunila para o modo específico. Esta primeira passagem binária reduz as tuas opções a metade imediatamente e é muito mais fiável do que adivinhar entre sete opções.',
           tryThisLabel:
             'Ouve Lídio — o #4 sonhador eleva o som',
         },
@@ -454,21 +454,21 @@ const curriculumL9: CurriculumLevelOverlay = {
           title: 'Qualidades de tríades de ouvido',
           explanation:
             'Maior soa brilhante e assente — o acorde predefinido, estável. Menor soa sombrio mas ainda apoiado — mesma estabilidade, cor diferente. Diminuto soa tenso, pequeno e ansioso — quer mover-se para algum lado. Aumentado soa estranho, suspenso e sem direção — sem resolução clara. A distinção chave: maior e menor têm ambos uma 5.ª perfeita (estabilidade). Diminuto e aumentado têm 5.as alteradas (instabilidade). Treina tocando as quatro qualidades a partir da mesma fundamental e fechando os olhos antes de cada uma.',
-          tryThisLabel: 'Ouve diminuto — tenso, pequeno, ansioso',
+          tryThisLabel: 'Ouve as quatro em C: C → Cm → Cdim → Caug',
         },
         {
           title: 'Tríades estáveis vs. instáveis',
           explanation:
             'A 5.ª perfeita é o intervalo que proporciona estabilidade a um acorde. Tríades maiores (3.ª maior + 5.ª perfeita) e tríades menores (3.ª menor + 5.ª perfeita) contêm-na — é por isso que soam apoiadas mesmo com cores diferentes. Tríades diminutas substituem a 5.ª perfeita por uma 5.ª diminuta (meio-tom mais pequena), criando uma qualidade comprimida e ansiosa. Tríades aumentadas substituem-na por uma 5.ª aumentada (meio-tom mais larga), criando uma qualidade expandida e não resolvida. Ouvir estável vs. instável é o primeiro filtro — depois afunila para a qualidade específica.',
           tryThisLabel:
-            'Ouve aumentado — estranho, expandido, não resolvido',
+            'Ouve C → Caug e depois Cm → Cdim: a 5.ª move-se meio-tom e falta o chão',
         },
         {
           title: 'Reconhecer inversões',
           explanation:
             'Quando uma tríade está invertida, a nota do baixo muda o peso e a estabilidade percebidos. A posição fundamental soa apoiada e definitiva — a fundamental ancora tudo. A primeira inversão soa mais leve e mais melódica — a 3.ª no baixo cria uma sensação menos estável mas fluida. A segunda inversão soa instável — a 4.ª acima do baixo cria tensão que historicamente requer resolução. Treina ouvindo o mesmo acorde em todas as posições e observando como o carácter muda enquanto a qualidade (maior/menor) permanece a mesma.',
           tryThisLabel:
-            'Ouve posição fundamental — apoiada e definitiva',
+            'Ouve C → C/E → C/G: firme, mais leve, instável',
         },
       ],
       tasks: [
@@ -502,21 +502,21 @@ const curriculumL9: CurriculumLevelOverlay = {
           title: 'Qualidades de acordes de sétima de ouvido',
           explanation:
             'Seis qualidades de acordes de sétima, que se distinguem pelos intervalos. 7.ª maior (Cmaj7): uma tríade maior com a 7.ª meio-tom abaixo da oitava. 7.ª da dominante (C7): a mesma tríade, com a 7.ª um tom abaixo. 7.ª menor (Cm7): uma tríade menor com essa mesma 7.ª. Meio-diminuto (Cm7b5): o acorde menor com 7.ª, com a 5.ª baixada. Diminuto (Cdim7): esse acorde com a 7.ª também baixada. Menor-maior com 7.ª (CmMaj7): uma tríade menor sob uma 7.ª maior. Palavras como quente, tenso ou sombrio ajudam a recordar um som, mas mudam com o registo, a disposição das notas e os acordes à volta: deixa que os intervalos decidam. Treina tocando os seis a partir da mesma fundamental em sequência.',
-          tryThisLabel: 'Ouve 7.ª maior — quente e exuberante',
+          tryThisLabel: 'Ouve os seis em C, da 7.ª maior à menor com 7.ª maior',
         },
         {
           title: 'A distinção 7.ª da dominante vs. 7.ª maior',
           explanation:
-            'A distinção de acordes de sétima mais importante. 7.ª maior (Cmaj7) e 7.ª da dominante (C7) partilham uma tríade maior mas diferem numa nota: Si (B), a 7.ª maior, e Si♭ (B♭), a 7.ª menor. Essa diferença de meio-tom transforma o acorde de repouso quente para tensão bluesy. A 7.ª da dominante exige resolução — puxa para um acorde uma 5.ª abaixo (C7 quer ir para F). A 7.ª maior fica contente onde está. Esta distinção é a porta de entrada para ouvir harmonia funcional, porque a 7.ª da dominante é o motor do movimento harmónico.',
+            'Separa-os um meio-tom: um repousa, o outro quer andar. 7.ª maior (Cmaj7) e 7.ª da dominante (C7) partilham uma tríade maior mas diferem numa nota: Si (B), a 7.ª maior, e Si♭ (B♭), a 7.ª menor. Essa diferença de meio-tom transforma o acorde de repouso quente para tensão bluesy. A 7.ª da dominante exige resolução — puxa para um acorde uma 5.ª abaixo (C7 quer ir para F). A 7.ª maior fica contente onde está. Esta distinção é a porta de entrada para ouvir harmonia funcional, porque a 7.ª da dominante é o motor do movimento harmónico.',
           tryThisLabel:
-            'Ouve 7.ª da dominante — tensa, bluesy, precisa de mover-se',
+            'Ouve Cmaj7 → C7: B desce para B♭',
         },
         {
           title: 'O lado sombrio: meio-diminuto e diminuto',
           explanation:
             'Meio-diminuto (Cm7b5) e diminuto (Cdim7) são as qualidades de acordes de sétima mais sombrias. O meio-diminuto combina uma tríade diminuta com uma 7.ª menor — ouve a tensão da 5.ª diminuta e a 7.ª menor acima da fundamental. O diminuto empilha 3.as menores simetricamente — é maximamente tenso, com cada nota equidistante e cada nota querendo resolver. A distinção: o meio-diminuto tem um intervalo "normal" (a 7.ª menor a partir da fundamental) que lhe dá um som menos tenso. O diminuto é uniformemente comprimido e tenso ao longo de toda a estrutura. No jazz, o meio-diminuto é o acorde ii em tonalidades menores; o diminuto é um acorde de passagem ou substituto do dominante.',
           tryThisLabel:
-            'Ouve o acorde meio-diminuto e repara na tensão da 5.ª diminuta',
+            'Ouve Cm7b5 → Cdim7: a 7.ª desce meio-tom',
         },
       ],
       tasks: [
@@ -558,14 +558,14 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'Antes de escrever uma única nota, estabelece o enquadramento que restringe as tuas escolhas. Identifica a tonalidade ouvindo a tónica — a nota de repouso e resolução. Bate o tempo para encontrar o compasso (está em 2, 3 ou 4?). Ouve a cadência no final — resolve conclusivamente (cadência autêntica) ou deixa-te em suspenso (meia cadência)? Depois preenche notas, começando pelo ritmo e direção geral. O enquadramento elimina respostas erradas antes de começares, tornando o trabalho de detalhe muito mais fácil.',
           tryThisLabel:
-            'Ouve o acorde de tónica — o teu ponto de ancoragem',
+            'Ouve C → F → G → C: agora o teu ouvido conhece a tonalidade',
         },
         {
           title: 'Contorno antes da altura',
           explanation:
             'Contorno é a forma de uma melodia — o seu padrão de subidas e descidas — sem especificar intervalos exatos. Antes de tentares nomear alturas específicas, desenha o contorno: a melodia sobe, desce, faz arco ou mantém-se? Uma melodia em arco (sobe depois desce) é a forma mais comum. Uma melodia que desce ao longo de toda a duração é menos comum e soa como se estivesse a assentar. O contorno é o esqueleto do ditado. Se o teu contorno estiver errado, as tuas alturas estarão erradas por mais cuidadosamente que ouças. Acerta sempre a forma primeiro, depois preenche as notas exatas.',
           tryThisLabel:
-            'Toca G maior — o contorno ascendente mais simples',
+            'Ouve uma linha subir, virar e descer',
         },
       ],
       tasks: [
@@ -600,19 +600,19 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'Notas cromáticas de passagem e de vizinhança são notas fora da tonalidade que ligam ou decoram notas diatónicas. Uma nota cromática de passagem preenche o intervalo entre duas notas diatónicas a um tom de distância — por exemplo, C a C# a D em C maior. Uma nota cromática de vizinhança sai da tonalidade e regressa imediatamente — D a D# a D. Estas notas criam cor e tensão sem mudar a tonalidade. O desafio de treino auditivo é distinguir ornamentações cromáticas (desvios temporários) de modulações reais (mudanças permanentes de tonalidade). Se a nota resolve por grau de volta à tonalidade, é provavelmente uma ornamentação.',
           tryThisLabel:
-            'Toca o enquadramento diatónico — depois imagina preenchimento cromático',
+            'Ouve F♯ meter-se entre F e G',
         },
         {
           title: 'Dominantes secundárias em melodias',
           explanation:
             'Quando uma melodia introduz brevemente uma nota fora da tonalidade que funciona como sensível de um acorde diatónico, estás a ouvir a influência de uma dominante secundária. Em C maior, um F# pode aparecer como sensível de G (a dominante) — puxa fortemente para G da mesma forma que B puxa para C. No ditado, estas sensíveis emprestadas são identificáveis porque resolvem por meio-tom ascendente para uma nota diatónica. Ouvir F# resolver para G numa melodia em C maior é uma pista de dominante secundária: V/V (quinto do quinto). Esta é a ponte entre ditado diatónico e cromático.',
           tryThisLabel:
-            'Ouve G7 — a sensível B puxa para C',
+            'Ouve C♯ levar a D, sobre A7 e depois Dm',
         },
         {
           title: 'Progressão de dificuldade',
           explanation:
-            'O ditado cromático escala em níveis claros. Nível 1: notas cromáticas de passagem entre notas diatónicas (C-C#-D). Nível 2: notas cromáticas de vizinhança (D-D#-D). Nível 3: sensíveis secundárias resolvendo por meio-tom ascendente (F#-G em C maior). Nível 4: sequências cromáticas onde um padrão diatónico é transposto cromaticamente. Nível 5: ditado a duas vozes com elementos cromáticos em ambas. Nunca saltes níveis — cada um constrói sobre o anterior. Em cada etapa, mantém pelo menos 80 porcento de precisão antes de avançar.',
+            'Avança nas notas cromáticas um passo de cada vez, de uma nota de passagem a sequências inteiras. Nível 1: notas cromáticas de passagem entre notas diatónicas (C-C#-D). Nível 2: notas cromáticas de vizinhança (D-D#-D). Nível 3: sensíveis secundárias resolvendo por meio-tom ascendente (F#-G em C maior). Nível 4: sequências cromáticas onde um padrão diatónico é transposto cromaticamente. Nível 5: ditado a duas vozes com elementos cromáticos em ambas. Nunca saltes níveis — cada um constrói sobre o anterior. Em cada etapa, mantém pelo menos 80 porcento de precisão antes de avançar.',
           tryThisLabel:
             'Ouve menor — o ditado torna-se mais difícil com 6.º e 7.º graus variáveis',
         },
@@ -649,20 +649,20 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'A linha de baixo é a porta de entrada para o ditado harmónico. A nota do baixo define o acorde mais do que qualquer outra voz — diz-te a fundamental (ou a inversão). Treina ouvindo progressões de acordes e cantando apenas as notas do baixo. Se conseguires acompanhar o baixo com precisão, estás a maior parte do caminho para identificar a harmonia. Acordes em posição fundamental têm a relação baixo-acorde mais clara. Inversões requerem que ouças a nota do baixo como não-fundamental e depois infiras o acorde real acima dela.',
           tryThisLabel:
-            'Ouve a nota do baixo — ancora o acorde',
+            'Segue o baixo a descer: C, B, A, G, F',
         },
         {
           title: 'Reconhecimento de cadências',
           explanation:
             'Cadências são a pontuação da música — aprende a ouvi-las antes de abordar progressões completas. A cadência autêntica (V-I) soa final e conclusiva — um ponto final. A cadência plagal (IV-I) soa mais suave e quente — como "Amen." A meia cadência (terminando em V) soa incompleta — um ponto de interrogação. A cadência interrompida (V-vi) surpreende: esperas resolução para I mas aterras em vi. Identificar a cadência no final de uma frase dá-te dois acordes imediatamente e ancora a tonalidade.',
-          tryThisLabel: 'Ouve V (G) — puxa para C (I)?',
+          tryThisLabel: 'Ouve três finais: G → C, F → C e G → Am',
         },
         {
           title: 'Processo de ditado de progressões',
           explanation:
             'O ditado harmónico completo segue um processo sistemático. Passo 1: ouve a tonalidade — identifica o acorde de tónica e a cadência. Passo 2: acompanha a linha de baixo — as notas do baixo delineiam o movimento harmónico. Passo 3: identifica a qualidade do acorde em cada mudança de nota do baixo — é maior, menor ou diminuto? Passo 4: atribui numeração romana com base no grau da escala de cada nota do baixo. Passo 5: verifica a coerência — o ritmo harmónico (taxa de mudança de acorde) faz sentido? Começa com cadências de dois acordes e avança para progressões de quatro acordes.',
           tryThisLabel:
-            'Vê os acordes diatónicos disponíveis em C maior',
+            'Ouve C → Am → Dm → G → C e escreve primeiro o baixo',
         },
       ],
       tasks: [
@@ -745,14 +745,14 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'A textura musical descreve quantas vozes estão presentes e como se relacionam entre si. Monofonia é uma linha única sem acompanhamento — limpa e exposta, como uma melodia de flauta a solo. Homofonia é uma melodia com harmonia de suporte por baixo — a textura mais comum na música ocidental (pensa num cantor com acordes de guitarra). Polifonia tem múltiplas melodias independentes a acontecer simultaneamente — densa e complexa, como uma fuga de Bach. Homoritmia é um caso especial onde todas as vozes se movem no mesmo ritmo, como um coral. Aprender a ouvir textura é aprender a ouvir como a música está organizada verticalmente.',
           tryThisLabel:
-            'Um acorde é textura homofónica em miniatura',
+            'Ouve uma linha sozinha e depois a mesma linha sobre acordes',
         },
         {
           title: 'Forma de ouvido',
           explanation:
             'Ouvir forma significa acompanhar repetição e contraste ao longo do tempo. Quando o material regressa, rotula-o "A." Quando material novo aparece, rotula-o "B." Forma binária é AB (duas secções contrastantes). Ternária é ABA (partida e regresso). Rondó alterna um tema recorrente com episódios contrastantes: ABACA. Estrofe-refrão é o equivalente pop de secções alternadas. Ouve os limites seccionais — cadências, pausas, mudanças de tonalidade e mudanças de textura ou dinâmica sinalizam divisões formais. A competência é a capacidade de atenção: tens de manter a primeira secção em memória para reconhecer o seu regresso.',
           tryThisLabel:
-            'Explora G maior — a maioria das formas começa e termina na tonalidade de casa',
+            'Ouve A, B e A em acordes: G maior, E menor, G maior outra vez',
         },
         {
           title: 'Reconhecimento de período estilístico',

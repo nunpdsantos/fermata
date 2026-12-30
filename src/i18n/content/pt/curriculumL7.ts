@@ -84,13 +84,13 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Extensões: nona, décima primeira, décima terceira',
           explanation:
             'As extensões são notas do acorde além da sétima, construídas continuando a empilhar terças acima da oitava. A nona é uma oitava mais uma segunda, a décima primeira é uma oitava mais uma quarta, e a décima terceira é uma oitava mais uma sexta. Uma cifra com 13 implica que a sétima, a nona e a décima terceira estão presentes — a décima primeira é geralmente omitida em acordes maiores e dominantes porque a décima primeira natural choca com a terça maior. Extensões vs. notas adicionadas: Cmaj9 implica sétima; Cadd9 não. Cada extensão acrescenta riqueza harmónica e especificidade ao voicing.',
-          tryThisLabel: 'Ouve G13 — extensões empilhadas até à décima terceira',
+          tryThisLabel: 'Ouve G7 → G9 → G13: mais uma camada de cada vez',
         },
         {
           title: 'Alterações: b9, #9, #11, b13',
           explanation:
             'As alterações modificam cromaticamente as extensões em acordes dominantes. A b9 escurece o som, comum em V7 a resolver para menor. A #9 é o "acorde de Hendrix" com o seu timbre blues — na realidade uma terça menor acima da fundamental, notada como nona aumentada. A #11 substitui a décima primeira natural por uma cor mais brilhante, evitando o choque terça/décima primeira. A b13 cria um som dominante alterado e tenso, enarmónico com #5. Estas alterações dão aos músicos de jazz um controlo preciso sobre cor e tensão em qualquer acorde dominante.',
-          tryThisLabel: 'Constrói C7b9 — dominante escurecida a resolver para menor',
+          tryThisLabel: 'Ouve C7b9 → Fm: o D♭ desce para C',
         },
       ],
       tasks: [
@@ -131,13 +131,13 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'O acorde alt: tensão cromática máxima',
           explanation:
             'C7alt é um acorde de sétima da dominante (C, E, Bb) com a quinta alterada, a nona alterada, ou ambas. Há quatro alterações disponíveis: b9, #9, #11 (enarmónico de b5) e b13 (enarmónico de #5). Um voicing precisa de uma ou mais delas sobre o shell: C, E e Bb com D# (#9) e Ab (b13) já é um C7alt. O C7alt da aplicação toca as quatro de uma vez, a tensão cromática máxima possível antes da resolução — cada nota fora do shell está cromaticamente deslocada. O acorde alt emparelha-se com a escala alterada, que contém as quatro: é o modo 7 da menor melódica um meio-tom acima da fundamental (C alterada = Db menor melódica). Este é o som dominante de referência para resolver para acordes menores no jazz.',
-          tryThisLabel: 'Constrói C7alt — aqui com as quatro alterações',
+          tryThisLabel: 'Ouve C7alt → Fm: toda essa tensão se solta',
         },
         {
           title: 'Dominantes suspensas: 7sus4',
           explanation:
             'O acorde 7sus4 substitui a terça por uma quarta num acorde de sétima da dominante, criando um som aberto e não resolvido. C7sus4 contém C-F-G-Bb — sem E, portanto sem identidade maior/menor. No jazz, o 7sus4 funciona como voicing pré-resolução: a quarta suspensa resolve para a terça, e depois o acorde inteiro resolve para I. O 7sus4 também serve como acorde aberto, de sonoridade modal: um acorde 9sus construído uma quarta perfeita acima (uma quinta abaixo) da fundamental do acorde ii — ou seja, sobre o V — funde ii e V num só som: G9sus4 (G-C-D-F-A) é Dm7 sobre um baixo de G (Dm7/G), muitas vezes escrito F/G, e pode substituir Dm7-G7. O sus2 funciona de forma semelhante, substituindo a terça por uma segunda para uma qualidade brilhante e aberta.',
-          tryThisLabel: 'Ouve G7sus4 — dominante suspensa, sem terça',
+          tryThisLabel: 'Ouve G7sus4 → G7 → C: a 4.ª desce para a 3.ª e depois para casa',
         },
       ],
       tasks: [
@@ -219,19 +219,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'A substituição tritónica',
           explanation:
             'Substitui qualquer acorde de sétima da dominante pelo acorde de sétima da dominante a um trítono de distância. G7 a resolver para C torna-se Db7 a resolver para C. Funciona porque G7 e Db7 partilham o mesmo intervalo de trítono (B-F enarmónico de Cb-F) — a terça de G7 (B) torna-se a sétima de Db7, e vice-versa. Esta troca de notas-guia mantém intacto o par de notas que impulsiona a resolução. A fundamental e a quinta mudam, mas o motor do trítono mantém-se intacto. O movimento cromático do baixo resultante (Db a descer para C) é mais suave do que o movimento pelo ciclo de quintas (G para C), criando uma descida sofisticada por meio-tom.',
-          tryThisLabel: 'Ouve Db7 — a substituição tritónica de G7',
+          tryThisLabel: 'Ouve Dm7 → Db7 → Cmaj7: o baixo desliza por meios-tons',
         },
         {
           title: 'Substituição tritónica com ii relacionado',
           explanation:
             'Adicionar o ii relacionado do dominante substituto cria uma linha cromática ainda mais rica. O ii de Db7 é Abm7, portanto a ii-V-I completa com substituição tritónica é: Abm7-Db7-Cmaj7. O baixo move-se Ab-Db-C: de Abm7 para Db7 mantém o movimento de fundamental do ii-V (sobe uma quarta), e só o último passo, de Db para C, é um meio-tom cromático. Compara com a original: Dm7-G7-Cmaj7 (baixo: D-G-C). Para um baixo inteiramente cromático, mantém o ii original e substitui só o V: Dm7-Db7-Cmaj7 (baixo: D-Db-C). Os arranjadores de jazz misturam frequentemente ambas as abordagens na mesma peça.',
-          tryThisLabel: 'Constrói Abm7 — o ii relacionado da substituição tritónica',
+          tryThisLabel: 'Ouve Abm7 → Db7 → Cmaj7: um ii–V de outra tonalidade aterra em C',
         },
         {
           title: 'O dominante da porta de trás',
           explanation:
             'O dominante da porta de trás (bVII7-I) aborda a tónica a partir de um tom abaixo em vez de uma quinta acima. Em C: Bb7-Cmaj7. A terça de Bb7 (D) resolve para cima para a terça de Cmaj7 (E), e a sétima de Bb7 (Ab) resolve para baixo para a quinta de Cmaj7 (G). Isto cria uma resolução surpreendente e quente que evita a cadência V7-I esperada. Comum em standards de jazz e bossa nova, o dominante da porta de trás entende-se melhor como um empréstimo do menor homónimo — é o dominante de bIII (Eb) que chega, em vez disso, a I. As suas notas-guia (D e Ab) também existem no dominante alterado da tonalidade (G7b9), e é por isso que Bb7 puxa tão convincentemente para C: D sobe um tom para E, e Ab desce meio-tom para G, como sensível superior.',
-          tryThisLabel: 'Ouve Bb7 — o dominante da porta de trás em C',
+          tryThisLabel: 'Ouve Fm7 → Bb7 → Cmaj7: entrar pela porta das traseiras',
         },
       ],
       tasks: [
@@ -265,7 +265,7 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'O blues de 12 compassos',
           explanation:
             'O blues de 12 compassos é a forma mais tocada no jazz e na música popular. É construído sobre três acordes de sétima da dominante: I7 durante quatro compassos, IV7 durante dois, I7 durante dois, depois V7-IV7-I7-V7 nos últimos quatro. Em C: C7-C7-C7-C7 / F7-F7-C7-C7 / G7-F7-C7-G7. Na teoria clássica, apenas o V deveria ser dominante, mas no blues TODOS os acordes são dominantes. Essa tensão dominante omnipresente — trítonos em todo o lado, nada totalmente resolvido — É o som do blues. Sobre estes acordes improvisa-se com a escala pentatónica menor (1 ♭3 4 5 ♭7: C Eb F G Bb em C) e com a escala blues, que acrescenta a blue note ♭5 entre a 4.ª e a 5.ª (C Eb F Gb G Bb). Todo o músico de jazz tem de navegar esta forma nas 12 tonalidades.',
-          tryThisLabel: 'Ouve C7 — o acorde tónico do blues em C',
+          tryThisLabel: 'Ouve os doze compassos em C, um acorde por compasso',
         },
         {
           title: 'Jazz blues',
@@ -277,7 +277,7 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Blues menor',
           explanation:
             'O blues menor substitui os acordes dominantes do I e IV por acordes m7, criando uma atmosfera mais escura e melancólica. Um blues menor padrão em C: Cm7-Cm7-Cm7-Cm7 / Fm7-Fm7-Cm7-Cm7 / Ab7-G7-Cm7-G7. O bVI7 (Ab7) substitui o V7 no compasso 9, criando uma abordagem cromática ao V7 (G7) no compasso 10. O blues menor é a fundação do hard bop e do soul jazz. A atmosfera geral é mais pesada e introspetiva do que o blues maior.',
-          tryThisLabel: 'Ouve Cm7 — a tónica do blues menor em C',
+          tryThisLabel: 'Ouve os doze compassos de um blues menor em C, um acorde por compasso',
         },
       ],
       tasks: [
@@ -312,19 +312,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Rhythm Changes',
           explanation:
             'Os rhythm changes, derivados de Gershwin, são uma das duas formas mais comuns no jazz (a outra sendo o blues). É uma estrutura AABA de 32 compassos. As secções A usam uma progressão baseada em turnaround: I-vi-ii-V em Bb maior torna-se Bbmaj7-Gm7-Cm7-F7. A ponte (secção B) percorre dominantes em ciclo de quartas: D7-G7-C7-F7 (III7-VI7-II7-V7). Esta ponte é um dos grandes desafios de improvisação — quatro centros tonais diferentes em oito compassos. Centenas de composições de jazz usam rhythm changes como a sua base harmónica.',
-          tryThisLabel: 'Constrói Bbmaj7 — a tónica dos rhythm changes',
+          tryThisLabel: 'Ouve os acordes que abrem os rhythm changes: Bbmaj7 → Gm7 → Cm7 → F7',
         },
         {
           title: 'Padrões de turnaround',
           explanation:
             'Um turnaround é uma progressão curta (geralmente dois compassos) no final de uma secção que recicla para o início. O turnaround básico é I-vi-ii-V: em C, Cmaj7-Am7-Dm7-G7. Variantes incluem o turnaround cromático (I-bIII7-bVI7-bII7: Cmaj7-Eb7-Ab7-Db7) onde cada acorde é uma substituição tritónica, e a abordagem diminuta (I-#I°7-ii-V: Cmaj7-C#dim7-Dm7-G7) onde o acorde diminuto fornece uma ligação cromática no baixo. Cada turnaround cria uma sensação satisfatória de circularidade harmónica.',
-          tryThisLabel: 'Ouve Am7 — o vi num turnaround em C',
+          tryThisLabel: 'Ouve Cmaj7 → Am7 → Dm7 → G7 e de volta ao início',
         },
         {
           title: 'O ciclo de dominantes',
           explanation:
             'A ponte dos rhythm changes usa um ciclo de acordes de sétima da dominante que se movem em quartas: D7-G7-C7-F7 em Bb. Cada dominante resolve para o seguinte como se fosse um V-I, mas o "I" é ele próprio um acorde dominante, portanto a resolução é perpetuamente adiada. Isto cria impulso para a frente sem nunca pousar numa tónica estável. O ciclo de dominantes aparece por todo o jazz — em pontes, introduções e passagens de transição. Cada acorde dominante implica brevemente o seu próprio centro tonal, tornando-o um terreno rico para improvisação.',
-          tryThisLabel: 'Constrói D7 — o primeiro dominante no ciclo da ponte',
+          tryThisLabel: 'Ouve a ponte: D7 → G7 → C7 → F7, que aterra em Bb',
         },
       ],
       tasks: [
@@ -416,19 +416,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Tríades de estrutura superior',
           explanation:
             'O voicing de estrutura superior coloca uma tríade simples no registo agudo sobre uma nota de baixo e guide tones no registo grave. A tríade cria extensões específicas sem soletrar cada nota individualmente. Uma tríade de D maior sobre um baixo de C7 resulta em C13#11 — as notas D, F# e A tornam-se a nona, a #11 e a décima terceira. Uma tríade de Eb maior sobre C7 produz C7(#9). Uma tríade de Ab maior sobre C7 produz C7(#9,b13). Uma tríade de Gb (F#) maior sobre C7 produz C7(b9,#11) — o som da substituição tritónica, já que Gb7 é o substituto tritónico de C7. A tríade superior é escolhida pelas extensões que gera, não pela sua própria identidade. Esta técnica permite a pianistas e arranjadores de jazz voicings de acordes complexos com formas simples. (Ver Mark Levine, The Jazz Piano Book, 1989, cap. 14, "Upper Structures".)',
-          tryThisLabel: 'Constrói C13#11 — o som de uma tríade de D maior sobre C7',
+          tryThisLabel: 'Ouve C, E e B♭ e depois um acorde de D maior por cima',
         },
         {
           title: 'Princípios de rearmonização',
           explanation:
             'A rearmonização substitui os acordes originais de uma melodia por acordes diferentes que continuam a suportar as notas melódicas. As notas da melodia tornam-se extensões diferentes dos novos acordes. Técnicas básicas: substituir acordes dentro da mesma função (iii por I, vi por IV), adicionar dominantes secundários antes de acordes-alvo, inserir substituições tritónicas, usar acordes diminutos de passagem entre acordes diatónicos e aplicar movimento cromático no baixo. Toda a rearmonização deve preservar a melodia — a nota melódica deve ser uma nota do acorde ou uma extensão aceitável do novo acorde.',
-          tryThisLabel: 'Constrói Em7 — um iii que pode substituir Cmaj7',
+          tryThisLabel: 'Ouve C → F → G → C e depois Em7 e Am7 no lugar de C e F',
         },
         {
           title: 'Linhas cromáticas de baixo e acordes de passagem',
           explanation:
             'Uma das ferramentas de rearmonização mais poderosas é criar uma linha cromática de baixo inserindo acordes de passagem. Entre C e Dm, insere C#dim7 — o baixo caminha C-C#-D. Entre F e C/G, insere F#dim7 — o baixo caminha F-F#-G. Os acordes de sétima diminuta são os acordes de passagem mais versáteis porque cada acorde diminuto é enarmonicamente equivalente a outros três (devido à construção simétrica), ligando-se a múltiplos destinos. Combinado com substituições tritónicas e dominantes secundários, o movimento cromático do baixo transforma progressões diatónicas simples em harmonia jazz rica.',
-          tryThisLabel: 'Ouve C#dim7 — um acorde de passagem cromática',
+          tryThisLabel: 'Ouve C → C#dim7 → Dm7 → G7: o baixo sobe C–C♯–D',
         },
       ],
       tasks: [
@@ -463,19 +463,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'A matriz de Giant Steps',
           explanation:
             'John Coltrane concebeu progressões que percorrem três centros tonais maiores separados por terças maiores, dividindo a oitava em três partes iguais. A progressão de Giant Steps: Bmaj7-D7-Gmaj7-Bb7-Ebmaj7-F#7-Bmaj7, tocando nas tonalidades de B, G e Eb (versão abreviada — a música completa intercala acordes ii7 como Am7-D7). Cada centro tonal é abordado pelo seu acorde V7. O resultado é um ritmo harmónico extremamente rápido que exige pensar em três tonalidades simultaneamente — um dos grandes desafios da improvisação jazz e o cume do domínio acorde-escala.',
-          tryThisLabel: 'Começa em Bmaj7 — o primeiro centro tonal',
+          tryThisLabel: 'Ouve Bmaj7 → D7 → Gmaj7 → Bb7 → Ebmaj7: três casas, à distância de uma 3.ª maior',
         },
         {
           title: 'Estrutura constante',
           explanation:
             'A estrutura constante move a mesma qualidade de acorde cromaticamente ou por algum padrão de intervalos independentemente da tonalidade. Cmaj7-Dbmaj7-Dmaj7-Ebmaj7 (sétimas maiores ascendentes) cria condução de vozes paralela (paralelismo) com uma cor jazz moderna. Esta técnica abandona a harmonia funcional inteiramente — não há tonalidade, apenas movimento. Wayne Shorter e Herbie Hancock usaram estrutura constante extensivamente. Está relacionada com as mudanças de Coltrane no sentido em que ambas tratam o movimento de acordes como padrões geométricos em vez de progressões funcionais.',
-          tryThisLabel: 'Ouve Dbmaj7 — estrutura constante em movimento',
+          tryThisLabel: 'Ouve uma só forma de acorde subir por meios-tons: Cmaj7 → Dbmaj7 → Dmaj7 → Ebmaj7',
         },
         {
           title: 'Improvisação em três centros tonais',
           explanation:
             'Improvisar sobre mudanças de Coltrane requer pensar em três tonalidades simultaneamente em andamento rápido. A abordagem padrão: tocar a escala maior (ou pentatónica) de cada centro tonal durante a duração desse acorde, mudando instantaneamente quando a harmonia se move. Abordagens mais avançadas usam envolvimentos, padrões digitais (1235, 1357) e pentatónicas sobrepostas. A dificuldade reside na velocidade do ritmo harmónico — cada centro tonal pode durar apenas dois tempos. Este é o Evereste da improvisação jazz, exigindo domínio total das 12 tonalidades.',
-          tryThisLabel: 'Ouve Gmaj7 — o segundo centro tonal',
+          tryThisLabel: 'Ouve só os três acordes de casa, e de volta: Bmaj7 → Gmaj7 → Ebmaj7 → Bmaj7',
         },
       ],
       tasks: [
@@ -522,7 +522,7 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Progressões de acordes modais',
           explanation:
             'Cada modo suporta movimentos de acordes específicos que reforçam a sua cor. O acorde de cor característico do dórico é o IV maior sobre a tónica i — a sexta elevada vive nele (Dm-G-Dm); ii e bVII funcionam como cores secundárias. O frígio centra-se em i e bII — o bII está um meio-tom acima da tónica, a assinatura sonora do frígio (Em-F-Em). O acorde de cor característico do lídio é o II maior sobre a tónica I — a quarta elevada vive nele (C-D-C); vii partilha essa quarta elevada como cor secundária. O mixolídio apoia-se em I e bVII — a sétima rebaixada está no acorde bVII (G-F-Dm-G). Evita qualquer acorde que implique resolução dominante-tónica.',
-          tryThisLabel: 'Vê G mixolídio — bVII é o acorde-chave',
+          tryThisLabel: 'Ouve o Dórico, Dm → G → Dm, e depois o Frígio, Em → F → Em',
         },
       ],
       tasks: [
@@ -563,7 +563,7 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Voicings quintais e espaçamento aberto',
           explanation:
             'Os voicings quintais empilham quintas perfeitas: D-A-E-B. Invertida, uma quarta torna-se uma quinta, por isso os voicings quintais são voicings quartais virados ao contrário: as quartas de D-G-C-F tornam-se as quintas de F-C-G-D. O som é espaçoso, aberto e orquestral. Voicings quintais aparecem na música clássica do século XX (Bartok, Hindemith) e no jazz modal. Os intervalos amplos criam transparência — cada nota tem espaço para ressoar. Combinados com um pedal de baixo, os voicings quintais sugerem modalidade sem se comprometerem com nenhuma qualidade de acorde específica.',
-          tryThisLabel: 'Ouve um power chord de D — o empilhamento de quintas mais simples',
+          tryThisLabel: 'Ouve D, A, E e B ao mesmo tempo: três 5.ªs empilhadas',
         },
         {
           title: 'Pedais e notas sustidas',
@@ -608,19 +608,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Progressões pop comuns',
           explanation:
             'A música pop assenta num pequeno conjunto de loops de acordes com assinaturas emocionais distintas. A progressão I-V-vi-IV "Axis" soa inspiradora, como um hino. A sua rotação vi-IV-I-V ("Sensitive") soa emocional e moderna. I-bVII-IV produz uma sensação mixolídia, blues rock. A cadência "Andaluza" i-bVII-bVI-V — um baixo descendente por graus conjuntos da tónica até à dominante, vinda diretamente do flamenco — soa escura e cinemática. I-vi-IV-V é a progressão clássica dos anos 50, nostálgica e quente. Estes loops repetem-se ao longo de secções inteiras — a variação harmónica provém da melodia, produção e arranjo em vez de mudanças de acordes.',
-          tryThisLabel: 'Começa o acorde I de uma progressão pop em C',
+          tryThisLabel: 'Ouve C → G → Am → F: I–V–vi–IV',
         },
         {
           title: 'Números de Nashville e harmonia de loop',
           explanation:
             'O sistema de números de Nashville simplifica os numerais romanos para músicos de sessão: números simples para acordes maiores (1, 4, 5), um traço para menor (2-, 6-), 7 sobrescrito para acordes de sétima. A tonalidade é indicada uma vez no topo da cifra e tudo o resto é relativo — "1 5 6- 4" na tonalidade de G significa G-D-Em-C. Isto permite transposição instantânea: muda a declaração de tonalidade e toca os mesmos números. O pop moderno baseia-se em loops de 2-4 acordes que se repetem ao longo de uma secção inteira. O loop fornece estabilidade harmónica; toda a variação acontece nas camadas acima.',
-          tryThisLabel: 'Am é o vi em C — o centro emocional do pop',
+          tryThisLabel: 'Ouve 1 5 6- 4 na tonalidade de G: G → D → Em → C',
         },
         {
           title: 'Rotações de loop e mudanças emocionais',
           explanation:
             'Os mesmos quatro acordes produzem efeitos emocionais diferentes dependendo de qual acorde inicia o loop. I-V-vi-IV a começar no I soa triunfante e resolvido. vi-IV-I-V a começar no vi soa vulnerável e anelante. IV-I-V-vi (a começar no IV) cria uma sensação de aspiração. O acorde inicial define onde se situa o "lar" emocional dentro do loop. Na produção pop, o acorde inicial alinha-se frequentemente com o gancho da melodia vocal, reforçando a forma emocional da letra.',
-          tryThisLabel: 'Constrói F — o acorde IV que impulsiona a resolução pop',
+          tryThisLabel: 'Ouve os mesmos quatro acordes começarem em C e depois em Am',
         },
       ],
       tasks: [
@@ -655,19 +655,19 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Mistura modal no pop',
           explanation:
             'Os acordes emprestados do homónimo menor aparecem constantemente no pop e no rock. O iv menor a substituir o IV maior cria o som de "coração partido" — Fm numa música em C maior muda instantaneamente a atmosfera para agridoce. A b6 da escala (Ab em C) faz o trabalho emocional, puxando o som maior brilhante para a escuridão menor sem se comprometer totalmente. bVI e bVII são pilares do rock e do cinema: a progressão bVI-bVII-I (Ab-Bb-C em C) é a "cadência Mario", uma marca do rock dos anos 80 com o seu baixo ascendente triunfante.',
-          tryThisLabel: 'Ouve Fm — iv emprestado em C maior',
+          tryThisLabel: 'Ouve Ab → Bb → C: bVI–bVII–I, um final de rock',
         },
         {
           title: 'Mediantes cromáticas no cinema e no pop',
           explanation:
             'As mediantes cromáticas são acordes cujas fundamentais distam uma terça maior ou menor e que partilham zero ou uma nota comum. C maior para Ab maior (descida de terça maior) cria um escurecimento súbito — usado em bandas sonoras para mistério ou pressentimento. C maior para E maior (subida de terça maior) ilumina dramaticamente — o som de "maravilha" em bandas sonoras de fantasia. Estas mudanças funcionam porque o ouvido espera relações diatónicas; a mediante cromática é suficientemente próxima para ser relacionada mas suficientemente distante para surpreender. O pop usa-as como mudanças de acorde surpresa entre secções.',
-          tryThisLabel: 'Ouve Ab maior — a mediante cromática bVI em C',
+          tryThisLabel: 'Ouve C → Ab e C → Eb: a uma 3.ª de distância de cada vez',
         },
         {
           title: 'Modulação direta e mudanças de tonalidade abruptas',
           explanation:
             'A modulação direta muda a tonalidade abruptamente — sem acorde pivot, sem preparação. A forma mais comum é a "modulação do camionista": o último refrão salta um meio-tom (ou um tom) para um impulso de energia. Funciona pela pura novidade — o brilho súbito de uma tonalidade mais aguda regista-se como escalada emocional. Modulações diretas mais sofisticadas usam mediantes cromáticas: um verso em C maior a saltar para a ponte em Ab maior cria uma mudança dramática de atmosfera sem quaisquer acordes de transição.',
-          tryThisLabel: 'Ouve Db — um destino de mudança de tonalidade por meio-tom acima de C',
+          tryThisLabel: 'Ouve o ciclo em C e depois todo ele meio-tom acima',
         },
       ],
       tasks: [
@@ -701,7 +701,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'A escala-mãe menor melódica',
           explanation:
-            'No jazz, esta forma ascendente usa-se nos dois sentidos. Em Explorar, a prática a subir e a descer está identificada como menor melódica clássica, cuja descida usa a menor natural. A escala menor melódica ascendente eleva tanto a sexta como a sétima do menor natural, criando uma escala com terça menor mas sexta e sétima maiores. O seu padrão de intervalos (T-mT-T-T-T-T-mT) gera sete modos, cada um com um carácter distinto e aplicação no jazz. O modo 1 (a própria menor jazz) emparelha-se com acordes menor-maior 7 — o som m(maj7). Tal como os modos da escala maior, os sete modos de uma escala menor melódica partilham todas as suas notas; cada um tem ainda assim o seu próprio sabor cromático, o que os torna essenciais para navegar a harmonia jazz alterada.',
+            'Sobe a 6.ª e a 7.ª da menor natural e tens a menor melódica; o jazz mantém-nas elevadas também a descer. Em Explorar, a prática a subir e a descer está identificada como menor melódica clássica, cuja descida usa a menor natural. A escala menor melódica ascendente eleva tanto a sexta como a sétima do menor natural, criando uma escala com terça menor mas sexta e sétima maiores. O seu padrão de intervalos (T-mT-T-T-T-T-mT) gera sete modos, cada um com um carácter distinto e aplicação no jazz. O modo 1 (a própria menor jazz) emparelha-se com acordes menor-maior 7 — o som m(maj7). Tal como os modos da escala maior, os sete modos de uma escala menor melódica partilham todas as suas notas; cada um tem ainda assim o seu próprio sabor cromático, o que os torna essenciais para navegar a harmonia jazz alterada.',
           tryThisLabel: 'Vê C menor melódica — a escala-mãe de 7 modos',
         },
         {
@@ -802,7 +802,7 @@ const curriculumL7: CurriculumLevelOverlay = {
           title: 'Acordes suspensos e de nota adicionada',
           explanation:
             'Os acordes suspensos substituem a terça por uma segunda (sus2) ou quarta (sus4), removendo a identidade maior/menor e criando um som aberto e não resolvido. O 7sus4 é um acorde de sétima da dominante com quarta suspensa — comum no jazz como voicing pré-resolução. Os acordes de nota adicionada mantêm a terça e acrescentam uma nota sem implicar sétima: Cadd9 tem fundamental, terça, quinta e nona mas sem sétima. O acorde 6/9 (C6/9) acrescenta tanto a sexta como a nona a uma tríade — um voicing jazz rico e estável que funciona como alternativa de tónica ao maj7.',
-          tryThisLabel: 'Ouve C7sus4 — a dominante suspensa',
+          tryThisLabel: 'Ouve Csus2 → C e depois Csus4 → C: a 3.ª volta',
         },
         {
           title: 'Estruturas especiais: quartais, power chords e mais',

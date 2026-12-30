@@ -69,7 +69,7 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'El mecanismo del retardo',
           explanation:
             'Un retardo es una nota retenida (ligada) del acorde anterior al nuevo acorde, creando una disonancia que resuelve por grado conjunto (normalmente descendente). Tiene tres fases: preparación (nota consonante en el acorde anterior), retardo (la misma nota mantenida sobre el nuevo acorde, ahora disonante, en un tiempo fuerte) y resolución (la nota retenida se mueve por grado conjunto hasta una nota consonante del acorde). La disonancia en el tiempo fuerte es lo que confiere a los retardos su poder expresivo — el oyente espera consonancia y recibe tensión.',
-          tryThisLabel: 'Escucha la nota consonante de resolución',
+          tryThisLabel: 'Escucha F prolongado de un acorde de F a uno de C y después bajando a E',
         },
         {
           title: 'Tipos de retardo: 4-3, 7-6, 9-8',
@@ -115,19 +115,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'La apoyatura',
           explanation:
             'La apoyatura se aborda por salto y se resuelve por grado conjunto en la dirección opuesta, cayendo en un tiempo fuerte. La palabra significa «nota de apoyo» — se apoya con fuerza en su resolución, creando una disonancia acentuada y dramática, más llamativa que una nota de paso porque el salto la hace inesperada. El salto crea sorpresa y la resolución por grado conjunto proporciona el alivio esperado. Las apoyaturas son un sello de la melodía expresiva de la era Romántica.',
-          tryThisLabel: 'Escucha el movimiento por grado conjunto que las apoyaturas adornan',
+          tryThisLabel: 'Escucha un salto de C a F, en el tiempo fuerte, y después un grado abajo, E',
         },
         {
           title: 'La escapada',
           explanation:
             'La escapada (échappée) es la imagen inversa de la apoyatura: se aborda por grado conjunto y se abandona por salto en la dirección opuesta. Se aleja por grado conjunto de una nota del acorde y luego salta de vuelta a una nota del acorde diferente, creando un breve gesto decorativo en un tiempo débil. Al caer en un tiempo débil y partir por salto, es menos dramática que la apoyatura — un ornamento fugaz más que un acento expresivo.',
-          tryThisLabel: 'El movimiento por grado conjunto es donde las escapadas comienzan',
+          tryThisLabel: 'Escucha E subir a F, que escapa con un salto a D',
         },
         {
           title: 'El retardo ascendente (retardation)',
           explanation:
             'Un retardo ascendente usa el mismo mecanismo de nota retenida que un retardo, pero resuelve por grado conjunto ascendente en vez de descendente. El más típico es 7-8: la sensible es retenida del acorde de dominante y resuelve hacia arriba hasta la tónica. Suena como un retardo que va en la dirección «equivocada». Los retardos ascendentes son menos frecuentes que los retardos descendentes porque la resolución ascendente es menos natural en la conducción de voces tonal, pero el retardo ascendente 7-8 es idiomático en puntos cadenciales.',
-          tryThisLabel: 'El B en G mayor puede ascender hasta C',
+          tryThisLabel: 'Escucha B prolongado de un acorde de G a uno de C y después subiendo a C',
         },
       ],
       tasks: [
@@ -160,19 +160,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'La nota pedal',
           explanation:
             'Una nota pedal es una nota sostenida o repetida (generalmente en el bajo) sobre armonías cambiantes, creando disonancias y consonancias alternas a medida que los acordes se mueven sobre ella. Los pedales de tónica anclan comienzos y finales de piezas, proporcionando estabilidad de base. Los pedales de dominante crean tensión antes de un regreso a la tónica, generando una sensación de anticipación mientras las armonías cambian sobre la nota dominante sostenida.',
-          tryThisLabel: 'C es la nota pedal de tónica más común',
+          tryThisLabel: 'Escucha C prolongado en el bajo mientras los acordes de encima cambian: C, F, G y C',
         },
         {
           title: 'Tipos de pedal',
           explanation:
             'El pedal de bajo es el tipo más frecuente, con la nota sostenida en la voz más grave. Un pedal invertido sostiene una nota en la voz del soprano mientras las armonías se mueven debajo. Un pedal interno mantiene una nota en una voz interior (contralto o tenor), creando un efecto más sutil. Un pedal doble sostiene dos notas simultáneamente, generalmente tónica y dominante (como C y G mantenidos juntos), creando un poderoso efecto de anclaje.',
-          tryThisLabel: 'G es la nota pedal de dominante en C mayor',
+          tryThisLabel: 'Escucha G prolongado en el bajo bajo G, C, F y G',
         },
         {
           title: 'Cambiatas (doble bordadura)',
           explanation:
             'Las cambiatas son un par de bordaduras en secuencia: nota del acorde, bordadura superior, bordadura inferior, regreso a la nota original del acorde (o en el orden inverso). También llamadas «grupo de bordaduras» o «doble bordadura». Crean una órbita decorativa en torno a una única altura, ornamentándola desde ambos lados antes de regresar. La figura ocurre típicamente en una posición de tiempo débil y añade interés melódico sin perturbar la armonía subyacente.',
-          tryThisLabel: 'Imagina orbitar alrededor de E con F y luego D',
+          tryThisLabel: 'Escucha E, F, D y E sobre un acorde de C: la línea gira alrededor de E',
         },
       ],
       tasks: [
@@ -206,19 +206,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'Notas de tendencia del V7',
           explanation:
             'El acorde de séptima de dominante contiene dos notas de tendencia que crean su poderosa atracción gravitacional hacia la tónica. La sensible (la 3.ª de V7) resuelve por semitono ascendente hacia la tónica. La 7.ª del acorde resuelve por grado conjunto descendente hacia la 3.ª de I. Juntas, estas dos voces forman un tritono que contrae hacia una consonancia imperfecta (una 3.ª o 6.ª), generando el impulso armónico más fuerte en la música tonal.',
-          tryThisLabel: 'Escucha la tensión sin resolver de G7',
+          tryThisLabel: 'Escucha G7 → C: B sube a C y F baja a E',
         },
         {
           title: 'V7 completo vs. incompleto',
           explanation:
             'Un V7 completo tiene los cuatro sonidos: fundamental, 3.ª, 5.ª y 7.ª. Un V7 incompleto omite la 5.ª y dobla la fundamental, usado cuando la conducción de voces con la forma completa resultaría torpe. Cuando un V7 completo resuelve a I, el acorde de tónica resultante es frecuentemente incompleto (fundamental triplicada, sin 5.ª) porque ambas notas de tendencia deben resolver correctamente. Este compromiso entre completitud del acorde y suavidad de la conducción de voces es una preocupación central en la escritura a cuatro voces.',
-          tryThisLabel: 'Escucha el objetivo de resolución de G7',
+          tryThisLabel: 'Escucha un G7 completo resolver: el acorde de C que sigue no tiene 5.ª',
         },
         {
           title: 'La resolución del tritono',
           explanation:
             'El tritono entre la sensible y la 7.ª del acorde es lo que hace al V7 singularmente poderoso. En G7, el tritono es B-F. Cuando G7 resuelve a C, B sube a C y F baja a E — el tritono contrae hacia la 3.ª consonante C-E. Esta contracción de la disonancia máxima a la consonancia es el motor de la resolución tonal. Cada movimiento V7-I en cualquier tonalidad sigue este mismo patrón de tritono-a-consonancia.',
-          tryThisLabel: 'B y F forman el tritono dentro de G7',
+          tryThisLabel: 'Escucha B–F cerrarse en C–E y después F–B abrirse en E–C',
         },
       ],
       tasks: [
@@ -251,13 +251,13 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'V7 en estado fundamental y primera inversión (V6/5)',
           explanation:
             'El V7 en estado fundamental resuelve a I con el efecto más enfático — el bajo desciende una 5.ª (o asciende una 4.ª) hasta la fundamental de la tónica. La primera inversión V6/5 coloca la sensible en el bajo, que debe subir por semitono hasta la tónica. Esto crea el movimiento de bajo más suave posible hacia el acorde de tónica y es especialmente útil cuando se desea una línea de bajo por grado conjunto.',
-          tryThisLabel: 'V7 en estado fundamental en C mayor',
+          tryThisLabel: 'Escucha G7 → C y después G7/B → C: el bajo baja una 5.ª y después sube un semitono',
         },
         {
           title: 'Segunda inversión (V4/3)',
           explanation:
             'V4/3 coloca la 5.ª del acorde de dominante en el bajo. Puede resolver tanto a I (tónica en estado fundamental) como a I6 (tónica en primera inversión), dando al compositor flexibilidad en la conducción de la línea de bajo. La nota del bajo (la 5.ª de V) típicamente desciende por grado conjunto hasta la fundamental de la tónica o se mueve hacia la 3.ª de I. V4/3 aparece frecuentemente en el centro de frases como una dominante de paso entre posiciones de tónica.',
-          tryThisLabel: 'V4/3 (G7/D) tiene D (la 5.ª) en el bajo',
+          tryThisLabel: 'Escucha G7/D → C: el bajo baja de D a C',
         },
         {
           title: 'Tercera inversión (V4/2)',
@@ -297,19 +297,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'El acorde ii7',
           explanation:
             'El ii7 es el acorde predominante más importante. En tonalidades mayores es un acorde de séptima menor; en tonalidades menores se convierte en un acorde de séptima semidisminuido (iiø7). La progresión ii7-V7-I es la secuencia funcional más fuerte en la armonía tonal porque la fundamental de ii7 (D) es una nota común con la 5.ª de V (D en G-B-D-F), creando un enlace suave en la conducción de voces. El bajo se mueve por 5.ª descendente (o 4.ª ascendente) en cada paso, reforzando la atracción gravitacional hacia la tónica.',
-          tryThisLabel: 'Escucha ii7 en la tonalidad de C',
+          tryThisLabel: 'Escucha Dm7 → G7: ii7 lleva a V7',
         },
         {
           title: 'El acorde IV7 / IVmaj7',
           explanation:
             'IVmaj7 desempeña una función subdominante (predominante) con calidez y color añadidos. El intervalo de 7.ª mayor le confiere una cualidad rica, distinta de la tríada IV más sencilla. La séptima intensifica la atracción hacia la dominante al añadir una voz más que quiere resolver. Aunque menos frecuente que ii7 en la práctica clásica, IVmaj7 aparece a menudo en la armonía jazz y pop como una sonoridad predominante alternativa.',
-          tryThisLabel: 'Escucha IVmaj7 en la tonalidad de C',
+          tryThisLabel: 'Escucha Fmaj7 → G7 → C: IV lleva a V, y V lleva a casa',
         },
         {
           title: 'La progresión ii7-V7-I',
           explanation:
             'Esta secuencia de tres acordes es la progresión armónica más fundamental en el jazz y una de las más fuertes en toda la música tonal. Cada acorde fluye al siguiente por 5.ª descendente: D(m7) a G(7) a C. La conducción de voces es excepcionalmente suave: la 7.ª de cada acorde resuelve por grado conjunto al acorde siguiente, y notas comunes enlazan armonías adyacentes. En el jazz, esta progresión se extiende frecuentemente: iii7-vi7-ii7-V7-Imaj7, un descenso completo por el ciclo de quintas.',
-          tryThisLabel: 'Comienza el ii7-V7-I en C mayor',
+          tryThisLabel: 'Escucha Dm7 → G7 → Cmaj7: ii7–V7–I en C mayor',
         },
       ],
       tasks: [
@@ -343,7 +343,7 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'Los acordes iii7 y vi7',
           explanation:
             'El iii7 funciona como sustituto de tónica (compartiendo dos notas con I) o como eslabón en el movimiento por ciclo de quintas: iii7-vi7-ii7-V7-I. Raramente aparece aislado, pero es esencial en secuencias prolongadas. El vi7 es el principal sustituto de función tónica; vi7-ii7-V7-I es extremadamente común tanto en la armonía clásica como en el jazz. La resolución rota V7-vi7 es más suave que V7-vi porque el acorde de séptima comparte más notas con V7, atenuando la sorpresa.',
-          tryThisLabel: 'Escucha iii7 en la tonalidad de C',
+          tryThisLabel: 'Escucha Em7 → Am7 → Dm7 → G7 → C: iii7 y vi7 de camino a casa',
         },
         {
           title: 'La séptima de tónica: Imaj7',
@@ -355,7 +355,7 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'La tónica blues: I7',
           explanation:
             'En el blues, el acorde I es una séptima de dominante (I7), confiriendo a cada acorde la tensión característica que define el estilo. C7 como acorde de tónica es «incorrecto» según los estándares clásicos (las séptimas de dominante deben resolver, no reposar), pero exactamente correcto en el blues. En un blues de 12 compases, los tres acordes principales (I7, IV7, V7) son todos séptimas de dominante. Esto transforma la séptima de dominante de un acorde de tensión en el bloque sonoro básico de construcción.',
-          tryThisLabel: 'Escucha C7 como tónica de blues — una séptima de dominante que reposa en lugar de resolver',
+          tryThisLabel: 'Escucha C7 → F7 → C7: la casa también es un acorde de séptima, y reposa',
         },
       ],
       tasks: [
@@ -389,19 +389,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'El viiø7 semidisminuido',
           explanation:
             'El viiø7 en tonalidades mayores funciona como un V7 sin fundamental — sus notas son la 3.ª, 5.ª, 7.ª y 9.ª de V. En C mayor, Bø7 contiene B-D-F-A, que son las cuatro notas superiores de G9 (G-B-D-F-A con la fundamental G eliminada). Resuelve a I con la misma lógica de notas de tendencia: B sube a C, F baja a E. La cualidad semidisminuida es menos tensa que la totalmente disminuida, confiriéndole una atracción dominante más suave.',
-          tryThisLabel: 'Escucha viiø7 en la tonalidad de C',
+          tryThisLabel: 'Escucha Bm7b5 → C: tira hacia casa como un G7 sin la fundamental',
         },
         {
           title: 'El vii°7 totalmente disminuido',
           explanation:
             'El vii°7 en tonalidades menores se construye a partir del 7.º grado elevado de la escala menor armónica. Las cuatro notas son todas notas de tendencia que tiran hacia la resolución, convirtiéndolo en el más tenso de todos los acordes de séptima diatónicos. En A menor, G#dim7 contiene G#-B-D-F — cada nota quiere moverse por grado conjunto. El acorde de séptima disminuida divide la octava en 3.as menores iguales, confiriéndole una cualidad simétrica e inquieta.',
-          tryThisLabel: 'Escucha el vii°7 totalmente disminuido',
+          tryThisLabel: 'Escucha Bdim7 → Cm: una fuerte atracción hacia casa en menor',
         },
         {
           title: 'Flexibilidad enarmónica',
           explanation:
             'Como el acorde de séptima disminuida divide la octava en cuatro 3.as menores iguales, cualquiera de sus cuatro notas puede ser renombrada como fundamental. G#dim7, Bdim7, Ddim7 y Fdim7 contienen todos las mismas alturas (enarmónicamente). Esto convierte al acorde de séptima disminuida en un poderoso acorde pivote para la modulación — un solo acorde puede resolver a cuatro tonalidades diferentes. Esta flexibilidad enarmónica se vuelve central en la modulación cromática del Nivel 6.',
-          tryThisLabel: 'Mismas alturas que G#dim7, Ddim7, Fdim7',
+          tryThisLabel: 'Escucha las mismas cuatro notas dos veces: Bdim7 va a Cm, G#dim7 a Am',
         },
       ],
       tasks: [
@@ -435,19 +435,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'Las tres funciones armónicas',
           explanation:
             'Cada acorde diatónico desempeña una de tres funciones. Acordes de Tónica (T) — I, vi y a veces iii — proporcionan estabilidad y la sensación de reposo. Acordes Predominantes (PD) — ii y IV — crean partida y movimiento, señalando que la armonía se dirige a algún lugar. Acordes de Dominante (D) — V y vii° — generan tensión y urgencia que exige resolución de vuelta a la tónica. Los colores de los grados en esta aplicación codifican estas funciones: azul para estabilidad tónica, ámbar para tensión dominante.',
-          tryThisLabel: 'Observa los colores de función en la barra de grados',
+          tryThisLabel: 'Escucha las tres funciones: C en casa, Dm alejándose, G tirando de vuelta',
         },
         {
           title: 'La progresión funcional estándar',
           explanation:
             'T \u2192 PD \u2192 D \u2192 T es la frase armónica fundamental, reflejando la estructura narrativa: establecer el reposo, partir, crear tensión, resolver. Prácticamente toda la música tonal sigue este patrón a algún nivel estructural. El orden importa: PD \u2192 D incrementa la tensión, D \u2192 T la libera. Invertir el flujo (retrogresión) suena inusual porque libera la tensión prematuramente — D \u2192 PD o PD \u2192 T sin pasar por D crea desvío, evasión de la resolución o un regreso suave.',
-          tryThisLabel: 'Traza I-IV-V-I como T-PD-D-T',
+          tryThisLabel: 'Escucha C → F → G → C: casa, alejamiento, tensión, casa',
         },
         {
           title: 'Sustitución de acordes dentro de funciones',
           explanation:
             'Acordes dentro del mismo grupo funcional pueden sustituirse mutuamente porque comparten grados de la escala. El vi puede sustituir a I (por eso la cadencia rota V-vi funciona — vi es función tónica). El ii puede sustituir a IV (ambos son predominantes). El vii° puede sustituir a V (ambos son función dominante). La sustitución explica por qué tantas progresiones diferentes funcionan: siguen el mismo patrón funcional T-PD-D-T con acordes específicos diferentes ocupando cada papel.',
-          tryThisLabel: 'Observa qué acordes comparten función',
+          tryThisLabel: 'Escucha C → F → G → C y después Dm en el lugar de F: la misma función',
         },
       ],
       tasks: [
@@ -481,19 +481,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: '¿Qué es una secuencia armónica?',
           explanation:
             'Una secuencia armónica es un patrón de acordes que se repite a intervalos regulares, transponiéndose hacia arriba o hacia abajo en cada repetición. Las secuencias crean un fuerte impulso direccional — el oyente percibe el patrón y anticipa su continuación. Se sobreponen temporalmente a las progresiones funcionales normales porque el patrón repetitivo en sí mismo proporciona la lógica armónica. Cualquier desviación del patrón establecido es inmediatamente perceptible, lo que hace que las secuencias sean simultáneamente predecibles y cautivadoras.',
-          tryThisLabel: 'Observa todos los acordes diatónicos para construir secuencias',
+          tryThisLabel: 'Escucha un patrón tres veces: C → G, Am → Em, F → C',
         },
         {
           title: 'La secuencia de quintas descendentes',
           explanation:
-            'La secuencia armónica más frecuente. Las fundamentales descienden por quintas: I-IV-vii°-iii-vi-ii-V-I. Cada acorde resuelve al siguiente como si fuera un movimiento V-I local. El ciclo completo regresa a la tonalidad inicial. Cualquier subconjunto funciona como progresión utilizable: vi-ii-V-I es un fragmento de quintas descendentes usado constantemente en la música tonal. Añadir acordes de séptima hace la conducción de voces aún más suave porque la 7.ª de cada acorde resuelve por grado conjunto al acorde siguiente.',
-          tryThisLabel: 'vi7 inicia un descenso de quintas habitual',
+            'La secuencia más frecuente puede pasar por los siete acordes de la tonalidad. Las fundamentales descienden por quintas: I-IV-vii°-iii-vi-ii-V-I. Cada acorde resuelve al siguiente como si fuera un movimiento V-I local. El ciclo completo regresa a la tonalidad inicial. Cualquier subconjunto funciona como progresión utilizable: vi-ii-V-I es un fragmento de quintas descendentes usado constantemente en la música tonal. Añadir acordes de séptima hace la conducción de voces aún más suave porque la 7.ª de cada acorde resuelve por grado conjunto al acorde siguiente.',
+          tryThisLabel: 'Escucha C → F → Bdim → Em → Am → Dm → G → C: cada fundamental baja una 5.ª',
         },
         {
           title: 'Segundas ascendentes y terceras descendentes',
           explanation:
             'En una secuencia de segundas ascendentes, las fundamentales suben por grado conjunto: I-ii-iii-IV-V, creando una sensación de escalada. Las primeras inversiones se emplean frecuentemente para mantener la línea de bajo suave (la técnica 5-6): en la secuencia 5-6 ascendente, cada acorde en posición fundamental (5/3) va seguido de un acorde 6/3 sobre la misma nota del bajo, y después el bajo sube un grado. En una secuencia de terceras descendentes, las fundamentales bajan por terceras: I-vi-IV-ii, produciendo un movimiento descendente suave común en la música Romántica. Cada par en una secuencia de terceras comparte una nota común, haciendo la conducción de voces excepcionalmente suave.',
-          tryThisLabel: 'ii7 se sitúa en el centro de muchas secuencias',
+          tryThisLabel: 'Escucha C → Dm → Em → F → G: las fundamentales suben por grados conjuntos',
         },
       ],
       tasks: [
@@ -527,19 +527,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: '¿Qué es el contrapunto?',
           explanation:
             'El contrapunto es el arte de combinar dos o más líneas melódicas independientes que están armónicamente relacionadas pero melódicamente independientes. Mientras que la armonía es una perspectiva vertical (acordes apilados en un instante del tiempo), el contrapunto es horizontal (melodías que se desarrollan en el tiempo y se entrelazan). Las dos perspectivas se complementan — una buena armonía generalmente implica buen contrapunto, y viceversa. El contrapunto fue la técnica composicional dominante del Renacimiento al Barroco.',
-          tryThisLabel: 'Una escala es la línea melódica más sencilla',
+          tryThisLabel: 'Escucha dos líneas a la vez: una sube desde C y vuelve, la otra responde por encima',
         },
         {
           title: 'Consonancia y disonancia en el contrapunto',
           explanation:
             'En el contrapunto a dos partes, cada intervalo vertical entre las voces se clasifica. Consonancias perfectas (1J, 5J, 8J) son las más estables, pero suenan huecas si se usan en exceso. Consonancias imperfectas (3m, 3M, 6m, 6M) son estables y cálidas — forman la columna vertebral del buen contrapunto, proporcionando el mejor equilibrio entre armonía e independencia. Disonancias (2m, 2M, 4J, tritono, 7m, 7M) son inestables y deben resolver por grado conjunto hacia una consonancia.',
-          tryThisLabel: 'C-E es una consonancia imperfecta (3M)',
+          tryThisLabel: 'Escucha C con E, G y A, que reposan, y después con D y B, que no',
         },
         {
           title: 'Primera y segunda especie',
           explanation:
             'La primera especie (1:1) coloca una nota del contrapunto contra cada nota del cantus firmus (melodía dada). Cada intervalo debe ser consonante. Comienza en unísono, 5.ª justa u octava, termina en unísono u octava, usa mayoritariamente consonancias imperfectas y nunca se aproxima a consonancias perfectas en movimiento paralelo. La segunda especie (2:1) añade dos notas contra cada nota del cantus firmus. Los tiempos fuertes deben ser consonantes; en la especie estricta, la única disonancia permitida en un tiempo débil es la nota de paso, abordada y abandonada por grado conjunto (las bordaduras disonantes llegan más tarde, en la tercera especie — aunque algunos textos modernos las admiten antes). Los tiempos débiles también pueden ser consonantes — se permite un salto a un intervalo consonante. Es aquí donde las notas extrañas al acorde entran por primera vez en el contrapunto.',
-          tryThisLabel: 'Imagina una segunda voz contra esta línea',
+          tryThisLabel: 'Escucha dos notas por encima de cada nota larga: segunda especie',
         },
       ],
       tasks: [
@@ -619,19 +619,19 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'Notas de paso y bordaduras cromáticas',
           explanation:
             'Una nota de paso cromática rellena un tono con una nota no diatónica: C-C#-D usa el C# cromático para enlazar dos tonos diatónicos suavemente. Una bordadura cromática orbita una nota del acorde usando un semitono cromático: E-Eb-E crea una órbita más estrecha que una bordadura diatónica. Ambas añaden suavidad y color a líneas diatónicas que de otro modo serían sencillas. Son especialmente habituales en líneas de bajo y voces interiores, donde el cromatismo añadido enriquece la textura sin perturbar la melodía.',
-          tryThisLabel: 'Escucha todos los 12 pasos cromáticos',
+          tryThisLabel: 'Escucha C–D–E y después lo mismo con los tonos rellenos: C–C♯–D–D♯–E',
         },
         {
           title: 'Ornamentación vs. cromatismo estructural',
           explanation:
             'En este nivel, el cromatismo es decorativo — añade color a la armonía diatónica sin cambiar de tonalidad. Una nota de paso cromática entre los grados 4 y 5 es decoración. Un acorde V/V (dominante secundaria) es cromatismo estructural que apunta brevemente a un nuevo centro tonal. La distinción es importante: la ornamentación decora la superficie mientras que la estructura altera la dirección armónica. El cromatismo estructural, incluyendo dominantes secundarias y modulación, se aborda en el Nivel 5.',
-          tryThisLabel: 'El marco diatónico que el cromatismo decora',
+          tryThisLabel: 'Escucha D♯ rozar E sobre un acorde de C: color, no una nueva tonalidad',
         },
         {
           title: 'Movimiento contrario cromático',
           explanation:
             'En el movimiento contrario cromático, dos voces se mueven cromáticamente en direcciones opuestas, convergiendo o divergiendo por semitono. Por ejemplo, el bajo sube C-C# mientras una voz superior baja E-Eb, ambas convergiendo en D. Esto crea un efecto llamativo de movimiento cruzado que añade intensidad y sofisticación a la conducción de voces sin abandonar la tonalidad — y es una pieza básica de los acordes cromáticos estudiados en el Nivel 6.',
-          tryThisLabel: 'Los pasos cromáticos son la materia prima',
+          tryThisLabel: 'Escucha dos voces salir de C por semitonos, una hasta D, otra hasta B♭',
         },
       ],
       tasks: [
@@ -664,20 +664,20 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'El método de análisis',
           explanation:
-            'El análisis con números romanos sigue un proceso sistemático: (1) determinar la tonalidad a partir de la armadura de clave y los patrones cadenciales, (2) en cada punto de ritmo armónico, identificar el acorde — qué notas están sonando, (3) determinar la fundamental y la cualidad, (4) etiquetar con número romano, símbolo de cualidad y cifra de inversión, (5) identificar notas extrañas al acorde como notas que no pertenecen al acorde, (6) marcar cadencias en los finales de frase. Este método transforma la escucha intuitiva en comprensión estructurada.',
+            'Encuentra la tonalidad, pon nombre a cada acorde y después marca las cadencias. El análisis con números romanos sigue un proceso sistemático: (1) determinar la tonalidad a partir de la armadura de clave y los patrones cadenciales, (2) en cada punto de ritmo armónico, identificar el acorde — qué notas están sonando, (3) determinar la fundamental y la cualidad, (4) etiquetar con número romano, símbolo de cualidad y cifra de inversión, (5) identificar notas extrañas al acorde como notas que no pertenecen al acorde, (6) marcar cadencias en los finales de frase. Este método transforma la escucha intuitiva en comprensión estructurada.',
           tryThisLabel: 'Observa todos los acordes disponibles para análisis en C',
         },
         {
           title: 'Lectura de texturas de coral',
           explanation:
             'La textura de coral a cuatro voces coloca soprano y contralto en el pentagrama de clave de sol (plicas hacia arriba y hacia abajo respectivamente), tenor y bajo en el pentagrama de clave de fa. Comienza el análisis identificando la nota del bajo — ella determina la inversión. Luego identifica las demás notas del acorde arriba. Rodea cualquier nota que no encaje en el acorde — son notas extrañas. Los retardos y notas de paso pueden hacer que los acordes parezcan erróneos en la superficie; analiza siempre la armonía subyacente en el punto de resolución.',
-          tryThisLabel: 'Un acorde sencillo para practicar la identificación',
+          tryThisLabel: 'Escucha una textura de coral: cuatro voces, G → C → D → G',
         },
         {
           title: 'Errores comunes en el análisis',
           explanation:
             'El error más frecuente es identificar incorrectamente acordes en inversión mirando solo la nota del bajo. Un acorde con E en el bajo, G arriba y C arriba no es E menor — es C mayor en primera inversión (I6). Otra trampa: los retardos hacen que el acorde parezca «incorrecto» en el momento de la disonancia. Analiza siempre hasta la resolución para determinar la armonía real. El contexto determina la mejor lectura cuando una nota puede servir tanto como nota del acorde como nota extraña.',
-          tryThisLabel: 'C/E es I6, no un acorde de E',
+          tryThisLabel: 'Escucha C/E y después Em: E es el bajo de los dos, pero solo uno es un acorde de C',
         },
       ],
       tasks: [
@@ -710,20 +710,20 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'La paleta de acordes en modo menor',
           explanation:
-            'En la práctica, las tonalidades menores extraen acordes de las tres formas de la escala menor: V y vii° de la menor armónica (porque la sensible es necesaria para cadencias fuertes), i, iv, VI y III de la menor natural (usando el 6.º y 7.º grados inalterados), y ii y IV de la menor melódica ascendente (que eleva el 6.º grado, además del 7.º) — normalmente cuando el 6.º grado elevado sube por grado conjunto hasta el 7.º elevado. Un IV mayor usado por su color más luminoso también se describe a menudo como préstamo del modo mayor homónimo (mezcla modal, Nivel 5); ambas descripciones son habituales. Esto da a las tonalidades menores más opciones de acordes que a las mayores, no menos. El compositor elige qué forma usar en función de las necesidades de conducción de voces y el color armónico deseado.',
-          tryThisLabel: 'Observa la base de la menor natural',
+            'En menor, la 6.ª y la 7.ª notas pueden cambiar, así que hay más acordes para elegir. En la práctica, las tonalidades menores extraen acordes de las tres formas de la escala menor: V y vii° de la menor armónica (porque la sensible es necesaria para cadencias fuertes), i, iv, VI y III de la menor natural (usando el 6.º y 7.º grados inalterados), y ii y IV de la menor melódica ascendente (que eleva el 6.º grado, además del 7.º) — normalmente cuando el 6.º grado elevado sube por grado conjunto hasta el 7.º elevado. Un IV mayor usado por su color más luminoso también se describe a menudo como préstamo del modo mayor homónimo (mezcla modal, Nivel 5); ambas descripciones son habituales. Esto da a las tonalidades menores más opciones de acordes que a las mayores, no menos. El compositor elige qué forma usar en función de las necesidades de conducción de voces y el color armónico deseado.',
+          tryThisLabel: 'Escucha Am → Dm → E → Am: E tiene un G♯, de la menor armónica',
         },
         {
           title: 'El subtónico VII y el III+ aumentado',
           explanation:
             'En la menor natural, el 7.º grado está a un tono por debajo de la tónica, produciendo una tríada mayor VII en vez del vii° disminuido de la menor armónica. El VII frecuentemente se mueve a III, o directamente a i en la cadencia eólica VII–i (G a Am en A menor), habitual en el rock y el pop. Construir una tríada sobre el 3.er grado de la menor armónica produce una tríada aumentada (III+) porque el 7.º grado elevado se convierte en la 5.ª de esa tríada. El III+ es áspero y rara vez se usa; los compositores emplean casi siempre el III de la menor natural (una tríada mayor sencilla).',
-          tryThisLabel: 'Observa el 7.º grado elevado que crea V y vii°',
+          tryThisLabel: 'Escucha Am con G y después con G#dim: el segundo tira más hacia casa',
         },
         {
           title: 'El sistema menor fluido',
           explanation:
             'A diferencia del modo mayor (una escala, un conjunto fijo de acordes diatónicos), el menor es fluido — el 6.º y 7.º grados son variables. Esta variabilidad es una característica, no un defecto. Un pasaje en modo menor puede usar una cadencia VII-i de la menor natural en una frase y una cadencia V-i de la menor armónica en la siguiente, extrayendo libremente de toda la paleta. Comprender esta fluidez es esencial para analizar música real, donde la armonía en modo menor rara vez se mantiene dentro de una única forma de escala a lo largo de toda la pieza.',
-          tryThisLabel: 'Compara con la menor natural arriba',
+          tryThisLabel: 'Escucha la línea subir E–F♯–G♯–A y bajar A–G–F–E',
         },
       ],
       tasks: [

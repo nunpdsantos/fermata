@@ -38,6 +38,7 @@ import esL4 from '../../../i18n/content/es/curriculumL4';
 import esL5 from '../../../i18n/content/es/curriculumL5';
 import ptExL1 from '../../../i18n/content/pt/exercisesL1';
 import esExL1 from '../../../i18n/content/es/exercisesL1';
+import { parseChordListQuery } from '../../../utils/queryExecutorChords';
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -266,10 +267,12 @@ describe('A harmonic minor is compared with A natural minor (W5-32)', () => {
 describe('cadential 6/4 Try-This plays a second-inversion tonic (W5-38)', () => {
   it('C/G puts the 5th of C major in the bass', () => {
     const concept = mod('l3u10m4').concepts.find((c) => c.title === 'The Cadential 6/4')!;
-    const parsed = parseChordSymbol(concept.tryThisQuery!)!;
-    const chord = chordFromParsed(parsed);
+    const heard = parseChordListQuery(concept.tryThisQuery!)!;
+    // … on its way to V: Dm/F → C/G → G7 → C.
+    expect(heard.map((c) => c.symbol)).toEqual(['Dm/F', 'C/G', 'G7', 'C']);
+    const { chord } = heard[1];
     expect(chord.quality).toBe('major');
-    expect(getPitchClass(parsed.bassNote!)).toBe(getPitchClass(chord.notes[2]));
+    expect(getPitchClass(chord.bassNote!)).toBe(getPitchClass(chord.notes[2]));
   });
 });
 
@@ -277,7 +280,8 @@ describe('V7 inversion demos contain the 7th (W5-07)', () => {
   it('V4/3 Try-This and V6/5 task build G7 over D and over B', () => {
     const m = mod('l4u12m5');
     const v43 = m.concepts.find((c) => c.title.includes('V4/3'))!;
-    for (const [query, bass] of [[v43.tryThisQuery!, 'D'], [m.tasks[1].query!, 'B']] as const) {
+    expect(v43.tryThisQuery).toBe('chords: G7/D C');
+    for (const [query, bass] of [['G7/D', 'D'], [m.tasks[1].query!, 'B']] as const) {
       const parsed = parseChordSymbol(query)!;
       const chord = chordFromParsed(parsed);
       expect(chord.quality, query).toBe('dominant7');
@@ -291,7 +295,9 @@ describe('V7 inversion demos contain the 7th (W5-07)', () => {
 describe('blues tonic Try-This plays a dominant seventh (W5-38)', () => {
   it('l4u13m2 "Blues Tonic" button is C7', () => {
     const c = mod('l4u13m2').concepts.find((x) => x.title.includes('Blues'))!;
-    expect(chordFromParsed(parseChordSymbol(c.tryThisQuery!)!).quality).toBe('dominant7');
+    const heard = parseChordListQuery(c.tryThisQuery!)!;
+    expect(heard.map((x) => x.symbol)).toEqual(['C7', 'F7', 'C7']);
+    expect(heard.every((x) => x.chord.quality === 'dominant7')).toBe(true);
   });
 });
 

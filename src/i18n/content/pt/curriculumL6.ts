@@ -117,19 +117,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'O intervalo de sexta aumentada',
           explanation:
             'Todos os acordes de sexta aumentada contêm um intervalo de sexta aumentada entre o 6.º grau rebaixado no baixo e o 4.º grau elevado numa voz superior. Em C: Ab (b6) até F# (#4). Este intervalo resolve divergentemente por movimento contrário — Ab desce para G, F# sobe para G — produzindo uma oitava sobre o 5.º grau, a fundamental da dominante. Esta resolução divergente é o gesto definidor de toda a família de sextas aumentadas.',
-          tryThisLabel: 'Vê C maior — o contexto para sextas aumentadas',
+          tryThisLabel: 'Ouve A♭ e F♯ abrirem-se para G, em cima e em baixo',
         },
         {
           title: 'A sexta italiana (It+6)',
           explanation:
             'A sexta italiana tem três notas: b6, 1, #4. Em C: Ab-C-F#. É o acorde de sexta aumentada mais simples — apenas o intervalo de sexta aumentada mais o 1.º grau para preencher a sonoridade. Em quatro vozes, o 1.º grau é a nota duplicada, e o acorde resolve diretamente para V. Por conter apenas três notas, é o membro mais leve e transparente da família.',
-          tryThisLabel: 'Ouve Ab — a nota do baixo das sextas aumentadas em C',
+          tryThisLabel: 'Ouve A♭, C e F♯ resolverem para G',
         },
         {
           title: 'A sexta francesa (Fr+6)',
           explanation:
             'A sexta francesa tem quatro notas: b6, 1, 2, #4. Em C: Ab-C-D-F#. Acrescenta o 2.º grau à sexta italiana. O resultado contém dois trítonos (Ab-D e C-F#), conferindo-lhe uma qualidade característica de tons inteiros — as quatro notas pertencem à mesma coleção de tons inteiros (uma escala de seis notas feita só de tons inteiros, explorada mais adiante neste nível). Esta cor exótica e suspensa torna a sexta francesa favorita dos compositores que procuram a máxima tensão pré-dominante.',
-          tryThisLabel: 'Ouve G maior — o acorde V para o qual estas sextas resolvem em C',
+          tryThisLabel: 'Ouve A♭, C, D e F♯ resolverem para G',
         },
       ],
       tasks: [
@@ -162,19 +162,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'A sexta alemã (Gr+6)',
           explanation:
             'A sexta alemã tem quatro notas: b6, 1, b3, #4. Em C: Ab-C-Eb-F#. Acrescenta o 3.º grau rebaixado (do modo menor) à sexta italiana. Ao contrário da cor de tons inteiros da sexta francesa, a sexta alemã soa rica e cheia — uma sonoridade completa de quatro notas cujas três notas inferiores (Ab-C-Eb) formam uma tríade maior, e é por isso que soa exatamente como um acorde de sétima da dominante.',
-          tryThisLabel: 'Ouve Ab7 — o gémeo enarmónico da Gr+6 em C',
+          tryThisLabel: 'Ouve A♭, C, E♭ e F♯ resolverem para C sobre G',
         },
         {
           title: 'Equivalência enarmónica: Gr+6 = V7',
           explanation:
             'Reescreve a sexta alemã em C: Ab-C-Eb-F# torna-se Ab-C-Eb-Gb quando F# é reescrito como Gb. Ab-C-Eb-Gb é Ab sétima da dominante (Ab7). O mesmo som serve duas funções completamente diferentes — Gr+6 resolvendo para V em C, ou V7 resolvendo para I em Db. Esta dupla identidade é o fundamento da modulação enarmónica entre tonalidades distantes.',
-          tryThisLabel: 'Ouve Db maior — para onde Ab7 resolve como V7',
+          tryThisLabel: 'Ouve o mesmo som escrito como Ab7 → Db: agora é um V7',
         },
         {
           title: 'O problema das quintas paralelas',
           explanation:
             'Quando a Gr+6 resolve diretamente para V, o movimento das vozes b3 → 2 (Eb → D em C) e b6 → 5 (Ab → G) cria quintas paralelas — proibidas na escrita rigorosa a partes. A solução padrão é inserir um acorde de 6/4 cadencial: Gr+6 → I6/4 → V. O acorde 6/4 quebra o movimento paralelo. As sextas italiana e francesa não têm este problema porque lhes falta o b3.',
-          tryThisLabel: 'Ouve C/G — o 6/4 cadencial que quebra as paralelas',
+          tryThisLabel: 'Ouve Cm sobre G entrar no meio, para que nenhumas 5.ªs andem em paralelo',
         },
       ],
       tasks: [
@@ -207,19 +207,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'O pivot Gr+6/V7 em ação',
           explanation:
             'Para modular de C para Db usando esta técnica: estabelece C como tonalidade, aborda o acorde Ab-C-Eb-F# como Gr+6 em C, depois resolve-o como Ab7 (V7 de Db) para Db maior. O ouvido do ouvinte aceita ambas as interpretações porque o acorde é acusticamente idêntico. A resolução determina a tonalidade percebida. A mesma nota (F♯/G♭) move-se em direções opostas consoante a interpretação: como ♯4 na sexta aumentada, resolve para cima; como ♭7 do acorde de sétima da dominante, resolve para baixo. Um único acorde pivota entre tonalidades que distam meio-tom — uma das relações mais distantes no círculo de quintas.',
-          tryThisLabel: 'Vê como C e Db estão distantes no círculo',
+          tryThisLabel: 'Ouve C → Ab7 → Db: a porta para uma tonalidade distante',
         },
         {
           title: 'Funciona nas duas direções',
           explanation:
             'O pivot funciona ao contrário também. Para modular de Db para C: estabelece Db, aborda Ab7 como V7 de Db, depois resolve-o como Gr+6 em C tratando-o como Ab-C-Eb-F# resolvendo para G (V de C). O mesmo acorde que te leva de C a Db pode também trazer-te de volta. Qualquer par de tonalidades a meio-tom de distância é acessível através desta técnica.',
-          tryThisLabel: 'Ouve G maior — V de C, a chegada após a Gr+6 resolver',
+          tryThisLabel: 'Ouve Db → Ab7 → C/G → G → C: o mesmo acorde traz-te de volta',
         },
         {
           title: 'Mapear todos os pivots Gr+6/V7 possíveis',
           explanation:
             'Uma vez que qualquer acorde de sétima da dominante pode ser reinterpretado como sexta alemã, cada tonalidade tem acesso a um alvo de modulação meio-tom acima ou abaixo. De C, a Gr+6 alcança Db. De D, a Gr+6 alcança Eb. De F#, a Gr+6 alcança G. A técnica abre caminhos modulatórios diretos entre tonalidades que de outra forma exigiriam muitos passos intermediários pelo círculo de quintas.',
-          tryThisLabel: 'Ouve Db maior — a tonalidade distante de chegada a partir de C',
+          tryThisLabel: 'Ouve a mesma porta a partir de G: G → Eb7 → Ab',
         },
       ],
       tasks: [
@@ -258,13 +258,13 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Quatro resoluções possíveis',
           explanation:
             'Como qualquer uma das quatro notas pode servir de sensível, um único acorde de sétima diminuta pode funcionar como vii°7 em quatro tonalidades diferentes. B-D-F-Ab resolve para C menor (B é sensível). Reescrito como D-F-Ab-Cb: resolve para Eb menor (D é sensível). Reescrito como F-Ab-Cb-Ebb: resolve para Gb menor. Reescrito como G#-B-D-F (G# como sensível): resolve para A menor. As quatro tonalidades-alvo — C, Eb, Gb, A — distam uma terça menor entre si.',
-          tryThisLabel: 'Vê C menor — uma das quatro resoluções possíveis',
+          tryThisLabel: 'Ouve um só som levar a quatro tonalidades: Cm, Am, F#m e Ebm',
         },
         {
           title: 'Aplicar a modulação enarmónica por Dim7',
           explanation:
             'Para modular de C menor para A menor via dim7: usa vii°7 de C menor (B-D-F-Ab), depois reescreve Ab como G# para obter vii°7 de A menor (G#-B-D-F), e resolve para A menor. O acorde não muda sonoramente — apenas a grafia e a resolução mudam. Esta técnica alcança tonalidades a uma terça menor, um trítono ou uma sexta maior de distância num único passo, tornando-a o pivot enarmónico mais versátil da música tonal.',
-          tryThisLabel: 'Vê A menor — uma tonalidade-alvo distante a partir de C',
+          tryThisLabel: 'Ouve Cm → Bdim7 → G#dim7 → Am: o acorde do meio só muda de nome',
         },
       ],
       tasks: [
@@ -297,19 +297,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'O que é o CTo7?',
           explanation:
             'Um acorde de sétima diminuta com nota comum partilha uma nota (a nota comum) com o acorde que embeleza. A nota comum é geralmente a fundamental do acorde-alvo. As outras três notas do acorde dim7 resolvem cada uma por grau conjunto (duas por meio-tom, uma por tom) para as restantes notas do acorde. Ao contrário de um vii°7 funcional, o CTo7 não muda a tonalidade — cria uma abordagem cromática dramática a um acorde que o ouvinte já espera.',
-          tryThisLabel: 'Ouve C maior — o acorde-alvo que um CTo7 embeleza',
+          tryThisLabel: 'Ouve C → Cdim7 → C: C fica enquanto as outras notas se afastam e voltam',
         },
         {
           title: 'Construir o CTo7',
           explanation:
             'Para construir o CTo7 de C maior: mantém C como nota comum, depois preenche um acorde de sétima diminuta que inclua C. Uma opção: C-D#-F#-A (= C com D#dim7 a rodeá-lo). D# sobe meio-tom para E, F# sobe meio-tom para G, A desce um tom para G. Duas vozes movem-se por meio-tom e uma por tom, enquanto C se mantém firme. O resultado é uma abordagem cromática cintilante.',
-          tryThisLabel: 'Toca C maior — ouve o alvo da resolução',
+          tryThisLabel: 'Ouve C, D♯, F♯ e A desfazerem-se em C maior',
         },
         {
           title: 'O CTo7 em contexto musical',
           explanation:
             'O CTo7 é comum na música romântica e em bandas sonoras. Embeleza frequentemente a tónica (CTo7 → I) ou a dominante (CTo7 → V). Como não muda a tonalidade, funciona mais como um acorde vizinho cromático do que como uma verdadeira modulação. A notação CTo7 distingue-o de uma análise vii°7, que implicaria uma tonicização. O CTo7 é pura cor e embelezamento.',
-          tryThisLabel: 'Ouve G maior — o CTo7 também pode embelezar V',
+          tryThisLabel: 'Ouve-o dar cor à dominante: G → Gdim7 → G7 → C',
         },
       ],
       tasks: [
@@ -342,19 +342,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Mediantes cromáticas',
           explanation:
             'Uma mediante cromática é um acorde cuja fundamental dista uma terça maior ou menor do acorde atual, com pelo menos uma alteração cromática entre eles. A partir de C maior, Ab maior e E maior são mediantes cromáticas — cada uma partilha uma nota comum com C, mas altera cromaticamente as restantes. Mediantes duplamente cromáticas não partilham qualquer nota comum. Estas mudanças dramáticas são uma marca das bandas sonoras e da música tardo-romântica. Algumas mediantes cromáticas (como ♭VI) também podem ser analisadas como mistura modal — a distinção depende do contexto e da função.',
-          tryThisLabel: 'Ouve Ab maior — mediante cromática de C',
+          tryThisLabel: 'Ouve C → Ab e C → E: a uma 3.ª de distância e longe da tonalidade',
         },
         {
           title: 'Dominantes alteradas',
           explanation:
             'As dominantes alteradas acrescentam tensão cromática ao acorde de dominante. V+ (dominante aumentada) eleva a quinta, que resolve ascendentemente para a 3.ª de I. V7b5 rebaixa a quinta, comum no jazz. V7#5 combina a quinta aumentada com uma sétima. Dominantes duplamente aplicadas (V/V/V) estendem a cadeia um nível adiante: em C, A7 → D7 → G7 → C cria um impulso em cascata através de resoluções dominantes sequenciais.',
-          tryThisLabel: 'Ouve E maior — outra mediante cromática de C',
+          tryThisLabel: 'Ouve G7 → C e depois G7#5 → C: a 5.ª elevada puxa mais',
         },
         {
           title: 'A progressão omnibus',
           explanation:
-            'O omnibus é um padrão cromático de troca de vozes (numa troca de vozes, duas vozes trocam as notas entre si): uma voz sobe cromaticamente enquanto outra desce, com as restantes vozes a sustentar-se. Isto cria uma paisagem harmónica lentamente evolutiva, movendo-se através de sonoridades de sétima da dominante e de sexta aumentada. Comum na música do século XIX, produz uma sensação de errância harmónica sem direção funcional clara. A sua função habitual é prolongar uma única harmonia de dominante: o padrão sai da sétima da dominante e regressa a ela.',
-          tryThisLabel: 'Ouve C7#5 — uma sonoridade de dominante alterada',
+            'Num omnibus, uma voz sobe por meios-tons enquanto outra desce, e as restantes ficam paradas. O omnibus é um padrão cromático de troca de vozes (numa troca de vozes, duas vozes trocam as notas entre si): uma voz sobe cromaticamente enquanto outra desce, com as restantes vozes a sustentar-se. Isto cria uma paisagem harmónica lentamente evolutiva, movendo-se através de sonoridades de sétima da dominante e de sexta aumentada. Comum na música do século XIX, produz uma sensação de errância harmónica sem direção funcional clara. A sua função habitual é prolongar uma única harmonia de dominante: o padrão sai da sétima da dominante e regressa a ela.',
+          tryThisLabel: 'Ouve a linha de cima subir de G a B enquanto o baixo desce de B a G',
         },
       ],
       tasks: [
@@ -393,13 +393,13 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Sucessões de acordes não funcionais',
           explanation:
             'Na música tardo-romântica, as progressões de acordes abandonam cada vez mais a lógica funcional (T-PD-D-T). Em vez disso, os acordes ligam-se por proximidade de condução de vozes (cada voz move-se minimamente), persistência de nota comum (uma altura sustenta-se ao longo das mudanças de acorde) ou lógica de pura sonoridade (acordes escolhidos pela cor, não pela função). Isto marca o início da dissolução da tonalidade e o caminho rumo à atonalidade.',
-          tryThisLabel: 'Ouve a escala diminuta — 8 notas alternando tons e meios-tons',
+          tryThisLabel: 'Ouve C → Ab → E → C: passos iguais, e nenhuma tonalidade a mandar',
         },
         {
           title: 'Paralelismo estrito (cromático) e tonalidade alargada',
           explanation:
             'O paralelismo move uma forma de acorde em movimento paralelo, ignorando as restrições de tonalidade. O paralelismo estrito (cromático) mantém a qualidade exata de cada acorde enquanto se move, seja qual for o intervalo, produzindo um banho de pura cor sem direção funcional. O paralelismo diatónico ajusta a qualidade dos intervalos para permanecer na tonalidade. A tonalidade alargada estende os limites tonais: modulações remotas tornam-se frequentes, a saturação cromática torna a identificação da tonalidade difícil e as cadências tradicionais são evitadas. Este é o crepúsculo da tonalidade da prática comum.',
-          tryThisLabel: 'Explora o mundo dos tons inteiros — a paleta de Debussy',
+          tryThisLabel: 'Ouve uma só forma de acorde deslizar: C, D, E, D e C',
         },
       ],
       tasks: [
@@ -432,19 +432,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Cantus firmus e primeira espécie (1:1)',
           explanation:
             'O cantus firmus (CF) é uma melodia simples de 8 a 12 semibreves, começando e terminando na tónica, maioritariamente por grau conjunto com um ponto culminante. A primeira espécie coloca uma nota contra cada nota do CF usando apenas consonâncias — começa com uníssono, 5.ª perfeita ou oitava, termina com uníssono ou oitava abordada por grau conjunto, favorece consonâncias imperfeitas (terças e sextas) e proíbe intervalos perfeitos paralelos. Sem cruzamento de vozes, sem mais de três terças ou sextas consecutivas.',
-          tryThisLabel: 'Vê as notas disponíveis para um CF em C maior',
+          tryThisLabel: 'Ouve um cantus firmus em baixo e uma nota por cima de cada uma das suas',
         },
         {
           title: 'Segunda espécie (2:1)',
           explanation:
             'Duas notas contra cada nota do CF. Os tempos fortes devem ser consonantes com o CF. Os tempos fracos também podem ser consonantes — é permitido um salto para um intervalo consonante. Os tempos fracos só podem ser dissonantes como notas de passagem — abordadas e deixadas por grau conjunto na mesma direção (os ornatos ficam para a terceira espécie). Sem uníssonos em tempos fortes, exceto no início e no fim. A segunda espécie introduz o princípio fundamental do tratamento da dissonância: a dissonância é permitida apenas quando controlada por movimento por grau conjunto.',
-          tryThisLabel: 'Vê G maior — outra tonalidade comum para CF',
+          tryThisLabel: 'Ouve duas notas por cima de cada nota do cantus firmus',
         },
         {
           title: 'Terceira espécie (4:1)',
           explanation:
             'Quatro notas contra cada nota do CF. A primeira nota de cada grupo deve ser consonante; as restantes três podem ser dissonantes como notas de passagem, ornatos ou a figura de cambiata (grau conjunto para dissonância, salto de terça, grau conjunto de volta). Ornatos duplos (ornato superior e inferior em sequência) também são permitidos. A terceira espécie produz o contraponto mais melodicamente ativo e ornamentado antes da síncopa entrar na quarta espécie.',
-          tryThisLabel: 'Vê D maior — experimenta traçar um cantus firmus',
+          tryThisLabel: 'Ouve quatro notas por cima de cada nota do cantus firmus',
         },
       ],
       tasks: [
@@ -477,19 +477,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Quarta espécie: síncopa e retardos',
           explanation:
             'A quarta espécie introduz a síncopa — notas ligadas de um tempo fraco através da barra de compasso para o tempo forte seguinte. Quando a nota ligada é dissonante contra o CF no tempo forte, cria um retardo. O retardo tem três fases: preparação (consonância no tempo fraco), dissonância (a nota ligada no tempo forte) e resolução (grau conjunto descendente para consonância). Retardos dissonantes padrão são 7-6, 4-3 e 9-8 acima do CF, e 2-3 quando o contraponto está abaixo.',
-          tryThisLabel: 'Vê C maior — traça padrões de retardo',
+          tryThisLabel: 'Ouve C prolongado sobre D e depois a descer para B: um retardo 7–6',
         },
         {
           title: 'Cadeias de retardos',
           explanation:
             'Os retardos podem ser encadeados: cada resolução torna-se a preparação do retardo seguinte. Uma cadeia de retardos 7-6 ou 4-3 cria uma linha descendente por grau conjunto de dissonâncias ligadas, produzindo uma das texturas mais expressivas da música tonal. As cadeias de retardos são uma marca da música barroca e renascentista e permanecem fundamentais em toda a escrita a partes.',
-          tryThisLabel: 'Vê G maior — imagina uma cadeia de retardos 7-6',
+          tryThisLabel: 'Ouve duas notas prolongadas descerem em cadeia: D para C e depois C para B',
         },
         {
           title: 'Quinta espécie: contraponto florido',
           explanation:
             'A quinta espécie combina livremente todas as espécies anteriores: semibreves, mínimas, semínimas e síncopa coexistem numa única linha. Todas as regras das espécies anteriores aplicam-se aos respetivos valores de notas. O contraponto florido é o mais próximo que os exercícios de espécies chegam da composição musical real, demonstrando como regras estritas produzem resultados genuinamente musicais e formando a ponte do contraponto académico para a composição livre.',
-          tryThisLabel: 'Vê D maior — a tela para contraponto florido',
+          tryThisLabel: 'Ouve notas longas, curtas e prolongadas numa só linha',
         },
       ],
       tasks: [
@@ -522,19 +522,19 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Adicionar vozes: escrita a três e quatro partes',
           explanation:
             'Quando uma terceira voz entra, deve formar intervalos válidos com ambas as vozes existentes simultaneamente, multiplicando as restrições. A escrita a três partes produz tríades completas, acrescentando riqueza harmónica. A escrita a quatro partes restringe ainda mais o movimento mas abre a textura completa SATB. Cada voz adicional aumenta rapidamente o número de pares de intervalos que devem ser verificados quanto a quintas e oitavas paralelas: 2 vozes formam 1 par, 3 vozes formam 3 e 4 vozes formam 6.',
-          tryThisLabel: 'Ouve uma tríade de três notas — a sonoridade a 3 vozes mais simples',
+          tryThisLabel: 'Ouve três vozes passarem por C, F, G e C',
         },
         {
           title: 'Contraponto invertível à oitava',
           explanation:
             'Contraponto invertível à oitava significa que duas melodias funcionam corretamente com qualquer uma das vozes por cima. Quando invertidas, as terças tornam-se sextas (aceitável), mas as quintas tornam-se quartas (dissonantes acima do baixo no estilo da prática comum). Portanto, o contraponto invertível à oitava evita quintas. A inversão à décima transforma terças em oitavas e sextas em quintas. A inversão à duodécima transforma quintas em oitavas — J.S. Bach usou-a extensamente nas suas fugas.',
-          tryThisLabel: 'Ouve C/E — a terça C-E virada ao contrário torna-se a sexta E-C',
+          tryThisLabel: 'Ouve duas linhas e depois as mesmas com a de baixo em cima: as 3.ªs passam a 6.ªs',
         },
         {
           title: 'Contraponto triplo',
           explanation:
             'O contraponto triplo exige três melodias que funcionem em todas as seis permutações verticais (ABC, ACB, BAC, BCA, CAB, CBA) — extraordinariamente exigente de escrever. Todas as seis disposições devem produzir contraponto válido com tratamento correto de consonâncias. Este é o ponto culminante da arte contrapontística, demonstrado mais completamente nas fugas de Bach e na Arte da Fuga.',
-          tryThisLabel: 'Ouve G maior — outra sonoridade a três vozes para inverter',
+          tryThisLabel: 'Ouve G com G, depois B e depois D no baixo: cada voz fica em baixo à sua vez',
         },
       ],
       tasks: [
@@ -567,13 +567,13 @@ const curriculumL6: CurriculumLevelOverlay = {
           title: 'Harmonização de soprano',
           explanation:
             'Dada uma melodia de soprano, a tarefa é escolher acordes e preencher contralto, tenor e baixo. O processo: determinar a tonalidade e localizar pontos de cadência, escolher uma linha de baixo e progressão de acordes que suporte funcionalmente a melodia, preencher as vozes interiores seguindo regras de condução de vozes, depois verificar erros (quintas/oitavas paralelas, violações de espaçamento, erros de duplicação, cruzamento de vozes).',
-          tryThisLabel: 'Vê os acordes diatónicos de C maior — a paleta de harmonização',
+          tryThisLabel: 'Ouve uma linha de soprano sozinha e depois com três vozes por baixo',
         },
         {
           title: 'Realização de baixo cifrado',
           explanation:
             'A notação de baixo cifrado fornece uma linha de baixo com números indicando os intervalos acima de cada nota. Sem cifras significa posição fundamental (5/3), 6 significa primeira inversão, 6/4 significa segunda inversão, 7 significa acorde de sétima em posição fundamental. Acidentes modificam intervalos específicos. Realizar baixo cifrado — preencher as três vozes superiores em tempo real — era a competência quotidiana de qualquer teclista barroco.',
-          tryThisLabel: 'Vê G maior — pratica mentalmente o baixo cifrado',
+          tryThisLabel: 'Ouve uma linha de baixo com os acordes preenchidos: C → G/B → C → F/A → G → C',
         },
         {
           title: 'Leitura de partitura orquestral',

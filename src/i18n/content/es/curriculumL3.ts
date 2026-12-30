@@ -80,14 +80,14 @@ const curriculumL3: CurriculumLevelOverlay = {
         {
           title: 'Las cinco cualidades estándar',
           explanation:
-            'Séptima mayor (Cmaj7): 3M+3m+3M — cálido y exuberante. Séptima de dominante (C7): 3M+3m+3m — tenso y exigiendo resolución. Séptima menor (Cm7): 3m+3M+3m — suave y aterciopelado. Semidisminuido (Cm7b5): 3m+3m+3M — sombrío y anhelante. Totalmente disminuido (Cdim7): 3m+3m+3m — extremadamente tenso, con estructura simétrica en la que cada nota dista una 3.ª menor de la siguiente. Una sexta cualidad, la séptima menor-mayor (CmMaj7: 3m+3M+3M), combina una tríada menor con una séptima mayor — rara pero inquietantemente perturbadora, utilizada en el cine y en el jazz.',
-          tryThisLabel: 'Escucha C7 — la séptima de dominante exige resolución',
+            'Cinco tipos de acorde de séptima hacen casi todo el trabajo, y cada uno tiene su color. Séptima mayor (Cmaj7): 3M+3m+3M — cálido y exuberante. Séptima de dominante (C7): 3M+3m+3m — tenso y exigiendo resolución. Séptima menor (Cm7): 3m+3M+3m — suave y aterciopelado. Semidisminuido (Cm7b5): 3m+3m+3M — sombrío y anhelante. Totalmente disminuido (Cdim7): 3m+3m+3m — extremadamente tenso, con estructura simétrica en la que cada nota dista una 3.ª menor de la siguiente. Una sexta cualidad, la séptima menor-mayor (CmMaj7: 3m+3M+3M), combina una tríada menor con una séptima mayor — rara pero inquietantemente perturbadora, utilizada en el cine y en el jazz.',
+          tryThisLabel: 'Escucha los cinco tipos en C: Cmaj7 → C7 → Cm7 → Cm7b5 → Cdim7',
         },
         {
           title: 'Comparar los colores de los acordes de séptima',
           explanation:
             'La diferencia entre Cmaj7 y C7 es un solo semitono: B natural frente a Bb. Esa única nota transforma una sonoridad exuberante y estable en un acorde rebosante de tensión. Del mismo modo, Cm7 y Cm7b5 difieren solo en la quinta (G frente a Gb), pero la cualidad semidisminuida es mucho más sombría e inquieta. Entrenar el oído para estas distinciones sutiles es el cimiento de la escucha armónica avanzada.',
-          tryThisLabel: 'Escucha Cm7 — suave y aterciopelado',
+          tryThisLabel: 'Escucha Cmaj7 → C7 → Cm7: cada vez, una nota baja un semitono',
         },
       ],
       tasks: [
@@ -121,7 +121,7 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'Cuatro posiciones',
           explanation:
             'Como un acorde de séptima tiene cuatro notas, tiene cuatro notas posibles en el bajo: el estado fundamental y tres inversiones. El estado fundamental (bajo cifrado: 7) coloca la fundamental en el bajo — la disposición más estable y más común. La primera inversión (6/5) coloca la tercera en el bajo, creando una sonoridad más ligera. La segunda inversión (4/3) coloca la quinta en el bajo. La tercera inversión (4/2 o simplemente 2) coloca la séptima en el bajo — la posición más inestable, que exige con fuerza la resolución descendente de la nota del bajo.',
-          tryThisLabel: 'Escucha Cmaj7 en estado fundamental — fundamental en el bajo',
+          tryThisLabel: 'Escucha las cuatro posiciones: C y después E, G y B en el bajo',
         },
         {
           title: 'Bajo cifrado para acordes de séptima',
@@ -134,7 +134,7 @@ const curriculumL3: CurriculumLevelOverlay = {
           explanation:
             'La tercera inversión (4/2) es la posición más inestable del acorde de séptima porque la séptima del acorde está en el bajo. La séptima es una disonancia que debe resolver por grado descendente. En la práctica, un V4/2 resuelve a I6 — el bajo desciende un semitono (F a E en C mayor) mientras el resto del acorde resuelve normalmente. Este bajo con resolución descendente confiere a la tercera inversión su urgencia e impulso característicos.',
           tryThisLabel:
-            'Escucha Cmaj7 en tercera inversión (4/2) — la séptima en el bajo',
+            'Escucha G7/F → C/E: la 7.ª en el bajo baja un semitono hasta E',
         },
       ],
       tasks: [
@@ -168,20 +168,20 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'Acordes de séptima diatónicos en mayor',
           explanation:
             'Apila una séptima en cada grado de la escala mayor usando solo notas de esa tonalidad. El patrón de cualidades es siempre el mismo: Imaj7, ii7, iii7, IVmaj7, V7, vi7, viiø7. En C mayor: Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. La séptima de dominante (V7) es el único acorde de séptima con cualidad de dominante que aparece de forma natural, y el semidisminuido viiø7 funciona como sustituto de la dominante.',
-          tryThisLabel: 'Observa todos los acordes diatónicos en C mayor',
+          tryThisLabel: 'Escucha los siete acordes de séptima de C mayor, de I a vii',
         },
         {
           title: 'La séptima de dominante y su tritono',
           explanation:
             'El V7 es el acorde de séptima estructuralmente más importante en la música tonal. En C mayor, G7 contiene las notas G-B-D-F. El tritono entre B y F es la fuente de su tensión: B (la sensible) tira hacia arriba, hacia C, mientras F (la séptima del acorde) tira hacia abajo, hacia E. Esta doble resolución en movimiento contrario — la 5.ª disminuida de B hasta F (ascendente) contrayéndose hacia dentro, hasta la 3.ª mayor C–E (con F por debajo de B — la 4.ª aumentada de F hasta B — se expande hacia fuera, hasta la 6.ª menor E–C) — es el motor fundamental que impulsa la armonía tonal hacia la tónica.',
           tryThisLabel:
-            'Escucha el tritono dentro de G7 — B y F exigen resolución',
+            'Escucha G7 → C: B y F encuentran reposo en C y E',
         },
         {
           title: 'La progresión ii-V-I',
           explanation:
             'La progresión de acordes más importante del jazz — y un movimiento armónico fundamental en toda la música occidental — encadena el ii7 predominante con el V7 dominante y el Imaj7 tónica. En C mayor: Dm7-G7-Cmaj7. Cada acorde comparte notas comunes con el siguiente, produciendo una conducción de voces suave. El ii7 establece tensión subdominante, el V7 la intensifica con el tritono, y el Imaj7 resuelve todo. Este esqueleto de tres acordes sostiene todo, desde corales de Bach hasta estándares de jazz.',
-          tryThisLabel: 'Escucha Dm7 — el sonido del ii7 en C mayor',
+          tryThisLabel: 'Escucha Dm7 → G7 → Cmaj7: ii–V–I en C mayor',
         },
       ],
       tasks: [
@@ -221,15 +221,15 @@ const curriculumL3: CurriculumLevelOverlay = {
         {
           title: 'El patrón completo de acordes de séptima diatónicos en menor',
           explanation:
-            'En A menor armónica, los acordes de séptima en cada grado son: i(mΔ7) en A (A-C-E-G#), iiø7 en B (B-D-F-A), III+maj7 en C (C-E-G#-B), iv7 en D (D-F-A-C), V7 en E (E-G#-B-D), VImaj7 en F (F-A-C-E), vii°7 en G# (G#-B-D-F). Los acordes críticos son V7 (función dominante, igual que en mayor), vii°7 (totalmente disminuido, dominante intensificada) y iiø7 (la sonoridad predominante característica en menor).',
-          tryThisLabel: 'Escucha Bm7b5 — el acorde iiø7 en A menor',
+            'La escala menor armónica da un acorde de séptima en cada grado, y su V7 es tan fuerte como en mayor. En A menor armónica, los acordes de séptima en cada grado son: i(mΔ7) en A (A-C-E-G#), iiø7 en B (B-D-F-A), III+maj7 en C (C-E-G#-B), iv7 en D (D-F-A-C), V7 en E (E-G#-B-D), VImaj7 en F (F-A-C-E), vii°7 en G# (G#-B-D-F). Los acordes críticos son V7 (función dominante, igual que en mayor), vii°7 (totalmente disminuido, dominante intensificada) y iiø7 (la sonoridad predominante característica en menor).',
+          tryThisLabel: 'Escucha los siete acordes de séptima de A menor, de i a vii°7',
         },
         {
           title: 'La progresión iiø7-V7-i en menor',
           explanation:
             'La contrapartida en menor del ii-V-I mayor: iiø7-V7-i. En A menor: Bm7b5-E7-Am. El iiø7 semidisminuido tiene una cualidad más sombría e inquieta que el ii7 de séptima menor de las tonalidades mayores. Combinado con V7 (que contiene la sensible elevada G#), esta progresión se impulsa hacia la tónica menor con una intensidad que la versión en mayor no puede igualar. El vii°7 puede sustituir al V7, añadiendo aún más tensión.',
           tryThisLabel:
-            'Escucha E7 — el V7 en A menor con la sensible elevada G#',
+            'Escucha Bm7b5 → E7 → Am: ii–V–i en A menor',
         },
       ],
       tasks: [
@@ -262,19 +262,19 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'SATB — las cuatro voces',
           explanation:
             'La armonía tradicional distribuye las notas entre cuatro voces con tesituras definidas: Soprano (C4-G5), Contralto (F3-C5), Tenor (C3-G4), Bajo (E2-C4). La soprano lleva la melodía y el bajo define el cimiento armónico. Las voces superiores adyacentes deben mantenerse a menos de una octava entre sí, aunque el intervalo entre tenor y bajo puede exceder una octava. Las voces nunca deben cruzarse — la soprano queda por encima del contralto, el contralto por encima del tenor.',
-          tryThisLabel: 'Observa las notas de C mayor — imagina distribuirlas entre cuatro voces',
+          tryThisLabel: 'Escucha C mayor a cuatro voces: C y G abajo, E y C arriba',
         },
         {
           title: 'Reglas de duplicación y espaciado',
           explanation:
             'Cuando cuatro voces tocan una tríada de tres notas, una nota debe duplicarse. En estado fundamental, duplica la fundamental — es la elección más fuerte y estable. En primera inversión, duplica la nota de la soprano — salvo que la soprano sea una nota de tendencia (la sensible o una nota alterada cromáticamente). Nunca dupliques la sensible: esta tiene una resolución obligatoria hacia la tónica, y duplicarla crea octavas paralelas inevitables. En tríadas disminuidas, duplica la tercera (la nota más estable en un acorde inestable).',
-          tryThisLabel: 'Observa Bdim — en SATB, duplica la tercera (D), nunca la fundamental',
+          tryThisLabel: 'Escucha Bdim a cuatro voces, con la 3.ª, D, duplicada',
         },
         {
           title: 'Solapamiento de voces',
           explanation:
             'El solapamiento de voces es un error más sutil que el cruzamiento: se produce cuando una voz sobrepasa la posición donde la voz adyacente estaba en el tiempo anterior. Por ejemplo, si el contralto estaba en D4 en el tiempo 1, la soprano no puede descender por debajo de D4 en el tiempo 2, aunque el contralto también haya descendido. El solapamiento oscurece la identidad de las voces del mismo modo que el cruzamiento, haciendo las líneas más difíciles de seguir como melodías independientes.',
-          tryThisLabel: 'Observa F mayor — practica imaginar disposiciones SATB en papel',
+          tryThisLabel: 'Escucha la voz de abajo saltar a F, por encima del E que la voz de arriba acaba de cantar',
         },
       ],
       tasks: [
@@ -308,19 +308,19 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'Cuatro tipos de movimiento de voces',
           explanation:
             'Entre dos voces cualesquiera que se mueven de un acorde al siguiente: el movimiento contrario (direcciones opuestas) produce la mayor independencia y es siempre la elección más segura. El movimiento oblicuo (una se mantiene, la otra se mueve) es suave y discreto. El movimiento directo (misma dirección, intervalos diferentes) es aceptable pero requiere vigilancia. El movimiento paralelo (misma dirección, mismo intervalo) es el más restringido — ciertos intervalos paralelos están prohibidos porque destruyen la independencia de las voces.',
-          tryThisLabel: 'Observa C mayor — el acorde de partida para ejercicios de movimiento de voces',
+          tryThisLabel: 'Escucha cuatro pares: movimiento contrario, oblicuo, similar y paralelo',
         },
         {
           title: 'Quintas y octavas paralelas',
           explanation:
             'Las quintas paralelas se producen cuando dos voces a una quinta justa de distancia se mueven ambas por el mismo intervalo hacia otra quinta justa. Las octavas paralelas son lo mismo a la octava. Ambas están prohibidas en la armonía de práctica común porque las voces se funden acústicamente — dejan de sonar como líneas melódicas independientes y colapsan en una única línea reforzada. Las terceras y sextas paralelas, en cambio, se fomentan porque las consonancias imperfectas mantienen la independencia de las voces.',
-          tryThisLabel: 'Observa G mayor — practica moverse de C a G y verifica si hay paralelas',
+          tryThisLabel: 'Escucha 5.ªs seguidas, C–G, D–A y E–B: dos voces suenan como una',
         },
         {
           title: 'Quintas y octavas directas (ocultas)',
           explanation:
             'Las quintas y octavas directas se producen cuando dos voces se mueven en dirección semejante (misma dirección pero intervalos diferentes) hacia una quinta justa u octava. Son menos graves que las paralelas pero igualmente restringidas, especialmente entre las voces extremas (soprano y bajo). La excepción estándar: las quintas u octavas directas son aceptables si la soprano se mueve por grado conjunto, porque el movimiento por grado de la soprano enmascara el efecto. En las voces interiores, los intervalos directos se toleran generalmente.',
-          tryThisLabel: 'Observa F mayor — imagina la soprano y el bajo moviéndose hacia una quinta',
+          tryThisLabel: 'Escucha dos voces subir juntas de C–E a una 5.ª, D–A',
         },
       ],
       tasks: [
@@ -354,19 +354,19 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'El objetivo de la escritura a partes',
           explanation:
             'La escritura a partes produce cuatro líneas melódicas independientes que, en conjunto, crean armonía correcta. Cada voz debe ser individualmente cantable. El bajo define el acorde. La soprano conduce la melodía. Contralto y tenor rellenan la armonía. El desafío es mover las cuatro voces suavemente de acorde en acorde, obedeciendo simultáneamente las reglas de espaciado, duplicación y movimiento de voces.',
-          tryThisLabel: 'Observa C mayor — el acorde que vas a disponer a cuatro partes',
+          tryThisLabel: 'Escucha C → F → G → C a cuatro voces: cada una se mueve lo menos posible',
         },
         {
           title: 'Movimiento de la fundamental por quinta — mantén la nota común',
           explanation:
             'Cuando las fundamentales de los acordes distan una quinta (I-V, I-IV, ii-V), existe una nota común entre los dos acordes. Mantén esa nota común en la misma voz y mueve las otras dos voces superiores hacia las notas del acorde más cercanas. Este es el movimiento de fundamental más común en la música tonal y produce consistentemente la conducción de voces más suave y económica.',
-          tryThisLabel: 'Observa G mayor — I a V comparten la nota común G',
+          tryThisLabel: 'Escucha C → G: el G se queda, dos voces bajan un grado, el bajo salta',
         },
         {
           title: 'Movimiento de la fundamental por tercera y por segunda',
           explanation:
             'Fundamentales a una tercera de distancia (I-vi, I-iii, IV-ii) comparten dos notas comunes — mantén ambas en las mismas voces y mueve solo la voz restante. Fundamentales a una segunda de distancia (IV-V, V-vi, I-ii) no comparten ninguna nota común — las tres voces superiores deben moverse. Para movimiento del bajo por grado, mueve todas las voces superiores en movimiento contrario al bajo para prevenir las quintas y octavas paralelas que fácilmente surgen.',
-          tryThisLabel: 'Observa A menor — I a vi comparten dos notas comunes (C y E)',
+          tryThisLabel: 'Escucha C → Am: E y C se quedan, G sube a A',
         },
       ],
       tasks: [
@@ -400,20 +400,20 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'Primera inversión — versátil y suave',
           explanation:
             'La primera inversión coloca la tercera en el bajo, creando una versión más ligera y menos enfática del acorde. Su propósito principal es crear una línea de bajo suave, por grado — la razón más común por la que los compositores invierten tríadas. Cualquier tríada en estado fundamental puede colocarse en primera inversión para aportar variedad. Duplica la nota de la soprano; evita duplicar el bajo si es la sensible o una nota con tendencia de resolución.',
-          tryThisLabel: 'Escucha C mayor en primera inversión — E en el bajo',
+          tryThisLabel: 'Escucha C → C/E → F: el bajo sube C–E–F',
         },
         {
           title: 'Segunda inversión — uso restringido',
           explanation:
             'La segunda inversión coloca la quinta en el bajo, creando un intervalo de cuarta justa por encima del bajo — históricamente tratada como disonancia. En la armonía de práctica común, las tríadas en segunda inversión no se usan libremente. Existen cuatro patrones sancionados: el 6/4 cadencial (I6/4 decorando el V en una cadencia), el 6/4 de paso (bajo por grado entre inversiones), el 6/4 de pedal (voces superiores se mueven sobre un bajo sostenido), y el 6/4 arpegiado en figuras de acompañamiento.',
-          tryThisLabel: 'Escucha C mayor en segunda inversión — G en el bajo',
+          tryThisLabel: 'Escucha C/G → C: el primero es inestable, el segundo reposa',
         },
         {
           title: 'El 6/4 cadencial',
           explanation:
             'El patrón más importante de segunda inversión: I6/4 resolviendo a V en una cadencia. La 6.ª y la 4.ª por encima del bajo funcionan como dobles apoyaturas que resuelven por grado descendente hacia la 5.ª y la 3.ª del V. Muchos teóricos analizan este acorde no como un acorde de tónica sino como una dominante decorada — V con retardos. Esta distinción importa: el 6/4 cadencial funciona como dominante, no como tónica, a pesar de su escritura.',
           tryThisLabel:
-            'Escucha I6/4 en C mayor (C/G) — en una cadencia, su E y su C bajan a D y B sobre el mismo bajo G',
+            'Escucha Dm/F → C/G → G7 → C: el bajo se queda en G dos acordes y después baja a casa',
         },
       ],
       tasks: [
@@ -496,19 +496,19 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: 'La frase musical',
           explanation:
             'La frase es la unidad fundamental de la forma musical — típicamente de 4 u 8 compases. Tiene un inicio que establece la tonalidad, un desarrollo que genera movimiento armónico y un final marcado por una cadencia. Cada cadencia señala un límite de frase. Piensa en una frase como un pensamiento musical completo, comparable a una oración en el lenguaje hablado — hace una afirmación autocontenida.',
-          tryThisLabel: 'Observa la tonalidad de C — la mayoría de las frases comienza y termina en una misma tonalidad',
+          tryThisLabel: 'Escucha una frase en esbozo: sale de C y vuelve',
         },
         {
           title: 'Períodos: antecedente y consecuente',
           explanation:
             'Un período empareja dos frases en una estructura de pregunta-y-respuesta. El antecedente (primera frase) termina con una cadencia débil — normalmente semicadencia o imperfecta — planteando una pregunta musical. El consecuente (segunda frase) termina con una cadencia fuerte — normalmente perfecta — proporcionando la respuesta. En un período paralelo, ambas frases comparten material de apertura similar. En un período contrastante, las aperturas difieren. Un período doble agrupa cuatro frases en dos pares antecedente-consecuente mayores.',
-          tryThisLabel: 'Escucha V — el acorde que termina una frase antecedente (semicadencia)',
+          tryThisLabel: 'Escucha una pregunta que se detiene en G y después una respuesta que termina en C',
         },
         {
           title: 'La frase (Satz)',
           explanation:
-            'Una estructura alternativa de 8 compases común en la música clásica: una idea básica de 2 compases se presenta, después se repite (frecuentemente variada) en los compases 3-4, seguida de una continuación de 2 compases que fragmenta la idea y gana impulso, concluyendo con un gesto cadencial de 2 compases. La frase crea impulso hacia adelante mediante repetición, fragmentación y aceleración rítmica — una arquitectura fundamentalmente diferente del período equilibrado.',
-          tryThisLabel: 'Escucha I — la tónica que ancla tanto la frase como el período',
+            'Esta frase dice una idea corta, la repite y después se apresura hasta la cadencia. Una estructura alternativa de 8 compases común en la música clásica: una idea básica de 2 compases se presenta, después se repite (frecuentemente variada) en los compases 3-4, seguida de una continuación de 2 compases que fragmenta la idea y gana impulso, concluyendo con un gesto cadencial de 2 compases. La frase crea impulso hacia adelante mediante repetición, fragmentación y aceleración rítmica — una arquitectura fundamentalmente diferente del período equilibrado.',
+          tryThisLabel: 'Escucha ocho compases: dos compases por acorde y después los acordes se apresuran hacia el final',
         },
       ],
       tasks: [
@@ -542,19 +542,19 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: '¿Qué es el ritmo armónico?',
           explanation:
             'El ritmo armónico es el patrón de cambios de acordes a lo largo del tiempo. Un acorde por compás (o durante más tiempo) es ritmo armónico lento. Dos acordes por compás es moderado. Un acorde nuevo en cada tiempo es rápido. Crucialmente, el ritmo armónico es independiente del ritmo melódico — la melodía puede correr sobre cambios lentos de acordes o sostener notas largas sobre una armonía en rápida mutación. Es una de las herramientas primarias que los compositores usan para controlar tensión y ritmo.',
-          tryThisLabel: 'Escucha C mayor — imagina mantener este acorde durante cuatro compases enteros',
+          tryThisLabel: 'Escucha C durar dos compases y después F, G y C un compás cada uno',
         },
         {
           title: 'Ritmo armónico, metro y aceleración cadencial',
           explanation:
             'Los cambios de acorde son más fuertes en los tiempos fuertes. En 4/4, cambiar de acorde en los tiempos 1 y 3 suena estable y natural; cambiar en los tiempos 2 y 4 crea un ritmo armónico sincopado que suena inestable. Un patrón universal en todos los estilos: el ritmo armónico se acelera hacia las cadencias. Una frase puede mantener un acorde durante dos compases, después cambiar cada compás, después cada tiempo en la cadencia — construyendo impulso en el momento de llegada.',
-          tryThisLabel: 'Escucha V7 — la aceleración cadencial culmina frecuentemente en la dominante',
+          tryThisLabel: 'Escucha un acorde por compás y después dos en el compás anterior al final',
         },
         {
           title: 'El ritmo armónico como herramienta expresiva',
           explanation:
             'Diferentes ritmos armónicos crean caracteres fundamentalmente distintos. Un himno con un acorde por tiempo suena medido y solemne. Un estándar de jazz con dos o más acordes por compás suena armónicamente denso y cinético. Una banda sonora que mantiene un solo acorde durante ocho compases crea un espacio vasto y abierto. Los compositores eligen el ritmo armónico tan deliberadamente como eligen los acordes — este moldea la experiencia del oyente al nivel estructural más profundo.',
-          tryThisLabel: 'Escucha Dm7 — en un ritmo armónico rápido, este podría durar solo un tiempo',
+          tryThisLabel: 'Escucha C, Am, F y G un compás cada uno y después un tiempo cada uno',
         },
       ],
       tasks: [
@@ -588,19 +588,19 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: '¿Qué son las notas extrañas al acorde?',
           explanation:
             'Las notas extrañas al acorde son notas de la melodía que no pertenecen al acorde subyacente. Crean interés melódico, tensión y movimiento por grado entre notas del acorde. Sin ellas, las melodías consistirían solo en notas del acorde arpegiadas — mecánicas y sin vida. Las notas extrañas se clasifican por la forma en que se abordan y resuelven: por grado, por salto o por nota común. Son el condimento melódico que da vida a la armonía.',
-          tryThisLabel: 'Observa C mayor — D, F, A y B son notas extrañas contra este acorde',
+          tryThisLabel: 'Escucha C, D, E, F y G sobre un acorde de C: D y F no le pertenecen',
         },
         {
           title: 'Notas de paso y bordaduras',
           explanation:
             'Una nota de paso rellena el hueco entre dos notas del acorde diferentes, abordada y resuelta por grado en la misma dirección (C-D-E sobre un acorde de C, donde D es una nota de paso entre C y E). Una bordadura decora una sola nota del acorde — se aleja por grado y regresa a la nota de partida (C-D-C, donde D es una bordadura superior). Ambos tipos existen en versiones acentuadas (en el tiempo fuerte, más dramáticas) y no acentuadas (en el tiempo débil, más comunes).',
-          tryThisLabel: 'Observa la escala de C mayor — los grados entre notas del acorde son notas de paso',
+          tryThisLabel: 'Escucha D pasar entre C y E y después F apartarse de E y volver, sobre un acorde de C',
         },
         {
           title: 'Anticipaciones y bordaduras incompletas',
           explanation:
             'Una anticipación llega antes de tiempo — una nota perteneciente al acorde siguiente suena al final del acorde actual, manteniéndose después mientras la armonía la alcanza. Crea impulso hacia adelante al adelantarse al cambio armónico. Una bordadura incompleta se aborda por grado pero se resuelve por salto (o viceversa), teniendo solo una conexión por grado. Las bordaduras incompletas son más dramáticas y angulares que sus contrapartidas completas y simétricas.',
-          tryThisLabel: 'Observa G mayor — anticipar una nota del acorde siguiente crea impulso',
+          tryThisLabel: 'Escucha C llegar pronto, sobre G, antes de que su acorde lo alcance',
         },
       ],
       tasks: [
@@ -634,7 +634,7 @@ const curriculumL3: CurriculumLevelOverlay = {
           title: '¿Qué es la transposición?',
           explanation:
             'La transposición mueve un pasaje entero a una tonalidad diferente preservando todas las relaciones interválicas. Cada nota se desplaza por el mismo intervalo. La melodía suena idéntica — solo más aguda o más grave. La transposición sirve para propósitos prácticos (adaptar a la extensión vocal de un cantante, adecuar a las tonalidades de los instrumentos) y teóricos (comprender que la misma lógica armónica opera en todas las tonalidades).',
-          tryThisLabel: 'Observa C mayor — tu tonalidad de partida para la transposición',
+          tryThisLabel: 'Escucha cuatro notas desde C y después los mismos pasos desde G',
         },
         {
           title: 'Dos métodos de transposición',

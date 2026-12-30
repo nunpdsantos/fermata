@@ -176,6 +176,9 @@ function collect(): Record<string, Row> {
  * dominant, B altered), A27 (l4u12m5: the chord list G7/F C/E) and A29
  * (l7u21m5: the chord list F7 F#dim7 C7/G, and the task's C7/G). "spelling"
  * is a title put right that no query reads (l8u26m2: the "Pathétique").
+ * "whole progression" (30 December 2026) is a part that used to play one chord
+ * or one scale and now plays what its sentence says: a whole progression, or
+ * the query beside a written example (`demo`) that the piano can show.
  */
 const CHANGED = JSON.parse(readFileSync(resolve(process.cwd(), 'src/utils/__tests__/fixtures/curriculumQueries.changes.json'), 'utf8')) as Record<
   string,

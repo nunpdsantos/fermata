@@ -322,20 +322,19 @@ describe('QA P7 — "V7 Inversions": a slash chord drawn and played as its inver
     await inversion(panel, 'B');
   });
 
-  it('concept 2’s G7/D (V4/3): D in the bass, once', async () => {
+  it.each([
+    ['concept 1’s G7 → C, G7/B → C: the bass falls a 5th, then climbs a half step', 0, ['G3', 'C3', 'B2', 'C3']],
+    ['concept 2’s G7/D → C (V4/3): the bass steps down D → C', 1, ['D3', 'C3']],
+    ['concept 3’s G7/F → C/E: the bass falls F → E', 2, ['F3', 'E3']],
+  ] as const)('%s, and no chord doubles a note', async (_what, part, bass) => {
     renderLesson(L4_UNITS, 'l4u12m5');
-    await inversion(conceptPanel(1), 'D');
-  });
-
-  it('concept 3’s G7/F → C/E: the bass falls F → E and neither chord doubles its bass (the 7th F, the 3rd E)', async () => {
-    renderLesson(L4_UNITS, 'l4u12m5');
-    const groups = onsets(await hear(conceptPanel(2)));
-    expect(groups).toHaveLength(2);
+    const groups = onsets(await hear(conceptPanel(part)));
+    expect(groups).toHaveLength(bass.length);
     for (const g of groups) {
       const pcs = g.map((n) => pc(n.midi));
       expect(new Set(pcs).size, names(g).join(' ')).toBe(pcs.length);
     }
-    expect(groups.map((g) => name(Math.min(...g.map((n) => n.midi))))).toEqual(['F3', 'E3']);
+    expect(groups.map((g) => name(Math.min(...g.map((n) => n.midi))))).toEqual(bass);
   });
 });
 
@@ -421,9 +420,9 @@ describe('"Show on the piano" and "Open in Explore" only where the query shows t
     expect(!!within(panel).queryByRole('button', { name: 'Show on the piano' }), 'Show on the piano').toBe(shown);
     expect(!!part(panel).queryByRole('button', { name: 'Open in Explore' }), 'Open in Explore').toBe(shown);
   });
-  it('without a demonstration both stay, as before (l7u22m5 c1, D5)', () => {
-    renderLesson(L7_UNITS, 'l7u22m5');
-    const panel = conceptPanel(1);
+  it('without a demonstration both stay, as before (l7u21m1 c0, Cmaj7)', () => {
+    renderLesson(L7_UNITS, 'l7u21m1');
+    const panel = conceptPanel(0);
     expect(within(panel).getByRole('button', { name: 'Show on the piano' })).toBeTruthy();
     expect(part(panel).getByRole('button', { name: 'Open in Explore' })).toBeTruthy();
   });
