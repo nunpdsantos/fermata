@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { startDeployProxy } from './helpers/deployProxy';
 import { seedWelcomeSeen } from './helpers/welcome';
 
 // ─── The site's icon for search engines (2026-11-15) ─────────────────────────
@@ -200,7 +201,9 @@ test.describe('PWA basics', () => {
       await seedWelcomeSeen(page.context());
       await page.goto(`${origin}/`);
       await expect.poll(async () => (await workerState()).controlled, { timeout: 20_000 }).toBe(true);
-      await expect(page.getByRole('alert').filter({ hasText: /offline/i })).toBeVisible({ timeout: 15_000 });
+      // Said for screen readers only: a first visit has no card over it.
+      await expect(page.getByTestId('offline-ready-status')).toContainText(/offline/i, { timeout: 15_000 });
+      await expect(page.getByRole('alert')).toHaveCount(0);
 
       // The learner is using the app (a key press): mid-use, an update ASKS.
       // (W9b: at an untouched fresh start with nothing in progress it would
@@ -235,38 +238,50 @@ test.describe('PWA basics', () => {
     }
   });
 
-  test('PWA toasts stack instead of covering each other (review B1)', async ({ page }) => {
-    await page.goto('/');
+  test('PWA toasts stack instead of covering each other (review B1)', async ({ page, baseURL }) => {
+    test.setTimeout(60_000);
     const manifest = await page.request.get('/manifest.webmanifest');
     test.skip(!(manifest.headers()['content-type'] ?? '').includes('json'), 'No SW / manifest on the dev server');
+    const proxy = await startDeployProxy(baseURL!);
+    try {
+      await seedWelcomeSeen(page.context());
+      // A theory lesson: its instrument stands under the toasts.
+      await page.goto(`${proxy.origin}/?lesson=l1u1m1`);
+      await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
+      await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20_000 }).toBe(true);
+      // In use, a new version asks; then the browser's (synthetic) install offer.
+      await page.keyboard.press('Shift');
+      proxy.deploy();
+      await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
+      await expect(page.getByRole('alert').filter({ hasText: /new version/i })).toBeVisible({ timeout: 20_000 });
+      await page.evaluate(() => {
+        const e = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
+        e.prompt = async () => {};
+        e.userChoice = Promise.resolve({ outcome: 'dismissed' });
+        window.dispatchEvent(e);
+      });
+      await expect(page.getByRole('alert')).toHaveCount(2);
 
-    // First install → "ready to work offline"; then a (synthetic) install offer.
-    await expect(page.getByRole('alert').filter({ hasText: /offline/i })).toBeVisible({ timeout: 15_000 });
-    await page.evaluate(() => {
-      const e = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
-      e.prompt = async () => {};
-      e.userChoice = Promise.resolve({ outcome: 'dismissed' });
-      window.dispatchEvent(e);
-    });
-    await expect(page.getByRole('alert')).toHaveCount(2);
-
-    const boxes = await page.getByRole('alert').evaluateAll((els) => els.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
-    }));
-    const overlap = (a: typeof boxes[0], b: typeof boxes[0]) =>
-      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    expect(overlap(boxes[0], boxes[1])).toBe(false);
-    // W9-22 / W11-A: the stack sits ABOVE the instrument dock, never on it.
-    const dock = (await page.getByTestId('instrument-dock').boundingBox())!;
-    const dockBox = { top: dock.y, bottom: dock.y + dock.height, left: dock.x, right: dock.x + dock.width };
-    for (const b of boxes) expect(overlap(b, dockBox)).toBe(false);
-    // Both toasts' own buttons are the hit target at their centre (nothing on top).
-    for (const name of [/dismiss/i, /install/i]) {
-      const btn = page.getByRole('alert').getByRole('button', { name }).first();
-      const box = (await btn.boundingBox())!;
-      const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('aria-label') ?? document.elementFromPoint(x, y)?.closest('button')?.textContent, [box.x + box.width / 2, box.y + box.height / 2]);
-      expect(String(hit)).toMatch(name);
+      const boxes = await page.getByRole('alert').evaluateAll((els) => els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+      }));
+      const overlap = (a: typeof boxes[0], b: typeof boxes[0]) =>
+        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      expect(overlap(boxes[0], boxes[1])).toBe(false);
+      // W9-22 / W11-A: the stack sits ABOVE the instrument dock, never on it.
+      const dock = (await page.getByTestId('instrument-dock').boundingBox())!;
+      const dockBox = { top: dock.y, bottom: dock.y + dock.height, left: dock.x, right: dock.x + dock.width };
+      for (const b of boxes) expect(overlap(b, dockBox)).toBe(false);
+      // Both toasts' own buttons are the hit target at their centre (nothing on top).
+      for (const name of [/reload/i, /later/i, /install/i, /dismiss/i]) {
+        const btn = page.getByRole('alert').getByRole('button', { name }).first();
+        const box = (await btn.boundingBox())!;
+        const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('aria-label') ?? document.elementFromPoint(x, y)?.closest('button')?.textContent, [box.x + box.width / 2, box.y + box.height / 2]);
+        expect(String(hit)).toMatch(name);
+      }
+    } finally {
+      await proxy.close();
     }
   });
 

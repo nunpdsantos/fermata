@@ -711,8 +711,8 @@ for (const v of [PHONE, LAPTOP]) {
       ...renamed(base.learn.slice(3)),
     ]);
     expect(seen.level1).toEqual(renamed(base.level1));
-    // The Quiz: the same, below the way back and its heading.
-    expect(seen.drill).toEqual(['‹', 'Voltar', 'Quiz', ...base.drill]);
+    // The Quiz: the same, below the way back and its heading (on a phone the way back stands on the counter's line).
+    expect(seen.drill).toEqual([...(wide ? ['‹', 'Voltar', 'Quiz'] : ['Quiz', '‹', 'Voltar']), ...base.drill]);
     // "⋯": on his phone the microphone is turned on from here.
     expect(seen.menu).toEqual([...(wide ? [] : ['Microfone']), 'Definições', 'Aulas de teoria', 'Quiz', 'Afinador', 'Metrónomo', REPORT('pt')]);
     // Settings: the same words outside the MIDI row, but for four sentences about the app as it is now, and the

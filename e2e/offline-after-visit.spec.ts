@@ -32,7 +32,11 @@ test('home, Explore, the theory lessons, the guitar and search open offline afte
   await expect(page.getByText('Foundations of Music Literacy').first()).toBeVisible({ timeout: 10_000 });
   await expect(errorScreen).toHaveCount(0);
 
+  // A lesson of theirs, never opened online, with its instrument.
+  await page.getByRole('button', { name: /^Continue theory/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'The Staff and Clefs' })).toBeVisible({ timeout: 10_000 });
   await page.getByTestId('instrument-dock').getByRole('radio', { name: 'Guitar' }).click();
+  await page.getByTestId('instrument-dock').getByRole('button', { name: /^Show/ }).click();
   await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 10_000 });
 
   await goTo(page, 'explore');
