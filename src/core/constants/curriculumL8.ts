@@ -1,4 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
+import { demonstration, run, note, chord, rest, lineBreak } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 8, Unit 25: Fugue and Imitative Forms (3 modules)
@@ -22,21 +23,39 @@ const l8u25m1: CurriculumModule = {
       explanation:
         'A fugue is a contrapuntal composition built from a single melodic idea (the subject). The exposition introduces each voice in turn: the first voice states the subject alone in the tonic, the second voice enters with the answer at the dominant while the first continues with a countersubject, and subsequent voices follow the same alternating pattern — subject in tonic, answer in dominant. The exposition is complete once every voice has entered. The number of voices (typically 2 to 5) defines the fugue\'s textural density and determines how many entries the exposition contains.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See the tonic key a fugue subject would inhabit',
+      tryThisLabel: 'Hear one voice alone, then a second enter with the same idea in G while the first goes on',
+      demo: demonstration('l8u25m1 c0', {
+        tempo: 100, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['C5', 'B4', 'C5', 'G4', 'B4', 'A4', 'G4', 'A4']), note('w', 'B4')] },
+          { staff: 'bass', events: [rest('w'), ...run('q', ['G3', 'F#3', 'G3', 'D3']), note('w', 'G3')] },
+        ],
+      }),
     },
     {
       title: 'Subject, Answer, and Countersubject',
       explanation:
         'The subject is the fugue\'s main theme, stated first in the tonic. A real answer transposes the subject exactly to the dominant. A tonal answer modifies the opening interval to preserve tonal coherence — typically converting an initial tonic-to-dominant leap into a dominant-to-tonic response (a 5th becomes a 4th). Tonal answers are used when the subject prominently features scale degrees 1 and 5. The countersubject is a secondary melodic line written in invertible counterpoint so it functions correctly whether placed above or below the subject. A well-crafted countersubject complements the subject in rhythm, contour, and intervallic content.',
       tryThisQuery: 'key of G',
-      tryThisLabel: 'See the dominant key where the answer enters',
+      tryThisLabel: 'Hear a subject in C, then its answer in G',
+      demo: demonstration('l8u25m1 c1', {
+        tempo: 100, time: '4/4',
+        voices: [{ staff: 'treble', events: run('q', ['C5', 'B4', 'C5', 'G4', 'G5', 'F#5', 'G5', 'D5']) }],
+      }),
     },
     {
       title: 'Double and Triple Fugue',
       explanation:
         'A double fugue combines two subjects, either presenting them together from the start or introducing each in its own exposition before combining them in a culminating section. A triple fugue uses three subjects — Bach\'s Art of Fugue and its unfinished final fugue are the supreme examples. In the combined-presentation type, both subjects appear simultaneously in the opening exposition; in the separate-exposition type, the second subject gets its own full exposition before the two subjects are woven together contrapuntally. The challenge increases exponentially with each additional subject.',
       tryThisQuery: 'key of C',
-      tryThisLabel: 'See C major — the key of Bach\'s first WTC fugue',
+      tryThisLabel: 'Hear two ideas at once: a quick one above, a slow one below',
+      demo: demonstration('l8u25m1 c2', {
+        tempo: 100, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['C5', 'B4', 'C5', 'G4']), note('w', 'E4')] },
+          { staff: 'bass', events: [...run('h', ['C3', 'E3']), note('w', 'C3')] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -76,23 +95,51 @@ const l8u25m2: CurriculumModule = {
     {
       title: 'Episodes and Middle Entries',
       explanation:
-        'After the exposition, episodes — transitional passages built from motivic fragments of the subject or countersubject, often deployed in sequence — modulate to new keys for middle entries. Each episode typically takes a short motive (a few notes from the subject\'s head or tail) and sequences it through a chain of keys, creating forward momentum. Middle entries restate the subject in related keys: the relative major or minor, the subdominant, or more remote tonal areas. The alternation of episodes and entries gives the fugue its characteristic sense of departure and return.',
-      tryThisQuery: 'key of A minor',
-      tryThisLabel: 'See A minor — a common key for middle entries from C major',
+        "Episodes link the entries of the subject and carry the music to new keys. After the exposition, episodes — transitional passages built from motivic fragments of the subject or countersubject, often deployed in sequence — modulate to new keys for middle entries. Each episode typically takes a short motive (a few notes from the subject's head or tail) and sequences it through a chain of keys, creating forward momentum. Middle entries restate the subject in related keys: the relative major or minor, the subdominant, or more remote tonal areas. The alternation of episodes and entries gives the fugue its characteristic sense of departure and return.",
+      tryThisQuery: 'C major scale',
+      tryThisLabel: 'Hear one idea three times, a step lower each time',
+      demo: demonstration('l8u25m2 c0', {
+        tempo: 110, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C5', 'B4', 'C5', 'G4', 'B4', 'A4', 'B4']),
+            lineBreak(note('q', 'F4')),
+            ...run('q', ['A4', 'G4', 'A4', 'E4']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'Stretto: Overlapping Subject Entries',
       explanation:
         'Stretto occurs when a new entry of the subject begins before the previous one has finished, creating overlapping statements that generate contrapuntal density and climactic intensity. The tighter the stretto interval (the shorter the gap between entries), the more technically impressive and dramatically forceful the passage. Stretto is often reserved for the final section of a fugue, intensifying the return to the tonic. Not all fugue subjects are amenable to stretto — the ability to overlap depends on the subject\'s intervallic and rhythmic properties.',
       tryThisQuery: 'key of C',
-      tryThisLabel: 'See C major — stretto often arrives with the final return to the tonic',
+      tryThisLabel: 'Hear the second voice enter before the first has finished',
+      demo: demonstration('l8u25m2 c1', {
+        tempo: 96, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['C5', 'B4', 'C5', 'G4', 'E4', 'F4']), note('h', 'E4')] },
+          { staff: 'bass', events: [rest('h'), ...run('q', ['C3', 'B2', 'C3', 'G2']), note('h', 'C3')] },
+        ],
+      }),
     },
     {
       title: 'Compositional Devices: Augmentation, Diminution, Inversion, Retrograde',
       explanation:
-        'Augmentation presents the subject in longer note values, effectively halving the tempo of the theme and lending it gravity and weight. Diminution uses shorter values, doubling the speed and creating urgency. Melodic inversion reverses all intervals — ascending motion becomes descending — transforming the subject\'s contour while preserving its rhythmic profile. Retrograde presents the subject backwards, though this is rare in fugues (more common in serial music). These devices can be combined: inverted augmentation, retrograde diminution. Bach\'s Art of Fugue demonstrates virtually every combination.',
+        "A subject can come back slower, faster, upside down or backwards. Augmentation presents the subject in longer note values, effectively halving the tempo of the theme and lending it gravity and weight. Diminution uses shorter values, doubling the speed and creating urgency. Melodic inversion reverses all intervals — ascending motion becomes descending — transforming the subject's contour while preserving its rhythmic profile. Retrograde presents the subject backwards, though this is rare in fugues (more common in serial music). These devices can be combined: inverted augmentation, retrograde diminution. Bach's Art of Fugue demonstrates virtually every combination.",
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'Play the scale ascending — then imagine it inverted, descending',
+      tryThisLabel: 'Hear four notes, then the same four upside down, backwards and twice as long',
+      demo: demonstration('l8u25m2 c2', {
+        tempo: 112, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C5', 'B4', 'C5', 'G4', 'C5', 'D5', 'C5']),
+            lineBreak(note('q', 'F5')),
+            ...run('q', ['G4', 'C5', 'B4', 'C5']),
+            ...run('h', ['C5', 'B4', 'C5', 'G4']),
+          ] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -133,21 +180,48 @@ const l8u25m3: CurriculumModule = {
       explanation:
         'In a strict canon, a leader voice (dux) presents a melody and a follower (comes) replicates it exactly after a fixed time delay, transposed by some interval. Canon at the unison repeats at the same pitch; canon at the octave shifts by an octave; canon at the fifth transposes it a fifth higher or lower. The compositional challenge is profound: the leader must generate a melody that produces valid counterpoint against a time-delayed copy of itself. Canons at the unison and the octave are generally the most straightforward to write; at other intervals the follower\'s notes take on different roles in the key, and some interval qualities change, which adds constraints.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See the scale — the melodic raw material of a canon',
+      tryThisLabel: 'Hear one voice lead and the other repeat it a bar later, an octave lower',
+      demo: demonstration('l8u25m3 c0', {
+        tempo: 96, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['E4', 'G4', 'F4', 'D4', 'C5', 'B4', 'A4']),
+            lineBreak(note('q', 'F4')),
+            ...run('q', ['E4', 'G4']),
+            note('h', 'F4'),
+            note('w', 'E4'),
+          ] },
+          { staff: 'bass', events: [rest('w'), ...run('q', ['E3', 'G3', 'F3', 'D3', 'C4', 'B3', 'A3', 'F3']), note('w', 'C3')] },
+        ],
+      }),
     },
     {
       title: 'Special Canon Types and the Round',
       explanation:
         'Mirror canon (canon by inversion) reverses all intervals in the follower — ascending motion in the dux becomes descending in the comes. Crab canon (retrograde) plays the follower\'s melody backwards. Augmentation canon doubles note values in the follower; diminution halves them. These can be combined — retrograde inversion, for instance. The round is the simplest canon: a perpetual canon at the unison where voices enter at regular intervals and the melody loops indefinitely. The ricercar, a predecessor to the fugue, uses imitative counterpoint more freely, without the fugue\'s formal exposition-episode structure.',
       tryThisQuery: 'key of C',
-      tryThisLabel: 'See C major — the simplest key for canonic writing',
+      tryThisLabel: 'Hear every step up answered by a step down at the same moment',
+      demo: demonstration('l8u25m3 c1', {
+        tempo: 92, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['C5', 'D5', 'E5', 'D5']), note('w', 'C5')] },
+          { staff: 'bass', events: [...run('q', ['C3', 'B2', 'A2', 'B2']), note('w', 'C3')] },
+        ],
+      }),
     },
     {
       title: 'Free Imitation vs. Strict Canon',
       explanation:
         'Strict canon maintains exact intervallic replication throughout; free imitation uses the subject as a starting point but allows departure when strict following would produce poor counterpoint or dissonance. Most Renaissance and Baroque polyphony uses free imitation — passages begin with canonic entries (called "points of imitation") but quickly diverge into independent counterpoint. Understanding the spectrum from strict canon to free imitation illuminates virtually all polyphonic music from Josquin to Bach.',
       tryThisQuery: 'A natural minor scale',
-      tryThisLabel: 'Hear minor — common in Renaissance imitative writing',
+      tryThisLabel: 'Hear the second voice begin with the same leap, A–C, then go its own way',
+      demo: demonstration('l8u25m3 c2', {
+        tempo: 92, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['A4', 'C5', 'B4', 'G#4', 'C5', 'E5']), note('h', 'B4'), note('w', 'A4')] },
+          { staff: 'bass', events: [rest('w'), ...run('q', ['A3', 'C4']), note('h', 'G#3'), note('w', 'A3')] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -191,23 +265,23 @@ const l8u26m1: CurriculumModule = {
     {
       title: 'Sonata Form: The Exposition',
       explanation:
-        'The exposition contains a first theme group (FTG) in the tonic that establishes character and key, a modulatory transition (TR) that builds energy and shifts tonal centre, a medial caesura (MC) — the dramatic pause marking arrival in the new key — a second theme group (STG) in the secondary key (typically V in major, III in minor) offering contrasting character, and closing material (CT) that reinforces the new key with potentially multiple closing ideas. The repeat sign at the end of the exposition is structurally significant: it ensures the listener internalises the tonal polarity between tonic and dominant before the development dismantles it.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'See the tonic key — home base of sonata form',
+        'The exposition presents two themes in two keys, so the music leaves home. The exposition contains a first theme group (FTG) in the tonic that establishes character and key, a modulatory transition (TR) that builds energy and shifts tonal centre, a medial caesura (MC) — the dramatic pause marking arrival in the new key — a second theme group (STG) in the secondary key (typically V in major, III in minor) offering contrasting character, and closing material (CT) that reinforces the new key with potentially multiple closing ideas. The repeat sign at the end of the exposition is structurally significant: it ensures the listener internalises the tonal polarity between tonic and dominant before the development dismantles it.',
+      tryThisQuery: 'chords: D A7 D E7 A E7 A',
+      tryThisLabel: 'Hear D settle as the first key, then E7 open the second, A',
     },
     {
       title: 'Development and Recapitulation',
       explanation:
-        'The development fragments themes into motives, deploys them in sequences across remote keys, may stage a false recapitulation (a deceptive return of the FTG in the wrong key), and builds a retransition on the dominant to prepare the return. The recapitulation restates all material in the tonic — critically, the STG now appears in the tonic, resolving the exposition\'s tonal tension. The TR is modified to avoid modulating away. Beethoven\'s codas often function as second developments, substantially extending the form with new thematic working and dramatic climaxes.',
-      tryThisQuery: 'G7',
-      tryThisLabel: 'Hear the dominant seventh — the chord that drives recapitulation',
+        "The development takes the themes apart in distant keys; the recapitulation brings them all home. The development fragments themes into motives, deploys them in sequences across remote keys, may stage a false recapitulation (a deceptive return of the FTG in the wrong key), and builds a retransition on the dominant to prepare the return. The recapitulation restates all material in the tonic — critically, the STG now appears in the tonic, resolving the exposition's tonal tension. The TR is modified to avoid modulating away. Beethoven's codas often function as second developments, substantially extending the form with new thematic working and dramatic climaxes.",
+      tryThisQuery: 'chords: Dm G7 C',
+      tryThisLabel: 'Hear Dm → G7 → C: the dominant prepares the return',
     },
     {
       title: 'Concerto Form: Double Exposition',
       explanation:
-        'Concerto form adapts sonata principles with a double exposition: the orchestral exposition presents both themes in the tonic, then the soloist\'s exposition restates the first theme in tonic and the second in the dominant, following standard sonata tonal logic. The development features solo-orchestral interplay. The recapitulation resolves both themes to the tonic. A cadenza — the soloist\'s unaccompanied virtuosic passage — typically precedes the final coda, originally improvised but increasingly written out from Beethoven onwards.',
-      tryThisQuery: 'circle of fifths',
-      tryThisLabel: 'See the key relationships that sonata forms traverse',
+        "In a concerto the orchestra presents the themes first, then the soloist presents them again. Concerto form adapts sonata principles with a double exposition: the orchestral exposition presents both themes in the tonic, then the soloist's exposition restates the first theme in tonic and the second in the dominant, following standard sonata tonal logic. The development features solo-orchestral interplay. The recapitulation resolves both themes to the tonic. A cadenza — the soloist's unaccompanied virtuosic passage — typically precedes the final coda, originally improvised but increasingly written out from Beethoven onwards.",
+      tryThisQuery: 'chords: C F G C C D7 G',
+      tryThisLabel: 'Hear two expositions in outline: the first stays in C, the second moves to G',
     },
   ],
   tasks: [
@@ -247,23 +321,23 @@ const l8u26m2: CurriculumModule = {
     {
       title: 'Theme and Variations, Chaconne, and Passacaglia',
       explanation:
-        'Variation forms include the sectional theme and variations (each variation is self-contained, separated by clear cadences), the chaconne (continuous variations over a repeating harmonic pattern, typically 4 or 8 bars), and the passacaglia (continuous variations over a repeating bass line — the ground bass). The distinction between chaconne and passacaglia is historically blurred, but the ground bass is the passacaglia\'s defining feature. In all variation forms, the compositional art lies in transforming melody, rhythm, texture, and register while maintaining an audible connection to the theme or pattern.',
-      tryThisQuery: 'Am',
-      tryThisLabel: 'Hear A minor — imagine it as the first chord of a repeating chaconne pattern',
+        "Variations keep one thing, a theme, a chord pattern or a bass line, and change the rest. Variation forms include the sectional theme and variations (each variation is self-contained, separated by clear cadences), the chaconne (continuous variations over a repeating harmonic pattern, typically 4 or 8 bars), and the passacaglia (continuous variations over a repeating bass line — the ground bass). The distinction between chaconne and passacaglia is historically blurred, but the ground bass is the passacaglia's defining feature. In all variation forms, the compositional art lies in transforming melody, rhythm, texture, and register while maintaining an audible connection to the theme or pattern.",
+      tryThisQuery: 'chords: Am G F E Am G F E',
+      tryThisLabel: 'Hear Am → G → F → E twice: the pattern stays, everything above it can vary',
     },
     {
       title: 'Rondo Forms: Five-Part, Seven-Part, and Sonata-Rondo',
       explanation:
         'Rondo form features a recurring refrain (A) alternating with contrasting episodes: five-part rondo (A-B-A-C-A), seven-part (A-B-A-C-A-B-A or A-B-A-C-A-D-A). The refrain typically returns in the tonic each time, providing structural stability. Sonata-rondo hybridises the two forms — A-B-A-development-A-B-A — combining rondo\'s structural clarity with sonata\'s developmental ambition. The B section returns in the tonic during the second half, mirroring sonata form\'s tonal resolution. This hybrid dominates Classical-era finales.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'See C major — the tonic that each rondo refrain reaffirms',
+      tryThisQuery: 'chords: C G C F C G C',
+      tryThisLabel: 'Hear A B A C A B A in chords: C comes back every time',
     },
     {
       title: 'Ritornello Form',
       explanation:
         'Baroque ritornello form alternates a recurring orchestral passage (the ritornello) with solo episodes. The full ritornello appears in the tonic at the start and end; fragments of it return in different keys between solo episodes, creating a tonal journey. Conceptually similar to rondo but more fluid — the ritornello is rarely restated complete in the middle, and the solo episodes are more improvisatory. Vivaldi\'s concertos epitomise the form: bold opening ritornello, virtuosic solo passages, ritornello fragments in related keys, complete ritornello return at the close.',
-      tryThisQuery: 'circle of fifths',
-      tryThisLabel: 'See the key relationships that ritornello traverses',
+      tryThisQuery: 'chords: C F G C G C D G C F G C',
+      tryThisLabel: 'Hear a refrain in C, then in G, then in C again',
     },
   ],
   tasks: [
@@ -317,8 +391,15 @@ const l8u26m3: CurriculumModule = {
       title: 'Orchestral Texture and Doubling',
       explanation:
         'Orchestration is the art of distributing musical ideas across the ensemble for maximum effect. Octave doubling (e.g., flute and violin an octave apart) thickens a melody without changing its character. Unison doubling (e.g., oboe and violin at the same pitch) blends timbres to create a composite colour unavailable from either instrument alone. Choir scoring assigns a complete chord to one family (a brass chorale or woodwind choir). The choice of which instrument carries the melody, which provides harmonic fill, and which supplies rhythmic energy defines the character of every orchestral passage.',
-      tryThisQuery: 'key of F',
-      tryThisLabel: 'See F major — the sounding key of a horn reading in C',
+      tryThisQuery: 'C major chord',
+      tryThisLabel: 'Hear a line alone, then doubled an octave lower',
+      demo: demonstration('l8u26m3 c2', {
+        tempo: 108, time: '4/4',
+        voices: [
+          { staff: 'treble', events: run('q', ['C4', 'D4', 'E4', 'G4', 'C4', 'D4', 'E4', 'G4']) },
+          { staff: 'bass', events: [rest('w'), ...run('q', ['C3', 'D3', 'E3', 'G3'])] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -362,7 +443,7 @@ const l8u27m1: CurriculumModule = {
     {
       title: 'Pitch Class, Integer Notation, and Interval Class',
       explanation:
-        'Post-tonal theory collapses all octave-equivalent pitches into 12 pitch classes numbered 0 to 11 (C=0, C#/Db=1, D=2, ... B=11). Enharmonic spellings become irrelevant — F# and Gb are both pitch class 6. Interval class (IC) measures the shortest distance between two pitch classes on the mod-12 clock: the interval between PC 0 and PC 4 is IC 4 (not 8, because we take the smaller complement). IC values range from 1 to 6, since any interval larger than 6 semitones has a smaller complement. This stripping away of octave, spelling, and directional distinctions reveals the abstract intervallic skeleton of any sonority.',
+        'Set theory gives each of the twelve notes a number and ignores the octave. Post-tonal theory collapses all octave-equivalent pitches into 12 pitch classes numbered 0 to 11 (C=0, C#/Db=1, D=2, ... B=11). Enharmonic spellings become irrelevant — F# and Gb are both pitch class 6. Interval class (IC) measures the shortest distance between two pitch classes on the mod-12 clock: the interval between PC 0 and PC 4 is IC 4 (not 8, because we take the smaller complement). IC values range from 1 to 6, since any interval larger than 6 semitones has a smaller complement. This stripping away of octave, spelling, and directional distinctions reveals the abstract intervallic skeleton of any sonority.',
       tryThisQuery: 'C chromatic scale',
       tryThisLabel: 'See all 12 pitch classes laid out chromatically',
     },
@@ -370,8 +451,8 @@ const l8u27m1: CurriculumModule = {
       title: 'Pitch-Class Sets: Normal Order and Prime Form',
       explanation:
         'A pitch-class set is an unordered collection of distinct pitch classes — the post-tonal equivalent of a chord. Normal order (also called normal form) is the most compact ascending arrangement: rotate the set until the span from first to last element is smallest (using left-packing to break ties). Prime form transposes the normal order to start on 0, then compares with the inversion to select whichever is more tightly packed to the left. {C, E, G} has normal order [0,4,7]; its inversion gives [0,3,7], which is more tightly left-packed, so prime form = [0,3,7]. {D, F, A} reduces directly to [0,3,7]. Allen Forte\'s catalogue assigns each prime form a number — 3-11 for [0, 3, 7] — creating a universal classification system for post-tonal sonorities. Two packing conventions exist — Forte\'s "packed to the left" (used here) and Rahn\'s "packed from the right" — and they disagree for a handful of set classes (none used in this level).',
-      tryThisQuery: 'Cm',
-      tryThisLabel: 'See C minor — Forte set 3-11, prime form [0,3,7]',
+      tryThisQuery: 'chords: Cm C',
+      tryThisLabel: 'Hear Cm, then C: in set theory both are 3-11',
     },
     {
       title: 'Interval Class Vector and Z-Relations',
@@ -420,19 +501,39 @@ const l8u27m2: CurriculumModule = {
       explanation:
         'In twelve-tone (serial) composition, all 12 pitch classes are ordered into a specific sequence — the tone row. This row is the raw material for the entire composition: melody, harmony, and counterpoint all derive from it. The row is manipulated through four transformations: Prime (P) — the original row; Retrograde (R) — the row played backwards; Inversion (I) — each interval flipped, ascending becomes descending; Retrograde Inversion (RI) — the inversion played backwards. These four operations preserve the row\'s intervallic DNA while generating maximally diverse melodic shapes.',
       tryThisQuery: 'C chromatic scale',
-      tryThisLabel: 'See all 12 pitch classes — the raw material of a tone row',
+      tryThisLabel: 'Hear a row: all twelve notes, none of them twice',
+      demo: demonstration('l8u27m2 c0', {
+        tempo: 120,
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['D4', 'C#4', 'F4', 'E4', 'G#4']),
+            lineBreak(note('q', 'A4')),
+            ...run('q', ['Eb4', 'G4', 'F#4', 'B4', 'Bb4', 'C5']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'The Twelve-Tone Matrix',
       explanation:
         'Each of the four row forms can be transposed to start on any of the 12 pitch classes, yielding 48 row forms total (P0-P11, R0-R11, I0-I11, RI0-RI11). These are organised into a 12x12 matrix: P forms read left to right, R forms read right to left, I forms read top to bottom, and RI forms read bottom to top. The matrix is the composer\'s complete toolkit — every possible serial derivation of the row is visible at a glance. Webern favoured rows with high internal symmetry, where some forms are identical to others, effectively reducing the 48 to fewer distinct series.',
-      tryThisQuery: 'C major scale',
-      tryThisLabel: 'See 7 of the 12 pitch classes — a row uses all 12',
+      tryThisQuery: 'C chromatic scale',
+      tryThisLabel: 'Hear six notes of a row, then the same steps turned upside down',
+      demo: demonstration('l8u27m2 c1', {
+        tempo: 120,
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['D4', 'C#4', 'F4', 'E4', 'G#4']),
+            lineBreak(note('q', 'A4')),
+            ...run('q', ['D5', 'Eb5', 'B4', 'C5', 'Ab4', 'G4']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'Combinatoriality and Hexachordal Completion',
       explanation:
-        'Combinatoriality is a row property where the first hexachord (first 6 notes) of one row form and the first hexachord of a specific other row form together produce all 12 pitch classes — an aggregate. This ensures harmonic completeness when two row forms sound simultaneously, avoiding pitch-class duplication. All-combinatorial rows (like Babbitt\'s) achieve aggregate completion under P, I, R, and RI relationships. Schoenberg\'s later works exploit combinatoriality to control the vertical (harmonic) dimension of serial music, not just the horizontal (melodic).',
+        "Some rows fit together: six notes of one form and six of another make all twelve. Combinatoriality is a row property where the first hexachord (first 6 notes) of one row form and the first hexachord of a specific other row form together produce all 12 pitch classes — an aggregate. This ensures harmonic completeness when two row forms sound simultaneously, avoiding pitch-class duplication. All-combinatorial rows (like Babbitt's) achieve aggregate completion under P, I, R, and RI relationships. Schoenberg's later works exploit combinatoriality to control the vertical (harmonic) dimension of serial music, not just the horizontal (melodic).",
       tryThisQuery: 'C diminished 7th chord',
       tryThisLabel: 'Hear a symmetrical chord — serial rows prize symmetry',
     },
@@ -473,21 +574,40 @@ const l8u27m3: CurriculumModule = {
     {
       title: 'Quartal/Quintal Harmony and Planing',
       explanation:
-        'Quartal harmony builds chords from stacked perfect fourths rather than thirds, producing sonorities that are neither major nor minor — open, ambiguous, and characteristic of Hindemith, Bartok, and Copland. Quintal harmony uses stacked fifths (inversionally equivalent to fourths). Planing moves an entire chord structure in parallel: chromatic planing transposes every note by the same number of semitones (preserving exact chord quality), while diatonic planing moves within a scale (changing quality to fit the key). Debussy\'s parallel ninth chords and Ravel\'s parallel triads exemplify planing as a structural harmonic technique, not merely a colouristic device.',
+        "Stack 4ths instead of 3rds, or slide one chord shape in parallel, and the pull of a key fades. Quartal harmony builds chords from stacked perfect fourths rather than thirds, producing sonorities that are neither major nor minor — open, ambiguous, and characteristic of Hindemith, Bartok, and Copland. Quintal harmony uses stacked fifths (inversionally equivalent to fourths). Planing moves an entire chord structure in parallel: chromatic planing transposes every note by the same number of semitones (preserving exact chord quality), while diatonic planing moves within a scale (changing quality to fit the key). Debussy's parallel ninth chords and Ravel's parallel triads exemplify planing as a structural harmonic technique, not merely a colouristic device.",
       tryThisQuery: 'whole tone scale',
-      tryThisLabel: 'Hear the whole tone scale — pure symmetric territory for planing',
+      tryThisLabel: 'Hear one stack of 4ths slide up and back',
+      demo: demonstration('l8u27m3 c0', {
+        tempo: 80, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            chord('h', ['C4', 'F4', 'Bb4']),
+            chord('h', ['D4', 'G4', 'C5']),
+            chord('h', ['E4', 'A4', 'D5']),
+            chord('h', ['D4', 'G4', 'C5']),
+            chord('w', ['C4', 'F4', 'Bb4']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'Polytonality, Polymodality, and Pandiatonicism',
       explanation:
-        'Polytonality layers two or more keys simultaneously — Milhaud\'s bitonality might place C major in the right hand against F# major in the left, creating a dense, shimmering sonority that is neither tonal nor atonal. Polymodality superimposes different modes on the same tonic: C Lydian in the melody with C Mixolydian in the accompaniment produces nine distinct pitch classes \u2014 the standard seven plus F# (from Lydian) and Bb (from Mixolydian) \u2014 with conflicting modal inflections across voices. Pandiatonicism uses all notes of a diatonic scale freely, discarding functional harmonic rules — any combination is valid, producing music that sounds tonal but resists resolution. Stravinsky\'s neoclassical works epitomise this technique.',
+        "Polytonality plays in two keys at once. Polytonality layers two or more keys simultaneously — Milhaud's bitonality might place C major in the right hand against F# major in the left, creating a dense, shimmering sonority that is neither tonal nor atonal. Polymodality superimposes different modes on the same tonic: C Lydian in the melody with C Mixolydian in the accompaniment produces nine distinct pitch classes — the standard seven plus F# (from Lydian) and Bb (from Mixolydian) — with conflicting modal inflections across voices. Pandiatonicism uses all notes of a diatonic scale freely, discarding functional harmonic rules — any combination is valid, producing music that sounds tonal but resists resolution. Stravinsky's neoclassical works epitomise this technique.",
       tryThisQuery: 'C augmented chord',
-      tryThisLabel: 'Hear C augmented — the whole-tone triad, no tonal centre',
+      tryThisLabel: 'Hear C major, then F♯ major, then both at once',
+      demo: demonstration('l8u27m3 c1', {
+        tempo: 72, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [chord('h', ['G4', 'C5', 'E5']), rest('h'), chord('w', ['G4', 'C5', 'E5'])] },
+          { staff: 'bass', events: [rest('h'), chord('h', ['F#3', 'A#3', 'C#4']), chord('w', ['F#3', 'A#3', 'C#4'])] },
+        ],
+      }),
     },
     {
       title: 'Microtonality and Spectral Awareness',
       explanation:
-        'Microtonality extends the pitch continuum beyond 12 equal divisions: quarter tones divide each semitone in half (24 notes per octave), just intonation tunes intervals to pure frequency ratios, and spectral tuning, pioneered by Gérard Grisey and Tristan Murail, derives intervals from the overtone series. Alternative equal temperaments — 19-TET, 31-TET, 53-TET — offer different compromises between consonance and flexibility. While the app\'s engine operates in standard 12-TET, awareness of microtonal systems reveals that the 12-note chromatic scale is a historical convention, not an acoustic inevitability.',
+        "Microtonal music uses the notes between the piano’s keys. Microtonality extends the pitch continuum beyond 12 equal divisions: quarter tones divide each semitone in half (24 notes per octave), just intonation tunes intervals to pure frequency ratios, and spectral tuning, pioneered by Gérard Grisey and Tristan Murail, derives intervals from the overtone series. Alternative equal temperaments — 19-TET, 31-TET, 53-TET — offer different compromises between consonance and flexibility. While the app's engine operates in standard 12-TET, awareness of microtonal systems reveals that the 12-note chromatic scale is a historical convention, not an acoustic inevitability.",
       tryThisQuery: 'C chromatic scale',
       tryThisLabel: 'Hear the 12-TET chromatic scale — one of many possible divisions',
     },
@@ -530,7 +650,21 @@ const l8u27m4: CurriculumModule = {
       explanation:
         'Minimalism employs repetitive structures that evolve gradually. Steve Reich\'s phase shifting starts two identical patterns in perfect sync, then nudges one slightly ahead — the resulting interference patterns create constantly shifting rhythmic and melodic relationships until the two parts eventually realign. Philip Glass\'s additive process expands patterns by adding notes incrementally: a 4-note cell becomes 5, then 6, then 8, building complexity from the simplest possible starting material. Drone minimalism (La Monte Young) sustains tones for very long spans, while pulse-based minimalism (Terry Riley\'s In C) keeps a steady rhythmic pulse as patterns and harmony evolve slowly; both transform the listener\'s perception of time itself.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'Play a repeating pattern from these notes — minimalism\'s raw material',
+      tryThisLabel: 'Hear a pattern grow by one note each time',
+      demo: demonstration('l8u27m4 c0', {
+        tempo: 84,
+        voices: [
+          { staff: 'treble', events: [
+            note('8', 'C4'),
+            rest('8'),
+            ...run('8', ['C4', 'D4']),
+            rest('8'),
+            ...run('8', ['C4', 'D4', 'E4']),
+            lineBreak(rest('8')),
+            ...run('8', ['C4', 'D4', 'E4', 'G4']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'Aleatory and Chance Music',
@@ -582,23 +716,51 @@ const l8u27m5: CurriculumModule = {
     {
       title: 'Complex Tuplets and Cross-Rhythms',
       explanation:
-        'Beyond simple triplets, complex tuplets subdivide beats into quintuplets (5 in the space of 4), septuplets (7:4 or 7:6), and nested tuplets (triplets within triplets, yielding 9 subdivisions). Cross-rhythms layer different groupings simultaneously: 3-against-2 (three even notes in one voice against two in another), 4-against-3, or 5-against-4. The key perceptual insight is that cross-rhythms create rhythmic dissonance analogous to harmonic dissonance — the conflicting pulse streams generate tension that resolves when they realign on a shared downbeat. This principle underlies much of Chopin\'s rubato, Brahms\'s rhythmic complexity, and virtually all sub-Saharan African drumming.',
+        "A beat can be divided by 5, by 7 or by any number, and two divisions can sound at once. Beyond simple triplets, complex tuplets subdivide beats into quintuplets (5 in the space of 4), septuplets (7:4 or 7:6), and nested tuplets (triplets within triplets, yielding 9 subdivisions). Cross-rhythms layer different groupings simultaneously: 3-against-2 (three even notes in one voice against two in another), 4-against-3, or 5-against-4. The key perceptual insight is that cross-rhythms create rhythmic dissonance analogous to harmonic dissonance — the conflicting pulse streams generate tension that resolves when they realign on a shared downbeat. This principle underlies much of Chopin's rubato, Brahms's rhythmic complexity, and virtually all sub-Saharan African drumming.",
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'Play the scale — try grouping notes in 3s then 2s',
+      tryThisLabel: 'Hear three notes against two',
+      demo: demonstration('l8u27m5 c0', {
+        tempo: 100, time: '3/4',
+        voices: [
+          { staff: 'treble', events: run('q', ['C5', 'C5', 'C5', 'C5', 'C5', 'C5']) },
+          { staff: 'bass', events: run('q.', ['C3', 'C3', 'C3', 'C3']) },
+        ],
+      }),
     },
     {
       title: 'Polyrhythm vs. Polymetre and Hemiola',
       explanation:
         'Polyrhythm and polymetre are often confused but structurally distinct. Polyrhythm layers different rhythmic groupings within a shared metre — the downbeats still align (3-against-2 within a single bar of 6/8). Polymetre layers different metres simultaneously — one voice in 3/4 against another in 4/4 — so downbeats diverge and realign only at the lowest common multiple (every 12 beats). Hemiola is a specific and historically ubiquitous cross-rhythm: two bars of triple metre (3+3) reinterpreted as three groups of duple (2+2+2), or vice versa in compound time. Hemiola pervades Handel, Brahms, and Latin American music, creating a momentary metric ambiguity that energises cadential and transitional passages.',
       tryThisQuery: 'A harmonic minor scale',
-      tryThisLabel: 'Play in groups of 2, then 3 — feel the cross-rhythm',
+      tryThisLabel: 'Hear ONE-two-three twice, then three long notes across two bars',
+      demo: demonstration('l8u27m5 c1', {
+        tempo: 150, time: '3/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C5', 'G4', 'G4', 'C5', 'G4']),
+            lineBreak(note('q', 'G4')),
+            note('h', 'C5'),
+            note('q', 'C5', { tie: true }),
+            note('q', 'C5'),
+            note('h', 'C5'),
+          ] },
+          { staff: 'bass', events: run('h.', ['C3', 'C3', 'C3', 'C3']) },
+        ],
+      }),
     },
     {
       title: 'Metric Modulation and Additive Rhythm',
       explanation:
         'Metric modulation (Elliott Carter\'s signature technique) uses a shared rhythmic value to pivot between tempos with mathematical precision. If triplet eighth notes in the old tempo become regular eighth notes in the new tempo, the new tempo is exactly 3/2 of the old. Quintuplet-based modulations yield 5:4 ratios; the technique chains to traverse multiple tempos. Additive rhythms build patterns from unequal groupings — 2+2+3, 3+2+2+3 — producing asymmetric metres central to Balkan music (aksak), Bartok, Stravinsky, and progressive rock. Irrational time signatures (e.g., 4/3, 5/6) extend this logic further, specifying tempo relationships rather than traditional beat divisions.',
       tryThisQuery: 'D dorian scale',
-      tryThisLabel: 'Play the Dorian mode — try accenting every 5th note',
+      tryThisLabel: 'Hear 3+3+2 above eight even notes',
+      demo: demonstration('l8u27m5 c2', {
+        tempo: 100, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q.', ['C5', 'C5']), note('q', 'C5')] },
+          { staff: 'bass', events: run('8', ['C3', 'C3', 'C3', 'C3', 'C3', 'C3', 'C3', 'C3']) },
+        ],
+      }),
     },
   ],
   tasks: [

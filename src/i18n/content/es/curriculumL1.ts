@@ -322,7 +322,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'La jerarquía de duraciones',
           explanation:
-            'La música organiza el tiempo mediante una jerarquía de figuras rítmicas. La redonda es la más larga. La blanca dura la mitad. La negra es la mitad de eso — y así sucesivamente hasta las corcheas y semicorcheas. Cada nivel divide por dos: 1 redonda = 2 blancas = 4 negras = 8 corcheas = 16 semicorcheas. Este sistema permite a los músicos escribir cualquier ritmo con precisión.',
+            'Cada figura rítmica dura la mitad que la anterior. La redonda es la más larga. La blanca dura la mitad. La negra es la mitad de eso — y así sucesivamente hasta las corcheas y semicorcheas. Cada nivel divide por dos: 1 redonda = 2 blancas = 4 negras = 8 corcheas = 16 semicorcheas. Este sistema permite a los músicos escribir cualquier ritmo con precisión.',
           tryThisLabel: 'Escucha un compás de cada: redondas, blancas, negras y corcheas',
         },
         {
@@ -497,13 +497,13 @@ const curriculumL1: CurriculumLevelOverlay = {
           title: 'Intervalos melódicos y armónicos',
           explanation:
             'Cuando dos notas suenan una tras otra, el intervalo es melódico — oyes un salto o paso en una melodía. Cuando dos notas suenan al mismo tiempo, el intervalo es armónico — oyes una combinación o choque. El tamaño es el mismo en ambos casos; solo la presentación difiere.',
-          tryThisLabel: 'Escucha 2.as melódicas — paso a paso',
+          tryThisLabel: 'Escucha C y después E: una 3.ª melódica; luego las dos a la vez: una 3.ª armónica',
         },
         {
           title: 'Intervalos en la escala mayor',
           explanation:
             'Cada nota de la escala mayor forma un intervalo específico con la fundamental. A partir de C: C-D es una 2.ª, C-E es una 3.ª, C-F es una 4.ª, C-G es una 5.ª, C-A es una 6.ª, C-B es una 7.ª, C-C es una octava. Estos son los números básicos de los intervalos. Más adelante aprenderás que cada número tiene también una cualidad (mayor, menor, justo) — por ahora, el número es suficiente.',
-          tryThisLabel: 'Observa el Círculo de Quintas — construido sobre intervalos de 5.ª',
+          tryThisLabel: 'Escucha cada intervalo desde C: 2.ª, 3.ª, 4.ª, 5.ª, 6.ª, 7.ª y octava',
         },
       ],
       tasks: [
@@ -542,14 +542,14 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Construir tríadas a partir de cualquier fundamental',
           explanation:
-            'La fórmula funciona a partir de cualquier nota inicial. G mayor = G-B-D. D mayor = D-F#-A. F mayor = F-A-C. Cuenta 4 semitonos por encima de la fundamental para la 3.ª, después 3 semitonos más para la 5.ª (o 7 en total de la fundamental a la 5.ª). El carácter brillante y estable de una tríada mayor proviene de esta combinación específica de intervalos.',
+            'La misma receta, fundamental, 3.ª mayor y 5.ª justa, da un acorde mayor en cualquier nota. G mayor = G-B-D. D mayor = D-F#-A. F mayor = F-A-C. Cuenta 4 semitonos por encima de la fundamental para la 3.ª, después 3 semitonos más para la 5.ª (o 7 en total de la fundamental a la 5.ª). El carácter brillante y estable de una tríada mayor proviene de esta combinación específica de intervalos.',
           tryThisLabel: 'Construye G mayor',
         },
         {
           title: 'El sonido de la tríada mayor',
           explanation:
-            'Toca varias tríadas mayores — C, G, D, F. Todas comparten la misma cualidad brillante, abierta y resuelta, a pesar de comenzar en notas diferentes. Esto ocurre porque todas usan la misma estructura interválica: 3.ª mayor + 3.ª menor (fundamental a 3.ª = 4 semitonos, 3.ª a 5.ª = 3 semitonos). Esa estructura consistente es lo que las hace sonar a todas «mayores».',
-          tryThisLabel: 'Construye F mayor',
+            'Las tríadas mayores de C, G, D y F tienen un sonido en común. Todas comparten la misma cualidad brillante, abierta y resuelta, a pesar de comenzar en notas diferentes. Esto ocurre porque todas usan la misma estructura interválica: 3.ª mayor + 3.ª menor (fundamental a 3.ª = 4 semitonos, 3.ª a 5.ª = 3 semitonos). Esa estructura consistente es lo que las hace sonar a todas «mayores».',
+          tryThisLabel: 'Escucha C → G → D → F: cuatro acordes mayores, el mismo tipo de sonido',
         },
       ],
       tasks: [
@@ -931,7 +931,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         },
         {
           title: 'Fundamental, tercera y quinta',
-          explanation: 'Las tres notas tienen nombre. La fundamental, 1, es la nota del propio acorde y le da su nombre. La tercera, 3, lo hace mayor o menor: es la nota del medio que moviste en la lección anterior. La quinta, 5, es la más aguda de las tres cuando se apilan desde la fundamental.',
+          explanation: 'Las tres notas se llaman fundamental, tercera y quinta. La fundamental, 1, es la nota del propio acorde y le da su nombre. La tercera, 3, lo hace mayor o menor: es la nota del medio que moviste en la lección anterior. La quinta, 5, es la más aguda de las tres cuando se apilan desde la fundamental.',
           tryThisLabel: 'Escucha D mayor: D, F♯ y A',
         },
         {
@@ -1071,7 +1071,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         },
         {
           title: 'F en la tonalidad de G: ♭VII',
-          explanation: 'F mayor es F, A y C. La tonalidad de G tiene F♯, no F, así que F no es uno de sus acordes. Está sobre la 7.ª nota de la tonalidad bajada un semitono, F en lugar de F♯, y es mayor, así que se escribe ♭VII. F mayor es uno de los acordes de G menor, la tonalidad menor con la misma nota de casa, así que F se llama un acorde prestado: prestado de G menor.',
+          explanation: 'F mayor, es decir, F, A y C, aparece a menudo en canciones en G. La tonalidad de G tiene F♯, no F, así que F no es uno de sus acordes. Está sobre la 7.ª nota de la tonalidad bajada un semitono, F en lugar de F♯, y es mayor, así que se escribe ♭VII. F mayor es uno de los acordes de G menor, la tonalidad menor con la misma nota de casa, así que F se llama un acorde prestado: prestado de G menor.',
           tryThisLabel: 'Escucha F: F, A y C, con F en lugar de F♯',
         },
         {

@@ -112,7 +112,7 @@ async function printed(page: Page) {
         objectives: any('[data-section="intro"] li'),
         concepts: Array.from(document.querySelectorAll('section[data-section]'))
           .filter((s) => /^c\d+$/.test(s.getAttribute('data-section')!))
-          .map((s) => shown(s) && shown(s.querySelector('h2')!) && shown(s.querySelector('.learn-concept-text')!)),
+          .map((s) => shown(s) && shown(s.querySelector('h2')!) && Array.from(s.querySelectorAll('.learn-concept-text')).every(shown)),
         staves: Array.from(document.querySelectorAll('[data-testid="inline-try-this"] svg')).filter(shown).length,
         rhythms: Array.from(document.querySelectorAll('[data-testid="rhythm-staff"]')).filter(shown).length,
         songs: document.querySelector('[data-section="songs"]') ? any('[data-section="songs"]') : null,

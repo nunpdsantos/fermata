@@ -23,6 +23,8 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useAppStore } from '../../state/store';
 import { SPRING_BOUNCY } from '../../design/tokens/motion';
 import { accentText } from '../../design/tokens/learnColors';
+import { splitLead } from './lesson/lead';
+import { ReadMore } from './lesson/ReadMore';
 import { InlineTryThis } from './lesson/InlineTryThis';
 import { SectionRail, SectionPicker, type LessonSection } from './lesson/SectionNav';
 import { ResultScreen, type ResultAction } from './lesson/ResultScreen';
@@ -244,13 +246,20 @@ export function ModuleView({
   // failed to load (a run answered then is never resumed under the translation).
   const contentLang = exercises.find((ex) => ex.contentLang)?.contentLang ?? lang;
   const rootRef = useRef<HTMLDivElement>(null);
+  /** The explanations open in full: each by its own "Read more", or by the check's Re-read. */
+  const [reading, setReading] = useState<ReadonlySet<number>>(() => new Set());
+  const read = (i: number) => setReading((was) => {
+    const now = new Set(was);
+    if (!now.delete(i)) now.add(i);
+    return now;
+  });
   const saveCheck = useLearnSessionStore((s) => s.setCheck);
   const saveSection = useLearnSessionStore((s) => s.setSection);
   const savedCheck = useLearnSessionStore((s) => s.check);
 
   // ── Sections (the rail) ───────────────────────────────────────────────────
   const sections = useMemo((): Omit<LessonSection, 'done'>[] => {
-    const out: Omit<LessonSection, 'done'>[] = [{ id: 'intro', label: t('lesson.intro'), marker: '·' }];
+    const out: Omit<LessonSection, 'done'>[] = [{ id: 'intro', label: t('lesson.top'), marker: '·' }];
     // One number per section (audit Q8): the marker shows it, the words are the title; the name keeps both.
     module.concepts.forEach((c, i) => out.push({ id: `c${i}`, label: c.title, name: t('lesson.conceptItem', { n: i + 1, title: c.title }), marker: String(i + 1) }));
     if (songRefs.length > 0) out.push({ id: 'songs', label: t('songRef.title'), marker: '♫' });
@@ -497,6 +506,8 @@ export function ModuleView({
     setResult(null);
     pendingScroll.current = section;
     setCurrentSection(section);
+    // Sent back to read it again: all of it.
+    if (/^c\d+$/.test(section)) setReading((was) => new Set(was).add(Number(section.slice(1))));
     onRunChange?.(false, 'back');
   }, [saveCheck, isReviewMode, onOpenLesson, onRunChange]);
 
@@ -696,7 +707,7 @@ export function ModuleView({
 
           {/* ─── What you'll learn ─────────────────────────────────── */}
           <section data-section="intro" className={`pt-6 max-sm:pt-4 ${sectionClass}`}>
-            <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-2 mb-6 max-sm:mb-1">
               <IconButton
                 onClick={onBack}
                 aria-label={t('common.back')}
@@ -706,7 +717,10 @@ export function ModuleView({
                   </svg>
                 }
               />
+              {/* A phone has room for one step of the path, and "←" to take it. */}
+              <span data-testid="lesson-unit" className="sm:hidden min-w-0 text-ui font-semibold" style={{ color: accentText(accent) }}>{unit.title}</span>
               <LearnBreadcrumb
+                className="max-sm:hidden"
                 accentColor={accent}
                 segments={track ? [
                   { label: t(LEARN_CRUMB), onClick: onBackToLevels },
@@ -730,7 +744,7 @@ export function ModuleView({
               </div>
             </div>
             <div className="flex items-center gap-2 flex-wrap mb-3">
-              <span className="text-caption font-bold uppercase tracking-widest px-2 py-0.5 rounded-full" style={{ color: accentText(accent), backgroundColor: `${accent}18` }}>
+              <span className="max-sm:hidden text-caption font-bold uppercase tracking-widest px-2 py-0.5 rounded-full" style={{ color: accentText(accent), backgroundColor: `${accent}18` }}>
                 {unit.title}
               </span>
               {pairs && (
@@ -744,7 +758,8 @@ export function ModuleView({
             </div>
             <h1 className="mb-1.5 learn-serif" style={{ color: 'var(--text)' }}>{module.title}</h1>
             <p className="text-ui mb-6" style={{ color: 'var(--text-muted)' }}>{module.subtitle}</p>
-            <div className="mb-10 rounded-xl p-4" style={{ backgroundColor: 'var(--card)', border: '1px solid var(--border-subtle)' }}>
+            {/* On paper only: on the screen the line under the title says it. */}
+            <div className="mb-10 rounded-xl p-4 hidden print:block" style={{ backgroundColor: 'var(--card)', border: '1px solid var(--border-subtle)' }}>
               <h2 className="type-label mb-3" style={{ color: accentText(accent) }}>{t('lesson.intro')}</h2>
               <ul className="space-y-2">
                 {module.objectives.map((obj, i) => (
@@ -758,13 +773,18 @@ export function ModuleView({
           </section>
 
           {/* ─── Concepts, each with its Try This in place ─────────────── */}
-          {module.concepts.map((concept, i) => (
-            <section key={i} data-section={`c${i}`} className={`mb-12 ${sectionClass}`}>
-              <h2 className="text-title font-semibold mb-3" style={{ color: 'var(--text)' }}>{concept.title}</h2>
-              <p className="learn-concept-text mb-4" style={{ color: 'var(--text-muted)' }}>{concept.explanation}</p>
-              <InlineTryThis query={concept.tryThisQuery} label={concept.tryThisLabel} rhythm={concept.rhythm} clefs={concept.clefs} descending={concept.descending} demo={concept.demo} names={noStaff} accent={accent} />
+          {module.concepts.map((concept, i) => {
+            const { lead, rest } = splitLead(concept.explanation);
+            return (
+            <section key={i} data-section={`c${i}`} className={`mb-10 ${sectionClass}`}>
+              <h2 className="text-title font-semibold mb-1.5" style={{ color: 'var(--text)' }}>{concept.title}</h2>
+              <p className="learn-concept-text mb-3" style={{ color: 'var(--text)' }}>{lead}</p>
+              <InlineTryThis query={concept.tryThisQuery} label={concept.tryThisLabel} rhythm={concept.rhythm} clefs={concept.clefs} descending={concept.descending} demo={concept.demo} names={noStaff} accent={accent}
+                more={rest && <ReadMore about={concept.title} controls={`rest-${i}`} open={reading.has(i)} onToggle={() => read(i)} />} />
+              {rest && <p id={`rest-${i}`} className={`learn-concept-text ${reading.has(i) ? '' : 'hidden print:block'}`} style={{ color: 'var(--text-muted)' }}>{rest}</p>}
             </section>
-          ))}
+            );
+          })}
 
           {/* ─── Songs ─────────────────────────────────────────────────── */}
           {songRefs.length > 0 && (

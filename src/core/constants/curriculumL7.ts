@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, run, chord, note } from '../utils/demonstration';
+import { demonstration, run, note, chord, rest } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 7, Unit 21: Jazz Harmony (6 modules)
@@ -31,15 +31,15 @@ const l7u21m1: CurriculumModule = {
       title: 'Extensions: 9th, 11th, 13th',
       explanation:
         'Extensions are chord tones beyond the seventh, built by continuing to stack thirds above the octave. The 9th is an octave plus a 2nd, the 11th is an octave plus a 4th, and the 13th is an octave plus a 6th. A chord symbol with 13 implies the 7th, 9th, and 13th are present — the 11th is usually omitted in major and dominant chords because the natural 11th clashes with the major 3rd. Extensions vs. added tones: Cmaj9 implies a 7th; Cadd9 does not. Each extension adds harmonic richness and specificity to the voicing.',
-      tryThisQuery: 'G13',
-      tryThisLabel: 'Hear G13 — extensions stacked to the 13th',
+      tryThisQuery: 'chords: G7 G9 G13',
+      tryThisLabel: 'Hear G7 → G9 → G13: one more layer each time',
     },
     {
       title: 'Alterations: b9, #9, #11, b13',
       explanation:
         'Alterations chromatically modify extensions on dominant chords. b9 darkens the sound, common on V7 resolving to minor. #9 is the "Hendrix chord" with its bluesy bite — actually a minor third above the root, notated as an augmented 9th. #11 replaces the natural 11 for a brighter colour, avoiding the 3rd/11 clash. b13 creates a tense altered dominant sound, enharmonic with #5. These alterations give jazz musicians precise control over colour and tension on any dominant chord.',
-      tryThisQuery: 'C7b9',
-      tryThisLabel: 'Build C7b9 — darkened dominant resolving to minor',
+      tryThisQuery: 'chords: C7b9 Fm',
+      tryThisLabel: 'Hear C7b9 → Fm: the D♭ falls to C',
     },
   ],
   tasks: [
@@ -91,15 +91,15 @@ const l7u21m2: CurriculumModule = {
       title: 'The Alt Chord: Maximum Chromatic Tension',
       explanation:
         'C7alt is a dominant 7th (C, E, Bb) with an altered 5th, an altered 9th, or both. Four alterations are available: b9, #9, #11 (enharmonic with b5), and b13 (enharmonic with #5). A voicing needs one or more of them over the shell: C, E and Bb with D# (#9) and Ab (b13) is already a C7alt. The app\'s C7alt plays all four at once, the maximum chromatic tension possible before resolution — every non-shell tone is chromatically displaced. The alt chord pairs with the altered scale, which holds all four: it is mode 7 of melodic minor a half step above the root (C altered = Db melodic minor). This is the go-to dominant sound for resolving to minor chords in jazz.',
-      tryThisQuery: 'C7alt',
-      tryThisLabel: 'Build C7alt — here with all four alterations',
+      tryThisQuery: 'chords: C7alt Fm',
+      tryThisLabel: 'Hear C7alt → Fm: all that tension lets go',
     },
     {
       title: 'Suspended Dominants: 7sus4',
       explanation:
         'The 7sus4 chord replaces the 3rd with a 4th in a dominant 7th, creating an open, unresolved sound. C7sus4 contains C-F-G-Bb — no E, so no major/minor identity. In jazz, 7sus4 functions as a pre-resolution voicing: the sus4 resolves to the 3rd, then the entire chord resolves to I. The 7sus4 also serves as an open, modal-sounding chord: a 9sus chord built a perfect 4th above (a 5th below) the root of the ii chord — that is, on V — fuses ii and V into one sound: G9sus4 (G-C-D-F-A) is Dm7 over a G bass (Dm7/G), often written F/G, and can stand in for Dm7-G7. Sus2 works similarly, replacing the 3rd with a 2nd for a bright, open quality.',
-      tryThisQuery: 'G7sus4',
-      tryThisLabel: 'Hear G7sus4 — suspended dominant, no 3rd',
+      tryThisQuery: 'chords: G7sus4 G7 C',
+      tryThisLabel: 'Hear G7sus4 → G7 → C: the 4th falls to the 3rd, then home',
     },
   ],
   tasks: [
@@ -139,22 +139,22 @@ const l7u21m3: CurriculumModule = {
       title: 'Major ii-V-I',
       explanation:
         'The ii-V-I is the foundational unit of jazz harmony. In C major: Dm7-G7-Cmaj7. The ii chord (Dm7) acts as a pre-dominant, setting up the V7 (G7) whose tritone (B-F) creates maximum tension, resolving to Cmaj7. The voice leading is remarkably smooth: the 3rd of ii (F) becomes the 7th of V, the 7th of ii (C) steps down to the 3rd of V (B), and the tritone of V resolves inwards to the root and 3rd of I. This three-chord unit drives virtually every jazz standard.',
-      tryThisQuery: 'Dm7',
-      tryThisLabel: 'Start the ii-V-I: play Dm7 (ii in C)',
+      tryThisQuery: 'chords: Dm7 G7 Cmaj7',
+      tryThisLabel: 'Hear Dm7 → G7 → Cmaj7: ii-V-I in C major',
     },
     {
       title: 'Minor ii-V-i',
       explanation:
         'The minor ii-V-i uses the half-diminished ii and an altered dominant V. In C minor: Dm7b5-G7b9-Cm7. The Dm7b5 (half-diminished) has a darker pre-dominant colour than the minor 7th used in major. The G7b9 adds the b9 (Ab) — the dark, tense alteration that pulls towards a minor resolution. The b9 is the b6 of the target minor key, which is why it sounds "right" resolving to minor. Many jazz musicians use G7alt instead of G7b9 for even more chromatic tension.',
-      tryThisQuery: 'Dm7b5',
-      tryThisLabel: 'Build Dm7b5 — the half-diminished ii for minor',
+      tryThisQuery: 'chords: Dm7b5 G7b9 Cm7',
+      tryThisLabel: 'Hear Dm7b5 → G7b9 → Cm7: ii-V-i in C minor',
     },
     {
       title: 'Related ii-V Pairs',
       explanation:
         'Every dominant 7th chord can be preceded by its related ii chord — the minor 7th built a perfect 4th below the dominant root (or a 5th above). This "prepares" the dominant and creates smoother voice leading. If a song has E7 resolving somewhere, you can insert Bm7 before it: Bm7-E7 is a ii-V pair. Jazz musicians chain these pairs across key centres: Bm7-E7-Am7-D7-Gmaj7 is a chain of ii-V pairs cascading through the cycle of fifths, each pair targeting the next key.',
-      tryThisQuery: 'G7',
-      tryThisLabel: 'Hear G7 — the V of the ii-V-I in C',
+      tryThisQuery: 'chords: Bm7 E7 Am7 D7 Gmaj7',
+      tryThisLabel: 'Hear Bm7 → E7 → Am7 → D7 → Gmaj7: each pair leads to the next',
     },
   ],
   tasks: [
@@ -194,22 +194,22 @@ const l7u21m4: CurriculumModule = {
       title: 'The Tritone Substitution',
       explanation:
         'Replace any dominant 7th chord with the dominant 7th a tritone away. G7 resolving to C becomes Db7 resolving to C. This works because G7 and Db7 share the same tritone interval (B-F enharmonic to Cb-F) — the 3rd of G7 (B) becomes the 7th of Db7, and vice versa. This guide-tone swap means the pair of notes that drives the resolution stays intact. The root and fifth change, but the tritone engine stays intact. The resulting chromatic bass motion (Db down to C) is smoother than the cycle-of-fifths motion (G to C), creating a sophisticated half-step descent.',
-      tryThisQuery: 'Db7',
-      tryThisLabel: 'Hear Db7 — the tritone sub of G7',
+      tryThisQuery: 'chords: Dm7 Db7 Cmaj7',
+      tryThisLabel: 'Hear Dm7 → Db7 → Cmaj7: the bass slides down by half steps',
     },
     {
       title: 'Tritone Sub with Related ii',
       explanation:
         'Adding the related ii of the substituted dominant creates an even richer chromatic line. The ii of Db7 is Abm7, so the full tritone-sub ii-V-I is: Abm7-Db7-Cmaj7. Its bass moves Ab-Db-C: Abm7 to Db7 keeps the ii-V root motion (up a 4th), and only the final Db to C is a chromatic half step. Compare this with the original: Dm7-G7-Cmaj7 (bass: D-G-C). For a fully chromatic bass, keep the original ii and substitute only the V: Dm7-Db7-Cmaj7 (bass: D-Db-C). Jazz arrangers frequently mix both approaches in the same piece.',
-      tryThisQuery: 'Abm7',
-      tryThisLabel: 'Build Abm7 — the related ii of the tritone sub',
+      tryThisQuery: 'chords: Abm7 Db7 Cmaj7',
+      tryThisLabel: 'Hear Abm7 → Db7 → Cmaj7: a ii–V from another key lands on C',
     },
     {
       title: 'The Back-Door Dominant',
       explanation:
         'The back-door dominant (bVII7-I) approaches the tonic from a whole step below instead of a fifth above. In C: Bb7-Cmaj7. The 3rd of Bb7 (D) resolves up to the 3rd of Cmaj7 (E), and the 7th of Bb7 (Ab) resolves down to the 5th of Cmaj7 (G). This creates a surprising, warm resolution that avoids the expected V7-I cadence. Common in jazz standards and bossa nova, the back-door dominant is best understood as borrowed from the parallel minor — it is the dominant of bIII (Eb), arriving instead at I. Its guide tones (D and Ab) are shared with the altered home dominant (G7b9), which is why Bb7 pulls so convincingly to C: D rises a whole step to E, and Ab falls a half step to G as an upper leading tone.',
-      tryThisQuery: 'Bb7',
-      tryThisLabel: 'Hear Bb7 — the back-door dominant in C',
+      tryThisQuery: 'chords: Fm7 Bb7 Cmaj7',
+      tryThisLabel: 'Hear Fm7 → Bb7 → Cmaj7: in by the back door',
     },
   ],
   tasks: [
@@ -249,8 +249,8 @@ const l7u21m5: CurriculumModule = {
       title: 'The 12-Bar Blues',
       explanation:
         'The 12-bar blues is the most played form in jazz and popular music. It is built on three dominant 7th chords: I7 for four bars, IV7 for two, I7 for two, then V7-IV7-I7-V7 for the final four. In C: C7-C7-C7-C7 / F7-F7-C7-C7 / G7-F7-C7-G7. In classical theory, only V should be dominant, but in blues EVERY chord is dominant. That pervasive dominant tension — tritones everywhere, nothing fully resolved — IS the blues sound. Over these changes players improvise with the minor pentatonic scale (1 ♭3 4 5 ♭7: C Eb F G Bb in C) and the blues scale, which adds the ♭5 blue note between the 4th and the 5th (C Eb F Gb G Bb). Every jazz musician must navigate this form in all 12 keys.',
-      tryThisQuery: 'C7',
-      tryThisLabel: 'Hear C7 — the tonic chord of C blues',
+      tryThisQuery: 'chords: C7 C7 C7 C7 F7 F7 C7 C7 G7 F7 C7 G7',
+      tryThisLabel: 'Hear the twelve bars in C, one chord for each bar',
     },
     {
       title: 'Jazz Blues',
@@ -264,8 +264,8 @@ const l7u21m5: CurriculumModule = {
       title: 'Minor Blues',
       explanation:
         'Minor blues substitutes minor 7th chords for the dominant I and IV, creating a darker, more melancholic feel. A standard minor blues in C: Cm7-Cm7-Cm7-Cm7 / Fm7-Fm7-Cm7-Cm7 / Ab7-G7-Cm7-G7. The bVI7 (Ab7) replaces V7 in bar 9, creating a chromatic approach to V7 (G7) in bar 10. The minor blues is the foundation of hard bop and soul jazz. The overall mood is heavier and more introspective than the major blues.',
-      tryThisQuery: 'Cm7',
-      tryThisLabel: 'Hear Cm7 — the tonic of C minor blues',
+      tryThisQuery: 'chords: Cm7 Cm7 Cm7 Cm7 Fm7 Fm7 Cm7 Cm7 Ab7 G7 Cm7 G7',
+      tryThisLabel: 'Hear the twelve bars of a minor blues in C, one chord for each bar',
     },
   ],
   tasks: [
@@ -305,22 +305,22 @@ const l7u21m6: CurriculumModule = {
       title: 'Rhythm Changes',
       explanation:
         'Rhythm changes, derived from Gershwin, is one of the two most common jazz forms (the other being the blues). It is a 32-bar AABA structure. The A sections use a turnaround-based progression: I-vi-ii-V in Bb major becomes Bbmaj7-Gm7-Cm7-F7. The bridge (B section) cycles through dominants a fourth apart: D7-G7-C7-F7 (III7-VI7-II7-V7). This bridge is one of the great improvisational challenges — four different key areas in eight bars. Hundreds of jazz compositions use rhythm changes as their harmonic foundation.',
-      tryThisQuery: 'Bbmaj7',
-      tryThisLabel: 'Build Bbmaj7 — the tonic of rhythm changes',
+      tryThisQuery: 'chords: Bbmaj7 Gm7 Cm7 F7',
+      tryThisLabel: 'Hear the chords that open rhythm changes: Bbmaj7 → Gm7 → Cm7 → F7',
     },
     {
       title: 'Turnaround Patterns',
       explanation:
         'A turnaround is a short progression (usually two bars) at the end of a section that circles back to the beginning. The basic turnaround is I-vi-ii-V: in C, Cmaj7-Am7-Dm7-G7. Variants include the chromatic turnaround (I-bIII7-bVI7-bII7: Cmaj7-Eb7-Ab7-Db7) where every chord is a tritone sub, and the diminished approach (I-#Io7-ii-V: Cmaj7-C#dim7-Dm7-G7) where the diminished chord provides a chromatic bass connection. Each turnaround creates a satisfying sense of harmonic circularity.',
-      tryThisQuery: 'Am7',
-      tryThisLabel: 'Hear Am7 — the vi in a C turnaround',
+      tryThisQuery: 'chords: Cmaj7 Am7 Dm7 G7 Cmaj7',
+      tryThisLabel: 'Hear Cmaj7 → Am7 → Dm7 → G7, and back to the start',
     },
     {
       title: 'The Cycle of Dominants',
       explanation:
         'The bridge of rhythm changes uses a cycle of dominant 7th chords moving in fourths: D7-G7-C7-F7 in Bb. Each dominant resolves to the next as if it were a V-I, but the "I" is itself a dominant chord, so the resolution is perpetually deferred. This creates forward momentum without ever landing on a stable tonic. The cycle of dominants appears throughout jazz — in bridges, intros, and transitional passages. Each dominant chord implies its own key centre briefly, making it a rich arena for improvisation.',
-      tryThisQuery: 'D7',
-      tryThisLabel: 'Build D7 — the first dominant in the bridge cycle',
+      tryThisQuery: 'chords: D7 G7 C7 F7 Bb',
+      tryThisLabel: 'Hear the bridge: D7 → G7 → C7 → F7, which lands on Bb',
     },
   ],
   tasks: [
@@ -429,21 +429,28 @@ const l7u22m2: CurriculumModule = {
       explanation:
         'Upper-structure voicing places a simple triad in the upper register over a bass note and guide tones below. The triad creates specific extensions without spelling out each note individually. A D major triad over a C7 bass yields C13#11 — the D, F#, and A become the 9th, #11th, and 13th. An Eb major triad over C7 produces C7(#9). An Ab major triad over C7 produces C7(#9,b13). A Gb (F#) major triad over C7 produces C7(b9,#11) — the tritone-sub sound, since Gb7 is the tritone sub of C7. The upper triad is chosen for the extensions it generates, not for its own identity. This technique allows jazz pianists and arrangers to voice complex chords with simple shapes. (See Mark Levine, The Jazz Piano Book, 1989, ch. 14, "Upper Structures".)',
       tryThisQuery: 'C13#11',
-      tryThisLabel: 'Build C13#11 — the sound of a D major triad over C7',
+      tryThisLabel: 'Hear C, E and B♭, then a D major chord on top',
+      demo: demonstration('l7u22m2 c0', {
+        tempo: 60, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [rest('h'), chord('h', ['D4', 'F#4', 'A4'])] },
+          { staff: 'bass', events: [chord('w', ['C3', 'E3', 'Bb3'])] },
+        ],
+      }),
     },
     {
       title: 'Reharmonisation Principles',
       explanation:
         'Reharmonisation replaces the original chords of a melody with different chords that still support the melody notes. The melody notes become different extensions of the new chords. Basic techniques: substitute chords within the same function (iii for I, vi for IV), add secondary dominants before target chords, insert tritone substitutions, use passing diminished chords between diatonic chords, and apply chromatic bass motion. Every reharmonisation must preserve the melody — the melody note must be a chord tone or acceptable extension of the new chord.',
-      tryThisQuery: 'Em7',
-      tryThisLabel: 'Build Em7 — a iii that can substitute for Cmaj7',
+      tryThisQuery: 'chords: C F G C Em7 Am7 G7 C',
+      tryThisLabel: 'Hear C → F → G → C, then Em7 and Am7 in the place of C and F',
     },
     {
       title: 'Chromatic Bass Lines and Passing Chords',
       explanation:
         'One of the most powerful reharmonisation tools is creating a chromatic bass line by inserting passing chords. Between C and Dm, insert C#dim7 — the bass walks C-C#-D. Between F and C/G, insert F#dim7 — the bass walks F-F#-G. Diminished 7th chords are the most versatile passing chords because every diminished chord is enharmonically equivalent to three others (due to symmetric construction), so they connect to multiple destinations. Combined with tritone subs and secondary dominants, chromatic bass motion transforms simple diatonic progressions into rich jazz harmony.',
-      tryThisQuery: 'C#dim7',
-      tryThisLabel: 'Hear C#dim7 — a chromatic passing chord',
+      tryThisQuery: 'chords: C C#dim7 Dm7 G7',
+      tryThisLabel: 'Hear C → C#dim7 → Dm7 → G7: the bass climbs C–C♯–D',
     },
   ],
   tasks: [
@@ -484,22 +491,22 @@ const l7u22m3: CurriculumModule = {
       title: 'The Giant Steps Matrix',
       explanation:
         'John Coltrane devised chord progressions that cycle through three major key centres separated by major thirds, dividing the octave into three equal parts. The Giant Steps progression: Bmaj7-D7-Gmaj7-Bb7-Ebmaj7-F#7-Bmaj7, touching keys B, G, and Eb (abbreviated — the full tune interleaves ii7 chords such as Am7-D7). Each key centre is approached by its V7 chord. The result is extremely rapid harmonic rhythm that demands thinking in three keys simultaneously — one of the great challenges in jazz improvisation and a summit of chord-scale mastery.',
-      tryThisQuery: 'Bmaj7',
-      tryThisLabel: 'Start on Bmaj7 — the first key centre',
+      tryThisQuery: 'chords: Bmaj7 D7 Gmaj7 Bb7 Ebmaj7',
+      tryThisLabel: 'Hear Bmaj7 → D7 → Gmaj7 → Bb7 → Ebmaj7: three homes, a major 3rd apart',
     },
     {
       title: 'Constant Structure',
       explanation:
         'Constant structure moves the same chord quality chromatically or by some interval pattern regardless of key. Cmaj7-Dbmaj7-Dmaj7-Ebmaj7 (ascending major sevenths) creates parallel voice leading (planing) with a modern jazz colour. This technique abandons functional harmony entirely — there is no key, only motion. Wayne Shorter and Herbie Hancock used constant structure extensively. It is related to Coltrane changes in that both treat chord movement as geometric patterns rather than functional progressions.',
-      tryThisQuery: 'Dbmaj7',
-      tryThisLabel: 'Hear Dbmaj7 — constant structure in motion',
+      tryThisQuery: 'chords: Cmaj7 Dbmaj7 Dmaj7 Ebmaj7',
+      tryThisLabel: 'Hear one chord shape climb by half steps: Cmaj7 → Dbmaj7 → Dmaj7 → Ebmaj7',
     },
     {
       title: 'Three-Key-Centre Improvisation',
       explanation:
         'Improvising over Coltrane changes requires thinking in three keys simultaneously at high tempo. The standard approach: play the major scale (or pentatonic) of each key centre for the duration of that chord, switching instantly when the harmony moves. More advanced approaches use enclosures, digital patterns (1235, 1357), and superimposed pentatonics. The difficulty lies in the speed of harmonic rhythm — each key centre may last only two beats. This is the Everest of jazz improvisation, requiring total command of all 12 keys.',
-      tryThisQuery: 'Gmaj7',
-      tryThisLabel: 'Hear Gmaj7 — the second key centre',
+      tryThisQuery: 'chords: Bmaj7 Gmaj7 Ebmaj7 Bmaj7',
+      tryThisLabel: 'Hear the three home chords alone, and round again: Bmaj7 → Gmaj7 → Ebmaj7 → Bmaj7',
     },
   ],
   tasks: [
@@ -553,8 +560,8 @@ const l7u22m4: CurriculumModule = {
       title: 'Modal Chord Progressions',
       explanation:
         'Each mode supports specific chord movements that reinforce its colour. Dorian\'s defining colour chord is the major IV over an i tonic — the raised 6th lives in it (Dm-G-Dm); ii and bVII serve as secondary colours. Phrygian centres on i and bII — the bII is a half step above the tonic, the signature Phrygian sound (Em-F-Em). Lydian\'s defining colour chord is the major II over a I tonic — the raised 4th lives in it (C-D-C); vii shares that raised 4th as a secondary colour. Mixolydian leans on I and bVII — the lowered 7th sits in the bVII chord (G-F-Dm-G). Avoid any chord that implies dominant-tonic resolution.',
-      tryThisQuery: 'G mixolydian',
-      tryThisLabel: 'See G Mixolydian — bVII is the key chord',
+      tryThisQuery: 'chords: Dm G Dm Em F Em',
+      tryThisLabel: 'Hear Dorian, Dm → G → Dm, then Phrygian, Em → F → Em',
     },
   ],
   tasks: [
@@ -619,7 +626,14 @@ const l7u22m5: CurriculumModule = {
       explanation:
         'Quintal voicings stack perfect fifths: D-A-E-B. Inverting a fourth gives a fifth, so quintal voicings are quartal voicings turned upside down: the fourths of D-G-C-F become the fifths of F-C-G-D. The sound is spacious, open, and orchestral. Quintal voicings appear in 20th-century classical music (Bartok, Hindemith) and in modal jazz. The wide intervals create transparency — each note has room to resonate. Combined with a bass pedal, quintal voicings suggest modality without committing to any specific chord quality.',
       tryThisQuery: 'D5',
-      tryThisLabel: 'Hear a D power chord — the simplest fifth stack',
+      tryThisLabel: 'Hear D, A, E and B together: three 5ths stacked up',
+      demo: demonstration('l7u22m5 c1', {
+        tempo: 60,
+        voices: [
+          { staff: 'treble', events: [chord('w', ['E4', 'B4'])] },
+          { staff: 'bass', events: [chord('w', ['D3', 'A3'])] },
+        ],
+      }),
     },
     {
       title: 'Pedal Points and Drones',
@@ -689,22 +703,22 @@ const l7u23m1: CurriculumModule = {
       title: 'Common Pop Progressions',
       explanation:
         'Pop music relies on a small set of chord loops with distinct emotional signatures. The I-V-vi-IV "Axis" progression feels uplifting and anthemic. Its rotation vi-IV-I-V ("Sensitive") feels emotional and modern. I-bVII-IV produces a Mixolydian, bluesy rock feel. The i-bVII-bVI-V "Andalusian" cadence — a stepwise descending bass from tonic to dominant, straight out of flamenco — sounds dark and cinematic. I-vi-IV-V is the classic 50s progression, nostalgic and warm. These loops repeat through entire sections — harmonic variation comes from melody, production, and arrangement rather than chord changes.',
-      tryThisQuery: 'C major chord',
-      tryThisLabel: 'Start the I chord of a pop progression in C',
+      tryThisQuery: 'chords: C G Am F',
+      tryThisLabel: 'Hear C → G → Am → F: I–V–vi–IV',
     },
     {
       title: 'Nashville Numbers and Loop Harmony',
       explanation:
         'The Nashville Number System simplifies Roman numerals for session musicians: plain numbers for major chords (1, 4, 5), a dash for minor (2-, 6-), superscript 7 for seventh chords. The key is stated once at the top of the chart, and everything else is relative — "1 5 6- 4" in the key of G means G-D-Em-C. This allows instant transposition: change the key declaration and play the same numbers. Modern pop builds on 2-4 chord loops that repeat through an entire section. The loop provides harmonic stability; all variation happens in the layers above it.',
-      tryThisQuery: 'Am',
-      tryThisLabel: 'Am is the vi in C — the emotional centre of pop',
+      tryThisQuery: 'chords: G D Em C',
+      tryThisLabel: 'Hear 1 5 6- 4 in the key of G: G → D → Em → C',
     },
     {
       title: 'Loop Rotations and Emotional Shifts',
       explanation:
         'The same four chords produce different emotional effects depending on which chord starts the loop. I-V-vi-IV starting on I feels triumphant and resolved. vi-IV-I-V starting on vi feels vulnerable and yearning. IV-I-V-vi (starting on IV) creates a sense of aspiration. The starting chord defines where the emotional "home" sits within the loop. In pop production, the starting chord often aligns with the vocal melody hook, reinforcing the emotional shape of the lyric.',
-      tryThisQuery: 'F major chord',
-      tryThisLabel: 'Build F — the IV chord that drives pop resolution',
+      tryThisQuery: 'chords: C G Am F Am F C G',
+      tryThisLabel: 'Hear the same four chords start on C, then on Am',
     },
   ],
   tasks: [
@@ -744,22 +758,22 @@ const l7u23m2: CurriculumModule = {
       title: 'Modal Mixture in Pop',
       explanation:
         'Borrowed chords from the parallel minor appear constantly in pop and rock. Minor iv replacing major IV creates the "heartbreak" sound — Fm in a C major song instantly shifts the mood to bittersweet. The b6 scale degree (Ab in C) is doing the emotional work, pulling the bright major sound towards minor darkness without fully committing. bVI and bVII are rock and cinematic staples: the progression bVI-bVII-I (Ab-Bb-C in C) is the "Mario cadence," a hallmark of 80s rock with its triumphant ascending bass.',
-      tryThisQuery: 'Fm',
-      tryThisLabel: 'Hear Fm — borrowed iv in C major',
+      tryThisQuery: 'chords: Ab Bb C',
+      tryThisLabel: 'Hear Ab → Bb → C: bVI–bVII–I, a rock ending',
     },
     {
       title: 'Chromatic Mediants in Film and Pop',
       explanation:
         'Chromatic mediants are chords whose roots are a major or minor third apart and which share zero or one common tones. C major to Ab major (down a major 3rd) creates a sudden darkening — used in film scores for mystery or foreboding. C major to E major (up a major 3rd) brightens dramatically — the "wonder" sound in fantasy film scores. These shifts work because the ear expects diatonic relationships; the chromatic mediant is close enough to be related but far enough to surprise. Pop uses them as surprise chord changes between sections.',
-      tryThisQuery: 'Ab major chord',
-      tryThisLabel: 'Hear Ab major — the bVI chromatic mediant in C',
+      tryThisQuery: 'chords: C Ab C Eb C',
+      tryThisLabel: 'Hear C → Ab and C → Eb: a 3rd away each time',
     },
     {
       title: 'Direct Modulation and Truck Driver Key Changes',
       explanation:
         'Direct modulation shifts the key abruptly — no pivot chord, no preparation. The most common form is the "truck driver modulation": the final chorus jumps up a half step (or whole step) for a burst of energy. This works through sheer novelty — the sudden brightness of a higher key registers as emotional escalation. More sophisticated direct modulations use chromatic mediants: a verse in C major jumping to the bridge in Ab major creates a dramatic mood shift without any transition chords.',
-      tryThisQuery: 'Db major chord',
-      tryThisLabel: 'Hear Db — a half-step-up key change destination from C',
+      tryThisQuery: 'chords: C F G C Db Gb Ab Db',
+      tryThisLabel: 'Hear the loop in C, then all of it a half step higher',
     },
   ],
   tasks: [
@@ -798,7 +812,7 @@ const l7u23m3: CurriculumModule = {
     {
       title: 'The Melodic Minor Parent Scale',
       explanation:
-        'In jazz, this ascending form is used in both directions. Explore labels its up-and-down practice as classical melodic minor, whose descent uses natural minor. The ascending melodic minor scale raises both the 6th and 7th of natural minor, creating a scale with a minor 3rd but major 6th and 7th. Its interval pattern (W-H-W-W-W-W-H) generates seven modes, each with a distinct character and jazz application. Mode 1 (jazz minor itself) pairs with minor-major 7th chords — the m(maj7) sound. Like the modes of the major scale, the seven modes of one melodic minor scale all share its notes; each still has its own chromatic colour, which makes them essential for navigating altered jazz harmony.',
+        'Raise the 6th and 7th of natural minor and you have melodic minor; jazz keeps them raised on the way down too. Explore labels its up-and-down practice as classical melodic minor, whose descent uses natural minor. The ascending melodic minor scale raises both the 6th and 7th of natural minor, creating a scale with a minor 3rd but major 6th and 7th. Its interval pattern (W-H-W-W-W-W-H) generates seven modes, each with a distinct character and jazz application. Mode 1 (jazz minor itself) pairs with minor-major 7th chords — the m(maj7) sound. Like the modes of the major scale, the seven modes of one melodic minor scale all share its notes; each still has its own chromatic colour, which makes them essential for navigating altered jazz harmony.',
       tryThisQuery: 'C melodic minor',
       tryThisLabel: 'See C melodic minor — the parent of 7 modes',
     },
@@ -922,8 +936,8 @@ const l7u23m5: CurriculumModule = {
       title: 'Suspended and Added-Tone Chords',
       explanation:
         'Suspended chords replace the 3rd with a 2nd (sus2) or 4th (sus4), removing the major/minor identity and creating an open, unresolved sound. The 7sus4 is a dominant 7th with a suspended 4th — common in jazz as a pre-resolution voicing. Added-tone chords keep the 3rd and add a tone without implying a 7th: Cadd9 has root, 3rd, 5th, and 9th but no 7th. The 6/9 chord (C6/9) adds both a 6th and 9th to a triad — a rich, stable jazz voicing that functions as an alternative tonic to maj7.',
-      tryThisQuery: 'C7sus4',
-      tryThisLabel: 'Hear C7sus4 — the suspended dominant',
+      tryThisQuery: 'chords: Csus2 C Csus4 C',
+      tryThisLabel: 'Hear Csus2 → C, then Csus4 → C: the 3rd comes back',
     },
     {
       title: 'Special Structures: Quartal, Power, and Beyond',

@@ -132,7 +132,7 @@ const curriculumL2: CurriculumLevelOverlay = {
         {
           title: 'Los siete nombres de los grados de la escala',
           explanation:
-            'Cada grado de la escala tiene un nombre funcional: 1=Tónica (reposo), 2=Supertónica (por encima de la tónica), 3=Mediante (punto medio entre tónica y dominante), 4=Subdominante (la «dominante inferior» — una 5.ª por debajo de la tónica, igual que la dominante está una 5.ª por encima), 5=Dominante (crea tensión hacia la tónica), 6=Submediante (la «mediante inferior» — a medio camino entre la tónica y la subdominante que está por debajo), 7=Sensible (un semitono por debajo de la tónica, la atracción más fuerte hacia casa).',
+            'Cada grado de la escala tiene una función: la tónica es la casa y la dominante tira de vuelta hacia ella. Cada grado de la escala tiene un nombre funcional: 1=Tónica (reposo), 2=Supertónica (por encima de la tónica), 3=Mediante (punto medio entre tónica y dominante), 4=Subdominante (la «dominante inferior» — una 5.ª por debajo de la tónica, igual que la dominante está una 5.ª por encima), 5=Dominante (crea tensión hacia la tónica), 6=Submediante (la «mediante inferior» — a medio camino entre la tónica y la subdominante que está por debajo), 7=Sensible (un semitono por debajo de la tónica, la atracción más fuerte hacia casa).',
           tryThisLabel: 'Observa los siete grados de C mayor',
         },
         {
@@ -183,8 +183,8 @@ const curriculumL2: CurriculumLevelOverlay = {
         {
           title: 'Carácter mayor vs. menor',
           explanation:
-            'Toca la escala de C mayor y después la escala de C menor. La escala menor suena más sombría, más emocional — oyes la diferencia instantáneamente. La diferencia proviene de tres grados descendidos: el 3.º, 6.º y 7.º están cada uno un semitono más bajo que en la escala mayor. Estas tres alteraciones transforman brillante y resuelto en sombrío e introspectivo.',
-          tryThisLabel: 'Compara C menor con C mayor',
+            'La escala menor es la mayor con tres notas más bajas: la 3.ª, la 6.ª y la 7.ª. La escala menor suena más sombría, más emocional — oyes la diferencia instantáneamente. La diferencia proviene de tres grados descendidos: el 3.º, 6.º y 7.º están cada uno un semitono más bajo que en la escala mayor. Estas tres alteraciones transforman brillante y resuelto en sombrío e introspectivo.',
+          tryThisLabel: 'Escucha C mayor y después C menor: la 3.ª, la 6.ª y la 7.ª son más bajas',
         },
       ],
       tasks: [
@@ -229,7 +229,7 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Tres formas, tres propósitos',
           explanation:
             'La escala menor natural es pura y folclórica, pero su acorde v menor carece de poder de resolución. La escala menor armónica da un acorde V mayor con sensible — esencial para cadencias fuertes. La escala menor melódica suaviza la 2.ª aumentada incómoda para melodías vocales e instrumentales. Los compositores eligen entre las formas según lo que la música necesita en cada momento.',
-          tryThisLabel: 'Construye E menor natural',
+          tryThisLabel: 'Escucha la parte alta de las tres: E–F–G–A, E–F–G♯–A y E–F♯–G♯–A',
         },
       ],
       tasks: [
@@ -262,13 +262,13 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Tonalidades relativas',
           explanation:
             'Las tonalidades relativas comparten la misma armadura de clave pero tienen tónicas diferentes. Para encontrar la relativa menor de una tonalidad mayor, ve al 6.º grado. C mayor → A menor. G mayor → E menor. Para encontrar la relativa mayor, ve al 3.er grado de la escala menor. Así, A menor → C mayor. El Círculo de Quintas muestra ambas: tonalidades mayores en el anillo exterior, sus relativas menores en el anillo interior.',
-          tryThisLabel: 'Observa las tonalidades relativas en el Círculo',
+          tryThisLabel: 'Escucha C mayor y después A menor: las mismas siete notas, otra casa',
         },
         {
           title: 'Tonalidades homónimas',
           explanation:
             'Las tonalidades homónimas comparten la misma fundamental pero tienen cualidades diferentes. C mayor y C menor son homónimas: C menor es la homónima menor de C mayor, y C mayor es la homónima mayor de C menor. Comparten la nota tónica pero difieren en el 3.er, 6.º y 7.º grados. La relación entre tonalidades homónimas se vuelve crítica más adelante en la mezcla modal — tomar prestados acordes de la tonalidad homónima para añadir color.',
-          tryThisLabel: 'Compara C menor con C mayor',
+          tryThisLabel: 'Escucha C → Cm: la misma fundamental, otro color',
         },
       ],
       tasks: [
@@ -370,20 +370,20 @@ const curriculumL2: CurriculumLevelOverlay = {
         {
           title: 'El sistema de cualidades',
           explanation:
-            'En el Nivel 1, mediste intervalos por número: una 3.ª, una 5.ª. Ahora añade la cualidad — que refina el número con un carácter preciso. Los intervalos justos (unísono, 4.ª, 5.ª, octava) ocurren naturalmente entre la tónica y los grados 1, 4, 5 y 8 de la escala. Los intervalos mayores (2.ª, 3.ª, 6.ª, 7.ª) ocurren entre la tónica y los grados superiores en una escala mayor. Los intervalos menores son un semitono más pequeños que los mayores.',
-          tryThisLabel: 'Observa todos los intervalos de la escala mayor desde C',
+            'El número no basta: C–E y C–E♭ son ambas 3.ªs y suenan distintas. Ahora añade la cualidad — que refina el número con un carácter preciso. Los intervalos justos (unísono, 4.ª, 5.ª, octava) ocurren naturalmente entre la tónica y los grados 1, 4, 5 y 8 de la escala. Los intervalos mayores (2.ª, 3.ª, 6.ª, 7.ª) ocurren entre la tónica y los grados superiores en una escala mayor. Los intervalos menores son un semitono más pequeños que los mayores.',
+          tryThisLabel: 'Escucha dos 3.ªs desde C: C–E es mayor, C–E♭ es menor',
         },
         {
           title: 'Cómo determinar la cualidad',
           explanation:
-            'Método: (1) Cuenta los nombres de las notas para obtener el número del intervalo. (2) Cuenta los semitonos. (3) Compara con la escala mayor: si la nota superior pertenece a la escala mayor de la nota inferior, es mayor (para 2, 3, 6, 7) o justo (para 1, 4, 5, 8). (4) Un semitono más pequeño que mayor = menor.',
-          tryThisLabel: 'Escucha una 3.ª menor en C menor',
+            'Cuenta las letras para saber el número y después los semitonos para saber la cualidad. Método: (1) Cuenta los nombres de las notas para obtener el número del intervalo. (2) Cuenta los semitonos. (3) Compara con la escala mayor: si la nota superior pertenece a la escala mayor de la nota inferior, es mayor (para 2, 3, 6, 7) o justo (para 1, 4, 5, 8). (4) Un semitono más pequeño que mayor = menor.',
+          tryThisLabel: 'Cuenta tres semitonos desde C hasta E♭: una 3.ª menor',
         },
         {
           title: 'Escuchar la diferencia',
           explanation:
             'Los intervalos justos suenan «abiertos» y «huecos» — estables y fuertes. Los intervalos mayores suenan brillantes y amplios. Los intervalos menores son un semitono más estrechos y suenan más sombríos, más emocionales. Toca C a E (3.ª mayor) y después C a Eb (3.ª menor) — la diferencia de un semitono crea un carácter completamente diferente.',
-          tryThisLabel: 'Escucha la 3.ª mayor en un acorde',
+          tryThisLabel: 'Escucha C–G, abierto; después C–E, brillante; después C–E♭, más oscuro',
         },
       ],
       tasks: [
@@ -416,19 +416,19 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Aumentado y disminuido',
           explanation:
             'Aumentado significa un semitono mayor que justo o mayor. Disminuido significa un semitono menor que justo o menor. Una 5.ª justa (7 semitonos) se convierte en aumentada con 8 semitonos o disminuida con 6. El intervalo de 6 semitonos — el tritono — tiene dos nombres: 4.ª aumentada o 5.ª disminuida. El mismo sonido, diferente escritura.',
-          tryThisLabel: 'Escucha el tritono dentro de C7',
+          tryThisLabel: 'Escucha la 5.ª C–G crecer hasta C–G♯, aumentada, y encoger hasta C–G♭, disminuida',
         },
         {
           title: 'El tritono',
           explanation:
             'El tritono divide la octava exactamente por la mitad y es el intervalo más inestable en la música tonal. Desempeña un papel crítico en los acordes de séptima de dominante, donde crea la tensión que impulsa la resolución. Dentro de C7, el tritono se sitúa entre E y Bb — ambas notas exigen resolución.',
-          tryThisLabel: 'Escucha la 5.ª disminuida en Cdim',
+          tryThisLabel: 'Escucha B y F, un tritono, cerrarse en C y E',
         },
         {
           title: 'Intervalos compuestos',
           explanation:
             'Los intervalos mayores que una octava son intervalos compuestos. Una 9.ª = octava + 2.ª. Una 10.ª = octava + 3.ª. Una 11.ª = octava + 4.ª. Una 13.ª = octava + 6.ª. Las reglas de cualidad se mantienen: una 9.ª mayor tiene la misma cualidad que una 2.ª mayor. Estos intervalos se vuelven importantes en los acordes con extensiones.',
-          tryThisLabel: 'La 9.ª es una 2.ª compuesta',
+          tryThisLabel: 'Escucha C–D, una 2.ª, y después de C al D siguiente: una 9.ª',
         },
       ],
       tasks: [
@@ -467,12 +467,12 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Estable vs. inestable',
           explanation:
             'Mayor y menor son estables — ambas tienen una 5.ª justa, que proporciona una base sólida. Disminuida suena tensa y comprimida — su 5.ª disminuida comprime el acorde. Aumentada suena extraña y sin resolución — su 5.ª aumentada expande el acorde. Estabilidad vs. inestabilidad está determinada por si la 5.ª es justa o alterada.',
-          tryThisLabel: 'Escucha disminuida — tensa y comprimida',
+          tryThisLabel: 'Escucha C → Cm → Cdim → Caug: dos en reposo, dos inestables',
         },
         {
           title: 'Leer cifrados de acordes',
           explanation:
-            'Letra sola = mayor (C). Letra con «m» = menor (Cm). «dim» o «°» = disminuida (Cdim). «aug» o «+» = aumentada (Caug). Estos cifrados indican la fundamental y la cualidad de un vistazo.',
+            'El símbolo da primero la fundamental y después la cualidad. Letra sola = mayor (C). Letra con «m» = menor (Cm). «dim» o «°» = disminuida (Cdim). «aug» o «+» = aumentada (Caug). Estos cifrados indican la fundamental y la cualidad de un vistazo.',
           tryThisLabel: 'Escucha aumentada — flotante y sin resolución',
         },
       ],
@@ -506,7 +506,7 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Tres posiciones',
           explanation:
             'Una tríada tiene tres notas, por lo tanto tiene tres notas de bajo posibles. El estado fundamental coloca la fundamental en el bajo — la disposición más sólida. La 1.ª inversión coloca la 3.ª en el bajo — más ligera y melódica. La 2.ª inversión coloca la 5.ª en el bajo — inestable, con la 4.ª por encima del bajo históricamente tratada como disonancia que requiere resolución.',
-          tryThisLabel: 'Escucha estado fundamental — C en el bajo',
+          tryThisLabel: 'Escucha C → C/E → C/G: las mismas tres notas, un bajo nuevo cada vez',
         },
         {
           title: 'Bajo cifrado',
@@ -518,7 +518,7 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Por qué importan las inversiones',
           explanation:
             'Las inversiones permiten que los acordes se enlacen suavemente. En lugar de saltar entre acordes en estado fundamental, las inversiones crean líneas de bajo por grado conjunto — el ingrediente más importante de una conducción de voces elegante. Una línea de bajo que se mueve por grado conjunto suena más pulida que una que salta constantemente.',
-          tryThisLabel: '2.ª inversión = posición 6/4',
+          tryThisLabel: 'Escucha C → G/B → Am: el bajo baja por grados conjuntos',
         },
       ],
       tasks: [
@@ -551,19 +551,19 @@ const curriculumL2: CurriculumLevelOverlay = {
           title: 'Construir tríadas diatónicas',
           explanation:
             'Construye una tríada en cada grado de la escala mayor usando solo notas de esa escala. En C mayor: C-E-G (mayor), D-F-A (menor), E-G-B (menor), F-A-C (mayor), G-B-D (mayor), A-C-E (menor), B-D-F (disminuida). El patrón de cualidades es siempre I-ii-iii-IV-V-vi-vii° — en todas las tonalidades mayores. Solo los nombres de las notas cambian.',
-          tryThisLabel: 'Observa todas las tríadas diatónicas en C',
+          tryThisLabel: 'Escucha los siete acordes de C, de I a vii°',
         },
         {
           title: 'Convenciones de números romanos',
           explanation:
             'Los números romanos en mayúscula indican tríadas mayores (I, IV, V). En minúscula indican tríadas menores (ii, iii, vi). El símbolo de grado (°) indica disminuida (vii°). Esta notación es universal — funciona en cualquier tonalidad. Cuando ves I-IV-V, conoces las funciones de los acordes independientemente de las notas específicas usadas.',
-          tryThisLabel: 'Observa el mismo patrón en G mayor',
+          tryThisLabel: 'Escucha I, IV y V, mayores, y después vi, menor: C → F → G → Am',
         },
         {
           title: 'Por qué el patrón es fijo',
           explanation:
             'El patrón de intervalos T-T-S-T-T-T-S de la escala mayor fuerza combinaciones específicas de intervalos en cada grado. Los semitonos entre los grados 3-4 y 7-1 crean la tríada disminuida en el vii° y determinan qué tríadas son mayores o menores. Cambia la escala y cambiarás el patrón — que es exactamente lo que ocurre en las tonalidades menores.',
-          tryThisLabel: 'Verifica el patrón en D mayor',
+          tryThisLabel: 'Escucha los siete acordes de D: el mismo patrón, un tono más arriba',
         },
       ],
       tasks: [

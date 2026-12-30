@@ -115,7 +115,7 @@ test.describe('Learn borrows the instrument — reloads and closed tabs (B2)', (
     await expect(lessonHeading(page)).toBeVisible({ timeout: 15_000 });
 
     // The first concept's Try This is "C major scale".
-    await page.getByTestId('inline-try-this').first().getByRole('button', { name: 'Open in Explore' }).click();
+    await page.locator('[data-section="c0"]').getByRole('button', { name: 'Open in Explore' }).click();
     await expectExplore(page, C_MAJOR);
     await page.reload();
     await expectExplore(page, C_MAJOR);

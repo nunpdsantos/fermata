@@ -25,6 +25,7 @@ vi.mock('../../../core/services/audio', async (importOriginal) => {
   return { ...original, resumeAudio: vi.fn().mockResolvedValue(undefined), playNote: vi.fn(), playPitchedNotes: vi.fn(), playScale: vi.fn(), playChordVoiced: vi.fn(), playTimedNotes: vi.fn(), cancelScheduledAudio: vi.fn(), stopPlayback: vi.fn() };
 });
 
+import { splitLead } from '../lesson/lead';
 import { ModuleView } from '../ModuleView';
 import { LevelDetail } from '../LevelDetail';
 import { UnitDetail } from '../UnitDetail';
@@ -104,7 +105,7 @@ describe('the lesson: sections, Try This in place, the check one tap away', () =
     renderModule();
     const rail = screen.getByRole('navigation', { name: 'Lesson sections' });
     const items = within(rail).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
-    expect(items[0]).toMatch(/^What you'll learn/);
+    expect(items[0]).toMatch(/^Start/);
     expect(items).toContain(`1 · ${MOD.concepts[0].title}`);
     expect(items.some((i) => i?.startsWith('Check · 3 questions'))).toBe(true);
     expect(within(rail).getByText('Next lesson')).toBeTruthy();
@@ -120,7 +121,7 @@ describe('the lesson: sections, Try This in place, the check one tap away', () =
     renderModule();
     expect(screen.queryByRole('navigation', { name: 'Lesson sections' })).toBeNull();
     const picker = screen.getByTestId('section-picker');
-    expect(within(picker).getByRole('button', { name: /^Section 1 of \d+: What you'll learn/ })).toBeTruthy();
+    expect(within(picker).getByRole('button', { name: /^Section 1 of \d+: Start/ })).toBeTruthy();
     expect(within(picker).getByRole('button', { name: 'Check' })).toBeTruthy();
     fireEvent.click(within(picker).getByRole('button', { name: /^Section 1 of/ }));
     expect(screen.getByRole('dialog', { name: 'Lesson sections' })).toBeTruthy();
@@ -172,8 +173,28 @@ describe('check → result → practice', () => {
     }
     const reread = screen.getAllByRole('button', { name: /^Re-read: \d · / });
     expect(reread).toHaveLength(3);
+    const about = reread[0].getAttribute('aria-label')?.split(' · ')[1] ?? reread[0].textContent!.split(' · ')[1];
     fireEvent.click(reread[0]);
     expect(screen.getByRole('navigation', { name: 'Lesson sections' })).toBeTruthy();
+    // Sent back to read it again: that part stands open, the others as they were.
+    expect(screen.getAllByRole('button', { name: /^Read less: / }).map((b) => b.getAttribute('aria-label'))).toEqual([`Read less: ${about}`]);
+  });
+
+  it('a part opens with one sentence and its sound; "Read more" shows the rest, and hides it again', () => {
+    renderModule();
+    const { title, explanation } = MOD.concepts[0];
+    const { lead, rest } = splitLead(explanation);
+    expect(rest).not.toBe('');
+    expect(screen.getByText(lead)).toBeTruthy();
+    const more = screen.getByRole('button', { name: `Read more: ${title}` });
+    const paragraph = document.getElementById(more.getAttribute('aria-controls')!)!;
+    expect(paragraph.textContent).toBe(rest);
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(paragraph.className).toContain('hidden print:block');
+    fireEvent.click(more);
+    expect(paragraph.className).not.toContain('hidden');
+    click(`Read less: ${title}`);
+    expect(paragraph.className).toContain('hidden print:block');
   });
 
   it('a check survives a reload: same question, score and attempt', () => {

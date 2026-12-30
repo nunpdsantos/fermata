@@ -128,7 +128,6 @@
     "reportMistake": "Encontraste um erro? Diz-me (formulário Google)",
     "unit": "Unidade {{n}}",
     "module": "Módulo {{n}}",
-    "tryThis": "Experimenta isto",
     "exercisesLoadError": "Não foi possível carregar os exercícios deste módulo. A conclusão fica bloqueada até carregarem.",
     "unitsModules": "{{units}} {{unitLabel}} · {{modules}} módulos",
     "unitSingular": "unidade",
@@ -700,6 +699,9 @@
   },
   "lesson": {
     "sections": "Secções da lição",
+    "top": "Início",
+    "readMore": "Ler mais",
+    "readLess": "Ler menos",
     "intro": "O que vais aprender",
     "conceptItem": "{{n}} · {{title}}",
     "tasksPiano": "No teu piano",

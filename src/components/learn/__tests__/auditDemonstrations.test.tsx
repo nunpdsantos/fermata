@@ -149,10 +149,12 @@ describe('A22 — "Descending Large Intervals": heard falling, from the upper C'
     for (let i = 1; i < played.length; i += 2) expect(played[i][0]).toBeLessThan(played[i - 1][0]);
   });
 
-  it('the other concepts of the lesson are unchanged: Cmaj7 and Cm7 still sound as chords', async () => {
+  it('the lesson\'s other parts sound what they name: every large interval climbing from C4, then a 3rd and a 2nd turned over', async () => {
     renderLesson(L9_UNITS, 'l9u30m4');
-    expect((await hear(conceptPanel(0))).length).toBe(1);
-    expect((await hear(conceptPanel(2))).length).toBe(1);
+    const up = ['C4', 'Ab4', 'C4', 'A4', 'C4', 'Bb4', 'C4', 'B4', 'C4', 'C5'];
+    expect(await hear(conceptPanel(0))).toEqual(up.map((p) => [midi(p)]));
+    const turned = [['C4', 'E4'], ['E4', 'C5'], ['C4', 'D4'], ['D4', 'C5']];
+    expect(await hear(conceptPanel(2))).toEqual(turned.map((pair) => pair.map(midi)));
   });
 });
 

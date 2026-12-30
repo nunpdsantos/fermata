@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, note, chord } from '../utils/demonstration';
+import { demonstration, run, note, chord, rest } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 4, Unit 12: Non-Chord Tones and Dominant Seventh
@@ -22,7 +22,14 @@ const l4u12m1: CurriculumModule = {
       explanation:
         'A suspension is a note held (tied) from the previous chord into the new chord, creating a dissonance that resolves by step (usually downwards). It has three phases: preparation (consonant note in the previous chord), suspension (the same note held over into the new chord, now dissonant, on a strong beat), and resolution (the held note moves by step to a consonant chord tone). The dissonance on the strong beat is what gives suspensions their expressive power \u2014 the listener expects consonance and gets tension instead.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'Hear the consonant resolution target',
+      tryThisLabel: 'Hear F held from an F chord into a C chord, then falling to E',
+      demo: demonstration('l4u12m1 c0', {
+        tempo: 76, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [note('w', 'F4', { tie: true }), ...run('h', ['F4', 'E4'])] },
+          { staff: 'bass', events: [chord('w', ['F3', 'A3']), chord('w', ['C3', 'G3'])] },
+        ],
+      }),
     },
     {
       title: 'Suspension Types: 4-3, 7-6, 9-8',
@@ -106,22 +113,43 @@ const l4u12m2: CurriculumModule = {
       title: 'The Appoggiatura',
       explanation:
         'The appoggiatura is approached by leap and resolved by step in the opposite direction, landing on a strong beat. The word means "leaning note" \u2014 it leans heavily into its resolution, creating a dramatic, accented dissonance more striking than a passing tone because the leap makes it unexpected. The leap creates surprise, and the stepwise resolution provides the expected relief. Appoggiaturas are a hallmark of expressive, Romantic-era melody.',
-      tryThisQuery: 'G major scale',
-      tryThisLabel: 'Hear stepwise motion that appoggiaturas decorate',
+      tryThisQuery: 'C major chord',
+      tryThisLabel: 'Hear a leap from C up to F, on the beat, then a step down to E',
+      demo: demonstration('l4u12m2 c0', {
+        tempo: 80, time: '2/4',
+        voices: [
+          { staff: 'treble', events: [note('h', 'C5'), ...run('q', ['F5', 'E5'])] },
+          { staff: 'bass', events: [chord('h', ['C3', 'G3']), chord('h', ['C3', 'G3'])] },
+        ],
+      }),
     },
     {
       title: 'The Escape Tone',
       explanation:
         'The escape tone (échappée) is the reverse of the appoggiatura: approached by step and left by leap in the opposite direction. It steps away from a chord tone, then leaps back to a different chord tone, creating a brief decorative gesture on a weak beat. Because it lands on a weak beat and departs by leap, it is less dramatic than the appoggiatura \u2014 a fleeting ornament rather than an expressive accent.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'Stepwise motion is where escape tones begin',
+      tryThisLabel: 'Hear E step up to F, which escapes with a leap down to D',
+      demo: demonstration('l4u12m2 c1', {
+        tempo: 72, time: '2/4',
+        voices: [
+          { staff: 'treble', events: [note('q.', 'E5'), note('8', 'F5'), note('h', 'D5')] },
+          { staff: 'bass', events: [chord('h', ['C3', 'G3']), chord('h', ['B2', 'G3'])] },
+        ],
+      }),
     },
     {
       title: 'The Retardation',
       explanation:
         'A retardation uses the same held-note mechanism as a suspension but resolves upwards by step instead of downwards. The most typical retardation is 7-8: the leading tone is held over from the dominant chord and resolves up to the tonic. It sounds like a suspension that goes the "wrong" way. Retardations are less common than suspensions because upward resolution is less natural in tonal voice leading, but the 7-8 retardation is idiomatic at cadential points.',
       tryThisQuery: 'G major chord',
-      tryThisLabel: 'The B in G major can retard upwards to C',
+      tryThisLabel: 'Hear B held from a G chord into a C chord, then rising to C',
+      demo: demonstration('l4u12m2 c2', {
+        tempo: 76, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [note('w', 'B4', { tie: true }), ...run('h', ['B4', 'C5'])] },
+          { staff: 'bass', events: [chord('w', ['G2', 'D3']), chord('w', ['C3', 'E3'])] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -159,21 +187,52 @@ const l4u12m3: CurriculumModule = {
       explanation:
         'A pedal point is a sustained or repeated note (usually in the bass) over changing harmonies, creating alternating dissonances and consonances as the chords move above it. Tonic pedals anchor beginnings and endings of pieces, providing grounding stability. Dominant pedals build tension before a return to the tonic, creating a sense of anticipation as harmonies shift above the held dominant note.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'C is the most common tonic pedal note',
+      tryThisLabel: 'Hear C held in the bass while the chords above it change: C, F, G and C',
+      demo: demonstration('l4u12m3 c0', {
+        tempo: 80, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            chord('h', ['C4', 'E4', 'G4']),
+            chord('h', ['C4', 'F4', 'A4']),
+            chord('h', ['B3', 'D4', 'G4']),
+            chord('h', ['C4', 'E4', 'G4']),
+          ] },
+          { staff: 'bass', events: [note('w', 'C3', { tie: true }), note('w', 'C3')] },
+        ],
+      }),
     },
     {
       title: 'Pedal Point Types',
       explanation:
         'The bass pedal is the most common type, with the sustained note in the lowest voice. An inverted pedal sustains a note in the soprano voice while harmonies move below. An internal pedal holds a note in an inner voice (alto or tenor), creating a subtler effect. A double pedal sustains two notes simultaneously, usually tonic and dominant (like C and G held together), creating a powerful anchoring effect.',
       tryThisQuery: 'G major chord',
-      tryThisLabel: 'G is the dominant pedal note in C major',
+      tryThisLabel: 'Hear G held in the bass under G, C, F and G',
+      demo: demonstration('l4u12m3 c1', {
+        tempo: 80, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            chord('h', ['B3', 'D4', 'G4']),
+            chord('h', ['C4', 'E4', 'G4']),
+            chord('h', ['C4', 'F4', 'A4']),
+            chord('h', ['B3', 'D4', 'G4']),
+          ] },
+          { staff: 'bass', events: [note('w', 'G2', { tie: true }), note('w', 'G2')] },
+        ],
+      }),
     },
     {
       title: 'Changing Tones (Double Neighbour)',
       explanation:
         'Changing tones are a pair of neighbour tones in sequence: chord tone, upper neighbour, lower neighbour, back to the original chord tone (or the reverse order). Also called a "neighbour group" or "double neighbour." They create a decorative orbit around a single pitch, embellishing it from both sides before returning. The figure typically spans a weak-beat position and adds melodic interest without disrupting the underlying harmony.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'Imagine orbiting around E with F then D',
+      tryThisLabel: 'Hear E, F, D and E over a C chord: the line circles E',
+      demo: demonstration('l4u12m3 c2', {
+        tempo: 90, time: '4/4',
+        voices: [
+          { staff: 'treble', events: run('q', ['E5', 'F5', 'D5', 'E5']) },
+          { staff: 'bass', events: [chord('w', ['C3', 'G3'])] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -211,21 +270,39 @@ const l4u12m4: CurriculumModule = {
       explanation:
         'The dominant seventh chord contains two tendency tones that create its powerful gravitational pull towards the tonic. The leading tone (the 3rd of V7) resolves up by half step to the tonic. The chordal 7th resolves down by step to the 3rd of I. Together, these two voices form a tritone that contracts to an imperfect consonance (a 3rd or 6th), generating the strongest harmonic drive in tonal music.',
       tryThisQuery: 'G7',
-      tryThisLabel: 'Hear the unresolved tension of G7',
+      tryThisLabel: 'Hear G7 → C: B rises to C and F falls to E',
+      demo: demonstration('l4u12m4 c0', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: [chord('h', ['B3', 'F4']), chord('h', ['C4', 'E4'])] },
+          { staff: 'bass', events: [chord('h', ['G2', 'G3']), chord('h', ['C3', 'G3'])] },
+        ],
+      }),
     },
     {
       title: 'Complete vs. Incomplete V7',
       explanation:
         'A complete V7 has all four tones: root, 3rd, 5th, and 7th. An incomplete V7 omits the 5th and doubles the root, used when voice leading with the complete form would be awkward. When a complete V7 resolves to I, the resulting tonic chord is often incomplete (tripled root, missing 5th) because both tendency tones must resolve correctly. This trade-off between chord completeness and voice-leading smoothness is a central concern in part-writing.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'Hear the resolution target of G7',
+      tryThisLabel: 'Hear a complete G7 resolve: the C chord that follows has no 5th',
+      demo: demonstration('l4u12m4 c1', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: [chord('h', ['B3', 'D4', 'F4']), chord('h', ['C4', 'E4'])] },
+          { staff: 'bass', events: run('h', ['G2', 'C3']) },
+        ],
+      }),
     },
     {
       title: 'The Tritone Resolution',
       explanation:
         'The tritone between the leading tone and the chordal 7th is what makes V7 uniquely powerful. In G7, the tritone is B-F. When G7 resolves to C, B rises to C and F falls to E \u2014 the tritone contracts to the consonant third C-E. This contraction from maximum dissonance to consonance is the engine of tonal resolution. Every V7-I motion in every key follows this same tritone-to-consonance pattern.',
       tryThisQuery: 'G7',
-      tryThisLabel: 'B and F form the tritone inside G7',
+      tryThisLabel: 'Hear B–F close in to C–E, then F–B open out to E–C',
+      demo: demonstration('l4u12m4 c2', {
+        tempo: 72, time: '4/4',
+        voices: [{ staff: 'treble', events: [chord('h', ['B3', 'F4']), chord('h', ['C4', 'E4']), chord('h', ['F4', 'B4']), chord('h', ['E4', 'C5'])] }],
+      }),
     },
   ],
   tasks: [
@@ -263,15 +340,15 @@ const l4u12m5: CurriculumModule = {
       title: 'V7 Root Position and First Inversion (V6/5)',
       explanation:
         'Root position V7 resolves to I with the most emphatic effect \u2014 the bass drops a fifth (or rises a fourth) to the tonic root. First inversion V6/5 places the leading tone in the bass, which must step up by half step to the tonic. This creates the smoothest possible bass motion into the tonic chord and is especially useful when a stepwise bass line is desired.',
-      tryThisQuery: 'G7',
-      tryThisLabel: 'Root position V7 in C major',
+      tryThisQuery: 'chords: G7 C G7/B C',
+      tryThisLabel: 'Hear G7 → C, then G7/B → C: the bass falls a 5th, then climbs a half step',
     },
     {
       title: 'Second Inversion (V4/3)',
       explanation:
         'V4/3 places the 5th of the dominant chord in the bass. It can resolve to either I (root position tonic) or I6 (first-inversion tonic), giving the composer flexibility in shaping the bass line. The bass note (the 5th of V) typically steps down to the tonic root or moves to the 3rd of I. V4/3 often appears in the middle of phrases as a passing dominant between tonic positions.',
-      tryThisQuery: 'G7/D',
-      tryThisLabel: 'V4/3 (G7/D) has D (the 5th) in the bass',
+      tryThisQuery: 'chords: G7/D C',
+      tryThisLabel: 'Hear G7/D → C: the bass steps down from D to C',
     },
     {
       title: 'Third Inversion (V4/2)',
@@ -321,22 +398,22 @@ const l4u13m1: CurriculumModule = {
       title: 'The ii7 Chord',
       explanation:
         'The ii7 is the most important pre-dominant chord. In major keys it is a minor seventh chord; in minor keys it becomes a half-diminished seventh (ii\u00F87). The progression ii7-V7-I is the strongest functional sequence in tonal harmony because the root of ii7 (D) is a common tone with the 5th of V (D in G-B-D-F), creating a seamless voice-leading connection. The bass moves by descending fifth (or ascending fourth) at each step, reinforcing the gravitational pull towards the tonic.',
-      tryThisQuery: 'Dm7',
-      tryThisLabel: 'Hear ii7 in the key of C',
+      tryThisQuery: 'chords: Dm7 G7',
+      tryThisLabel: 'Hear Dm7 → G7: ii7 leads to V7',
     },
     {
       title: 'The IV7 / IVmaj7 Chord',
       explanation:
         'IVmaj7 serves a subdominant (pre-dominant) function with added warmth and colour. The major seventh interval gives it a lush quality distinct from the simpler IV triad. The seventh intensifies the pull towards the dominant by adding another voice that wants to resolve. While less common than ii7 in classical practice, IVmaj7 appears frequently in jazz and pop harmony as an alternative pre-dominant sonority.',
-      tryThisQuery: 'Fmaj7',
-      tryThisLabel: 'Hear IVmaj7 in the key of C',
+      tryThisQuery: 'chords: Fmaj7 G7 C',
+      tryThisLabel: 'Hear Fmaj7 → G7 → C: IV leads to V, and V leads home',
     },
     {
       title: 'The ii7-V7-I Progression',
       explanation:
         'This three-chord sequence is the most fundamental harmonic progression in jazz and one of the strongest in all tonal music. Each chord flows into the next by descending fifth: D(m7) to G(7) to C. The voice leading is exceptionally smooth: the 7th of each chord resolves by step into the next chord, and common tones connect adjacent harmonies. In jazz, this progression is often extended: iii7-vi7-ii7-V7-Imaj7, a full circle-of-fifths descent.',
-      tryThisQuery: 'Dm7',
-      tryThisLabel: 'Start the ii7-V7-I in C major',
+      tryThisQuery: 'chords: Dm7 G7 Cmaj7',
+      tryThisLabel: 'Hear Dm7 → G7 → Cmaj7: ii7–V7–I in C major',
     },
   ],
   tasks: [
@@ -373,8 +450,8 @@ const l4u13m2: CurriculumModule = {
       title: 'The iii7 and vi7 Chords',
       explanation:
         'The iii7 functions as a tonic substitute (sharing two notes with I) or as a link in circle-of-fifths motion: iii7-vi7-ii7-V7-I. It rarely appears on its own but is essential in extended sequences. The vi7 is the primary tonic-function substitute; vi7-ii7-V7-I is extremely common in both classical and jazz harmony. The deceptive resolution V7-vi7 is smoother than V7-vi because the seventh chord shares more notes with V7, softening the surprise.',
-      tryThisQuery: 'Em7',
-      tryThisLabel: 'Hear iii7 in the key of C',
+      tryThisQuery: 'chords: Em7 Am7 Dm7 G7 C',
+      tryThisLabel: 'Hear Em7 → Am7 → Dm7 → G7 → C: iii7 and vi7 on the way home',
     },
     {
       title: 'The Tonic Seventh: Imaj7',
@@ -387,8 +464,8 @@ const l4u13m2: CurriculumModule = {
       title: 'The Blues Tonic: I7',
       explanation:
         'In blues, the I chord is a dominant seventh (I7), giving every chord the characteristic tension that defines the style. C7 as a tonic chord is "wrong" by classical standards (dominant sevenths should resolve, not rest) but exactly right in blues. In a 12-bar blues, all three primary chords (I7, IV7, V7) are dominant sevenths. This transforms the dominant seventh from a chord of tension into the basic sonic building block.',
-      tryThisQuery: 'C7',
-      tryThisLabel: 'Hear C7 as a blues tonic — a dominant seventh that rests instead of resolving',
+      tryThisQuery: 'chords: C7 F7 C7',
+      tryThisLabel: 'Hear C7 → F7 → C7: home is a seventh chord too, and it rests',
     },
   ],
   tasks: [
@@ -425,22 +502,22 @@ const l4u13m3: CurriculumModule = {
       title: 'The Half-Diminished vii\u00F87',
       explanation:
         'The vii\u00F87 in major keys functions like a rootless V7 \u2014 its notes are the 3rd, 5th, 7th, and 9th of V. In C major, B\u00F87 contains B-D-F-A, which are the upper four notes of G9 (G-B-D-F-A with the G root removed). It resolves to I with the same tendency-tone logic: B rises to C, F falls to E. The half-diminished quality is less tense than the fully diminished, giving it a gentler dominant pull.',
-      tryThisQuery: 'Bm7b5',
-      tryThisLabel: 'Hear vii\u00F87 in the key of C',
+      tryThisQuery: 'chords: Bm7b5 C',
+      tryThisLabel: 'Hear Bm7b5 → C: it pulls home like a G7 without its root',
     },
     {
       title: 'The Fully Diminished vii°7',
       explanation:
         'The vii°7 in minor keys is built from the raised 7th degree of harmonic minor. All four notes are tendency tones pulling towards resolution, making it the most tense of all diatonic seventh chords. In A minor, G#dim7 contains G#-B-D-F \u2014 every note wants to move by step. The fully diminished seventh divides the octave into equal minor thirds, giving it a symmetric, restless quality.',
-      tryThisQuery: 'Bdim7',
-      tryThisLabel: 'Hear the fully diminished vii°7',
+      tryThisQuery: 'chords: Bdim7 Cm',
+      tryThisLabel: 'Hear Bdim7 → Cm: a strong pull home in minor',
     },
     {
       title: 'Enharmonic Flexibility',
       explanation:
         'Because the fully diminished seventh chord divides the octave into four equal minor thirds, any of its four notes can be respelled as the root. G#dim7, Bdim7, Ddim7, and Fdim7 all contain the same pitches (enharmonically). This makes the fully diminished seventh a powerful pivot chord for modulation \u2014 one chord can resolve to four different keys. This enharmonic flexibility becomes central to chromatic modulation in Level 6.',
-      tryThisQuery: 'Bdim7',
-      tryThisLabel: 'Same pitches as G#dim7, Ddim7, Fdim7',
+      tryThisQuery: 'chords: Bdim7 Cm G#dim7 Am',
+      tryThisLabel: 'Hear the same four notes twice: Bdim7 goes to Cm, G#dim7 to Am',
     },
   ],
   tasks: [
@@ -479,22 +556,22 @@ const l4u13m4: CurriculumModule = {
       title: 'The Three Harmonic Functions',
       explanation:
         'Every diatonic chord serves one of three functions. Tonic (T) chords \u2014 I, vi, and sometimes iii \u2014 provide stability and the sense of home. Pre-Dominant (PD) chords \u2014 ii and IV \u2014 create departure and motion, signalling that the harmony is heading somewhere. Dominant (D) chords \u2014 V and vii\u00B0 \u2014 generate tension and urgency that demands resolution back to the tonic. The degree colours in this app encode these functions: blue for tonic stability, amber for dominant tension.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'See function colours on the degree bar',
+      tryThisQuery: 'chords: C Dm G',
+      tryThisLabel: 'Hear the three functions: C at home, Dm moving away, G pulling back',
     },
     {
       title: 'The Standard Functional Progression',
       explanation:
         'T \u2192 PD \u2192 D \u2192 T is the fundamental harmonic sentence, mirroring narrative structure: establish home, depart, create tension, resolve. Nearly all tonal music follows this pattern at some structural level. The order matters: PD \u2192 D increases tension, D \u2192 T releases it. Reversing the flow (retrogression) feels unusual because it releases tension prematurely \u2014 D \u2192 PD or PD \u2192 T without passing through D creates deflection, avoidance of resolution, or a gentle return.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'Trace I-IV-V-I as T-PD-D-T',
+      tryThisQuery: 'chords: C F G C',
+      tryThisLabel: 'Hear C → F → G → C: home, away, tension, home',
     },
     {
       title: 'Chord Substitution Within Functions',
       explanation:
         'Chords within the same functional group can substitute for each other because they share scale degrees. The vi can replace I (this is why the deceptive cadence V-vi works \u2014 vi is tonic-function). The ii can replace IV (both are pre-dominant). The vii\u00B0 can replace V (both are dominant-function). Substitution explains why so many different progressions work: they follow the same T-PD-D-T functional pattern with different specific chords filling each role.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'See which chords share function',
+      tryThisQuery: 'chords: C F G C C Dm G C',
+      tryThisLabel: 'Hear C → F → G → C, then Dm in the place of F: the same job',
     },
   ],
   tasks: [
@@ -531,22 +608,22 @@ const l4u13m5: CurriculumModule = {
       title: 'What Is a Harmonic Sequence?',
       explanation:
         'A harmonic sequence is a pattern of chords that repeats at regular intervals, transposing up or down with each repetition. Sequences create strong directional momentum \u2014 the listener hears the pattern and anticipates its continuation. They temporarily override normal functional progressions because the repeating pattern itself provides the harmonic logic. Any deviation from the established pattern is immediately noticeable, which makes sequences both predictable and compelling.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'See all diatonic chords for sequence building',
+      tryThisQuery: 'chords: C G Am Em F C',
+      tryThisLabel: 'Hear one pattern three times: C → G, Am → Em, F → C',
     },
     {
       title: 'The Descending Fifths Sequence',
       explanation:
-        'The most common harmonic sequence. Roots descend by fifths: I-IV-vii\u00B0-iii-vi-ii-V-I. Each chord resolves to the next as if it were a local V-I motion. The full circle returns to the starting key. Any subset works as a usable progression: vi-ii-V-I is a descending-fifths fragment used constantly in tonal music. Adding seventh chords makes the voice leading even smoother because the 7th of each chord resolves by step into the next chord.',
-      tryThisQuery: 'Am7',
-      tryThisLabel: 'vi7 starts a common fifths descent',
+        'The most common sequence can pass through all seven chords of the key. Roots descend by fifths: I-IV-vii°-iii-vi-ii-V-I. Each chord resolves to the next as if it were a local V-I motion. The full circle returns to the starting key. Any subset works as a usable progression: vi-ii-V-I is a descending-fifths fragment used constantly in tonal music. Adding seventh chords makes the voice leading even smoother because the 7th of each chord resolves by step into the next chord.',
+      tryThisQuery: 'chords: C F Bdim Em Am Dm G C',
+      tryThisLabel: 'Hear C → F → Bdim → Em → Am → Dm → G → C: each root falls a 5th',
     },
     {
       title: 'Ascending Seconds and Descending Thirds',
       explanation:
         'In an ascending-seconds sequence, roots move up by step: I-ii-iii-IV-V, creating a climbing sensation. First inversions are often used to keep the bass line smooth (the 5-6 technique): in the ascending 5-6 sequence each root-position (5/3) chord is followed by a 6/3 chord over the same bass note, and then the bass rises a step. In a descending-thirds sequence, roots fall by thirds: I-vi-IV-ii, producing a gentle, falling motion common in Romantic music. Each pair in a thirds sequence shares a common tone, making the voice leading exceptionally smooth.',
-      tryThisQuery: 'Dm7',
-      tryThisLabel: 'ii7 sits at the centre of many sequences',
+      tryThisQuery: 'chords: C Dm Em F G',
+      tryThisLabel: 'Hear C → Dm → Em → F → G: the roots climb by step',
     },
   ],
   tasks: [
@@ -589,21 +666,47 @@ const l4u14m1: CurriculumModule = {
       explanation:
         'Counterpoint is the art of combining two or more independent melodic lines that are harmonically related but melodically independent. While harmony is a vertical perspective (chords stacked at a moment in time), counterpoint is horizontal (melodies unfolding over time and interweaving). The two perspectives complement each other \u2014 good harmony usually implies good counterpoint, and vice versa. Counterpoint was the dominant compositional technique from the Renaissance to the Baroque era.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'A scale is the simplest melodic line',
+      tryThisLabel: 'Hear two lines at once: one climbs from C and comes back, the other answers above it',
+      demo: demonstration('l4u14m1 c0', {
+        tempo: 90, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('h', ['C5', 'B4', 'C5', 'A4', 'G4', 'B4']), note('w', 'C5')] },
+          { staff: 'bass', events: [...run('h', ['C3', 'D3', 'E3', 'F3', 'E3', 'D3']), note('w', 'C3')] },
+        ],
+      }),
     },
     {
       title: 'Consonance and Dissonance in Counterpoint',
       explanation:
         'In two-part counterpoint, every vertical interval between the voices is classified. Perfect consonances (P1, P5, P8) are the most stable but sound hollow if overused. Imperfect consonances (m3, M3, m6, M6) are stable and warm \u2014 they form the backbone of good counterpoint, providing the best balance of harmony and independence. Dissonances (m2, M2, P4, tritone, m7, M7) are unstable and must resolve by step to a consonance.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'C-E is an imperfect consonance (M3)',
+      tryThisLabel: 'Hear C with E, G and A, which rest, then with D and B, which do not',
+      demo: demonstration('l4u14m1 c1', {
+        tempo: 80,
+        voices: [
+          { staff: 'treble', events: [
+            chord('h', ['C4', 'E4']),
+            chord('h', ['C4', 'G4']),
+            chord('h', ['C4', 'A4']),
+            chord('h', ['C4', 'D4']),
+            chord('h', ['C4', 'B4']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'First and Second Species',
       explanation:
         'First species (1:1) places one counterpoint note against each note in the cantus firmus (given melody). Every interval must be consonant. Begin on P1, P5, or P8, end on P1 or P8, use mostly imperfect consonances, and never approach perfect consonances in parallel motion. Second species (2:1) adds two notes against each cantus firmus note. Strong beats must be consonant; in strict species the only dissonance allowed on a weak beat is the passing tone, approached and left by step (dissonant neighbour tones arrive later, in third species — though some modern texts admit them earlier). Weak beats may also be consonant — a leap to a consonant interval is permitted. This is where non-chord tones first enter counterpoint.',
-      tryThisQuery: 'G major scale',
-      tryThisLabel: 'Imagine a second voice against this line',
+      tryThisQuery: 'C major scale',
+      tryThisLabel: 'Hear two notes above each long note: second species',
+      demo: demonstration('l4u14m1 c2', {
+        tempo: 108, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [rest('h'), ...run('h', ['G4', 'F4', 'A4', 'G4', 'E4', 'A4', 'B4']), note('w', 'C5')] },
+          { staff: 'bass', events: run('w', ['C3', 'D3', 'E3', 'D3', 'C3']) },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -697,21 +800,39 @@ const l4u14m3: CurriculumModule = {
       explanation:
         'A chromatic passing tone fills in a whole step with a non-diatonic note: C-C\u266F-D uses the chromatic C\u266F to connect two diatonic tones smoothly. A chromatic neighbour tone orbits a chord tone using a chromatic half step: E-E\u266D-E creates a tighter orbit than a diatonic neighbour. Both add smoothness and colour to otherwise plain diatonic lines. They are especially common in bass lines and inner voices, where the added chromaticism enriches the texture without disrupting the melody.',
       tryThisQuery: 'chromatic scale',
-      tryThisLabel: 'Hear all 12 chromatic steps',
+      tryThisLabel: 'Hear C–D–E, then the same with the steps filled in: C–C♯–D–D♯–E',
+      demo: demonstration('l4u14m3 c0', {
+        tempo: 100, time: '4/4',
+        voices: [{ staff: 'treble', events: [...run('q', ['C4', 'D4', 'E4']), rest('q'), ...run('q', ['C4', 'C#4', 'D4', 'D#4']), note('w', 'E4')] }],
+      }),
     },
     {
       title: 'Embellishment vs. Structural Chromaticism',
       explanation:
         'At this level, chromaticism is decorative \u2014 it adds colour to diatonic harmony without changing the key. A chromatic passing tone between scale degrees 4 and 5 is decoration. A V/V chord (secondary dominant) is structural chromaticism that briefly points to a new tonal centre. The distinction matters: embellishment ornaments the surface while structure alters the harmonic direction. Structural chromaticism including secondary dominants and modulation comes in Level 5.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'The diatonic framework chromaticism decorates',
+      tryThisLabel: 'Hear D♯ touch E over a C chord: colour, not a new key',
+      demo: demonstration('l4u14m3 c1', {
+        tempo: 84, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['E5', 'D#5']), note('h', 'E5')] },
+          { staff: 'bass', events: [chord('w', ['C3', 'G3'])] },
+        ],
+      }),
     },
     {
       title: 'Chromatic Contrary Motion',
       explanation:
         'In chromatic contrary motion, two voices move chromatically in opposite directions, converging or diverging by half step. For example, the bass ascends C-C\u266F while an upper voice descends E-E\u266D, both converging on D. This creates a striking cross-motion effect that adds intensity and sophistication to voice leading without leaving the key — and it is a staple building block for the chromatic chords studied in Level 6.',
       tryThisQuery: 'chromatic scale',
-      tryThisLabel: 'Chromatic steps are the raw material',
+      tryThisLabel: 'Hear two voices leave C by half steps, one up to D, one down to B♭',
+      demo: demonstration('l4u14m3 c2', {
+        tempo: 80, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['C5', 'C#5']), note('h', 'D5')] },
+          { staff: 'treble', events: [...run('q', ['C4', 'B3']), note('h', 'Bb3')] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -748,7 +869,7 @@ const l4u14m4: CurriculumModule = {
     {
       title: 'The Analysis Method',
       explanation:
-        'Roman numeral analysis follows a systematic process: (1) determine the key from the key signature and cadence patterns, (2) at each harmonic rhythm point, identify the chord \u2014 which notes are sounding, (3) determine root and quality, (4) label with Roman numeral, quality symbol, and inversion figure, (5) identify NCTs as notes that do not belong to the chord, (6) mark cadences at phrase endings. This method transforms intuitive listening into structured understanding.',
+        'Find the key, name each chord, then mark the cadences. Roman numeral analysis follows a systematic process: (1) determine the key from the key signature and cadence patterns, (2) at each harmonic rhythm point, identify the chord — which notes are sounding, (3) determine root and quality, (4) label with Roman numeral, quality symbol, and inversion figure, (5) identify NCTs as notes that do not belong to the chord, (6) mark cadences at phrase endings. This method transforms intuitive listening into structured understanding.',
       tryThisQuery: 'key of C',
       tryThisLabel: 'See all chords available for analysis in C',
       // Second audit, fix pass: the seven chords of the key, I to vii°, one
@@ -769,14 +890,21 @@ const l4u14m4: CurriculumModule = {
       explanation:
         'Four-voice chorale texture places soprano and alto on the treble staff (stems up and down respectively), tenor and bass on the bass staff. Start analysis by identifying the bass note \u2014 it determines the inversion. Then identify the remaining chord tones above. Circle any notes that do not fit the chord \u2014 these are non-chord tones. Suspensions and passing tones can make chords look wrong on the surface; always analyse the underlying harmony at the point of resolution.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'A simple chord to practise identifying',
+      tryThisLabel: 'Hear a chorale texture: four voices, G → C → D → G',
+      demo: demonstration('l4u14m4 c1', {
+        tempo: 72, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [chord('h', ['D4', 'G4']), chord('h', ['E4', 'G4']), chord('h', ['D4', 'F#4']), chord('h', ['D4', 'G4'])] },
+          { staff: 'bass', events: [chord('h', ['G2', 'B3']), chord('h', ['C3', 'C4']), chord('h', ['D3', 'A3']), chord('h', ['G2', 'B3'])] },
+        ],
+      }),
     },
     {
       title: 'Common Analysis Traps',
       explanation:
         'The most common mistake is misidentifying chords in inversion by looking only at the bass note. A chord with E in the bass, G above, and C above is not E minor \u2014 it is C major in first inversion (I6). Another trap: suspensions make the chord look "wrong" at the moment of dissonance. Always analyse through to the resolution to determine the actual harmony. Context determines the best reading when a note could serve as either a chord tone or a non-chord tone.',
-      tryThisQuery: 'C/E',
-      tryThisLabel: 'C/E is I6, not an E chord',
+      tryThisQuery: 'chords: C/E Em',
+      tryThisLabel: 'Hear C/E, then Em: E is the bass of both, but only one is a C chord',
     },
   ],
   tasks: [
@@ -812,23 +940,27 @@ const l4u14m5: CurriculumModule = {
     {
       title: 'The Minor Key Chord Palette',
       explanation:
-        'In practice, minor keys draw chords from all three minor forms: V and vii\u00B0 from harmonic minor (because the leading tone is needed for strong cadences), i, iv, VI, and III from natural minor (using the unaltered 6th and 7th), and ii and IV from melodic minor ascending (which raises the 6th, in addition to the 7th) \u2014 typically where the raised 6th climbs by step to the raised 7th. A major IV used for its brighter colour is also often described as borrowed from the parallel major (mode mixture, Level 5); both descriptions are common. This gives minor keys more chord options than major keys, not fewer. The composer chooses which form to use based on voice leading needs and the desired harmonic colour.',
-      tryThisQuery: 'A natural minor scale',
-      tryThisLabel: 'See the natural minor foundation',
+        'In minor, the 6th and 7th notes can change, so there are more chords to choose from. In practice, minor keys draw chords from all three minor forms: V and vii° from harmonic minor (because the leading tone is needed for strong cadences), i, iv, VI, and III from natural minor (using the unaltered 6th and 7th), and ii and IV from melodic minor ascending (which raises the 6th, in addition to the 7th) — typically where the raised 6th climbs by step to the raised 7th. A major IV used for its brighter colour is also often described as borrowed from the parallel major (mode mixture, Level 5); both descriptions are common. This gives minor keys more chord options than major keys, not fewer. The composer chooses which form to use based on voice leading needs and the desired harmonic colour.',
+      tryThisQuery: 'chords: Am Dm E Am',
+      tryThisLabel: 'Hear Am → Dm → E → Am: E has a G♯, from harmonic minor',
     },
     {
       title: 'The Subtonic VII and the Augmented III+',
       explanation:
         'In natural minor, the 7th degree is a whole step below the tonic, producing a major triad VII instead of the diminished vii\u00B0 found in harmonic minor. The VII often moves to III, or straight to i in the Aeolian VII\u2013i cadence (G to Am in A minor) common in rock and pop. Building a triad on the 3rd degree of harmonic minor produces an augmented triad (III+) because the raised 7th becomes the 5th of that triad. III+ is harsh and rarely used; composers almost always use the natural-minor III (a plain major triad) instead.',
-      tryThisQuery: 'A harmonic minor scale',
-      tryThisLabel: 'See the raised 7th that creates V and vii\u00B0',
+      tryThisQuery: 'chords: Am G Am G#dim Am',
+      tryThisLabel: 'Hear Am with G, then with G#dim: the second pulls home harder',
     },
     {
       title: 'The Fluid Minor System',
       explanation:
         'Unlike major (one scale, one fixed set of diatonic chords), minor is fluid \u2014 the 6th and 7th degrees are variable. This variability is a feature, not a flaw. A minor-key passage might use a natural-minor VII-i cadence in one phrase and a harmonic-minor V-i cadence in the next, drawing freely from the full palette. Understanding this fluidity is essential for analysing real music, where minor-key harmony rarely stays within a single scale form throughout.',
       tryThisQuery: 'A harmonic minor scale',
-      tryThisLabel: 'Compare with natural minor above',
+      tryThisLabel: 'Hear the line climb E–F♯–G♯–A and fall A–G–F–E',
+      demo: demonstration('l4u14m5 c2', {
+        tempo: 100, time: '4/4',
+        voices: [{ staff: 'treble', events: run('q', ['E4', 'F#4', 'G#4', 'A4', 'A4', 'G4', 'F4', 'E4']) }],
+      }),
     },
   ],
   tasks: [

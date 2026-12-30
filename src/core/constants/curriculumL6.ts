@@ -1,4 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
+import { demonstration, run, note, chord, rest, lineBreak } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 6, Unit 18: Chromatic Chords (4 modules)
@@ -28,15 +29,15 @@ const l6u18m1: CurriculumModule = {
       title: 'Why First Inversion (bII6)?',
       explanation:
         'In first inversion, the bass note is the 4th scale degree (F in C minor), which connects smoothly to the dominant via the bass motion 4 \u2192 5 \u2014 the same motion as IV \u2192 V. The chromatic drama lives in the upper voices, where the lowered 2nd degree (Db) resolves downwards to the leading tone or tonic. Root position bII is rarer but appears in Romantic music for a more emphatic, surprising effect.',
-      tryThisQuery: 'Db/F',
-      tryThisLabel: 'Hear Db/F \u2014 Neapolitan in first inversion',
+      tryThisQuery: 'chords: Fm Db/F G',
+      tryThisLabel: 'Hear Fm → Db/F → G: one note moves, then the bass steps up',
     },
     {
       title: 'Voice Leading and Emotional Effect',
       explanation:
         'The lowered 2nd degree is a strong tendency tone that must resolve downwards \u2014 either to the leading tone when moving to V, or directly to the tonic. Never double it. The b6 (fifth of bII) also resolves down to 5. The Neapolitan sounds dark, majestic, and weighty, importing a Phrygian-mode colour into the harmony. It is a signature sound of Beethoven, Schubert, and modern film scores.',
-      tryThisQuery: 'C minor scale',
-      tryThisLabel: 'See C minor \u2014 the Neapolitan\u2019s home context',
+      tryThisQuery: 'chords: Cm Db/F G7 Cm',
+      tryThisLabel: 'Hear Cm → Db/F → G7 → Cm: the Neapolitan at work',
     },
   ],
   tasks: [
@@ -78,21 +79,42 @@ const l6u18m2: CurriculumModule = {
       explanation:
         'All augmented sixth chords contain an augmented sixth interval between the lowered 6th degree in the bass and the raised 4th degree in an upper voice. In C: Ab (b6) up to F# (#4). This interval resolves outwards by contrary motion \u2014 Ab moves down to G, F# moves up to G \u2014 producing an octave on scale degree 5, the root of the dominant chord. This outward resolution is the defining gesture of the entire augmented sixth family.',
       tryThisQuery: 'key of C',
-      tryThisLabel: 'See C major \u2014 the context for augmented sixths',
+      tryThisLabel: 'Hear A♭ and F♯ open out to G, above and below',
+      demo: demonstration('l6u18m2 c0', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: run('h', ['F#4', 'G4']) },
+          { staff: 'bass', events: run('h', ['Ab2', 'G2']) },
+        ],
+      }),
     },
     {
       title: 'The Italian Sixth (It+6)',
       explanation:
         'The Italian sixth has three notes: b6, 1, #4. In C: Ab-C-F#. It is the simplest augmented sixth chord \u2014 just the augmented sixth interval plus scale degree 1 to fill out the sonority. In four voices, scale degree 1 is the doubled note, and the chord resolves directly to V. Because it contains only three notes, it is the lightest and most transparent member of the family.',
-      tryThisQuery: 'Ab major chord',
-      tryThisLabel: 'Hear Ab \u2014 the bass note of augmented sixths in C',
+      tryThisQuery: 'G major chord',
+      tryThisLabel: 'Hear A♭, C and F♯ resolve to G',
+      demo: demonstration('l6u18m2 c1', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: [chord('h', ['C4', 'F#4']), chord('h', ['B3', 'D4', 'G4'])] },
+          { staff: 'bass', events: run('h', ['Ab2', 'G2']) },
+        ],
+      }),
     },
     {
       title: 'The French Sixth (Fr+6)',
       explanation:
         'The French sixth has four notes: b6, 1, 2, #4. In C: Ab-C-D-F#. It adds scale degree 2 to the Italian sixth. The result contains two tritones (Ab-D and C-F#), giving it a distinctive whole-tone quality \u2014 all four notes belong to the same whole-tone collection (a six-note scale built entirely of whole steps, explored later in this level). This exotic, unresolved colour makes the French sixth a favourite of composers seeking maximum pre-dominant tension.',
       tryThisQuery: 'G major chord',
-      tryThisLabel: 'Hear G major \u2014 the V chord these resolve to in C',
+      tryThisLabel: 'Hear A♭, C, D and F♯ resolve to G',
+      demo: demonstration('l6u18m2 c2', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: [chord('h', ['C4', 'D4', 'F#4']), chord('h', ['B3', 'D4', 'G4'])] },
+          { staff: 'bass', events: run('h', ['Ab2', 'G2']) },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -134,21 +156,35 @@ const l6u18m3: CurriculumModule = {
       explanation:
         'The German sixth has four notes: b6, 1, b3, #4. In C: Ab-C-Eb-F#. It adds the lowered 3rd degree (from minor mode) to the Italian sixth. Unlike the French sixth\u2019s whole-tone colour, the German sixth sounds rich and full \u2014 a complete four-note sonority whose lower three notes (Ab-C-Eb) form a major triad, which is why it sounds exactly like a dominant seventh.',
       tryThisQuery: 'Ab7',
-      tryThisLabel: 'Hear Ab7 \u2014 the enharmonic twin of Gr+6 in C',
+      tryThisLabel: 'Hear A♭, C, E♭ and F♯ resolve to C over G',
+      demo: demonstration('l6u18m3 c0', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: [chord('h', ['C4', 'Eb4', 'F#4']), chord('h', ['C4', 'E4', 'G4'])] },
+          { staff: 'bass', events: run('h', ['Ab2', 'G2']) },
+        ],
+      }),
     },
     {
       title: 'Enharmonic Equivalence: Gr+6 = V7',
       explanation:
         'Respell the German sixth in C: Ab-C-Eb-F# becomes Ab-C-Eb-Gb when F# is rewritten as Gb. Ab-C-Eb-Gb is Ab dominant seventh (Ab7). The same sound serves two completely different functions \u2014 Gr+6 resolving to V in C, or V7 resolving to I in Db. This dual identity is the foundation of enharmonic modulation between distant keys.',
-      tryThisQuery: 'Db major chord',
-      tryThisLabel: 'Hear Db major \u2014 where Ab7 resolves as V7',
+      tryThisQuery: 'chords: Ab7 Db',
+      tryThisLabel: 'Hear the same sound written as Ab7 → Db: now it is a V7',
     },
     {
       title: 'The Parallel Fifths Problem',
       explanation:
         'When Gr+6 resolves directly to V, the voice motion b3 \u2192 2 (Eb \u2192 D in C) and b6 \u2192 5 (Ab \u2192 G) creates parallel fifths \u2014 forbidden in strict part writing. The standard solution is to insert a cadential 6/4 chord: Gr+6 \u2192 I6/4 \u2192 V. The 6/4 chord breaks the parallel motion. Italian and French sixths do not have this problem because they lack the b3.',
       tryThisQuery: 'C/G',
-      tryThisLabel: 'Hear C/G \u2014 the cadential 6/4 that breaks parallels',
+      tryThisLabel: 'Hear Cm over G step in between, so that no 5ths move in parallel',
+      demo: demonstration('l6u18m3 c2', {
+        tempo: 66, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [chord('h', ['C4', 'Eb4', 'F#4']), chord('h', ['C4', 'Eb4', 'G4']), chord('w', ['B3', 'D4', 'G4'])] },
+          { staff: 'bass', events: [...run('h', ['Ab2', 'G2']), note('w', 'G2')] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -189,22 +225,22 @@ const l6u18m4: CurriculumModule = {
       title: 'The Gr+6/V7 Pivot in Action',
       explanation:
         'To modulate from C to Db using this technique: establish C as the key, approach the chord Ab-C-Eb-F# as Gr+6 in C, then resolve it as Ab7 (V7 of Db) to Db major. The listener\u2019s ear accepts both interpretations because the chord is acoustically identical. The resolution determines the perceived key. The same pitch (F\u266f/G\u266d) moves in opposite directions depending on interpretation: as \u266f4 in the augmented sixth, it resolves up; as \u266d7 of the dominant seventh, it resolves down. This single chord pivots between keys that are a half step apart \u2014 among the most distant relationships on the circle of fifths.',
-      tryThisQuery: 'circle of fifths',
-      tryThisLabel: 'See how distant C and Db are on the circle',
+      tryThisQuery: 'chords: C Ab7 Db',
+      tryThisLabel: 'Hear C → Ab7 → Db: the door to a distant key',
     },
     {
       title: 'Working in Both Directions',
       explanation:
         'The pivot works in reverse too. To modulate from Db to C: establish Db, approach Ab7 as V7 of Db, then resolve it as Gr+6 in C by treating it as Ab-C-Eb-F# resolving to G (V of C). The same chord that can take you from C to Db can also bring you back. Any key pair related by a half step is accessible through this technique.',
-      tryThisQuery: 'G major chord',
-      tryThisLabel: 'Hear G major \u2014 V of C, the arrival after Gr+6 resolves',
+      tryThisQuery: 'chords: Db Ab7 C/G G C',
+      tryThisLabel: 'Hear Db → Ab7 → C/G → G → C: the same chord leads back',
     },
     {
       title: 'Mapping All Possible Gr+6/V7 Pivots',
       explanation:
         'Since any dominant seventh chord can be reinterpreted as a German sixth, every key has access to a modulation target a half step above or below. From C, Gr+6 reaches Db. From D, Gr+6 reaches Eb. From F#, Gr+6 reaches G. The technique opens direct modulatory paths between keys that would otherwise require many intermediate steps through the circle of fifths.',
-      tryThisQuery: 'Db major chord',
-      tryThisLabel: 'Hear Db major \u2014 the distant arrival key from C',
+      tryThisQuery: 'chords: G Eb7 Ab',
+      tryThisLabel: 'Hear the same door from G: G → Eb7 → Ab',
     },
   ],
   tasks: [
@@ -257,15 +293,15 @@ const l6u19m1: CurriculumModule = {
       title: 'Four Possible Resolutions',
       explanation:
         'Because any of the four notes can serve as the leading tone, one diminished seventh chord can function as vii°7 in four different keys. B-D-F-Ab resolves to C minor (B is leading tone). Respell as D-F-Ab-Cb: resolves to Eb minor (D is leading tone). Respell as F-Ab-Cb-Ebb: resolves to Gb minor. Respell as G#-B-D-F (G# as leading tone): resolves to A minor. The four target keys — C, Eb, Gb, A — are each a minor third apart.',
-      tryThisQuery: 'C minor scale',
-      tryThisLabel: 'See C minor \u2014 one of four possible resolutions',
+      tryThisQuery: 'chords: Bdim7 Cm G#dim7 Am Fdim7 F#m Ddim7 Ebm',
+      tryThisLabel: 'Hear one sound lead to four keys: Cm, Am, F#m and Ebm',
     },
     {
       title: 'Applying Dim7 Enharmonic Modulation',
       explanation:
         'To modulate from C minor to A minor via dim7: use vii°7 of C minor (B-D-F-Ab), then respell Ab as G# to get vii°7 of A minor (G#-B-D-F), and resolve to A minor. The chord does not change sonically \u2014 only the spelling and resolution change. This technique reaches keys a minor third, tritone, or major sixth away in a single step, making it the most versatile enharmonic pivot in tonal music.',
-      tryThisQuery: 'A minor scale',
-      tryThisLabel: 'See A minor \u2014 a distant target key from C',
+      tryThisQuery: 'chords: Cm Bdim7 G#dim7 Am',
+      tryThisLabel: 'Hear Cm → Bdim7 → G#dim7 → Am: the middle chord only changes its name',
     },
   ],
   tasks: [
@@ -306,22 +342,26 @@ const l6u19m2: CurriculumModule = {
       title: 'What Is CTo7?',
       explanation:
         'A common-tone diminished seventh chord shares one note (the common tone) with the chord it embellishes. The common tone is usually the root of the target chord. The other three notes of the dim7 chord each resolve by step (two by half step, one by whole step) to the remaining chord tones. Unlike a functional vii°7, CTo7 does not change the key \u2014 it creates a dramatic chromatic approach to a chord the listener already expects.',
-      tryThisQuery: 'C major chord',
-      tryThisLabel: 'Hear C major \u2014 the target chord a CTo7 embellishes',
+      tryThisQuery: 'chords: C Cdim7 C',
+      tryThisLabel: 'Hear C → Cdim7 → C: C stays while the other notes lean and return',
     },
     {
       title: 'Building CTo7',
       explanation:
         'To build CTo7 of C major: keep C as the common tone, then fill in a diminished seventh chord that includes C. One option: C-D#-F#-A (= C with D#dim7 around it). D# resolves up by half step to E, F# resolves up by half step to G, A resolves down by whole step to G. Two voices move by half step, one by whole step, while C holds firm. The result is a shimmering chromatic approach.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'Play C major \u2014 hear the resolution target',
+      tryThisLabel: 'Hear C, D♯, F♯ and A melt into C major',
+      demo: demonstration('l6u19m2 c1', {
+        tempo: 66,
+        voices: [{ staff: 'treble', events: [chord('h', ['C4', 'D#4', 'F#4', 'A4']), chord('h', ['C4', 'E4', 'G4'])] }],
+      }),
     },
     {
       title: 'CTo7 in Musical Context',
       explanation:
         'CTo7 is common in Romantic music and film scores. It often embellishes the tonic (CTo7 \u2192 I) or the dominant (CTo7 \u2192 V). Because it does not change the key, it functions more like a chromatic neighbour chord than a true modulation. The notation CTo7 distinguishes it from a vii°7 analysis, which would imply a tonicisation. CTo7 is pure colour and embellishment.',
-      tryThisQuery: 'G major chord',
-      tryThisLabel: 'Hear G major \u2014 CTo7 can also embellish V',
+      tryThisQuery: 'chords: G Gdim7 G7 C',
+      tryThisLabel: 'Hear it colour the dominant: G → Gdim7 → G7 → C',
     },
   ],
   tasks: [
@@ -362,22 +402,36 @@ const l6u19m3: CurriculumModule = {
       title: 'Chromatic Mediants',
       explanation:
         'A chromatic mediant is a chord whose root is a major or minor third away from the current chord, with at least one chromatic alteration between them. From C major, Ab major and E major are chromatic mediants \u2014 each shares one common tone with C but shifts the other notes chromatically. Doubly chromatic mediants share no common tones at all. These dramatic shifts are a signature of film scores and late Romantic music. Some chromatic mediants (like \u266dVI) can also be analysed as mode mixture \u2014 the distinction depends on context and function.',
-      tryThisQuery: 'Ab major chord',
-      tryThisLabel: 'Hear Ab major \u2014 chromatic mediant of C',
+      tryThisQuery: 'chords: C Ab C E C',
+      tryThisLabel: 'Hear C → Ab and C → E: a 3rd away, and far from the key',
     },
     {
       title: 'Altered Dominants',
       explanation:
         'Altered dominants add chromatic tension to the dominant chord. V+ (augmented dominant) raises the fifth, which resolves upwards to the 3rd of I. V7b5 lowers the fifth, common in jazz. V7#5 combines the augmented fifth with a seventh. Doubly-applied dominants (V/V/V) extend the chain one level further: in C, A7 \u2192 D7 \u2192 G7 \u2192 C creates cascading forward momentum through sequential dominant resolutions.',
-      tryThisQuery: 'E major chord',
-      tryThisLabel: 'Hear E major \u2014 another chromatic mediant of C',
+      tryThisQuery: 'chords: G7 C G7#5 C',
+      tryThisLabel: 'Hear G7 → C, then G7#5 → C: the raised 5th leans harder',
     },
     {
       title: 'The Omnibus Progression',
       explanation:
-        'The omnibus is a chromatic voice-exchange pattern (a voice exchange is two voices trading pitches with each other): one voice ascends chromatically while another descends, with the remaining voices holding steady. This creates a slowly evolving harmonic landscape moving through dominant seventh and augmented sixth sonorities. Common in 19th-century music, it produces a sense of harmonic wandering without clear functional direction. Its usual job is to prolong a single dominant harmony: the pattern leaves the dominant seventh and returns to it.',
-      tryThisQuery: 'C7#5',
-      tryThisLabel: 'Hear C7#5 \u2014 an altered dominant sonority',
+        'In an omnibus, one voice climbs by half steps while another falls, and the rest hold still. The omnibus is a chromatic voice-exchange pattern (a voice exchange is two voices trading pitches with each other): one voice ascends chromatically while another descends, with the remaining voices holding steady. This creates a slowly evolving harmonic landscape moving through dominant seventh and augmented sixth sonorities. Common in 19th-century music, it produces a sense of harmonic wandering without clear functional direction. Its usual job is to prolong a single dominant harmony: the pattern leaves the dominant seventh and returns to it.',
+      tryThisQuery: 'G7',
+      tryThisLabel: 'Hear the top line climb from G to B while the bass falls from B to G',
+      demo: demonstration('l6u19m3 c2', {
+        tempo: 66, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            chord('h', ['D4', 'F4', 'G4']),
+            chord('h', ['D4', 'F4', 'G#4']),
+            chord('h', ['D4', 'F4', 'A4']),
+            chord('h', ['D4', 'F4', 'Bb4']),
+            chord('h', ['D4', 'F4', 'B4']),
+            chord('h', ['C4', 'E4', 'C5']),
+          ] },
+          { staff: 'bass', events: run('h', ['B2', 'Bb2', 'A2', 'Ab2', 'G2', 'C3']) },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -425,15 +479,27 @@ const l6u19m4: CurriculumModule = {
       title: 'Nonfunctional Chord Successions',
       explanation:
         'In late Romantic music, chord progressions increasingly abandon functional logic (T-PD-D-T). Instead, chords connect through voice-leading proximity (each voice moves minimally), common-tone persistence (a pitch sustains across chord changes), or pure sonority logic (chords chosen for colour, not function). This marks the beginning of tonality\u2019s dissolution and the road towards atonality.',
-      tryThisQuery: 'C diminished scale',
-      tryThisLabel: 'Hear the diminished scale \u2014 8 notes alternating whole and half steps',
+      tryThisQuery: 'chords: C Ab E C',
+      tryThisLabel: 'Hear C → Ab → E → C: equal steps, and no key in charge',
     },
     {
       title: 'Chromatic Planing and Extended Tonality',
       explanation:
         'Planing moves a chord shape in parallel motion, ignoring key constraints. Chromatic (real) planing keeps every chord\u2019s exact quality as it moves, whatever the interval, producing a wash of pure colour with no functional direction. Diatonic planing adjusts interval quality to stay in the key. Extended tonality stretches tonal boundaries: remote modulations become frequent, chromatic saturation makes key identification difficult, and traditional cadences are avoided. This is the twilight of common-practice tonality.',
       tryThisQuery: 'whole tone scale',
-      tryThisLabel: 'Explore the whole-tone world \u2014 Debussy\u2019s palette',
+      tryThisLabel: 'Hear one chord shape slide: C, D, E, D and C',
+      demo: demonstration('l6u19m4 c2', {
+        tempo: 80, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            chord('q', ['C4', 'E4', 'G4']),
+            chord('q', ['D4', 'F#4', 'A4']),
+            chord('q', ['E4', 'G#4', 'B4']),
+            chord('q', ['D4', 'F#4', 'A4']),
+            chord('w', ['C4', 'E4', 'G4']),
+          ] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -480,21 +546,42 @@ const l6u20m1: CurriculumModule = {
       explanation:
         'The cantus firmus (CF) is a simple melody of 8\u201312 whole notes, beginning and ending on the tonic, mostly stepwise with one climax point. First species places one note against each CF note using only consonances \u2014 begin on P1, P5, or P8, end on P1 or P8 approached by step, favour imperfect consonances (3rds and 6ths), and prohibit parallel perfect intervals. No voice crossing, no more than three consecutive 3rds or 6ths.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See the notes available for a CF in C major',
+      tryThisLabel: 'Hear a cantus firmus below, and one note above each of its notes',
+      demo: demonstration('l6u20m1 c0', {
+        tempo: 90, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('h', ['G4', 'G4', 'B4', 'A4', 'C5', 'B4']), note('w', 'C5')] },
+          { staff: 'bass', events: [...run('h', ['C3', 'E3', 'D3', 'F3', 'E3', 'D3']), note('w', 'C3')] },
+        ],
+      }),
     },
     {
       title: 'Second Species (2:1)',
       explanation:
         'Two notes against each CF note. Strong beats must be consonant with the CF. Weak beats may also be consonant \u2014 a leap to a consonant interval is permitted. Weak beats may be dissonant only as passing tones \u2014 approached and left by step in the same direction (neighbour tones wait until third species). No unisons on strong beats except at the beginning and end. Second species introduces the fundamental principle of dissonance treatment: dissonance is permitted only when controlled by stepwise motion.',
       tryThisQuery: 'G major scale',
-      tryThisLabel: 'See G major \u2014 another common CF key',
+      tryThisLabel: 'Hear two notes above each note of the cantus firmus',
+      demo: demonstration('l6u20m1 c1', {
+        tempo: 108, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [rest('h'), ...run('h', ['D5', 'C5', 'E5', 'D5', 'B4', 'E5', 'F#5']), note('w', 'G5')] },
+          { staff: 'bass', events: run('w', ['G2', 'A2', 'B2', 'A2', 'G2']) },
+        ],
+      }),
     },
     {
       title: 'Third Species (4:1)',
       explanation:
         'Four notes against each CF note. The first note of each group must be consonant; the remaining three may be dissonant as passing tones, neighbour tones, or the cambiata figure (step to dissonance, leap of a third, step back). Double neighbours (upper and lower neighbour in sequence) are also permitted. Third species produces the most melodically active and ornamented counterpoint before syncopation enters in fourth species.',
-      tryThisQuery: 'D major scale',
-      tryThisLabel: 'See D major \u2014 try tracing a cantus firmus',
+      tryThisQuery: 'C major scale',
+      tryThisLabel: 'Hear four notes above each note of the cantus firmus',
+      demo: demonstration('l6u20m1 c2', {
+        tempo: 100, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [...run('q', ['G4', 'A4', 'G4', 'E4', 'F4', 'G4', 'A4', 'B4']), note('w', 'C5')] },
+          { staff: 'bass', events: run('w', ['C3', 'D3', 'C3']) },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -535,21 +622,57 @@ const l6u20m2: CurriculumModule = {
       explanation:
         'Fourth species introduces syncopation \u2014 notes tied from a weak beat across the barline to the next strong beat. When the tied note is dissonant against the CF on the strong beat, it creates a suspension. The suspension has three phases: preparation (consonance on the weak beat), dissonance (the tied note on the strong beat), and resolution (downward step to consonance). Standard dissonant suspensions are 7-6, 4-3, and 9-8 above the CF, and 2-3 when the counterpoint is below.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See C major \u2014 trace suspension patterns',
+      tryThisLabel: 'Hear C held over D, then falling to B: a 7–6 suspension',
+      demo: demonstration('l6u20m2 c0', {
+        tempo: 90, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [rest('h'), note('h', 'C5', { tie: true }), ...run('h', ['C5', 'B4']), note('w', 'C5')] },
+          { staff: 'bass', events: run('w', ['F3', 'D3', 'C3']) },
+        ],
+      }),
     },
     {
       title: 'Suspension Chains',
       explanation:
         'Suspensions can be chained together: each resolution becomes the preparation for the next suspension. A chain of 7-6 suspensions or 4-3 suspensions creates a stepwise descending line of tied-over dissonances, producing one of the most expressive textures in tonal music. Suspension chains are a hallmark of Baroque and Renaissance music and remain fundamental to all part writing.',
-      tryThisQuery: 'G major scale',
-      tryThisLabel: 'See G major \u2014 imagine a chain of 7-6 suspensions',
+      tryThisQuery: 'C major scale',
+      tryThisLabel: 'Hear two held notes fall in a chain: D to C, then C to B',
+      demo: demonstration('l6u20m2 c1', {
+        tempo: 96, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            note('w', 'D5', { tie: true }),
+            note('h', 'D5'),
+            note('h', 'C5', { tie: true }),
+            ...run('h', ['C5', 'B4']),
+            note('w', 'C5'),
+          ] },
+          { staff: 'bass', events: run('w', ['F3', 'E3', 'D3', 'C3']) },
+        ],
+      }),
     },
     {
       title: 'Fifth Species: Florid Counterpoint',
       explanation:
         'Fifth species combines all previous species freely: whole notes, half notes, quarter notes, and syncopation coexist in a single line. All the rules from earlier species apply to their respective note values. Florid counterpoint is the closest species exercise gets to real musical composition, demonstrating how strict rules produce genuinely musical results and forming the bridge from academic counterpoint to free composition.',
-      tryThisQuery: 'D major scale',
-      tryThisLabel: 'See D major \u2014 the canvas for florid counterpoint',
+      tryThisQuery: 'C major scale',
+      tryThisLabel: 'Hear long, short and held notes in one line',
+      demo: demonstration('l6u20m2 c2', {
+        tempo: 108, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            rest('h'),
+            note('h', 'G4'),
+            ...run('q', ['F4', 'G4']),
+            note('h', 'A4', { tie: true }),
+            ...run('q', ['A4', 'G4']),
+            note('h', 'C5', { tie: true }),
+            ...run('h', ['C5', 'B4']),
+            note('w', 'C5'),
+          ] },
+          { staff: 'bass', events: run('w', ['C3', 'D3', 'E3', 'D3', 'C3']) },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -590,21 +713,43 @@ const l6u20m3: CurriculumModule = {
       explanation:
         'When a third voice enters, it must form valid intervals with both existing voices simultaneously, multiplying the constraints. Three-part writing produces complete triads, adding harmonic richness. Four-part writing further constrains movement but opens the full SATB texture. Each additional voice quickly increases the number of interval pairs that must be checked for parallel fifths and octaves: 2 voices make 1 pair, 3 voices make 3, and 4 voices make 6.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'Hear a three-note triad \u2014 the simplest 3-voice sonority',
+      tryThisLabel: 'Hear three voices move through C, F, G and C',
+      demo: demonstration('l6u20m3 c0', {
+        tempo: 72, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [chord('h', ['E4', 'C5']), chord('h', ['F4', 'C5']), chord('h', ['D4', 'B4']), chord('h', ['E4', 'C5'])] },
+          { staff: 'bass', events: run('h', ['C3', 'F2', 'G2', 'C3']) },
+        ],
+      }),
     },
     {
       title: 'Invertible Counterpoint at the Octave',
       explanation:
         'Invertible counterpoint at the octave means two melodies work correctly with either voice on top. When inverted, 3rds become 6ths (acceptable), but 5ths become 4ths (dissonant above the bass in common-practice style). So invertible counterpoint at the octave avoids 5ths. Inversion at the tenth transforms 3rds into octaves and 6ths into 5ths. Inversion at the twelfth transforms 5ths into octaves \u2014 J.S. Bach used this extensively in his fugues.',
       tryThisQuery: 'C/E',
-      tryThisLabel: 'Hear C/E \u2014 the 3rd C-E turned upside down becomes the 6th E-C',
+      tryThisLabel: 'Hear two lines, then the same lines with the lower one on top: 3rds become 6ths',
+      demo: demonstration('l6u20m3 c1', {
+        tempo: 80, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            chord('h', ['C4', 'E4']),
+            chord('h', ['D4', 'F4']),
+            chord('h', ['B3', 'D4']),
+            lineBreak(chord('h', ['C4', 'E4'])),
+            chord('h', ['E4', 'C5']),
+            chord('h', ['F4', 'D5']),
+            chord('h', ['D4', 'B4']),
+            chord('h', ['E4', 'C5']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'Triple Counterpoint',
       explanation:
         'Triple counterpoint requires three melodies that work in all six vertical permutations (ABC, ACB, BAC, BCA, CAB, CBA) \u2014 extraordinarily demanding to write. All six arrangements must produce valid counterpoint with proper consonance treatment. This is the pinnacle of contrapuntal craft, demonstrated most fully in Bach\u2019s fugues and the Art of Fugue.',
-      tryThisQuery: 'G major chord',
-      tryThisLabel: 'Hear G major \u2014 another three-voice sonority to invert',
+      tryThisQuery: 'chords: G G/B G/D',
+      tryThisLabel: 'Hear G with G, then B, then D in the bass: each voice takes its turn below',
     },
   ],
   tasks: [
@@ -645,14 +790,27 @@ const l6u20m4: CurriculumModule = {
       explanation:
         'Given a soprano melody, the task is to choose chords and fill in alto, tenor, and bass. The process: determine the key and locate cadence points, choose a bass line and chord progression that supports the melody functionally, fill in inner voices following voice-leading rules, then check for errors (parallel fifths/octaves, spacing violations, doubling mistakes, voice crossing).',
       tryThisQuery: 'key of C',
-      tryThisLabel: 'See C major diatonic chords \u2014 the harmonisation palette',
+      tryThisLabel: 'Hear a soprano line alone, then with three voices under it',
+      demo: demonstration('l6u20m4 c0', {
+        tempo: 84, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C5', 'B4']),
+            note('h', 'C5'),
+            chord('q', ['E4', 'C5']),
+            chord('q', ['D4', 'B4']),
+            chord('h', ['E4', 'C5']),
+          ] },
+          { staff: 'bass', events: [rest('w'), chord('q', ['C3', 'G3']), chord('q', ['G2', 'G3']), chord('h', ['C3', 'G3'])] },
+        ],
+      }),
     },
     {
       title: 'Figured Bass Realisation',
       explanation:
         'Figured bass notation provides a bass line with numbers indicating intervals above each note. No figures means root position (5/3), 6 means first inversion, 6/4 means second inversion, 7 means a root-position seventh chord. Accidentals modify specific intervals. Realising figured bass \u2014 filling in the upper three voices in real time \u2014 was the everyday skill of every Baroque keyboardist.',
-      tryThisQuery: 'key of G',
-      tryThisLabel: 'See G major \u2014 practise figured bass mentally',
+      tryThisQuery: 'chords: C G/B C F/A G C',
+      tryThisLabel: 'Hear a bass line with its chords filled in: C → G/B → C → F/A → G → C',
     },
     {
       title: 'Orchestral Score Reading',

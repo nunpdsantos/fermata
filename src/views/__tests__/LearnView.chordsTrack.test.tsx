@@ -64,6 +64,8 @@ import { getPitchClass } from '../../core/constants/notes';
 import { stringToNote } from '../../core/types/music';
 
 const h1 = async (name: string) => screen.findByRole('heading', { level: 1, name }, { timeout: 5000 });
+/** The part of the lesson a Try This belongs to: "Open in Explore" stands under the card, beside "Read more". */
+const part = (panel: HTMLElement) => within(panel.parentElement!);
 const crumbs = () => within(screen.getByRole('navigation', { name: /breadcrumb/i }));
 
 beforeAll(() => {
@@ -170,7 +172,7 @@ describe('"From the chords you know" in Learn (wave 2)', () => {
 
     // Open in Explore: the Progression panel is asked for, with exactly these chords.
     expect(getProgressionRequest()).toBeNull();
-    fireEvent.click(within(first).getByRole('button', { name: 'Open in Explore' }));
+    fireEvent.click(part(first).getByRole('button', { name: 'Open in Explore' }));
     expect(getProgressionRequest()).toEqual({ chords: ['G', 'C', 'D', 'Em'] });
     expect(useAppStore.getState().view).toBe('explore');
   });
@@ -180,7 +182,7 @@ describe('"From the chords you know" in Learn (wave 2)', () => {
     render(<LearnView />);
     await h1('The Seventh');
     const blues = screen.getAllByTestId('inline-try-this')[3];
-    fireEvent.click(within(blues).getByRole('button', { name: 'Open in Explore' }));
+    fireEvent.click(part(blues).getByRole('button', { name: 'Open in Explore' }));
     expect(getProgressionRequest()).toEqual({ chords: ['G7', 'G7', 'G7', 'G7', 'C7', 'C7', 'G7', 'G7', 'D7', 'C7', 'G7', 'D7'] });
   });
 

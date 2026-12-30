@@ -73,19 +73,19 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'Exposición de la fuga: entrada voz a voz',
           explanation:
             'Una fuga es una composición contrapuntística construida a partir de una única idea melódica (el sujeto). La exposición introduce cada voz por turno: la primera voz presenta el sujeto sola en la tónica, la segunda voz entra con la respuesta en la dominante mientras la primera continúa con un contrasujeto, y las voces siguientes siguen el mismo patrón alterno — sujeto en la tónica, respuesta en la dominante. La exposición queda completa cuando todas las voces han entrado. El número de voces (típicamente de 2 a 5) define la densidad textural de la fuga y determina cuántas entradas contiene la exposición.',
-          tryThisLabel: 'Observa la tonalidad de la tónica que habitaría un sujeto de fuga',
+          tryThisLabel: 'Escucha una voz sola y después una segunda entrar con la misma idea en G mientras la primera continúa',
         },
         {
           title: 'Sujeto, respuesta y contrasujeto',
           explanation:
             'El sujeto es el tema principal de la fuga, presentado primero en la tónica. Una respuesta real transpone el sujeto exactamente a la dominante. Una respuesta tonal modifica el intervalo inicial para preservar la coherencia tonal — típicamente convirtiendo un salto inicial de tónica a dominante en una respuesta de dominante a tónica (una 5.ª se convierte en una 4.ª). Las respuestas tonales se usan cuando el sujeto presenta de forma prominente los grados 1 y 5. El contrasujeto es una línea melódica secundaria escrita en contrapunto invertible, de modo que funcione correctamente ya sea colocada por encima o por debajo del sujeto. Un contrasujeto bien elaborado complementa al sujeto en ritmo, contorno y contenido interválico.',
-          tryThisLabel: 'Observa la tonalidad de la dominante donde entra la respuesta',
+          tryThisLabel: 'Escucha un sujeto en C y después su respuesta en G',
         },
         {
           title: 'Fuga doble y fuga triple',
           explanation:
             'Una fuga doble combina dos sujetos, ya sea presentándolos juntos desde el inicio o introduciendo cada uno en su propia exposición antes de combinarlos en una sección culminante. Una fuga triple usa tres sujetos — El Arte de la Fuga de Bach y su fuga final inacabada son los ejemplos supremos. En el tipo de presentación combinada, ambos sujetos aparecen simultáneamente en la exposición inicial; en el tipo de exposiciones separadas, el segundo sujeto recibe su propia exposición completa antes de que los dos se entrelacen contrapuntísticamente. La dificultad aumenta exponencialmente con cada sujeto adicional.',
-          tryThisLabel: 'Observa C mayor — la tonalidad de la primera fuga del CBT de Bach',
+          tryThisLabel: 'Escucha dos ideas a la vez: una rápida arriba, una lenta abajo',
         },
       ],
       tasks: [
@@ -119,20 +119,20 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Episodios y entradas intermedias',
           explanation:
-            'Tras la exposición, los episodios — pasajes de transición construidos a partir de fragmentos motívicos del sujeto o del contrasujeto, frecuentemente dispuestos en secuencia — modulan a nuevas tonalidades para las entradas intermedias. Cada episodio típicamente toma un motivo corto (algunas notas de la cabeza o de la cola del sujeto) y lo secuencia a través de una cadena de tonalidades, creando impulso hacia adelante. Las entradas intermedias reintroducen el sujeto en tonalidades vecinas: el relativo mayor o menor, la subdominante o áreas tonales más remotas. La alternancia de episodios y entradas confiere a la fuga su sensación característica de partida y regreso.',
-          tryThisLabel: 'Observa A menor — una tonalidad habitual para entradas intermedias desde C mayor',
+            'Los episodios enlazan las entradas del sujeto y llevan la música a nuevas tonalidades. Tras la exposición, los episodios — pasajes de transición construidos a partir de fragmentos motívicos del sujeto o del contrasujeto, frecuentemente dispuestos en secuencia — modulan a nuevas tonalidades para las entradas intermedias. Cada episodio típicamente toma un motivo corto (algunas notas de la cabeza o de la cola del sujeto) y lo secuencia a través de una cadena de tonalidades, creando impulso hacia adelante. Las entradas intermedias reintroducen el sujeto en tonalidades vecinas: el relativo mayor o menor, la subdominante o áreas tonales más remotas. La alternancia de episodios y entradas confiere a la fuga su sensación característica de partida y regreso.',
+          tryThisLabel: 'Escucha una idea tres veces, un grado más abajo cada vez',
         },
         {
           title: 'Stretto: entradas superpuestas del sujeto',
           explanation:
             'El stretto ocurre cuando una nueva entrada del sujeto comienza antes de que la anterior haya terminado, creando presentaciones superpuestas que generan densidad contrapuntística e intensidad climática. Cuanto más estrecho el intervalo de stretto (más corto el espacio entre entradas), más técnicamente impresionante y dramáticamente poderoso es el pasaje. El stretto se reserva frecuentemente para la sección final de la fuga, intensificando el regreso a la tónica. No todos los sujetos de fuga se prestan al stretto — la posibilidad de superposición depende de las propiedades interválicas y rítmicas del sujeto.',
-          tryThisLabel: 'Observa C mayor — el stretto llega a menudo con el regreso final a la tónica',
+          tryThisLabel: 'Escucha la segunda voz entrar antes de que la primera termine',
         },
         {
           title: 'Procedimientos composicionales: aumentación, disminución, inversión, retrogradación',
           explanation:
-            'La aumentación presenta el sujeto en valores de nota más largos, reduciendo efectivamente el tempo del tema a la mitad y confiriéndole gravedad y peso. La disminución usa valores más cortos, duplicando la velocidad y creando urgencia. La inversión melódica invierte todos los intervalos — el movimiento ascendente se vuelve descendente — transformando el contorno del sujeto pero preservando su perfil rítmico. La retrogradación presenta el sujeto de atrás hacia adelante, aunque esto es infrecuente en fugas (más común en la música serial). Estos procedimientos pueden combinarse: aumentación invertida, disminución retrógrada. El Arte de la Fuga de Bach demuestra virtualmente todas las combinaciones.',
-          tryThisLabel: 'Toca la escala ascendente — después imagínala invertida, descendente',
+            'Un sujeto puede volver más lento, más rápido, invertido o de atrás hacia delante. La aumentación presenta el sujeto en valores de nota más largos, reduciendo efectivamente el tempo del tema a la mitad y confiriéndole gravedad y peso. La disminución usa valores más cortos, duplicando la velocidad y creando urgencia. La inversión melódica invierte todos los intervalos — el movimiento ascendente se vuelve descendente — transformando el contorno del sujeto pero preservando su perfil rítmico. La retrogradación presenta el sujeto de atrás hacia adelante, aunque esto es infrecuente en fugas (más común en la música serial). Estos procedimientos pueden combinarse: aumentación invertida, disminución retrógrada. El Arte de la Fuga de Bach demuestra virtualmente todas las combinaciones.',
+          tryThisLabel: 'Escucha cuatro notas y después las mismas cuatro invertidas, de atrás hacia delante y con el doble de duración',
         },
       ],
       tasks: [
@@ -165,19 +165,19 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'Canon estricto e intervalos canónicos',
           explanation:
             'En un canon estricto, la propuesta, la voz que empieza, presenta una melodía y la respuesta, la voz que imita, la replica exactamente a una distancia temporal fija, transpuesta por algún intervalo. El canon al unísono repite en la misma altura; el canon a la octava desplaza una octava; el canon a la quinta la transpone una quinta por encima o por debajo. El desafío composicional es profundo: la propuesta debe generar una melodía que produzca contrapunto válido contra una copia de sí misma desplazada en el tiempo. Los cánones al unísono y a la octava son en general los más sencillos de escribir; en otros intervalos, las notas de la respuesta asumen otros papeles en la tonalidad y algunas cualidades de intervalo cambian, lo que añade restricciones.',
-          tryThisLabel: 'Observa la escala — la materia prima melódica de un canon',
+          tryThisLabel: 'Escucha una voz guiar y la otra repetirla un compás después, una octava más abajo',
         },
         {
           title: 'Tipos especiales de canon y la ronda',
           explanation:
             'El canon espejo (canon por inversión) invierte todos los intervalos en la respuesta — el movimiento ascendente en la propuesta se vuelve descendente en la respuesta. El canon cangrejo (retrógrado) reproduce la melodía de la respuesta de atrás hacia adelante. El canon por aumentación duplica los valores de las notas en la respuesta; el canon por disminución los reduce a la mitad. Estos pueden combinarse — retrogradación invertida, por ejemplo. La ronda es el canon más simple: un canon perpetuo al unísono donde las voces entran a intervalos regulares y la melodía se repite indefinidamente. El ricercar, predecesor de la fuga, utiliza contrapunto imitativo de forma más libre, sin la estructura formal de exposición-episodio de la fuga.',
-          tryThisLabel: 'Observa C mayor — la tonalidad más sencilla para escritura canónica',
+          tryThisLabel: 'Escucha cada paso hacia arriba tener por respuesta un paso hacia abajo en el mismo momento',
         },
         {
           title: 'Imitación libre vs. canon estricto',
           explanation:
             'El canon estricto mantiene replicación interválica exacta a lo largo de toda la pieza; la imitación libre utiliza el sujeto como punto de partida pero permite desviaciones cuando la imitación estricta produciría contrapunto deficiente o disonancia. La mayoría de la polifonía renacentista y barroca utiliza imitación libre — los pasajes comienzan con entradas canónicas (llamadas «puntos de imitación») pero rápidamente divergen hacia contrapunto independiente. Comprender el espectro del canon estricto a la imitación libre ilumina virtualmente toda la música polifónica de Josquin a Bach.',
-          tryThisLabel: 'Escucha el modo menor — habitual en la escritura imitativa renacentista',
+          tryThisLabel: 'Escucha la segunda voz empezar con el mismo salto, A–C, y después seguir su camino',
         },
       ],
       tasks: [
@@ -211,20 +211,20 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Forma sonata: la exposición',
           explanation:
-            'La exposición contiene un grupo temático principal (GTP) en la tónica que establece carácter y tonalidad, una transición modulante (TR) que acumula energía y desplaza el centro tonal, una cesura medial (CM) — la pausa dramática que marca la llegada a la nueva tonalidad —, un grupo temático secundario (GTS) en la tonalidad secundaria (típicamente V en mayor, III en menor) con carácter contrastante, y material de cierre (CT) que reafirma la nueva tonalidad con potencialmente varias ideas conclusivas. El signo de repetición al final de la exposición es estructuralmente significativo: asegura que el oyente interiorice la polaridad tonal entre tónica y dominante antes de que el desarrollo la desmantele.',
-          tryThisLabel: 'Observa la tonalidad de la tónica — la base de la forma sonata',
+            'La exposición presenta dos temas en dos tonalidades: la música sale de casa. La exposición contiene un grupo temático principal (GTP) en la tónica que establece carácter y tonalidad, una transición modulante (TR) que acumula energía y desplaza el centro tonal, una cesura medial (CM) — la pausa dramática que marca la llegada a la nueva tonalidad —, un grupo temático secundario (GTS) en la tonalidad secundaria (típicamente V en mayor, III en menor) con carácter contrastante, y material de cierre (CT) que reafirma la nueva tonalidad con potencialmente varias ideas conclusivas. El signo de repetición al final de la exposición es estructuralmente significativo: asegura que el oyente interiorice la polaridad tonal entre tónica y dominante antes de que el desarrollo la desmantele.',
+          tryThisLabel: 'Escucha D asentarse como primera tonalidad y después E7 abrir la segunda, A',
         },
         {
           title: 'Desarrollo y reexposición',
           explanation:
-            'El desarrollo fragmenta los temas en motivos, los dispone en secuencias por tonalidades remotas, puede escenificar una falsa reexposición (un regreso engañoso del GTP en la tonalidad equivocada) y construye una retransición sobre la dominante para preparar el regreso. La reexposición reintroduce todo el material en la tónica — crucialmente, el GTS aparece ahora en la tónica, resolviendo la tensión tonal de la exposición. La TR se modifica para evitar modular. Las codas de Beethoven funcionan frecuentemente como segundos desarrollos, extendiendo sustancialmente la forma con nuevo trabajo temático y clímax dramáticos.',
-          tryThisLabel: 'Escucha el acorde de séptima de dominante — el acorde que impulsa la reexposición',
+            'El desarrollo desmonta los temas en tonalidades lejanas; la reexposición los trae todos a casa. El desarrollo fragmenta los temas en motivos, los dispone en secuencias por tonalidades remotas, puede escenificar una falsa reexposición (un regreso engañoso del GTP en la tonalidad equivocada) y construye una retransición sobre la dominante para preparar el regreso. La reexposición reintroduce todo el material en la tónica — crucialmente, el GTS aparece ahora en la tónica, resolviendo la tensión tonal de la exposición. La TR se modifica para evitar modular. Las codas de Beethoven funcionan frecuentemente como segundos desarrollos, extendiendo sustancialmente la forma con nuevo trabajo temático y clímax dramáticos.',
+          tryThisLabel: 'Escucha Dm → G7 → C: la dominante prepara el regreso',
         },
         {
           title: 'Forma de concierto: doble exposición',
           explanation:
-            'La forma de concierto adapta los principios de la sonata con una doble exposición: la exposición orquestal presenta ambos temas en la tónica, después la exposición del solista reintroduce el primer tema en la tónica y el segundo en la dominante, siguiendo la lógica tonal estándar de la sonata. El desarrollo presenta diálogo solista-orquesta. La reexposición resuelve ambos temas en la tónica. La cadencia — el pasaje virtuosístico no acompañado del solista — precede típicamente la coda final, originalmente improvisada pero cada vez más escrita a partir de Beethoven.',
-          tryThisLabel: 'Observa las relaciones de tonalidad que recorren las formas sonata',
+            'En un concierto, la orquesta presenta primero los temas y después el solista los presenta de nuevo. La forma de concierto adapta los principios de la sonata con una doble exposición: la exposición orquestal presenta ambos temas en la tónica, después la exposición del solista reintroduce el primer tema en la tónica y el segundo en la dominante, siguiendo la lógica tonal estándar de la sonata. El desarrollo presenta diálogo solista-orquesta. La reexposición resuelve ambos temas en la tónica. La cadencia — el pasaje virtuosístico no acompañado del solista — precede típicamente la coda final, originalmente improvisada pero cada vez más escrita a partir de Beethoven.',
+          tryThisLabel: 'Escucha dos exposiciones en esbozo: la primera se queda en C, la segunda va a G',
         },
       ],
       tasks: [
@@ -258,20 +258,20 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Tema y variaciones, chacona y passacaglia',
           explanation:
-            'Las formas de variación incluyen el tema y variaciones seccional (cada variación es autónoma, separada por cadencias claras), la chacona (variaciones continuas sobre un patrón armónico repetido, típicamente de 4 u 8 compases) y la passacaglia (variaciones continuas sobre una línea de bajo repetida — el bajo ostinato). La distinción entre chacona y passacaglia es históricamente ambigua, pero el bajo ostinato es la característica definitoria de la passacaglia. En todas las formas de variación, el arte composicional reside en transformar melodía, ritmo, textura y registro manteniendo una conexión audible con el tema o patrón.',
-          tryThisLabel: 'Escucha A menor — imagínalo como el primer acorde de un patrón repetido de chacona',
+            'Las variaciones mantienen una cosa, un tema, un patrón de acordes o una línea de bajo, y cambian el resto. Las formas de variación incluyen el tema y variaciones seccional (cada variación es autónoma, separada por cadencias claras), la chacona (variaciones continuas sobre un patrón armónico repetido, típicamente de 4 u 8 compases) y la passacaglia (variaciones continuas sobre una línea de bajo repetida — el bajo ostinato). La distinción entre chacona y passacaglia es históricamente ambigua, pero el bajo ostinato es la característica definitoria de la passacaglia. En todas las formas de variación, el arte composicional reside en transformar melodía, ritmo, textura y registro manteniendo una conexión audible con el tema o patrón.',
+          tryThisLabel: 'Escucha Am → G → F → E dos veces: el patrón se queda, todo lo de encima puede variar',
         },
         {
           title: 'Formas de rondó: cinco partes, siete partes y rondó-sonata',
           explanation:
             'La forma de rondó presenta un estribillo recurrente (A) alternando con episodios contrastantes: rondó de cinco partes (A-B-A-C-A), de siete partes (A-B-A-C-A-B-A o A-B-A-C-A-D-A). El estribillo regresa típicamente en la tónica cada vez, proporcionando estabilidad estructural. El rondó-sonata une ambas formas — A-B-A-desarrollo-A-B-A — combinando la claridad estructural del rondó con la ambición de desarrollo de la sonata. La sección B regresa en la tónica durante la segunda mitad, reflejando la resolución tonal de la forma sonata. Este híbrido domina los finales del periodo clásico.',
-          tryThisLabel: 'Observa C mayor — la tónica que cada estribillo de rondó reafirma',
+          tryThisLabel: 'Escucha A B A C A B A en acordes: C vuelve siempre',
         },
         {
           title: 'Forma de ritornello',
           explanation:
             'La forma de ritornello barroca alterna un pasaje orquestal recurrente (el ritornello) con episodios solistas. El ritornello completo aparece en la tónica al inicio y al final; fragmentos de él reaparecen en tonalidades diferentes entre los episodios solistas, creando un recorrido tonal. Conceptualmente similar al rondó pero más fluida — el ritornello rara vez se reexpone completo en el medio, y los episodios solistas son más improvisatorios. Los conciertos de Vivaldi son el modelo de esta forma: ritornello de apertura enérgico, pasajes solistas virtuosísticos, fragmentos del ritornello en tonalidades vecinas, regreso completo del ritornello al final.',
-          tryThisLabel: 'Observa las relaciones de tonalidad que recorre el ritornello',
+          tryThisLabel: 'Escucha un estribillo en C, después en G y después otra vez en C',
         },
       ],
       tasks: [
@@ -317,7 +317,7 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'Textura orquestal y doblajes',
           explanation:
             'La orquestación es el arte de distribuir ideas musicales por el conjunto para lograr el máximo efecto. El doblaje a la octava (p. ej., flauta y violín a una octava de distancia) engrosa una melodía sin alterar su carácter. El doblaje al unísono (p. ej., oboe y violín en la misma altura) fusiona timbres para crear un color compuesto indisponible en cualquier instrumento aislado. La escritura por coros asigna un acorde completo a una familia (un coral de metales o un coro de maderas). La elección de qué instrumento conduce la melodía, cuál aporta relleno armónico y cuál proporciona energía rítmica define el carácter de cada pasaje orquestal.',
-          tryThisLabel: 'Observa F mayor — la tonalidad de concierto de una trompa leyendo en C',
+          tryThisLabel: 'Escucha una línea sola y después doblada una octava más abajo',
         },
       ],
       tasks: [
@@ -351,14 +351,14 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Clase de altura, notación por enteros y clase de intervalo',
           explanation:
-            'La teoría postonal colapsa todas las alturas equivalentes por octava en 12 clases de altura numeradas de 0 a 11 (C=0, C#/Db=1, D=2, ... B=11). Las grafías enarmónicas se vuelven irrelevantes — F# y Gb son ambos la clase de altura 6. La clase de intervalo (CI) mide la menor distancia entre dos clases de altura en el reloj módulo 12: el intervalo entre CA 0 y CA 4 es CI 4 (no 8, porque tomamos el complemento menor). Los valores de CI van de 1 a 6, ya que cualquier intervalo mayor que 6 semitonos tiene un complemento menor. Esta eliminación de octava, grafía y distinciones direccionales revela el esqueleto interválico abstracto de cualquier sonoridad.',
+            'La teoría de conjuntos da un número a cada una de las doce notas e ignora la octava. La teoría postonal colapsa todas las alturas equivalentes por octava en 12 clases de altura numeradas de 0 a 11 (C=0, C#/Db=1, D=2, ... B=11). Las grafías enarmónicas se vuelven irrelevantes — F# y Gb son ambos la clase de altura 6. La clase de intervalo (CI) mide la menor distancia entre dos clases de altura en el reloj módulo 12: el intervalo entre CA 0 y CA 4 es CI 4 (no 8, porque tomamos el complemento menor). Los valores de CI van de 1 a 6, ya que cualquier intervalo mayor que 6 semitonos tiene un complemento menor. Esta eliminación de octava, grafía y distinciones direccionales revela el esqueleto interválico abstracto de cualquier sonoridad.',
           tryThisLabel: 'Observa las 12 clases de altura dispuestas cromáticamente',
         },
         {
           title: 'Conjuntos de clases de altura: forma normal y forma prima',
           explanation:
             'Un conjunto de clases de altura es una colección no ordenada de clases de altura distintas — el equivalente postonal de un acorde. La forma normal es la disposición ascendente más compacta: se rota el conjunto hasta que la extensión del primer al último elemento sea la menor (usando compactación a la izquierda para desempatar). La forma prima transpone la forma normal para comenzar en 0, después compara con la inversión para seleccionar la más compactada a la izquierda. {C, E, G} tiene forma normal [0,4,7]; su inversión da [0,3,7], que está más compactada a la izquierda, así que la forma prima es [0,3,7]. {D, F, A} se reduce directamente a [0,3,7]. El catálogo de Allen Forte asigna a cada forma prima un número — 3-11 para [0, 3, 7] — creando un sistema universal de clasificación para sonoridades postonales. Existen dos convenciones de compactación — la de Forte, «compactado a la izquierda» (usada aquí), y la de Rahn, «compactado desde la derecha» — y discrepan en un puñado de clases de conjuntos (ninguna usada en este nivel).',
-          tryThisLabel: 'Observa C menor — conjunto de Forte 3-11, forma prima [0,3,7]',
+          tryThisLabel: 'Escucha Cm y después C: en la teoría de conjuntos, ambos son 3-11',
         },
         {
           title: 'Vector interválico y relaciones-Z',
@@ -399,18 +399,18 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'La serie y sus cuatro formas',
           explanation:
             'En la composición dodecafónica (serial), las 12 clases de altura se ordenan en una secuencia específica — la serie. Esta serie es la materia prima de toda la composición: melodía, armonía y contrapunto derivan de ella. La serie se manipula mediante cuatro transformaciones: Original (P) — la serie original; Retrógrada (R) — la serie tocada de atrás hacia adelante; Inversión (I) — cada intervalo invertido, lo ascendente se vuelve descendente; Retrógrada-Inversión (RI) — la inversión tocada de atrás hacia adelante. Estas cuatro operaciones preservan el ADN interválico de la serie mientras generan formas melódicas máximamente diversas.',
-          tryThisLabel: 'Observa las 12 clases de altura — la materia prima de una serie',
+          tryThisLabel: 'Escucha una serie: las doce notas, ninguna repetida',
         },
         {
           title: 'La matriz dodecafónica',
           explanation:
             'Cada una de las cuatro formas de la serie puede transponerse para comenzar en cualquiera de las 12 clases de altura, produciendo 48 formas en total (P0-P11, R0-R11, I0-I11, RI0-RI11). Estas se organizan en una matriz 12×12: las formas P se leen de izquierda a derecha, las formas R de derecha a izquierda, las formas I de arriba abajo y las formas RI de abajo arriba. La matriz es el conjunto de herramientas completo del compositor — cada derivación serial posible de la serie está visible de un vistazo. Webern favorecía series con alta simetría interna, donde algunas formas son idénticas a otras, reduciendo efectivamente las 48 a menos series distintas.',
-          tryThisLabel: 'Observa 7 de las 12 clases de altura — una serie usa las 12',
+          tryThisLabel: 'Escucha seis notas de una serie y después los mismos pasos invertidos',
         },
         {
           title: 'Combinatorialidad y complementación hexacordal',
           explanation:
-            'La combinatorialidad es una propiedad de la serie en la que el primer hexacordo (primeras 6 notas) de una forma y el primer hexacordo de otra forma específica juntos producen las 12 clases de altura — un agregado. Esto asegura completitud armónica cuando dos formas suenan simultáneamente, evitando duplicación de clases de altura. Las series totalmente combinatoriales (como las de Babbitt) alcanzan complementación de agregado bajo relaciones P, I, R y RI. Las obras tardías de Schoenberg exploran la combinatorialidad para controlar la dimensión vertical (armónica) de la música serial, no solo la horizontal (melódica).',
+            'Algunas series encajan: seis notas de una forma y seis de otra hacen las doce. La combinatorialidad es una propiedad de la serie en la que el primer hexacordo (primeras 6 notas) de una forma y el primer hexacordo de otra forma específica juntos producen las 12 clases de altura — un agregado. Esto asegura completitud armónica cuando dos formas suenan simultáneamente, evitando duplicación de clases de altura. Las series totalmente combinatoriales (como las de Babbitt) alcanzan complementación de agregado bajo relaciones P, I, R y RI. Las obras tardías de Schoenberg exploran la combinatorialidad para controlar la dimensión vertical (armónica) de la música serial, no solo la horizontal (melódica).',
           tryThisLabel: 'Escucha un acorde simétrico — las series privilegian la simetría',
         },
       ],
@@ -444,19 +444,19 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Armonía cuartal/quintal y paralelismo',
           explanation:
-            'La armonía cuartal construye acordes a partir de cuartas justas apiladas en lugar de terceras, produciendo sonoridades que no son mayores ni menores — abiertas, ambiguas y características de Hindemith, Bartók y Copland. La armonía quintal usa quintas apiladas (inversamente equivalentes a cuartas). El paralelismo mueve una estructura de acorde entera en paralelo: el paralelismo estricto (cromático) transpone cada nota por el mismo número de semitonos (preservando la cualidad exacta del acorde), mientras el paralelismo diatónico se mueve dentro de una escala (alterando la cualidad para ajustarse a la tonalidad). Los acordes de novena paralelos de Debussy y las tríadas paralelas de Ravel ejemplifican el paralelismo como técnica armónica estructural, no meramente un recurso colorístico.',
-          tryThisLabel: 'Escucha la escala de tonos enteros — territorio simétrico puro para paralelismo',
+            'Apila 4.ªs en lugar de 3.ªs, o desliza la misma forma de acorde en paralelo, y la atracción de la tonalidad se desvanece. La armonía cuartal construye acordes a partir de cuartas justas apiladas en lugar de terceras, produciendo sonoridades que no son mayores ni menores — abiertas, ambiguas y características de Hindemith, Bartók y Copland. La armonía quintal usa quintas apiladas (inversamente equivalentes a cuartas). El paralelismo mueve una estructura de acorde entera en paralelo: el paralelismo estricto (cromático) transpone cada nota por el mismo número de semitonos (preservando la cualidad exacta del acorde), mientras el paralelismo diatónico se mueve dentro de una escala (alterando la cualidad para ajustarse a la tonalidad). Los acordes de novena paralelos de Debussy y las tríadas paralelas de Ravel ejemplifican el paralelismo como técnica armónica estructural, no meramente un recurso colorístico.',
+          tryThisLabel: 'Escucha una pila de 4.ªs deslizarse hacia arriba y volver',
         },
         {
           title: 'Politonalidad, polimodalidad y pandiatonicismo',
           explanation:
-            'La politonalidad superpone dos o más tonalidades simultáneamente — la bitonalidad de Milhaud puede colocar C mayor en la mano derecha contra F# mayor en la izquierda, creando una sonoridad densa y centelleante que no es tonal ni atonal. La polimodalidad superpone modos diferentes sobre la misma tónica: C lidio en la melodía con C mixolidio en el acompañamiento produce nueve clases de altura distintas — las siete habituales más F# (del lidio) y Bb (del mixolidio) — con inflexiones modales conflictivas entre las voces. El pandiatonicismo usa todas las notas de una escala diatónica libremente, descartando las reglas de armonía funcional — cualquier combinación es válida, produciendo música que suena tonal pero resiste la resolución. Las obras neoclásicas de Stravinsky son el mejor ejemplo de esta técnica.',
-          tryThisLabel: 'Escucha C aumentado — la tríada de tonos enteros, sin centro tonal',
+            'La politonalidad toca en dos tonalidades a la vez. La politonalidad superpone dos o más tonalidades simultáneamente — la bitonalidad de Milhaud puede colocar C mayor en la mano derecha contra F# mayor en la izquierda, creando una sonoridad densa y centelleante que no es tonal ni atonal. La polimodalidad superpone modos diferentes sobre la misma tónica: C lidio en la melodía con C mixolidio en el acompañamiento produce nueve clases de altura distintas — las siete habituales más F# (del lidio) y Bb (del mixolidio) — con inflexiones modales conflictivas entre las voces. El pandiatonicismo usa todas las notas de una escala diatónica libremente, descartando las reglas de armonía funcional — cualquier combinación es válida, produciendo música que suena tonal pero resiste la resolución. Las obras neoclásicas de Stravinsky son el mejor ejemplo de esta técnica.',
+          tryThisLabel: 'Escucha C mayor, después F♯ mayor y después los dos a la vez',
         },
         {
           title: 'Microtonalidad y conciencia espectral',
           explanation:
-            'La microtonalidad extiende el continuo de alturas más allá de las 12 divisiones iguales: los cuartos de tono dividen cada semitono a la mitad (24 notas por octava), la afinación justa afina los intervalos según razones de frecuencia puras, y la afinación espectral, iniciada por Gérard Grisey y Tristan Murail, deriva intervalos de la serie de armónicos. Temperamentos iguales alternativos — 19-TET, 31-TET, 53-TET — ofrecen distintos compromisos entre consonancia y flexibilidad. Aunque el motor de esta aplicación opera en 12-TET estándar, la conciencia de los sistemas microtonales revela que la escala cromática de 12 notas es una convención histórica, no una inevitabilidad acústica.',
+            'La música microtonal usa las notas entre las teclas del piano. La microtonalidad extiende el continuo de alturas más allá de las 12 divisiones iguales: los cuartos de tono dividen cada semitono a la mitad (24 notas por octava), la afinación justa afina los intervalos según razones de frecuencia puras, y la afinación espectral, iniciada por Gérard Grisey y Tristan Murail, deriva intervalos de la serie de armónicos. Temperamentos iguales alternativos — 19-TET, 31-TET, 53-TET — ofrecen distintos compromisos entre consonancia y flexibilidad. Aunque el motor de esta aplicación opera en 12-TET estándar, la conciencia de los sistemas microtonales revela que la escala cromática de 12 notas es una convención histórica, no una inevitabilidad acústica.',
           tryThisLabel: 'Escucha la escala cromática 12-TET — una de muchas divisiones posibles',
         },
       ],
@@ -492,7 +492,7 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'Minimalismo: desfase y proceso aditivo',
           explanation:
             'El minimalismo emplea estructuras repetitivas que evolucionan gradualmente. El desfase (phase shifting) de Steve Reich comienza con dos patrones idénticos en sincronía perfecta, después empuja uno ligeramente hacia adelante — los patrones de interferencia resultantes crean relaciones rítmicas y melódicas en constante cambio hasta que las dos partes eventualmente se realinean. El proceso aditivo de Philip Glass expande patrones añadiendo notas poco a poco: una célula de 4 notas se convierte en 5, después 6, después 8, construyendo complejidad a partir del material inicial más simple posible. El minimalismo de drone (La Monte Young) sostiene sonidos durante periodos muy largos, mientras que el minimalismo basado en pulso (In C, de Terry Riley) mantiene un pulso rítmico constante mientras los patrones y la armonía evolucionan lentamente; ambos transforman la percepción del tiempo por parte del oyente.',
-          tryThisLabel: 'Toca un patrón repetitivo con estas notas — la materia prima del minimalismo',
+          tryThisLabel: 'Escucha un patrón crecer una nota cada vez',
         },
         {
           title: 'Aleatoriedad y música de azar',
@@ -537,20 +537,20 @@ const curriculumL8: CurriculumLevelOverlay = {
         {
           title: 'Grupos de valoración especial complejos y ritmos cruzados',
           explanation:
-            'Más allá de los tresillos simples, los grupos de valoración especial complejos subdividen los tiempos en quintillos (5 en el espacio de 4), septillos (7:4 o 7:6) y grupos anidados (tresillos dentro de tresillos, produciendo 9 subdivisiones). Los ritmos cruzados superponen agrupaciones diferentes simultáneamente: 3 contra 2 (tres notas iguales en una voz contra dos en otra), 4 contra 3, o 5 contra 4. La percepción clave es que los ritmos cruzados crean disonancia rítmica análoga a la disonancia armónica — los pulsos en conflicto generan tensión que se resuelve cuando se realinean en un tiempo fuerte compartido. Este principio subyace en gran parte del rubato de Chopin, la complejidad rítmica de Brahms y virtualmente toda la percusión del África subsahariana.',
-          tryThisLabel: 'Toca la escala — prueba a agrupar las notas de 3 en 3 y después de 2 en 2',
+            'Un tiempo puede dividirse entre 5, entre 7 o entre cualquier número, y dos divisiones pueden sonar a la vez. Más allá de los tresillos simples, los grupos de valoración especial complejos subdividen los tiempos en quintillos (5 en el espacio de 4), septillos (7:4 o 7:6) y grupos anidados (tresillos dentro de tresillos, produciendo 9 subdivisiones). Los ritmos cruzados superponen agrupaciones diferentes simultáneamente: 3 contra 2 (tres notas iguales en una voz contra dos en otra), 4 contra 3, o 5 contra 4. La percepción clave es que los ritmos cruzados crean disonancia rítmica análoga a la disonancia armónica — los pulsos en conflicto generan tensión que se resuelve cuando se realinean en un tiempo fuerte compartido. Este principio subyace en gran parte del rubato de Chopin, la complejidad rítmica de Brahms y virtualmente toda la percusión del África subsahariana.',
+          tryThisLabel: 'Escucha tres notas contra dos',
         },
         {
           title: 'Polirritmia vs. polimetría y hemiola',
           explanation:
             'Polirritmia y polimetría se confunden con frecuencia pero son estructuralmente distintas. La polirritmia superpone diferentes agrupaciones rítmicas dentro de un metro compartido — los tiempos fuertes siguen alineándose (3 contra 2 dentro de un compás de 6/8). La polimetría superpone metros diferentes simultáneamente — una voz en 3/4 contra otra en 4/4 — de modo que los tiempos fuertes divergen y solo se realinean en el mínimo común múltiplo (cada 12 tiempos). La hemiola es un ritmo cruzado específico e históricamente ubicuo: dos compases de metro ternario (3+3) reinterpretados como tres grupos binarios (2+2+2), o viceversa en tiempo compuesto. La hemiola impregna a Händel, Brahms y la música latinoamericana, creando una ambigüedad métrica momentánea que energiza pasajes cadenciales y de transición.',
-          tryThisLabel: 'Toca en grupos de 2, después de 3 — siente el ritmo cruzado',
+          tryThisLabel: 'Escucha UN-dos-tres dos veces y después tres notas largas a lo largo de dos compases',
         },
         {
           title: 'Modulación métrica y ritmo aditivo',
           explanation:
             'La modulación métrica (técnica emblema de Elliott Carter) usa un valor rítmico compartido como pivote entre tempos con precisión matemática. Si las corcheas de tresillo en el tempo antiguo se convierten en corcheas regulares en el nuevo tempo, el nuevo tempo es exactamente 3/2 del antiguo. Modulaciones basadas en quintillos producen razones 5:4; la técnica se encadena para recorrer múltiples tempos. Los ritmos aditivos construyen patrones a partir de agrupaciones desiguales — 2+2+3, 3+2+2+3 — produciendo metros asimétricos centrales en la música balcánica (aksak), en Bartók, Stravinsky y el rock progresivo. Los compases irracionales (p. ej., 4/3, 5/6) extienden esta lógica aún más, especificando relaciones de tempo en lugar de divisiones tradicionales de pulso.',
-          tryThisLabel: 'Toca el modo Dórico — prueba a acentuar cada 5.ª nota',
+          tryThisLabel: 'Escucha 3+3+2 por encima de ocho notas iguales',
         },
       ],
       tasks: [

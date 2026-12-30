@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { keyScale } from '../utils/demonstration';
+import { demonstration, run, note, chord, lineBreak, keyScale } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 2, Unit 4: All Major Keys and Scale Degrees
@@ -80,7 +80,7 @@ const l2u4m2: CurriculumModule = {
     {
       title: 'The Seven Scale Degree Names',
       explanation:
-        'Each scale degree has a functional name: 1=Tonic (home), 2=Supertonic (above tonic), 3=Mediant (midpoint between tonic and dominant), 4=Subdominant (the "lower dominant" — a 5th below the tonic, as the dominant is a 5th above), 5=Dominant (creates tension towards tonic), 6=Submediant (the "lower mediant" — midway between the tonic and the subdominant below it), 7=Leading Tone (half step below tonic, strongest pull home).',
+        'Every degree of the scale has a job: the tonic is home, and the dominant pulls back to it. Each scale degree has a functional name: 1=Tonic (home), 2=Supertonic (above tonic), 3=Mediant (midpoint between tonic and dominant), 4=Subdominant (the "lower dominant" — a 5th below the tonic, as the dominant is a 5th above), 5=Dominant (creates tension towards tonic), 6=Submediant (the "lower mediant" — midway between the tonic and the subdominant below it), 7=Leading Tone (half step below tonic, strongest pull home).',
       tryThisQuery: 'C major scale',
       tryThisLabel: 'See all seven degrees of C major',
     },
@@ -143,9 +143,19 @@ const l2u5m1: CurriculumModule = {
     {
       title: 'Major vs. Minor Character',
       explanation:
-        'Play a C major scale, then play a C minor scale. Minor sounds darker, more emotional — you can hear it instantly. The difference comes from three lowered degrees: the 3rd, 6th, and 7th are each a half step lower than in major. These three changes transform bright and resolved into dark and introspective.',
+        'A minor scale is the major scale with three notes lowered: the 3rd, the 6th and the 7th. Minor sounds darker, more emotional — you can hear it instantly. The difference comes from three lowered degrees: the 3rd, 6th, and 7th are each a half step lower than in major. These three changes transform bright and resolved into dark and introspective.',
       tryThisQuery: 'C minor scale',
-      tryThisLabel: 'Compare C minor with C major',
+      tryThisLabel: 'Hear C major, then C minor: the 3rd, 6th and 7th are lower',
+      demo: demonstration('l2u5m1 c1', {
+        tempo: 160, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4']),
+            lineBreak(note('q', 'C5')),
+            ...run('q', ['C4', 'D4', 'Eb4', 'F4', 'G4', 'Ab4', 'Bb4', 'C5']),
+          ] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -195,8 +205,18 @@ const l2u5m2: CurriculumModule = {
       title: 'Three Forms, Three Purposes',
       explanation:
         'Natural minor is pure and folk-like but its minor v chord lacks resolution power. Harmonic minor gives you a major V chord with a leading tone — essential for strong cadences. Melodic minor smooths the awkward augmented second for vocal and instrumental melodies. Composers choose between forms based on what the music needs at each moment.',
-      tryThisQuery: 'E minor scale',
-      tryThisLabel: 'Build E natural minor',
+      tryThisQuery: 'A natural minor scale',
+      tryThisLabel: 'Hear the top of all three: E–F–G–A, E–F–G♯–A and E–F♯–G♯–A',
+      demo: demonstration('l2u5m2 c2', {
+        tempo: 100, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['E4', 'F4', 'G4', 'A4', 'E4', 'F4', 'G#4']),
+            lineBreak(note('q', 'A4')),
+            ...run('q', ['E4', 'F#4', 'G#4', 'A4']),
+          ] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -232,15 +252,25 @@ const l2u5m3: CurriculumModule = {
       title: 'Relative Keys',
       explanation:
         'Relative keys share the same key signature but have different tonics. To find the relative minor of a major key, go to the 6th degree. C major → A minor. G major → E minor. To find the relative major, go to the 3rd degree of the minor scale. A minor → C major. The Circle of Fifths shows both: major keys on the outer ring, their relative minors on the inner ring.',
-      tryThisQuery: 'circle of fifths',
-      tryThisLabel: 'See relative keys on the Circle',
+      tryThisQuery: 'A natural minor scale',
+      tryThisLabel: 'Hear C major, then A minor: the same seven notes, another home',
+      demo: demonstration('l2u5m3 c0', {
+        tempo: 160, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [
+            ...run('q', ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4']),
+            lineBreak(note('q', 'C5')),
+            ...run('q', ['A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4']),
+          ] },
+        ],
+      }),
     },
     {
       title: 'Parallel Keys',
       explanation:
         "Parallel keys share the same root but have different qualities. C major and C minor are parallel: C minor is the parallel minor of C major, and C major is the parallel major of C minor. They share the tonic note but differ in the 3rd, 6th, and 7th degrees. The parallel relationship becomes critical later in mode mixture — borrowing chords from the parallel key to add colour.",
-      tryThisQuery: 'C minor scale',
-      tryThisLabel: 'Compare C minor with C major',
+      tryThisQuery: 'chords: C Cm',
+      tryThisLabel: 'Hear C → Cm: the same root, another colour',
     },
   ],
   tasks: [
@@ -373,23 +403,35 @@ const l2u7m1: CurriculumModule = {
     {
       title: 'The Quality System',
       explanation:
-        "In Level 1, you measured intervals by number: a 3rd, a 5th. Now add quality — which refines the number with precise character. Perfect intervals (unison, 4th, 5th, octave) occur naturally between the tonic and scale degrees 1, 4, 5, and 8. Major intervals (2nd, 3rd, 6th, 7th) occur between the tonic and upper degrees in a major scale. Minor intervals are one half step smaller than major.",
+        'The number is not enough: C–E and C–E♭ are both 3rds, and they sound different. Now add quality — which refines the number with precise character. Perfect intervals (unison, 4th, 5th, octave) occur naturally between the tonic and scale degrees 1, 4, 5, and 8. Major intervals (2nd, 3rd, 6th, 7th) occur between the tonic and upper degrees in a major scale. Minor intervals are one half step smaller than major.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See all major-scale intervals from C',
+      tryThisLabel: 'Hear two 3rds from C: C–E is major, C–E♭ is minor',
+      demo: demonstration('l2u7m1 c0', {
+        tempo: 90, time: '4/4',
+        voices: [{ staff: 'treble', events: [...run('q', ['C4', 'E4']), chord('h', ['C4', 'E4']), ...run('q', ['C4', 'Eb4']), chord('h', ['C4', 'Eb4'])] }],
+      }),
     },
     {
       title: 'How to Determine Quality',
       explanation:
-        "Method: (1) Count the letter names to get the interval number. (2) Count the half steps. (3) Compare to the major scale: if the upper note is in the major scale of the lower note, it's major (for 2,3,6,7) or perfect (for 1,4,5,8). (4) One half step smaller than major = minor.",
+        "Count the letters for the number, then the half steps for the quality. Method: (1) Count the letter names to get the interval number. (2) Count the half steps. (3) Compare to the major scale: if the upper note is in the major scale of the lower note, it's major (for 2,3,6,7) or perfect (for 1,4,5,8). (4) One half step smaller than major = minor.",
       tryThisQuery: 'Cm',
-      tryThisLabel: 'Hear a minor 3rd in C minor',
+      tryThisLabel: 'Count three half steps from C up to E♭: a minor 3rd',
+      demo: demonstration('l2u7m1 c1', {
+        tempo: 90, time: '4/4',
+        voices: [{ staff: 'treble', events: [...run('q', ['C4', 'C#4', 'D4', 'Eb4']), chord('w', ['C4', 'Eb4'])] }],
+      }),
     },
     {
       title: 'Hearing the Difference',
       explanation:
         'Perfect intervals sound "open" and "hollow" — stable and strong. Major intervals sound bright and wide. Minor intervals are one half step narrower and sound darker, more emotional. Play C to E (major 3rd) then C to Eb (minor 3rd) — the half-step difference creates an entirely different character.',
       tryThisQuery: 'C major chord',
-      tryThisLabel: 'Hear the major 3rd in a chord',
+      tryThisLabel: 'Hear C–G, open; then C–E, bright; then C–E♭, darker',
+      demo: demonstration('l2u7m1 c2', {
+        tempo: 80,
+        voices: [{ staff: 'treble', events: [chord('h', ['C4', 'G4']), chord('h', ['C4', 'E4']), chord('h', ['C4', 'Eb4'])] }],
+      }),
     },
   ],
   tasks: [
@@ -426,21 +468,33 @@ const l2u7m2: CurriculumModule = {
       explanation:
         "Augmented means one half step larger than perfect or major. Diminished means one half step smaller than perfect or minor. A perfect 5th (7 half steps) becomes augmented at 8 half steps or diminished at 6. The interval of 6 half steps — the tritone — goes by two names: augmented fourth or diminished fifth. Same sound, different spelling.",
       tryThisQuery: 'C7',
-      tryThisLabel: 'Hear the tritone inside C7',
+      tryThisLabel: 'Hear the 5th C–G grow to C–G♯, augmented, and shrink to C–G♭, diminished',
+      demo: demonstration('l2u7m2 c0', {
+        tempo: 80, time: '4/4',
+        voices: [{ staff: 'treble', events: [chord('h', ['C4', 'G4']), chord('h', ['C4', 'G#4']), chord('h', ['C4', 'G4']), chord('h', ['C4', 'Gb4'])] }],
+      }),
     },
     {
       title: 'The Tritone',
       explanation:
         'The tritone divides the octave exactly in half and is the most unstable interval in tonal music. It plays a critical role in dominant seventh chords, where it creates the tension that drives resolution. Inside C7, the tritone lies between E and Bb — both notes demanding resolution.',
       tryThisQuery: 'Cdim',
-      tryThisLabel: 'Hear the diminished 5th in Cdim',
+      tryThisLabel: 'Hear B and F, a tritone, close in to C and E',
+      demo: demonstration('l2u7m2 c1', {
+        tempo: 72,
+        voices: [{ staff: 'treble', events: [chord('h', ['B3', 'F4']), chord('h', ['C4', 'E4'])] }],
+      }),
     },
     {
       title: 'Compound Intervals',
       explanation:
         'Intervals larger than an octave are compound intervals. A 9th = octave + 2nd. A 10th = octave + 3rd. An 11th = octave + 4th. A 13th = octave + 6th. The quality rules carry over: a major 9th has the same quality as a major 2nd. These intervals become important in extended chords.',
       tryThisQuery: 'Cmaj9',
-      tryThisLabel: 'The 9th is a compound 2nd',
+      tryThisLabel: 'Hear C–D, a 2nd, then C up to the next D: a 9th',
+      demo: demonstration('l2u7m2 c2', {
+        tempo: 90, time: '4/4',
+        voices: [{ staff: 'treble', events: [...run('q', ['C4', 'D4']), chord('h', ['C4', 'D4']), ...run('q', ['C4', 'D5']), chord('h', ['C4', 'D5'])] }],
+      }),
     },
   ],
   tasks: [
@@ -483,13 +537,13 @@ const l2u7m3: CurriculumModule = {
       title: 'Stable vs. Unstable',
       explanation:
         "Major and minor are stable — they both have a perfect 5th, which provides a grounded foundation. Diminished sounds tense and small — its diminished 5th compresses the chord. Augmented sounds strange and unresolved — its augmented 5th expands the chord. Stability vs. instability is determined by whether the 5th is perfect or altered.",
-      tryThisQuery: 'Cdim',
-      tryThisLabel: 'Hear diminished — tense and small',
+      tryThisQuery: 'chords: C Cm Cdim Caug',
+      tryThisLabel: 'Hear C → Cm → Cdim → Caug: two at rest, two that lean',
     },
     {
       title: 'Reading Chord Symbols',
       explanation:
-        "Letter alone = major (C). Lowercase 'm' = minor (Cm). 'dim' or '°' = diminished (Cdim). 'aug' or '+' = augmented (Caug). These symbols tell you both the root and the quality at a glance.",
+        "The symbol gives the root first, then the quality. Letter alone = major (C). Lowercase 'm' = minor (Cm). 'dim' or '°' = diminished (Cdim). 'aug' or '+' = augmented (Caug). These symbols tell you both the root and the quality at a glance.",
       tryThisQuery: 'Caug',
       tryThisLabel: 'Hear augmented — floating and unresolved',
     },
@@ -527,8 +581,8 @@ const l2u7m4: CurriculumModule = {
       title: 'Three Positions',
       explanation:
         'A triad has three notes, so it has three possible bass notes. Root position puts the root in the bass — the most grounded voicing. First inversion puts the 3rd in the bass — lighter and more melodic. Second inversion puts the 5th in the bass — unstable, with the 4th above the bass historically treated as a dissonance requiring resolution.',
-      tryThisQuery: 'C major chord',
-      tryThisLabel: 'Hear root position — C in the bass',
+      tryThisQuery: 'chords: C C/E C/G',
+      tryThisLabel: 'Hear C → C/E → C/G: the same three notes, a new bass each time',
     },
     {
       title: 'Figured Bass',
@@ -541,8 +595,8 @@ const l2u7m4: CurriculumModule = {
       title: 'Why Inversions Matter',
       explanation:
         'Inversions let chords connect smoothly. Instead of jumping between root-position chords, inversions create stepwise bass lines — the most important ingredient of elegant voice leading. A bass line that moves by step sounds more polished than one that leaps constantly.',
-      tryThisQuery: 'C/G',
-      tryThisLabel: 'Second inversion = 6/4 position',
+      tryThisQuery: 'chords: C G/B Am',
+      tryThisLabel: 'Hear C → G/B → Am: the bass walks down by step',
     },
   ],
   tasks: [
@@ -578,22 +632,22 @@ const l2u7m5: CurriculumModule = {
       title: 'Building Diatonic Triads',
       explanation:
         'Build a triad on each degree of the major scale using only notes from that scale. In C major: C-E-G (major), D-F-A (minor), E-G-B (minor), F-A-C (major), G-B-D (major), A-C-E (minor), B-D-F (diminished). The quality pattern is always I-ii-iii-IV-V-vi-vii° — in every major key. Only the note names change.',
-      tryThisQuery: 'key of C',
-      tryThisLabel: 'See all diatonic triads in C',
+      tryThisQuery: 'chords: C Dm Em F G Am Bdim',
+      tryThisLabel: 'Hear the seven chords of C, from I to vii°',
     },
     {
       title: 'Roman Numeral Conventions',
       explanation:
         'Uppercase Roman numerals indicate major triads (I, IV, V). Lowercase indicate minor triads (ii, iii, vi). The degree symbol (°) indicates diminished (vii°). This notation is universal — it works in any key. When you see I-IV-V, you know the chord functions regardless of what specific notes are used.',
-      tryThisQuery: 'key of G',
-      tryThisLabel: 'See the same pattern in G major',
+      tryThisQuery: 'chords: C F G Am',
+      tryThisLabel: 'Hear I, IV and V, major, then vi, minor: C → F → G → Am',
     },
     {
       title: 'Why the Pattern Is Fixed',
       explanation:
         'The W-W-H-W-W-W-H step pattern of the major scale forces specific interval combinations at each degree. The half steps between degrees 3-4 and 7-1 create the diminished triad on vii and determine which triads are major versus minor. Change the scale and you change the pattern — which is exactly what happens in minor keys.',
-      tryThisQuery: 'key of D',
-      tryThisLabel: 'Verify the pattern in D major',
+      tryThisQuery: 'chords: D Em F#m G A Bm C#dim',
+      tryThisLabel: 'Hear the seven chords of D: the same pattern, a step higher',
     },
   ],
   tasks: [
