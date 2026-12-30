@@ -139,10 +139,7 @@ export const US_VOCABULARY: Phrases = [
  * Titles, names and quotations that keep their own spelling, and what is left
  * on purpose, each with its reason.
  */
-export const KEEP: Phrases = [
-  [/\((?:1 through 6|1 through 12|0 through 5|0 through 11)\) in a pitch-class set\b/,
-    'the four options of a generated question (tm:l8u27m1[1]): a word change, not spelling, so the question would get a new identity and its saved score would be retired; left for the owner to decide'],
-];
+export const KEEP: Phrases = [];
 
 export interface Offender { where: string; word: string; rule: string; text: string }
 

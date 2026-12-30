@@ -287,10 +287,10 @@ const templates: ModuleTemplateConfig[] = [
         params: {
           choiceSets: [
             [
-              { label: 'The interval vector counts occurrences of each interval class (1 through 6) in a pitch-class set', correct: true },
-              { label: "The interval vector counts occurrences of each interval class (1 through 12) in a pitch-class set", correct: false },
-              { label: "The interval vector counts occurrences of each interval class (0 through 5) in a pitch-class set", correct: false },
-              { label: "The interval vector counts occurrences of each interval class (0 through 11) in a pitch-class set", correct: false },
+              { label: 'The interval vector counts occurrences of each interval class (1 to 6) in a pitch-class set', correct: true },
+              { label: "The interval vector counts occurrences of each interval class (1 to 12) in a pitch-class set", correct: false },
+              { label: "The interval vector counts occurrences of each interval class (0 to 5) in a pitch-class set", correct: false },
+              { label: "The interval vector counts occurrences of each interval class (0 to 11) in a pitch-class set", correct: false },
             ],
             [
               { label: 'Prime form compares transpositions and inversions, then starts the selected form on 0', correct: true },

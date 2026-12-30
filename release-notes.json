@@ -6,9 +6,9 @@
       "date": "2026-12-30",
       "critical": false,
       "notes": {
-        "en": "A link can now open one exact part of a lesson. Back works in a few places where it slipped. Nine questions were rewritten, so their old scores start again.",
-        "pt": "Uma ligação já pode abrir uma parte exata de uma aula. O Voltar funciona onde falhava. Nove perguntas foram reescritas: a pontuação delas recomeça.",
-        "es": "Un enlace ya puede abrir una parte exacta de una lección. Volver funciona donde fallaba. Nueve preguntas se han reescrito: su puntuación empieza de nuevo."
+        "en": "A link can now open one exact part of a lesson. Back works in a few places where it slipped. Ten questions were rewritten, so their old scores start again.",
+        "pt": "Uma ligação já pode abrir uma parte exata de uma aula. O Voltar funciona onde falhava. Dez perguntas foram reescritas: a pontuação delas recomeça.",
+        "es": "Un enlace ya puede abrir una parte exacta de una lección. Volver funciona donde fallaba. Diez preguntas se han reescrito: su puntuación empieza de nuevo."
       }
     },
     {

@@ -299,9 +299,9 @@ describe('MC-cue release: production-shaped previous-version saved progress', ()
 const V4_IDS = [
   'l4u13m1g3', 'l5u15m5g3', 'l8u27m1g5',
 ];
-/** Release 53: six melodies told by their first note, and three questions that wrote vii° as "viio". */
+/** Release 53: six melodies told by their first note, "1 through 6", and three questions that wrote vii° as "viio". */
 const V5_IDS = [
-  'l5u15m3e1', 'l5u15m3e3', 'l6u19m1e3',
+  'l5u15m3e1', 'l5u15m3e3', 'l6u19m1e3', 'l8u27m1g3',
   'l9u32m1e5', 'l9u32m1e6', 'l9u32m1e8', 'l9u32m2e4', 'l9u32m2e6', 'l9u32m2e7',
 ];
 
@@ -331,11 +331,11 @@ describe('glossary/typography release v4: exactly three retired scores', () => {
     expect(new Set(retired).size).toBe(3);
   });
 
-  it('reload drops only those three scores, and the nine of version 5, preserving all other fields and unlocks', async () => {
+  it('reload drops only those three scores, and the ten of version 5, preserving all other fields and unlocks', async () => {
     const saved = v3Save();
     const expected = expectedProgress();
     const scoreCount = (p: CurriculumProgress) => Object.values(p.exerciseResults!).reduce((n, r) => n + Object.keys(r.scores).length, 0);
-    expect(scoreCount(saved.state.progress) - scoreCount(expected)).toBe(12);
+    expect(scoreCount(saved.state.progress) - scoreCount(expected)).toBe(13);
     expect(await hydrateFrom(saved)).toEqual(expected);
     expect(unlocks(expected)).toEqual(unlocks(saved.state.progress));
     expect(JSON.parse(localStorage.getItem('music-theory-progress')!)).toEqual({ state: { progress: expected }, version: PROGRESS_STORE_VERSION });
@@ -369,7 +369,7 @@ describe('glossary/typography release v4: exactly three retired scores', () => {
   });
 });
 
-describe('release 53, version 5: exactly nine retired scores', () => {
+describe('release 53, version 5: exactly ten retired scores', () => {
   it('has one v5 retirement, and exactly the questions that changed since version 4', () => {
     const releases = RETIRED_EXERCISE_IDS.filter((r) => r.version === 5);
     expect(releases).toHaveLength(1);
@@ -379,7 +379,7 @@ describe('release 53, version 5: exactly nine retired scores', () => {
     expect(changed.sort()).toEqual([...V5_IDS].sort());
   });
 
-  it('a save as people have it today loses those nine scores and nothing else', async () => {
+  it('a save as people have it today loses those ten scores and nothing else', async () => {
     const saved = { ...v3Save(), version: 4 };
     const expected = expectedProgress(V5_IDS, saved);
     expect(await hydrateFrom(saved)).toEqual(expected);
