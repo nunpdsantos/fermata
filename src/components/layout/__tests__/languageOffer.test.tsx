@@ -36,7 +36,6 @@ async function boot({ storage, search }: { storage: Record<string, string>; sear
   const { useAppStore } = await import('../../../state/store');
   const { useToastStore } = await import('../../../state/toastStore');
   const { registerWorkInProgress } = await import('../../../services/workInProgress');
-  const demo = await import('../../../state/demoRequest');
   const { LanguageOffer } = await import('../LanguageOffer');
   const { ToastContainer } = await import('../Toast');
   const offer = await import('../languageOfferToast');
@@ -44,7 +43,7 @@ async function boot({ storage, search }: { storage: Record<string, string>; sear
   offer.resetLanguageOffer();
   await i18n.changeLanguage(useAppStore.getState().language);
   const mount = () => render(<><LanguageOffer /><ToastContainer /></>);
-  return { i18n, useAppStore, useToastStore, registerWorkInProgress, demo, mount, offer, language };
+  return { i18n, useAppStore, useToastStore, registerWorkInProgress, mount, offer, language };
 }
 
 /** Let the offer's chunk load and decide (it shows at once when nothing is under way). */
@@ -185,17 +184,6 @@ describe('never over work in progress or the tour; the learner\'s own choice set
     await act(() => new Promise((r) => setTimeout(r, app.offer.LANGUAGE_OFFER_POLL_MS + 100)));
     expect(screen.getByText('Mudar para português?')).toBeDefined();
     unregister();
-  });
-
-  it('the tour playing: waits for it to end', async () => {
-    const app = await boot({ storage: { [APP]: saveIn('en') }, search: '?lang=pt' });
-    app.demo.requestDemo('intro', 'menu');
-    app.mount();
-    await settle();
-    expect(offerCard()).toBeNull();
-    act(() => app.demo.clearDemoRequest());
-    await act(() => new Promise((r) => setTimeout(r, app.offer.LANGUAGE_OFFER_POLL_MS + 100)));
-    expect(screen.getByText('Mudar para português?')).toBeDefined();
   });
 
   it('a tap while work is under way: told at once why nothing changed yet; switched, without a second tap, once the work is over', async () => {

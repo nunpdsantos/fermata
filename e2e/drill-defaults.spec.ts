@@ -23,9 +23,9 @@ const SHOTS = process.env.DRILL_SHOTS;
 type Lang = 'en' | 'pt' | 'es';
 const READING: Record<Lang, string> = { en: 'Reading (guitar)', pt: 'Leitura (guitarra)', es: 'Lectura (guitarra)' };
 const LINES: Record<Lang, { topics: string; newFacts: string; choose: string; settings: string }> = {
-  en: { topics: 'No topic is chosen, so there is nothing to ask.', newFacts: 'Nothing to ask: new facts per session is set to 0, and you have not met any of these facts yet.', choose: 'Choose topics', settings: 'Drill settings' },
-  pt: { topics: 'Nenhum tópico está escolhido, por isso não há nada para perguntar.', newFacts: 'Nada para perguntar: os factos novos por sessão estão a 0 e ainda não conheces nenhum destes factos.', choose: 'Escolher tópicos', settings: 'Definições de treino' },
-  es: { topics: 'No hay ningún tema elegido, así que no hay nada que preguntar.', newFacts: 'Nada que preguntar: los conceptos nuevos por sesión están en 0 y aún no conoces ninguno de estos conceptos.', choose: 'Elegir temas', settings: 'Ajustes de práctica' },
+  en: { topics: 'No topic is chosen, so there is nothing to ask.', newFacts: 'Nothing to ask: new facts per session is set to 0, and you have not met any of these facts yet.', choose: 'Choose topics', settings: 'Quiz settings' },
+  pt: { topics: 'Nenhum tópico está escolhido, por isso não há nada para perguntar.', newFacts: 'Nada para perguntar: os factos novos por sessão estão a 0 e ainda não conheces nenhum destes factos.', choose: 'Escolher tópicos', settings: 'Definições do Quiz' },
+  es: { topics: 'No hay ningún tema elegido, así que no hay nada que preguntar.', newFacts: 'Nada que preguntar: los conceptos nuevos por sesión están en 0 y aún no conoces ninguno de estos conceptos.', choose: 'Elegir temas', settings: 'Ajustes del Quiz' },
 };
 const FAMILIES = ['keysig', 'circle', 'scale', 'degree', 'interval', 'triad', 'seventh', 'roman', 'function', 'read'];
 
@@ -122,7 +122,7 @@ test.describe('P6: nothing to ask is said, never run', () => {
     await expect(intro.getByRole('button', { name: 'Start' })).toHaveCount(0);
     await expect(panel.getByText(/0 of 0/)).toHaveCount(0);
     await intro.getByRole('button', { name: 'Choose topics' }).click();
-    await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
     expect((await savedDrill(page)).activeSession).toBeNull();
     await context.close();
   });

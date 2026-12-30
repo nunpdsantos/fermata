@@ -268,12 +268,12 @@ const P = {
   en: {
     door: 'I play, but never learned theory', link: 'Theory from the chords you know: lesson 1 →', track: 'From the chords you know',
     titles: CHORDS.modules.map((m) => m.title), level: 'Level 1', progress: (n: number) => `${n} of 10 lessons`,
-    end: ['Loop your own songs in the Progression panel', 'Go deeper: Level 2'],
+    end: ['Loop your own songs in Progressions', 'Go deeper: Level 2'],
   },
   pt: {
     door: 'Toco, mas nunca aprendi teoria', link: 'Teoria a partir dos acordes que conheces: lição 1 →', track: 'A partir dos acordes que conheces',
     titles: CHORDS.modules.map((m) => ptCurriculumL1.modules[m.id].title!), level: 'Nível 1', progress: (n: number) => `${n} de 10 lições`,
-    end: ['Tocar em ciclo os acordes das tuas músicas no painel Progressão', 'Ir mais fundo: Nível 2'],
+    end: ['Tocar em ciclo os acordes das tuas músicas em Progressões', 'Ir mais fundo: Nível 2'],
   },
 } as const;
 

@@ -33,7 +33,6 @@ const FROZEN_V6 = Object.freeze({
   lastView: 'explore',
   dockDetents: { explore: 'half', learn: 'peek' },
   dockChosen: { explore: true, learn: false },
-  exploreCircleOpen: true,
 });
 const FROZEN_RAW = JSON.stringify({ state: FROZEN_V6, version: 6 });
 

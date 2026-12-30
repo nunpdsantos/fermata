@@ -1,9 +1,7 @@
 /**
- * The offline-ready notice (2026-11-09; moved here from the welcome sheet's
- * test when the start screen replaced the sheet, wave 1): a card on wide
- * screens; on phones announced with no card over the page; and none at all in
- * the page that showed the first-visit start screen (it already says "Works
- * offline").
+ * The offline-ready notice: never a card (it would cover the subject and its
+ * buttons), but announced to screen readers from a status that is there before
+ * its text; and not at all in the page that showed the first screen.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
@@ -30,17 +28,8 @@ describe('the offline-ready notice', () => {
     delete (window as unknown as { matchMedia?: unknown }).matchMedia;
   });
 
-  it('wide screens: a card, as before', async () => {
-    setScreen(false);
-    const { stub, PWAPrompts } = await prompts();
-    render(<PWAPrompts />);
-    act(() => stub.lastOptions!.onOfflineReady!());
-    expect(screen.getByRole('alert').textContent).toMatch(/ready for offline use/);
-    expect(screen.queryByTestId('offline-ready-status')).toBeNull();
-  });
-
-  it('phones and short screens: no card over the page; announced from a status that was already there', async () => {
-    setScreen(true);
+  it.each([['wide', false], ['phones and short', true]] as const)('%s screens: no card over the page; announced from a status that was already there', async (_name, compact) => {
+    setScreen(compact);
     const { stub, PWAPrompts } = await prompts();
     render(<PWAPrompts />);
     const status = screen.getByTestId('offline-ready-status');
@@ -55,7 +44,7 @@ describe('the offline-ready notice', () => {
     expect(status.textContent).toBe('App ready for offline use');
   });
 
-  it('skipped in the page that showed the start screen (it already says "Works offline after your first visit"), on any screen', async () => {
+  it('skipped in the page that showed the first screen, on any screen', async () => {
     for (const compact of [false, true]) {
       setScreen(compact);
       const { stub, gate, PWAPrompts } = await prompts();
@@ -68,7 +57,7 @@ describe('the offline-ready notice', () => {
     }
   });
 
-  it('a visit whose start screen gave way to a shared link is not "the page that showed it": the notice shows', async () => {
+  it('a visit whose first screen gave way to a shared link is not "the page that showed it": the notice is said', async () => {
     setScreen(false);
     const { stub, gate, PWAPrompts } = await prompts();
     const { applyShareLinkRule } = await import('../../../state/startGate');
@@ -78,6 +67,6 @@ describe('the offline-ready notice', () => {
     expect(applyShareLinkRule()).toBe(true);
     render(<PWAPrompts />);
     act(() => stub.lastOptions!.onOfflineReady!());
-    expect(screen.getByRole('alert').textContent).toMatch(/ready for offline use/);
+    expect(screen.getByTestId('offline-ready-status').textContent).toMatch(/ready for offline use/);
   });
 });

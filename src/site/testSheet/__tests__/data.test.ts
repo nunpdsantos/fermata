@@ -66,7 +66,7 @@ describe('app labels come from the app, by key', () => {
   });
 
   it('no app view or menu name is typed where the sheet names it without quotes', () => {
-    const named = ['nav.explore', 'nav.learn', 'nav.drill', 'settings.title', 'tunerEntry.menuItem', 'metronomeToolEntry.menuItem', 'progression.open', 'micSwitchEntry.label', 'showMe.menuItem', 'report.menuItem'];
+    const named = ['nav.explore', 'settings.title', 'tunerEntry.menuItem', 'metronomeToolEntry.menuItem', 'micSwitchEntry.label', 'report.menuItem'];
     for (const t of allTemplates()) {
       const bare = t.text.replace(/\{\{[^}]+\}\}/g, '');
       for (const key of named) {

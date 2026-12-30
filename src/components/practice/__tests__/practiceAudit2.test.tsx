@@ -9,7 +9,6 @@ import i18n from '../../../i18n';
 import GuitarPractice from '../GuitarPractice';
 import { useAppStore } from '../../../state/store';
 import { useFingeringStore, FINGERING_STORE_KEY } from '../../../state/fingeringStore';
-import { useFocusNoteStore } from '../../../state/focusNoteStore';
 import { cancelScheduledAudio, playTimedNotes, resumeAudio, type TimedNote } from '../../../core/services/audio';
 import { TUNING_STANDARD } from '../../../core/constants/guitarTunings';
 import type { Note } from '../../../core/types/music';
@@ -29,7 +28,6 @@ beforeEach(async () => {
   vi.mocked(resumeAudio).mockResolvedValue(undefined);
   localStorage.clear();
   useFingeringStore.setState({ overrides: {}, labelMode: 'finger' });
-  useFocusNoteStore.getState().clearAll();
   useAppStore.setState({ selectedKey: C, selectedScale: 'major', guitarTuningId: 'standard', instrument: 'guitar', view: 'explore' });
   await i18n.changeLanguage('en');
 });

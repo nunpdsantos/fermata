@@ -23,7 +23,7 @@
  *    its version), and an action marks what its write does on purpose,
  *    whatever the save holds (`markNext`: Drill's resets, "Reset to
  *    suggested", the score just recorded, a Sprint just finished).
- *  - Following other tabs in memory (Learn progress, Drill, fingerings) is
+ *  - Following other tabs in memory (theory lesson progress, Drill, fingerings) is
  *    `state/tabSync.ts`, lazy, which each of those stores loads itself
  *    (`followSoon` in state/tabFollow.ts): a nicety, not needed to save. A failed
  *    download of it costs nothing and is tried again when the page is shown

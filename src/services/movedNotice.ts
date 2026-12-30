@@ -26,7 +26,6 @@
 import { create } from 'zustand';
 import i18n from '../i18n/index.ts';
 import { useToastStore } from '../state/toastStore.ts';
-import { getDemoRequest } from '../state/demoRequest.ts';
 import { hasWorkInProgress } from './workInProgress.ts';
 import { currentHostname, onOldAddress } from './appAddress.ts';
 
@@ -104,8 +103,8 @@ function owed(): boolean {
   return onOldAddress() && !stoppedThisVisit && !exportedThisVisit && !useMovedPanel.getState().open && !movedReminderStopped();
 }
 
-/** Nothing the toast could get in the way of: no work in progress, no tour. */
-const free = () => !hasWorkInProgress() && getDemoRequest() === null;
+/** Nothing the toast could get in the way of: no work in progress. */
+const free = () => !hasWorkInProgress();
 
 function raise(): void {
   toastId = useToastStore.getState().addToast({

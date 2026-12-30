@@ -221,7 +221,7 @@ test.describe('the tour, a shared link, the language, the keyboard', () => {
       await page.goto('/?key=G&scale=major');
       await expect(page.locator('.app-topbar')).toBeVisible({ timeout: 15_000 });
       expect(await flag(page)).toBe('pending');
-      // Real use since: a Learn progress save (the store writes only on the learner's work).
+      // Real use since: a theory lesson progress save (the store writes only on the learner's work).
       await page.evaluate(() => localStorage.setItem('music-theory-progress', '{}'));
       await page.goto('/');
       await expect(page.getByTestId('explore-header')).toBeVisible({ timeout: 15_000 });

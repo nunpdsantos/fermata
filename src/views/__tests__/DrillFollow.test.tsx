@@ -1,8 +1,8 @@
 /**
  * Drill follows the lessons (wave 2), in the view.
  *
- *  - A new learner (door 'new') with nothing completed sees the "follows your
- *    lessons" intro, the lesson that opens the first questions, no Start —
+ *  - A learner with nothing completed sees the "follows your lessons" intro,
+ *    the lesson of the course that opens the first questions, no Start —
  *    no empty session can begin.
  *  - After l1u34m5 is completed (Learn's saved shape seeded), a session asks
  *    only triads in the listed chords; a Level 2 lesson opens its family whole.
@@ -24,6 +24,13 @@ import { DRILL_FAMILIES, type DrillFamily } from '../../core/types/drill';
 import { sprintFamiliesKey } from '../../components/drill/sprintSelectors';
 import v2Fixture from '../../state/__tests__/fixtures/drill-v2-store.json';
 
+/** Where the screen sends the learner in the course. */
+const sent = vi.hoisted(() => [] as unknown[]);
+vi.mock('../../studio/front/front', async (real) => ({
+  ...(await real<object>()),
+  openHome: () => void sent.push('home'),
+  begin: (to: unknown) => void sent.push(to),
+}));
 vi.mock('../../components/drill/answerAudio', () => ({ playAnswerAudio: vi.fn() }));
 
 const BANK = generateDrillBank({ includeRead: true });
@@ -38,9 +45,10 @@ const seedLessons = (ids: string[]) =>
   }));
 
 beforeEach(() => {
+  sent.length = 0;
   localStorage.clear();
   useDrillStore.getState().resetDrillData();
-  useAppStore.setState({ learnerProfile: null, pendingLearnTarget: null });
+  useAppStore.setState({ learnerProfile: null, pendingLearnTarget: null, instrument: 'piano' });
 });
 
 afterEach(async () => {
@@ -57,30 +65,28 @@ describe('a new learner with nothing completed', () => {
   it('sees that Drill follows the lessons, which lesson opens the first questions, and no Start', () => {
     render(<DrillView />);
     expect(intro()).not.toBeNull();
-    expect(screen.getByRole('heading', { name: 'Quick questions on music facts' })).toBeDefined();
     expect(screen.getByTestId('drill-follow-lead').textContent).toBe(
       'It follows your lessons: it asks about what they have covered, and adds more as you go.',
     );
-    // Integration: the sound track's lessons are in the module index, so the intro names the lesson.
     expect(screen.getByTestId('drill-follow-empty').textContent).toBe(
-      'Nothing to ask yet. The first questions come with the lesson “A Scale Is a Ladder”.',
+      'Nothing to ask yet. The first questions come with the lesson “The major scale”. It is lesson 22 of 24 in grade 1. Open it now →',
     );
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
     expect(useDrillStore.getState().activeSession).toBeNull();
   });
 
-  it('"Open the lesson" opens the lesson that unlocks the first questions (l1u34m4)', () => {
+  it('"Open it now" opens the lesson of the course that brings the first questions; "Go on with the lessons" goes back to the course', async () => {
     render(<DrillView />);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Open the lesson' })));
-    expect(useAppStore.getState().pendingLearnTarget).toEqual({ levelId: 'l1', unitId: 'u34', moduleId: 'l1u34m4' });
-    expect(useAppStore.getState().view).toBe('learn');
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Open it now' })));
+    await vi.waitFor(() => expect(sent).toEqual(['home', { open: 'scale' }]));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Go on with the lessons' })));
+    await vi.waitFor(() => expect(sent).toEqual(['home', { open: 'scale' }, 'home']));
   });
 
-  it('a player is sent to the chords track\'s first unlocking lesson (l1u35m2)', () => {
-    useAppStore.setState({ learnerProfile: 'player' });
+  it('on the guitar the first questions come earlier, with the notes read at the nut', () => {
+    useAppStore.setState({ instrument: 'guitar' });
     render(<DrillView />);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Open the lesson' })));
-    expect(useAppStore.getState().pendingLearnTarget).toEqual({ levelId: 'l1', unitId: 'u35', moduleId: 'l1u35m2' });
+    expect(screen.getByTestId('drill-follow-empty').textContent).toContain('“Three more notes”. It is lesson 19 of 24 in grade 1.');
   });
 
   it('"Choose topics myself" gives today\'s intro back, with Start, and saves the choice', () => {
@@ -102,16 +108,18 @@ describe('a new learner with nothing completed', () => {
     act(() => fireEvent.click(screen.getByRole('button', { name: /Mastery map/ })));
     const captions = document.querySelectorAll('[data-follow-caption="locked"]');
     expect(captions.length).toBe(10);
-    expect(screen.getAllByText('Unlocks with “All Major Keys and the Circle of Fifths”').length).toBe(2); // keysig + circle, l2u4m1
-    // scale, triad: the track's own lessons, named now that they are in the module index (integration)
-    expect(screen.getAllByText('Unlocks with “A Scale Is a Ladder”').length).toBe(1);
-    expect(screen.getAllByText('Unlocks with “Three Notes Make a Chord”').length).toBe(1);
-    expect(screen.queryByText('Unlocks with a later lesson')).toBeNull();
+    // The course's own lessons; the older ones for what it leaves out.
+    expect([...captions].map((c) => c.textContent)).toEqual([
+      'Unlocks with “Two keys”', 'Unlocks with “The circle of fifths”', 'Unlocks with “The major scale”',
+      'Unlocks with “Scale Degree Names and Functions”', 'Unlocks with “How far apart”', 'Unlocks with “Three at once”',
+      'Unlocks with “The dominant seventh”', 'Unlocks with “Diatonic Triads and Roman Numerals”',
+      'Unlocks with “Cadences: The Complete Set”', 'Unlocks only with the guitar as your instrument',
+    ]);
     // The family names are labels, not toggles, while following.
     expect(screen.queryByRole('button', { name: 'Key signatures' })).toBeNull();
   });
 
-  it('integration: a locked topic\'s caption opens the lesson that unlocks it (the track lesson, in its unit)', () => {
+  it('a locked topic\'s caption opens the lesson that unlocks it: one of the course, or an older one in its unit', async () => {
     // On the guitar, every topic has a lesson that opens it (on the piano, reading does not: S-2, below).
     useAppStore.setState({ instrument: 'guitar' });
     render(<DrillView />);
@@ -121,8 +129,10 @@ describe('a new learner with nothing completed', () => {
     act(() => fireEvent.click(screen.getByRole('button', { name: /Mastery map/ })));
     // Every locked caption that names a lesson is a button.
     expect(document.querySelectorAll('[data-follow-caption="locked"] button').length).toBe(10);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Unlocks with “Three Notes Make a Chord”' })));
-    expect(useAppStore.getState().pendingLearnTarget).toEqual({ levelId: 'l1', unitId: 'u34', moduleId: 'l1u34m5' });
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Unlocks with “Three at once”' })));
+    await vi.waitFor(() => expect(sent).toEqual(['home', { open: 'triad' }]));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Unlocks with “Scale Degree Names and Functions”' })));
+    expect(useAppStore.getState().pendingLearnTarget).toEqual({ levelId: 'l2', unitId: 'u4', moduleId: 'l2u4m2' });
     expect(useAppStore.getState().view).toBe('learn');
   });
 });
@@ -135,7 +145,7 @@ describe('a new learner after lessons', () => {
     render(<DrillView />);
     const summary = screen.getByTestId('drill-follow-summary');
     expect(within(summary).getByText(/^Triads/).textContent).toBe('Triads · So far: C, G, F, Am');
-    expect(screen.getByTestId('drill-follow-next').textContent).toBe('Next: Scales, with the lesson “A Scale Is a Ladder”.');
+    expect(screen.getByTestId('drill-follow-next').textContent).toBe('Next: Scales, with the lesson “The major scale”.');
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Start' })));
     const session = useDrillStore.getState().activeSession!;
     expect(session.queue.length).toBe(4); // the 4 new facts (their second looks join as they are answered)
@@ -149,9 +159,8 @@ describe('a new learner after lessons', () => {
   });
 
   it('a Level 2 lesson (l2u7m3) opens the whole triad family, and the families before it', () => {
-    // On the guitar too, reading is NOT among them: since wave 3 it opens with
-    // its own lesson, the guitar-notation unit's first (l1u33m1); on the piano
-    // never (S-2, below).
+    // On the guitar too, reading is NOT among them: it opens with its own
+    // lesson; on the piano never (S-2, below).
     useAppStore.setState({ instrument: 'guitar' });
     seedLessons(['l2u7m3']);
     useDrillStore.getState().updateSettings({ newPerSession: 8, length: 40 });
@@ -161,13 +170,12 @@ describe('a new learner after lessons', () => {
     expect([...families].every((f) => ['triad', 'interval', 'keysig', 'circle', 'degree', 'scale'].includes(f))).toBe(true);
     expect(families.has('triad')).toBe(true);
     // Whole: the summary lists Triads with no "So far", and the map gives it no caption.
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     expect(within(screen.getByTestId('drill-follow-summary')).getByText(/^Triads/).textContent).toBe('Triads');
     act(() => fireEvent.click(screen.getByRole('button', { name: /Mastery map/ })));
     expect(document.querySelectorAll('[data-follow-caption]').length).toBe(4); // read, seventh, roman, function: locked
-    expect(screen.getByText('Unlocks with “Seventh Chords: The Five Qualities”')).toBeDefined();
-    expect(screen.getByText('Unlocks with “Guitar Notation: Clef and Strings”')).toBeDefined();
-    expect(document.querySelector('[data-follow-lesson="l1u33m1"]')).not.toBeNull();
+    expect(screen.getByText('Unlocks with “The dominant seventh”')).toBeDefined();
+    expect(document.querySelector('[data-follow-lesson="more"]')?.textContent).toBe('Unlocks with “Three more notes”');
   });
 
   it('the lessons are re-read when the page is shown again', () => {
@@ -186,7 +194,7 @@ describe('the switch in the settings', () => {
     seedLessons(['l1u35m2']);
     useDrillStore.setState({ introDone: true, settings: { ...DEFAULT_SETTINGS, followLessons: true } });
     render(<DrillView />);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     expect(screen.getByTestId('drill-follow-switch').getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByRole('group', { name: 'Topics' })).toBeNull();
     expect(within(screen.getByTestId('drill-follow-summary')).getByText(/^Roman numerals/).textContent)
@@ -200,7 +208,7 @@ describe('the switch in the settings', () => {
     useDrillStore.setState({ introDone: true });
     render(<DrillView />);
     const first = useDrillStore.getState().activeSession!.queue;
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     act(() => fireEvent.click(screen.getByTestId('drill-follow-switch')));
     expect(useDrillStore.getState().activeSession!.queue).toEqual(first);
   });
@@ -221,7 +229,7 @@ describe('the seat\'s decision S-2: no guitar reading for a piano learner while 
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Start' })));
     expect(families().has('read')).toBe(false);
     expect(families().has('triad')).toBe(true);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     const summary = screen.getByTestId('drill-follow-summary');
     expect(summary.querySelector('[data-family="read"]')).toBeNull();
     expect(screen.getByTestId('drill-follow-next').textContent).not.toMatch(/Reading/);
@@ -234,22 +242,22 @@ describe('the seat\'s decision S-2: no guitar reading for a piano learner while 
     useAppStore.setState({ instrument: 'guitar' });
     render(<DrillView />);
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Start' })));
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     expect(screen.getByTestId('drill-follow-summary').querySelector('[data-family="read"]')).not.toBeNull();
     act(() => fireEvent.click(screen.getByRole('button', { name: /Mastery map/ })));
     expect(screen.queryByText('Unlocks only with the guitar as your instrument')).toBeNull();
   });
 
-  it('guitar, The Staff and Clefs done but not the guitar-notation lesson: no reading yet, and the map names l1u33m1 (wave 3)', () => {
+  it('guitar, The Staff and Clefs done but not the guitar-notation lesson: no reading yet, and the map names the lesson of the course', () => {
     useAppStore.setState({ instrument: 'guitar' });
     seedLessons(['l1u1m1', 'l2u7m3']);
     render(<DrillView />);
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Start' })));
     expect(families().has('read')).toBe(false);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     expect(screen.getByTestId('drill-follow-summary').querySelector('[data-family="read"]')).toBeNull();
     act(() => fireEvent.click(screen.getByRole('button', { name: /Mastery map/ })));
-    expect(screen.getByText('Unlocks with “Guitar Notation: Clef and Strings”')).toBeDefined();
+    expect(screen.getByText('Unlocks with “Three more notes”')).toBeDefined();
     expect(document.querySelector('[data-follow-lesson="l1u1m1"]')).toBeNull();
   });
 
@@ -288,7 +296,7 @@ describe('keyboard focus when the switch changes the screen (final review of wav
     // And back on: the empty intro has no switch, so its main action takes focus.
     act(() => fireEvent.click(screen.getByTestId('drill-follow-switch')));
     expect(document.activeElement).not.toBe(document.body);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open the lesson' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Go on with the lessons' }));
   });
 
   it('settings: "Choose topics myself" → the switch has focus', () => {
@@ -296,7 +304,7 @@ describe('keyboard focus when the switch changes the screen (final review of wav
     seedLessons(['l1u35m2']);
     useDrillStore.setState({ introDone: true, settings: { ...DEFAULT_SETTINGS, followLessons: true } });
     render(<DrillView />);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     const choose = screen.getByRole('button', { name: 'Choose topics myself' });
     choose.focus();
     act(() => fireEvent.click(choose));
@@ -311,7 +319,7 @@ describe('no empty session can start (final review of wave 2)', () => {
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Choose topics myself' })));
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Start' })));
     expect(useDrillStore.getState().activeSession!.queue.length).toBeGreaterThan(0);
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     act(() => fireEvent.click(screen.getByTestId('drill-follow-switch')));
     expect(useDrillStore.getState().settings.followLessons).toBe(true);
     act(() => fireEvent.click(screen.getAllByRole('button', { name: 'Back' })[0]));
@@ -343,7 +351,7 @@ describe('the owner: no profile, months of history', () => {
     render(<DrillView />);
     expect(intro()).toBeNull();
     expect(screen.getByText(/^\d+ of \d+$/)).toBeDefined();
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
     expect(screen.getByTestId('drill-follow-switch').getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByRole('group', { name: 'Topics' })).toBeDefined();
     expect(screen.queryByTestId('drill-follow-summary')).toBeNull();
@@ -427,12 +435,12 @@ describe('PT and ES: what the settings say while following', () => {
     {
       lang: 'pt',
       row: 'Numerais romanos · Por agora: acordes I, IV, V nas tonalidades G, C, D, A, E',
-      hint: 'O Treino pergunta o que as tuas aulas já ensinaram e acrescenta mais à medida que avanças.',
+      hint: 'O Quiz pergunta o que as tuas aulas já ensinaram e acrescenta mais à medida que avanças.',
     },
     {
       lang: 'es',
       row: 'Numerales romanos · Por ahora: acordes I, IV, V en las tonalidades G, C, D, A, E',
-      hint: 'La Práctica pregunta lo que tus lecciones ya han enseñado y añade más a medida que avanzas.',
+      hint: 'El Quiz pregunta lo que tus lecciones ya han enseñado y añade más a medida que avanzas.',
     },
   ] as const;
   for (const c of CASES) {
@@ -458,7 +466,7 @@ describe('PT', () => {
     expect(screen.getByTestId('drill-follow-lead').textContent).toBe(
       'Segue as tuas aulas: pergunta o que elas já ensinaram e acrescenta mais à medida que avanças.',
     );
-    expect(screen.getByRole('button', { name: 'Abrir a aula' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Continuar as aulas' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Escolher eu os tópicos' })).toBeDefined();
   });
 });

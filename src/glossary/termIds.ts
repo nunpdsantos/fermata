@@ -40,29 +40,6 @@ export function isTermId(id: string): id is TermId {
   return (TERM_IDS as readonly string[]).includes(id);
 }
 
-/** A scale's own entry ("Mixolydian"). */
-export function scaleTermId(type: ScaleType): ScaleTermId {
-  return `scale_${type}`;
-}
-
-/** A degree-function label key (`degreeShort.leading`, `explore.fn.leading`) → its entry. */
-export function functionTermId(fnKey: string): TermId | null {
-  const name = fnKey.slice(fnKey.lastIndexOf('.') + 1);
-  switch (name) {
-    case 'tonic': return 'tonic';
-    case 'supertonic': return 'supertonic';
-    case 'mediant': return 'mediant';
-    case 'subdominant': return 'subdominant';
-    case 'dominant': return 'dominant';
-    case 'submediant': return 'submediant';
-    case 'leading': return 'leadingNote';
-    case 'subtonic': return 'subtonic';
-    case 'tritone': return 'tritone';
-    case 'augFifth': return 'augFifth';
-    default: return null;
-  }
-}
-
 /** Every chord quality is explained by its family's entry. */
 export const QUALITY_TERM: Record<ChordQuality, TermId> = {
   major: 'majorChord',
@@ -121,16 +98,3 @@ export const QUALITY_TERM: Record<ChordQuality, TermId> = {
 export function qualityTermId(quality: ChordQuality): TermId {
   return QUALITY_TERM[quality];
 }
-
-/** The All Chords categories (ChordBrowser `chordCategory.*`). */
-export const CATEGORY_TERM: Record<string, TermId> = {
-  'chordCategory.triads': 'triad',
-  'chordCategory.sixths': 'sixthChord',
-  'chordCategory.sevenths': 'seventhChord',
-  'chordCategory.sus': 'susChord',
-  'chordCategory.power': 'powerChord',
-  'chordCategory.ninths': 'extendedChord',
-  'chordCategory.altDom': 'alteredChord',
-  'chordCategory.elevenths': 'extendedChord',
-  'chordCategory.thirteenths': 'extendedChord',
-};

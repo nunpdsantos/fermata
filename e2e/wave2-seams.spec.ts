@@ -120,7 +120,7 @@ test.describe('1. a lesson opens the Progression panel', () => {
     const ending = page.getByTestId('track-ending');
     await expect(ending).toBeAttached({ timeout: 15_000 });
     await ending.scrollIntoViewIfNeeded();
-    await ending.getByRole('button', { name: 'Loop your own songs in the Progression panel' }).click();
+    await ending.getByRole('button', { name: 'Loop your own songs in Progressions' }).click();
     await expect(page.getByTestId('progression-panel')).toHaveAttribute('data-state', 'empty', { timeout: 15_000 });
     expect(await savedState(page)).not.toHaveProperty('progression');
     await context.close();

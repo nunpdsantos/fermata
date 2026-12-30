@@ -3,7 +3,7 @@ import { create } from 'zustand';
 /**
  * The first-visit gate. Since wave 1 (2026-11-10) it opens the START SCREEN
  * (components/start/), a page of its own in place of the app, with three
- * doors (state/startDoors.ts) as the only ways out; before that (2026-11-09)
+ * doors (state/startLink.ts) as the only ways out; before that (2026-11-09)
  * it opened a welcome sheet over Explore. Same flag, same rule: shown to
  * someone with NO saved state only, until they act on it; then never again.
  *
@@ -28,7 +28,7 @@ export const WELCOME_KEY = 'fermata-welcome-v1';
 
 /**
  * Every app key starts with one of these: the persisted stores
- * `music-theory-app` (settings), `music-theory-progress` (Learn progress),
+ * `music-theory-app` (settings), `music-theory-progress` (theory lesson progress),
  * `fermata-drill-v1` (Drill), `fermata-fingering-v1` (guitar fingerings),
  * `fermata-learn-session-v1` (an open lesson / check), and the evicted legacy
  * `music-theory-gamification` / `music-theory-concept-tracking`. A future
@@ -76,7 +76,7 @@ function isEmptyLearnRecord(raw: string | null): boolean {
 
 /**
  * Has the visitor really used the app — anything saved beyond the settings
- * boot writes (Learn progress, Drill, fingerings, an open lesson, legacy
+ * boot writes (theory lesson progress, Drill, fingerings, an open lesson, legacy
  * stores)? Those stores write only on the learner's own work, except Learn's
  * empty "no lesson open" record, which opening the tab writes and which does
  * not count (`isEmptyLearnRecord`).

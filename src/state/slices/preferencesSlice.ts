@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { AppState, PreferencesSlice } from '../storeTypes.ts';
 import { firstRunLanguage } from '../../i18n/language.ts';
-import { initialDockDetents } from '../dock.ts';
+import { DEFAULT_DOCK_DETENTS } from '../dock.ts';
 
 export const createPreferencesSlice: StateCreator<AppState, [], [], PreferencesSlice> = (set, get) => ({
   colorMode: 'functional',
@@ -14,13 +14,10 @@ export const createPreferencesSlice: StateCreator<AppState, [], [], PreferencesS
   language: firstRunLanguage(),
   preferencesUpdatedAt: 0,
   lastView: 'explore',
-  dockDetents: initialDockDetents(),
+  dockDetents: { ...DEFAULT_DOCK_DETENTS },
   dockChosen: { explore: false, learn: false },
-  // Tablet: the circle below the work starts folded (the column stays short).
-  exploreCircleOpen: false,
   // Never asked (wave 1): the app as it was — see state/learnerProfile.ts.
   learnerProfile: null,
-  startHint: null,
   // Fixed-do names beside the letters (PT / ES): off until the learner asks.
   showSolfege: false,
 
@@ -37,10 +34,6 @@ export const createPreferencesSlice: StateCreator<AppState, [], [], PreferencesS
     if (s.dockDetents[view] === detent && s.dockChosen[view]) return;
     set({ dockDetents: { ...s.dockDetents, [view]: detent }, dockChosen: { ...s.dockChosen, [view]: true } });
   },
-  setExploreCircleOpen: (open) => set({ exploreCircleOpen: open }),
-  // No default value: undefined means "not chosen yet" (state/exploreDetail.ts).
-  // Simple has no voicing control: its chord sounds and shows in root position.
-  setExploreDetail: (detail) => set(detail === 'simple' ? { exploreDetail: detail, chordInversion: 0 } : { exploreDetail: detail }),
   setShowSolfege: (on) => set({ showSolfege: on, preferencesUpdatedAt: Date.now() }),
   // No default value: undefined until the learner's first chord (wave 2).
   setProgression: (progression) => set({ progression }),

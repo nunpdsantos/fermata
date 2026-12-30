@@ -4,8 +4,6 @@ import { LESSON_KEY } from '../courseSave';
 
 vi.mock('../../components/drill/answerAudio', () => ({ playAnswerAudio: vi.fn() }));
 const NAVIGATION = 'fermatina.studio.navigation.v1';
-const EDITION = 'fermatina.edition';
-const WELCOME = 'fermata-welcome-v1';
 
 /** The app as a browser with this in it opens it: Studio, and the welcome judged before anything is written. */
 async function boot(saved: Record<string, string> = {}) {
@@ -27,38 +25,7 @@ beforeEach(() => localStorage.clear());
 afterEach(async () => {
   cleanup();
   localStorage.clear();
-  localStorage.setItem(EDITION, 'classic-kept');
   vi.resetModules();
-});
-
-describe('who is offered Classic', () => {
-  it('nobody who came straight to the new version, not even once they have used the Quiz', async () => {
-    expect((await boot()).useStudio.getState().classic).toBe(false);
-    expect(kept().classic).toBe(false);
-    localStorage.setItem('fermata-drill-v1', '{"state":{"introDone":true},"version":3}');
-    expect((await reload()).useStudio.getState().classic).toBe(false);
-    // The welcome is settled by now, which would say "used before" to a session that had not been told.
-    expect(localStorage.getItem(WELCOME)).toBe('seen');
-  });
-  it('whoever used the app before the new version, or has switched between the two', async () => {
-    const used = { 'music-theory-app': '{"state":{"instrument":"guitar"},"version":6}' };
-    expect((await boot(used)).useStudio.getState().classic).toBe(true);
-    expect(
-      (await boot({ ...used, [WELCOME]: 'seen', [NAVIGATION]: '{"path":"learn"}' })).useStudio.getState()
-        .classic,
-    ).toBe(true);
-    expect(
-      (await boot({ [EDITION]: 'studio', [NAVIGATION]: '{"classic":false}' })).useStudio.getState().classic,
-    ).toBe(true);
-  });
-  it('not a newcomer of the last releases, whose session says nothing of it yet', async () => {
-    const saved = {
-      [WELCOME]: 'pending',
-      [NAVIGATION]: '{"path":"learn"}',
-      'music-theory-app': '{"state":{},"version":6}',
-    };
-    expect((await boot(saved)).useStudio.getState().classic).toBe(false);
-  });
 });
 
 describe('the neck, chosen by looking', () => {

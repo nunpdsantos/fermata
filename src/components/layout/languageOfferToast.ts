@@ -31,7 +31,6 @@ import '../../i18n/languageOffer/index.ts';
 import { htmlLangFor, type AppLanguage } from '../../i18n/language.ts';
 import { useAppStore } from '../../state/store.ts';
 import { useToastStore } from '../../state/toastStore.ts';
-import { getDemoRequest } from '../../state/demoRequest.ts';
 import { hasWorkInProgress } from '../../services/workInProgress.ts';
 
 /** How often a waiting offer looks whether the work (or the tour) is over. */
@@ -51,7 +50,7 @@ let laterTimer: ReturnType<typeof setTimeout> | null = null;
 let laterExpired = false;
 
 /** Nothing the toast could get in the way of. */
-const free = () => !hasWorkInProgress() && getDemoRequest() === null;
+const free = () => !hasWorkInProgress();
 
 function stopWaiting(): void {
   if (poll !== null) clearInterval(poll);

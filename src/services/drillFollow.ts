@@ -4,7 +4,7 @@
  *
  * Drill has no link to lesson progress by design: this file reads
  * `music-theory-progress` straight from localStorage and NEVER writes, the
- * way services/tour/guards.ts does — loading the progress store would
+ * only right way for a reader — loading the progress store would
  * hydrate it, may migrate and save it, and would pull it into Drill's chunk.
  */
 import type { DrillFamily, DrillItem, ItemSrsState } from '../core/types/drill';
@@ -19,7 +19,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * The completed lesson ids in the saved Learn progress; [] when there is
+ * The completed lesson ids in the saved theory lesson progress; [] when there is
  * none or it cannot be read (blocked storage, broken JSON, another shape).
  * Accepts the current save ({ state: { progress: { completedModules } } }) of
  * any version — completions survive every progress migration — and the
@@ -52,20 +52,15 @@ function safeLocalStorage(): Storage | null {
 }
 
 /**
- * The value of the switch in force. Saved → that. Never set → ON for a
- * learner who came in by the "new to music" or "I play" door and has no
- * Drill history yet; OFF for everyone else (the owner: no profile, months of
- * history), so nobody already drilling sees a change. In Studio (`course`,
- * release 33) nobody is asked who they are: ON too for whoever has said nothing.
+ * The value of the switch in force. Saved → that. Never set → ON for whoever
+ * has no Drill history yet, unless they said they know the theory; OFF for
+ * everyone who has, so nobody already drilling sees a change. (Until December
+ * 2026 Classic, which asked at the start, kept it off for whoever had not
+ * answered.)
  */
-export function followInForce(
-  saved: boolean | undefined,
-  profile: LearnerProfile | null,
-  hasDrillHistory: boolean,
-  course = false,
-): boolean {
+export function followInForce(saved: boolean | undefined, profile: LearnerProfile | null, hasDrillHistory: boolean): boolean {
   if (saved !== undefined) return saved;
-  return (profile === 'new' || profile === 'player' || (course && profile === null)) && !hasDrillHistory;
+  return profile !== 'theory' && !hasDrillHistory;
 }
 
 /**

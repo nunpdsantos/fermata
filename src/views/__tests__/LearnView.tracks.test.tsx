@@ -9,9 +9,6 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 
-// Classic's tracks: in Studio the lessons open at their beginning (ModuleView).
-vi.hoisted(() => localStorage.setItem('fermatina.edition', 'classic-kept'));
-
 vi.mock('framer-motion', async () => {
   const React = await import('react');
   const MOTION_RE = /^(while|initial|animate|exit|transition|layout|variants|drag|onDrag)/;
@@ -66,11 +63,11 @@ describe('a track in Learn (wave 2)', () => {
   it('card → track page (lessons in order, the next marked) → lesson 1 (breadcrumb names the track; names, no staff; no Songs) → back', async () => {
     useProgressStore.setState({ progress: { ...getDefaultProgress(), completedModules: ['l1u34m1', 'l1u34m2'] } });
     render(<LearnView />);
-    await h1('Learn Music Theory');
+    await h1('Theory library');
     fireEvent.click(screen.getByTestId('track-card-sound'));
     await h1('Start with sound');
     const page = screen.getByTestId('track-page-sound');
-    expect(crumbs().getAllByText(/./).map((e) => e.textContent)).toEqual(['Learn', '/', 'Start with sound']);
+    expect(crumbs().getAllByText(/./).map((e) => e.textContent)).toEqual(['Theory', '/', 'Start with sound']);
     expect(within(page).getByTestId('track-progress').textContent).toBe('2 of 5 lessons');
     const rows = within(page).getAllByRole('listitem');
     expect(rows.map((r) => r.textContent?.includes(SOUND.modules[rows.indexOf(r)].title))).toEqual([true, true, true, true, true]);
@@ -98,8 +95,8 @@ describe('a track in Learn (wave 2)', () => {
 
     fireEvent.click(crumbs().getByText('Start with sound'));
     await h1('Start with sound');
-    fireEvent.click(crumbs().getByText('Learn'));
-    await h1('Learn Music Theory');
+    fireEvent.click(crumbs().getByText('Theory'));
+    await h1('Theory library');
   });
 
   it('the last lesson ends on the closing card, never on another unit; its steps open Level 1 and Explore', async () => {
@@ -140,48 +137,4 @@ describe('a track in Learn (wave 2)', () => {
     expect((await screen.findAllByTestId('staff-mock')).length).toBeGreaterThan(0);
     expect(screen.queryAllByTestId('try-this-names')).toHaveLength(0);
   });
-});
-
-/**
- * A sound-first lesson opens with its first "Hear it" in reach: when the
- * button is cut off by the bottom of what the scroller shows — wholly below
- * it, or across its edge — the lesson opens at its first concept. jsdom has no
- * layout, so the boxes are given here; e2e/tracks.spec.ts measures the real
- * thing on one phone size.
- */
-describe('a sound-first lesson opens with "Hear it" in reach', () => {
-  type Box = { top: number; bottom: number };
-  function layout(hear: Box) {
-    const real = Element.prototype.getBoundingClientRect;
-    const box = (b: Box) => ({ top: b.top, bottom: b.bottom, left: 0, right: 300, width: 300, height: b.bottom - b.top, x: 0, y: b.top, toJSON: () => ({}) }) as DOMRect;
-    Element.prototype.getBoundingClientRect = function (this: Element) {
-      if (this.matches('[data-learn-scroll]')) return box({ top: 0, bottom: 700 });
-      if (this.matches('button') && this.closest('[data-section="c0"] [data-testid="inline-try-this"]')) return box(hear);
-      return box({ top: 0, bottom: 0 });
-    };
-    return () => { Element.prototype.getBoundingClientRect = real; };
-  }
-  const openedAtFirstConcept = () =>
-    (Element.prototype.scrollIntoView as ReturnType<typeof vi.fn>).mock.contexts.some((el) => (el as Element).getAttribute('data-section') === 'c0');
-
-  for (const [name, hear, expected] of [
-    ['wholly below the fold', { top: 760, bottom: 804 }, true],
-    ['across the fold (top shown, bottom cut off)', { top: 680, bottom: 724 }, true],
-    ['wholly in view', { top: 600, bottom: 644 }, false],
-  ] as const) {
-    it(`"Hear it" ${name}: ${expected ? 'opens at the first concept' : 'stays at the top'}`, async () => {
-      (Element.prototype.scrollIntoView as ReturnType<typeof vi.fn>).mockClear();
-      const restore = layout(hear);
-      try {
-        useAppStore.setState({ learnerProfile: 'new', pendingLearnTarget: { levelId: 'l1', unitId: 'u34', moduleId: 'l1u34m1' } });
-        render(<LearnView />);
-        await h1(SOUND.modules[0].title);
-        await new Promise((r) => requestAnimationFrame(() => r(null)));
-        await new Promise((r) => setTimeout(r, 0));
-        expect(openedAtFirstConcept()).toBe(expected);
-      } finally {
-        restore();
-      }
-    });
-  }
 });

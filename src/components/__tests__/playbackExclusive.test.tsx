@@ -12,11 +12,9 @@ import { render, screen, fireEvent, cleanup, act, renderHook } from '@testing-li
 import { installMockAudioContext } from '../../test/mockAudioContext';
 import { setInstrumentVoice, stopPlayback, playArpeggioAscending } from '../../core/services/audio';
 import { useAppStore } from '../../state/store';
-import { buildChord } from '../../core/constants/chords';
 import { generateDrillBank } from '../../core/utils/drillBank';
 import { playAnswerAudio } from '../drill/answerAudio';
 import { CircleOfFifths } from '../theory/CircleOfFifths';
-import { CurrentChordPanel } from '../panels/CurrentChordPanel';
 import { useStopPlaybackOnViewChange } from '../../hooks/useStopPlaybackOnViewChange';
 
 vi.mock('framer-motion', async () => {
@@ -125,36 +123,6 @@ describe('a new playback cancels the previous one', () => {
     expect(playAt).toBeGreaterThanOrEqual(0);
     expect(cancelAt).toBeGreaterThanOrEqual(0);
     expect(cancelAt).toBeLessThan(playAt);
-  });
-
-  it('Chord panel: replaying (another inversion) mid-chord leaves no stale key lit', async () => {
-    const chord = buildChord({ natural: 'C', accidental: '' }, 'major');
-    useAppStore.setState({ selectedChord: chord });
-    render(<CurrentChordPanel chord={chord} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Chord' }));
-    await tick(300);
-    expect(useAppStore.getState().activeNotes.size).toBe(3); // known positive: C4 E4 G4 lit
-
-    fireEvent.click(screen.getByText('1st Inv'));
-    fireEvent.click(screen.getByRole('button', { name: 'Chord' }));
-    await tick(300);
-    expect(voice.cancelScheduled).toHaveBeenCalled();
-    await tick(5000);
-    expect([...useAppStore.getState().activeNotes]).toEqual([]);
-  });
-
-  it('Chord panel: unmounting mid-arpeggio un-lights its keys at once', async () => {
-    const chord = buildChord({ natural: 'C', accidental: '' }, 'major7');
-    useAppStore.setState({ selectedChord: chord });
-    const { unmount } = render(<CurrentChordPanel chord={chord} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Arpeggio' }));
-    await tick(450);
-    expect(useAppStore.getState().activeNotes.size).toBeGreaterThan(0);
-    unmount();
-    await tick(0);
-    expect([...useAppStore.getState().activeNotes]).toEqual([]);
-    await tick(5000);
-    expect([...useAppStore.getState().activeNotes]).toEqual([]);
   });
 });
 

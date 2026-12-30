@@ -26,9 +26,9 @@ const holes = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
 
 /** Each language's words for the roles, by hand (the app's own nouns: locales `lesson.check`, `nav.drill`, the review and practice labels). */
 const ROLE = {
-  en: { kept: /\bkept\b/, paused: /\bpaused\b/, lost: /\blost\b/, question: 'question {{current}} of {{total}}', check: /\bcheck\b/, review: /\breview\b/, practice: /\bpractice round\b/, drill: /\bDrill\b/, quoted: '“{{title}}”', go: 'Continue' },
-  pt: { kept: /ficou guardada/, paused: /em pausa/, lost: /perde-se/, question: 'pergunta {{current}} de {{total}}', check: /verificação/, review: /revisão/, practice: /ronda de prática|\bprática\b/, drill: /\bTreino\b/, quoted: '«{{title}}»', go: 'Continuar' },
-  es: { kept: /se ha guardado/, paused: /en pausa/, lost: /se pierde/, question: 'pregunta {{current}} de {{total}}', check: /comprobación/, review: /repaso/, practice: /ronda de práctica|\bpráctica\b/, drill: /\bPráctica\b/, quoted: '«{{title}}»', go: 'Continuar' },
+  en: { kept: /\bkept\b/, paused: /\bpaused\b/, lost: /\blost\b/, question: 'question {{current}} of {{total}}', check: /\bcheck\b/, review: /\breview\b/, practice: /\bpractice round\b/, drill: /\bQuiz\b/, quoted: '“{{title}}”', go: 'Continue' },
+  pt: { kept: /ficou guardada/, paused: /em pausa/, lost: /perde-se/, question: 'pergunta {{current}} de {{total}}', check: /verificação/, review: /revisão/, practice: /ronda de prática|\bprática\b/, drill: /\bQuiz\b/, quoted: '«{{title}}»', go: 'Continuar' },
+  es: { kept: /se ha guardado/, paused: /en pausa/, lost: /se pierde/, question: 'pregunta {{current}} de {{total}}', check: /comprobación/, review: /repaso/, practice: /ronda de práctica|\bpráctica\b/, drill: /\bQuiz\b/, quoted: '«{{title}}»', go: 'Continuar' },
 } as const;
 
 const KEPT_WITH_QUESTION: Key[] = ['checkKept', 'practiceKept', 'reviewKept', 'otherCheckKept', 'otherReviewKept', 'otherPracticeKept'];

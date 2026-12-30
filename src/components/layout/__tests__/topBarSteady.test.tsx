@@ -1,18 +1,16 @@
 /**
- * The top bar holds still between views (brief U2). The microphone switch is
- * offered only where a played note can be used (Explore, a check answered on
- * the instrument; never while the tour plays), so by width:
- *   below 360 px     Search in "⋯" (as on main); where the switch is not
- *                    offered, an empty inert slot of its width in its place
- *   360–639 px       where the switch is offered it takes the magnifier's
- *                    place and Search is the first item of "⋯"; elsewhere
- *                    the bar is main's (magnifier and "⋯")
- *   640–1023 px      the slot again where the switch is not offered
- *   from 1024 px     no slot
- * Where no microphone can work: no switch, no slot, no swap (main's bar).
- * The same in every language: Portuguese and Spanish have no threshold of
- * their own any more. jsdom lays nothing out: the widths are given through
- * matchMedia, the browser half is e2e/design-mic-switch.spec.ts.
+ * What stands at the right of the top bar, by width and by view. Search and
+ * the microphone (brief U2: a note played can be used in Explore and in a
+ * check answered on the instrument) are each reachable exactly once, in the
+ * bar or in "⋯", at every width:
+ *   below 360 px     Search in "⋯"
+ *   360–639 px       Search in the bar; where the microphone is listening, or
+ *                    a check is open, its switch takes Search's place and
+ *                    Search goes into "⋯"; before that it is turned on from "⋯"
+ *   from 640 px      both in the bar
+ * Where no microphone can work: no switch and no menu row. The same in every
+ * language. jsdom lays nothing out: the widths are given through matchMedia;
+ * the browser half is e2e/design-mic-switch.spec.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -20,7 +18,6 @@ import i18n from '../../../i18n';
 import { installFakeMic, type FakeMic } from '../../../services/microphone/__tests__/fakeMic';
 import { micOff, setMic, useMic } from '../../../services/microphone/micSwitch';
 import { useAppStore } from '../../../state/store';
-import { clearDemoRequest, requestDemo } from '../../../state/demoRequest';
 import { TopBar } from '../TopBar';
 
 vi.mock('../../tuner/hearString.ts', () => ({ REFERENCE_SECONDS: 2.5, prepareGuitarStrings: () => undefined, playGuitarString: () => undefined }));
@@ -36,160 +33,105 @@ function windowWidth(width: number) {
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: matches(q), media: q, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} }));
 }
 
-type Where = 'explore' | 'learn' | 'drill' | 'check' | 'tour';
+const VIEWS = ['explore', 'learn', 'drill', 'check'] as const;
+type Where = (typeof VIEWS)[number];
 function go(where: Where) {
-  useAppStore.setState({ view: where === 'check' ? 'learn' : where === 'tour' ? 'explore' : where });
+  useAppStore.setState({ view: where === 'check' ? 'learn' : where });
   useMic.setState({ check: where === 'check' });
-  if (where === 'tour') requestDemo('intro', 'menu');
 }
 
 const WORDS = {
-  en: { search: 'Search', searchButton: 'Quick search, Command+K', more: 'More', mic: 'Microphone', on: 'On', off: 'Off' },
-  pt: { search: 'Pesquisar', searchButton: 'Pesquisa rápida, Command+K', more: 'Mais', mic: 'Microfone', on: 'Ligado', off: 'Desligado' },
-  es: { search: 'Buscar', searchButton: 'Búsqueda rápida, Command+K', more: 'Más', mic: 'Micrófono', on: 'Activado', off: 'Desactivado' },
+  en: { search: 'Search', searchButton: 'Quick search, Command+K', more: 'More', mic: 'Microphone' },
+  pt: { search: 'Pesquisar', searchButton: 'Pesquisa rápida, Command+K', more: 'Mais', mic: 'Microfone' },
+  es: { search: 'Buscar', searchButton: 'Búsqueda rápida, Command+K', more: 'Más', mic: 'Micrófono' },
 } as const;
 type Lang = keyof typeof WORDS;
 
-/** What the bar holds on its right, in order, and the first item of "⋯". */
+/** Where Search and the microphone are: in the bar, and among the rows of "⋯". */
 function read(lang: Lang = 'en') {
   const w = WORDS[lang];
-  const tools = screen.getByTestId('app-topbar').querySelector('.app-tabs')!.nextElementSibling!;
-  const right = Array.from(tools.children).map((el) =>
-    el.getAttribute('data-testid') === 'mic-slot' ? 'slot'
-      : el.getAttribute('data-testid') === 'mic-switch' ? 'mic'
-        : el.getAttribute('aria-label') === w.searchButton ? 'search'
-          : el.querySelector(`[aria-label="${w.more}"]`) || el.getAttribute('aria-label') === w.more ? 'more' : `?${el.outerHTML.slice(0, 40)}`);
+  const bar = {
+    search: screen.queryAllByRole('button', { name: w.searchButton }).length,
+    mic: screen.queryAllByTestId('mic-switch').length,
+  };
   fireEvent.click(screen.getByRole('button', { name: w.more }));
-  const items = screen.getAllByRole('menuitem').map((m) => m.textContent);
+  const rows = screen.getAllByRole('menuitem').map((m) => m.textContent);
   fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
-  return { right, firstItem: items[0], searchItems: items.filter((i) => i === w.search).length };
+  return { bar, menu: { search: rows.filter((r) => r === w.search).length, mic: rows.filter((r) => r === w.mic).length } };
+}
+const inBar = { bar: 1, menu: 0 }, inMenu = { bar: 0, menu: 1 }, nowhere = { bar: 0, menu: 0 };
+/** Read once for each: Search here, the microphone there. */
+function expectAt(what: string, got: ReturnType<typeof read>, search: typeof inBar, mic: typeof inBar) {
+  expect({ search: { bar: got.bar.search, menu: got.menu.search }, mic: { bar: got.bar.mic, menu: got.menu.mic } }, what).toEqual({ search, mic });
 }
 
 let mic: FakeMic;
 beforeEach(() => {
   mic = installFakeMic();
   micOff();
-  clearDemoRequest();
   useMic.setState({ check: false });
   useAppStore.setState({ view: 'explore', language: 'en' });
 });
 afterEach(async () => {
   cleanup();
   micOff();
-  clearDemoRequest();
   useMic.setState({ check: false });
   mic.restore();
   vi.unstubAllGlobals();
   await act(() => i18n.changeLanguage('en'));
 });
 
-const WIDTHS = [320, 344, 359, 360, 390, 404, 405, 430, 639, 640, 768, 1023, 1024, 1200, 1440];
-const VIEWS: Where[] = ['explore', 'learn', 'drill', 'check', 'tour'];
+const WIDTHS = [280, 320, 344, 359, 360, 390, 404, 405, 430, 639, 640, 768, 1023, 1024, 1200, 1440];
 
-describe('the bar keeps the switch\'s place in every view, by width', () => {
+describe('Search and the microphone, by width', () => {
   for (const width of WIDTHS) {
-    it(`${width} px: Explore, Learn, Drill, a check and the tour`, () => {
+    it(`${width} px: Explore, Learn, the Quiz and a check`, () => {
       windowWidth(width);
       for (const where of VIEWS) {
         go(where);
         const { unmount } = render(<TopBar />);
-        const offered = where === 'explore' || where === 'check';
-        const slotted = !offered && (width < 360 || (width >= 640 && width < 1024));
-        const searchInBar = !(width < 360 || (offered && width < 640));
-        const expected = [...(offered ? ['mic'] : []), ...(slotted ? ['slot'] : []), ...(searchInBar ? ['search'] : []), 'more'];
-        const got = read();
-        expect(got.right, `${width} px, ${where}`).toEqual(expected);
-        // Search: by the magnifier or first in "⋯" — never both, never neither.
-        expect(got.searchItems, `${width} px, ${where}: Search in "⋯"`).toBe(searchInBar ? 0 : 1);
-        if (!searchInBar) expect(got.firstItem, `${width} px, ${where}: Search first in "⋯"`).toBe('Search');
+        const phone = width < 640;
+        const micAt = where === 'check' || (where === 'explore' && !phone) ? inBar : where === 'explore' ? inMenu : nowhere;
+        expectAt(`${width} px, ${where}`, read(), width < 360 || (phone && micAt === inBar) ? inMenu : inBar, micAt);
         unmount();
-        clearDemoRequest();
       }
     });
   }
 
-  it('the slot is empty and inert: aria-hidden, not focusable, nothing a screen reader meets; the switch\'s place exactly', () => {
-    windowWidth(768);
-    go('learn');
-    render(<TopBar />);
-    const slot = screen.getByTestId('mic-slot');
-    expect(slot.tagName).toBe('SPAN');
-    expect(slot.getAttribute('aria-hidden')).toBe('true');
-    expect(slot.hasAttribute('tabindex')).toBe(false);
-    expect(slot.textContent).toBe('');
-    expect(slot.children.length).toBe(0);
-    expect(slot.className).toBe('mic-slot');
-    // Where the switch stands in Explore: before search and "⋯".
-    expect(slot.nextElementSibling?.getAttribute('aria-label')).toBe('Quick search, Command+K');
-  });
-
-  it('the switch turned on, or with a problem, keeps the same place (the state never changes the bar)', () => {
+  it('a phone: listening, asking, or with a problem, the switch stands in the bar and Search in "⋯"', () => {
     windowWidth(390);
     render(<TopBar />);
     for (const s of [{ kind: 'on', heard: null }, { kind: 'problem', problem: 'missing' }, { kind: 'asking', step: 'explain' }] as const) {
       act(() => setMic(s));
-      expect(read().right).toEqual(['mic', 'more']);
+      expectAt(s.kind, read(), inMenu, inBar);
+    }
+    act(() => setMic({ kind: 'off' }));
+    expectAt('off again', read(), inBar, inMenu);
+  });
+});
+
+describe('where no microphone can work: no switch, no row', () => {
+  it.each(WIDTHS)('%i px', (width) => {
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
+    windowWidth(width);
+    for (const where of VIEWS) {
+      go(where);
+      const { unmount } = render(<TopBar />);
+      expectAt(`${width} px, ${where}`, read(), width < 360 ? inMenu : inBar, nowhere);
+      unmount();
     }
   });
 });
 
-describe('where no microphone can work: main\'s bar (no switch, no slot, no swap)', () => {
-  for (const width of WIDTHS) {
-    it(`${width} px`, () => {
-      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
+describe('Portuguese and Spanish: no threshold of their own', () => {
+  it.each(['pt', 'es'] as const)('%s', async (lang) => {
+    await act(() => i18n.changeLanguage(lang));
+    useAppStore.setState({ language: lang });
+    for (const width of [344, 360, 390, 404, 768]) {
       windowWidth(width);
-      for (const where of VIEWS) {
-        go(where);
-        const { unmount } = render(<TopBar />);
-        const got = read();
-        expect(got.right, `${width} px, ${where}`).toEqual(width < 360 ? ['more'] : ['search', 'more']);
-        expect(got.searchItems).toBe(width < 360 ? 1 : 0);
-        unmount();
-        clearDemoRequest();
-      }
-    });
-  }
-});
-
-describe('Portuguese and Spanish: no threshold of their own (the 405 px rule is gone)', () => {
-  for (const lang of ['en', 'pt', 'es'] as const) {
-    it(`${lang}: 360–404 px — Learn and Drill keep the magnifier; Explore swaps it for the switch; below 360 Search is in "⋯" everywhere`, async () => {
-      await act(() => i18n.changeLanguage(lang));
-      useAppStore.setState({ language: lang });
-      for (const width of [344, 360, 390, 393, 404]) {
-        windowWidth(width);
-        for (const where of ['learn', 'drill', 'explore'] as const) {
-          go(where);
-          const { unmount } = render(<TopBar />);
-          const got = read(lang);
-          const expected = width < 360 ? (where === 'explore' ? ['mic', 'more'] : ['slot', 'more']) : where === 'explore' ? ['mic', 'more'] : ['search', 'more'];
-          expect(got.right, `${lang} ${width} px ${where}`).toEqual(expected);
-          expect(got.searchItems).toBe(expected.includes('search') ? 0 : 1);
-          if (!expected.includes('search')) expect(got.firstItem).toBe(WORDS[lang].search);
-          unmount();
-        }
-      }
-    });
-  }
-});
-
-describe('the bar\'s switch has a tooltip: its name and state in words (it shows no words below 1200 px)', () => {
-  for (const lang of ['en', 'pt', 'es'] as const) {
-    it(`${lang}`, async () => {
-      const w = WORDS[lang];
-      await act(() => i18n.changeLanguage(lang));
-      useAppStore.setState({ language: lang });
-      render(<TopBar />);
-      const sw = screen.getByTestId('mic-switch');
-      expect(sw.getAttribute('title')).toBe(`${w.mic}: ${w.off}`);
-      act(() => setMic({ kind: 'on', heard: null }));
-      expect(sw.getAttribute('title')).toBe(`${w.mic}: ${w.on}`);
-      // The accessible name and the toggle's state stay as they were.
-      expect(sw.getAttribute('aria-label')).toBe(w.mic);
-      expect(sw.getAttribute('aria-pressed')).toBe('true');
-      act(() => setMic({ kind: 'problem', problem: 'idle' }));
-      expect(sw.getAttribute('title')).toBe(`${w.mic}: ${w.off}`);
-      expect(sw.getAttribute('aria-pressed')).toBe('false');
-    });
-  }
+      const { unmount } = render(<TopBar />);
+      expectAt(`${lang} ${width} px`, read(lang), width < 360 ? inMenu : inBar, width < 640 ? inMenu : inBar);
+      unmount();
+    }
+  });
 });

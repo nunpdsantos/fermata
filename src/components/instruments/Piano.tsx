@@ -18,9 +18,6 @@ import { useIsMobile, useIsCompact, useMediaQuery } from '../../hooks/useMediaQu
 import { ScrollStrip } from './ScrollStrip.tsx';
 import { ChipGroup } from '../ui/ChoiceChip.tsx';
 import { EdgeFade } from '../ui/EdgeFade.tsx';
-import { noteToString } from '../../core/types/music.ts';
-import { writtenOctave } from '../../core/utils/degreeSpelling.ts';
-import { useFocusNote, useFocusNoteStore } from '../../state/focusNoteStore.ts';
 
 const START_OCTAVE = 0;
 const END_OCTAVE = 8;
@@ -57,14 +54,9 @@ export function Piano() {
   const exerciseInputActive = useAppStore(blankInstrument);
   const baseOctave = useAppStore((s) => s.baseOctave);
   const setBaseOctave = useAppStore((s) => s.setBaseOctave);
-  const { displayScale: scale, invertedNotes, scaleMidiNumbers, getNoteColor, spellPitchClass, chordVoicingMidi, hasSelectedChord } = useKeyContext();
+  const { scale, invertedNotes, scaleMidiNumbers, getNoteColor, spellPitchClass, chordVoicingMidi, hasSelectedChord } = useKeyContext();
   const scaleOctaves = useAppStore((s) => s.scaleOctaves);
   const selectedChord = useAppStore((s) => s.selectedChord);
-  const exploring = useAppStore((s) => s.view === 'explore' && !s.exerciseInputActive);
-  const focus = useFocusNote();
-  const setFocus = useFocusNoteStore((s) => s.set);
-  const clearFocus = useFocusNoteStore((s) => s.clear);
-  const setLocations = useFocusNoteStore((s) => s.setLocations);
 
   // Octaves whose scale (and selected chord) stay on the 88 keys; the others'
   // buttons are disabled, and a stored octave that no longer fits (after a
@@ -129,11 +121,7 @@ export function Piano() {
     return hasMidi60 ? 60 : sortedKeys[0]?.midiNumber ?? 0;
   });
 
-  const handleKeyFocus = useCallback((k: PianoKey, visible = false) => {
-    setFocusedMidi(k.midiNumber);
-    // Keyboard focus on a key makes it the linked focus note.
-    if (visible) useFocusNoteStore.getState().set('keyboard', { pc: k.midiNumber % 12, midi: k.midiNumber, source: 'piano' });
-  }, []);
+  const handleKeyFocus = useCallback((k: PianoKey) => setFocusedMidi(k.midiNumber), []);
 
   const handleKeyNavKeyDown = useCallback(
     (e: React.KeyboardEvent, k: PianoKey) => {
@@ -151,48 +139,6 @@ export function Piano() {
     },
     [sortedKeys],
   );
-
-  // ─── Linked focus note (W11-B, D-25) ─────────────────
-  // A key touched on this piano always lights itself. From other surfaces,
-  // among the keys the piano lights (scale / chord), the exact pitch if it is
-  // one of them, else its pitch class; a note outside them lights its own
-  // key, or (no exact pitch) its pitch class in the octave(s) shown.
-  const focusKeys = useMemo(() => {
-    const out = new Set<number>();
-    if (!focus || !exploring) return out;
-    if (focus.source === 'piano' && focus.midi !== undefined) return out.add(focus.midi);
-    const shown = [...scaleMidiNumbers, ...chordVoicingMidi];
-    if (focus.midi !== undefined && shown.includes(focus.midi)) return out.add(focus.midi);
-    for (const m of shown) if (m % 12 === focus.pc) out.add(m);
-    if (out.size > 0) return out;
-    if (focus.midi !== undefined) return out.add(focus.midi);
-    const base = 12 + baseOctave * 12;
-    for (let m = base; m < base + 12 * scaleOctaves; m++) if (m % 12 === focus.pc) out.add(m);
-    return out;
-  }, [focus, exploring, scaleMidiNumbers, chordVoicingMidi, baseOctave, scaleOctaves]);
-
-  // Tell the read-out which keys: "B4".
-  useEffect(() => {
-    if (focusKeys.size === 0) {
-      setLocations(null);
-      return;
-    }
-    const items = [...focusKeys].sort((a, b) => a - b).map((m) => {
-      const spelled = spellPitchClass(m % 12);
-      return `${noteToString(spelled)}${writtenOctave(spelled, Math.floor(m / 12) - 1)}`;
-    });
-    setLocations({ instrument: 'piano', items });
-  }, [focusKeys, spellPitchClass, setLocations]);
-  useEffect(() => () => setLocations(null), [setLocations]);
-
-  const handleKeyHover = useCallback(
-    (k: PianoKey, on: boolean) => {
-      if (on) setFocus('hover', { pc: k.midiNumber % 12, midi: k.midiNumber, source: 'piano' });
-      else clearFocus('hover', 'piano');
-    },
-    [setFocus, clearFocus],
-  );
-  const handleKeyBlur = useCallback(() => clearFocus('keyboard', 'piano'), [clearFocus]);
 
   const isInScale = useCallback(
     (key: PianoKey) => scaleMidiNumbers.has(key.midiNumber),
@@ -228,8 +174,6 @@ export function Piano() {
 
   const handleNoteOn = useCallback(
     (key: PianoKey) => {
-      // The key played is the linked focus note until another one is.
-      useFocusNoteStore.getState().set('pinned', { pc: key.midiNumber % 12, midi: key.midiNumber, source: 'piano' });
       lastPointerNoteKey.current = key;
       const pending = { released: false };
       pendingNoteOns.current.set(key.midiNumber, pending);
@@ -314,7 +258,7 @@ export function Piano() {
 
   // Exercise highlights span every octave (and start empty). Navigate by
   // the selected octave independently of those highlights. Else retain the
-  // Explore scale/chord range. A stable key preserves manual scrolling.
+  // scale's or the chord's range. A stable key preserves manual scrolling.
   const scrollTargetKey = useMemo(() => {
     const target = exerciseInputActive
       ? keys.filter((k) => k.octave === baseOctave).map((k) => k.midiNumber)
@@ -504,19 +448,15 @@ export function Piano() {
               isHighlighted={isInScale(wk)}
               highlightColor={getKeyColor(wk)}
               isActive={activeNotes.has(wk.midiNumber)}
-              isChordTone={false}
               isVoicingNote={isVoicingNote(wk)}
               isDimmed={isDimmed(wk)}
               onNoteOn={handleNoteOn}
               onNoteOff={handleNoteOff}
-              showLabel={!mobile || isInScale(wk) || isVoicingNote(wk) || focusKeys.has(wk.midiNumber) || activeNotes.has(wk.midiNumber) || (wk.note.natural === 'C' && wk.note.accidental === '')}
+              showLabel={!mobile || isInScale(wk) || isVoicingNote(wk) || activeNotes.has(wk.midiNumber) || (wk.note.natural === 'C' && wk.note.accidental === '')}
               sizeMode={sizeMode}
               isFocused={focusedMidi === wk.midiNumber}
               onKeyDown={handleKeyNavKeyDown}
               onFocus={handleKeyFocus}
-              isFocusNote={focusKeys.has(wk.midiNumber)}
-              onHover={mobile ? undefined : handleKeyHover}
-              onKeyBlur={handleKeyBlur}
             />
           ))}
 
@@ -532,19 +472,15 @@ export function Piano() {
                 isHighlighted={isInScale(bk)}
                 highlightColor={getKeyColor(bk)}
                 isActive={activeNotes.has(bk.midiNumber)}
-                isChordTone={false}
                 isVoicingNote={isVoicingNote(bk)}
                 isDimmed={isDimmed(bk)}
                 onNoteOn={handleNoteOn}
                 onNoteOff={handleNoteOff}
-                showLabel={!mobile || isInScale(bk) || isVoicingNote(bk) || focusKeys.has(bk.midiNumber) || activeNotes.has(bk.midiNumber)}
+                showLabel={!mobile || isInScale(bk) || isVoicingNote(bk) || activeNotes.has(bk.midiNumber)}
                 sizeMode={sizeMode}
                 isFocused={focusedMidi === bk.midiNumber}
                 onKeyDown={handleKeyNavKeyDown}
                 onFocus={handleKeyFocus}
-                isFocusNote={focusKeys.has(bk.midiNumber)}
-                onHover={mobile ? undefined : handleKeyHover}
-                onKeyBlur={handleKeyBlur}
               />
             </div>
           ))}

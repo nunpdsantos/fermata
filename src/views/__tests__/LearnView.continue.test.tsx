@@ -55,7 +55,7 @@ import { MODULE_INDEX } from '../../data/moduleIndex';
 import type { LearnerProfile } from '../../state/storeTypes';
 
 const title = (id: string) => MODULE_INDEX.find((m) => m.id === id)!.title;
-const banner = () => screen.queryByText('Continue')?.closest('[class*="px-4"]') as HTMLElement | null;
+const banner = () => screen.queryByText('Continue theory')?.closest('[class*="px-4"]') as HTMLElement | null;
 
 beforeAll(() => {
   Element.prototype.scrollTo = vi.fn() as unknown as typeof Element.prototype.scrollTo;

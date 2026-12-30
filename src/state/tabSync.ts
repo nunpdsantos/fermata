@@ -1,6 +1,6 @@
 /**
  * The saved stores whose memory follows the other tabs (audit A1,
- * 2026-11-18): Learn progress, Drill, guitar fingerings — each loads this
+ * 2026-11-18): theory lesson progress, Drill, guitar fingerings — each loads this
  * with itself, never with the entry. (state/tabSafe.ts is the storage every
  * store writes through; state/tabMerge.ts the write after another tab
  * changed a save. The settings and Learn's open lesson do not follow: a tab

@@ -19,7 +19,7 @@ const state = {
   baseOctave: 3, colorMode: 'functional', scaleOctaves: 2, volume: 0.4,
   themeMode: 'fermata-night', language: 'pt', preferencesUpdatedAt: 1793700000000,
   lastView: 'explore', dockDetents: { explore: 'half', learn: 'peek' },
-  dockChosen: { explore: true, learn: false }, exploreCircleOpen: true,
+  dockChosen: { explore: true, learn: false },
 };
 afterEach(() => localStorage.clear());
 

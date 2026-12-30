@@ -40,18 +40,17 @@ import { ChordQuality, ScaleType, Chord, Scale } from '../types/music';
 import { getPitchClass } from './notes';
 import { SCALE_FORMULAS } from './scales';
 
-// Scale suggestion with context about why it works
+/** A scale that goes with a chord. */
 export interface ScaleSuggestion {
   scale: ScaleType;
   fit: 'primary' | 'secondary' | 'color'; // How well it fits
   keyNotes?: boolean;
-  context?: string; // Optional context about when to use it
   /**
    * A suggestion that does NOT hold every tone the chord names, on purpose
    * (the seat's ruling on the review of P1, 19 November 2026; decision D-14):
    * a five-note subset that leaves a tone out, or the blues idiom, whose ♭3
    * stands in for the chord's major 3rd. `lacks` = the semitones above the
-   * root it leaves out; its sentence names them, in all three languages.
+   * root it leaves out.
    * Only the three entries listed in the test may carry this.
    */
   exception?: { kind: 'subset' | 'blues idiom'; lacks: number[] };
@@ -61,350 +60,247 @@ export interface ScaleSuggestion {
 export const CHORD_SCALE_MAP: Record<ChordQuality, ScaleSuggestion[]> = {
   // === MAJOR FAMILY ===
   major: [
-    { scale: 'major', fit: 'primary', context: 'Contains all chord tones (1-3-5)' },
-    {
-      scale: 'lydian',
-      fit: 'secondary',
-      context: 'Raised 4th avoids the clash with the major 3rd',
-    },
-    { scale: 'pentatonic_major', fit: 'secondary', context: 'No avoid notes — always safe' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'lydian', fit: 'secondary' },
+    { scale: 'pentatonic_major', fit: 'secondary' },
   ],
   major7: [
-    { scale: 'major', fit: 'primary', context: 'All chord tones present (1-3-5-7)' },
+    { scale: 'major', fit: 'primary' },
     // Hutchinson's Table 31.10.3: "C∆7 → C major scale or C Lydian scale".
-    {
-      scale: 'lydian',
-      fit: 'primary',
-      context: 'Raised 4th avoids the clash with the major 3rd',
-    },
+    { scale: 'lydian', fit: 'primary' },
     // A subset (C D E G A): none of its notes clashes; it leaves out the 7th.
     {
       scale: 'pentatonic_major', fit: 'secondary',
-      context: 'Safe melodic choice — five notes, none clashes; it leaves out the major 7th',
       exception: { kind: 'subset', lacks: [11] },
     },
   ],
   major6: [
-    { scale: 'major', fit: 'primary', context: 'Contains the natural 6th' },
-    { scale: 'pentatonic_major', fit: 'secondary', context: 'Clean, simple melodic lines' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'pentatonic_major', fit: 'secondary' },
   ],
   major9: [
-    { scale: 'major', fit: 'primary', context: '9th is the 2nd degree of major scale' },
-    { scale: 'lydian', fit: 'primary', context: 'Adds brightness with #4' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'lydian', fit: 'primary' },
   ],
   major11: [
-    {
-      scale: 'major',
-      fit: 'primary',
-      context: 'Contains every chord tone, including the natural 11 — the chord omits the 3rd, so the 11 does not clash',
-    },
+    { scale: 'major', fit: 'primary' },
     // (Lydian went, P1: its F♯ replaces the natural 11 the chord names.)
   ],
   major13: [
-    { scale: 'major', fit: 'primary', context: 'Full scale coverage of all extensions' },
-    { scale: 'lydian', fit: 'primary', context: 'Brighter with the #4' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'lydian', fit: 'primary' },
   ],
   six_nine: [
-    { scale: 'major', fit: 'primary', context: '6th and 9th are scale degrees 6 and 2' },
-    { scale: 'pentatonic_major', fit: 'secondary', context: 'Sweet, simple lines' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'pentatonic_major', fit: 'secondary' },
   ],
   add9: [
-    { scale: 'major', fit: 'primary', context: '9th is natural in major scale' },
-    { scale: 'pentatonic_major', fit: 'secondary', context: 'Clean melodic approach' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'pentatonic_major', fit: 'secondary' },
   ],
   // Cm(add9): C D E♭ G — the 9th (D) is the natural 2nd of both minors, as for minor9.
   minor_add9: [
-    { scale: 'dorian', fit: 'primary', context: '9th is natural 2nd in dorian' },
-    { scale: 'natural_minor', fit: 'secondary', context: 'Works but less bright' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'natural_minor', fit: 'secondary' },
   ],
   add11: [
-    {
-      scale: 'major',
-      fit: 'primary',
-      context: 'Contains every chord tone, including the natural 11 the symbol asks for',
-    },
+    { scale: 'major', fit: 'primary' },
     // (Lydian went, P1: its F♯ replaces the natural 11 the chord names.)
   ],
 
   // === MINOR FAMILY ===
   minor: [
-    { scale: 'dorian', fit: 'primary', context: 'Natural 6th adds brightness — most versatile' },
-    { scale: 'natural_minor', fit: 'primary', context: 'Classic minor sound with b6' },
-    { scale: 'pentatonic_minor', fit: 'secondary', context: 'Five notes, no wrong choices' },
-    { scale: 'blues', fit: 'color', context: 'Adds b5 blue note for soulful feel' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'natural_minor', fit: 'primary' },
+    { scale: 'pentatonic_minor', fit: 'secondary' },
+    { scale: 'blues', fit: 'color' },
   ],
   minor7: [
-    {
-      scale: 'dorian',
-      fit: 'primary',
-      context: 'Bright minor — natural 6 works over m7 chords',
-    },
-    { scale: 'natural_minor', fit: 'secondary', context: 'Darker with the b6' },
-    { scale: 'pentatonic_minor', fit: 'secondary', context: 'Safe, bluesy choice' },
-    { scale: 'phrygian', fit: 'color', context: 'b2 adds dark, Spanish character' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'natural_minor', fit: 'secondary' },
+    { scale: 'pentatonic_minor', fit: 'secondary' },
+    { scale: 'phrygian', fit: 'color' },
   ],
   minor6: [
-    { scale: 'dorian', fit: 'primary', context: 'Natural 6th matches the chord 6th exactly' },
-    { scale: 'melodic_minor', fit: 'secondary', context: 'Also has natural 6 and 7' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'melodic_minor', fit: 'secondary' },
   ],
   minor9: [
-    { scale: 'dorian', fit: 'primary', context: '9th is natural 2nd in dorian' },
-    { scale: 'natural_minor', fit: 'secondary', context: 'Works but less bright' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'natural_minor', fit: 'secondary' },
   ],
   minor11: [
-    { scale: 'dorian', fit: 'primary', context: '11th (4th) is natural in dorian' },
-    { scale: 'natural_minor', fit: 'secondary', context: 'Same 4th, darker 6th' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'natural_minor', fit: 'secondary' },
   ],
-  minor13: [{ scale: 'dorian', fit: 'primary', context: '13th is the natural 6th in dorian' }],
+  minor13: [{ scale: 'dorian', fit: 'primary' }],
   minor_six_nine: [
-    { scale: 'dorian', fit: 'primary', context: 'Natural 6 and 2 match chord' },
-    { scale: 'melodic_minor', fit: 'secondary', context: 'Also works with 6 and 2' },
+    { scale: 'dorian', fit: 'primary' },
+    { scale: 'melodic_minor', fit: 'secondary' },
   ],
   minor_major7: [
-    {
-      scale: 'melodic_minor',
-      fit: 'primary',
-      context: 'Natural 7 + minor 3rd = melodic minor character',
-    },
-    { scale: 'harmonic_minor', fit: 'secondary', context: 'Natural 7 but b6 darker sound' },
+    { scale: 'melodic_minor', fit: 'primary' },
+    { scale: 'harmonic_minor', fit: 'secondary' },
   ],
 
   // === DOMINANT FAMILY ===
   dominant7: [
-    {
-      scale: 'mixolydian',
-      fit: 'primary',
-      context: 'b7 in scale matches the chord — THE dominant scale',
-    },
+    { scale: 'mixolydian', fit: 'primary' },
     // The blues idiom (the header): no major 3rd, and the sentence says so.
     {
       scale: 'blues',
       fit: 'secondary',
-      context: 'Blues/rock idiom: the scale\'s b3 rubs against the chord\'s major 3rd — that clash is the blues sound',
       exception: { kind: 'blues idiom', lacks: [4] },
     },
-    { scale: 'bebop_dominant', fit: 'color', context: 'Chromatic passing tone for jazz lines' },
+    { scale: 'bebop_dominant', fit: 'color' },
   ],
   dominant9: [
-    { scale: 'mixolydian', fit: 'primary', context: 'Natural 9 (2nd) in mixolydian' },
-    { scale: 'bebop_dominant', fit: 'secondary', context: 'Smooth chromatic lines' },
+    { scale: 'mixolydian', fit: 'primary' },
+    { scale: 'bebop_dominant', fit: 'secondary' },
   ],
   dominant11: [
-    { scale: 'mixolydian', fit: 'primary', context: '11th is natural 4th in mixolydian' },
-    { scale: 'dorian', fit: 'secondary', context: 'Minor feel over sus4 voicings' },
+    { scale: 'mixolydian', fit: 'primary' },
+    { scale: 'dorian', fit: 'secondary' },
   ],
   dominant13: [
-    { scale: 'mixolydian', fit: 'primary', context: '13th is natural 6th' },
-    { scale: 'lydian_dominant', fit: 'secondary', context: '#11 adds modern tension' },
+    { scale: 'mixolydian', fit: 'primary' },
+    { scale: 'lydian_dominant', fit: 'secondary' },
   ],
   dominant7sus4: [
-    { scale: 'mixolydian', fit: 'primary', context: 'Sus4 with b7 — unresolved dominant' },
-    { scale: 'dorian', fit: 'secondary', context: 'Minor context works over sus voicing' },
+    { scale: 'mixolydian', fit: 'primary' },
+    { scale: 'dorian', fit: 'secondary' },
   ],
   dominant9sus4: [
-    { scale: 'mixolydian', fit: 'primary', context: '9 and 4 with b7 — modern jazz voicing' },
+    { scale: 'mixolydian', fit: 'primary' },
   ],
 
   // === ALTERED DOMINANTS ===
   dominant7flat9: [
-    {
-      scale: 'diminished_half_whole',
-      fit: 'primary',
-      context: 'Half-whole pattern fits all chord tones including b9',
-    },
-    { scale: 'phrygian_dominant', fit: 'secondary', context: 'Spanish/Flamenco flavour with b2' },
+    { scale: 'diminished_half_whole', fit: 'primary' },
+    { scale: 'phrygian_dominant', fit: 'secondary' },
     // (Altered went, P1: it has no perfect 5th. Hutchinson: C7(♭9) → C
     // Octatonic (Half-Whole).)
   ],
   dominant7sharp9: [
-    {
-      scale: 'diminished_half_whole',
-      fit: 'primary',
-      context: 'Contains every chord tone — the #9 plus the major 3rd, perfect 5th and b7',
-    },
+    { scale: 'diminished_half_whole', fit: 'primary' },
     // The blues idiom (the header): no major 3rd, and the sentence says so.
     {
       scale: 'blues',
       fit: 'secondary',
-      context: 'Blues/rock context (the "Hendrix chord"): the scale\'s b3 is the chord\'s #9 — it has no major 3rd',
       exception: { kind: 'blues idiom', lacks: [4] },
     },
     // (Altered, with no perfect 5th, went, P1. Hutchinson: C7(♯9) → C
     // Octatonic (Half-Whole).)
   ],
   dominant7flat5: [
-    {
-      scale: 'lydian_dominant',
-      fit: 'primary',
-      context: '#11 (=b5) built into lydian dominant',
-    },
-    { scale: 'whole_tone', fit: 'secondary', context: 'All notes a whole step apart — dreamy' },
-    { scale: 'altered', fit: 'color', context: 'Full altered sound for maximum tension' },
+    { scale: 'lydian_dominant', fit: 'primary' },
+    { scale: 'whole_tone', fit: 'secondary' },
+    { scale: 'altered', fit: 'color' },
   ],
   dominant7sharp5: [
-    {
-      scale: 'whole_tone',
-      fit: 'primary',
-      context: 'Contains every chord tone (1-3-#5-b7) plus the 9th and #11 — symmetric and dreamy',
-    },
-    { scale: 'altered', fit: 'secondary', context: '#5 is part of the altered scale' },
+    { scale: 'whole_tone', fit: 'primary' },
+    { scale: 'altered', fit: 'secondary' },
   ],
   dominant7alt: [
-    {
-      scale: 'altered',
-      fit: 'primary',
-      context: 'THE altered scale — 7th mode of melodic minor',
-    },
+    { scale: 'altered', fit: 'primary' },
     // (Half-whole went, P1: its natural 13 replaces the chord's b13.
     // Hutchinson: C7alt → C Diminished-Whole Tone, this scale.)
   ],
   dominant9sharp11: [
-    {
-      scale: 'lydian_dominant',
-      fit: 'primary',
-      context: '#11 defines this chord — 4th mode of melodic minor',
-    },
+    { scale: 'lydian_dominant', fit: 'primary' },
   ],
   dominant7sharp11: [
-    {
-      scale: 'lydian_dominant',
-      fit: 'primary',
-      context: '#11 over a dominant 7th — lydian dominant (4th mode of melodic minor)',
-    },
+    { scale: 'lydian_dominant', fit: 'primary' },
     // (Whole tone went, P1: its #5 replaces the chord's perfect 5th.
     // Hutchinson: C7(♯11) → C Lydian-Dominant.)
   ],
   major9sharp11: [
-    { scale: 'lydian', fit: 'primary', context: '#11 IS the lydian 4th, with the major 7th and 9th' },
+    { scale: 'lydian', fit: 'primary' },
   ],
   dominant7flat13: [
-    {
-      scale: 'mixolydian_b6',
-      fit: 'primary',
-      context: 'b6 (=b13) over a dominant 7th — 5th mode of melodic minor',
-    },
+    { scale: 'mixolydian_b6', fit: 'primary' },
     // (Altered went, P1: it has no perfect 5th, which the chord keeps.)
   ],
   dominant13flat9: [
-    {
-      scale: 'diminished_half_whole',
-      fit: 'primary',
-      context: 'Contains b9 and natural 13 — symmetric scale',
-    },
+    { scale: 'diminished_half_whole', fit: 'primary' },
   ],
 
   // === SUSPENDED ===
   sus2: [
-    { scale: 'major', fit: 'primary', context: '2nd degree replaces 3rd — open, ambiguous' },
-    { scale: 'mixolydian', fit: 'secondary', context: 'Bluesy feel with b7 available' },
-    { scale: 'pentatonic_major', fit: 'secondary', context: 'Clean melodic lines' },
+    { scale: 'major', fit: 'primary' },
+    { scale: 'mixolydian', fit: 'secondary' },
+    { scale: 'pentatonic_major', fit: 'secondary' },
   ],
   sus4: [
-    { scale: 'mixolydian', fit: 'primary', context: '4th wants to resolve — dominant function' },
-    { scale: 'dorian', fit: 'secondary', context: 'Minor context for sus4 voicing' },
-    {
-      scale: 'egyptian',
-      fit: 'secondary',
-      context: 'Suspended pentatonic (1-2-4-5-b7): no 3rd at all, so the sus sound stays intact',
-    },
+    { scale: 'mixolydian', fit: 'primary' },
+    { scale: 'dorian', fit: 'secondary' },
+    { scale: 'egyptian', fit: 'secondary' },
   ],
   sus2sus4: [
-    { scale: 'mixolydian', fit: 'primary', context: 'Open sound — 2 and 4 with no 3rd' },
-    {
-      scale: 'egyptian',
-      fit: 'secondary',
-      context: 'Suspended pentatonic (1-2-4-5-b7): contains the 2 and 4, no 3rd',
-    },
+    { scale: 'mixolydian', fit: 'primary' },
+    { scale: 'egyptian', fit: 'secondary' },
   ],
 
   // === DIMINISHED FAMILY ===
   diminished: [
-    {
-      scale: 'diminished_whole_half',
-      fit: 'primary',
-      context: 'Symmetric 8-note scale — whole step first, then alternating',
-    },
-    { scale: 'locrian', fit: 'secondary', context: 'Natural mode with b5 — darker sound' },
+    { scale: 'diminished_whole_half', fit: 'primary' },
+    { scale: 'locrian', fit: 'secondary' },
   ],
   diminished7: [
-    {
-      scale: 'diminished_whole_half',
-      fit: 'primary',
-      context: 'All chord tones present — start whole step from root',
-    },
+    { scale: 'diminished_whole_half', fit: 'primary' },
   ],
   half_diminished7: [
-    { scale: 'locrian', fit: 'primary', context: 'Natural fit for ii chord in minor keys' },
-    {
-      scale: 'locrian_natural2',
-      fit: 'secondary',
-      context: 'Natural 2 avoids b2 clash — smoother',
-    },
+    { scale: 'locrian', fit: 'primary' },
+    { scale: 'locrian_natural2', fit: 'secondary' },
   ],
   diminished_major7: [
-    {
-      scale: 'diminished_whole_half',
-      fit: 'primary',
-      context: 'Rare chord — symmetric scale provides options',
-    },
+    { scale: 'diminished_whole_half', fit: 'primary' },
   ],
 
   // === AUGMENTED FAMILY ===
   augmented: [
-    {
-      scale: 'whole_tone',
-      fit: 'primary',
-      context: 'Every note whole step apart — dreamy, symmetric',
-    },
-    {
-      scale: 'lydian_augmented',
-      fit: 'secondary',
-      context: '#5 matches chord — mode 3 of melodic minor',
-    },
+    { scale: 'whole_tone', fit: 'primary' },
+    { scale: 'lydian_augmented', fit: 'secondary' },
   ],
   augmented7: [
-    { scale: 'whole_tone', fit: 'primary', context: 'b7 and #5 both in whole tone scale' },
-    { scale: 'altered', fit: 'secondary', context: '#5 is part of altered — dominant function' },
+    { scale: 'whole_tone', fit: 'primary' },
+    { scale: 'altered', fit: 'secondary' },
   ],
   augmented_major7: [
-    {
-      scale: 'lydian_augmented',
-      fit: 'primary',
-      context: '#4 and #5 with maj7 — 3rd mode of melodic minor',
-    },
+    { scale: 'lydian_augmented', fit: 'primary' },
   ],
   major7flat5: [
-    { scale: 'lydian', fit: 'primary', context: '#4 (=b5 enharmonic) — lydian character' },
+    { scale: 'lydian', fit: 'primary' },
   ],
 
   // === POWER CHORD ===
   power: [
-    { scale: 'pentatonic_minor', fit: 'primary', context: 'Rock/metal standard' },
+    { scale: 'pentatonic_minor', fit: 'primary' },
     { scale: 'pentatonic_major', fit: 'secondary' },
     { scale: 'blues', fit: 'secondary' },
   ],
 
   // === MAJOR 7 #11 (LYDIAN CHORD) ===
   major7sharp11: [
-    { scale: 'lydian', fit: 'primary', context: '#11 IS the lydian sound — perfect match' },
+    { scale: 'lydian', fit: 'primary' },
   ],
 
   // === COMBINATION ALTERED DOMINANTS ===
   dominant7sharp5flat9: [
-    { scale: 'altered', fit: 'primary', context: '#5 and b9 are both altered tones' },
+    { scale: 'altered', fit: 'primary' },
     // (Whole tone went, P1: its natural 9 replaces the chord's b9.)
   ],
   dominant7flat5flat9: [
-    { scale: 'altered', fit: 'primary', context: 'b5 and b9 define the altered sound' },
-    { scale: 'diminished_half_whole', fit: 'secondary', context: 'b5 and b9 in symmetric scale' },
+    { scale: 'altered', fit: 'primary' },
+    { scale: 'diminished_half_whole', fit: 'secondary' },
   ],
   dominant7sharp5sharp9: [
-    { scale: 'altered', fit: 'primary', context: '#5 and #9 — full altered dominant' },
+    { scale: 'altered', fit: 'primary' },
     // (Whole tone went, P1: its natural 9 replaces the chord's #9.)
   ],
   dominant7flat5sharp9: [
-    { scale: 'altered', fit: 'primary', context: 'b5 and #9 — classic altered combination' },
-    { scale: 'diminished_half_whole', fit: 'secondary', context: 'Symmetric scale option' },
+    { scale: 'altered', fit: 'primary' },
+    { scale: 'diminished_half_whole', fit: 'secondary' },
   ],
 };
 
@@ -430,8 +326,6 @@ export function scaleHoldsChord(chord: Chord, scale: ScaleType, lacks: readonly 
 
 /** How many catalogue scales the panel offers, at most, for a chord no listed suggestion holds. */
 export const HOLDING_SCALES_CAP = 4;
-/** The tooltip of such a scale (`i18n/scaleSuggestionContext.ts` has it in PT / ES). */
-export const HOLDS_EVERY_NOTE = 'Holds every note of this chord';
 
 /**
  * The scales of `catalogue` (in its order: the Scale picker's teaching
@@ -444,7 +338,7 @@ export function scalesHoldingChord(chord: Chord, catalogue: readonly ScaleType[]
   return catalogue
     .filter((type) => type !== 'chromatic' && scaleHoldsChord(chord, type))
     .slice(0, HOLDING_SCALES_CAP)
-    .map((scale) => ({ scale, fit: 'secondary', context: HOLDS_EVERY_NOTE }));
+    .map((scale) => ({ scale, fit: 'secondary' }));
 }
 
 /** The key's own pitch set, rotated onto this chord root, precedes quality

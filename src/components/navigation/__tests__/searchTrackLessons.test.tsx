@@ -270,9 +270,8 @@ describe('nothing else in search changes', () => {
 describe('Quick Search ranks for the learner in the store', () => {
   const lessonRows = () =>
     screen.queryAllByRole('option')
-      .map((b) => b.textContent ?? '')
-      .filter((text) => text.endsWith('Lesson'))
-      .map((text) => text.slice(0, -'Lesson'.length));
+      .filter((row) => row.querySelector('[data-search-type="Lesson"]'))
+      .map((row) => row.firstElementChild?.textContent);
   const title = (id: string) => MODULE_INDEX.find((e) => e.id === id)!.title;
 
   it('the owner (no profile) sees main\'s lessons for "key"; once the profile says player, the chords track is among them', () => {

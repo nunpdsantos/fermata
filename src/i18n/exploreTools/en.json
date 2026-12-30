@@ -1,6 +1,4 @@
 {
-  "chordsOnRoot": "All chords on {{root}}",
-  "buildTitle": "Build a chord",
   "rootInKey": "the root is degree {{degree}} of {{key}}; {{notes}} outside the key",
   "rootOutside": "the root is degree {{degree}}, not in {{key}}; {{notes}} outside the key",
   "match": {

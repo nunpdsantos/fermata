@@ -38,18 +38,12 @@ export const appLessonUrl = (lang: SiteLang, id: 'tune' | TrialLesson) => `${ORI
 export const appLevelUrl = (lang: SiteLang) => `${ORIGIN}/?try=level&lang=${lang}`;
 /** The app on a song or a piece of the course (`?song=…`). */
 export const appSongUrl = (lang: SiteLang, id: SongId) => `${ORIGIN}/?song=${id}&lang=${lang}`;
-/** The start screen's doors, as the app names them (state/startDoors.ts `START_DOORS`). */
-export const START_DOOR_IDS = ['new', 'player', 'theory'] as const;
-export type StartDoorId = (typeof START_DOOR_IDS)[number];
-
 /**
- * The app, with a door of its start screen already chosen (`?start=…&lang=…`,
- * state/startLink.ts — audit 2026-11-18, A19): on a first visit the app takes
- * that door as a tap would, instead of asking again. The landing pages offer
- * it for "I know some theory" only (since release 43 the other two ways in
- * are the course's own: the first tune, and a lesson by its name); the app
- * takes all three.
+ * The app, for someone who came by "I know some theory" (`?start=theory&lang=…`,
+ * state/startLink.ts, audit 2026-11-18, A19): on a first visit it opens
+ * Explore instead of the first tune. The landing pages' other two ways in are the
+ * course's own (release 43); the app still takes `player`, for old links.
  */
-export function appDoorUrl(lang: SiteLang, door: StartDoorId): string {
-  return `${ORIGIN}/?start=${door}&lang=${lang}`;
+export function appTheoryUrl(lang: SiteLang): string {
+  return `${ORIGIN}/?start=theory&lang=${lang}`;
 }

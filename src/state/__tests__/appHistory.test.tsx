@@ -4,7 +4,6 @@ import { Menu } from '../../components/ui/Menu';
 import { useState } from 'react';
 import { useAppStore } from '../store';
 import { useWelcomeStore } from '../welcomeGate';
-import { clearDemoRequest, requestDemo } from '../demoRequest';
 import { useToastStore } from '../toastStore';
 import { pickBootView } from '../bootView';
 import {
@@ -12,13 +11,10 @@ import {
   armForTests,
   backTo,
   currentEntry,
-  exploreReturn,
   goTo,
   isArmedForTests,
   onPageShow,
   isHistoryEntry,
-  noteBrowsed,
-  noteBuilt,
   notePlace,
   placeToOpen,
   resetAppHistoryForTests,
@@ -48,7 +44,6 @@ let go: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   useAppStore.setState({ view: 'explore', lastView: 'explore', pendingLearnTarget: null });
   useWelcomeStore.setState({ open: false });
-  clearDemoRequest();
   window.history.replaceState(null, '', '/');
   resetAppHistoryForTests();
   vi.spyOn(window.history, 'pushState');
@@ -148,24 +143,6 @@ describe('entries', () => {
     goTo('learn', 'level/l1'); // a new entry after it: the level
     backTo('learn', ''); // the level's ←, on screen: Back to the overview's entry
     expect(go).toHaveBeenLastCalledWith(-1);
-  });
-
-  it('while the start screen is owed a door rewrites the entry (the start screen never shows again)', () => {
-    armForTests();
-    useWelcomeStore.setState({ open: true });
-    act(() => useAppStore.getState().setView('learn'));
-    expect(pushes()).toEqual([]);
-    expect(window.history.state).toMatchObject({ i: 0, v: 'learn' });
-  });
-
-  it('the tour writes nothing: its views come and go without an entry', () => {
-    armForTests();
-    requestDemo('intro', 'menu');
-    act(() => useAppStore.getState().setView('drill'));
-    notePlace('drill', 'settings');
-    expect(pushes()).toEqual([]);
-    expect(window.history.replaceState).not.toHaveBeenCalled();
-    clearDemoRequest();
   });
 
   it('only our own states count as entries', () => {
@@ -499,31 +476,7 @@ describe('what arms a push (the HTML Standard\'s activation-triggering events, a
   });
 });
 
-describe('the active tab, menus and the tour', () => {
-  function Shows({ view, seen }: { view: 'learn' | 'drill'; seen: string[] }) {
-    useShowPlace(view, (s) => seen.push(s ?? '(the tab)'));
-    return <button role="tab" data-tab={view} aria-selected="true">tab</button>;
-  }
-
-  it('tapping the selected Drill tab on a sub-screen opens Drill\'s first screen as a screen of its own (P10), through the keepers', () => {
-    const seen: string[] = [];
-    render(<><Shows view="drill" seen={seen} /><KeeperOf view="drill" text="Your Sprint is paused, with the time it had left." /></>);
-    armForTests();
-    act(() => useAppStore.getState().setView('drill'));
-    goTo('drill', 'sprint');
-    fireEvent.click(screen.getByRole('tab'));
-    expect(seen).toEqual(['']);
-    expect(currentEntry()).toMatchObject({ v: 'drill', s: '' });
-    expect(pushes().at(-1)).toMatchObject({ s: '' });
-    const [toast] = useToastStore.getState().toasts;
-    expect(toast.message).toBe('Your Sprint is paused, with the time it had left.');
-    toast.action!.onSelect();
-    expect(go).toHaveBeenLastCalledWith(-1);
-    // On its first screen already, the tab does nothing more.
-    fireEvent.click(screen.getByRole('tab'));
-    expect(seen).toEqual(['']);
-  });
-
+describe('menus', () => {
   it('a menu opened from the keyboard (ArrowDown on its button) is a layer too', () => {
     armForTests();
     render(<Menu label="More" items={[{ id: 'a', label: 'Settings', onSelect: () => undefined }]} />);
@@ -539,26 +492,6 @@ describe('the active tab, menus and the tour', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
     pop({ fm: 1, i: 0, v: 'explore', l: 0 });
     expect(go).toHaveBeenLastCalledWith(-1);
-  });
-
-  it('while the tour plays, only its own layer is written; when it ends elsewhere ("Stay here"), the entry follows the view shown', () => {
-    armForTests();
-    requestDemo('intro', 'menu');
-    const sheet = render(<Sheetish open onClose={() => undefined} />);
-    expect(pushes()).toEqual([]);
-    sheet.unmount();
-    function TourLayer() {
-      useBackLayer(true, () => undefined, true);
-      return null;
-    }
-    const tour = render(<TourLayer />);
-    expect(pushes().map((e) => e.l)).toEqual([1]);
-    act(() => useAppStore.getState().setView('drill')); // the tour's own screens: not written
-    expect(currentEntry().v).toBe('explore');
-    clearDemoRequest();
-    tour.unmount(); // "Stay here": the tour ends on Drill
-    expect(currentEntry()).toMatchObject({ v: 'drill' });
-    expect(window.history.state).toMatchObject({ v: 'drill' });
   });
 });
 
@@ -576,10 +509,10 @@ describe('work in progress', () => {
   it('leaving it by Back says it is kept, with Continue (Forward); its own screen does not', () => {
     armForTests();
     act(() => useAppStore.getState().setView('drill'));
-    render(<Keeper text="Your Drill session is kept, on the question you were on." />);
+    render(<Keeper text="Your Quiz session is kept, on the question you were on." />);
     pop({ fm: 1, i: 0, v: 'explore', l: 0 });
     const [toast] = useToastStore.getState().toasts;
-    expect(toast.message).toBe('Your Drill session is kept, on the question you were on.');
+    expect(toast.message).toBe('Your Quiz session is kept, on the question you were on.');
     expect(toast.action?.label).toBe('Continue');
     toast.action!.onSelect();
     expect(go).toHaveBeenCalledWith(1);
@@ -715,37 +648,25 @@ describe('review 2', () => {
     expect(window.history.state).toMatchObject({ i: 1, v: 'drill', l: 0 });
   });
 
-  it('item 2: Back into Explore brings back the chord, its inversion, the degree and the detail — with no chord too — and tells the card its tab, the builder its blocks, All Chords its category', () => {
-    const tabs = document.createElement('div');
-    tabs.innerHTML = '<button id="chords-tab-diatonic" aria-selected="false"></button><button id="chords-tab-all" aria-selected="false"></button><button id="chords-tab-build" aria-selected="true"></button>';
-    document.body.append(tabs);
-    const root = { natural: 'D', accidental: 'natural' } as const;
-    noteBuilt({ root: root as never, steps: [0, 4, 7] });
-    noteBrowsed(null);
-    const chord = { root, quality: 'major', notes: [] } as never;
+  it('item 2: Back into Explore brings back the chord, its inversion, the degree and the detail — with no chord too', () => {
+    const chord = { root: { natural: 'D', accidental: '' }, quality: 'major', notes: [] } as never;
     useAppStore.setState({ selectedChord: chord, chordInversion: 2, selectedDegree: 5, detailPanelOpen: true });
     armForTests();
     act(() => useAppStore.getState().setView('learn'));
     expect(useAppStore.getState()).toMatchObject({ selectedChord: null, selectedDegree: null, detailPanelOpen: false });
     pop({ fm: 1, i: 0, v: 'explore', l: 0 });
     expect(useAppStore.getState()).toMatchObject({ view: 'explore', selectedChord: chord, chordInversion: 2, selectedDegree: 5, detailPanelOpen: true });
-    expect(exploreReturn()).toEqual({ tab: 'build', built: { root, steps: [0, 4, 7] }, category: null });
     // No chord: the degree and the detail all the same (a lesson's "Open in Explore").
-    tabs.querySelector('#chords-tab-build')!.setAttribute('aria-selected', 'false');
-    tabs.querySelector('#chords-tab-all')!.setAttribute('aria-selected', 'true');
-    noteBrowsed(3);
     useAppStore.setState({ selectedChord: null, chordInversion: 0, selectedDegree: 4, detailPanelOpen: true });
     armForTests();
     act(() => useAppStore.getState().setView('drill'));
     pop({ fm: 1, i: 0, v: 'explore', l: 0 });
     expect(useAppStore.getState()).toMatchObject({ view: 'explore', selectedChord: null, selectedDegree: 4, detailPanelOpen: true });
-    expect(exploreReturn()).toEqual({ tab: 'all', built: null, category: 3 });
     // Any other way into Explore: nothing to bring back.
     armForTests();
     act(() => useAppStore.getState().setView('learn'));
     act(() => useAppStore.getState().setView('explore'));
-    expect(exploreReturn()).toBeNull();
-    tabs.remove();
+    expect(useAppStore.getState()).toMatchObject({ selectedDegree: null, detailPanelOpen: false });
   });
 
   it('item 6: after Back to a screen with no heading, focus waits on the main region at once, never on the page body', async () => {

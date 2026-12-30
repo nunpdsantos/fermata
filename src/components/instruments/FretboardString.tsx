@@ -56,10 +56,8 @@ interface FretboardStringProps {
   highlightPcs: Set<number> | null;
   // Keyboard navigation
   focusedFret: number | null;
-  /** Frets on this string lit as the linked focus note (0 = the open string). */
+  /** Frets on this string with a ring: the practice sheet's notes to play now (0 = the open string). */
   focusFrets?: ReadonlySet<number>;
-  /** A real mouse entered / left a cell (the linked focus note follows it). */
-  onCellHover?: (fn: FretNote | null) => void;
   /** The full-neck grid gives each string an equal share of its height. */
   rowHeight?: number | string;
   /** A chord is shown: the scale's other notes appear faded behind it. */
@@ -70,15 +68,6 @@ interface FretboardStringProps {
    * come in DRAWN order (left to right) either way.
    */
   nutSide?: NeckNutSide;
-  /**
-   * A capo on this fret (Explore only, wave 2; absent = none, and the row is
-   * drawn exactly as before). Frets behind it — the open string included —
-   * are out of play: no dot, not tappable, hidden from screen readers. The
-   * capo's own cell is the string's new "open" note.
-   */
-  capo?: number;
-  /** This row is the top / bottom string as drawn: the capo bar's rounded end. */
-  capoEnd?: 'top' | 'bottom';
 }
 
 export const FretboardString = memo(function FretboardString({
@@ -104,12 +93,9 @@ export const FretboardString = memo(function FretboardString({
   highlightPcs,
   focusedFret,
   focusFrets,
-  onCellHover,
   rowHeight,
   scaleContext = false,
   nutSide = 'right',
-  capo = 0,
-  capoEnd,
 }: FretboardStringProps) {
   const { t } = useTranslation();
   const openFretNote = getFretNote(stringIdx, 0);
@@ -175,10 +161,7 @@ export const FretboardString = memo(function FretboardString({
   );
 
   let openContent: React.ReactNode = null;
-  // Behind a capo the open string cannot sound: no dot (a muted string keeps its ✕).
-  if (capo > 0 && !isMuted) {
-    openContent = null;
-  } else if (mode === 'chord') {
+  if (mode === 'chord') {
     if (isMuted) {
       openContent = <span className="font-bold" style={{ fontSize: 14, color: 'var(--danger-text)' }}>✕</span>;
     } else if (isOpenVoicing) {
@@ -237,27 +220,12 @@ export const FretboardString = memo(function FretboardString({
         const dotColor = color ?? ACCENT_FILL;
         const isRoot = rootPitchClass !== null && fn.pitchClass === rootPitchClass;
 
-        // A capo (wave 2): out of play behind it, the bar at it, and the
-        // spoken label says where the fret is from the capo.
-        const capoProps: { outOfPlay?: boolean; capoBar?: 'top' | 'middle' | 'bottom'; ariaLabel?: string } = capo > 0
-          ? fret < capo
-            ? { outOfPlay: true }
-            : {
-                ...(fret === capo ? { capoBar: capoEnd ?? ('middle' as const) } : {}),
-                ariaLabel: t(fret === capo ? 'capo.cellAt' : 'capo.cellAbove', {
-                  note: nameOf(displayNote), fret, string: 6 - stringIdx, count: fret - capo,
-                }),
-              }
-          : {};
         // A cell of the grip, or a position dot, says what its dot shows
         // (music audit 2, M48): "C, fret 3, string 5, in the chord, finger 3".
         const spoken = isVoicingPosition ? voicingInfo.spoken : positionDot && !positionDot.context ? positionDot.spoken : undefined;
-        if (spoken && !capoProps.outOfPlay) {
-          capoProps.ariaLabel = `${capoProps.ariaLabel ?? t('fretboard.cellLabel', { note: nameOf(displayNote), fret, string: 6 - stringIdx })}, ${spoken}`;
-        }
         return (
           <FretCell
-            {...capoProps}
+            ariaLabel={spoken && `${t('fretboard.cellLabel', { note: nameOf(displayNote), fret, string: 6 - stringIdx })}, ${spoken}`}
             key={fret}
             fret={fret}
             stringIdx={stringIdx}
@@ -279,7 +247,6 @@ export const FretboardString = memo(function FretboardString({
             isFocused={focusedFret === fret}
             isFocusNote={focusFrets?.has(fret) ?? false}
             contextColor={scaleContext && isInScale && !isVoicingPosition && !showHighlight ? color : undefined}
-            onHover={onCellHover ? (on) => onCellHover(on ? fn : null) : undefined}
             onClick={() => onCellActivate(fn)}
           />
         );
@@ -301,19 +268,8 @@ export const FretboardString = memo(function FretboardString({
     />
   );
 
-  // Behind a capo the open string is out of play: drawn, silent, untouchable.
-  const capoOpenCell = capo > 0 && !isMuted ? (
-    <div
-      key="open"
-      data-open-string=""
-      data-out-of-play=""
-      aria-hidden="true"
-      className="relative flex items-center justify-center self-stretch"
-      style={{ width: 'var(--fret-open-width, 40px)', flexShrink: 0, backgroundColor: 'var(--card)' }}
-    />
-  ) : null;
   // Open string / muted indicator
-  const openCell = capoOpenCell ?? (
+  const openCell = (
     <div
       key="open"
       role="button"
@@ -329,8 +285,6 @@ export const FretboardString = memo(function FretboardString({
         ...(openKeyboard ? { outline: '2px solid var(--focus-ring)', outlineOffset: -2, borderRadius: 4 } : undefined),
       }}
       onPointerDown={handleOpenPointerDown}
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') onCellHover?.(openFretNote); }}
-      onPointerLeave={(e) => { if (e.pointerType === 'mouse') onCellHover?.(null); }}
       onClick={handleOpenClick}
     >
       {openFocus && <span aria-hidden="true" className="focus-note-ring" />}

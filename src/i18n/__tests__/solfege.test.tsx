@@ -3,6 +3,7 @@ import { render, screen, cleanup, fireEvent, act } from '@testing-library/react'
 import { readFileSync } from 'node:fs';
 import i18n from '../index';
 import { solfegeName, solfegeLanguage, withSolfege } from '../solfege';
+import { sinceClassic } from '../../state/__tests__/fixtures/sinceClassic';
 import { useAppStore, sanitizePersistedAppState, invalidAppStateFields } from '../../state/store';
 import { SettingsSheet } from '../../components/layout/SettingsSheet';
 import type { Accidental, NaturalNote, Note } from '../../core/types/music';
@@ -63,10 +64,10 @@ describe('the saved setting (music-theory-app, persist v6)', () => {
   });
 
   it('a frozen, production-shaped v6 save rehydrates with every field unchanged, the setting off, and is written back exactly as it was', async () => {
-    const raw = readFileSync('src/state/__tests__/fixtures/app-v6-before-solfege.json', 'utf8');
+    const raw = sinceClassic(readFileSync('src/state/__tests__/fixtures/app-v6-before-solfege.json', 'utf8'));
     const saved = JSON.parse(raw) as { state: Record<string, unknown>; version: number };
     expect(saved.version).toBe(6);
-    expect(Object.keys(saved.state)).toHaveLength(16);
+    expect(Object.keys(saved.state)).toHaveLength(15);
     localStorage.setItem('music-theory-app', raw);
     await useAppStore.persist.rehydrate();
     expect(useAppStore.getState()).toMatchObject(saved.state);
@@ -114,8 +115,8 @@ describe('Settings → Language: offered in Portuguese and Spanish only', () => 
   });
 
   for (const [lang, label, hint] of [
-    ['pt', 'Mostrar também Dó, Ré, Mi', 'Acrescenta Dó, Ré, Mi junto às letras. Os nomes dos acordes e as lições continuam a usar as letras (C = Dó).'],
-    ['es', 'Mostrar también Do, Re, Mi', 'Añade Do, Re, Mi junto a las letras. Los nombres de los acordes y las lecciones siguen usando las letras (C = Do).'],
+    ['pt', 'Notas em Dó, Ré, Mi', 'As teclas, o braço, a pauta e as aulas mostram Dó, Ré, Mi em vez de C, D, E (C = Dó). Os acordes ficam com as letras (Dm), menos na prática (Rem).'],
+    ['es', 'Notas en Do, Re, Mi', 'Las teclas, el mástil, el pentagrama y las lecciones muestran Do, Re, Mi en lugar de C, D, E (C = Do). Los acordes conservan las letras (Dm), salvo en la práctica (Rem).'],
   ] as const) {
     it(`${lang}: a toggle chip under Language, with the line about the letters`, async () => {
       useAppStore.setState({ language: lang });

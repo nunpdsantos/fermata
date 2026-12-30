@@ -1,13 +1,10 @@
 /**
- * Audit W1-05 / W1-06 / W1-11 / W1-15 / W1-17 / W3-03 — the degree displays
+ * Audit W1-06 / W1-15 / W1-17 / W3-03 — the degree displays
  * read degree, label and colour from the spelled letter.
  *
  *  - useKeyContext reports EVERY scale note (chromatic has 12, bebop 8) and
  *    colours it by function (W3-03, W1-06). The fretboard treats "no colour"
  *    as "not in the scale", so this contract is what lights its notes.
- *  - The Explore staff strip's degree labels (it replaced the degree bar,
- *    W11-B) agree with the note printed under them, in one notation (b3
- *    style), coloured by function (W1-05, W1-06, W1-11).
  *  - Scale Comparison labels each row from its own spelling (W1-15).
  *  - Piano screen-reader labels give B#/Cb the letter octave (W1-17).
  */
@@ -16,13 +13,11 @@ import { render, cleanup, renderHook } from '@testing-library/react';
 import type { Note, ScaleType } from '../../../core/types/music';
 import { useAppStore } from '../../../state/store';
 import { useKeyContext } from '../../../hooks/useKeyContext';
-import { ScaleStrip } from '../../explore/ScaleStrip';
 import { ScaleComparison } from '../ScaleComparison';
 import { PianoKeyComponent } from '../../instruments/PianoKey';
 import { DEGREE_COLORS } from '../../../design/tokens/colors';
 import { buildScale, SCALE_FORMULAS } from '../../../core/constants/scales';
 import { SELECTABLE_ROOTS, letterDegree, spellDegree, pcOf, mod12 } from '../../../core/utils/__tests__/theoryOracle';
-import { withGlyphs } from '../../../core/utils/accidentalGlyphs';
 const ascii = (s: string) => s.replace(/𝄪/gu, '##').replace(/𝄫/gu, 'bb').replace(/♯/g, '#').replace(/♭/g, 'b');
 
 vi.mock('framer-motion', async () => {
@@ -83,43 +78,6 @@ describe('W3-03 / W1-06 — useKeyContext reports and colours every scale note b
     select('C', 'bebop_dorian');
     const bd = renderHook(() => useKeyContext()).result.current;
     expect(['C', 'D', 'Eb', 'E', 'F', 'G', 'A', 'Bb'].filter((n) => bd.getNoteColor(toNote(n)) !== undefined)).toHaveLength(8);
-  });
-});
-
-describe('W1-05 / W1-06 / W1-11 — the staff strip\'s degree labels', () => {
-  it('label names the note under it, b3 style, coloured by function — every type x root', () => {
-    const bad: string[] = [];
-    for (const type of TYPES) {
-      for (const root of SELECTABLE_ROOTS) {
-        select(root, type);
-        const { container } = render(<ScaleStrip />);
-        const buttons = [...container.querySelectorAll('[aria-label^="Degree "]')];
-        // Every scale note, plus the octave tonic the staff draws on top.
-        expect(buttons.length, `${root} ${type}`).toBe(SCALE_FORMULAS[type].length + 1);
-        for (const b of buttons) {
-          const m = /^Degree (\d+), ([^,]+), (.+)$/.exec(b.getAttribute('aria-label')!)!;
-          const [label, note] = [m[2], m[3]];
-          const lm = /^(bb|b|##|#)?(\d+|R)$/.exec(label);
-          if (!lm) { bad.push(`${root} ${type}: "${label}" not b3 style`); continue; }
-          const num = lm[2] === 'R' ? 1 : Number(lm[2]);
-          if (spellDegree(root, lm[2] === 'R' ? '1' : label) !== note) bad.push(`${root} ${type}: "${label}" over ${note}`);
-          // The degree label is written in its function's INK (D-28: never the
-          // fill hue as text).
-          const labelSpan = b.querySelector('.strip-degree') as HTMLElement;
-          if (labelSpan.style.color !== `var(--deg-ink-${num})`) bad.push(`${root} ${type}: colour of ${label}`);
-          if (labelSpan.textContent !== withGlyphs(lm[2] === 'R' ? `${lm[1] ?? ''}1` : label)) bad.push(`${root} ${type}: printed ${labelSpan.textContent} for ${label}`);
-        }
-        cleanup();
-      }
-    }
-    expect(bad).toEqual([]);
-  }, 60_000);
-
-  it('A blues reads R b3 4 b5 5 b7 over A C D Eb E G', () => {
-    select('A', 'blues');
-    const { container } = render(<ScaleStrip />);
-    const pairs = [...container.querySelectorAll('[aria-label^="Degree "]')].map((b) => b.getAttribute('aria-label')!.split(', ').slice(1).join('/'));
-    expect(pairs).toEqual(['R/A', 'b3/C', '4/D', 'b5/Eb', '5/E', 'b7/G', 'R/A']);
   });
 });
 

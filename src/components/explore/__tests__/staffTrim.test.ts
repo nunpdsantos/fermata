@@ -1,6 +1,6 @@
 import { genRead } from '../../../core/utils/drillBank/genRead';
 import { describe, expect, it } from 'vitest';
-import { scaleStripTrim, staffTrim } from '../staffTrim';
+import { staffTrim } from '../staffTrim';
 import { exploreRegister } from '../exploreRegister';
 import { staffLayout, staffPlan, staffLine, vexAccidentals, getKeySignatureForScale } from '../../../utils/notationHelpers';
 import { buildScale, SCALE_FORMULAS } from '../../../core/constants/scales';
@@ -10,35 +10,6 @@ import { SELECTABLE_ROOTS } from '../../../core/utils/__tests__/theoryOracle';
 import type { ChordQuality, Note, PitchedNote, ScaleType } from '../../../core/types/music';
 
 const note = (s: string) => ({ natural: s[0], accidental: s.slice(1) }) as Note;
-
-it('every guitar scale strip shares piano flow for the same written notes, including both melodic directions', () => {
-  for (const root of [...SELECTABLE_ROOTS, 'Cb', 'B#']) {
-    for (const type of Object.keys(SCALE_FORMULAS) as ScaleType[]) {
-      const scale = buildScale(note(root), type);
-      const sig = getKeySignatureForScale(scale.root, type) ?? undefined;
-      const directions = [getScaleNotesWithOctaves(scale.notes, exploreRegister('guitar', 4).octave)];
-      if (type === 'melodic_minor') {
-        directions.push(getScaleNotesWithOctaves(buildScale(note(root), 'natural_minor').notes, exploreRegister('guitar', 4).octave).reverse());
-      }
-      for (const sounding of directions) {
-        const plan = staffPlan(sounding, undefined, 'guitar', true);
-        const guitar = scaleStripTrim(sounding, 'guitar', 80, sig);
-        const piano = scaleStripTrim(plan.written, 'piano', 80, sig);
-        expect(guitar.height - guitar.top - guitar.bottom).toBe(piano.height - piano.top - piano.bottom);
-        // All ink remains in the original SVG, with the 8 inside the extra
-        // 40px label band. Notes and accidentals still have full flow space.
-        const layout = staffLayout(plan.written, plan.clef, 80, { annotation: '8vb', duration: 'w', keySignature: sig });
-        expect(layout.staveY + 105.12).toBeLessThanOrEqual(guitar.height);
-        expect(layout.staveY + 105.12).toBeLessThanOrEqual(guitar.height - guitar.bottom + 40);
-        const accs = vexAccidentals(plan.written, sig);
-        plan.written.forEach((n, i) => {
-          const below = ['#', 'n'].includes(accs[i] ?? '') ? 14 : 8;
-          expect(layout.staveY + 90 - 10 * staffLine(n, plan.clef) + below).toBeLessThanOrEqual(guitar.height - guitar.bottom);
-        });
-      }
-    }
-  }
-});
 
 function check(notes: PitchedNote[], instrument: string, keySignature?: string, height = 80) {
   const plan = staffPlan(notes, undefined, instrument, true);

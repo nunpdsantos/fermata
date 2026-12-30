@@ -1,5 +1,5 @@
 /**
- * Following other tabs, loaded by the stores that follow (Learn progress,
+ * Following other tabs, loaded by the stores that follow (theory lesson progress,
  * Drill, fingerings), each from its own lazy chunk — never with the entry
  * (fix pass, 2026-11-19). `state/tabSync.ts` does the following; this only
  * loads it. A failed download costs nothing: saving never depends on it

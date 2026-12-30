@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CHORD_SCALE_MAP, HOLDING_SCALES_CAP, HOLDS_EVERY_NOTE, getKeyScaleSuggestions, getScaleSuggestions, scalesHoldingChord,
+  CHORD_SCALE_MAP, HOLDING_SCALES_CAP, getKeyScaleSuggestions, getScaleSuggestions, scalesHoldingChord,
 } from '../chordScaleRelationships';
 import { CHORD_FORMULAS, buildChord } from '../chords';
 import { SCALE_FORMULAS, buildScale } from '../scales';
 import { getPitchClass } from '../notes';
 import { chordFromParsed, parseChordSymbol } from '../../utils/chordParser';
-import { scaleContext } from '../../../i18n/scaleSuggestionContext';
 import { SCALE_GROUPS } from '../../../components/navigation/keyChoice';
 import { stringToNote, type Chord, type ChordQuality, type ScaleType } from '../../types/music';
 
@@ -28,9 +27,8 @@ import { stringToNote, type Chord, type ChordQuality, type ScaleType } from '../
 //
 // A suggestion may leave a tone out ONLY if it is in EXCEPTIONS below (the
 // seat's ruling on the review of the second round, decision D-14): a subset
-// whose notes clash with none of the chord's, or the blues idiom; and its
-// note must say which tone, in all three languages. A thirteenth exception,
-// or one whose note stops saying it, fails here.
+// whose notes clash with none of the chord's, or the blues idiom. A fourth
+// exception fails here.
 // ---------------------------------------------------------------------------
 
 type Exception = { kind: 'subset' | 'blues idiom'; lacks: number[]; fit: 'secondary'; index: number; reason: string };
@@ -47,11 +45,6 @@ const EXCEPTIONS: Record<string, Exception> = {
     kind: 'blues idiom', lacks: [4], fit: 'secondary', index: 1,
     reason: 'The ♭3 is the chord\'s ♯9; the scale has no major 3rd.',
   },
-};
-/** How each note names the tone an exception leaves out, per language. */
-const LEFT_OUT: Record<number, { en: string; pt: string; es: string }> = {
-  4: { en: 'major 3rd', pt: '3.ª maior', es: '3.ª mayor' },
-  11: { en: 'major 7th', pt: '7.ª maior', es: '7.ª mayor' },
 };
 
 const pc = (n: number) => ((n % 12) + 12) % 12;
@@ -86,18 +79,6 @@ describe('P1 — every scale the table offers holds every tone its chord names, 
       expect(s.fit, key).toBe(x.fit);
       expect(s.exception, key).toEqual({ kind: x.kind, lacks: x.lacks });
       expect(missing(buildChord(stringToNote('C'), q), scale), `${key}: what it leaves out`).toEqual(x.lacks);
-    }
-  });
-
-  it('each exception\'s note names the tone it leaves out, in English, Portuguese and Spanish', () => {
-    for (const key of Object.keys(EXCEPTIONS)) {
-      const [q, scale] = key.split(':') as [ChordQuality, ScaleType];
-      const s = CHORD_SCALE_MAP[q].find((e) => e.scale === scale)!;
-      for (const lack of EXCEPTIONS[key].lacks) {
-        expect(scaleContext(s.context, 'en'), `${key} EN`).toContain(LEFT_OUT[lack].en);
-        expect(scaleContext(s.context, 'pt'), `${key} PT`).toContain(LEFT_OUT[lack].pt);
-        expect(scaleContext(s.context, 'es'), `${key} ES`).toContain(LEFT_OUT[lack].es);
-      }
     }
   });
 
@@ -200,7 +181,7 @@ describe('a chord no listed scale holds gets the catalogue\'s scales that do', (
     expect(offered('Cm7b9').map((s) => s.scale)[0]).toBe('phrygian');
   });
 
-  it('in the Scale picker\'s order, at most four, never the chromatic scale, each holding every note, with the one note', () => {
+  it('in the Scale picker\'s order, at most four, never the chromatic scale, each holding every note', () => {
     for (const symbol of ['C/Bb', 'Cm(add11)', 'Cm7b9', 'Cmaj7/Bb', 'G7/Ab', 'C7b9b13', 'C13#9', 'C7sus4b9', 'Cmaj7b9']) {
       const chord = parsed(symbol);
       const list = scalesHoldingChord(chord, CATALOGUE);
@@ -209,12 +190,11 @@ describe('a chord no listed scale holds gets the catalogue\'s scales that do', (
       expect(HOLDING_SCALES_CAP).toBe(4);
       const all = CATALOGUE.filter((t) => t !== 'chromatic' && missing(chord, t).length === 0);
       expect(list.map((s) => s.scale), symbol).toEqual(all.slice(0, 4));
-      for (const s of list) expect(s.context).toBe(HOLDS_EVERY_NOTE);
     }
   });
 
   it('only where nothing listed is left: a chord with its own list keeps it', () => {
-    expect(offered('C7').map((s) => s.context)).not.toContain(HOLDS_EVERY_NOTE);
+    expect(offered('C7').map((s) => s.scale)).toEqual(CHORD_SCALE_MAP.dominant7.map((s) => s.scale));
     expect(offered('Cmaj7#11').map((s) => s.scale)).toEqual(['lydian']);
   });
 
@@ -270,22 +250,10 @@ describe('P1 — the nine removals stay removed', () => {
   });
 });
 
-describe('CHORD_SCALE_MAP — rankings and wording kept from D-14', () => {
+describe('CHORD_SCALE_MAP — rankings kept from D-14', () => {
   it('sus chords never suggest major pentatonic (it has the 3rd and lacks the 4th)', () => {
     for (const q of ['sus4', 'sus2sus4'] as const) {
       expect(CHORD_SCALE_MAP[q].some((s) => s.scale === 'pentatonic_major')).toBe(false);
-      for (const s of CHORD_SCALE_MAP[q]) expect(s.context ?? '').not.toMatch(/no clash with 3rd/i);
-    }
-  });
-
-  it('no suggestion keeps prose found false or unsupported', () => {
-    const all = Object.values(CHORD_SCALE_MAP).flat().map((s) => s.context ?? '');
-    for (const old of [/Every note is aug chord tone/i, /THE Hendrix chord scale/i, /#11 matches the lydian 4th/i,
-      // P1: "preferred in jazz" (Lydian over maj7) and "jazz standard" (Lydian
-      // Dominant over 7♭5) had no source; the sources the builder read list
-      // Major or Lydian for C∆7 and Whole Tone for C7(♭5) (Hutchinson).
-      /preferred in jazz/i, /jazz standard/i]) {
-      expect(all.some((c) => old.test(c)), String(old)).toBe(false);
     }
   });
 });

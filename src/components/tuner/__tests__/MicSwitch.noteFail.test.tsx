@@ -13,7 +13,6 @@ import { stopListening } from '../../../services/microphone/microphone';
 import '../../../services/microphone/micSession';
 import { micOff, useMic } from '../../../services/microphone/micSwitch';
 import { useAppStore } from '../../../state/store';
-import { clearDemoRequest } from '../../../state/demoRequest';
 
 vi.mock('../MicBarNote.tsx', () => {
   throw new Error('Failed to fetch dynamically imported module');
@@ -37,7 +36,6 @@ beforeEach(() => {
   mic = installFakeMic();
   micOff();
   useMic.setState({ check: false });
-  clearDemoRequest();
   useAppStore.setState({ view: 'explore', language: 'en' });
 });
 afterEach(() => {

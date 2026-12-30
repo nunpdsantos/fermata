@@ -1,9 +1,9 @@
 /**
  * W6-05 / W11-A / W11-B — no hard-coded English in the Portuguese (and
- * Spanish) interface: the top bar, the "⋯" menu and Settings sheet, the
- * instrument dock and both instruments (with the focus-note read-out), the
- * Explore workbench (key / scale pickers, summary, "⋯" scale actions, the
- * staff strip, chords, circle of fifths and key facts) and a toast. Visible text AND accessible names
+ * Spanish) interface: the top bar, the "⋯" menu and Settings sheet, both
+ * instruments, the circle of fifths, the chord builder, the comparison of
+ * scales, the practice sheet's neighbours in the Quiz and a toast. (Explore's own
+ * screens: e2e/studio-explore.spec.ts.) Visible text AND accessible names
  * (aria-label, title) are checked against a list of English words that must
  * not appear. (Note names, numerals and chord symbols are notation, not
  * English — D-17 / D-18.)
@@ -14,23 +14,18 @@ import i18n from '../index';
 import { useAppStore } from '../../state/store';
 import { toast, useToastStore } from '../../state/toastStore';
 import { TopBar } from '../../components/layout/TopBar';
-import { InstrumentDock } from '../../components/layout/InstrumentDock';
 import { ToastContainer } from '../../components/layout/Toast';
-import { RootChips } from '../../components/navigation/KeySelector';
-import { ExploreHeader } from '../../components/explore/ExploreHeader';
-import { ScaleStrip } from '../../components/explore/ScaleStrip';
-import { ChordsCard } from '../../components/explore/ChordsCard';
-import { CircleNavigator } from '../../components/explore/CircleNavigator';
-import { useFocusNoteStore } from '../../state/focusNoteStore';
-import { ChordGrid } from '../../components/theory/ChordGrid';
+import { ChordBuilderPanel } from '../../components/theory/ChordBuilderPanel';
+import { CircleOfFifths } from '../../components/theory/CircleOfFifths';
+import { ScaleComparison } from '../../components/theory/ScaleComparison';
+import { Piano } from '../../components/instruments/Piano';
 import { Fretboard } from '../../components/instruments/Fretboard';
 import { DrillSettings } from '../../components/drill/DrillSettings';
 import { MasteryMap } from '../../components/drill/MasteryMap';
 import { DEFAULT_SETTINGS } from '../../state/drillStore';
-import { ChordBrowser } from '../../components/theory/ChordBrowser';
-import { CurrentChordPanel } from '../../components/panels/CurrentChordPanel';
-import { buildChord, CHORD_QUALITY_NAMES } from '../../core/constants/chords';
+import { CHORD_QUALITY_NAMES } from '../../core/constants/chords';
 import type { ChordQuality } from '../../core/types/music';
+import { qualityName } from '../../utils/qualityName';
 import { usePwaUpdateStore } from '../../hooks/usePWA';
 
 vi.mock('../../hooks/useAudio', () => ({
@@ -80,7 +75,7 @@ const ENGLISH = [
   'Scale degrees', 'Diatonic chords', 'chord', 'degree', 'Degree', 'Tonic', 'Supertonic', 'Mediant',
   'Subdominant', 'Dominant', 'Submediant', 'Leading', 'Diminished', 'fret', 'string', 'open string', 'muted',
   'Fingers', 'Degrees', 'Notes', 'Edit fingering', 'Backup downloaded',
-  // Drill settings + mastery map (W11-A)
+  // Quiz settings + mastery map (W11-A)
   'Session length', 'Topics', 'Answer sound', 'Show timer', 'Mastery', 'Mastery map', 'Reset drill progress',
   'Fewer new facts', 'More new facts', 'by heart', 'due today', 'Triads', 'Intervals',
   // Chord-quality names and the chord panel's scale notes (D-17, W11-A review)
@@ -116,7 +111,7 @@ describe.each(['pt', 'es'] as const)('%s interface has no hard-coded English', (
   it('a known positive: the same check flags the English interface', async () => {
     await i18n.changeLanguage('en');
     useAppStore.setState({ language: 'en', view: 'explore' });
-    const { container } = render(<div><RootChips /><ExploreHeader /></div>);
+    const { container } = render(<ChordBuilderPanel />);
     expect(englishIn(container).length).toBeGreaterThan(0);
     cleanup();
     await i18n.changeLanguage(lang);
@@ -128,7 +123,7 @@ describe.each(['pt', 'es'] as const)('%s interface has no hard-coded English', (
     usePwaUpdateStore.setState({ needRefresh: true, updateDeferred: true });
     render(<TopBar />);
     expect(screen.getByRole('button', { name: lang === 'pt' ? 'Mais — atualização pronta' : 'Más — actualización lista' })).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button')[1]); // the "⋯" button (search is first)
+    fireEvent.click(screen.getByRole('button', { name: /^(Mais|Más) — / }));
     expect(englishIn(document.body)).toEqual([]);
     expect(screen.getByRole('menuitem', { name: lang === 'pt' ? 'Atualização pronta: recarregar' : 'Actualización lista: recargar' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: lang === 'pt' ? 'Definições' : 'Ajustes' }));
@@ -138,7 +133,7 @@ describe.each(['pt', 'es'] as const)('%s interface has no hard-coded English', (
     expect(englishIn(document.body)).toEqual([]);
   });
 
-  it('the instrument dock (piano and guitar) with the read-out, the Explore workbench, a toast', async () => {
+  it('both instruments, the circle, the chord builder with every quality, the comparison of scales, a toast', async () => {
     useAppStore.setState({
       language: lang,
       view: 'explore',
@@ -146,63 +141,38 @@ describe.each(['pt', 'es'] as const)('%s interface has no hard-coded English', (
       selectedKey: { natural: 'C', accidental: '' },
       selectedScale: 'major',
       selectedChord: null,
-      dockDetents: { explore: 'half', learn: 'peek' },
     });
     const { container } = render(
       <div>
-        <ExploreHeader />
-        <RootChips />
-        <ScaleStrip />
-        <ChordsCard />
-        <ChordGrid />
-        <CircleNavigator />
-        <InstrumentDock view="explore" available={800} />
+        <CircleOfFifths />
+        <ChordBuilderPanel />
+        <ScaleComparison inSheet />
+        <Piano />
         <ToastContainer />
       </div>,
     );
     act(() => toast(i18n.t('backup.exported'), 'success'));
-    // The read-out of a focus note (B: the leading note of C major).
-    act(() => useFocusNoteStore.getState().set('pinned', { pc: 11, midi: 71, source: 'staff' }));
-    // The "⋯" scale actions.
-    fireEvent.click(screen.getByRole('button', { name: lang === 'pt' ? 'Ações da escala' : 'Acciones de la escala' }));
-    // It really rendered the translated interface (not an empty one).
-    expect(screen.getByRole('option', { name: lang === 'pt' ? 'Menor harm.' : 'Menor arm.' })).toBeTruthy();
-    expect(screen.getByRole('option', { name: lang === 'pt' ? 'Húngara menor' : 'Húngara menor' })).toBeTruthy();
-    expect(screen.getByTestId('dock-readout').textContent).toMatch(lang === 'pt' ? /sensível/ : /sensible/);
-    // Copy, Copy link (wave 1, share links), Print, Compare.
-    expect(screen.getAllByRole('menuitem').length).toBe(4);
     expect(screen.getAllByRole('button', { name: /C4/ }).length).toBeGreaterThan(0);
     expect(englishIn(container)).toEqual([]);
     cleanup();
-    act(() => useFocusNoteStore.getState().clearAll());
 
     useAppStore.setState({ instrument: 'guitar', guitarScalePosition: 5 });
-    const guitar = render(<div><Fretboard /><InstrumentDock view="explore" available={800} /></div>);
+    const guitar = render(<Fretboard />);
     await screen.findAllByRole('grid');
     expect(guitar.container.querySelectorAll('[data-fret]').length).toBeGreaterThan(30);
     expect(englishIn(guitar.container)).toEqual([]);
   });
 
-  it('every chord quality: the chord browser categories and the chord panel (names + scale-note tooltips)', () => {
-    useAppStore.setState({ language: lang, view: 'explore', instrument: 'piano', selectedKey: { natural: 'C', accidental: '' }, selectedChord: null });
-    const browser = render(<ChordBrowser />);
-    const categories = screen.getAllByRole('radio');
-    expect(categories.length).toBeGreaterThan(3);
-    for (const c of categories) {
-      fireEvent.click(c);
-      expect(englishIn(browser.container), c.textContent ?? '').toEqual([]);
-    }
-    cleanup();
+  it('every chord quality has its name', () => {
     for (const q of Object.keys(CHORD_QUALITY_NAMES) as ChordQuality[]) {
-      const chord = buildChord({ natural: 'C', accidental: '' }, q);
-      useAppStore.setState({ selectedChord: chord });
-      const panel = render(<CurrentChordPanel chord={chord} />);
-      expect(englishIn(panel.container), q).toEqual([]);
+      const { container } = render(<span>{qualityName(q, lang)}</span>);
+      expect(container.textContent, q).not.toBe('');
+      expect(englishIn(container), q).toEqual([]);
       cleanup();
     }
   });
 
-  it('Drill settings and the mastery map', () => {
+  it('Quiz settings and the mastery map', () => {
     const { container } = render(
       <div>
         <DrillSettings settings={DEFAULT_SETTINGS} onUpdate={() => {}} onBack={() => {}} onMasteryMap={() => {}} onResetProgress={() => {}} />

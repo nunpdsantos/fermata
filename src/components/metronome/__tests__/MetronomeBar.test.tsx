@@ -9,7 +9,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act, within } from '@testing-library/react';
 import i18n from '../../../i18n';
 import { useAppStore } from '../../../state/store';
-import { clearDemoRequest, requestDemo } from '../../../state/demoRequest';
 import { useToastStore } from '../../../state/toastStore';
 import { installMockAudioContext } from '../../../test/mockAudioContext';
 import { TopBar } from '../../layout/TopBar';
@@ -42,7 +41,6 @@ beforeEach(() => {
 afterEach(async () => {
   stopMetronome('closed');
   cleanup();
-  act(() => clearDemoRequest());
   useLoopState.setState({ playing: false, index: null, lastStop: null });
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -64,7 +62,7 @@ describe('the "⋯" menu', () => {
     render(<TopBar />);
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     // Wave 3 integration: the tuner (stream T) sits between Show me around and Metronome; since 2026-11-12 "Feedback or a problem" follows.
-    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT]);
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Settings', 'Theory lessons', 'Quiz', 'Tuner', 'Metronome', REPORT]);
     // The bar is not there until it is chosen.
     expect(screen.queryByRole('region', { name: 'Metronome' })).toBeNull();
     expect(document.querySelector('[data-testid="metronome"]')).toBeNull();
@@ -164,17 +162,6 @@ describe('the bar', () => {
     act(() => useAppStore.getState().setView('learn'));
     expect(await screen.findByRole('region', { name: 'Metronome' })).toBeTruthy();
     expect(isMetronomeRunning()).toBe(false);
-  });
-
-  it('not while the tour plays: asking for it stops the metronome before the tour asks about work in progress', async () => {
-    const bar = await openBar();
-    fireEvent.click(within(bar).getByRole('button', { name: 'Start the metronome' }));
-    act(() => requestDemo('intro', 'menu'));
-    expect(isMetronomeRunning()).toBe(false);
-    expect(useMetronome.getState().lastStop).toBe('tour');
-    expect(screen.queryByRole('region', { name: 'Metronome' })).toBeNull();
-    act(() => clearDemoRequest());
-    expect(await screen.findByRole('region', { name: 'Metronome' })).toBeTruthy();
   });
 
   it('the Progression loop: one line says why it stopped', async () => {
@@ -364,19 +351,12 @@ describe('where the bar is never shown, the menu does not offer it', () => {
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
     return labels;
   };
-  it('in Drill: keeps Tuner and Back to the new version; back in Explore, Metronome again', () => {
+  it('in Drill: keeps Tuner; back in Explore, Metronome again', () => {
     useAppStore.setState({ view: 'drill' });
     render(<TopBar />);
-    expect(items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT]);
+    expect(items()).toEqual(['Settings', 'Theory lessons', 'Quiz', 'Tuner', REPORT]);
     act(() => useAppStore.setState({ view: 'explore' }));
-    expect(items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT]);
-  });
-  it('while the tour plays (neither the tuner nor the metronome)', () => {
-    render(<TopBar />);
-    act(() => requestDemo('intro', 'menu'));
-    expect(items()).toEqual(['Settings', 'Show me around']);
-    act(() => clearDemoRequest());
-    expect(items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT]);
+    expect(items()).toEqual(['Settings', 'Theory lessons', 'Quiz', 'Tuner', 'Metronome', REPORT]);
   });
 });
 

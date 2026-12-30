@@ -3,7 +3,7 @@
  * and Quick Search (with the search index and parsers) are separate chunks,
  * fetched only when needed — a piano user's first visit no longer downloads
  * the guitar, and nobody downloads search until they open it. Behaviour is
- * unchanged: the guitar appears when selected, Cmd/Ctrl+K opens search from
+ * unchanged: the lessons' guitar appears when selected, Cmd/Ctrl+K opens search from
  * the first press, and a failed download never takes the app down.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
@@ -33,7 +33,7 @@ import { AppShell } from '../layout/AppShell';
 import { QuickSearchHost } from '../navigation/QuickSearchHost';
 
 beforeEach(() => {
-  useAppStore.setState({ view: 'explore', instrument: 'piano', quickSearchOpen: false });
+  useAppStore.setState({ view: 'learn', instrument: 'piano', quickSearchOpen: false, dockDetents: { explore: 'half', learn: 'half' } });
 });
 afterEach(cleanup);
 

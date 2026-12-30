@@ -7,7 +7,7 @@ import { WELCOME_KEY, WELCOME_SEEN } from './helpers/welcome';
 /**
  * The design rules (e2e/helpers/designAudit.ts, as design-system.spec.ts
  * applies them) on "Drill follows the lessons" (wave 2): the intro with
- * nothing unlocked, Drill settings with the switch on (what is unlocked, what
+ * nothing unlocked, Quiz settings with the switch on (what is unlocked, what
  * comes next) and off (the topic chips), and the mastery map with locked
  * topics. Phone 390×844, landscape 844×390, tablet 820×1180 (touch) and
  * laptop 1440×900 (mouse), day and night; PT and ES at 320 and 360 px.
@@ -35,9 +35,9 @@ type View = (typeof VIEWPORTS)[number] | (typeof NARROW)[number];
 type Lang = 'en' | 'pt' | 'es';
 
 const WORDS = {
-  en: { start: 'Start', settings: 'Drill settings', myself: 'Choose topics myself', mastery: /Mastery map/ },
-  pt: { start: 'Iniciar', settings: 'Definições de treino', myself: 'Escolher eu os tópicos', mastery: /Mapa de domínio/ },
-  es: { start: 'Empezar', settings: 'Ajustes de práctica', myself: 'Elegir yo los temas', mastery: /Mapa de dominio/ },
+  en: { start: 'Start', settings: 'Quiz settings', myself: 'Choose topics myself', mastery: /Mastery map/ },
+  pt: { start: 'Iniciar', settings: 'Definições do Quiz', myself: 'Escolher eu os tópicos', mastery: /Mapa de domínio/ },
+  es: { start: 'Empezar', settings: 'Ajustes del Quiz', myself: 'Elegir yo los temas', mastery: /Mapa de dominio/ },
 } as const;
 
 const SHOTS = process.env.FOLLOW_SHOTS;

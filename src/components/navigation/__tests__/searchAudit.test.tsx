@@ -17,7 +17,7 @@
  *  Q14 the dialog shows the app's own magnifier, not an emoji.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
 import i18n from '../../../i18n';
 import { QuickSearch } from '../QuickSearch';
 import { getResults, type SearchResult } from '../quickSearchResults';
@@ -436,21 +436,16 @@ describe('Q14 — the dialog\'s magnifier is the app\'s own icon', () => {
 
 // ─── A13, the same class: the dialog's own suggestions ───────────────────────
 describe('A13 — the search box suggests queries in the learner\'s language, and each one works', () => {
-  const quoted = (s: string) => [...s.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  const bracketed = (s: string) => [...s.matchAll(/\(([^)]+)\)/g)].map((m) => m[1]);
-
-  it.each(['en', 'pt', 'es'] as const)('%s: every example in the placeholder and the no-match line finds a result', async (lang) => {
+  it.each([['en', ['rhythm', 'Am']], ['pt', ['ritmo', 'Am']], ['es', ['ritmo', 'Am']]] as const)('%s: every example in the no-match line finds a result', async (lang, examples) => {
     await speak(lang);
-    const examples = [...quoted(i18n.t('search.placeholder')), ...bracketed(i18n.t('search.noMatch'))];
-    expect(examples.length).toBe(5);
-    for (const q of examples) expect(getResults(q).filter((r) => r.type !== 'Lesson').length, `${lang} "${q}"`).toBeGreaterThan(0);
-  });
-
-  it.each(['pt', 'es'] as const)('%s: no English music word in them; the scale names are the app\'s own', async (lang) => {
-    await speak(lang);
-    for (const s of [i18n.t('search.placeholder'), i18n.t('search.noMatch')]) {
-      expect(s).not.toMatch(/\b(harmonic|minor|lydian|dominant)\b/i);
+    render(<QuickSearch />);
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'zzzzqq' } });
+    const line = screen.getByRole('dialog').textContent!;
+    expect([...line.matchAll(/“([^”]+)”/g)].map((m) => m[1])).toEqual(examples);
+    for (const q of examples) {
+      fireEvent.change(input, { target: { value: q } });
+      await waitFor(() => expect(screen.queryAllByRole('option').length, `${lang} "${q}"`).toBeGreaterThan(0));
     }
-    expect(i18n.t('search.noMatch')).toContain(i18n.t('scaleName.harmonic_minor'));
   });
 });

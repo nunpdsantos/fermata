@@ -44,7 +44,6 @@ import {
 } from '../services/drillFollow';
 import { sessionHasNothing } from '../services/drillSession';
 import { BackBar } from '../studio/Back';
-import { studio } from '../studio/session';
 import { courseLessonOpening, isCourseLesson, nextInCourse, readCourseLessons, withCourse } from '../data/courseUnlocks';
 import type { FollowInfo } from '../components/drill/FollowLessons';
 import type { NothingReason } from '../components/drill/DrillIntro';
@@ -94,8 +93,7 @@ function useCompletedLessons(read: () => string[]): string[] {
   return completed;
 }
 const readOlder = () => readCompletedLessons();
-/** Studio's own course; Classic asks about the older lessons alone. */
-const readCourse = () => (studio ? readCourseLessons() : []);
+const readCourse = () => readCourseLessons();
 
 export function DrillView() {
   const { t } = useTranslation();
@@ -109,7 +107,7 @@ export function DrillView() {
   const profile = useLearnerProfile();
   const completed = useCompletedLessons(readOlder);
   const course = useCompletedLessons(readCourse);
-  const follow = followInForce(savedFollow, profile, introDone, studio);
+  const follow = followInForce(savedFollow, profile, introDone);
   // The piano learner is never offered guitar reading while following (S-2).
   const instrument = useAppStore((s) => s.instrument);
   const excluded = useMemo(() => followExcluded(instrument), [instrument]);
@@ -141,11 +139,11 @@ export function DrillView() {
     return {
       unlock,
       open: openFamilies(unlock),
-      // Studio's course first; after it, and for what it leaves out, the older lessons.
-      next: (studio && nextInCourse(course, excluded)) || nextUnlock(completed, track, excluded),
+      // The course first; after it, and for what it leaves out, the older lessons.
+      next: nextInCourse(course, excluded) || nextUnlock(completed, track, excluded),
       excluded,
-      lessonOpening: (family) => (studio && courseLessonOpening(family)) || lessonOpening(family, track),
-      ...(studio && { onGoOn: () => void import('../studio/front/front').then((m) => m.openHome()) }),
+      lessonOpening: (family) => courseLessonOpening(family) || lessonOpening(family, track),
+      onGoOn: () => void import('../studio/front/front').then((m) => m.openHome()),
       onOpenLesson: (moduleId) => {
         if (isCourseLesson(moduleId))
           return void import('../studio/front/front').then((m) => {
@@ -231,9 +229,9 @@ export function DrillView() {
 
   return (
     <>
-    {studio && !subScreen && <BackBar />}
+    {!subScreen && <BackBar />}
     <div className="flex-1 min-h-0 overflow-y-auto" style={{ overscrollBehavior: 'contain' }}>
-      <h1 className="sr-only">{studio ? 'Quiz' : t('nav.drill')}</h1>
+      <h1 className="sr-only">Quiz</h1>
       {/* min-h-full + flex: on a phone the running question fills the screen so
           its answers can sit in the thumb zone (D-26). */}
       <div className={`drill-content ${!subScreen && item?.family === 'read' ? 'drill-content--read' : 'max-w-xl py-6 max-sm:py-4'} mx-auto w-full px-4 min-h-full flex flex-col`} style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>

@@ -26,8 +26,6 @@ export type GuitarPositionChoice = number | 'all' | null;
  * app from state/learnerProfile.ts — import it from there.
  */
 export type LearnerProfile = 'new' | 'player' | 'theory';
-/** The start hint still owed in Explore (state/startHint.ts): 'theory' gets none. */
-export type StartHintKind = 'new' | 'player';
 /** Which side of the drawn guitar neck the nut is on (brief D, 2026-11-10). */
 export type NeckNutSide = 'left' | 'right';
 /** Which string is drawn on top: 'high' = the thin e (as tab and chord charts
@@ -141,7 +139,6 @@ export interface NavigationSlice {
 }
 
 /** Explore's two views (wave 1): Simple for a first-timer, Full = the workbench as it was. */
-export type ExploreDetail = 'simple' | 'full';
 
 export interface PreferencesSlice {
   colorMode: ColorMode;
@@ -158,27 +155,12 @@ export interface PreferencesSlice {
   /** Which views' detent the LEARNER set (drag, tap, keys, Show / Hide).
    *  Until then Explore follows the screen: Peek when short, else Half. */
   dockChosen: Record<DockView, boolean>;
-  /** Explore on a tablet: the circle of fifths below the work is unfolded
-   *  (W11-B; folded by default there so the column is not a long scroll;
-   *  remembered). Laptops always show it beside the work. */
-  exploreCircleOpen: boolean;
   /**
    * The start screen's answer (state/learnerProfile.ts owns the API). null =
    * never asked (every learner from before wave 1): treat as 'theory'. Saved
    * only once set — a save without it is unchanged.
    */
   learnerProfile: LearnerProfile | null;
-  /**
-   * The one-line start hint a 'new' / 'player' door leaves in Explore, until
-   * it is dismissed or acted on (state/startHint.ts); null = none. Saved
-   * only while owed.
-   */
-  startHint: StartHintKind | null;
-  /** Explore's Simple / Full view, once the LEARNER chose one (wave 1,
-   *  `state/exploreDetail.ts`). Undefined = never chosen: the profile
-   *  decides (Simple for a guided profile, else Full). Optional in the v6
-   *  save: absent until chosen, so a save from before it is unchanged. */
-  exploreDetail?: ExploreDetail;
   /** PT / ES: show the fixed-do name (Dó, Ré, Mi…) BESIDE the letter where a
    *  note or key is named and there is room (wave 1, stream E). Off by default;
    *  no effect in English. Letters stay everywhere (D-18). */
@@ -202,8 +184,6 @@ export interface PreferencesSlice {
   setLanguage: (language: string) => void;
   setPreferencesUpdatedAt: (at: number) => void;
   setDockDetent: (view: DockView, detent: Detent) => void;
-  setExploreCircleOpen: (open: boolean) => void;
-  setExploreDetail: (detail: ExploreDetail) => void;
   setShowSolfege: (on: boolean) => void;
   setProgression: (progression: SavedProgression | undefined) => void;
   setMetronome: (metronome: SavedMetronome | undefined) => void;

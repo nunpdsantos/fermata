@@ -36,7 +36,7 @@ function renderKey(keyData: PianoKeyData, sizeMode: 'desktop' | 'mobile') {
   const onNoteOn = vi.fn();
   const onNoteOff = vi.fn();
   const { getByRole } = render(
-    <PianoKeyComponent keyData={keyData} isHighlighted={false} isActive={false} isChordTone={false} isVoicingNote={false}
+    <PianoKeyComponent keyData={keyData} isHighlighted={false} isActive={false} isVoicingNote={false}
       isDimmed={false} onNoteOn={onNoteOn} onNoteOff={onNoteOff} showLabel sizeMode={sizeMode} isFocused />,
   );
   return { key: getByRole('button'), onNoteOn, onNoteOff };

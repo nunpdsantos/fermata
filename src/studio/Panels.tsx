@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Sheet } from '../components/ui/Sheet';
 import { ChordBuilderPanel } from '../components/theory/ChordBuilderPanel';
 import { ScaleComparison } from '../components/theory/ScaleComparison';
-import { CapoOptions } from '../components/instruments/CapoControl';
+import { CapoOptions } from '../components/instruments/CapoOptions';
 import { GUITAR_TUNINGS } from '../core/constants/guitarTunings';
 import { useAppStore } from '../state/store';
 import { setCapoFret } from '../state/capo';

@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { getResults } from '../../components/navigation/quickSearchResults';
-import { LearnMoreButton } from '../../components/panels/LearnMoreButton';
 import { buildChord } from '../../core/constants/chords';
 import { MODULE_INDEX } from '../../data/moduleIndex';
 import { pickBootView } from '../bootView';
@@ -31,26 +29,20 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  cleanup();
   useAppStore.setState(useAppStore.getInitialState(), true);
   localStorage.clear();
 });
 
 describe('Learn entry navigation', () => {
-  it.each(['search Lesson result', 'Learn about this'] as const)('%s records the boot view without resetting selections', (entry) => {
+  it('a lesson chosen in search records the boot view without resetting selections', () => {
     const updates: unknown[] = [];
     const unsubscribe = useAppStore.subscribe(({ view, lastView, pendingLearnTarget }) => {
       updates.push({ view, lastView, pendingLearnTarget });
     });
     try {
-      if (entry === 'search Lesson result') {
-        const result = getResults(lesson.title).find((hit) => hit.type === 'Lesson' && hit.label === lesson.title);
-        expect(result).toBeDefined();
-        result!.action();
-      } else {
-        render(<LearnMoreButton query={lesson.title} moduleId={lesson.id} />);
-        fireEvent.click(screen.getByRole('button', { name: 'Learn about this' }));
-      }
+      const result = getResults(lesson.title).find((hit) => hit.type === 'Lesson' && hit.label === lesson.title);
+      expect(result).toBeDefined();
+      result!.action();
     } finally {
       unsubscribe();
     }

@@ -3,12 +3,11 @@
  * fermatina.com, and progress moves by Export there, Import here).
  *
  * A backup file exactly as the app exports it today (format 'fermata-backup',
- * built from the production-shaped fixtures: the owner's v6 settings from
- * before the start screen, a v4 progress save, a v3 Drill save, fingerings)
- * imports through BOTH ways in — Settings → Your data → Import, and the start
- * screen's "I have a progress file" — and every store comes back byte for
- * byte. The start screen asks nothing first, chooses no door and settles the
- * first-visit gate; a bad file says so by the link and changes nothing.
+ * built from the production-shaped fixtures: the owner's v6 settings, a v4
+ * progress save, a v3 Drill save, fingerings, the course) imports through
+ * Settings → Your data → Import, where the first screen's "Bring your
+ * progress" leads too: every store comes back byte for byte and the first
+ * visit is settled.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -24,7 +23,6 @@ import drillV3 from './fixtures/drill-v3-before-reading.json';
 import { buildBackup, BACKUP_KEYS } from '../../utils/backupHelpers';
 import { WELCOME_KEY, shouldShowWelcome } from '../welcomeGate';
 import { SettingsSheet } from '../../components/layout/SettingsSheet';
-import StartScreen from '../../components/start/StartScreen';
 
 const DONE = ['l1u1m1', 'l1u1m2', 'l1u1m3', 'l1u2m1', 'l1u2m2', 'l2u4m1'];
 const FAR = 4102444800000;
@@ -101,72 +99,36 @@ describe('a backup file as the app exports it today', () => {
     expect(sessionStorage.getItem('fermatina-history-v1')).toBeNull();
   });
 
-  it('the start screen\'s "I have a progress file": no question, every store byte for byte, no door chosen, the gate settled', async () => {
-    // A first visit: the start screen is up ('pending'), boot has saved its settings.
+  it('a file with settings only settles the first visit too', async () => {
     localStorage.setItem(WELCOME_KEY, 'pending');
-    localStorage.setItem('music-theory-app', JSON.stringify({ state: { language: 'en', lastView: 'explore' }, version: 6 }));
-    const confirm = vi.spyOn(window, 'confirm');
-    render(<StartScreen />);
-    const link = screen.getByRole('button', { name: en.start.progressFile });
-    const picker = screen.getByTestId('start-import-input') as HTMLInputElement;
-    const opened = vi.spyOn(picker, 'click').mockImplementation(() => {});
-    fireEvent.click(link);
-    expect(opened).toHaveBeenCalledTimes(1);
-    fireEvent.change(picker, { target: { files: [file(TODAYS_FILE)] } });
-    await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
-    expect(confirm).not.toHaveBeenCalled();
-    for (const [k, v] of Object.entries(SAVED)) expect(localStorage.getItem(k), k).toBe(v);
-    // No door: the profile is the file's (none — the owner's), nothing added to his settings.
-    expect(JSON.parse(localStorage.getItem('music-theory-app')!).state.learnerProfile).toBeUndefined();
-    expect(localStorage.getItem(WELCOME_KEY)).toBe('seen');
-    expect(shouldShowWelcome(localStorage)).toBe(false);
-    expect(screen.queryByTestId('start-import-error')).toBeNull();
-  });
-
-  it('the start screen\'s import opens the imported save\'s view, not the start screen\'s entry (merged-branch run, moved.spec)', async () => {
-    localStorage.setItem(WELCOME_KEY, 'pending');
-    localStorage.setItem('music-theory-app', JSON.stringify({ state: { language: 'en', lastView: 'explore' }, version: 6 }));
-    window.history.replaceState({ fm: 1, i: 0, v: 'explore', l: 0 }, '');
-    render(<StartScreen />);
-    const picker = screen.getByTestId('start-import-input') as HTMLInputElement;
-    vi.spyOn(picker, 'click').mockImplementation(() => {});
-    fireEvent.click(screen.getByRole('button', { name: en.start.progressFile }));
-    fireEvent.change(picker, { target: { files: [file(TODAYS_FILE)] } });
-    await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
-    expect(window.history.state).toEqual({ fm: 1, i: 0, v: 'learn', l: 0 });
-  });
-
-  it('a file with settings only lands in the app too (left "pending", the start screen would come back)', async () => {
-    localStorage.setItem(WELCOME_KEY, 'pending');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const settingsOnly = JSON.stringify({ format: 'fermata-backup', version: 1, exportedAt: '2026-11-13T00:00:00.000Z', data: { 'music-theory-app': settingsV6 } }, null, 2);
-    render(<StartScreen />);
-    fireEvent.change(screen.getByTestId('start-import-input'), { target: { files: [file(settingsOnly)] } });
+    render(<SettingsSheet open onClose={() => {}} />);
+    fireEvent.change(screen.getByTestId('backup-file-input'), { target: { files: [file(settingsOnly)] } });
     await waitFor(() => expect(reloadPage).toHaveBeenCalledTimes(1));
     expect(localStorage.getItem('music-theory-app')).toBe(SAVED['music-theory-app']);
     expect(shouldShowWelcome(localStorage)).toBe(false);
   });
 });
 
-describe('a file that is not a backup, on the start screen', () => {
+describe('a file that is not a backup', () => {
   const bad: [string, string][] = [
     ['not JSON', '{not json'],
     ['another format', JSON.stringify({ format: 'something-else', version: 1, data: {} })],
     ['a malformed progress section (W9-18)', JSON.stringify({ format: 'fermata-backup', version: 1, exportedAt: '2026-10-30T12:00:00.000Z', data: { 'music-theory-progress': { state: { completedModules: ['l1u1m1'] }, version: 0 } } })],
   ];
-  it.each(bad)('%s: the message by the link, in the learner\'s language; nothing changes', async (_name, body) => {
+  it.each(bad)('%s: said in the learner\'s language, nothing asked, nothing changed', async (_name, body) => {
     localStorage.setItem(WELCOME_KEY, 'pending');
     localStorage.setItem('music-theory-app', JSON.stringify({ state: { language: 'pt' }, version: 6 }));
     await i18n.changeLanguage('pt');
     const before = allStorage();
-    render(<StartScreen />);
-    fireEvent.change(screen.getByTestId('start-import-input'), { target: { files: [file(body)] } });
-    const error = await screen.findByTestId('start-import-error');
-    expect(error.textContent).toBe(pt.backup.invalidFile);
-    expect(error.getAttribute('role')).toBe('alert');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<SettingsSheet open onClose={() => {}} />);
+    fireEvent.change(screen.getByTestId('backup-file-input'), { target: { files: [file(body)] } });
+    expect(await screen.findByText(`${pt.backup.invalidFile}. ${pt.backup.kept}`)).toBeTruthy();
+    expect(confirm).not.toHaveBeenCalled();
     expect(reloadPage).not.toHaveBeenCalled();
     expect(allStorage()).toEqual(before);
-    // Still the start screen's page: the doors are there.
-    expect(screen.getByTestId('start-door-new')).toBeTruthy();
   });
 
   it('the English message names the app; the Portuguese and Spanish ones did not and do not', () => {

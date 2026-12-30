@@ -14,6 +14,7 @@ import { useAppStore, sanitizePersistedAppState, invalidAppStateFields } from '.
 import { useDrillStore, DEFAULT_SETTINGS, DRILL_STORE_KEY } from '../drillStore';
 import { buildBackup, validateBackup } from '../../utils/backupHelpers';
 import { generateDrillBank } from '../../core/utils/drillBank';
+import { sinceClassic } from './fixtures/sinceClassic';
 
 const WAVE2 = {
   progression: { chords: ['G', 'D', 'Em', 'C'], bpm: 96, beats: 2 },
@@ -21,10 +22,10 @@ const WAVE2 = {
 } as const;
 /** In the order the app writes them (partialize), as a real save from after wave 1 holds them. */
 const WAVE1 = {
-  learnerProfile: 'player', startHint: 'player', neckNutSide: 'left', neckTopString: 'high', exploreDetail: 'simple', showSolfege: true,
+  learnerProfile: 'player', neckNutSide: 'left', neckTopString: 'high', showSolfege: true,
 } as const;
 
-const FROZEN = readFileSync(join(__dirname, 'fixtures', 'settings-v6-before-start.json'), 'utf8');
+const FROZEN = sinceClassic(readFileSync(join(__dirname, 'fixtures', 'settings-v6-before-start.json'), 'utf8'));
 const frozen = () => JSON.parse(FROZEN) as { state: Record<string, unknown>; version: number };
 const saved = () => localStorage.getItem('music-theory-app')!;
 const savedState = () => (JSON.parse(saved()) as { state: Record<string, unknown> }).state;

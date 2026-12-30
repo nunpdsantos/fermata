@@ -25,7 +25,8 @@ describe('texts of the app', () => {
     const open = [...new Set([...src.matchAll(/`([\w.]+\.)\w*\$\{|'((?:\w+\.)+)'/g)].map((m) => m[1] ?? m[2]))];
     const unused = keys(en).filter((key) => {
       const name = key.replace(/_(one|other|many|zero|two|few)$/, '');
-      return !src.includes(name) && !open.some((o) => name.startsWith(o));
+      // Its whole name: "capo.setting" is not used where only "capo.settingHint" is.
+      return !new RegExp(`${name.replaceAll('.', '\\.')}(?![\\w.])`).test(src) && !open.some((o) => name.startsWith(o));
     });
     expect(unused).toEqual([]);
   });

@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppStore } from '../../state/store.ts';
-import { useDemoRequest } from '../../state/demoRequest.ts';
-import { stopMetronome } from '../../services/metronome/metronome.ts';
 import { prepareClicks } from '../../services/metronome/clickVoice.ts';
 import { fullScreenCoverOpen, watchFullScreenCover } from '../../services/metronome/fullScreenCover.ts';
 import { MetronomeBar } from './MetronomeBar.tsx';
@@ -48,10 +46,9 @@ function useBarHome(): HTMLElement | null {
 
 export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
   const view = useAppStore((s) => s.view);
-  const tour = useDemoRequest();
   // The full-neck view covers everything: the bar waits under it, stopped (the service stops it as it opens).
   const covered = useSyncExternalStore(watchFullScreenCover, fullScreenCoverOpen, () => false);
-  const shown = open && view !== 'drill' && tour === null && !covered;
+  const shown = open && view !== 'drill' && !covered;
   const home = useBarHome();
   // ▶ takes focus when the bar is opened, not again when it only moves into
   // or out of a sheet (a remount: the sheet gives focus back itself).
@@ -63,9 +60,6 @@ export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
   }
   const onFocused = useCallback(() => setFocusedOnce(true), []);
 
-  useLayoutEffect(() => {
-    if (tour !== null) stopMetronome('tour');
-  }, [tour]);
   // The two samples download when the bar first opens, not before ▶.
   useLayoutEffect(() => {
     if (open) void prepareClicks();

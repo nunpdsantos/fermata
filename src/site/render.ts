@@ -41,7 +41,7 @@ function phraseLabel(lang: SiteLang, query: string, t: (key: string) => string):
 import { LANGUAGE_NAMES, newText } from './strings';
 import { registryProblems, type SlugRegistry } from './slugs';
 
-export { ORIGIN, PATH_WORDS, sitePath, appUrl, appDoorUrl, appLessonUrl, appSongUrl, START_DOOR_IDS, type StartDoorId } from './addresses';
+export { ORIGIN, PATH_WORDS, sitePath, appUrl, appTheoryUrl, appLessonUrl, appSongUrl } from './addresses';
 export const STYLESHEET = '/pages.css';
 export const OG_IMAGE = '/og.png';
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 } as const;

@@ -19,13 +19,10 @@ import { Segment } from '../ui/Segment.tsx';
 import { ChipGroup, ChoiceChip } from '../ui/ChoiceChip.tsx';
 import { Button } from '../ui/Button.tsx';
 import { useLearnerProfile, setLearnerProfile, type LearnerProfile } from '../../state/learnerProfile.ts';
-import { studio } from '../../studio/session';
-import { dismissStartHint } from '../../state/startHint.ts';
 import { solfegeLanguage } from '../../i18n/solfege.ts';
 import { useCapoFret, setCapoFret } from '../../state/capo.ts';
 import { SelectTrigger } from '../ui/SelectTrigger.tsx';
-import { CapoOptions } from '../instruments/CapoControl.tsx';
-import { CAPO_TERM } from '../instruments/capoView.ts';
+import { CapoOptions } from '../instruments/CapoOptions.tsx';
 import { WordsButton } from '../../glossary/Term.tsx';
 import { useMidiStatus, midiSupported, turnMidiKeyboard } from '../../services/midi/midiStatus.ts';
 // The MIDI keyboard row's words load with this chunk (wave 3, the `midiInput` namespace).
@@ -57,18 +54,6 @@ const TOP_STRINGS: { value: NeckTopString; key: string }[] = [
 ];
 
 const PROFILES: LearnerProfile[] = ['new', 'player', 'theory'];
-
-/**
- * Settings → "How I use Fermatina" (wave 1): the start screen's question, to
- * change later. Never asked (null) reads as 'theory', which is how the app
- * treats it. A change here raises no start screen and no start hint; a hint
- * still owed for another profile goes.
- */
-function chooseProfile(profile: LearnerProfile) {
-  setLearnerProfile(profile);
-  const owed = useAppStore.getState().startHint;
-  if (owed !== null && owed !== profile) dismissStartHint();
-}
 
 export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -115,7 +100,6 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
 
   const handleImportFile = async (file: File) => {
     // Every section is vetted by its own store before anything is offered
-    // (the same reading as the start screen's "I have a progress file").
     setDataNotes([]); // what an export said before is not about this file
     const result = await readBackupFile(file);
     if (!result.ok) {
@@ -132,7 +116,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
       setDataNotes([{ text: importFailedText(applied), tone: 'error' }]);
       return;
     }
-    // Whoever brings their progress in is no newcomer: a new phone's first visit is settled, as the start screen's import does.
+    // Whoever brings their progress in is no newcomer: a new phone's first visit is settled.
     closeWelcome();
     // Reload so every store rehydrates through its shape guards + migrations,
     // at the imported save's own view, not this tab's entry (state/savedPlace.ts).
@@ -160,9 +144,9 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         {solfegeLanguage(language) && (
           <div className="flex flex-col items-start gap-1.5 pt-1" data-testid="solfege-setting">
             <ChoiceChip pressed={showSolfege} onClick={() => setShowSolfege(!showSolfege)} aria-describedby="solfege-hint">
-              {t(studio ? 'solfege.studio' : 'solfege.setting')}
+              {t('solfege.studio')}
             </ChoiceChip>
-            <p id="solfege-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t(studio ? 'solfege.studioHint' : 'solfege.hint')}</p>
+            <p id="solfege-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t('solfege.studioHint')}</p>
           </div>
         )}
       </SettingRow>
@@ -175,12 +159,12 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
           options={THEMES.map((o) => ({ value: o.value, label: t(o.key) }))}
         />
       </SettingRow>
-      {/* Asked at Classic's start; whoever was never asked is not told that they "know some theory". */}
-      {(!studio || profile) && <SettingRow label={t('start.settingsLabel')}>
+      {/* Asked by the start screen until December 2026, and by a public page's door since; whoever was never asked is not told that they "know some theory". */}
+      {profile && <SettingRow label={t('start.settingsLabel')}>
           <ChipGroup
             label={t('start.settingsLabel')}
-            value={profile ?? 'theory'}
-            onChange={chooseProfile}
+            value={profile}
+            onChange={setLearnerProfile}
             options={PROFILES.map((p) => ({ value: p, label: t(`start.profile.${p}`) }))}
           />
         </SettingRow>}
@@ -204,7 +188,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
         <div className="flex flex-col items-start gap-1.5 pt-1" data-testid="capo-setting">
           <div className="flex items-center gap-2 flex-wrap">
             <label className="flex items-center gap-2">
-              <span className="text-ui" style={{ color: 'var(--text-muted)' }} data-term={CAPO_TERM}>{t('capo.setting')}</span>
+              <span className="text-ui" style={{ color: 'var(--text-muted)' }} data-term="capo">{t('capo.setting')}</span>
               <SelectTrigger value={capoFret} onChange={(e) => setCapoFret(Number(e.target.value))} aria-describedby="capo-hint">
                 <CapoOptions />
               </SelectTrigger>
@@ -214,11 +198,11 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 lists the marked words in this sheet (as the practice sheet does). */}
             <WordsButton />
           </div>
-          <p id="capo-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t(studio ? 'capo.settingHintStudio' : 'capo.settingHint')}</p>
+          <p id="capo-hint" className="text-ui" style={{ color: 'var(--text-dim)' }}>{t('capo.settingHint')}</p>
         </div>
       </SettingRow>
       <MidiRow />
-      <SettingRow label={t('settings.yourData')} meta={t(studio ? 'settings.yourDataMetaStudio' : 'settings.yourDataMeta')}>
+      <SettingRow label={t('settings.yourData')} meta={t('settings.yourDataMetaStudio')}>
         <div className="flex gap-2 flex-wrap">
           <Button onClick={handleExport} aria-label={t('backup.export')}>
             {t('settings.export')}

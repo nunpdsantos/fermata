@@ -4,7 +4,7 @@
  * (all five saved stores, each tab its own copy of every module) and runs
  * random actions in them: ticks, scores (an exercise answered again too),
  * "passed", completions, un-completions, reviews, Drill answers, Sprint bests,
- * Drill settings, fingers, "Reset to suggested", label mode, capo, theme,
+ * Quiz settings, fingers, "Reset to suggested", label mode, capo, theme,
  * language, metronome, progression; "Reset app data" and a backup import in
  * one tab (that tab reloads); Drill's own "Reset progress" in place; reloads.
  * Each write tells the other tabs (a `storage` event) — delivered late, in any
@@ -171,7 +171,7 @@ async function runSeed(seed: number, V: Divergences) {
   };
 
   const checkAll = (label: string) => {
-    // Learn progress
+    // theory lesson progress
     const ps = sv(KEYS.progress);
     const p = ps?.state?.progress ?? { completedModules: [], moduleProgress: {}, exerciseResults: {}, reviewSchedules: {} };
     if (ps && !tabs[0].progress.isValidPersistedProgress(ps.state)) viol('progress-invalid-save', label);

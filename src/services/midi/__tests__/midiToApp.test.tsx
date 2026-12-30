@@ -13,7 +13,6 @@ import { useExternalNotes, loadExternalNotesListener } from '../../externalNotes
 import { setInstrumentVoice } from '../../../core/services/audio';
 import { installMockAudioContext } from '../../../test/mockAudioContext';
 import { useAppStore } from '../../../state/store';
-import { useFocusNoteStore } from '../../../state/focusNoteStore';
 import { fakeAccess, NOTE_ON, NOTE_OFF, PEDAL, type FakeAccess } from './fakeMidi';
 
 let calls: { op: string; midi: number }[] = [];
@@ -52,10 +51,9 @@ beforeEach(async () => {
   calls = [];
   setInstrumentVoice(voice);
   useAppStore.setState({ view: 'explore', exerciseInputActive: false, instrument: 'piano', activeNotes: new Set() });
-  useFocusNoteStore.getState().clearAll();
   access = fakeAccess([['usb-1', 'Stage Piano']]);
   await loadExternalNotesListener();
-  renderHook(() => useExternalNotes(false));
+  renderHook(() => useExternalNotes());
   await startMidi('ask', seam());
 });
 afterEach(() => {
@@ -69,13 +67,12 @@ afterEach(() => {
 const key = (bytes: number[]) => act(() => access.inputs.get('usb-1')?.send(bytes));
 
 describe('a MIDI keyboard in Explore', () => {
-  it('C–E–G sounds and lights them, and the last is the focus note', () => {
+  it('C–E–G sounds and lights them', () => {
     key(NOTE_ON(60, 90));
     key(NOTE_ON(64, 90));
     key(NOTE_ON(67, 90));
     expect(soundingNow()).toEqual([60, 64, 67]);
     expect(lit()).toEqual([60, 64, 67]);
-    expect(useFocusNoteStore.getState().pinned).toMatchObject({ midi: 67, pc: 7 });
     key(NOTE_OFF(60));
     key(NOTE_OFF(64));
     key(NOTE_OFF(67));

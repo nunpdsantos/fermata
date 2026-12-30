@@ -43,18 +43,6 @@ afterEach(() => {
 });
 
 describe('TopBar', () => {
-  it('Explore / Learn / Drill are tabs controlling their panels; arrow keys switch views', () => {
-    render(<TopBar />);
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Explore', 'Learn', 'Drill']);
-    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
-    expect(tabs[1].getAttribute('aria-controls')).toBe('learn-panel');
-    expect(tabs[1].id).toBe('tab-learn');
-    tabs[0].focus();
-    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
-    expect(useAppStore.getState().view).toBe('learn');
-  });
-
   it('search opens Quick Search; "⋯" → Settings opens the sheet', async () => {
     render(<TopBar />);
     fireEvent.click(screen.getByRole('button', { name: 'Quick search, Command+K' }));
@@ -151,12 +139,14 @@ describe('SettingsSheet', () => {
 });
 
 describe('InstrumentDock', () => {
+  beforeEach(() => useAppStore.setState({ view: 'learn', dockDetents: { explore: 'half', learn: 'half' } }));
+
   it('docked panel (tablet / laptop): Show / Hide collapses to the bar; the context line says what is shown', () => {
-    render(<InstrumentDock view="explore" available={700} />);
+    render(<InstrumentDock available={700} />);
     expect(screen.getByTestId('piano-mock')).toBeTruthy();
     expect(screen.getByText('C4 · 1 octave')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
-    expect(useAppStore.getState().dockDetents.explore).toBe('peek');
+    expect(useAppStore.getState().dockDetents.learn).toBe('peek');
     expect(screen.queryByTestId('piano-mock')).toBeNull();
     expect(screen.queryByRole('separator')).toBeNull(); // not a sheet here
   });
@@ -164,19 +154,19 @@ describe('InstrumentDock', () => {
   it('guitar: the position the fretboard publishes; an exercise says "answer on the instrument"', () => {
     useAppStore.setState({ instrument: 'guitar' });
     act(() => useDockContextStore.getState().setGuitarPosition(2));
-    const { rerender } = render(<InstrumentDock view="explore" available={700} />);
+    const { rerender } = render(<InstrumentDock available={700} />);
     expect(screen.getByText('Position II')).toBeTruthy();
     act(() => useDockContextStore.getState().setGuitarPosition(0));
-    rerender(<InstrumentDock view="explore" available={700} />);
+    rerender(<InstrumentDock available={700} />);
     expect(screen.getByText('Open position')).toBeTruthy();
     act(() => useAppStore.setState({ exerciseInputActive: true }));
     expect(screen.getByText('Answer on the instrument')).toBeTruthy();
   });
 
-  it('phone: a pull-up sheet whose detent is remembered per view', () => {
+  it('phone: a pull-up sheet whose height is remembered', () => {
     phone.value = true;
-    useAppStore.setState({ view: 'learn' });
-    render(<InstrumentDock view="learn" available={700} />);
+    useAppStore.setState({ dockDetents: { explore: 'half', learn: 'peek' } });
+    render(<InstrumentDock available={700} />);
     const handle = screen.getByRole('separator', { name: 'Instrument panel' });
     expect(handle.getAttribute('aria-valuetext')).toBe('Peek'); // Learn starts collapsed (D-20)
     fireEvent.keyDown(handle, { key: 'End' });
@@ -185,8 +175,8 @@ describe('InstrumentDock', () => {
 
   it('phone / short screen: Show / Hide is an icon button with a name; the context line wraps (no ellipsis)', () => {
     phone.value = true;
-    useAppStore.setState({ view: 'learn', dockDetents: { explore: 'half', learn: 'peek' } });
-    render(<InstrumentDock view="learn" available={700} />);
+    useAppStore.setState({ dockDetents: { explore: 'half', learn: 'peek' } });
+    render(<InstrumentDock available={700} />);
     const show = screen.getByRole('button', { name: 'Show instrument' });
     expect(show.textContent).toBe('');
     fireEvent.click(show);

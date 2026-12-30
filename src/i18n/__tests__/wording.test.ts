@@ -41,10 +41,7 @@ describe('degree feedback agrees with the (feminine) degree names', () => {
 });
 
 describe('interface labels are Portuguese/Spanish', () => {
-  it('the inversion heading, slash-bass tooltip and Drill reset button', () => {
-    expect(pt.panel.voicing).toBe('Inversão');
-    expect(es.panel.voicing).toBe('Inversión');
-    for (const loc of [pt, es]) expect(loc.panel.slashBass).not.toMatch(/slash/i);
+  it('the Quiz\'s reset button', () => {
     expect(pt.drill.settings.resetConfirm).not.toMatch(/reset/i);
   });
 });

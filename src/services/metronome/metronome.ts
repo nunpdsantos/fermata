@@ -32,7 +32,7 @@ import { clickSink, pendingClicks, prepareClicks, resumeClicks } from './clickVo
 import { watchFullScreenCover } from './fullScreenCover';
 import { onMetronomeStopRequest } from './stopRequest';
 
-export type MetronomeStop = 'user' | 'closed' | 'hidden' | 'loop' | 'rhythm' | 'drill' | 'tour' | 'covered' | 'crash';
+export type MetronomeStop = 'user' | 'closed' | 'hidden' | 'loop' | 'rhythm' | 'drill' | 'covered' | 'crash';
 
 interface MetronomeState {
   running: boolean;

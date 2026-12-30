@@ -279,7 +279,7 @@ for (const mode of MODES) {
       const intro = panel.getByTestId('drill-intro');
       await expect(intro).toBeVisible();
       await press(mode, intro.getByRole('button', { name: /Choose topics/ }));
-      await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+      await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
       await back(page);
       await expect(intro).toBeVisible();
       await press(mode, intro.getByRole('button', { name: 'Start' }));
@@ -300,7 +300,7 @@ for (const mode of MODES) {
       // Back leaves Drill for Explore; the session is kept, and a toast says so with a way back.
       await back(page);
       await expectView(page, 'explore');
-      const kept = page.getByTestId('toast-region').getByText('Your Drill session is kept, on the question you were on.');
+      const kept = page.getByTestId('toast-region').getByText('Your Quiz session is kept, on the question you were on.');
       await expect(kept).toBeVisible();
       await press(mode, page.getByTestId('toast-region').getByRole('button', { name: 'Continue' }));
       await expectView(page, 'drill');
@@ -309,12 +309,12 @@ for (const mode of MODES) {
       await expect(panel.getByRole('button', { name: 'Continue', exact: true })).toBeVisible();
 
       // Its settings → the mastery map: Back steps back through them to the question.
-      await press(mode, panel.getByRole('button', { name: 'Drill settings' }));
-      await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+      await press(mode, panel.getByRole('button', { name: 'Quiz settings' }));
+      await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
       await press(mode, panel.getByRole('button', { name: /Mastery map/ }));
       await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
       await back(page);
-      await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+      await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
       await back(page);
       await expect(prompt).toHaveText(where.prompt!);
       await forward(page);
@@ -606,13 +606,13 @@ test('a reload anywhere keeps the place, and Back and Forward still work after i
   // Drill's mastery map, reloaded.
   await tab(page, 'drill').click();
   const panel = page.locator('#drill-panel');
-  await panel.getByRole('button', { name: 'Drill settings' }).click();
+  await panel.getByRole('button', { name: 'Quiz settings' }).click();
   await panel.getByRole('button', { name: /Mastery map/ }).click();
   await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
   await page.reload();
   await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
   await back(page);
-  await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
   await back(page);
   await expect(panel.getByText('4 of 9')).toBeVisible();
   await back(page);
@@ -1078,7 +1078,7 @@ test.describe('review B-1', () => {
     await context.close();
   });
 
-  test('A10: Learn and Drill tapped in one moment leave Drill\'s entry with no screen named; Back from Drill settings is Drill\'s question, not Learn', async ({ browser }) => {
+  test('A10: Learn and Drill tapped in one moment leave Drill\'s entry with no screen named; Back from Quiz settings is Drill\'s question, not Learn', async ({ browser }) => {
     const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE });
     await tab(page, 'drill').click();
     const panel = page.locator('#drill-panel');
@@ -1088,8 +1088,8 @@ test.describe('review B-1', () => {
       (document.querySelector('[role="tab"][data-tab="drill"]') as HTMLElement).click();
     });
     await page.waitForTimeout(800);
-    await panel.getByRole('button', { name: 'Drill settings' }).click();
-    await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+    await panel.getByRole('button', { name: 'Quiz settings' }).click();
+    await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
     await back(page);
     await expectView(page, 'drill');
     await expect(panel.getByText('4 of 9')).toBeVisible();
@@ -1101,7 +1101,7 @@ test.describe('review B-1', () => {
     await tab(page, 'drill').click();
     const panel = page.locator('#drill-panel');
     await expect(panel.getByText('4 of 9')).toBeVisible();
-    await panel.getByRole('button', { name: 'Drill settings' }).click();
+    await panel.getByRole('button', { name: 'Quiz settings' }).click();
     await panel.getByRole('button', { name: /Mastery map/ }).click();
     await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
     await panel.getByRole('button', { name: 'Back' }).click(); // "← Mastery": to Drill's question
@@ -1536,7 +1536,7 @@ test.describe('review B-2', () => {
       await expect(page.getByTestId('kept-start')).toHaveText(WORDS[lang].startReview);
       await expect(page.getByTestId('kept-cancel')).toHaveText(WORDS[lang].cancel);
       await expect(page.getByTestId('focused-check')).toHaveCount(0);
-      // Cancel: a review has no card, so it is left (as its own "Back to Learn"); nothing started, the kept round stays.
+      // Cancel: a review has no card, so it is left (as its own "Back to the theory lessons"); nothing started, the kept round stays.
       await page.getByTestId('kept-cancel').click();
       await expect(choice).toHaveCount(0);
       await expect(page.getByRole('heading', { level: 1, name: WORDS[lang].overview })).toBeVisible();
@@ -1596,7 +1596,7 @@ test.describe('review B-2', () => {
     await context.close();
   });
 
-  for (const where of ['a lesson', 'Drill settings'] as const) {
+  for (const where of ['a lesson', 'Quiz settings'] as const) {
     test(`two tabs: A on ${where}, B moves elsewhere, A reloads and stays on ${where}`, async ({ browser }) => {
       const { context, page } = await open(browser, MODES[0], { drill: DRILL_SAVE });
       if (where === 'a lesson') {
@@ -1604,7 +1604,7 @@ test.describe('review B-2', () => {
         await expect(lessonHeading(page, LESSON.title)).toBeVisible({ timeout: 15_000 });
       } else {
         await tab(page, 'drill').click();
-        await page.locator('#drill-panel').getByRole('button', { name: 'Drill settings' }).click();
+        await page.locator('#drill-panel').getByRole('button', { name: 'Quiz settings' }).click();
         await expect.poll(async () => (await entry(page))?.s).toBe('settings');
       }
       const here = await entry(page);
@@ -1664,11 +1664,11 @@ test.describe('review B-2', () => {
     }
     expect(seen.slice(1), seen.join(' ')).not.toContain('body');
     expect(seen.slice(1).every((s) => s === 'main-content' || /^H[12]$/.test(s)), seen.join(' ')).toBe(true);
-    // The review's own case: Drill settings, then Back to the question (its button that had focus has gone).
-    await page.locator('#drill-panel').getByRole('button', { name: 'Drill settings' }).click();
-    await expect(page.locator('#drill-panel').getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+    // The review's own case: Quiz settings, then Back to the question (its button that had focus has gone).
+    await page.locator('#drill-panel').getByRole('button', { name: 'Quiz settings' }).click();
+    await expect(page.locator('#drill-panel').getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
     await back(page);
-    await expect(page.locator('#drill-panel').getByRole('heading', { name: 'Drill settings' })).toHaveCount(0);
+    await expect(page.locator('#drill-panel').getByRole('heading', { name: 'Quiz settings' })).toHaveCount(0);
     const inDrill: string[] = [];
     for (let k = 0; k < 6; k++) {
       inDrill.push(await page.evaluate(() => (document.activeElement === document.body ? 'body' : document.activeElement?.id || document.activeElement?.tagName) ?? 'none'));

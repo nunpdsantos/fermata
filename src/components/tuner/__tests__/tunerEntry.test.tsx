@@ -23,7 +23,7 @@ import { TopBar } from '../../layout/TopBar';
 import { InstrumentDock } from '../../layout/InstrumentDock';
 
 beforeEach(() => {
-  useAppStore.setState({ view: 'explore', language: 'en', instrument: 'piano', exerciseInputActive: false, dockDetents: { explore: 'half', learn: 'peek' } });
+  useAppStore.setState({ view: 'learn', language: 'en', instrument: 'piano', exerciseInputActive: false, dockDetents: { explore: 'half', learn: 'half' } });
   closeTuner();
   upright.value = false;
 });
@@ -47,20 +47,19 @@ describe('tuner entry points', () => {
     expect(screen.queryByRole('dialog', { name: 'Tuner' })).toBeNull();
   });
 
-  it('the menu reads Settings, Back to the new version, Show me around, Tuner, Metronome, Feedback or a problem ("Tuner" right after "Show me around")', () => {
+  it('the menu reads Settings, Theory lessons, Quiz, Tuner, Metronome, Feedback or a problem', () => {
     render(<TopBar />);
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    // Since 2026-11-12 "Feedback or a problem" (its words from the locale file) ends the list.
-    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', en.report.menuItem]);
+    expect(screen.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Settings', 'Theory lessons', 'Quiz', 'Tuner', 'Metronome', en.report.menuItem]);
   });
 
   it('guitar: the dock bar gains one button, "Tune", which opens the tuner', () => {
     useAppStore.setState({ instrument: 'piano' });
-    const { unmount } = render(<InstrumentDock view="explore" available={800} />);
+    const { unmount } = render(<InstrumentDock available={800} />);
     const piano = barButtons();
     unmount();
     useAppStore.setState({ instrument: 'guitar' });
-    render(<InstrumentDock view="explore" available={800} />);
+    render(<InstrumentDock available={800} />);
     const guitar = barButtons();
     expect(guitar.filter((b) => b === 'Tune')).toHaveLength(1);
     // Nothing else on the bar changed: the same controls, in the same order.
@@ -72,17 +71,17 @@ describe('tuner entry points', () => {
   it('an upright phone: no "Tune" on its full bar ("⋯" → Tuner is there)', () => {
     upright.value = true;
     useAppStore.setState({ instrument: 'guitar' });
-    render(<InstrumentDock view="explore" available={800} />);
+    render(<InstrumentDock available={800} />);
     expect(screen.queryByRole('button', { name: 'Tune' })).toBeNull();
   });
 
   it('piano, or a check answered on the instrument: no "Tune"', () => {
     useAppStore.setState({ instrument: 'piano' });
-    const { unmount } = render(<InstrumentDock view="explore" available={800} />);
+    const { unmount } = render(<InstrumentDock available={800} />);
     expect(screen.queryByRole('button', { name: 'Tune' })).toBeNull();
     unmount();
     useAppStore.setState({ instrument: 'guitar', exerciseInputActive: true });
-    render(<InstrumentDock view="learn" available={800} />);
+    render(<InstrumentDock available={800} />);
     expect(screen.queryByRole('button', { name: 'Tune' })).toBeNull();
   });
 });

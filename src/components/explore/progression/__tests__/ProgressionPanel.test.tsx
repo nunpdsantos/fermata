@@ -1,17 +1,16 @@
 /**
- * The Progression panel in the chords card (wave 2, stream S), in jsdom: the
- * button opens it in place of the tabs and back; adding the key's chords
+ * The Progression panel (wave 2, stream S), in jsdom: adding the key's chords
  * numbers them; the key line; the chip menu; moving by half steps; the capo
  * lines on the guitar; the offer when a request brings other chords; Clear;
- * the empty state; and with the panel closed the card is as before.
+ * the empty state.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act, within, waitFor } from '@testing-library/react';
 import { useAppStore } from '../../../../state/store';
 import { buildChord } from '../../../../core/constants/chords';
-import { ChordsCard } from '../../ChordsCard';
+import ProgressionPanel from '../ProgressionPanel';
 import { ProgressionHost } from '../../ProgressionHost';
-import { closeProgressionPanel, isProgressionPanelOpen, resetProgressionPanel } from '../../../../state/progressionPanel';
+import { openProgressionPanel, resetProgressionPanel, useProgressionPanelOpen } from '../../../../state/progressionPanel';
 import { requestProgression } from '../../../../state/progressionRequest';
 import { setCapoFret, getCapoFret } from '../../../../state/capo';
 import { setLoopClock, stopLoop } from '../loopController';
@@ -49,7 +48,7 @@ beforeEach(() => {
   setCapoFret(0);
   useAppStore.setState({
     selectedKey: { natural: 'G', accidental: '' }, selectedScale: 'major', selectedChord: null, chordInversion: 0,
-    instrument: 'piano', view: 'explore', language: 'en', progression: undefined, exploreDetail: 'full',
+    instrument: 'piano', view: 'explore', language: 'en', progression: undefined,
   });
 });
 afterEach(() => {
@@ -59,50 +58,17 @@ afterEach(() => {
   useAppStore.setState({ progression: undefined });
 });
 
+/** Explore as far as the panel goes: it is drawn while it is open, and its host answers a lesson or a link. */
+function Explore() {
+  return <>{useProgressionPanelOpen() && <ProgressionPanel />}<ProgressionHost /></>;
+}
 async function openPanel() {
-  render(<><ChordsCard /><ProgressionHost /></>);
-  fireEvent.click(screen.getByTestId('progression-toggle'));
+  openProgressionPanel();
+  render(<Explore />);
   return screen.findByTestId('progression-panel');
 }
 const add = (name: string) => fireEvent.click(screen.getByRole('button', { name: `Add ${name}`, exact: true } as never));
 const chips = () => within(screen.getByTestId('progression-chips')).getAllByRole('button').map((b) => b.textContent);
-
-describe('opening and closing', () => {
-  it('closed: the card is as before (title, the three tabs, the chords in key), plus the one button', () => {
-    render(<ChordsCard />);
-    expect(screen.getByRole('heading', { name: 'Chords in G Major' })).toBeTruthy();
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['In key', 'All Chords', 'Build']);
-    expect(screen.getByTestId('progression-toggle').textContent).toBe('Progression');
-    expect(screen.queryByTestId('progression-panel')).toBeNull();
-  });
-  it('the button swaps the body (tabs included) for the panel and back, focus staying on it', async () => {
-    await openPanel();
-    expect(screen.queryAllByRole('tab')).toHaveLength(0);
-    expect(screen.getByRole('heading', { name: 'Progression' })).toBeTruthy();
-    const back = screen.getByTestId('progression-toggle');
-    expect(back.getAttribute('aria-label')).toBe('Back to the chords');
-    expect(back.textContent).toBe('‹ Chords');
-    back.focus();
-    fireEvent.click(back);
-    expect(isProgressionPanelOpen()).toBe(false);
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
-    expect(document.activeElement).toBe(screen.getByTestId('progression-toggle'));
-  });
-  it('the tab the learner had comes back after the panel', async () => {
-    render(<ChordsCard />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Build' }));
-    fireEvent.click(screen.getByTestId('progression-toggle'));
-    await screen.findByTestId('progression-panel');
-    expect(screen.getByTestId('chords-card').getAttribute('data-chords-tab')).toBe('build');
-    act(() => closeProgressionPanel());
-    expect(screen.getByRole('tab', { name: 'Build' }).getAttribute('aria-selected')).toBe('true');
-  });
-  it('Simple view has the button too', async () => {
-    useAppStore.setState({ exploreDetail: 'simple' });
-    await openPanel();
-    expect(screen.getByTestId('progression-panel')).toBeTruthy();
-  });
-});
 
 describe('the journey: G D Em C', () => {
   it('empty: what it is for, the common progressions, the adding row', async () => {
@@ -314,14 +280,14 @@ describe('a saved symbol the parser does not read', () => {
 
 describe('a request (a lesson, a link)', () => {
   it('with no progression: opens the panel and loads the chords', async () => {
-    render(<><ChordsCard /><ProgressionHost /></>);
+    render(<Explore />);
     act(() => requestProgression({ chords: ['A', 'E', 'F#m', 'D'] }));
     await screen.findByTestId('progression-chips');
     expect(chips()).toEqual(['AII', 'EVI', 'F♯mvii', 'DV']);
   });
   it('with chords of the learner\'s own: offers, "Use these" replaces, "Keep mine" keeps', async () => {
     useAppStore.getState().setProgression({ chords: ['G', 'C'], bpm: 90, beats: 4 });
-    render(<><ChordsCard /><ProgressionHost /></>);
+    render(<Explore />);
     act(() => requestProgression({ chords: ['Am', 'F'], bpm: 120 }));
     const offer = await screen.findByTestId('progression-offer');
     expect(offer.textContent).toContain('These chords are ready to use, at 120 beats a minute: Am, F.');
@@ -336,7 +302,7 @@ describe('a request (a lesson, a link)', () => {
   });
   it('the same chords at another tempo: the tempo is offered, not put in silently', async () => {
     useAppStore.getState().setProgression({ chords: ['G', 'C'], bpm: 70, beats: 4 });
-    render(<><ChordsCard /><ProgressionHost /></>);
+    render(<Explore />);
     act(() => requestProgression({ chords: ['G', 'C'], bpm: 96 }));
     const offer = await screen.findByTestId('progression-offer');
     expect(offer.textContent).toContain('These chords are ready to use, at 96 beats a minute: G, C.');
@@ -346,7 +312,7 @@ describe('a request (a lesson, a link)', () => {
   });
   it('chords with no tempo: the offer names only the chords', async () => {
     useAppStore.getState().setProgression({ chords: ['G', 'C'], bpm: 70, beats: 4 });
-    render(<><ChordsCard /><ProgressionHost /></>);
+    render(<Explore />);
     act(() => requestProgression({ chords: ['Am', 'F'] }));
     expect((await screen.findByTestId('progression-offer')).textContent).toContain('These chords are ready to use: Am, F.');
   });
@@ -429,9 +395,7 @@ describe('A7: a common progression is numbered in the key it names; nothing of t
     const wrong: string[] = [];
     let elsewhere = 0;
     let picks = 0;
-    render(<><ChordsCard /><ProgressionHost /></>);
-    fireEvent.click(screen.getByTestId('progression-toggle'));
-    await screen.findByTestId('progression-panel');
+    await openPanel();
     for (const type of types) {
       for (const pc of [0, 3, 6, 10]) {
         const root = preferredRootSpelling(pc, type);

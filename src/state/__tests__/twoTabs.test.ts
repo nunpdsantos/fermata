@@ -11,6 +11,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import settingsV6 from './fixtures/settings-v6-before-start.json';
+import { GONE_WITH_CLASSIC } from './fixtures/sinceClassic';
 
 const PROGRESS = 'music-theory-progress';
 const DRILL = 'fermata-drill-v1';
@@ -273,7 +274,7 @@ describe('music-theory-app (settings, with the optional fields)', () => {
     const s = saved(SETTINGS).state;
     expect(s).toMatchObject({ capoFret: 3, metronome: { bpm: 96, beats: 3 }, progression: { chords: ['G', 'C', 'D'], bpm: 90, beats: 4 }, neckNutSide: 'left', themeMode: 'fermata-night', midiKeyboard: true });
     // Every field neither tab touched is the save's, unchanged.
-    for (const [k, v] of Object.entries(settingsV6.state)) if (!['themeMode', 'preferencesUpdatedAt'].includes(k)) expect(s[k], k).toEqual(v);
+    for (const [k, v] of Object.entries(settingsV6.state)) if (!['themeMode', 'preferencesUpdatedAt', ...GONE_WITH_CLASSIC].includes(k)) expect(s[k], k).toEqual(v);
     // B's screen keeps what it shows (settings do not follow other tabs): its capo is still none.
     expect(b.useAppStore.getState().capoFret).toBe(0);
     // ... and B's next change still leaves A's capo saved.

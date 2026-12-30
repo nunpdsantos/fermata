@@ -47,7 +47,6 @@ import {
 import { useWorkKeeper } from '../../state/appHistory';
 import { learnPlace } from '../../views/learnPlaces';
 import { getModuleTitle, loadModuleIndex } from '../../data/moduleIndexI18n';
-import { studio } from '../../studio/session';
 
 /** Wide enough for the rail beside the text (below it, the phone picker). */
 const RAIL_QUERY = '(min-width: 1024px)';
@@ -226,7 +225,6 @@ export function ModuleView({
   // reading), "Start with sound" opens at its first Try This, and the last
   // lesson ends on the track's closing card instead of a next lesson.
   const track = unit.track ?? null;
-  const soundFirst = track === 'sound';
   const noStaff = track !== null;
   const allTasksDone = completedTaskCount >= module.tasks.length;
   const hasExercises = exercises.length > 0;
@@ -480,32 +478,6 @@ export function ModuleView({
     requestAnimationFrame(() => scrollTo(id, false));
   }, [mode, scrollTo]);
 
-  // A sound-first lesson (wave 2) opens with its first Try This in reach — one
-  // tap from sound: when the intro pushes "Hear it" below what the scroller
-  // shows (a phone), the lesson opens at its first concept instead. Only on
-  // opening (not a restored section), before the learner has done anything.
-  // Classic's: in Studio the first sound is the course's, and a theory lesson
-  // opens at its beginning, title and all.
-  const openedAtSound = useRef(false);
-  useLayoutEffect(() => {
-    if (studio || !soundFirst || isReviewMode || initialSection || mode !== 'lesson' || openedAtSound.current) return;
-    openedAtSound.current = true;
-    requestAnimationFrame(() => {
-      const scroller = scrollerOf(rootRef.current);
-      const hear = rootRef.current?.querySelector<HTMLElement>('[data-section="c0"] [data-testid="inline-try-this"] button');
-      if (!scroller || !hear) return;
-      // Measured as if the scroller were at its top: a lesson opened by "Next
-      // lesson" mounts while the scroller is still on its way up from the
-      // bottom of the last one (LearnView's smooth reset), and an early return
-      // on scrollTop > 0 left lessons 2–5 with "Hear it" under the dock (final
-      // review of wave 2). A fresh mount has had no input from the learner yet.
-      const box = scroller.getBoundingClientRect();
-      const shown = box.height - (parseFloat(getComputedStyle(scroller).paddingBottom) || 0);
-      const hearBottom = hear.getBoundingClientRect().bottom - box.top + scroller.scrollTop;
-      if (hearBottom > shown) scrollTo('c0', false);
-    });
-  }, [soundFirst, isReviewMode, initialSection, mode, scrollTo]);
-
   const jump = useCallback((id: string) => {
     setCurrentSection(id);
     setReached((r) => Math.max(r, sections.findIndex((s) => s.id === id)));
@@ -587,7 +559,7 @@ export function ModuleView({
   // The choice between another lesson's kept run and a new one here (A2).
   // Cancel (or Escape) is neither: the lesson's card again, focus on the
   // button that opened the choice; a review has no card, so it is left, as
-  // its own "Back to Learn" leaves it (review 2, item 4).
+  // its own "Back to the theory lessons" leaves it (review 2, item 4).
   const startButton = useRef<HTMLButtonElement>(null);
   const refocusStart = useRef(false);
   useEffect(() => {

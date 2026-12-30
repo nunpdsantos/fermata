@@ -34,21 +34,20 @@ import i18n from '../i18n/index.ts';
 import { useAppStore } from '../state/store.ts';
 import { toast, useToastStore } from '../state/toastStore.ts';
 import { hasWorkInProgress } from './workInProgress.ts';
-import { getDemoRequest } from '../state/demoRequest.ts';
 import { withGlyphs } from '../core/utils/accidentalGlyphs.ts';
 import { getModuleTitle, loadModuleIndex } from '../data/moduleIndexI18n.ts';
 import { parseShareLink, isEmptyTarget, type ShareTarget } from './shareLinkParse.ts';
 import type { RawShareParams } from '../state/shareParams.ts';
 import { setCapoFret } from '../state/capo.ts';
 import { requestProgression } from '../state/progressionRequest.ts';
-import { selectChordAsWritten, inversionOfBass, exploreIsSimple } from '../utils/chordSelection.ts';
+import { selectChordAsWritten, inversionOfBass } from '../utils/chordSelection.ts';
 import { noteToString } from '../core/types/music.ts';
 
 /** How often a held link checks whether the work is over. */
 export const HELD_LINK_POLL_MS = 1500;
 
-/** Work in progress, or the tour playing: a link is held, never applied (rule 2). */
-const busy = () => hasWorkInProgress() || getDemoRequest() !== null;
+/** Work in progress: a link is held, never applied (rule 2). */
+const busy = () => hasWorkInProgress();
 const WAIT_TOAST_MS = 8000;
 const UNREADABLE_TOAST_MS = 6000;
 
@@ -84,7 +83,7 @@ export function applyShareTarget(target: ShareTarget): void {
   // the chord (selecting a chord resets it), and not in Simple view, which has
   // no inversions and resets them (wave 1).
   if (target.chord) selectChordAsWritten(target.chord);
-  if (target.chord && target.inversion && inversionOfBass(target.chord) === null && !exploreIsSimple()) {
+  if (target.chord && target.inversion && inversionOfBass(target.chord) === null) {
     useAppStore.getState().setChordInversion(target.inversion);
   }
   if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}) });

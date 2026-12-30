@@ -35,7 +35,7 @@ beforeEach(async () => {
   useGuitarShapeStore.setState({ shapeChoice: { key: '', idx: 0 } });
   useAppStore.setState({
     view: 'explore', instrument: 'guitar', selectedKey: N('C'), selectedScale: 'major', selectedChord: null, chordInversion: 0,
-    guitarScalePosition: null, guitarTuningId: 'standard', capoFret: 0, exerciseInputActive: false, neckNutSide: 'right', neckTopString: 'low',
+    guitarScalePosition: null, guitarTuningId: 'standard', exerciseInputActive: false, neckNutSide: 'right', neckTopString: 'low',
   });
 });
 afterEach(cleanup);

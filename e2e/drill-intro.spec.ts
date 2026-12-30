@@ -33,7 +33,7 @@ test('a fresh browser opens Drill on the intro; settings and back; Start begins;
 
   // The settings link opens Drill's own settings; Back returns to the intro.
   await intro.getByRole('button', { name: /Choose topics/ }).click();
-  await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
   await panel.getByRole('button', { name: 'Back' }).click();
   await expect(intro).toBeVisible();
 

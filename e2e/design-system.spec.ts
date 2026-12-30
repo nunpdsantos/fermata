@@ -1166,8 +1166,8 @@ for (const v of VIEWPORTS) {
         const toast = await exportToast(page);
         expect(overlaps(toast, answers), where('toast vs drill answers')).toBe(false);
         await toastsInAndOut(page, where('drill'), [ANSWERS, `${ANSWERS} button`, '#main-content'], [ANSWERS, TOPBAR]);
-        await panel.getByRole('button', { name: 'Drill settings' }).click();
-        await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+        await panel.getByRole('button', { name: 'Quiz settings' }).click();
+        await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
         await check(page, v, combo, 'drill-settings');
         await panel.getByRole('button', { name: /Mastery map/ }).click();
         await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();

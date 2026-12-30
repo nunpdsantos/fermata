@@ -57,11 +57,8 @@ const ALLOWED_VALUES: Record<string, readonly unknown[]> = {
   colorMode: ['functional', 'absolute'],
   lastView: ['explore', 'learn', 'drill'],
   scaleOctaves: [1, 2],
-  exploreCircleOpen: [true, false],
   neckNutSide: ['left', 'right'],
   neckTopString: ['high', 'low'],
-  // Optional (wave 1): absent = never chosen; deleting a bad value means the same.
-  exploreDetail: ['simple', 'full'],
   // Optional since wave 1 (no version bump): a v6 save without it takes the default (off).
   showSolfege: [true, false],
 };
@@ -71,7 +68,6 @@ const ALLOWED_VALUES: Record<string, readonly unknown[]> = {
 // before them is unchanged.
 const OPTIONAL_VALUES: Record<string, readonly unknown[]> = {
   learnerProfile: ['new', 'player', 'theory', null],
-  startHint: ['new', 'player', null],
   // Wave 2 (stream C, state/capo.ts): 0 = no capo, 1–9 a capo on that fret
   // (MAX_CAPO_FRET; state/__tests__/capoFret.test.ts keeps the two in step). Saved only as 1–9.
   capoFret: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -235,18 +231,13 @@ export const useAppStore = create<AppState>()(
           lastView: state.lastView,
           dockDetents: state.dockDetents,
           dockChosen: state.dockChosen,
-          exploreCircleOpen: state.exploreCircleOpen,
           // Wave 1 (start screen): written only once set, so the save of
           // anyone never asked stays exactly as it was.
           ...(state.learnerProfile !== null ? { learnerProfile: state.learnerProfile } : {}),
-          ...(state.startHint !== null ? { startHint: state.startHint } : {}),
           // Optional (brief D): written only when it differs from the legacy
           // view, which a save without the field means (merge below).
           ...(state.neckNutSide !== LEGACY_NECK.neckNutSide ? { neckNutSide: state.neckNutSide } : {}),
           ...(state.neckTopString !== LEGACY_NECK.neckTopString ? { neckTopString: state.neckTopString } : {}),
-          // Undefined until the learner chooses: written only once chosen,
-          // so an existing save is written back exactly as it was.
-          ...(state.exploreDetail !== undefined ? { exploreDetail: state.exploreDetail } : {}),
           // Written only when on: a save from someone who never turns it on
           // stays exactly what it was (the frozen v6 envelope tests).
           ...(state.showSolfege ? { showSolfege: true } : {}),

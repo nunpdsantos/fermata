@@ -27,9 +27,7 @@
  */
 import type { ExternalNote } from './externalNotes.ts';
 import { externalAnswerTarget, watchExternalAnswer } from './externalAnswer.ts';
-import { isStartScreenShown } from './externalNotesHost.ts';
 import { useAppStore } from '../state/store.ts';
-import { useFocusNoteStore } from '../state/focusNoteStore.ts';
 import {
   startSustainedNote,
   stopSustainedNote,
@@ -88,7 +86,7 @@ function modalOpen(): boolean {
 
 /** Where a note played now lands. */
 export function externalPlace(): ExternalPlace {
-  if (isStartScreenShown() || modalOpen()) return 'elsewhere';
+  if (modalOpen()) return 'elsewhere';
   const s = useAppStore.getState();
   if (s.exerciseInputActive) return externalAnswerTarget() ? 'answer' : 'elsewhere';
   return s.view === 'explore' ? 'explore' : 'elsewhere';
@@ -192,8 +190,6 @@ export function applyExternalNote(note: ExternalNote): void {
   if (place === 'explore') {
     light(note.midi);
     h.lit = true;
-    const guitar = useAppStore.getState().instrument === 'guitar';
-    useFocusNoteStore.getState().set('pinned', { pc: note.midi % 12, midi: note.midi, source: guitar ? 'fret' : 'piano' });
   } else if (place === 'answer') {
     externalAnswerTarget()?.(note.midi);
   }

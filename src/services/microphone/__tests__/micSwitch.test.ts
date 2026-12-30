@@ -16,7 +16,6 @@ import { IDLE_MS } from '../micSession';
 import { confirmMic } from '../../../components/tuner/micAsk';
 import { useAppStore } from '../../../state/store';
 import { noteAppSound, _resetAppSoundForTesting } from '../../../core/services/audio';
-import { clearDemoRequest, requestDemo } from '../../../state/demoRequest';
 
 let mic: FakeMic;
 let query: ReturnType<typeof vi.fn>;
@@ -28,7 +27,6 @@ beforeEach(() => {
   micOff();
   useMic.setState({ check: false });
   useAppStore.setState({ view: 'explore', language: 'en' });
-  clearDemoRequest();
 });
 afterEach(() => {
   micOff();
@@ -259,14 +257,6 @@ describe('it turns itself off when nothing on screen can use a played note', () 
     micSheetClosed();
     expect(state().kind).toBe('on');
     close();
-  });
-
-  it('the tuner closes over Explore while the tour plays: off (the tour can use no played note)', async () => {
-    await turnOn();
-    requestDemo('intro', 'menu');
-    micSheetClosed();
-    expect(state()).toEqual({ kind: 'off' });
-    expect(nothingRunning()).toEqual({ live: 0, contexts: 0 });
   });
 
   it.each([

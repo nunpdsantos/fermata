@@ -28,7 +28,6 @@ import { resolveTheoryReadings } from '../../../utils/theoryQuery';
 import { openShareLink, resetShareLinkOpen } from '../../../services/shareLinkOpen';
 import { exploreLinkValues } from '../../../services/shareLinkMake';
 import { useTunerRequest, closeTuner } from '../../tuner/tunerRequest';
-import { requestDemo, clearDemoRequest } from '../../../state/demoRequest';
 import { SEARCH_SAMPLE } from './searchSample';
 
 vi.mock('framer-motion', async () => {
@@ -56,7 +55,7 @@ function at(view: 'explore' | 'learn' | 'drill', key = 'C', scale: ScaleType = '
     view, lastView: view,
     selectedKey: { natural: key[0], accidental: key.slice(1) } as never,
     selectedScale: scale, selectedChord: null, chordInversion: 0, lessonLoan: null,
-    quickSearchOpen: true, pendingLearnTarget: null, exploreDetail: 'full',
+    quickSearchOpen: true, pendingLearnTarget: null,
   });
 }
 
@@ -82,13 +81,11 @@ beforeEach(async () => {
   await speak('en');
   resetShareLinkOpen();
   closeTuner();
-  clearDemoRequest();
 });
 
 afterEach(async () => {
   cleanup();
   returnLessonInstrument();
-  clearDemoRequest();
   closeTuner();
   await speak('en');
 });
@@ -341,13 +338,6 @@ describe('7 — a slash chord whose bass is a chord tone opens as that inversion
     const values = exploreLinkValues(s);
     expect([values.chord, values.inv]).toEqual(['C', '2']);
   });
-
-  it('in Simple view (no inversions) the slash chord stays as written', () => {
-    useAppStore.setState({ exploreDetail: 'simple' });
-    const r = getResults('C/E').find((x) => x.type === 'Chord')!;
-    r.action();
-    expect(chordKey()).toBe('Cmajor/E');
-  });
 });
 
 // ─── 8 ───────────────────────────────────────────────────────────────────────
@@ -366,12 +356,6 @@ describe('8 — the tuner and the metronome are results, where the menu offers t
   it('in Drill: the tuner, not the metronome (as the menu)', () => {
     at('drill');
     expect(tools('tuner')).toEqual(['Tuner']);
-    expect(tools('metronome')).toEqual([]);
-  });
-
-  it('while the tour plays: neither (as the menu)', () => {
-    requestDemo('intro', 'menu');
-    expect(tools('tuner')).toEqual([]);
     expect(tools('metronome')).toEqual([]);
   });
 

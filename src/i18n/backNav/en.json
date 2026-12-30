@@ -5,7 +5,7 @@
   "reviewKept": "Your review is kept: question {{current}} of {{total}}.",
   "continueCheck": "Continue the check",
   "continuePractice": "Continue the practice round",
-  "drillKept": "Your Drill session is kept, on the question you were on.",
+  "drillKept": "Your Quiz session is kept, on the question you were on.",
   "sprintKept": "Your Sprint is paused, with the time it had left.",
   "otherCheckKept": "Your check in “{{title}}” is kept: question {{current}} of {{total}}.",
   "otherReviewKept": "Your review of “{{title}}” is kept: question {{current}} of {{total}}.",

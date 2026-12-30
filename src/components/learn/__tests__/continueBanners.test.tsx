@@ -121,7 +121,7 @@ describe('Learn overview Continue banner (W9-10, W9-19)', () => {
     const progress = getDefaultProgress();
     progress.completedModules = L1_UNITS.flatMap((u) => u.modules.map((m) => m.id)); // L1 done → next is in L2
     render(overview(progress));
-    expect(await screen.findByText(/^continue$/i, undefined, { timeout: 5000 })).toBeTruthy();
+    expect(await screen.findByText(/^continue theory$/i, undefined, { timeout: 5000 })).toBeTruthy();
     expect(loader.loadAllLevels).not.toHaveBeenCalled();
     expect(loader.loadLevel.mock.calls.map((c) => c[0])).toEqual(['l2']);
   });
@@ -138,7 +138,7 @@ describe('Learn overview Continue banner (W9-10, W9-19)', () => {
     loader.loadAllLevels.mockRejectedValue(offline);
     render(overview());
     await flush();
-    expect(screen.getByText(/^continue$/i)).toBeTruthy();
+    expect(screen.getByText(/^continue theory$/i)).toBeTruthy();
     expect(screen.getByText(L1_UNITS[0].modules[0].title)).toBeTruthy();
     expect(screen.queryByText(/start level 1/i)).toBeNull();
     expect(unhandled).toEqual([]);
@@ -149,14 +149,14 @@ describe('Learn overview Continue banner (W9-10, W9-19)', () => {
     loader.loadLevel.mockImplementationOnce(() => new Promise((r) => { resolveStale = r; }));
     render(overview());
     act(() => useAppStore.setState({ language: 'pt' }));
-    await screen.findByText(/^continue$/i, undefined, { timeout: 5000 }); // the PT load (real loader) resolved
-    const ptTitle = screen.getByText(/^continue$/i).parentElement!.querySelector('h2')!.textContent;
+    await screen.findByText(/^continue theory$/i, undefined, { timeout: 5000 }); // the PT load (real loader) resolved
+    const ptTitle = screen.getByText(/^continue theory$/i).parentElement!.querySelector('h2')!.textContent;
     expect(ptTitle).toBeTruthy();
     expect(ptTitle).not.toBe(L1_UNITS[0].modules[0].title); // known positive: the PT overlay applied
     await act(async () => {
       resolveStale({ ...L1, units: [{ ...L1_UNITS[0], modules: [{ ...L1_UNITS[0].modules[0], title: 'STALE ENGLISH' }] }] });
     });
     expect(screen.queryByText('STALE ENGLISH')).toBeNull();
-    expect(screen.getByText(/^continue$/i).parentElement!.querySelector('h2')!.textContent).toBe(ptTitle);
+    expect(screen.getByText(/^continue theory$/i).parentElement!.querySelector('h2')!.textContent).toBe(ptTitle);
   });
 });

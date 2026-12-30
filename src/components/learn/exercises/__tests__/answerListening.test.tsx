@@ -84,7 +84,7 @@ async function turnOn() {
 const chips = () => [...screen.getByTestId('check-answer-zone').querySelectorAll('span.rounded-md')].map((s) => s.textContent);
 
 function mount() {
-  renderHook(() => useExternalNotes(false));
+  renderHook(() => useExternalNotes());
   const onComplete = vi.fn();
   const onExit = vi.fn();
   const view = render(
@@ -197,7 +197,7 @@ describe('a check whose questions answered on the instrument are all scale_build
   const SCALE_RESUME = { ...RESUME, order: ['s1', 'mc'] };
 
   it('is a check answered on the instrument: the switch is offered for it, stays on screen on the screen-answered question, and the tuner closing over it keeps the microphone on', async () => {
-    renderHook(() => useExternalNotes(false));
+    renderHook(() => useExternalNotes());
     const { unmount } = render(
       <ExerciseRunner exercises={[scale, choice]} accentColor="#8b5cf6" onRecordResult={vi.fn()} onComplete={vi.fn()} onExit={vi.fn()} resume={SCALE_RESUME} />,
     );
