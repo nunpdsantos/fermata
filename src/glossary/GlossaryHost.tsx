@@ -296,7 +296,7 @@ function WordsList({ ids, hear }: { ids: TermId[]; hear: ReturnType<typeof useHe
 }
 
 /**
- * The glossary's panels (lazy: ExploreView loads this the first time a word
+ * The glossary's panels (lazy: loaded the first time a word
  * is tapped). One word: a popover beside it on a laptop, a bottom sheet on a
  * phone or a short screen. "Words on this screen": a sheet.
  */

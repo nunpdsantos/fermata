@@ -25,23 +25,23 @@ export function proseHtml(text: string): string {
  * `renderTaskInstruction` turns every quoted token that names something the
  * app can show (`findQuotedQueries`) into a button reading ‘query’. Here it
  * is the same words in the same quotes — the raw token (its own quote marks)
- * never reaches the page — and, since 2026-11-19, an ordinary link to `href`,
- * the lesson page's own "Open this lesson in Fermatina" address: a task that
+ * never reaches the page — and, since 2026-11-19, an ordinary link: a task that
  * says to tap ‘C major scale’ can be tapped on the page too, scripts on or
- * off, and opens the app on that lesson, where the same words are the
- * button. Whatever the verb before it ("Type", "Tap", «Carrega em»,
+ * off, and opens the app on that task with the same words open (`href` gets
+ * the phrase's place in the task, from 0; until 30 December 2026 it opened
+ * the lesson's top). Whatever the verb before it ("Type", "Tap", «Carrega em»,
  * «Pulsa»). Quoted prose that is not a query ("the 'and' between beats")
  * stays as written, as in the app. Since 19 November 2026 the words in the
  * quotes are the app's too (`label`: utils/queryLabel.ts, the name of what
  * the token opens, in the page's language; English, symbols and anything
  * without a name keep the token's text).
  */
-export function instructionHtml(text: string, href: string, label: (query: string) => string = (query) => query): string {
+export function instructionHtml(text: string, href: (phrase: number) => string, label: (query: string) => string = (query) => query): string {
   let out = '';
   let last = 0;
-  for (const { index, length, query } of findQuotedQueries(text)) {
+  for (const [i, { index, length, query }] of findQuotedQueries(text).entries()) {
     out += esc(text.slice(last, index));
-    out += `<a class="query" href="${esc(href)}">‘${esc(label(query))}’</a>`;
+    out += `<a class="query" href="${esc(href(i))}">‘${esc(label(query))}’</a>`;
     last = index + length;
   }
   return out + esc(text.slice(last));

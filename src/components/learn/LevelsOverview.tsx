@@ -25,17 +25,13 @@ import type { TrackInfo } from '../../data/tracks';
 import { TrackSection } from './tracks/TrackCard';
 import { overviewTracks, trackContinue } from './tracks/trackOverview';
 import { MODULE_INDEX } from '../../data/moduleIndex';
-import { getModuleTitle } from '../../data/moduleIndexI18n';
+import { loadModuleIndex } from '../../data/moduleIndexI18n';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex';
 
-type ResolvedNext =
-  | { key: string; level: CurriculumLevel; unit: CurriculumUnit; module: CurriculumModule }
-  | { key: string; failed: true };
-
-/** Continue-banner content from the static index when the level can't load. */
-function fallbackNextUp(entry: ModuleIndexEntry, meta: LevelMeta) {
+/** The Continue card's lesson, from the static index: nothing has to load for it. */
+function nextUp(entry: ModuleIndexEntry, meta: LevelMeta, title: string, subtitle: string) {
   const module: CurriculumModule = {
-    id: entry.id, unitId: entry.unitId, levelId: entry.level, title: entry.title, subtitle: entry.subtitle,
+    id: entry.id, unitId: entry.unitId, levelId: entry.level, title, subtitle,
     objectives: [], concepts: [], tasks: [], prerequisites: [],
   };
   const unit: CurriculumUnit = {
@@ -74,52 +70,40 @@ export function LevelsOverview({
     [language],
   );
 
-  // Continue banner (audit W9-10 / W9-19). WHICH module comes next is decided
-  // from the static index — no download. Only that module's own level is
-  // loaded, for its translated titles (was: all nine levels, and one failed
-  // download made the banner vanish, unhandled). If the load fails (offline),
-  // the banner is built from the static index instead.
-  // A learner who came in by a track's door continues in that track while it
-  // has a lesson left (the seat's decision S-1); built from static data, so
-  // no level is downloaded for it. Otherwise (the owner) as before.
+  // The Continue card (audit W9-10 / W9-19): which lesson comes next, and its
+  // words, are in the static index, so the card stands there at once and stays
+  // as it is. Until release 53 it waited for the lesson's whole level, and a
+  // newcomer saw a "Start Your Journey" card that changed into it under the
+  // finger. A learner who came in by a track's door continues in that track
+  // while it has a lesson left (the seat's decision S-1).
   const trackNext = useMemo(() => trackContinue(profile, progress.completedModules), [profile, progress.completedModules]);
+  const nextEntry = useMemo(
+    () => (trackNext ? MODULE_INDEX.find((md) => md.id === trackNext.moduleId) : findNextModuleEntry(progress)),
+    [progress, trackNext],
+  );
   const localizedIndex = useLocalizedModuleIndex(language);
-  const trackBanner = useMemo(() => {
-    if (!trackNext) return null;
-    const entry = MODULE_INDEX.find((md) => md.id === trackNext.moduleId);
-    const meta = translatedMeta.find((l) => l.id === trackNext.track.levelId);
-    if (!entry || !meta) return null;
-    const title = (localizedIndex ? getModuleTitle(entry.id, language) : null) ?? entry.title;
-    return { ...fallbackNextUp({ ...entry, title }, meta), context: `${t(`tracks.${trackNext.track.id}.title`)} \u00b7 ${t('tracks.lesson', { n: trackNext.lesson })}` };
-  }, [trackNext, translatedMeta, localizedIndex, language, t]);
-  const nextEntry = useMemo(() => (trackNext ? undefined : findNextModuleEntry(progress)), [progress, trackNext]);
-  const nextKey = nextEntry ? `${language}:${nextEntry.id}` : null;
-  const [resolved, setResolved] = useState<ResolvedNext | null>(null);
+  // The Portuguese and Spanish titles are a small file of their own: until it
+  // is here the card keeps their place empty; if it cannot come, English.
+  const [noTitlesIn, setNoTitlesIn] = useState<ContentLanguage | null>(null);
   useEffect(() => {
-    if (!nextEntry || !nextKey) return;
-    let cancelled = false;
-    loadLevel(nextEntry.level, language)
-      .then((level) => {
-        if (cancelled) return;
-        const unit = level?.units.find((u) => u.id === nextEntry.unitId);
-        const module = unit?.modules.find((md) => md.id === nextEntry.id);
-        setResolved(level && unit && module ? { key: nextKey, level, unit, module } : { key: nextKey, failed: true });
-      })
-      .catch(() => {
-        if (!cancelled) setResolved({ key: nextKey, failed: true });
-      });
-    // A load for a previous language / module must never land on top.
-    return () => { cancelled = true; };
-  }, [nextEntry, nextKey, language]);
-
-  const nextUp = useMemo(() => {
-    if (!nextEntry || !resolved || resolved.key !== nextKey) return undefined;
-    if ('failed' in resolved) {
-      const meta = translatedMeta.find((l) => l.id === nextEntry.level);
-      return meta ? fallbackNextUp(nextEntry, meta) : undefined;
-    }
-    return resolved;
-  }, [nextEntry, nextKey, resolved, translatedMeta]);
+    if (language === 'en') return;
+    let current = true;
+    void loadModuleIndex(language).then((index) => { if (current && !index) setNoTitlesIn(language); });
+    return () => { current = false; };
+  }, [language]);
+  const banner = useMemo(() => {
+    const meta = nextEntry && translatedMeta.find((l) => l.id === (trackNext ? trackNext.track.levelId : nextEntry.level));
+    if (!nextEntry || !meta) return null;
+    const [title, subtitle] = localizedIndex?.titles[nextEntry.id]
+      ?? (language === 'en' || localizedIndex || noTitlesIn === language ? [nextEntry.title, nextEntry.subtitle] : ['\u00a0', '']);
+    return {
+      ...nextUp(nextEntry, meta, title, subtitle),
+      context: trackNext ? `${t(`tracks.${trackNext.track.id}.title`)} \u00b7 ${t('tracks.lesson', { n: trackNext.lesson })}` : undefined,
+    };
+  }, [nextEntry, trackNext, translatedMeta, localizedIndex, noTitlesIn, language, t]);
+  // The lesson it opens is in that level's file: fetched now, so that the tap finds it here (a track's page fetches its own).
+  const nextLevel = trackNext ? undefined : nextEntry?.level;
+  useEffect(() => { if (nextLevel) loadLevel(nextLevel, language).catch(() => {}); }, [nextLevel, language]);
 
   const totalModules = translatedMeta.reduce((s, l) => s + l.moduleCount, 0);
   const totalCompleted = progress.completedModules.filter((id) => !isOptionalModuleId(id)).length;
@@ -191,63 +175,14 @@ export function LevelsOverview({
         </>
       )}
 
-      {/* Welcome banner — shown only when zero progress */}
-      {totalCompleted === 0 && !nextUp && !trackBanner && (
-        <m.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-          className="mb-6 rounded-xl px-6 py-6 text-center"
-          style={{
-            backgroundColor: `color-mix(in srgb, var(--accent) 7%, transparent)`,
-            border: `1px solid color-mix(in srgb, var(--accent) 12%, transparent)`,
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-3">
-            <path d="M9 18V5l12-2v13" />
-            <circle cx="6" cy="18" r="3" />
-            <circle cx="18" cy="16" r="3" />
-          </svg>
-          <h2 className="text-base font-bold mb-1" style={{ color: 'var(--text)' }}>
-            {t('learn.emptyTitle')}
-          </h2>
-          <p className="text-sm mb-4" style={{ color: 'var(--text-dim)' }}>
-            {t('learn.emptySubtitle')}
-          </p>
-          <button
-            onClick={() => onOpenLevel('l1')}
-            className="inline-flex items-center gap-2 min-h-(--tap) px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-150 hover:scale-[1.03]"
-            style={{
-              backgroundColor: `color-mix(in srgb, var(--accent) 12%, transparent)`,
-              color: "var(--accent-text)",
-              border: `1px solid color-mix(in srgb, var(--accent) 19%, transparent)`,
-            }}
-          >
-            {t('learn.startLevel1')}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </button>
-        </m.div>
-      )}
-
-      {/* Continue banner: the learner's track while it has a lesson left (S-1), else the levels' next module */}
-      {trackBanner && (
+      {/* The learner's track while it has a lesson left (S-1), else the levels' next lesson */}
+      {banner && (
         <ContinueBanner
-          module={trackBanner.module}
-          unit={trackBanner.unit}
-          level={trackBanner.level}
-          context={trackBanner.context}
-          onClick={() => onOpenModule(trackBanner.module.id, trackBanner.unit.id, trackBanner.level.id)}
-        />
-      )}
-      {!trackBanner && nextUp && (
-        <ContinueBanner
-          module={nextUp.module}
-          unit={nextUp.unit}
-          level={nextUp.level}
-          onClick={() => onOpenModule(nextUp.module.id, nextUp.unit.id, nextUp.level.id)}
+          module={banner.module}
+          unit={banner.unit}
+          level={banner.level}
+          context={banner.context}
+          onClick={() => onOpenModule(banner.module.id, banner.unit.id, banner.level.id)}
         />
       )}
 

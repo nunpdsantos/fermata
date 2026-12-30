@@ -92,7 +92,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
     {
       id: 'l5u15m3e1',
       type: 'multiple_choice',
-      prompt: 'What is the function of a secondary leading-tone chord (e.g., viio/V)?',
+      prompt: 'What is the function of a secondary leading-tone chord (e.g., vii°/V)?',
       config: {
         type: 'multiple_choice',
         choices: [
@@ -103,7 +103,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
         ],
       },
       hint: 'vii°/V works the same way vii° works in a key: the root is a half step below the target chord, and the diminished quality creates strong resolution drive upwards to the target.',
-      nudge: 'Think of what viio does in a key: its root is the leading tone. In viio/V, whose leading tone is that root, and which way does a leading tone want to go?',
+      nudge: 'Think of what vii° does in a key: its root is the leading tone. In vii°/V, whose leading tone is that root, and which way does a leading tone want to go?',
     },
     {
       id: 'l5u15m3e2',
@@ -123,7 +123,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
     {
       id: 'l5u15m3e3',
       type: 'multiple_choice',
-      prompt: 'In C major, what is the target chord that viio/V resolves to?',
+      prompt: 'In C major, what is the target chord that vii°/V resolves to?',
       config: {
         type: 'multiple_choice',
         choices: [

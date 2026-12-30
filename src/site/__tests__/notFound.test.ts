@@ -310,7 +310,7 @@ describe('a page that tells the reader to open Fermatina offers the way (2026-11
 });
 
 describe('a lesson\'s tasks: each quoted phrase is a link to the lesson in the app (2026-11-19, review)', () => {
-  it('every quoted phrase on every lesson page is an ordinary link to the page\'s own "open this lesson" address — none left as text', () => {
+  it('every quoted phrase on every lesson page is an ordinary link to itself in the page\'s own lesson — none left as text', () => {
     const lessons = site.pages.filter((p) => p.kind === 'lesson');
     expect(lessons).toHaveLength(408);
     let phrases = 0;
@@ -321,7 +321,8 @@ describe('a lesson\'s tasks: each quoted phrase is a link to the lesson in the a
       expect(open, p.path).toMatch(/^https:\/\/fermatina\.com\/\?lesson=l\du\d+m\d+&lang=(en|pt|es)$/);
       for (const l of linksOf(tasks)) {
         expect(l.attrs, p.path).toMatch(/^ class="query" href="[^"]*"/);
-        expect(l.href, `${p.path} ${l.text}`).toBe(open);
+        expect(l.href.replace(/part=t\d+\.\d+&/, ''), `${p.path} ${l.text}`).toBe(open);
+        expect(l.href, `${p.path} ${l.text}`).toMatch(/&part=t\d+\.\d+&/);
         expect(l.text, p.path).toMatch(/^‘[^‘’]+’$/);
         phrases++;
       }
@@ -331,7 +332,7 @@ describe('a lesson\'s tasks: each quoted phrase is a link to the lesson in the a
     expect(expected, 'the lessons have quoted phrases (known positive)').toBeGreaterThan(1000);
     expect(phrases).toBe(expected);
     const major = site.pages.find((p) => p.path === '/en/lessons/the-major-scale/')!.html;
-    expect(major).toContain('<a class="query" href="https://fermatina.com/?lesson=l1u3m1&amp;lang=en"');
+    expect(major).toContain('<a class="query" href="https://fermatina.com/?lesson=l1u3m1&amp;part=t1.1&amp;lang=en"');
   });
 });
 
@@ -371,14 +372,19 @@ describe('the build\'s whole-output check holds both (2026-11-19): each rule wit
       expect((html.match(new RegExp(from.replace(/[?&.]/g, '\\$&'), 'g')) ?? []).length, `${path}: links to move`).toBeGreaterThan(2);
       pages.set(path, next);
     };
-    swapAll(MAJOR.en, 'lesson=l1u3m1&amp;lang=en', 'lesson=l1u3m2&amp;lang=en');
-    swapAll('/pt/licoes/a-escala-maior/', 'lesson=l1u3m1&amp;lang=pt', 'lesson=l1u3m1&amp;lang=es');
+    swapAll(MAJOR.en, 'lesson=l1u3m1&amp;', 'lesson=l1u3m2&amp;');
+    const pt = '/pt/licoes/a-escala-maior/';
+    pages.set(pt, pages.get(pt)!.replace(/(lesson=l1u3m1&amp;(?:part=[^&"]*&amp;)?lang=)pt/g, '$1es'));
     // And a lesson page with one button only (its foot's taken out).
     const one = pages.get('/es/lecciones/la-escala-mayor/')!;
     const last = one.lastIndexOf('<p class="open">');
     pages.set('/es/lecciones/la-escala-mayor/', one.slice(0, last) + one.slice(one.indexOf('</p>', last) + '</p>'.length));
     const found = checkSite(files(pages), { lessons: 136, slugs: registry as SlugRegistry }).problems.sort();
-    expect(found).toEqual([
+    // The two buttons are one address; an explanation and a phrase have their own, each named as well.
+    const each = found.filter((p) => /&part=/.test(p));
+    expect(each.filter((p) => p.startsWith('/en/')).length).toBeGreaterThan(3);
+    expect(each.filter((p) => p.startsWith('/pt/')).length).toBeGreaterThan(3);
+    expect(found.filter((p) => !each.includes(p))).toEqual([
       expect.stringMatching(/^\/en\/lessons\/the-major-scale\/: \d+ link\(s\) open the app on https:\/\/fermatina\.com\/\?lesson=l1u3m2&lang=en, not on this page's lesson https:\/\/fermatina\.com\/\?lesson=l1u3m1&lang=en$/),
       '/es/lecciones/la-escala-mayor/: 1 "Open this lesson" button(s): exactly two, at the top and at the foot of the lesson',
       expect.stringMatching(/^\/pt\/licoes\/a-escala-maior\/: \d+ link\(s\) open the app on https:\/\/fermatina\.com\/\?lesson=l1u3m1&lang=es, not on this page's lesson https:\/\/fermatina\.com\/\?lesson=l1u3m1&lang=pt$/),
@@ -388,7 +394,7 @@ describe('the build\'s whole-output check holds both (2026-11-19): each rule wit
   it('a task\'s phrase left as text, linking to another lesson, or not an ordinary link', () => {
     const pages = realPages();
     swap(pages, MAJOR.en, /<a class="query" href="[^"]*">(‘C major scale’)<\/a>/, '<span class="query">$1</span>');
-    swap(pages, MAJOR.es, /(<a class="query" href=")[^"]*(")/, `$1${open('es', 'l1u3m2').replace('&', '&amp;')}$2`);
+    swap(pages, MAJOR.es, /(<a class="query" href="[^"]*)l1u3m1/, '$1l1u3m2');
     swap(pages, '/pt/licoes/a-escala-maior/', /<a class="query" (href="[^"]*")>/, '<a class="query" $1 target="_blank">');
     // A phrase left as text with no mark at all, and a mark outside the task list.
     swap(pages, '/en/lessons/the-staff-and-clefs/', /<a class="query" href="[^"]*">(‘[^’]*’)<\/a>/, '$1');
@@ -397,8 +403,16 @@ describe('the build\'s whole-output check holds both (2026-11-19): each rule wit
       expect.stringMatching(/^\/en\/lessons\/the-major-scale\/: a task's quoted phrase is not an ordinary link to this lesson in the app: <span class="query">‘C major scale’$/),
       expect.stringMatching(/^\/en\/lessons\/the-staff-and-clefs\/: a task's quoted phrase is not an ordinary link to this lesson in the app: ‘[^’]+’$/),
       `/es/lecciones/escala-menor-natural/: a quoted phrase's mark outside the task list`,
-      `/es/lecciones/la-escala-mayor/: 1 link(s) open the app on ${open('es', 'l1u3m2')}, not on this page's lesson ${open('es', 'l1u3m1')}`,
+      `/es/lecciones/la-escala-mayor/: 1 link(s) open the app on ${open('es', 'l1u3m2').replace('&', '&part=t1.1&')}, not on this page's lesson ${open('es', 'l1u3m1')}`,
       expect.stringMatching(/^\/pt\/licoes\/a-escala-maior\/: a task's quoted phrase is not an ordinary link to this lesson in the app: <a class="query" href="[^"]*" target="_blank">‘[^’]+’$/),
+    ]);
+    // A phrase and an explanation that open another part of the lesson than their own.
+    const parts = realPages();
+    swap(parts, MAJOR.en, 'part=t1.1&amp;', 'part=t2.1&amp;');
+    swap(parts, MAJOR.en, 'part=1&amp;', 'part=2&amp;');
+    expect(checkSite(files(parts), { lessons: 136, slugs: registry as SlugRegistry }).problems.sort()).toEqual([
+      expect.stringMatching(/^\/en\/lessons\/the-major-scale\/: explanation 1 opens the app on \S+part=2&lang=en, not on itself$/),
+      expect.stringMatching(/^\/en\/lessons\/the-major-scale\/: phrase 1 of task 1 opens the app on \S+part=t2\.1&lang=en, not on itself$/),
     ]);
     // The mutant of 2026-11-19 the first form of this rule let through: a span with one more attribute.
     const more = realPages();

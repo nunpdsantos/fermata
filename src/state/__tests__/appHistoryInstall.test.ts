@@ -42,6 +42,20 @@ describe('installAppHistory', () => {
     expect(h.placeToOpen('explore')).toBeUndefined();
   });
 
+  it('another view chosen while this file loaded: the view the page opened on keeps its entry, and Back returns to it', async () => {
+    window.history.replaceState(null, '');
+    const { useAppStore } = await import('../store');
+    const { noteOpenedOn } = await import('../bootView');
+    noteOpenedOn('explore');
+    useAppStore.setState({ view: 'drill' });
+    vi.stubGlobal('navigator', Object.create(navigator, { userActivation: { value: { hasBeenActive: true } } }));
+    const push = vi.spyOn(window.history, 'pushState');
+    const h = await import('../appHistory');
+    vi.unstubAllGlobals();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(h.currentEntry()).toEqual({ fm: 1, i: 1, v: 'drill', s: undefined, l: 0 });
+  });
+
   it('review 2, item 5: the entries this tab knew come back after a reload, so the app\'s own ← still goes Back to them; written only as the page is hidden, never while it is used', async () => {
     window.history.replaceState({ fm: 1, i: 3, v: 'learn', s: 'module/l1/u34/l1u34m4', l: 0 }, '');
     // What the page left as it was hidden: the track page, lessons 2, 3 and 4 by "Next lesson".

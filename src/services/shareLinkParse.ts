@@ -9,6 +9,8 @@
  *   chord  → parseChordSymbol → chordFromParsed (the search box's own reading)
  *   inst   → 'piano' | 'guitar'
  *   lesson → a module of the static lesson index (MODULE_INDEX)
+ *   part   → `3`, `t2` or `t2.1`, only beside a valid lesson; whether the
+ *            lesson has that part is for the lesson to say (ModuleView)
  *   prog   → each comma-separated symbol read as `chord` is (invalid ones
  *            left out), at most 16 (wave 2)
  *   bpm    → a whole number 50–200 (only with `prog`)
@@ -20,7 +22,7 @@ import type { Chord, Note, NaturalNote, ScaleType } from '../core/types/music.ts
 import { parseChordSymbol, chordFromParsed } from '../core/utils/chordParser.ts';
 import { SCALE_GROUPS } from '../components/navigation/keyChoice.ts';
 import { MODULE_INDEX } from '../data/moduleIndex.ts';
-import type { LearnDeepLink, InstrumentType } from '../state/storeTypes.ts';
+import type { LearnDeepLink, InstrumentType, LessonPart } from '../state/storeTypes.ts';
 import { MAX_PROG_LENGTH, MAX_SHARE_VALUE_LENGTH, type RawShareParams } from '../state/shareParams.ts';
 import { MAX_PROGRESSION_CHORDS, isTempo } from '../state/progressionSave.ts';
 import { MAX_CAPO_FRET } from '../state/capo.ts';
@@ -90,6 +92,15 @@ export function parseShareLesson(v: unknown): LearnDeepLink | null {
   if (!isText(v)) return null;
   const hit = LESSONS.get(v.trim());
   return hit ? { ...hit } : null;
+}
+
+/** `3` → the third explanation, `t2.1` → the second task with its first phrase open; counted from 1 in a link, from 0 here. */
+export function parseSharePart(v: unknown): LessonPart | null {
+  if (!isText(v)) return null;
+  const m = /^(?:([1-9]\d?)|t([1-9]\d?)(?:\.([1-9]\d?))?)$/.exec(v.trim());
+  if (!m) return null;
+  if (m[1]) return { concept: Number(m[1]) - 1 };
+  return { task: Number(m[2]) - 1, ...(m[3] ? { phrase: Number(m[3]) - 1 } : {}) };
 }
 
 /** A symbol in `prog` longer than this is not one the app writes. */
@@ -183,7 +194,10 @@ export function parseShareLink(
   const inst = parseShareInstrument(raw.inst);
   if (inst) out.inst = inst;
   const lesson = parseShareLesson(raw.lesson);
-  if (lesson) out.lesson = lesson;
+  if (lesson) {
+    const part = parseSharePart(raw.part);
+    out.lesson = part ? { ...lesson, part } : lesson;
+  }
   const prog = parseShareProgression(raw.prog) ?? parseShareProgression(typed.prog);
   if (prog) {
     out.prog = prog;

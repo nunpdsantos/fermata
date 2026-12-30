@@ -122,7 +122,11 @@ export interface LearnDeepLink {
   levelId: string;
   unitId: string;
   moduleId: string;
+  /** Where in the lesson, when a link says: an explanation, or a task with one of its phrases open (all from 0). */
+  part?: LessonPart;
 }
+
+export type LessonPart = { concept: number } | { task: number; phrase?: number };
 
 export interface NavigationSlice {
   view: ViewMode;

@@ -79,7 +79,7 @@ describe('nothing is typed: a quoted query in a task is a link the learner taps'
     es: /\bescribe\s+['"‘“«]/i,
   };
   // The verbs the locale files use for "Tap …" that do not also mean "play":
-  // PT "carrega em" (showMe.intro.chord), ES "pulsa" (learn.emptySubtitle, showMe.intro.chord).
+  // PT "carrega em" (showMe.intro.chord), ES "pulsa" (showMe.intro.chord).
   const TAP: Record<AnyLang, RegExp> = { en: /\btap\s+['"‘“«]/i, pt: /\bcarrega em\s+['"‘“«]/i, es: /\bpulsa\s+['"‘“«]/i };
   for (const lang of LANGS) {
     it(`${lang}: no task of the thirteen modules asks to type a query`, () => {

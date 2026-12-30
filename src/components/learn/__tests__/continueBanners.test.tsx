@@ -4,14 +4,14 @@
  *         (it opened the unit list, one more tap away), as the overview's does.
  *  W9-10  Opening Learn must not download all nine levels just to show the
  *         overview banner: the next module comes from the static index and
- *         only its own level is loaded (for translated titles).
- *  W9-19  If that download fails (offline), the banner still shows — from the
- *         static index — instead of silently vanishing and showing a new
- *         learner the Welcome card; a stale load (language switched mid-way)
- *         never overwrites the current one; no unhandled rejection.
+ *         only its own level is fetched, for the tap that follows.
+ *  W9-19  Offline the banner is the same; no unhandled rejection.
+ *  Release 53: it is there from the first moment, in the learner's language,
+ *         and nothing on it changes when the level arrives (a newcomer saw a
+ *         "Start Your Journey" card turn into it).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
 import type { CurriculumLevel } from '../../../core/types/curriculum';
 import { L1_UNITS } from '../../../core/constants/curriculumL1';
 
@@ -62,6 +62,7 @@ import { LevelsOverview } from '../LevelsOverview';
 import { LevelDetail } from '../LevelDetail';
 import { getDefaultProgress } from '../../../data/curriculumLoader';
 import { useAppStore } from '../../../state/store';
+import MODULE_TITLES_PT from '../../../data/moduleTitles.pt';
 
 const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });
 
@@ -129,10 +130,9 @@ describe('Learn overview Continue banner (W9-10, W9-19)', () => {
   it('a fresh learner sees the Continue banner for the first module', async () => {
     render(overview());
     expect(await screen.findByText(L1_UNITS[0].modules[0].title, undefined, { timeout: 5000 })).toBeTruthy();
-    expect(screen.queryByText(/start level 1/i)).toBeNull();
   });
 
-  it('offline: the level fails to load → the banner still shows (static index), no Welcome card, no unhandled rejection', async () => {
+  it('offline: the level fails to load → the banner still shows (static index), no unhandled rejection', async () => {
     const offline = new TypeError('Failed to fetch dynamically imported module');
     loader.loadLevel.mockRejectedValue(offline);
     loader.loadAllLevels.mockRejectedValue(offline);
@@ -140,23 +140,26 @@ describe('Learn overview Continue banner (W9-10, W9-19)', () => {
     await flush();
     expect(screen.getByText(/^continue theory$/i)).toBeTruthy();
     expect(screen.getByText(L1_UNITS[0].modules[0].title)).toBeTruthy();
-    expect(screen.queryByText(/start level 1/i)).toBeNull();
     expect(unhandled).toEqual([]);
   });
 
-  it('a stale load (language switched mid-download) never overwrites the current language', async () => {
-    let resolveStale: (l: CurriculumLevel) => void = () => {};
-    loader.loadLevel.mockImplementationOnce(() => new Promise((r) => { resolveStale = r; }));
+  it('is there at once, and stays as it is when the level arrives', async () => {
+    let arrive: (l: CurriculumLevel) => void = () => {};
+    loader.loadLevel.mockImplementation(() => new Promise((r) => { arrive = r; }));
+    const { container } = render(overview());
+    const first = container.innerHTML;
+    expect(screen.getByText(L1_UNITS[0].modules[0].title)).toBeTruthy();
+    await act(async () => { arrive(L1); });
+    expect(container.innerHTML).toBe(first);
+  });
+
+  it('in Portuguese it never shows the English title: empty until the titles are here', async () => {
     render(overview());
+    const title = () => screen.getByText(/^continue theory$/i).parentElement!.querySelector('h2')!.textContent;
+    const seen = new Set<string | null>();
     act(() => useAppStore.setState({ language: 'pt' }));
-    await screen.findByText(/^continue theory$/i, undefined, { timeout: 5000 }); // the PT load (real loader) resolved
-    const ptTitle = screen.getByText(/^continue theory$/i).parentElement!.querySelector('h2')!.textContent;
-    expect(ptTitle).toBeTruthy();
-    expect(ptTitle).not.toBe(L1_UNITS[0].modules[0].title); // known positive: the PT overlay applied
-    await act(async () => {
-      resolveStale({ ...L1, units: [{ ...L1_UNITS[0], modules: [{ ...L1_UNITS[0].modules[0], title: 'STALE ENGLISH' }] }] });
-    });
-    expect(screen.queryByText('STALE ENGLISH')).toBeNull();
-    expect(screen.getByText(/^continue theory$/i).parentElement!.querySelector('h2')!.textContent).toBe(ptTitle);
+    seen.add(title());
+    await waitFor(() => { seen.add(title()); expect(title()).toBe(MODULE_TITLES_PT.l1u1m1[0]); });
+    expect([...seen].filter((x) => x === L1_UNITS[0].modules[0].title)).toEqual([]);
   });
 });

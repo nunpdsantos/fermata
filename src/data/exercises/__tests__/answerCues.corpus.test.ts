@@ -300,9 +300,19 @@ const melodyConfigs = melodies.map(e => {
 const melodyFeatures: MelodyFeature[] = ['pitch', 'pitchClass', 'contour', 'contourBag', 'positional', 'positionalPC'];
 
 describe('melody dictation: two-sided overlap cues on the accepted main baseline', () => {
-  it('preserves all nine complete melody items exactly as on 03fc07d', () => {
-    expect(melodies).toEqual(previousMelodies);
+  it('the nine melodies people hear are those of 03fc07d', () => {
+    const heard = (list: typeof previousMelodies | typeof melodies) => list.map((e) => [e.id, (e.config as { melodyChoices: { notes: string[]; correct: boolean }[] }).melodyChoices.filter((c) => c.correct)]);
+    expect(heard(melodies)).toEqual(heard(previousMelodies));
     expect(melodyConfigs.every(c => c.melodyChoices.length === 3 && c.melodyChoices.filter(o => o.correct).length === 1)).toBe(true);
+  });
+
+  it('no melody is told by its first note: the three begin alike (six did not until release 53)', () => {
+    for (const { id, config } of melodies) {
+      const choices = (config as { melodyChoices: { notes: string[] }[] }).melodyChoices;
+      expect(new Set(choices.map((c) => c.notes[0])).size, id).toBe(1);
+      expect(new Set(choices.map((c) => c.notes.join(' '))).size, id).toBe(3);
+      expect(new Set(choices.map((c) => c.notes.length)).size, id).toBe(1);
+    }
   });
 
   it('counts repeated pitches as a multiset and abstains on all ties', () => {

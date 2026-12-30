@@ -3,11 +3,11 @@
  *
  * 60 questions changed identity only by spelling (exerciseRespellings.json,
  * proved in data/exercises/__tests__/exerciseRespellings.test.ts): the same
- * exercises, so nothing was retired and the progress store stays at version
- * 4. A production-shaped save from before the release — the frozen v2 shape
- * of guitarNotationProgress.test.ts, at today's version 4, with scores on
+ * exercises, so nothing was retired and the progress store stayed at version
+ * 4 (release 53 made it 5, for other questions). A production-shaped save from before the release — the frozen v2 shape
+ * of guitarNotationProgress.test.ts, at version 4, with scores on
  * eleven of the 60 ids across Levels 1–8 — loads with every score intact and
- * is written back byte for byte, from localStorage and from a backup file.
+ * is written back as it was, but for its version, from localStorage and from a backup file.
  *
  * A check half-done before the release on one of those questions: Learn's
  * session store resumes a check only while every saved id has the same
@@ -69,6 +69,8 @@ const progress: CurriculumProgress = {
   },
 };
 const SAVED = { state: { progress }, version: 4 };
+/** As this release writes it. */
+const WRITTEN = JSON.stringify({ ...SAVED, version: PROGRESS_STORE_VERSION });
 
 beforeEach(() => {
   localStorage.clear();
@@ -76,23 +78,23 @@ beforeEach(() => {
 });
 
 describe('a save from before the British spelling pass keeps every score', () => {
-  it('the eleven are respellings of the pass, across Levels 1–8, and none is retired: the store is still at version 4', () => {
+  it('the eleven are respellings of the pass, across Levels 1–8, and none is retired since', () => {
     for (const id of KEPT) expect(RESPELLED[moduleOf(id)]?.[id], id).toBeDefined();
     expect(new Set(KEPT.map((id) => id.slice(0, 2)))).toEqual(new Set(['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8']));
-    expect(PROGRESS_STORE_VERSION).toBe(4);
-    expect(RETIRED_EXERCISE_IDS.every((r) => r.version <= 4)).toBe(true);
+    const since = RETIRED_EXERCISE_IDS.filter((r) => r.version > 4).flatMap((r) => Object.entries(r.ids).flatMap(([m, s]) => s.split(' ').map((x) => m + x)));
+    expect(KEPT.filter((id) => since.includes(id))).toEqual([]);
   });
 
-  it('loads with every score intact, at version 4, and is written back byte for byte', async () => {
+  it('loads with every score intact, and is written back the same but for its version', async () => {
     const raw = JSON.stringify(SAVED);
     localStorage.setItem('music-theory-progress', raw);
     await useProgressStore.persist.rehydrate();
     const loaded = useProgressStore.getState().progress;
     expect(loaded).toEqual(progress); // scores, attempts, passed, completions, unlocks, exemptions, tasks, schedules
     for (const id of KEPT) expect(loaded.exerciseResults?.[moduleOf(id)]?.scores[id], id).toBe(progress.exerciseResults![moduleOf(id)].scores[id]);
-    expect(localStorage.getItem('music-theory-progress')).toBe(raw);
+    expect(localStorage.getItem('music-theory-progress')).toBe(WRITTEN);
     useProgressStore.setState({}); // any set() writes the save
-    expect(localStorage.getItem('music-theory-progress')).toBe(raw);
+    expect(localStorage.getItem('music-theory-progress')).toBe(WRITTEN);
   });
 
   it('from a backup file the same: imported, loaded and written back unchanged', async () => {
@@ -105,7 +107,7 @@ describe('a save from before the British spelling pass keeps every score', () =>
     await useProgressStore.persist.rehydrate();
     expect(useProgressStore.getState().progress).toEqual(progress);
     useProgressStore.setState({});
-    expect(localStorage.getItem('music-theory-progress')).toBe(JSON.stringify(SAVED));
+    expect(localStorage.getItem('music-theory-progress')).toBe(WRITTEN);
   });
 });
 

@@ -43,8 +43,14 @@ function initialScreen(target: LearnDeepLink | null): LearnScreen {
   const kept = place === undefined ? null : learnScreenOf(place);
   if (kept) return withSavedSection(kept);
   // A deep link (opened by its effect below as well): no other screen first, which would be written in its entry.
-  if (target) return { type: 'module', ...(lessonAt(target.moduleId) ?? target), run: false };
+  if (target) return linked(target);
   return tabScreen();
+}
+
+/** The screen a deep link names: its lesson, at the part the link asked for. */
+function linked({ part, ...target }: LearnDeepLink): LearnScreen {
+  const section = part && ('concept' in part ? `c${part.concept}` : 'tasks');
+  return { type: 'module', ...(lessonAt(target.moduleId) ?? target), run: false, ...(part && { section, part }) };
 }
 
 /** What the Learn tab opens: the lesson or review the learner was in (saved, fresh), else the overview. */
@@ -101,8 +107,8 @@ export function LearnView() {
     if (dir === 'forward') goTo('learn', learnPlace(next));
     else backTo('learn', learnPlace(next));
     setDirection(dir);
-    // The deep link a mount already opened: the same screen, kept as it is.
-    setScreen((now) => (now.type === 'module' && next.type === 'module' && now.moduleId === next.moduleId && now.run === next.run ? now : next));
+    // The deep link a mount already opened: the same screen, kept as it is (unless it asks for another part of it).
+    setScreen((now) => (now.type === 'module' && next.type === 'module' && now.moduleId === next.moduleId && now.run === next.run && (!next.part || now.part === next.part) ? now : next));
   }, []);
   // Back / Forward, and the Learn tab tapped while Learn shows (P10's class): the screen the entry names.
   useShowPlace('learn', (place, dir) => {
@@ -163,9 +169,8 @@ export function LearnView() {
   const setPendingLearnTarget = useAppStore((s) => s.setPendingLearnTarget);
   useEffect(() => {
     if (!pendingLearnTarget) return;
-    const at = lessonAt(pendingLearnTarget.moduleId) ?? pendingLearnTarget;
     setPendingLearnTarget(null);
-    queueMicrotask(() => navigate({ type: 'module', ...at, run: false }, 'forward'));
+    queueMicrotask(() => navigate(linked(pendingLearnTarget), 'forward'));
   }, [pendingLearnTarget, setPendingLearnTarget, navigate]);
 
   // Scroll to top on screen change (a lesson opened at a section scrolls
@@ -425,6 +430,7 @@ export function LearnView() {
                   onBackToLevels={goToLevels}
                   onNavigateModule={(moduleId) => goToModule(moduleId)}
                   initialSection={screen.section ?? null}
+                  part={screen.part}
                   onOpenLevel={goToLevel}
                   run={screen.run}
                   onRunChange={(run, how) => {

@@ -242,7 +242,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
     {
       id: 'l6u19m1e3',
       type: 'multiple_choice',
-      prompt: 'How many different tonic roots can a single diminished 7th chord target as a leading-tone chord (viio7)?',
+      prompt: 'How many different tonic roots can a single diminished 7th chord target as a leading-tone chord (vii°7)?',
       config: {
         type: 'multiple_choice',
         choices: [

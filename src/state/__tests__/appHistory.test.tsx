@@ -91,6 +91,23 @@ describe('entries', () => {
     expect(window.history.state).toMatchObject({ v: 'learn', s: 'level/l1' });
   });
 
+  it('a sheet opened before the view had said its screen: the Back that closes it lands on that screen, and the next Back leaves it', () => {
+    const Sheet = () => {
+      const [open, setOpen] = useState(true);
+      useBackLayer(open, () => setOpen(false));
+      return <p>{open ? 'open' : 'closed'}</p>;
+    };
+    armForTests();
+    act(() => useAppStore.getState().setView('learn')); // 1: Learn, its screen not said yet
+    const { getByText } = render(<Sheet />); // 2: the sheet over it
+    notePlace('learn', ''); // Learn arrives, under the sheet
+    expect(currentEntry()).toEqual({ fm: 1, i: 2, v: 'learn', s: '', l: 1 });
+    pop({ fm: 1, i: 1, v: 'learn', l: 0 });
+    getByText('closed');
+    expect(currentEntry()).toEqual({ fm: 1, i: 1, v: 'learn', s: '', l: 0 });
+    expect(go).not.toHaveBeenCalled(); // it went forward again, and the next Back showed nothing new
+  });
+
   it('a view writes only while it is the view on screen: one that finishes opening after Back has left it changes nothing (a lesson still loading when Back was pressed)', () => {
     armForTests();
     act(() => useAppStore.getState().setView('learn')); // entries: 0 explore, 1 learn

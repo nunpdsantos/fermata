@@ -107,7 +107,7 @@ describe('music-theory-progress (Learn)', () => {
   });
 
   it('Reset app data in one tab: the other tab\'s old progress never comes back — only its next tick lands, on empty progress', async () => {
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1', 'l1u1m2'], moduleProgress: { l1u1m3: ['t1'] } } }, version: 4 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1', 'l1u1m2'], moduleProgress: { l1u1m3: ['t1'] } } }, version: 5 }));
     const b = await progressTab();
     expect(b.useProgressStore.getState().progress.completedModules).toEqual(['l1u1m1', 'l1u1m2']);
     localStorage.removeItem(PROGRESS); // the other tab's "Reset app data"
@@ -123,10 +123,10 @@ describe('music-theory-progress (Learn)', () => {
   });
 
   it('a backup imported in one tab: the other tab\'s old progress never comes back; it shows the import', async () => {
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['old-a', 'old-b'], moduleProgress: {} } }, version: 4 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['old-a', 'old-b'], moduleProgress: {} } }, version: 5 }));
     const b = await progressTab();
     // The other tab imports a file (applyBackup writes the key) and reloads.
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['imported'], moduleProgress: {} } }, version: 4 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['imported'], moduleProgress: {} } }, version: 5 }));
     b.useProgressStore.getState().toggleTask('l1u34m1', 'l1u34m1t1'); // B never heard of it
     expect(saved(PROGRESS).state.progress.completedModules).toEqual(['imported']);
     expect(saved(PROGRESS).state.progress.moduleProgress).toEqual({ l1u34m1: ['l1u34m1t1'] });
@@ -140,7 +140,7 @@ describe('music-theory-progress (Learn)', () => {
       exerciseResults: { l4u13m1: { scores: { l4u13m1g3: 1, l4u13m1e1: 1 }, totalAttempts: 2, lastAttemptAt: 5, passed: false } } } }, version: 3 }));
     b.useProgressStore.getState().toggleTask('l1u34m1', 'l1u34m1t1');
     const s = saved(PROGRESS);
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(5);
     expect(s.state.progress.exerciseResults.l4u13m1.scores).toEqual({ l4u13m1e1: 1 });
     expect(s.state.progress.completedModules).toEqual(['l1u1m1']);
     expect(s.state.progress.moduleProgress).toEqual({ l1u1m1: ['t9'], l1u34m1: ['l1u34m1t1'] });
@@ -163,7 +163,7 @@ describe('music-theory-progress (Learn)', () => {
     a.useProgressStore.getState().toggleTask('l1u1m1', 't1');
     a.useProgressStore.getState().recordExerciseResult('l1u1m1', 'l1u1m1e1', 1);
     const { progress } = a.useProgressStore.getState();
-    expect(localStorage.getItem(PROGRESS)).toBe(JSON.stringify({ state: { progress }, version: 4 }));
+    expect(localStorage.getItem(PROGRESS)).toBe(JSON.stringify({ state: { progress }, version: 5 }));
   });
 });
 

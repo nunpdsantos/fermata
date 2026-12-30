@@ -387,11 +387,11 @@ function lessonMain(ctx: Ctx, lesson: SiteLesson): Built {
     `<li><a href="${index}#${unitAnchor(unit.id)}">${esc(unit.title)}</a></li>`,
   ].join('\n');
   const concepts = module.concepts
-    .map((c) => {
+    .map((c, i) => {
       const interactive = !!(c.tryThisQuery?.trim() || c.rhythm || c.clefs);
       return `<section class="concept">
 <h2>${esc(c.title)}</h2>
-<p class="prose">${proseHtml(c.explanation)}</p>${interactive ? `\n<p class="try">${esc(newText(lang, 'tryInApp'))} <a href="${esc(open)}">${esc(newText(lang, 'openLesson'))}</a></p>` : ''}
+<p class="prose">${proseHtml(c.explanation)}</p>${interactive ? `\n<p class="try">${esc(newText(lang, 'tryInApp'))} <a href="${esc(appUrl(lang, module.id, `${i + 1}`))}">${esc(newText(lang, 'openLesson'))}</a></p>` : ''}
 </section>`;
     })
     .join('\n');
@@ -411,7 +411,7 @@ ${songs.map((s) => `<li><span class="song">${esc(s.song)}</span> <span class="ar
 <h2 class="label">${esc(newText(lang, 'onInstrument'))}</h2>
 <p>${esc(newText(lang, 'tasksWhere'))}</p>
 <ul class="tasks">
-${module.tasks.map((task) => `<li>${instructionHtml(task.instruction, open, phrase)}</li>`).join('\n')}
+${module.tasks.map((task, i) => `<li>${instructionHtml(task.instruction, (k) => appUrl(lang, module.id, `t${i + 1}.${k + 1}`), phrase)}</li>`).join('\n')}
 </ul>
 </section>`
     : '';

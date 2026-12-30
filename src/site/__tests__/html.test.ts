@@ -15,14 +15,15 @@ describe('escaping', () => {
 });
 
 /** A lesson's "open in Fermatina" address, as the lesson page passes it (2026-11-19). */
-const OPEN = 'https://fermatina.com/?lesson=l1u3m1&lang=en';
-const LINK = '<a class="query" href="https://fermatina.com/?lesson=l1u3m1&amp;lang=en">';
+const OPEN = (phrase: number) => `https://fermatina.com/?lesson=l1u3m1&part=t1.${phrase + 1}&lang=en`;
+const LINK = '<a class="query" href="https://fermatina.com/?lesson=l1u3m1&amp;part=t1.1&amp;lang=en">';
+const SECOND = LINK.replace('t1.1', 't1.2');
 
 describe('a task\'s quoted queries (the lesson text\'s one markup)', () => {
-  it('become ‘query’ as the app shows them, whatever quotes the text used, each an ordinary link to the lesson in the app (2026-11-19), its address escaped', () => {
+  it('become ‘query’ as the app shows them, whatever quotes the text used, each an ordinary link to itself in the lesson (2026-11-19; the top of the lesson until 30 December 2026), its address escaped', () => {
     expect(instructionHtml("Type 'C major scale' and trace the pattern", OPEN)).toBe(`Type ${LINK}‘C major scale’</a> and trace the pattern`);
-    expect(instructionHtml("Tap 'C major scale' then 'G major scale'", OPEN)).toBe(`Tap ${LINK}‘C major scale’</a> then ${LINK}‘G major scale’</a>`);
-    expect(instructionHtml('Toca “G7” e depois «C major chord»', OPEN)).toBe(`Toca ${LINK}‘G7’</a> e depois ${LINK}‘C major chord’</a>`);
+    expect(instructionHtml("Tap 'C major scale' then 'G major scale'", OPEN)).toBe(`Tap ${LINK}‘C major scale’</a> then ${SECOND}‘G major scale’</a>`);
+    expect(instructionHtml('Toca “G7” e depois «C major chord»', OPEN)).toBe(`Toca ${LINK}‘G7’</a> e depois ${SECOND}‘C major chord’</a>`);
     expect(rawQueryTokens("Type 'C major scale' then 'G major scale'")).toEqual(["'C major scale'", "'G major scale'"]);
   });
 

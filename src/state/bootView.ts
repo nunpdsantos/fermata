@@ -129,3 +129,10 @@ export function pickBootView(search: string, lastView: ViewMode, entry?: unknown
   const kept = (entry as { v?: unknown } | null | undefined)?.v;
   return isViewMode(paramView) ? paramView : isViewMode(kept) ? kept : lastView;
 }
+
+/** The view this page opened on, for the file that keeps Back and Forward (state/appHistory.ts), which loads later. */
+let opened: ViewMode | null = null;
+export const noteOpenedOn = (v: ViewMode) => {
+  opened = v;
+};
+export const openedOn = () => opened;

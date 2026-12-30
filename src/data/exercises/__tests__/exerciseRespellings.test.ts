@@ -6,7 +6,7 @@
  * exercise. 60 questions changed identity in the pass only because their
  * words are spelt the British way now ("What defines compound meter?" →
  * "… metre?"): the same exercises, so their scores are KEPT — no version was
- * added to retiredExerciseIds.ts, the progress store stays at version 4.
+ * added to retiredExerciseIds.ts, the progress store stayed at version 4.
  * exerciseRespellings.json records, per date, each such id with the
  * fingerprint it had before (`npm run progress:retire -- --respelled`).
  *
@@ -24,7 +24,6 @@ import { treeItems, fingerprint } from './exerciseFingerprints';
 import { americanOriginal, americanSpelling, britishSpots } from './respelling';
 import { generateAllForLevel } from '../exerciseGenerator';
 import { enExercisesFor, enTemplatesFor } from '../../../i18n/content/__tests__/overlayEntries';
-import { PROGRESS_STORE_VERSION } from '../../../state/progressStore';
 import { RETIRED_EXERCISE_IDS } from '../../../state/retiredExerciseIds';
 
 type Entry = { progressVersion: number; ids: Record<string, Record<string, string>> };
@@ -56,7 +55,7 @@ describe('respelled exercises keep their scores (British pass, 19 November 2026)
     expect(failures).toEqual([]);
   });
 
-  it('2026-11-19: exactly the 60 ids of the pass, by level 1 / 5 / 7 / 4 / 11 / 10 / 16 / 6 / 0, none retired, the progress version still 4', () => {
+  it('2026-11-19: exactly the 60 ids of the pass, by level 1 / 5 / 7 / 4 / 11 / 10 / 16 / 6 / 0; one was changed for real in release 53, and retired then', () => {
     const entry = ENTRIES['2026-11-19'];
     const ids = idsOf(entry);
     expect(ids.length).toBe(60);
@@ -66,11 +65,9 @@ describe('respelled exercises keep their scores (British pass, 19 November 2026)
     expect(Object.keys(entry.ids).length).toBe(30);
     for (const [m, list] of Object.entries(entry.ids)) for (const id of Object.keys(list)) expect(id.startsWith(m), id).toBe(true);
     expect(entry.progressVersion).toBe(4);
-    expect(PROGRESS_STORE_VERSION).toBe(4);
     // No retirement since the version the respelling was made under (v2 / v3 retired older
     // exercises under some of these ids; the scores saved since are the current exercise's).
-    expect(Math.max(...RETIRED_EXERCISE_IDS.map((r) => r.version))).toBe(4);
-    expect(ids.filter((id) => retiredAfter(entry.progressVersion).has(id))).toEqual([]);
+    expect(ids.filter((id) => retiredAfter(entry.progressVersion).has(id))).toEqual(['l5u15m3e1']);
   });
 
   it('the proof tells spelling from wording: a planted non-spelling change, a planted wrong fingerprint and an unrespelled item all fail', () => {

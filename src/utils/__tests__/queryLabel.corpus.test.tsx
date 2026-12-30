@@ -139,7 +139,7 @@ describe('task phrases in the learner\'s language', () => {
         const site = queryLabel(p.query, { lang, t: (k) => appText(lang, k) });
         expect(site, `${p.task} ${lang}`).toBe(queryLabel(p.query, appNames(lang)));
       }
-      const html = instructionHtml("Carrega em 'C major scale' e depois em 'Cmaj7'", '/x', (q) => queryLabel(q, { lang, t: (k) => appText(lang, k) }));
+      const html = instructionHtml("Carrega em 'C major scale' e depois em 'Cmaj7'", () => '/x', (q) => queryLabel(q, { lang, t: (k) => appText(lang, k) }));
       expect(html).toContain(lang === 'pt' ? '‘C maior’' : '‘C mayor’');
       expect(html).toContain('‘Cmaj7’');
       expect(html).not.toContain('major');

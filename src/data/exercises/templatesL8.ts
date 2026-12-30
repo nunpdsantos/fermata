@@ -256,7 +256,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about pitch-class sets is true?',
-        hintTemplate: 'Pitch classes: C=0 through B=11. A pitch-class set lists unique PCs in ascending order. Normal order (also called normal form) puts them in the most compact arrangement.',
+        hintTemplate: 'Pitch classes: C=0 to B=11. A pitch-class set lists unique PCs in ascending order. Normal order (also called normal form) puts them in the most compact arrangement.',
         params: {
           choiceSets: [
             [

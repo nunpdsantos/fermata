@@ -86,6 +86,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useAppStore } from './store';
 import type { AppState, ViewMode } from './storeTypes';
+import { openedOn } from './bootView';
 import { HISTORY_RECORD_KEY, recordForgotten } from './savedPlace';
 import { useToastStore } from './toastStore';
 import i18n from '../i18n/index';
@@ -126,6 +127,8 @@ export function isHistoryEntry(v: unknown): v is HistoryEntry {
 
 let cur: HistoryEntry = { fm: 1, i: 0, v: 'explore', l: 0 };
 let armed = false;
+/** Back or Forward has been used in this document: from then on only a new activation counts (see `arm`). */
+let travelled = false;
 let restoring = false;
 /** The index a traversal of our own is going to (a layer closed with no entry of its own, the app's own way back). */
 let expecting: number | null = null;
@@ -341,7 +344,31 @@ export function notePlace(v: ViewMode, s: string): void {
     return;
   }
   if (cur.v !== v || cur.s === s) return;
+  // A menu or sheet opened before the view had said its screen covers entries
+  // that have none either: they show this one too (until 30 December 2026 the
+  // Back that closed it landed on an entry that showed nothing new, and one
+  // more was needed).
+  if (cur.s === undefined) {
+    for (let j = cur.i - 1; j >= cur.i - cur.l; j--) {
+      const k = known.get(j);
+      if (!k || k.v !== v || k.s !== undefined) break;
+      known.set(j, { v, s });
+    }
+  }
   write({ ...cur, s }, false);
+}
+
+/** An entry met again, with the screen its view named after it was written (`notePlace`). */
+function named(e: HistoryEntry): HistoryEntry {
+  const k = known.get(e.i);
+  if (e.s !== undefined || !k || k.v !== e.v || k.s === undefined) return e;
+  const to = { ...e, s: k.s };
+  try {
+    window.history.replaceState(to, '');
+  } catch {
+    // A browser that refuses: known here all the same.
+  }
+  return to;
 }
 
 /**
@@ -570,11 +597,12 @@ function adoptForeign(): void {
 
 function onPopState(e: PopStateEvent): void {
   armed = false;
+  travelled = true;
   if (!isHistoryEntry(e.state)) {
     adoptForeign();
     return;
   }
-  const to = e.state;
+  const to = named(e.state);
   const from = cur;
   known.set(to.i, { v: to.v, s: to.s });
   if (expecting !== null && to.i === expecting) {
@@ -696,7 +724,8 @@ const NOT_ACTIVATING = new Set(['Escape', 'Shift', 'Control', 'Alt', 'AltGraph',
  * less: an entry pushed without an activation makes Chromium skip the whole
  * document, per the note cited above): no modifier key alone, no key with
  * Ctrl / Alt / Meta (the browser's shortcuts, Back among them), and no
- * touchend (it also ends a scroll; a tap's pointerup is enough).
+ * touchend (it also ends a scroll; a tap's pointerup is enough). What the
+ * browser itself says it counted is added by `arm`.
  */
 export function activates(e: { isTrusted: boolean; type: string; key?: string; ctrlKey?: boolean; altKey?: boolean; metaKey?: boolean; pointerType?: string }): boolean {
   if (!e.isTrusted) return false;
@@ -705,13 +734,23 @@ export function activates(e: { isTrusted: boolean; type: string; key?: string; c
   return e.type === 'pointerup' && e.pointerType !== 'mouse';
 }
 
+/**
+ * Cmd / Ctrl+K as the very first input: Chromium counts it (tried on 30
+ * December 2026), and `navigator.userActivation` says so. It says it once for
+ * the whole page, so it is asked only until Back or Forward, after which only
+ * a new activation counts.
+ */
+const counted = () => !travelled && navigator.userActivation?.hasBeenActive === true;
+
 function arm(e: Event): void {
-  if (activates(e as Event & { key?: string; pointerType?: string })) armed = true;
+  if (activates(e as Event & { key?: string; pointerType?: string }) || (e.isTrusted && counted())) armed = true;
 }
 
 /** Back from another site into a page the browser kept whole (the back/forward cache: MDN, Window: pageshow event, `persisted`): a traversal, as above. A normal load arms nothing. */
 export function onPageShow(e: PageTransitionEvent): void {
-  if (e.persisted) armed = false;
+  if (!e.persisted) return;
+  armed = false;
+  travelled = true;
 }
 
 let installed = false;
@@ -720,7 +759,9 @@ let installed = false;
 export function installAppHistory(): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
-  const view = useAppStore.getState().view;
+  const now = useAppStore.getState().view;
+  // The view the page opened on: another may have been chosen while this file loaded.
+  const view = openedOn() ?? now;
   const kept = isHistoryEntry(window.history.state) ? window.history.state : null;
   // A reload (or a return to an entry of this tab): the boot view came from
   // it (pickBootView); the view opens the screen it names as it mounts.
@@ -748,12 +789,17 @@ export function installAppHistory(): void {
     if (prev.view === 'explore' && state.view !== 'explore' && !restoring) noteExploreLeft(cur.i, prev);
     goTo(state.view, state.view === 'learn' && deep ? `module/${target.levelId}/${target.unitId}/${target.moduleId}` : undefined);
   });
+  if (now !== view) {
+    armed = counted();
+    goTo(now, undefined);
+  }
 }
 
 /** Test seam: forget everything (jsdom keeps one history for a whole file). */
 export function resetAppHistoryForTests(): void {
   cur = { fm: 1, i: 0, v: useAppStore.getState().view, l: 0 };
   armed = false;
+  travelled = false;
   restoring = false;
   expecting = null;
   passing = null;
