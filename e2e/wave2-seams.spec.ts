@@ -306,7 +306,7 @@ function ownerStores(): Record<string, string> {
       moduleProgress: { l2u5m2: ['t1'] },
       exerciseResults: Object.fromEntries(done.map((id) => [id, { scores: {}, totalAttempts: 2, lastAttemptAt: 1793500000000, passed: true }])),
       reviewSchedules: Object.fromEntries(done.map((id, i) => [id, { completedAt: 1790000000000 + i, nextReviewAt: FAR, intervalLevel: 3, reviewCount: 3, lastReviewedAt: 1793000000000 }])),
-    } }, version: 4 }),
+    } }, version: 5 }),
     'fermata-drill-v1': asSaved('src/state/__tests__/fixtures/drill-v3-before-reading.json'),
     'fermata-fingering-v1': JSON.stringify({ state: { overrides: {}, labelMode: 'degree' }, version: 1 }),
     'fermata-learn-session-v1': JSON.stringify({ state: { screen: null, check: null }, version: 1 }),
@@ -395,7 +395,8 @@ for (const v of [PHONE, LAPTOP]) {
     // The overview, below its new heading: the same words. (The review queue counts months from
     // today, so the number falls as they pass: the words are compared, not the count.)
     const undated = (words: string[]) => words.map((x) => x.replace(/daqui a \d+ meses/, 'daqui a N meses'));
-    const renamed = (words: string[]) => words.map((x) => (x === 'Continuar' ? 'Continuar a teoria' : x === 'Aprender' ? 'Teoria' : x));
+    // (Since release 53 the card that goes on is there at once, from the static index: it no longer names the unit.)
+    const renamed = (words: string[]) => words.map((x) => (x === 'Continuar' ? 'Continuar a teoria' : x === 'Aprender' ? 'Teoria' : x.replace('Nível 2 · Escalas menores e relações entre tonalidades · ', 'Nível 2 · ')));
     expect(undated(seen.learn)).toEqual([
       '‹', 'Voltar', 'Biblioteca de teoria', 'Lições para ler a par do curso, por qualquer ordem. Contam-se à parte.', '13 de 118 lições principais de teoria',
       ...undated(renamed(main.learn.slice(3))),
