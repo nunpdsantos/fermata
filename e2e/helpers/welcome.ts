@@ -2,15 +2,14 @@ import type { BrowserContext } from '@playwright/test';
 
 /**
  * The first-visit gate (src/state/welcomeGate.ts) shows a browser with nothing
- * saved the start screen (wave 1; a welcome sheet before it), IN PLACE of the
- * app. Specs that start from empty storage test something else, so both
- * Playwright configs seed its "seen" flag through
+ * saved the welcome, IN PLACE of the app. Specs that start from empty storage
+ * test something else, so both Playwright configs seed its "seen" flag through
  * `storageState` (it reaches the `page` fixture AND every
  * `browser.newContext()` in a test — Playwright applies config `use` options
  * to those too). A spec that loads the app from ANOTHER origin (the deploy
  * proxies in pwa.spec / update-robustness.spec) seeds it with
- * `seedWelcomeSeen(context)`. e2e/start-screen.spec.ts empties storage to
- * test the start screen itself.
+ * `seedWelcomeSeen(context)`; one about the first visit itself starts from
+ * `EMPTY_BROWSER` (the studio-*.spec.ts files have `visit`, helpers/studioLessons.ts).
  */
 export const WELCOME_KEY = 'fermata-welcome-v1';
 export const WELCOME_SEEN = 'seen';
@@ -32,31 +31,13 @@ export const WELCOME_SEEN = 'seen';
 export const SETTINGS_KEY = 'music-theory-app';
 export const LEGACY_NECK_SAVE = JSON.stringify({ state: {}, version: 6 });
 
-/**
- * Studio is what a new browser opens (December 2026). A spec about Classic's
- * screens that starts from empty storage says so: `CLASSIC_ONLY` in place of
- * an empty storageState, `classicEntry` beside a saved state's own entries,
- * and `CLASSIC_EDITION` again after a `localStorage.clear()`. The key is not
- * app data to the first-visit gate, so such a visit is still a first one.
- */
-export const CLASSIC_EDITION = ['fermatina.edition', 'classic-kept'] as const;
-export const classicEntry = { name: CLASSIC_EDITION[0], value: CLASSIC_EDITION[1] };
-const ORIGINS = [
-  `http://localhost:${process.env.PW_PORT ?? 5173}`,
-  `http://localhost:${process.env.PW_PREVIEW_PORT ?? 4173}`,
-  'https://fermata-music.vercel.app',
-  'https://fermatina.com',
-];
-export const CLASSIC_ONLY = {
-  cookies: [],
-  origins: ORIGINS.map((origin) => ({ origin, localStorage: [classicEntry] })),
-};
+/** A browser that has never opened Fermatina, in place of the configs' seeded one. */
+export const EMPTY_BROWSER = { cookies: [], origins: [] };
 
 export function welcomeSeenState(origin: string) {
   return {
     cookies: [],
     origins: [{ origin, localStorage: [
-      { name: 'fermatina.edition', value: 'classic-kept' },
       { name: WELCOME_KEY, value: WELCOME_SEEN },
       { name: SETTINGS_KEY, value: LEGACY_NECK_SAVE },
     ] }],
@@ -67,7 +48,6 @@ export function welcomeSeenState(origin: string) {
 export async function seedWelcomeSeen(context: BrowserContext): Promise<void> {
   await context.addInitScript(([key, value, settingsKey, settings]) => {
     try {
-      if (!localStorage.getItem('fermatina.edition')) localStorage.setItem('fermatina.edition', 'classic-kept');
       if (localStorage.getItem(key) === null) {
         localStorage.setItem(key, value);
         // First load on this origin: the old neck, as for the config's

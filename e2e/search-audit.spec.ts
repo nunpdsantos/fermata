@@ -1,6 +1,7 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { seededBrowser, LAPTOP, PHONE, settle, type Lang, type View } from './helpers/wave1';
+import { DRAWN_UP, goTo } from './helpers/places';
 
 /**
  * Search and sharing, the audit of 18 November 2026 (stream B), as the
@@ -9,15 +10,15 @@ import { seededBrowser, LAPTOP, PHONE, settle, type Lang, type View } from './he
  *      AND scale), also from D dorian and with "key of G" alone;
  *  A3  Spanish "Do7" offers C7 first and D°7 second; "Sol7" opens G7;
  *      Portuguese "Ré7" opens D7; English "Do7" keeps D°7 first;
- *  A4  in a Drill session and in a Learn check, choosing "Dm7" opens Explore
- *      with D minor 7; the Drill / Learn tab brings back the same question;
+ *  A4  in a Quiz session and in a theory lesson's check, choosing "Dm7" opens
+ *      Explore with D minor 7; going back brings the same question;
  *  A13 results are named in the learner's language (PT «escala de Ré maior»
  *      → "D maior", with Dó-Ré-Mi "D (Ré) maior");
  *  A14 the arrows keep the selected result inside the list's visible box
  *      (only the list scrolls) and point the input's aria-activedescendant at it;
  *  Q14 the dialog's magnifier is an SVG, not the 🔎 emoji;
- *  A6  "Copy link" on C major in first inversion carries it; the link opens in
- *      first inversion with E the lowest tone.
+ *  A6  a link with an inversion opens in it, E the lowest tone (what Explore's
+ *      own link carries: share-links.spec.ts).
  *
  * Rows are read as listbox options, and also as the base commit's buttons, so
  * this spec ran against 6de6c0e first and showed each fault there.
@@ -60,26 +61,35 @@ async function chooseRow(dialog: Locator, text: RegExp) {
   await expect(dialog).toHaveCount(0);
 }
 
-const summaryKey = (page: Page) => page.getByTestId('summary-key');
-const chordHeading = (page: Page) => page.getByTestId('chord-detail').locator('h3');
+/** What Explore shows: its title. */
+const title = (page: Page) => page.getByTestId('studio-title');
+/** The notes chosen on its instrument, lowest first. */
+const chosen = (page: Page) => page.locator('.ft-board [data-chosen]').evaluateAll((all) => all.map((x) => Number((x as HTMLElement).dataset.midi)).sort((a, b) => a - b));
+
+/** A session of the Quiz for somebody with no lesson done: the topics are their own choice. */
+async function startQuiz(page: Page) {
+  const panel = page.locator('#drill-panel');
+  await panel.getByRole('button', { name: 'Choose topics myself' }).click();
+  await panel.getByRole('button', { name: 'Start' }).click();
+}
 
 test.describe('A2: a key search applies its root and its scale', () => {
   test('A minor, then "key of G major": G major; from D dorian "key of G": G major', async ({ browser }) => {
     const { context, page } = await open(browser, LAPTOP, 'en');
     let dialog = await search(page, 'key of A minor');
     await chooseRow(dialog, /Key$/);
-    await expect(summaryKey(page)).toHaveText('A Natural Minor');
+    await expect(title(page)).toHaveText(/^A natural minor/);
     dialog = await search(page, 'key of G major');
     await chooseRow(dialog, /Key$/);
-    await expect(summaryKey(page)).toHaveText('G Major');
-    await expect(page.getByTestId('scale-picker')).toHaveValue('major');
-
-    await page.getByTestId('scale-picker').selectOption('dorian');
-    await expect(summaryKey(page)).toHaveText(/ Dorian$/);
-    dialog = await search(page, 'key of G');
-    await chooseRow(dialog, /Key$/);
-    await expect(summaryKey(page)).toHaveText('G Major');
+    await expect(title(page)).toHaveText(/^G major/);
     await context.close();
+
+    const dorian = await open(browser, LAPTOP, 'en', {}, { path: '/?key=D&scale=dorian' });
+    await expect(title(dorian.page)).toHaveText(/^D Dorian/);
+    dialog = await search(dorian.page, 'key of G');
+    await chooseRow(dialog, /Key$/);
+    await expect(title(dorian.page)).toHaveText(/^G major/);
+    await dorian.context.close();
   });
 });
 
@@ -90,11 +100,11 @@ test.describe('A3 + A13: solfège chords, named in the learner\'s language', () 
     const texts = await rowTexts(dialog);
     expect(texts.slice(0, 2)).toEqual(['C Séptima de dominanteAcorde', 'D Séptima disminuidaAcorde']);
     await chooseRow(dialog, /^C Séptima de dominante/);
-    await expect(chordHeading(page)).toHaveText(/^CSéptima de dominante$/);
+    await expect(title(page)).toHaveText(/^C7/);
     dialog = await search(page, 'Sol7');
     expect((await rowTexts(dialog))[0]).toBe('G Séptima de dominanteAcorde');
     await chooseRow(dialog, /^G Séptima de dominante/);
-    await expect(chordHeading(page)).toHaveText(/^GSéptima de dominante$/);
+    await expect(title(page)).toHaveText(/^G7/);
     await context.close();
   });
 
@@ -103,18 +113,18 @@ test.describe('A3 + A13: solfège chords, named in the learner\'s language', () 
     let dialog = await search(page, 'Ré7');
     expect((await rowTexts(dialog))[0]).toBe('D Sétima da dominanteAcorde');
     await chooseRow(dialog, /^D Sétima da dominante/);
-    await expect(chordHeading(page)).toHaveText(/^DSétima da dominante$/);
+    await expect(title(page)).toHaveText(/^D7/);
     dialog = await search(page, 'escala de Ré maior');
     expect((await rowTexts(dialog))[0]).toBe('D maiorEscala');
     await chooseRow(dialog, /^D maior/);
-    await expect(summaryKey(page)).toHaveText('D maior');
+    await expect(title(page)).toHaveText(/^D maior/);
     await context.close();
 
     const sol = await open(browser, LAPTOP, 'pt', { showSolfege: true });
     dialog = await search(sol.page, 'escala de Ré maior');
     expect((await rowTexts(dialog))[0]).toBe('D (Ré) maiorEscala');
     await chooseRow(dialog, /^D \(Ré\) maior/);
-    await expect(summaryKey(sol.page)).toHaveText('D (Ré) maior');
+    await expect(title(sol.page)).toHaveText(/^D \(Ré\) maior/);
     await sol.context.close();
   });
 
@@ -126,11 +136,11 @@ test.describe('A3 + A13: solfège chords, named in the learner\'s language', () 
   });
 });
 
-test.describe('A4: a chord chosen in Drill or Learn opens Explore, and the place is kept', () => {
-  test('Drill, mid-session: "Dm7" → Explore with D minor 7; the Drill tab brings back the same question', async ({ browser }) => {
+test.describe('A4: a chord chosen in the Quiz or in a theory lesson opens Explore, and the place is kept', () => {
+  test('the Quiz, mid-session: "Dm7" → Explore with D minor 7; the Quiz brings back the same question', async ({ browser }) => {
     const { context, page } = await open(browser, LAPTOP, 'en', { lastView: 'drill' });
     const panel = page.locator('#drill-panel');
-    await panel.getByRole('button', { name: 'Start' }).click();
+    await startQuiz(page);
     const answers = panel.getByTestId('drill-answers');
     await expect(answers).toBeVisible({ timeout: 15_000 });
     // One answer, so the session is under way (work in progress).
@@ -145,16 +155,15 @@ test.describe('A4: a chord chosen in Drill or Learn opens Explore, and the place
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
-    await expect(chordHeading(page)).toContainText('Minor 7th');
-    await expect(chordHeading(page)).toHaveText(/^D/);
+    await expect(title(page)).toHaveText(/^Dm7/);
 
-    await page.getByRole('tab', { name: 'Drill' }).click();
+    await goTo(page, 'drill');
     await expect(panel.locator('.drill-question-prompt')).toHaveText(before!);
     await expect(panel.locator('.drill-question-header')).toHaveText(header!);
     await context.close();
   });
 
-  test('Learn, in a check: "Dm7" → Explore with D minor 7; the Learn tab brings back the same question', async ({ browser }) => {
+  test('a theory lesson, in a check: "Dm7" → Explore with D minor 7; the theory lessons bring back the same question', async ({ browser }) => {
     const { context, page } = await open(browser, LAPTOP, 'en', { lastView: 'learn' });
     let dialog = await search(page, 'The Major Scale');
     await chooseRow(dialog, /^The Major Scale/);
@@ -170,9 +179,9 @@ test.describe('A4: a chord chosen in Drill or Learn opens Explore, and the place
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);
     await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
-    await expect(chordHeading(page)).toContainText('Minor 7th');
+    await expect(title(page)).toHaveText(/^Dm7/);
 
-    await page.getByRole('tab', { name: 'Learn' }).click();
+    await goTo(page, 'learn');
     await expect(page.getByTestId('focused-check')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('check-position')).toHaveText(position!);
     await expect(page.getByTestId('check-prompt')).toHaveText(prompt!);
@@ -222,32 +231,19 @@ test.describe('A14 + Q14: the list as a screen reader and a keyboard meet it', (
 });
 
 test.describe('A6: a shared link carries the inversion', () => {
-  test('C major, first inversion → "Copy link" → the link opens in first inversion, E lowest', async ({ browser, baseURL }) => {
-    const { context, page } = await open(browser, LAPTOP, 'en', {}, { permissions: ['clipboard-read', 'clipboard-write'] });
-    const dialog = await search(page, 'C');
-    await chooseRow(dialog, /^C Major/);
-    await page.getByRole('radio', { name: '1st Inv' }).click();
-    await page.getByTestId('explore-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Copy link' }).click();
-    const link = await page.evaluate(() => navigator.clipboard.readText());
-    expect(link).toBe(`${baseURL}/?key=C&scale=major&chord=C&inst=piano&inv=1`);
+  test('a link with the first inversion opens in it, E the lowest tone; the address is clean', async ({ browser }) => {
+    const { context, page } = await open(browser, LAPTOP, 'en', {}, { path: '/?key=C&scale=major&chord=C&inst=piano&inv=1' });
+    await expect(page.locator('.ft-variants')).toContainText('First inversion', { timeout: 15_000 });
+    expect(await chosen(page)).toEqual([64, 67, 72]);
+    expect(new URL(page.url()).search).toBe('');
     await context.close();
-
-    const other = await open(browser, LAPTOP, 'en', {}, { path: new URL(link).pathname + new URL(link).search });
-    await expect(other.page.getByRole('radio', { name: '1st Inv' })).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
-    const tones = other.page.getByTestId('chord-detail').getByRole('group', { name: 'Notes' }).getByRole('button');
-    await expect(tones.first()).toHaveText(/^E/);
-    // What ▶ Chord sounds (E lowest) is proved on the panel itself, through
-    // the audio engine: shareLinkInversion.test.tsx; heard == lit:
-    // chordPlaySound.test.tsx.
-    expect(new URL(other.page.url()).search).toBe('');
-    await other.context.close();
   });
 
   test('an old link (no inv) opens in root position; a malformed inv is ignored', async ({ browser }) => {
     for (const path of ['/?key=C&scale=major&chord=C&inst=piano', '/?key=C&scale=major&chord=C&inst=piano&inv=banana', '/?chord=C&inv=7']) {
       const { context, page } = await open(browser, LAPTOP, 'en', {}, { path });
-      await expect(page.getByRole('radio', { name: 'Root' })).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
+      await expect(page.locator('.ft-variants')).toContainText('Root position', { timeout: 15_000 });
+      expect(await chosen(page)).toEqual([60, 64, 67]);
       await context.close();
     }
   });
@@ -281,19 +277,16 @@ test.describe('review of b94d761', () => {
     await context.close();
   });
 
-  test('item 7: "C/E" opens C major in 1st inversion, E the lowest tone; Copy link carries it', async ({ browser, baseURL }) => {
-    const { context, page } = await open(browser, LAPTOP, 'en', {}, { permissions: ['clipboard-read', 'clipboard-write'] });
+  test('item 7: "C/E" opens C major in 1st inversion, E the lowest tone', async ({ browser }) => {
+    const { context, page } = await open(browser, LAPTOP, 'en');
     const dialog = await search(page, 'C/E');
     await chooseRow(dialog, /^C Major\/E/);
-    await expect(page.getByRole('radio', { name: '1st Inv' })).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByTestId('chord-detail').getByRole('group', { name: 'Notes' }).getByRole('button').first()).toHaveText(/^E/);
-    await page.getByTestId('explore-menu').getByRole('button').first().click();
-    await page.getByRole('menuitem', { name: 'Copy link' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL}/?key=C&scale=major&chord=C&inst=piano&inv=1`);
+    await expect(page.locator('.ft-variants')).toContainText('First inversion');
+    expect(await chosen(page)).toEqual([64, 67, 72]);
     await context.close();
   });
 
-  test('item 8: "tuner" opens the tuner, "metronome" the metronome, as the "⋯" menu does; in Drill no metronome', async ({ browser }) => {
+  test('item 8: "tuner" opens the tuner, "metronome" the metronome, as the "⋯" menu does; in the Quiz no metronome', async ({ browser }) => {
     const { context, page } = await open(browser, LAPTOP, 'en');
     let dialog = await search(page, 'tuner');
     await chooseRow(dialog, /^Tuner\s*Tool$/);
@@ -317,17 +310,17 @@ test.describe('review of b94d761', () => {
   });
 
   for (const from of ['drill', 'learn'] as const) {
-    test(`item 9: a chord chosen from ${from} leaves focus on Explore's key picker, not on <body>`, async ({ browser }) => {
+    test(`item 9: a chord chosen from ${from} leaves focus on Explore's title, not on <body>`, async ({ browser }) => {
       const { context, page } = await open(browser, LAPTOP, 'en', { lastView: from });
       if (from === 'drill') {
-        await page.locator('#drill-panel').getByRole('button', { name: 'Start' }).click();
+        await startQuiz(page);
         await expect(page.getByTestId('drill-answers')).toBeVisible({ timeout: 15_000 });
         await page.getByTestId('drill-answers').getByRole('button').first().focus();
       }
       const dialog = await search(page, 'Dm7');
       await page.keyboard.press('Enter');
       await expect(dialog).toHaveCount(0);
-      await expect(page.locator('#explore-panel [data-testid="key-picker"]')).toBeFocused({ timeout: 15_000 });
+      await expect(title(page)).toBeFocused({ timeout: 15_000 });
       await context.close();
     });
   }
@@ -349,13 +342,15 @@ test.describe('review of b94d761', () => {
 // its way is where a close returns.
 //
 // What these rows see of search's state after each key: on the dev server,
-// the store itself (its module); on both servers, the piano, which plays a
+// the store itself (its module); on both servers, the piano of the theory
+// lessons, which plays a
 // letter of the computer keyboard (and takes its default) only while search
 // is closed (components/instruments/Piano.tsx returns early while it is open).
 // The unit tests (QuickSearch.test.tsx) hold the state after every key too.
 test.describe('leftovers: Quick Search from the moment it is asked for', () => {
   const CHUNK = /\/QuickSearch(\.tsx|-[\w-]+\.js)(\?.*)?$/;
-  const picker = (page: Page) => page.locator('#explore-panel [data-testid="key-picker"]');
+  /** Two buttons focus may be on: the instrument's "Hide", and "⋯". */
+  const hide = (page: Page) => page.locator('[data-testid="instrument-dock"] [aria-controls="instrument-region"]');
   const menuButton = (page: Page) => page.locator('[data-testid="app-menu"] button').first();
 
   /** The store, where the dev server serves its module (the build has no such address: null). */
@@ -398,7 +393,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
 
   /** A page with the dialog's code held back until `release`. */
   async function held(browser: Browser) {
-    const { context, page } = await seededBrowser(browser, LAPTOP, { language: 'en', lastView: 'explore', themeMode: 'fermata' });
+    const { context, page } = await seededBrowser(browser, LAPTOP, { language: 'en', themeMode: 'fermata', ...DRAWN_UP });
     let release!: () => void;
     const gate = new Promise<void>((r) => { release = r; });
     let asked!: (url: string) => void;
@@ -409,7 +404,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
       await route.continue();
     });
     await page.goto('/');
-    await expect(picker(page)).toBeVisible({ timeout: 15_000 });
+    await expect(hide(page)).toBeVisible({ timeout: 15_000 });
     // The history model is its own chunk, fetched once the first screen is up: it has written its entry.
     await expect.poll(() => page.evaluate(() => (history.state as { fm?: number } | null)?.fm ?? 0), { timeout: 10_000 }).toBe(1);
     await page.waitForTimeout(400);
@@ -431,7 +426,6 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
   ] as const) {
     test(`Q1: the code held back, Ctrl+K then ${name}: the state after each key (the piano on both servers, the store too on the dev server); ${opens ? 'it opens with the code' : 'when the code arrives, no dialog appears and focus has not moved'}`, async ({ browser }) => {
       const { context, page, chunkUrl, arrive } = await held(browser);
-      // Focus on a button: an "a" typed into the key picker (a select) would choose a key while search is open.
       await menuButton(page).focus();
       const dev = (await storeOpen(page)) !== null;
       expect(await closedForThePiano(page), 'before any key: closed (the probe sees it)').toBe(true);
@@ -499,7 +493,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
   // dialog's own frame, but for Ctrl / Cmd+K, the backdrop and Back, the dialog's clean-up, which gives
   // focus back at once when no frame of its own is to come, would do the same if their own give-back went.
   test('Q2: every way of closing ends with focus where search opened, and the next open from elsewhere goes back there', async ({ browser }) => {
-    const { context, page } = await open(browser, LAPTOP, 'en');
+    const { context, page } = await open(browser, LAPTOP, 'en', DRAWN_UP);
     const ways: [string, () => Promise<unknown>][] = [
       ['Escape', () => page.keyboard.press('Escape')],
       ['Ctrl+K', () => page.keyboard.press('Control+k')],
@@ -508,14 +502,14 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
       ['the browser\'s Back', () => page.goBack()],
     ];
     for (const [how, close] of ways) {
-      await picker(page).focus();
+      await hide(page).focus();
       await page.keyboard.press('Control+k');
       await expect(dialogOf(page).locator('input'), `${how}: open, the input focused`).toBeFocused();
       await close();
       await expect(dialogOf(page), `${how}: closed`).toHaveCount(0);
-      await expect(picker(page), `${how}: focus is back on the key picker`).toBeFocused();
+      await expect(hide(page), `${how}: focus is back on "Hide"`).toBeFocused();
       // Nothing remembered: opened from elsewhere and closed, focus goes back THERE. A dialog still
-      // holding the key picker (its frame giving focus back without forgetting it) sends focus to it.
+      // holding "Hide" (its frame giving focus back without forgetting it) sends focus to it.
       await menuButton(page).focus();
       await page.keyboard.press('Control+k');
       await expect(dialogOf(page).locator('input'), `${how}: opened from the menu button`).toBeFocused();
@@ -540,10 +534,10 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
   ];
   for (const how of ['real key presses', 'inside one task, a microtask between keys'] as const) {
     test(`Q2: from open, runs of three and four keys (${how}) end with focus where search opened, or in the open dialog's input`, async ({ browser }) => {
-      const { context, page } = await open(browser, LAPTOP, 'en');
+      const { context, page } = await open(browser, LAPTOP, 'en', DRAWN_UP);
       for (const run of RUNS) {
         const label = `${how}: ${run.keys.join(' ')}`;
-        await picker(page).focus();
+        await hide(page).focus();
         await page.keyboard.press('Control+k');
         await expect(dialogOf(page).locator('input'), `${label}: open, the input focused`).toBeFocused();
         if (how === 'real key presses') {
@@ -567,7 +561,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
         } else {
           await expect(dialogOf(page), `${label}: ends closed`).toHaveCount(0);
         }
-        await expect(picker(page), `${label}: closed at last, focus where search opened`).toBeFocused();
+        await expect(hide(page), `${label}: closed at last, focus where search opened`).toBeFocused();
       }
       await context.close();
     });
@@ -580,12 +574,11 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
   // servers, 21 November 2026). That is the history model's, and was not changed in this round.
   test('the browser\'s Back while the code is held back cancels search: the screen stays, no dialog when the code arrives, focus not moved, Forward brings nothing back; one entry for the open, none added since', async ({ browser }) => {
     const { context, page, chunkUrl, arrive } = await held(browser);
-    const learnTab = page.locator('[role="tab"][data-tab="learn"]');
-    const exploreTab = page.locator('[role="tab"][data-tab="explore"]');
+    const explore = page.locator('#tab-explore');
     const at = () => page.evaluate(() => ({ i: (history.state as { i: number }).i, l: (history.state as { l: number }).l, length: history.length }));
-    await learnTab.click();
-    await expect(learnTab).toHaveAttribute('aria-selected', 'true');
-    await expect(learnTab).toBeFocused();
+    await explore.click();
+    await expect(page.locator('#explore-panel')).toBeVisible();
+    await expect(explore).toBeFocused();
     const before = await at();
     await page.keyboard.press('Control+k');
     await chunkUrl;
@@ -593,36 +586,34 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
     expect(await at(), 'asked for: one entry, covering one layer').toEqual({ i: before.i + 1, l: 1, length: before.length + 1 });
     await page.goBack();
     await frames(page);
-    await expect(learnTab, 'Back cancelled search: still Learn').toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#explore-panel'), 'Back cancelled search: still Explore').toBeVisible();
     expect(await at(), 'on the entry it was asked from (the one for search still ahead)').toEqual({ ...before, length: before.length + 1 });
     await arrive();
     await expect(dialogOf(page), 'no dialog when the code arrives').toHaveCount(0);
-    await expect(learnTab, 'focus has not moved').toBeFocused();
+    await expect(explore, 'focus has not moved').toBeFocused();
     await page.goForward();
     await frames(page);
     await page.waitForTimeout(200);
     await expect(dialogOf(page), 'Forward brings nothing back').toHaveCount(0);
-    await expect(learnTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#explore-panel')).toBeVisible();
     expect((await at()).length, 'no entry added by any of it').toBe(before.length + 1);
-    // Back to the entry search was asked from, then once more: the screen before it.
+    // One Back, over the entry that shows nothing of its own: the screen before Explore.
     await page.goBack();
-    await expect.poll(async () => (await at()).i).toBe(before.i);
-    await page.goBack();
-    await expect(exploreTab, 'the screen before').toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#learn-panel'), 'the screen before').toBeVisible();
     await expect(dialogOf(page)).toHaveCount(0);
     await context.close();
   });
 
   // Cancelled while its code is on its way, search leaves no layer in the history model: the next Back,
   // asking again and Back again do what they do when the code was loaded and search closed the same way
-  // (the reference, run first in the same row: one Back from Learn lands on Explore). The code then
+  // (the reference, run first in the same row: one Back from Explore lands on the theory lessons). The code then
   // arrives, closed, and changes nothing. (Second review, finding 1: a layer left open swallowed Backs.)
   for (const cancel of ['Escape', 'a second Ctrl+K', 'Back'] as const) {
     test(`cancelled by ${cancel} while the code is held back: the history afterwards is the loaded dialog's`, async ({ browser }) => {
       const search = (page: Page) => page.getByRole('button', { name: 'Quick search, Command+K' });
       const where = (page: Page) => page.evaluate(() => {
         const st = history.state as { i: number; l: number } | null;
-        const view = document.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-tab');
+        const view = ['explore', 'learn', 'drill'].find((v) => document.getElementById(`${v}-panel`)?.offsetParent);
         return st ? `i=${st.i} l=${st.l} entries=${history.length} ${view}` : `left the app (${location.href})`;
       });
       const settle = async (page: Page, ms = 500) => { await frames(page); await page.waitForTimeout(ms); };
@@ -637,10 +628,11 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
           await page.keyboard.press('Escape');
           await expect(dialogOf(page)).toHaveCount(0);
         }
-        await page.locator('[role="tab"][data-tab="learn"]').click();
-        await expect(page.locator('#learn-panel h1, #learn-panel h2').first()).toBeVisible({ timeout: 15_000 });
-        await page.waitForTimeout(1500); // Learn notes its place on its entry
-        log.push(`on Learn: ${await where(page)}`);
+        await page.waitForTimeout(1500); // the theory lessons note their place on their entry
+        await goTo(page, 'explore');
+        await expect(page.locator('#explore-panel h1').first()).toBeVisible({ timeout: 15_000 });
+        await settle(page);
+        log.push(`in Explore: ${await where(page)}`);
         await page.keyboard.press('Control+k');
         if (code === 'held') await chunkUrl;
         else await expect(dialogOf(page).locator('input')).toBeFocused();
@@ -671,7 +663,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
         return log;
       };
       const reference = await runIt('loaded');
-      expect(reference[3], 'the reference: one Back from Learn lands on Explore').toMatch(/ explore$/);
+      expect(reference[3], 'the reference: one Back from Explore lands on the theory lessons').toMatch(/ learn$/);
       expect(reference[4], 'the reference: asked again, an entry of its own covering a layer').toMatch(/ l=1 /);
       expect(await runIt('held')).toEqual(reference);
     });
@@ -682,8 +674,8 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
   // forgets it, and the next open from elsewhere goes back THERE. The store is closed from outside through
   // its module, which only the dev server serves: on the build this row is skipped (the unit tests in
   // QuickSearch.focus.test.tsx hold the same after every run of 2 to 5 keys).
-  test('a close and an open inside one frame, then search closed from outside: focus back at once where that open began; the next open, from the key picker, closed by Escape, goes back to the key picker', async ({ browser }) => {
-    const { context, page } = await open(browser, LAPTOP, 'en');
+  test('a close and an open inside one frame, then search closed from outside: focus back at once where that open began; the next open, from "Hide", closed by Escape, goes back to it', async ({ browser }) => {
+    const { context, page } = await open(browser, LAPTOP, 'en', DRAWN_UP);
     test.skip((await storeOpen(page)) === null, 'the store is reached through its module, which only the dev server serves');
     await menuButton(page).focus();
     await page.keyboard.press('Control+k');
@@ -705,12 +697,12 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
     await expect(menuButton(page), 'closed from outside: back at once where that open began').toBeFocused({ timeout: 150 });
     await page.waitForTimeout(400);
     await expect(menuButton(page), 'and it stays there').toBeFocused();
-    await picker(page).focus();
+    await hide(page).focus();
     await page.keyboard.press('Control+k');
     await expect(dialogOf(page).locator('input')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(dialogOf(page)).toHaveCount(0);
-    await expect(picker(page), 'the next open went back to where IT began').toBeFocused();
+    await expect(hide(page), 'the next open went back to where IT began').toBeFocused();
     await context.close();
   });
 });

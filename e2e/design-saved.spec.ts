@@ -1,14 +1,13 @@
 import { test, expect, type Browser, type Page, type Route } from '@playwright/test';
 import { auditPage } from './helpers/designAudit';
 import { LOCALE, type Lang } from './helpers/wave1';
-import { CLASSIC_ONLY, classicEntry } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
 
 /**
  * The design rules on the new sentences of the saved-work stream (audit A15,
  * A16, A20, 2026-11-18): Settings → Your data with an export's damaged parts
- * named (two lines) and with an import the browser would not save; the start
- * screen's line by "I have a progress file"; the test sheet's empty Send
- * (build only); the moving panel's line on the old address (fix pass,
+ * named (two lines) and with an import the browser would not save; the test
+ * sheet's empty Send (build only); the moving panel's line on the old address (fix pass,
  * 2026-11-19: its export's result shows in the panel, which covers toasts);
  * a whole export's "Backup downloaded" in both (second fix pass). Phone 390×844 and 320×568, landscape 844×390, laptop
  * 1440×900, day and night, EN / PT / ES: type ≥ 12 px, tap ≥ --tap, text
@@ -39,7 +38,7 @@ async function open(browser: Browser, v: V, saved: Record<string, string>) {
   const context = await browser.newContext({
     viewport: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch, locale: LOCALE[v.lang], colorScheme: v.scheme,
     reducedMotion: 'reduce',
-    storageState: { cookies: [], origins: [{ origin, localStorage: [classicEntry, ...Object.entries(saved).map(([n, value]) => ({ name: n, value }))] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [...Object.entries(saved).map(([n, value]) => ({ name: n, value }))] }] },
   });
   return { context, page: await context.newPage() };
 }
@@ -103,7 +102,7 @@ for (const v of [CASES[0], CASES[3], CASES[5], CASES[9]]) {
     test.setTimeout(90_000);
     const context = await browser.newContext({
       viewport: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch, locale: LOCALE[v.lang], colorScheme: v.scheme,
-      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: CLASSIC_ONLY,
+      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: EMPTY_BROWSER,
     });
     const local = new URL(baseURL!).origin;
     await context.route(`${OLD}/**`, (route) => relay(route, local));
@@ -131,7 +130,7 @@ for (const v of [CASES[0], CASES[3], CASES[5], CASES[9]]) {
     test.setTimeout(90_000);
     const context = await browser.newContext({
       viewport: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch, locale: LOCALE[v.lang], colorScheme: v.scheme,
-      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: CLASSIC_ONLY,
+      reducedMotion: 'reduce', serviceWorkers: 'block', storageState: EMPTY_BROWSER,
     });
     const local = new URL(baseURL!).origin;
     await context.route(`${OLD}/**`, (route) => relay(route, local));
@@ -190,18 +189,6 @@ for (const v of CASES) {
     await expect(notes).toHaveText(DOWNLOADED[v.lang]);
     await expect(notes).toHaveAttribute('data-tone', 'success');
     await check(page, v, `${name(v)} whole export`, notes);
-    await context.close();
-  });
-
-  test(`${name(v)}: the start screen's line when a progress file could not be saved`, async ({ browser }) => {
-    const { context, page } = await open(browser, v, {});
-    await page.goto('/');
-    await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 20_000 });
-    await failWrites(page, 'music-theory-progress');
-    await page.getByTestId('start-import-input').setInputFiles({ name: 'fermatina-backup.json', mimeType: 'application/json', buffer: Buffer.from(FILE) });
-    const line = page.getByTestId('start-import-error');
-    await expect(line).toBeVisible();
-    await check(page, v, `${name(v)} start screen`, line, true);
     await context.close();
   });
 

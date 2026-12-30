@@ -670,10 +670,6 @@ body {
   @media (max-width: 319px) {
     .seg-btn { padding-inline: 6px; }
   }
-  /* The app's three places in one row with its tools: enlarged text grows as far as the row is wide. */
-  .app-topbar .seg-btn[role="tab"] {
-    font-size: min(var(--text-ui), max(14px, 4vw));
-  }
   .seg-btn:not([aria-checked="true"]):not([aria-selected="true"]):hover {
     color: var(--text);
   }
@@ -720,31 +716,6 @@ body {
     right: 11px;
     pointer-events: none;
     color: var(--text-dim);
-  }
-
-  /* LIST ROW */
-  .list-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: max(var(--tap), 52px);
-    padding: 8px 4px;
-    border-bottom: 1px solid var(--border-subtle);
-    background: transparent;
-    color: var(--text);
-    text-align: left;
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-  }
-  .list-row:last-child {
-    border-bottom: 0;
-  }
-  button.list-row {
-    cursor: pointer;
-  }
-  button.list-row:hover {
-    background: var(--card-hover);
   }
 
   /* FEEDBACK */
@@ -807,15 +778,6 @@ body {
       gap: 8px;
       padding-left: max(8px, env(safe-area-inset-left));
       padding-right: max(4px, env(safe-area-inset-right));
-    }
-    .app-tabs {
-      justify-self: center;
-      min-width: 0;
-    }
-    .app-tabs .seg-btn {
-      flex: 0 0 auto;
-      min-width: var(--tap);
-      padding: 0 5px;
     }
     .app-topbar .seg-btn[role="tab"] {
       font-size: min(var(--text-caption), max(12px, 3.4vw));
@@ -965,83 +927,6 @@ body {
     to { transform: none; }
   }
 
-  /* Start screen (wave 1, components/start/): a page of its own, in place
-     of the app, on a first visit. One calm column; the page scrolls if it
-     must (a phone held sideways). Doors stack on phones and stand side by
-     side from 720 px. */
-  .start-page {
-    /* body never scrolls (overflow: hidden): the page is its own scroller. */
-    height: 100vh;
-    height: 100dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  }
-  .start-column {
-    width: 100%;
-    max-width: 880px;
-    /* Centred when there is room, from the top when it scrolls. */
-    margin-block: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .start-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-  .start-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--text-display);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-  .start-lead { margin: 0; font-size: var(--text-title); line-height: 1.4; max-width: 34em; }
-  .start-tour-failed { margin: 0; font-size: var(--text-ui); color: var(--text-muted); }
-  .start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  .start-row-label { font-size: var(--text-body); }
-  .start-doors { display: flex; flex-direction: column; gap: 12px; }
-  .start-doors-heading { margin: 0; font-size: var(--text-title); font-weight: 600; line-height: 1.3; }
-  .start-door-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .start-door-list > li { display: flex; }
-  /* (Card's own classes are unlayered and win over this layer: only what
-     they leave alone is set here.) */
-  .start-door { min-height: calc(var(--tap) + 24px); padding: 14px 16px; color: var(--text); }
-  .start-door-title { display: block; font-size: var(--text-body); font-weight: 600; line-height: 1.35; }
-  .start-door-line { display: block; margin-top: 4px; font-size: var(--text-ui); line-height: 1.4; color: var(--text-muted); }
-  .start-footer p { margin: 0; font-size: var(--text-ui); color: var(--text-muted); }
-  @media (min-width: 720px) {
-    .start-door-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  /* A phone held sideways: less air, so more of it is in view at once. */
-  @media (max-height: 500px) {
-    .start-page { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-    .start-column { gap: 14px; }
-  }
-
-  /* Start hint (wave 1, layout/StartHint.tsx): one line in the flow under
-     the top bar, Explore only — it covers nothing, and it is there from
-     Explore's first paint, so nothing moves when it shows. */
-  .start-hint {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 2px max(4px, env(safe-area-inset-right)) 2px max(16px, env(safe-area-inset-left));
-    background: var(--accent-bg);
-    border-bottom: 1px solid var(--border-subtle);
-    color: var(--text);
-  }
-  .start-hint-text { flex: 1; min-width: 0; margin: 0; font-size: var(--text-ui); line-height: 1.4; }
-
   /* Instrument dock — phone pull-up sheet (DetentSheet) */
   .detent-sheet {
     position: relative;
@@ -1055,8 +940,6 @@ body {
     /* No upward shadow: it darkened the text just above the sheet (chord
        labels measured 4.0–4.2:1 in the review). The border separates it. */
   }
-  /* More below the sheet's foot: Explore's fade (the leftovers round, builder
-     E; until then a 3 px line), at the end of the block below. */
   .detent-head {
     position: relative;
     flex: none;
@@ -1130,6 +1013,14 @@ body {
     min-width: 0;
   }
   /* Wave 3: a MIDI keyboard is connected (components/layout/MidiMark.tsx). */
+  .midi-word {
+    flex: none;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: 600 var(--text-caption)/1.4 var(--font-sans);
+    color: var(--text-muted);
+  }
   .midi-mark {
     flex: none;
     display: inline-flex;
@@ -1188,6 +1079,17 @@ body {
     }
   }
 
+  /* A narrow phone with "Again" or the clock on the same line: Back is its sign, its word still read aloud. */
+  @media (max-width: 399px) {
+    .drill-question-header:has([data-testid="drill-again"], .font-mono) .ft-back b {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
   /* The reading instrument owns its space inside Drill, never the dock. */
   .drill-content--read { max-width: 36rem; padding-top: 24px; }
   @media (max-width: 639px) {
@@ -1210,6 +1112,10 @@ body {
     .drill-run--read .reading-board { margin-top: auto; }
   }
   @media (max-width: 639px) and (max-height: 740px) {
+    .drill-content--read { padding-top: 2px; }
+    .drill-run--read .drill-thumb { gap: 6px; }
+    .drill-run--read .drill-thumb > button { min-height: 44px; padding-block: 8px; }
+    .drill-run--read .reading-staff { margin-bottom: 2px; }
     .drill-run--read:has(.drill-feedback) .drill-question-prompt > p { display: none; }
   }
   @media (max-height: 500px) and (min-width: 640px) {
@@ -1299,247 +1205,18 @@ body {
   }
 }
 
-/* ─── Explore workbench (W11-B, D-25 / D-29 / D-30) ───────────────
-   Header (pickers · summary · Play · ⋯) over the work: the staff strip and
-   the chords, with the circle of fifths beside them at ≥ 1200 px. The page
-   never scrolls; at ≥ 1200 px each column scrolls on its own if the window
-   is short (at 1440×900 neither has to); below that the work area scrolls
-   as one column. */
+/* ─── Rows that scroll sideways ─────────────────────────────────── */
 @layer components {
-  .explore-root {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-  .explore-header {
-    flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 8px 20px;
-    border-bottom: 1px solid var(--border-subtle);
-    background: var(--bg);
-  }
-  .explore-pickers {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .explore-summary {
-    flex: 1 1 260px;
-    min-width: 0;
-    margin: 0;
-    font-size: var(--text-ui);
-    line-height: 1.35;
-    color: var(--text-muted);
-  }
-  .explore-summary-key {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--text-body);
-    font-weight: 500;
-    color: var(--text);
-  }
-  @media (min-width: 640px) and (max-width: 1199px) {
-    /* Let the summary use two lines inside the existing control height;
-       a respell button need not push the actions onto a separate row. */
-    .explore-summary { flex-basis: 180px; }
-  }
-  .explore-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
-  }
-  /* The phone's key picker: a button that looks like the select pill and
-     opens the circle-of-fifths sheet. */
-  .key-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap);
-    min-width: var(--tap);
-    padding: 0 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg-raised);
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: var(--text-ui);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .key-trigger > svg {
-    color: var(--text-dim);
-  }
-  @media (max-width: 639px) {
-    .explore-header {
-      padding: 8px 12px;
-      gap: 6px 8px;
-    }
-    .explore-pickers {
-      flex: 1 1 0;
-    }
-    .explore-scale-picker {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-    .explore-scale-picker > select {
-      width: 100%;
-    }
-    .explore-summary {
-      order: 3;
-      flex-basis: 100%;
-      font-size: var(--text-caption);
-    }
-    .explore-summary-key {
-      font-size: var(--text-ui);
-    }
-  }
-
-  .explore-work {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .explore-main {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 12px 16px 20px;
-  }
-  @media (max-width: 639px) {
-    .explore-main {
-      padding: 10px 10px 16px;
-      gap: 10px;
-    }
-  }
-  @media (min-width: 1200px) {
-    .explore-work {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 312px;
-      gap: 16px;
-      overflow: hidden;
-      width: 100%;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 8px 20px;
-    }
-    .explore-main {
-      min-height: 0;
-      max-width: none;
-      margin: 0;
-      padding: 2px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    .explore-aside {
-      min-height: 0;
-      padding: 2px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-  }
-
-  /* A laptop shorter than 900 px (1280×800, 1366×768, 1536×864): the work
-     column scrolls when a chord's detail opens — the staff strip stays at
-     its top, so the chord's notes (lit) and the rest (faded) stay in view
-     with the detail (W11-B delta review). CurrentChordPanel scrolls the
-     detail in below it. */
-  @media screen and (min-width: 1200px) {
-    .explore-main > .strip-card {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-  }
-
-  /* A short screen (a phone sideways): the header scrolls away with the
-     work — one scroller for the little room left above the sheet, so a
-     focused note column is never half under the sheet. */
-  @media (max-height: 500px) {
-    .explore-root {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    .explore-work,
-    .explore-main,
-    .explore-aside {
-      flex: none;
-      min-height: auto;
-      overflow: visible;
-    }
-  }
-  /* A small phone (≤ 600 px tall) while the start hint (wave 1) stands under
-     the top bar: the same one scroller. The hint's two or three lines left
-     such a phone's work area too short for a chord's ▶ Chord above the sheet
-     (320×568 in PT: 85 px, ▶ Chord 11 px under the sheet); with the header
-     scrolling away too, the detail lands as it does without the hint. From
-     640 px tall there is room to spare (≥ 75 px, measured at integration),
-     and there the header stays put, as the start hint's own spec requires.
-     Only a visitor who chose 'new' or 'player' ever has the hint, so nobody
-     else's Explore changes. */
-  @media (max-width: 639px) and (max-height: 600px) {
-    body:has([data-testid="start-hint"]) .explore-root {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    body:has([data-testid="start-hint"]) :is(.explore-work, .explore-main, .explore-aside) {
-      flex: none;
-      min-height: auto;
-      overflow: visible;
-    }
-  }
-
-  .explore-card {
-    border-radius: 14px;
-    border: 1px solid var(--border-subtle);
-    background: var(--card);
-    padding: 10px 14px 12px;
-  }
-  .explore-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 12px;
-    margin-bottom: 4px;
-  }
-  .explore-card-hint {
-    margin: 0;
-  }
-  @media (max-width: 639px) {
-    .explore-card {
-      padding: 10px 10px 12px;
-    }
-  }
-
-  /* Notes of the scale: staff + degree strip in one. The note columns are
-     buttons under the staff (it is drawn over them, transparent and deaf to
-     the pointer); each column's labels sit below the staff. */
-  .strip-frame { min-width: 0; }
-  .strip-window { position: relative; max-width: 100%; }
-  /* The same edge fades on the other sideways rows (chord cards, interval
-     steps, octave chips — `ui/EdgeFade`): shown on a side only while the
+  /* Edge fades (`ui/EdgeFade`): shown on a side only while the
      row has more off that side; they blend into --edge-fade-bg (the
      surface the row sits on, --card by default). */
   .edge-fade { position: relative; min-width: 0; }
-  .strip-window::after, .strip-window::before, .edge-fade::after, .edge-fade::before {
+  .edge-fade::after, .edge-fade::before {
     content: ''; position: absolute; top: 0; bottom: 0; width: 18px;
     pointer-events: none; z-index: 4; opacity: 0;
   }
-  .strip-window::after, .edge-fade::after { right: 0; background: linear-gradient(to right, transparent, var(--edge-fade-bg, var(--card))); }
-  .strip-window::before { left: var(--strip-clef-width); background: linear-gradient(to left, transparent, var(--card)); }
+  .edge-fade::after { right: 0; background: linear-gradient(to right, transparent, var(--edge-fade-bg, var(--card))); }
   .edge-fade::before { left: 0; background: linear-gradient(to left, transparent, var(--edge-fade-bg, var(--card))); }
-  .strip-window[data-more-right]::after, .strip-window[data-more-left]::before,
   .edge-fade[data-more-right]::after, .edge-fade[data-more-left]::before { opacity: 1; }
   /* A chip or card reached by keyboard (or scrolled to) stops clear of the
      fade instead of under it. */
@@ -1554,374 +1231,8 @@ body {
   .scroll-strip-arrow { color: var(--text-dim); font-size: var(--text-ui); line-height: 1; visibility: hidden; }
   .scroll-strip-hint[data-more-left] .scroll-strip-arrow[data-side="left"],
   .scroll-strip-hint[data-more-right] .scroll-strip-arrow[data-side="right"] { visibility: visible; }
-  .strip-clef { position: absolute; left: 0; top: 0; bottom: 0; width: var(--strip-clef-width); overflow: hidden; background: var(--card); pointer-events: none; z-index: 3; }
-  /* Only the guitar's narrow 8vb tail enters the label band. The opaque
-     signature prefix must never paint over a degree beneath a notehead. */
-  .strip-clef {
-    clip-path: polygon(0 0, 100% 0, 100% var(--strip-staff-height), var(--strip-clef-tail-width) var(--strip-staff-height), var(--strip-clef-tail-width) 100%, 0 100%);
-  }
-  .strip-clef * { pointer-events: none !important; }
-  .strip-scroll {
-    scroll-padding-left: var(--strip-clef-width);
-    scroll-snap-type: x mandatory;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-  }
-  .strip-body {
-    position: relative;
-    /* The clef's 8 shares the label band below the staff's flow box. */
-    overflow: visible;
-    /* A flow root: the staff's negative top margin (trimmed headroom) must
-       not collapse through and lift the whole strip under the card's edge. */
-    display: flow-root;
-  }
-  .strip-columns {
-    position: absolute;
-    inset: 0;
-  }
-  .strip-col {
-    scroll-snap-align: start;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 1px;
-    padding: 0 0 4px;
-    border-radius: 12px;
-    border: 2px solid transparent;
-    background: transparent;
-    color: var(--text);
-    font-family: var(--font-sans);
-    cursor: pointer;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
-  }
-  @media (hover: hover) {
-    .strip-col:hover {
-      background: var(--card-hover);
-    }
-  }
-  .strip-col[data-on] {
-    background: var(--bg);
-    border-color: var(--accent);
-    box-shadow: var(--shadow-sm);
-  }
-  .strip-name {
-    font-size: var(--text-ui);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .strip-col[data-dim] .strip-name {
-    color: var(--text-dim);
-    font-weight: 500;
-  }
-  /* Degree and function on one line: "7 · leading". */
-  .strip-sub {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
-    white-space: nowrap;
-  }
-  .strip-degree {
-    font-size: var(--text-caption);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .strip-fn {
-    font-size: var(--text-caption);
-    font-style: italic;
-    line-height: 1.2;
-    color: var(--text-dim);
-  }
-  .strip-staff {
-    position: relative;
-    overflow: visible;
-    z-index: 1;
-    pointer-events: none;
-  }
-  /* The drawing fills its box (a viewBox): during a resize, before VexFlow
-     redraws, it scales — and the %-placed columns stay under the heads. */
-  .strip-staff svg {
-    display: block;
-    /* VexFlow writes a px width / height inline; the box decides. */
-    width: 100% !important;
-    height: auto !important;
-  }
-  /* VexFlow gives each note a hit rect with pointer-events="auto"; the
-     columns under the staff must get the pointer, so nothing in it may. */
-  .strip-staff * {
-    pointer-events: none !important;
-  }
-  .strip-labels-room {
-    height: 40px;
-    overflow: visible;
-  }
-
-  /* Chords: one row of diatonic chords (it scrolls sideways on a phone),
-     the detail in place under it. */
-  .chord-row {
-    display: grid;
-    gap: 8px;
-    padding: 2px;
-    margin: 0 -2px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-  }
-  .chords-panel > * + * {
-    margin-top: 10px;
-  }
-  /* In key / All / Build fit any label length (PT "Todos os Acordes", ES
-     "Construir" at 320 px ran off the card — W11-B review): the labels wrap
-     inside their tabs; on a phone the tabs take their own row, equal widths. */
-  .chords-tabs {
-    max-width: 100%;
-  }
-  .chords-tabs .seg-btn {
-    min-width: 0;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: center;
-    line-height: 1.2;
-  }
-  @media (max-width: 639px) {
-    .chords-tabs {
-      display: flex;
-      width: 100%;
-    }
-    .chords-tabs .seg-btn {
-      flex: 1 1 0;
-      padding: 4px 6px;
-    }
-  }
-  .chord-detail {
-    /* Scrolled into view with one toast's room above it, so a toast then
-       never has to cover it and nothing moves when one comes. This is the
-       fallback: CurrentChordPanel (roomAbove) sets the real value — it also
-       counts a laptop's held staff strip, and clamps it so ▶ Chord stays in
-       the view (a phone sideways at Half has ~120 px; the fixed gap pushed
-       ▶ Chord under the sheet — W11-B delta review). */
-    scroll-margin-top: calc(var(--tap) + 32px);
-    scroll-margin-bottom: 8px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px 16px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg);
-  }
-  .chord-detail-source { display: none; }
-  .chord-detail[data-compact-source] .chord-detail-source { display: inline; }
-  .chord-detail-main {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-  }
-  .chord-detail-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 14px;
-  }
-  .chord-detail-name {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--text-title);
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--text);
-  }
-  .chord-detail-quality {
-    margin-left: 6px;
-    font-weight: 400;
-    color: var(--text-muted);
-  }
-  .chord-detail-group {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 8px;
-  }
-  .chord-scale-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .chord-detail-actions {
-    display: flex;
-    gap: 8px;
-  }
-  .chord-detail-staff {
-    width: 132px;
-  }
-  /* The workbench (≥1200 px, D-25): the staff strip above already shows the
-     chord (its tones lit, the others faded) and the instrument its voicing,
-     so the detail drops its own small staff and its two rows get the card's
-     full width. With the staff beside them they ran ~95% full and one or
-     both wrapped for 5 of the 7 chords in key at 1440×900 in EN, 6 of 7 in
-     PT / ES — and for G too with Linux glyph widths (CI). Paper keeps the
-     staff. */
-  @media screen and (min-width: 1200px) {
-    .chord-detail {
-      grid-template-columns: minmax(0, 1fr);
-      padding-block: 8px;
-    }
-    .chord-detail-scales .btn {
-      padding-inline: 8px;
-      white-space: nowrap;
-    }
-    .chord-scale-options {
-      gap: 4px;
-    }
-    .chord-detail-staff {
-      display: none;
-    }
-  }
-  /* At 1440px and above keep two detail rows. Shorter laptops retain
-     their existing wrapping/scrolling layout and all scale suggestions. */
-  @media screen and (min-width: 1440px) {
-    .chord-detail-scales .btn {
-      flex-shrink: 0;
-    }
-    .chord-detail-context,
-    .chord-detail-context > .chord-detail-group {
-      flex-wrap: nowrap;
-    }
-    .chord-detail-context > :not(.chord-detail-scales),
-    .chord-detail-scales > .type-label {
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .chord-detail-context > .btn-link {
-      margin-left: 0;
-    }
-    .chord-detail-scales {
-      flex: 1;
-      min-width: 0;
-    }
-    .chord-scale-options {
-      flex: 1;
-      min-width: 0;
-      flex-wrap: nowrap;
-    }
-    /* Hidden choices leave both layout and keyboard navigation. Outside
-       this screen layout (including print), every suggestion returns. */
-    .chord-scale-options [data-fit-hidden] {
-      display: none;
-    }
-    .chord-scale-more {
-      display: inline-flex;
-      flex: none;
-    }
-    .chord-scale-more .btn {
-      border: 1px solid var(--border);
-      font-variant-numeric: tabular-nums;
-    }
-  }
-  /* "+n" exists only for the two-row layout above (print shows every chip). */
-  @media not screen and (min-width: 1440px) {
-    .chord-scale-more { display: none; }
-  }
-  @media (max-width: 639px) {
-    .chord-detail {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    /* On a phone the row wraps line by line: ▶ Chord / ▶ Arpeggio come
-       right under the chord's name, so they are what the scrolled-in detail
-       shows first above the sheet. */
-    .chord-detail-row:first-child > .chord-detail-group {
-      order: 2;
-    }
-    .chord-detail-row:first-child > .chord-detail-actions {
-      order: 1;
-    }
-  }
-  /* A short screen (a phone sideways) too: ▶ Chord / ▶ Arpeggio right after
-     the name, at the top of the little view above the sheet. */
-  @media (max-height: 500px) {
-    .chord-detail-row:first-child > .chord-detail-group {
-      order: 2;
-    }
-    .chord-detail-row:first-child > .chord-detail-actions {
-      order: 1;
-    }
-  }
-  /* A chord tone: a degree-coloured disc with dark ink, a full tap target. */
-  .tone-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--tap);
-    height: var(--tap);
-    border-radius: 50%;
-    border-width: 2px;
-    font-family: var(--font-sans);
-    font-size: var(--text-ui);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .tone-btn[data-on] {
-    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
-  }
-
-  /* Tablet: the circle's heading is a disclosure button (remembered). */
-  .circle-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--tap);
-    margin: 0 0 0 -8px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-variant-caps: inherit;
-    letter-spacing: inherit;
-    cursor: pointer;
-  }
-  .circle-toggle:hover {
-    background: var(--card-hover);
-  }
-  .circle-toggle > svg {
-    transition: transform 0.15s ease;
-  }
-  .circle-body[data-folded] {
-    display: none;
-  }
-
-  /* Circle of fifths card + the key's facts. */
-  .key-facts {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 2px 14px;
-    margin: 6px 0 0;
-    font-size: var(--text-ui);
-    line-height: 1.35;
-  }
-  .key-fact {
-    display: contents;
-  }
-  .key-fact dt {
-    color: var(--text-dim);
-  }
-  .key-fact dd {
-    margin: 0;
-    font-weight: 600;
-    color: var(--text);
-  }
-
-  /* The linked focus note on the fretboard: a ring around the cell's
-     centre (the dot, when there is one). */
+  /* The note to play now on the fretboard (Practise on the guitar): a ring
+     around the cell's centre (the dot, when there is one). */
   .focus-note-ring {
     position: absolute;
     left: 50%;
@@ -1933,17 +1244,6 @@ body {
     border: 3px solid var(--accent);
     box-shadow: 0 0 0 2px var(--bg);
     z-index: 12;
-    pointer-events: none;
-  }
-
-  /* The dock bar's read-out: two lines, never more (DockReadout fits the
-     wording), so the bar never grows when a note comes into focus. */
-  .dock-context-probe {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    visibility: hidden;
     pointer-events: none;
   }
   /* Laptop: the fretboard's position stepper and label toggle in the bar. */
@@ -2004,113 +1304,6 @@ body {
   }
 }
 
-/* A laptop shorter than ~900 px (1280×800, 1366×768, 1536×864): the circle
-   column cannot hold the circle over its facts, and only the WORK column may
-   scroll — so the column widens and the facts (with the circle's caption
-   and minor-variant chips) stand beside the circle. */
-@media (min-width: 1200px) and (max-height: 899px) {
-  .explore-work {
-    grid-template-columns: minmax(0, 1fr) 500px;
-  }
-  .explore-aside .circle-card {
-    display: grid;
-    grid-template-columns: 276px minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: 16px;
-    align-content: start;
-  }
-  .explore-aside .circle-card > .explore-card-head {
-    grid-column: 1 / -1;
-  }
-  .explore-aside .circle-body,
-  .explore-aside .cof-root {
-    display: contents;
-  }
-  .explore-aside .cof-root > svg {
-    grid-column: 1;
-    grid-row: 2 / span 3;
-  }
-  .explore-aside .cof-caption,
-  .explore-aside .cof-variants,
-  .explore-aside .key-facts {
-    grid-column: 2;
-  }
-  .explore-aside .cof-caption {
-    text-align: left;
-    margin-top: 8px;
-  }
-  .explore-aside .cof-variants {
-    justify-content: flex-start;
-  }
-  /* A narrow column: each fact's name over its value. */
-  .explore-aside .key-facts {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-  }
-  .explore-aside .key-fact dd {
-    margin-bottom: 6px;
-  }
-}
-
-/* The circle beside the work keeps the key facts in view at 1440×900
-   (unlayered: it must beat the circle's own max-w utility). 276 px is the
-   smallest at which every inner-ring wedge stays a 36 px mouse target. */
-.explore-aside .circle-card svg {
-  max-width: 276px;
-}
-.explore-aside .circle-card {
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-.explore-aside .circle-card .explore-card-head {
-  margin-bottom: 0;
-}
-
-/* At 1440×900 the minor-variant controls otherwise wrap and push the key
-   facts below the dock. Keep the main column's width (and chord headroom),
-   the 276 px circle and full-height targets; compact only the minor aside.
-   Its geometry depends on neither the staff direction nor the open chord. */
-@media screen and (min-width: 1200px) and (min-height: 900px) {
-  .explore-aside .circle-card:has(.cof-variants) {
-    padding-block: 6px;
-
-    .cof-caption {
-      font-size: var(--text-caption);
-      line-height: 1.2;
-      min-height: 2.4em; /* Still two lines when a key is hovered. */
-      margin-top: 2px;
-    }
-    .cof-variants {
-      margin-top: 6px;
-    }
-    .cof-variants .chip-group {
-      gap: 4px;
-    }
-    .cof-variants .chip {
-      padding-inline: 4px;
-    }
-    .key-facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px 8px;
-      margin-top: 4px;
-      font-size: var(--text-caption);
-      line-height: 1.2;
-    }
-    .key-fact {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0 4px;
-    }
-    .key-fact:first-child {
-      display: none; /* Signature already appears in the circle caption. */
-    }
-    .key-fact:last-child {
-      grid-column: 1 / -1; /* Room for the longer PT/ES subdominant label. */
-    }
-  }
-}
-
 /* ─── Card utilities ────────────────────────────────────────────
    Consumed by <Card> primitive (src/components/ui/Card.tsx).
    Accent tinting arrives via --card-accent-* CSS variables on the
@@ -2123,41 +1316,8 @@ body {
   transition: background-color 0.15s ease, border-color 0.15s ease,
               box-shadow 0.15s ease, transform 0.15s ease;
 }
-.card-surface {
-  background: var(--card);
-}
-.card-raised {
-  box-shadow: var(--shadow-sm);
-}
-.card-interactive {
-  cursor: pointer;
-  text-align: left;
-  width: 100%;
-  display: block;
-  box-shadow: var(--shadow-sm);
-}
-.card-interactive:not(:disabled):hover {
-  background-color: var(--card-accent-bg-hover, var(--card-hover));
-  border-color: var(--card-accent-border-hover, var(--border-light));
-  box-shadow: var(--shadow-md);
-}
-/* When accent applied with edge='all', accent drives the resting bg/border
-   via inline style; hover variables (set by JS) take over on hover. */
-.card-interactive[data-accent-edge="all"] {
-  background-color: var(--card-accent-bg, var(--card));
-  border-color: var(--card-accent-border, var(--border));
-}
-/* Left-edge variant keeps neutral surface but shows accent stripe */
-.card-interactive[data-accent-edge="left"]:not(:disabled):hover {
-  background-color: var(--card-hover);
-  border-color: var(--border-light);
-}
 .card-tappable:active {
   transform: scale(0.97);
-}
-.card-interactive:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* ─── Section label (D-28 "label": 14 px small caps) ─────────────
@@ -2212,12 +1372,6 @@ body {
   }
 }
 
-/* Piano key active state — hardware-accelerated */
-.piano-key-press {
-  transform: translateY(2px);
-  transition: transform 0.05s ease-out;
-}
-
 /* Learn view — serif typography for concept text */
 .learn-serif {
   font-family: var(--font-serif);
@@ -2235,17 +1389,6 @@ body {
   line-height: 1.15;
 }
 
-/* Body prose — make description text italic serif.
-   Scoped to paragraphs inside the hero block and detail panels. */
-.explore-prose,
-p.explore-prose {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.005em;
-  line-height: var(--leading-relaxed);
-}
-
 /* Learn view — concept explanation text */
 .learn-concept-text {
   font-family: var(--font-serif);
@@ -2254,78 +1397,6 @@ p.explore-prose {
   font-weight: 400;
   letter-spacing: 0.005em;
   font-optical-sizing: auto;
-}
-
-/* Learn view — subtle glow for Try This cards */
-.try-this-glow {
-  position: relative;
-}
-.try-this-glow::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.try-this-glow:hover::before {
-  opacity: 1;
-}
-
-/* Learn view — progress bar shimmer */
-@keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-.progress-shimmer {
-  background-size: 200% auto;
-  animation: shimmer 3s linear infinite;
-}
-
-/* Learn view — checkpoint pulse */
-@keyframes checkpoint-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 currentColor; }
-  50% { box-shadow: 0 0 0 6px transparent; }
-}
-.checkpoint-pulse {
-  animation: checkpoint-pulse 2.5s ease-in-out infinite;
-}
-
-/* Exercise — correct answer pulse ring */
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4); }
-  70% { box-shadow: 0 0 0 10px transparent; }
-  100% { box-shadow: 0 0 0 0 transparent; }
-}
-.pulse-ring-correct {
-  animation: pulse-ring 0.6s ease-out;
-  border-radius: 50%;
-}
-
-/* Play view — volume slider thumb */
-.volume-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 2px solid var(--accent);
-  cursor: pointer;
-  box-shadow: var(--shadow-glow);
-  transition: box-shadow 0.15s ease;
-}
-.volume-slider::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 10px var(--focus-ring);
-}
-.volume-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--text);
-  border: 2px solid var(--accent);
-  cursor: pointer;
 }
 
 /* Print styles — hide navigation/instruments, show content only */
@@ -2387,42 +1458,6 @@ p.explore-prose {
   .h-screen, .h-dvh {
     height: auto !important;
   }
-  /* The Explore workbench's scroll boxes print in full, one column. */
-  .explore-root, .explore-work, .explore-main, .explore-aside {
-    display: block !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-  .explore-main > * + *, .explore-aside {
-    margin-top: 10px;
-  }
-  .explore-card {
-    break-inside: avoid;
-  }
-  /* The staff strip at the page's width: the drawing scales (viewBox) and
-     the note columns are placed in % of it, so they stay under their heads. */
-  .strip-scroll {
-    overflow: visible !important;
-  }
-  .strip-body {
-    width: 100% !important;
-  }
-  .strip-staff > div {
-    width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-  }
-  /* A folded circle (tablet) still prints. */
-  .circle-body[data-folded] {
-    display: block !important;
-  }
-  .circle-toggle > svg {
-    display: none;
-  }
-  /* The circle at a size that leaves room for its facts on the page. */
-  .circle-card svg {
-    max-width: 300px !important;
-  }
 }
 
 /* W10: practice owns a sheet, keeping the laptop workbench's headroom.
@@ -2473,10 +1508,9 @@ p.explore-prose {
 .learn-scroll { scroll-padding-top: var(--learn-top, 8px); scroll-padding-bottom: var(--learn-bottom, 8px); padding-bottom: var(--learn-bottom, 8px); }
 /* The metronome's bar (wave 3) over the foot of the view: while it stands
    there (MetronomeBar sets html[data-metro-room] and --metro-room, the room
-   it takes above the instrument), Explore's and Learn's scrollers end below
-   it, so their last lines can be scrolled out from under it. Without the
+   it takes above the instrument), Learn's scroller ends below
+   it, so its last lines can be scrolled out from under it. Without the
    bar nothing here applies. */
-html[data-metro-room] .explore-main { padding-bottom: calc(var(--metro-room) + 8px); }
 html[data-metro-room] .learn-scroll {
   padding-bottom: calc(var(--learn-bottom, 8px) + var(--metro-room));
   scroll-padding-bottom: calc(var(--learn-bottom, 8px) + var(--metro-room));
@@ -2522,8 +1556,7 @@ html[data-metro-room] .learn-scroll {
   .drill-run--read .feedback { font-size: var(--text-ui); }
 }
 @media print {
-  .strip-window { width: 100% !important; }
-  .strip-clef, .strip-window::before, .strip-window::after, .edge-fade::before, .edge-fade::after { display: none; }
+  .edge-fade::before, .edge-fade::after { display: none; }
 }
 .celebration-panel { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
 .celebration-panel > button { flex: none; }
@@ -2554,21 +1587,6 @@ html[data-metro-room] .learn-scroll {
     text-underline-offset: 3px;
     text-decoration-skip-ink: none;
   }
-  /* Inside a sentence (the key summary) a word is an inline link: no extra
-     height, so a wrapped second line never lies over the first one's words. */
-  .explore-summary .term:not(:only-child) {
-    padding-block: 0;
-    margin-block: 0;
-  }
-  /* Touch: the facts' rows are a full target apart, so one word's tap box
-     never reaches the next word's centre. */
-  @media (pointer: coarse) {
-    .key-facts { row-gap: 10px; }
-  }
-  /* The facts' lines stand closer than a target is tall, so the boxes overlap: the words lie over
-     all of them (a click on "Relative" used to open the word below it). */
-  .key-facts { isolation: isolate; }
-  .key-facts .term > span { position: relative; z-index: 1; }
   .term:hover {
     text-decoration-style: solid;
     text-decoration-color: var(--accent-text);
@@ -2576,30 +1594,10 @@ html[data-metro-room] .learn-scroll {
   @media print {
     .term { text-decoration: none; }
   }
-
-  /* The summary keeps its place in the header (the wrapper is transparent to
-     the header's flex row); a phone gives it its own row with "Words". */
-  .explore-summary-row { display: contents; }
-  @media (max-width: 639px) {
-    .explore-summary-row {
-      order: 3;
-      flex-basis: 100%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .explore-summary-row > .explore-summary { flex: 1 1 0; order: 0; }
-  }
   .words-inline {
     flex: none;
     margin-block: calc((var(--tap) - 1.2em) / -2);
     padding-inline: 4px;
-  }
-  /* Simple view: no circle beside the work — the work column takes the row. */
-  @media (min-width: 1200px) {
-    .explore-root[data-detail="simple"] .explore-work { grid-template-columns: minmax(0, 1fr); }
-    .explore-root[data-detail="simple"] .explore-main { max-width: 1100px; width: 100%; margin: 0 auto; }
   }
 
   .glossary-popover {
@@ -2684,11 +1682,6 @@ html[data-metro-room] .learn-scroll {
   .glossary-also { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
   .glossary-title-also { font-size: var(--text-body); }
 }
-/* The Simple / Full switch's track (2 px padding + 1 px border round --tap
-   buttons) would make the header row 6 px taller than its other controls;
-   it overhangs into the header's own padding instead, so the row — and the
-   1440×900 work column's headroom under it — stays exactly as it was. */
-.explore-detail-switch { margin-block: -3px; }
 
 /* Shared links (wave 1, stream E): the link in a selectable field, when the
    browser would neither share nor copy it. */
@@ -2706,52 +1699,6 @@ html[data-metro-room] .learn-scroll {
 .share-link-field:focus-visible {
   outline: 2px solid var(--focus-outline);
   outline-offset: 2px;
-}
-
-/* "Also show Dó, Ré, Mi" (wave 1, stream E): the fixed-do name beside the
-   letter — never instead of it. Off by default; only in PT / ES. */
-.chip-solfege {
-  font-weight: 400;
-}
-.strip-solfege {
-  font-size: var(--text-caption);
-  line-height: 1.2;
-  color: var(--text-muted);
-}
-.strip-solfege-inline {
-  margin-left: 4px;
-  font-weight: 500;
-}
-.strip-col[data-dim] .strip-solfege {
-  color: var(--text-dim);
-}
-/* One caption line more under the staff for the names. */
-.strip-body:has(.strip-solfege) .strip-labels-room {
-  height: 56px;
-}
-
-/* The Progression panel (wave 2, stream S): in Explore's chords card, in
-   place of its tabs and their body. Existing tokens and components only. */
-.chords-card .explore-card-head > h2 {
-  margin-right: auto;
-}
-/* The card's "Progression" / "‹ Chords" button: a full --tap target that
-   takes one line in the heading row (padding cancelled by a negative
-   margin, as a tappable word does), so the row never grows. */
-.prog-toggle {
-  margin-block: calc((var(--tap) - 1lh) / -2);
-  padding-inline: 10px;
-  white-space: nowrap;
-}
-@media (max-width: 639px) {
-  /* A phone: the title and the button share the first line, the tabs (a
-     full-width row there) come under them. */
-  .chords-card .explore-card-head > .chords-tabs {
-    order: 1;
-  }
-}
-.prog-loading {
-  min-height: 120px;
 }
 .prog-panel {
   display: flex;
@@ -3030,10 +1977,9 @@ html[data-metro-room] .learn-scroll {
    chip, the same everywhere. On = the chip's solid "on" look AND the
    microphone without its slash AND a dot AND the word: never colour alone.
    Nothing pulses. In the top bar it is an icon-only --tap square (its name
-   is its aria-label) below 1200 px, icon and words from 1200 px: measured
-   (brief U), the words beside search and "⋯" pushed the tabs sideways up to
-   919 px in English and 1,075 px in Spanish on this Mac (and made a 640 px
-   page scroll sideways in PT / ES); Linux's text is about 8 % wider. */
+   is its aria-label) below 1400 px, icon and words from there: beside the
+   instrument, search and "⋯" the words pushed the three places sideways at
+   1200 px in Spanish, in the views that have them. */
 .chip.mic-switch { gap: 6px; padding: 0 10px; }
 .mic-switch-text b { font-weight: 600; }
 .mic-switch-icon {
@@ -3055,15 +2001,17 @@ html[data-metro-room] .learn-scroll {
   background: currentColor;
   flex: none;
 }
-@media (max-width: 1199px) {
+@media (max-width: 1399px) {
   .chip.mic-switch[data-place="bar"] { position: relative; width: var(--tap); padding: 0; }
   .mic-switch[data-place="bar"] .mic-switch-text { display: none; }
   .mic-switch[data-place="bar"] .mic-switch-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; }
 }
-/* The switch's place in the top bar where it is not offered (brief U2,
-   TopBar.tsx: below 360 px and from 640 to 1023 px, so the tabs never move
-   between views): empty, inert, aria-hidden, exactly the square's width. */
-.mic-slot { flex: none; width: var(--tap); }
+/* With a MIDI keyboard's mark beside it the words need more. */
+@media (max-width: 1559px) {
+  .midi-word ~ .chip.mic-switch { position: relative; width: var(--tap); padding: 0; }
+  .midi-word ~ .mic-switch .mic-switch-text { display: none; }
+  .midi-word ~ .mic-switch .mic-switch-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; }
+}
 /* What the top bar's switch has to say: an overlay just under the bar, at its
    right edge (the page does not move). */
 .mic-bar-note {
@@ -3151,8 +2099,7 @@ html[data-metro-room] .learn-scroll {
 /* ─── "We've moved" (2026-11-14: Fermata became Fermatina, at fermatina.com) ───
    The new address inside a sentence is a real link (components/moved/
    AddressLink.tsx): accent ink, underlined, no extra height — it is part of
-   the line around it. The moving panel (MovedPanel.tsx) and the old
-   address's line on the start screen; the start screen's progress file. */
+   the line around it. The moving panel (MovedPanel.tsx). */
 .address-link {
   color: var(--accent-text);
   text-decoration: underline;
@@ -3168,33 +2115,12 @@ html[data-metro-room] .learn-scroll {
 .moved-steps li { padding-left: 2px; }
 .moved-steps li::marker { font-weight: 600; color: var(--accent-text); }
 .moved-steps li > p + .btn { margin-top: 8px; }
-.start-moved {
-  margin: 0;
-  padding: 8px 12px;
-  border-left: 3px solid var(--accent-text);
-  border-radius: 4px;
-  background: var(--card);
-  font-size: var(--text-body);
-  line-height: 1.45;
-  max-width: 34em;
-}
-.start-import-link { margin-left: -6px; }
-.start-import { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.start-import-error { margin: 0; font-size: var(--text-ui); color: var(--danger-text); }
 
-/* ─── Audit 2026-11-18, stream C (Explore tools) ─────────────────────────
-   Q4: Build's "Detected" readout sat half under the column's edge at
-   1440×900 with the piano showing, and a built chord's detail landed with
-   the readout scrolled away. On the workbench (≥ 1200 px, screen) its facts
-   share one line (three label / value pairs), "Other interpretations"
-   follows them, and the readout is a landing row (data-chord-scroll-row),
-   so the detail opens with the readout — and the note strip, where it
-   fits — above it. Phones and tablets keep the two-column list. */
+/* ─── The chord builder (Explore, Build your own) ───────────────── */
 .builder-facts { grid-template-columns: auto 1fr; }
 /* "Other interpretations" is a full --tap target; the extra height is
    padding cancelled by a negative margin, as for the glossary's words, so
-   the readout does not grow (it was 17 px tall, hidden below the fold until
-   the readout landed in view). */
+   the readout does not grow. */
 .builder-others > summary {
   padding-block: calc((var(--tap) - 1lh) / 2);
   margin-block: calc((var(--tap) - 1lh) / -2);
@@ -3216,33 +2142,11 @@ html[data-metro-room] .learn-scroll {
   }
   .builder-readout > .builder-facts > :nth-child(2n + 3) { margin-left: 16px; }
   .builder-readout > .builder-others { margin-top: 0; }
-  /* With the label beside its select and 8 px between the builder's rows,
-     the whole builder — controls, the 13 notes, the readout — is on screen
-     at 1440×900 before anything is built (it ended 10 px under the edge). */
   .builder-root-field { flex-direction: row; align-items: center; gap: 8px; }
   .chord-builder > :not(:last-child) { margin-block-end: 8px; }
 }
-/* The detail's screen-reader-only words (the key's own notes) are placed
-   against the detail, not the page: below the work column's fold they
-   stretched the PAGE, which then scrolled by 27 px at 1366×768 (Q4; the
-   page never scrolls, CLAUDE.md "What scrolls"). */
-.chord-detail { position: relative; }
-
-/* Explore's tools (stream C), the owner's ruling of 19 November 2026: on the
-   Build tab of a laptop under 900 px tall (1280×800, 1366×768, 1536×864) the
-   staff strip scrolls with the work instead of staying at the top of the
-   work column, so the builder's root row, its 13 notes, the readout, ▶ Chord
-   and the chord's first row can be on screen together (under the held strip
-   1366×768 left 154 px, and the readout with ▶ Chord needs 163). In key and
-   All Chords keep it held: there the strip shows the chord's tones while the
-   detail scrolls under it. At 1440×900 nothing changes. The detail's landing
-   (CurrentChordPanel, chordScrollLanding) reads the strip's position. */
+/* A laptop under 900 px tall: the builder a little closer together. */
 @media screen and (min-width: 1200px) and (max-height: 899px) {
-  .explore-main:has(> .chords-card[data-mode="build"]) > .strip-card { position: static; }
-  /* The builder's rows 6 px apart and the readout's padding 6 px (8 and 8
-     elsewhere) take 8 px off the root row to ▶ Chord: 299 px, where
-     1366×768 leaves 299 with the guitar and 304 with the piano (the room
-     less the toast's clearance above and 8 px below); 307 did not fit. */
   .chord-builder > :not(:last-child) { margin-block-end: 6px; }
   .builder-readout { padding-block: 6px; }
 }
@@ -3357,104 +2261,10 @@ html[data-metro-room] .learn-scroll {
   }
 }
 
-/* Explore and piano stream (builder X), second audit round (19 November 2026).
-   1. QA report 2, P5: every area of Explore that scrolls says so at its foot.
-   The page never scrolls and nothing a learner needs is cut: each area
-   either fits or scrolls inside itself with its edge showing there is more.
-   `explore/scrollCues.ts` marks a scroller whose CONTENT goes on below its
-   visible foot; the fade is drawn over that foot in the page colour (the
-   strip's and the chip rows' edge fades, turned on their side), takes no
-   room (a net 0 px: no measured layout moves) and no taps, and goes when the
-   foot is reached. Below 1200 px it is the work area's (or, on a short
-   screen, the whole view's): a sticky last item of the view's flex column.
-   On the workbench it is each column's own: a sticky last item of the
-   column, at its visible foot, above its cards (positioned, later in the
-   flow), its height cancelled by its margin (with the work column's 12 px
-   gap). (Review of the second round: drawn by the work area as absolutely
-   placed grid children, both fades spanned the work area's padding box —
-   the work column's lay over the circle column too.)
-   2. The chord detail's landing counts the metronome's bar: on a laptop
-   `chordScrollLanding.ts` lands within the room above it where the detail
-   fits there; on a tablet, a phone or a short screen the detail is scrolled
-   into view with `block: 'nearest'`, which keeps clear of this padding. */
-.explore-root::after {
-  content: '';
-  position: sticky;
-  bottom: 0;
-  display: block;
-  flex: none;
-  height: 28px;
-  margin-top: -28px;
-  pointer-events: none;
-  opacity: 0;
-  z-index: 3;
-  background: linear-gradient(to bottom, transparent, var(--bg) 85%);
-}
-.explore-root[data-more-below]::after { opacity: 1; }
-@media screen and (min-width: 1200px) {
-  .explore-main::after, .explore-aside::after {
-    content: '';
-    position: sticky;
-    bottom: 0;
-    display: block;
-    flex: none;
-    height: 28px;
-    margin-top: -28px;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 3;
-    background: linear-gradient(to bottom, transparent, var(--bg) 85%);
-  }
-  /* The work column is a flex column with a 12 px gap before its last item. */
-  .explore-main::after { margin-top: -40px; }
-  .explore-work[data-main-more-below] > .explore-main::after,
-  .explore-work[data-aside-more-below] > .explore-aside::after { opacity: 1; }
-}
-@media print {
-  .explore-root::after, .explore-main::after, .explore-aside::after { display: none; }
-}
-html[data-metro-room] :is(.explore-root, .explore-work) { scroll-padding-bottom: calc(var(--metro-room) + 8px); }
-/* 3. (Review of the second round.) The landing's tail is a floor under the
-   work column's own padding — the metronome's room included — never in its
-   place (`--chord-tail`, set by `chordScrollLanding.ts`); and the circle
-   column gets the bar's room too, so wedges under the bar (1366×768: 5♯, 6♭,
-   5♭) can be scrolled clear of it, as the work column's lines can. */
-@media screen and (min-width: 1200px) {
-  .explore-main { padding-bottom: max(2px, var(--chord-tail, 0px)); }
-  html[data-metro-room] .explore-main { padding-bottom: max(calc(var(--metro-room) + 8px), var(--chord-tail, 0px)); }
-  html[data-metro-room] .explore-aside { padding-bottom: calc(var(--metro-room) + 8px); }
-}
-
 /* ─── Leftovers round, builder E (tight screens), 21 November 2026 ───────
-   E2. While the metronome's bar stands over the work column's foot and the
-   chord's detail cannot have its name and every control in view with the
-   staff strip held (1366×768, 1280×800: In key, All Chords), the strip
-   scrolls with the work, as on Build (the owner's ruling of 19 November
-   2026). `chordScrollLanding.ts` decides it afresh at every landing (the
-   chord chosen, the layout changed, the bar opened or closed), sets the
-   attribute only where no landing with the strip held keeps everything in
-   view, takes it off at once when the bar closes, and with the chord. */
-@media screen and (min-width: 1200px) {
-  .explore-main[data-strip-scrolls] > .strip-card { position: static; }
-}
-/* The work and circle columns' foot fades (release 17, P5) are sticky, and
-   a sticky box stays inside its column's bottom padding: with the bar's room
-   (62 px at 1280×800) or the landing's tail as that padding, each fade was
-   drawn that far ABOVE its column's foot, across the column, over lines in
-   view (1280×800, a chord's formula and scales faded, "Learn about this"
-   readable below them). Each is held at its column's real foot instead:
-   behind the bar on the bar's side, over the column's last 28 px elsewhere,
-   which the landing keeps the detail's controls out of. The offsets repeat
-   the paddings set above (`.explore-main`, `.explore-aside`). */
-@media screen and (min-width: 1200px) {
-  .explore-main::after { bottom: calc(-1 * max(2px, var(--chord-tail, 0px))); }
-  html[data-metro-room] .explore-main::after { bottom: calc(-1 * max(calc(var(--metro-room) + 8px), var(--chord-tail, 0px))); }
-  .explore-aside::after { bottom: -2px; }
-  html[data-metro-room] .explore-aside::after { bottom: calc(-1 * (var(--metro-room) + 8px)); }
-}
-/* E3. The phone sheet (DetentSheet): while its CONTENT goes on below the
+   E3. The phone sheet (DetentSheet): while its CONTENT goes on below the
    visible foot (`data-more-below`, measured on the content's boxes, never
-   its padding, never at Peek), Explore's fade, in the page colour, held at
+   its padding, never at Peek), a fade, in the page colour, held at
    the foot (sticky, the content's last item), taking no room and no taps.
    Half keeps the fade's 28 px band under its last whole row
    (`fitDockDetents`), so the fade lies over what follows, never over the

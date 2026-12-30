@@ -1,4 +1,5 @@
 import { test, expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { openPractice } from './helpers/places';
 
 /**
  * Music audit 2 (18 November 2026), the guitar practice sheet (Explore → guitar → Practise), as a learner meets it:
@@ -32,7 +33,7 @@ async function open(browser: Browser, opts: { w: number; h: number; key?: typeof
 }
 
 async function openSheet(page: Page) {
-  await page.getByTestId('practice-open').click();
+  await openPractice(page);
   const sheet = page.getByTestId('practice-sheet');
   await expect(sheet.getByTestId('practice-player')).toBeVisible();
   return sheet;

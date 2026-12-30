@@ -1,7 +1,8 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { auditPage } from './helpers/designAudit';
-import { WELCOME_KEY, WELCOME_SEEN, classicEntry } from './helpers/welcome';
+import { WELCOME_KEY, WELCOME_SEEN } from './helpers/welcome';
+import { expectAt, goTo } from './helpers/places';
 
 /**
  * A returning learner follows a link in another language (audit 2, P9, 19
@@ -14,11 +15,11 @@ import { WELCOME_KEY, WELCOME_SEEN, classicEntry } from './helpers/welcome';
  *    (the address is clean) offers nothing.
  *  - a first visit by /?lang=pt: the app simply starts in Portuguese, no offer.
  *  - saved PT, /?lang=pt: nothing.
- *  - a Drill session under way: the offer waits; once it is over, it shows.
+ *  - a Quiz session under way: the offer waits; once it is over, it shows.
  *  - the tester's sheet's "Open Fermatina" (`/?lang=…`, build only) and a
  *    public page's "Open this lesson" address (`?lesson=…&lang=…`).
- *  - the toast in PT and ES at 320 and 390 px, day and night, over Explore's
- *    sheet: whole, on screen, readable, its two buttons full targets.
+ *  - the toast in PT and ES at 320 and 390 px, day and night, at home and
+ *    over the theory lessons' instrument: whole, on screen, readable, its two buttons full targets.
  *
  * OFFER_SHOTS=<dir> writes the toast for the owner's eye.
  */
@@ -33,7 +34,7 @@ type Lang = keyof typeof ASK;
 async function withStorage(browser: Browser, stores: Record<string, string>, viewport = { width: 1440, height: 900 }, touch = false, locale = 'en-GB') {
   const origin = new URL(test.info().project.use.baseURL!).origin;
   const context = await browser.newContext({
-    storageState: { cookies: [], origins: [{ origin, localStorage: [classicEntry, ...Object.entries(stores).map(([name, value]) => ({ name, value }))] }] },
+    storageState: { cookies: [], origins: [{ origin, localStorage: [...Object.entries(stores).map(([name, value]) => ({ name, value }))] }] },
     viewport, isMobile: touch, hasTouch: touch, locale, serviceWorkers: 'block', reducedMotion: 'reduce',
   });
   return { context, page: await context.newPage() };
@@ -44,6 +45,11 @@ const returning = (language: Lang, extra: Record<string, string> = {}, themeMode
   ...extra,
 });
 const savedLanguage = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app') ?? '{}').state?.language ?? null);
+/** At home, the top bar's words in this language. */
+const atHome = async (page: Page, lang: Lang) => {
+  await expectAt(page, 'home');
+  await expect(page.locator('#tab-explore')).toHaveText({ en: 'Explore', pt: 'Explorar', es: 'Explorar' }[lang]);
+};
 const toast = (page: Page, lang: Lang) => page.getByTestId('toast-region').getByRole('status').filter({ hasText: ASK[lang] });
 
 test('saved English, /?lang=pt: one toast in Portuguese; English until the tap; the tap switches and saves it', async ({ browser }) => {
@@ -51,7 +57,7 @@ test('saved English, /?lang=pt: one toast in Portuguese; English until the tap; 
   await page.goto('/?lang=pt');
   await expect(toast(page, 'pt')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible();
+  await atHome(page, 'en');
   await expect(toast(page, 'pt').getByText(ASK.pt)).toHaveAttribute('lang', 'pt-PT');
   await expect.poll(() => page.evaluate(() => location.search)).toBe('');
   expect(await savedLanguage(page)).toBe('en');
@@ -59,11 +65,11 @@ test('saved English, /?lang=pt: one toast in Portuguese; English until the tap; 
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(1);
   await toast(page, 'pt').getByRole('button', { name: ACTION.pt, exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible();
+  await atHome(page, 'pt');
   await expect.poll(() => savedLanguage(page)).toBe('pt');
   await expect(toast(page, 'pt')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible({ timeout: 15_000 });
+  await atHome(page, 'pt');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await context.close();
@@ -77,7 +83,7 @@ test('saved English, /?lang=es, ✕: stays English, and nothing comes back after
   await expect(toast(page, 'es')).toHaveCount(0);
   expect(await savedLanguage(page)).toBe('en');
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible({ timeout: 15_000 });
+  await atHome(page, 'en');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -87,10 +93,10 @@ test('saved English, /?lang=es, ✕: stays English, and nothing comes back after
 test('a first visit by /?lang=pt: the app starts in Portuguese and offers nothing', async ({ browser }) => {
   const { context, page } = await withStorage(browser, {});
   await page.goto('/?lang=pt');
-  await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.ft-front[data-step="first"]')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
-  await page.getByRole('button', { name: /^Sei alguma teoria/ }).click();
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible({ timeout: 15_000 });
+  await goTo(page, 'home');
+  await atHome(page, 'pt');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await context.close();
@@ -99,13 +105,13 @@ test('a first visit by /?lang=pt: the app starts in Portuguese and offers nothin
 test('saved Portuguese, /?lang=pt: they agree, nothing is offered', async ({ browser }) => {
   const { context, page } = await withStorage(browser, returning('pt'));
   await page.goto('/?lang=pt');
-  await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible({ timeout: 15_000 });
+  await atHome(page, 'pt');
   await page.waitForTimeout(800);
   await expect(page.getByTestId('toast-region').getByRole('status')).toHaveCount(0);
   await context.close();
 });
 
-test('a Drill session under way: the offer waits, and shows once the session is over', async ({ browser }) => {
+test('a Quiz session under way: the offer waits, and shows once the session is over', async ({ browser }) => {
   // A session with one answer given (work in progress: services/workInProgress.ts).
   const item = 'degree:num-to-name:1';
   const now = Date.now();
@@ -137,7 +143,7 @@ const LATER = {
   es: 'El idioma cambiará a español cuando termines lo que estás haciendo.',
 } as const;
 
-/** A saved Drill session with one answer: work in progress once the Drill view shows it. */
+/** A saved Quiz session with one answer: work in progress once the Quiz shows it. */
 function sessionSave() {
   const item = 'degree:num-to-name:1';
   const now = Date.now();
@@ -153,11 +159,11 @@ function sessionSave() {
   });
 }
 
-/** The offer shown in Explore (the saved session is not under way there), then the session resumed in Drill and Switch tapped. */
+/** The offer shown at home (the saved session is not under way there), then the session resumed in the Quiz and Switch tapped. */
 async function tapDuringSession(page: Page, lang: Lang, saved: Lang) {
   await page.goto(`/?lang=${lang}`);
   await expect(toast(page, lang)).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('tab', { name: DRILL_TAB[saved] }).click();
+  await goTo(page, 'drill');
   const panel = page.locator('#drill-panel');
   await expect(panel.getByRole('button', { name: END[saved] })).toBeVisible({ timeout: 15_000 });
   await toast(page, lang).getByRole('button', { name: ACTION[lang], exact: true }).click();
@@ -167,10 +173,9 @@ async function tapDuringSession(page: Page, lang: Lang, saved: Lang) {
   return { panel, later: page.getByTestId('toast-region').getByText(LATER[lang]) };
 }
 const NOW = { en: 'Now in English.', pt: 'Agora em português.', es: 'Ahora en español.' } as const;
-const DRILL_TAB = { en: 'Drill', pt: 'Treino', es: 'Práctica' } as const;
 const END = { en: 'End session', pt: 'Terminar sessão', es: 'Terminar sesión' } as const;
 
-test('Switch tapped during a Drill session: told at once why nothing changed; switched when the session is over, no second tap', async ({ browser }) => {
+test('Switch tapped during a Quiz session: told at once why nothing changed; switched when the session is over, no second tap', async ({ browser }) => {
   const { context, page } = await withStorage(browser, returning('en', { 'fermata-drill-v1': sessionSave() }));
   const { panel, later } = await tapDuringSession(page, 'pt', 'en');
   await expect(later).toBeVisible();
@@ -181,7 +186,7 @@ test('Switch tapped during a Drill session: told at once why nothing changed; sw
   await expect(later).toBeVisible();
   await panel.getByRole('button', { name: END.en }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT', { timeout: 4000 });
-  await expect(page.getByRole('tab', { name: 'Treino' })).toBeVisible();
+  await expectAt(page, 'drill');
   // Told at that moment, in its language; nothing else left in the region.
   const now = page.getByTestId('toast-region').getByText(NOW.pt);
   await expect(now).toBeVisible();
@@ -191,7 +196,7 @@ test('Switch tapped during a Drill session: told at once why nothing changed; sw
   await context.close();
 });
 
-// The new line in PT and ES at 320 and 390 px (the brief), EN at 390, day and night, over a Drill session.
+// The new line in PT and ES at 320 and 390 px (the brief), EN at 390, day and night, over a Quiz session.
 for (const [lang, width, saved] of [['pt', 320, 'en'], ['pt', 390, 'es'], ['es', 320, 'pt'], ['es', 390, 'en'], ['en', 390, 'pt']] as const) {
   test(`the "when you finish" line in ${lang}, ${width} px, day and night: whole, on screen, readable`, async ({ browser }) => {
     for (const themeMode of ['fermata', 'fermata-night']) {
@@ -260,11 +265,11 @@ test('a public page\'s "Open this lesson" address (build only): the lesson opens
   await context.close();
 });
 
-// PT and ES at 320 and 390 px (the brief), EN at 390: on a phone, over Explore's sheet at Half.
+// PT and ES at 320 and 390 px (the brief), EN at 390: on a phone, at home and in the theory lessons.
 for (const [lang, width, saved] of [['pt', 320, 'en'], ['pt', 390, 'es'], ['es', 320, 'pt'], ['es', 390, 'en'], ['en', 390, 'pt']] as const) {
   test(`the toast in ${lang}, ${width} px, day and night: whole, on screen, readable, full targets`, async ({ browser }) => {
-    for (const themeMode of ['fermata', 'fermata-night']) {
-      const { context, page } = await withStorage(browser, returning(saved, {}, themeMode), { width, height: 740 }, true);
+    for (const [themeMode, lastView] of [['fermata', 'explore'], ['fermata', 'learn'], ['fermata-night', 'explore'], ['fermata-night', 'learn']] as const) {
+      const { context, page } = await withStorage(browser, returning(saved, {}, themeMode, lastView), { width, height: 740 }, true);
       await page.goto(`/?lang=${lang}`);
       const card = toast(page, lang);
       await expect(card).toBeVisible({ timeout: 15_000 });
@@ -278,10 +283,12 @@ for (const [lang, width, saved] of [['pt', 320, 'en'], ['pt', 390, 'es'], ['es',
         expect(b.width).toBeGreaterThanOrEqual(44);
       }
       // Off the instrument's sheet.
-      const sheet = (await page.getByTestId('instrument-dock').boundingBox())!;
-      expect(box.y + box.height).toBeLessThanOrEqual(sheet.y + 0.5);
+      if (lastView === 'learn') {
+        const sheet = (await page.getByTestId('instrument-dock').boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(sheet.y + 0.5);
+      }
       const r = await auditPage(page, { minFontPx: 12, minTapPx: 44 });
-      const where = `${lang} ${width} ${themeMode}`;
+      const where = `${lang} ${width} ${themeMode} ${lastView}`;
       const fmt = (xs: unknown[]) => JSON.stringify(xs.slice(0, 4));
       expect.soft(r.fontViolations, `${where}: small text ${fmt(r.fontViolations)}`).toEqual([]);
       expect.soft(r.contrastViolations, `${where}: contrast ${fmt(r.contrastViolations)}`).toEqual([]);
@@ -290,7 +297,7 @@ for (const [lang, width, saved] of [['pt', 320, 'en'], ['pt', 390, 'es'], ['es',
       expect.soft(r.hScroll.scrollWidth, `${where}: sideways scroll`).toBeLessThanOrEqual(r.hScroll.clientWidth + 1);
       if (SHOTS) {
         mkdirSync(SHOTS, { recursive: true });
-        await page.screenshot({ path: `${SHOTS}/language-offer-${lang}-${width}-${themeMode}.png` });
+        await page.screenshot({ path: `${SHOTS}/language-offer-${lang}-${width}-${themeMode}-${lastView}.png` });
       }
       await context.close();
     }

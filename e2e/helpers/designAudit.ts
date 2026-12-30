@@ -68,7 +68,7 @@ export interface Exemptions {
 }
 
 /** The tap-size exemption for the instrument's playing surface. */
-export const INSTRUMENT_SURFACE = '[data-fret], [data-piano-key], [data-open-string]';
+export const INSTRUMENT_SURFACE = '[data-fret], [data-piano-key], [data-open-string], [data-midi]';
 
 export async function auditPage(page: Page, opts: AuditOptions): Promise<AuditResult> {
   return page.evaluate(pageAudit, { ...opts, tapExempt: [INSTRUMENT_SURFACE, opts.tapExempt].filter(Boolean).join(', ') });

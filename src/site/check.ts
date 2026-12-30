@@ -13,7 +13,7 @@ import { EARNED } from '../studio/front/course';
 import { levelIn, trialIn, tuneIn } from '../state/bootView';
 import { GRADES, partsOf, songsOf } from './courseData';
 import { PUBLIC_WORDS } from './publicWords';
-import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appDoorUrl, appLessonUrl, appSongUrl, appUrl, sitePath, type PageKind } from './render';
+import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appLessonUrl, appSongUrl, appTheoryUrl, appUrl, sitePath, type PageKind } from './render';
 import { ANALYTICS_SCRIPT, ANALYTICS_SRC } from './analytics';
 import type { SlugRegistry } from './slugs';
 import { esc } from './html';
@@ -581,8 +581,8 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
 
     // A landing page's "I know some theory" door opens the app with that door
     // chosen (audit A19): its plain entrance made the app ask again.
-    if (kind.kind === 'landing' && p.hrefs.filter((h) => h === appDoorUrl(kind.lang, 'theory')).length !== 1) {
-      where(`no "I know some theory" door with its door chosen (${appDoorUrl(kind.lang, 'theory')}): the app would ask again`);
+    if (kind.kind === 'landing' && p.hrefs.filter((h) => h === appTheoryUrl(kind.lang)).length !== 1) {
+      where(`no "I know some theory" link (${appTheoryUrl(kind.lang)}): the app would open on the first tune`);
     }
 
     if (kind.kind === 'lesson') {
@@ -619,11 +619,11 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
       if (href.startsWith(`${ORIGIN}/?`)) {
         const q = new URLSearchParams(href.slice(ORIGIN.length + 2));
         const keys = [...q.keys()].join(',');
-        // A door of the start screen (`start`): only "I know some theory", only on a
-        // landing page, in its language (the owner's ruling, 19 November 2026; the
-        // app takes `new` and `player` too, but the pages do not offer them).
+        // `start`: only "I know some theory", only on a landing page, in its language
+        // (the owner's ruling, 19 November 2026; the app takes `player` too, but the
+        // pages do not offer it).
         const here = pageKindOf(path);
-        const theoryDoor = keys === 'start,lang' && here?.kind === 'landing' && href === appDoorUrl(here.lang, 'theory');
+        const theoryDoor = keys === 'start,lang' && here?.kind === 'landing' && href === appTheoryUrl(here.lang);
         // The course: a lesson the app opens by its name (state/bootView.ts), "Find my level", a song it has.
         const inCourse = here && ['landing', 'course', 'grade', 'songs'].includes(here.kind);
         const ofCourse = inCourse && ((keys === 'try,lang' && (trialIn(`?${q}`) !== undefined || levelIn(`?${q}`) || tuneIn(`?${q}`))) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));

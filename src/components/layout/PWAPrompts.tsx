@@ -1,10 +1,8 @@
-import { studio } from '../../studio/session';
 import { useTranslation } from 'react-i18next';
 import { usePWA } from '../../hooks/usePWA.ts';
 import { noteFor } from '../../services/appVersion.ts';
 import { Button, IconButton } from '../ui/Button';
 import { useToastRoom } from './toastLayout.ts';
-import { useMediaQuery, SHEET_QUERY } from '../../hooks/useMediaQuery.ts';
 import { useAppStore } from '../../state/store.ts';
 import { useWelcomeStore } from '../../state/welcomeGate.ts';
 
@@ -21,7 +19,7 @@ export function PWAPrompts() {
   const { t, i18n } = useTranslation();
   const {
     needRefresh, offlineReady, updateDeferred, deferUpdate, incoming, updated, dismissUpdated,
-    finishUpdate, finishUpdateReload, canInstall, install, dismissInstall, reload, dismissOffline,
+    finishUpdate, finishUpdateReload, canInstall, install, dismissInstall, reload,
   } = usePWA();
   // "Later" hides the update toast; the "⋯" menu keeps "Update ready" until the reload.
   const showUpdate = needRefresh && !updateDeferred;
@@ -30,35 +28,25 @@ export function PWAPrompts() {
   const whatsNew = (notes: Parameters<typeof noteFor>[0] | null | undefined) =>
     notes && roomForNote ? t('pwa.whatsNew', { note: noteFor(notes, i18n.language) }) : undefined;
 
-  // "Ready for offline use" (2026-11-09): news, not a task.
-  //  - Skipped in the page that showed the first-visit start screen (since
-  //    wave 1; the welcome sheet before it): it already says the app works
-  //    offline.
-  //  - On phones and short (sideways) screens — the instrument sheet's screens,
-  //    SHEET_QUERY — the toast region spans the view's top and the card covered
-  //    the page's heading (a phone's first visit, Learn): there it is announced
-  //    to screen readers only, from a polite live region that is present
-  //    on those screens before the text arrives (so it is announced), and
-  //    draws no card.
+  // "Ready for offline use" (2026-11-09): news, not a task, and no card: it
+  // would cover the subject and its buttons. It is announced to screen readers,
+  // from a polite live region that is there before its text arrives.
   const welcomeVisit = useWelcomeStore((s) => s.shownThisPage);
-  // Studio places the subject and explanation buttons here on tablets as well.
-  const compact = useMediaQuery(SHEET_QUERY) || studio;
   const offline = offlineReady && !welcomeVisit;
-  const offlineCard = offline && !compact;
-  const offlineStatus = compact ? (
+  const offlineStatus = (
     <p className="sr-only" aria-live="polite" aria-atomic="true" data-testid="offline-ready-status">
       {offline ? t('pwa.offlineReady') : ''}
     </p>
-  ) : null;
+  );
 
-  // An offer, not a task: it never covers Studio's own screens, where the title is the instruction.
+  // An offer, not a task: it never covers a screen whose title is the instruction.
   // Learn has a row for it (studio/front/Path.tsx).
   const instrumentUp = useAppStore((s) => s.view === 'explore');
-  const offerInstall = canInstall && !(studio && instrumentUp);
+  const offerInstall = canInstall && !instrumentUp;
 
-  const anyCard = showUpdate || finishUpdate || !!updated || offlineCard || offerInstall;
+  const anyCard = showUpdate || finishUpdate || !!updated || offerInstall;
 
-  // ONE stack, highest priority first (update > finish updating > updated > offline-ready > install).
+  // ONE stack, highest priority first (update > finish updating > updated > install).
   // Each toast used to fix itself at the same spot, so later ones covered the
   // update toast and its Reload (review B1). The stack itself is placed by
   // ToastRegion, above the instrument dock (W9-22).
@@ -98,14 +86,6 @@ export function PWAPrompts() {
           message={t('pwa.updated')}
           detail={whatsNew(updated.notes)}
           onDismiss={dismissUpdated}
-        />
-      )}
-
-      {/* Offline ready toast (dismisses itself after OFFLINE_READY_MS — usePWA) */}
-      {offlineCard && (
-        <Toast
-          message={t('pwa.offlineReady')}
-          onDismiss={dismissOffline}
         />
       )}
 

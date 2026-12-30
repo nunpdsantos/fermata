@@ -48,7 +48,7 @@ describe(':has() never shares a selector list', () => {
   const lists = selectorLists(css);
 
   it('reads the stylesheet (known positives: the lesson print rules use :has())', () => {
-    expect(lists.length).toBeGreaterThan(500);
+    expect(lists.length).toBeGreaterThan(300);
     expect(lists.filter((l) => l.includes(':has(')).length).toBeGreaterThan(5);
     expect(lists).toContain('[data-learn-scroll] div:has(> aside > [data-testid="section-rail"])');
     // The checker sees a mixed list when there is one.

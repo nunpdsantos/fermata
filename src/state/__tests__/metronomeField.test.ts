@@ -13,8 +13,9 @@ import { join } from 'node:path';
 import { useAppStore, sanitizePersistedAppState, invalidAppStateFields } from '../store';
 import { buildBackup, validateBackup } from '../../utils/backupHelpers';
 import { sanitizeSavedMetronome, metronomeToSave, DEFAULT_METRONOME } from '../metronomeSave';
+import { sinceClassic } from './fixtures/sinceClassic';
 
-const FROZEN = readFileSync(join(__dirname, 'fixtures', 'settings-v6-before-start.json'), 'utf8');
+const FROZEN = sinceClassic(readFileSync(join(__dirname, 'fixtures', 'settings-v6-before-start.json'), 'utf8'));
 const frozen = () => JSON.parse(FROZEN) as { state: Record<string, unknown>; version: number };
 const raw = () => localStorage.getItem('music-theory-app')!;
 const saved = () => JSON.parse(raw()) as { state: Record<string, unknown>; version: number };

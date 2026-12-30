@@ -104,11 +104,6 @@ export const DEFAULT_PROGRESSION: Record<'major' | 'minor', readonly string[]> =
   minor: ['i', 'V7', 'i'],
 };
 
-/** The numerals a key's study accepts. */
-export function progressionNumerals(mode: 'major' | 'minor'): string[] {
-  return Object.keys(NUMERALS[mode]);
-}
-
 // ─── Expansion ──────────────────────────────────────────────────────────────
 
 export interface RightHandNote {

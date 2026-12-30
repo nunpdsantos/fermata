@@ -15,7 +15,6 @@ import { Sheet } from '../Sheet';
 import { DetentSheet } from '../DetentSheet';
 import { Feedback } from '../Feedback';
 import { SelectTrigger } from '../SelectTrigger';
-import { ListRow } from '../ListRow';
 import { rovingTarget, tabStopIndex } from '../roving';
 import type { Detent } from '../../../state/dock';
 
@@ -141,7 +140,7 @@ describe('Segment — view switches', () => {
   });
 });
 
-describe('Button / IconButton / SelectTrigger / ListRow / Feedback', () => {
+describe('Button / IconButton / SelectTrigger / Feedback', () => {
   it('variant classes, v1 aliases, block + lg', () => {
     expect(buttonClass({ variant: 'primary' })).toBe('btn btn-primary');
     expect(buttonClass({ variant: 'accent' })).toBe('btn btn-primary');
@@ -158,17 +157,13 @@ describe('Button / IconButton / SelectTrigger / ListRow / Feedback', () => {
     expect(screen.getByRole('button', { name: 'Close' }).className).toContain('btn-icon');
   });
 
-  it('SelectTrigger is a real select with a caret; ListRow is a button only when clickable', () => {
+  it('SelectTrigger is a real select with a caret', () => {
     render(
       <>
         <SelectTrigger aria-label="Tuning" defaultValue="b"><option value="a">A</option><option value="b">B</option></SelectTrigger>
-        <ListRow title="Static" meta="meta" />
-        <ListRow title="Clickable" onClick={() => {}} />
       </>,
     );
     expect((screen.getByRole('combobox', { name: 'Tuning' }) as HTMLSelectElement).value).toBe('b');
-    expect(screen.queryByRole('button', { name: /Static/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Clickable/ })).toBeTruthy();
   });
 
   it('Feedback: tone, title in the tone colour, hint and "Learn about this"', () => {

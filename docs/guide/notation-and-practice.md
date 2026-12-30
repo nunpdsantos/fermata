@@ -1,5 +1,7 @@
 # Notation, practice board, circle and chord detail
 
+> **Release 51 (30 December 2026) took Classic out of the code.** What this file says of the scale strip, the chords card and the chord's detail in Explore is history: the files are gone (the tag `classic-live` has them). The staff, the practice board and the circle are still in use.
+
 ### Notation, practice board, circle and chord-detail rules (5 November 2026)
 - Pitched staff stems follow standard engraving: above middle down, below up; middle-line melody notes follow the nearest non-middle neighbours (conflicts/alone down); chords follow the furthest extreme (tie down). Drawing and ink/trim bounds share the rule. RhythmStaff remains all-up percussion notation. Melody options carry their exercise's major-key signature; pitches and identities are unchanged.
 - Practice keeps the complete passage window; only the current chord (Right hand) or current segment/position/frame (other tabs, including re-spreads) gets full-strength finger labels. Other shapes are faded unlabelled dots; guide and departure remain marked. Same-fret finger differences on different strings in an authored/generated simultaneous dyad remain valid.

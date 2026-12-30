@@ -1,8 +1,7 @@
 /**
  * Where the metronome's bar goes (wave 3, stream M): above the instrument,
- * under the top bar, never over either, never over a check's answers, off
- * the chord's detail where it can be; compact where the full bar has no
- * room (a phone's sheet at Full).
+ * under the top bar, never over either, never over a check's answers;
+ * compact where the full bar has no room (a phone's sheet at Full).
  */
 import { describe, it, expect } from 'vitest';
 import { placeMetronome, overlapArea, GAP, GUTTER, type MetronomePlacementInput } from '../placement';
@@ -45,14 +44,14 @@ describe('placeMetronome', () => {
     expect(p.left).toBe(GUTTER);
   });
 
-  it('a laptop: at the left edge; moved off the chord\'s detail when it is there', () => {
+  it('a laptop: at the left edge; answers there send it to the right', () => {
     const base = { viewport: { width: 1440, height: 900 }, topBarBottom: 52, floor: 640, fullWidth: 620, fullHeight: 46, compactWidth: 200, compactHeight: 46 };
     expect(placeMetronome(base).left).toBe(GUTTER);
-    const detail = { top: 560, bottom: 700, left: 20, right: 700 };
-    const p = placeMetronome({ ...base, soft: [detail] });
+    const p = placeMetronome({ ...base, hard: [{ top: 560, bottom: 700, left: 20, right: 700 }] });
     expect(p.left).toBe(1440 - GUTTER - 620);
     expect(p.compact).toBe(false);
   });
+
 
   it('a phone held sideways at Full (no room above the sheet): compact, in an empty stretch of the top bar', () => {
     const spans = [{ top: 0, bottom: 60, left: 115, right: 313 }, { top: 0, bottom: 60, left: 533, right: 650 }];
@@ -91,17 +90,7 @@ describe('placeMetronome', () => {
     expect(laptop.compact).toBe(false);
   });
 
-  it('the chord\'s detail everywhere: the place covering it least, never off the floor', () => {
-    const detail = { top: 0, bottom: 900, left: 0, right: 1440 };
-    const p = placeMetronome({ viewport: { width: 1440, height: 900 }, topBarBottom: 52, floor: 640, fullWidth: 620, fullHeight: 46, compactWidth: 200, compactHeight: 46, soft: [detail] });
-    expect(p.top).toBe(640 - GAP - 46);
-  });
 
-  it('under the start hint, never over it', () => {
-    const p = placeMetronome(phone({ topClear: 200, floor: 300 }));
-    expect(p.top).toBeGreaterThanOrEqual(200 + GAP);
-    expect(p.compact).toBe(true);
-  });
 
   it('answers that reach under the instrument: the place above them is passed over when it would cover the instrument', () => {
     // A low bar (20 px). The answers' upper row (440–475) covers the place above the instrument (472–492); their
@@ -114,14 +103,6 @@ describe('placeMetronome', () => {
     expect(p).toEqual({ top: 440 - GAP - 20, left: GUTTER, compact: false });
   });
 
-  it('never off the window\'s left edge, even for a bar wider than the window less a gutter', () => {
-    // 290 px in a 300 px window: the right-edge place would be at −2. A detail at the right edge makes it the
-    // place that covers least, so only the left ≥ 0 rule keeps it out.
-    const detail = { top: 0, bottom: 900, left: 289, right: 300 };
-    const p = placeMetronome({ viewport: { width: 300, height: 900 }, topBarBottom: 52, floor: 640, fullWidth: 290, fullHeight: 46, compactWidth: 200, compactHeight: 46, soft: [detail] });
-    expect(p.left).toBeGreaterThanOrEqual(0);
-    expect(p.left).toBe(5);
-  });
 
   it('no room at all: compact, as low as it can go, never above the top bar', () => {
     const p = placeMetronome(phone({ floor: 90 }));

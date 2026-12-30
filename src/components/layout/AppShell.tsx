@@ -1,11 +1,8 @@
 import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { studio } from '../../studio/session';
 import { TopBar } from './TopBar.tsx';
 import { InstrumentDock } from './InstrumentDock.tsx';
 import { ToastRegion } from './ToastRegion.tsx';
-import { StartHint } from './StartHint.tsx';
-import { TourHost } from '../tour/TourHost.tsx';
 import { MovedNoticeHost } from '../moved/MovedNoticeHost.tsx';
 import { LanguageOffer } from './LanguageOffer.tsx';
 import { useToastAvoid } from './toastLayout.ts';
@@ -14,7 +11,7 @@ import type { Detent } from '../../state/dock.ts';
 import { useGlossaryUi } from '../../glossary/glossaryUi.ts';
 import { useMediaQuery, SHEET_QUERY } from '../../hooks/useMediaQuery.ts';
 
-/** What a word means, over whatever screen it was asked on (Settings open over the Quiz too). Classic's Explore has its own. */
+/** What a word means, over whatever screen it was asked on (Settings open over the Quiz too). */
 const Words = lazy(() => import('../../glossary/GlossaryHost.tsx').catch(() => ({ default: () => null })));
 
 const estimateAvailable = () => {
@@ -28,15 +25,15 @@ interface AppShellProps {
 }
 
 /**
- * Top bar, the view, and the instrument dock (hidden in Drill, which owns its
- * full vertical space). Toasts are an overlay under the top bar that never
+ * Top bar, the view, and the theory lessons' instrument dock (Studio's screens
+ * have an instrument of their own; the Quiz has none). Toasts are an overlay under the top bar that never
  * reaches the dock (it registers with `useToastAvoid`) — nothing in the page
  * moves when one appears or leaves (W11-A review round 4).
  */
 export function AppShell({ children }: AppShellProps) {
   const { t } = useTranslation();
   const view = useAppStore((s) => s.view);
-  const words = useGlossaryUi((s) => studio && s.wanted);
+  const words = useGlossaryUi((s) => s.wanted);
   const bodyRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   // First render: the window less an estimated top bar (tap + 16 px), so the
@@ -57,7 +54,7 @@ export function AppShell({ children }: AppShellProps) {
     return () => ro.disconnect();
   }, []);
 
-  const hasDock = view !== 'drill' && (!studio || view !== 'explore');
+  const hasDock = view === 'learn';
   useToastAvoid(dockRef, hasDock);
   // The sheet at Full covers the view: the view is then inert, so Tab never
   // lands on a control hidden under the sheet (WCAG 2.4.11; the W11-A focus
@@ -90,16 +87,13 @@ export function AppShell({ children }: AppShellProps) {
       <MovedNoticeHost />
       {/* A returning visit's link in another language: a one-tap offer (a toast there). */}
       <LanguageOffer />
-      {/* After a 'new' / 'player' start-screen door (state/startHint.ts):
-          one line in the flow, Explore only — it covers nothing. */}
-      {!studio && <StartHint />}
       <div ref={bodyRef} className="flex-1 min-h-0 flex flex-col">
         <main id="main-content" tabIndex={-1} className="flex-1 overflow-hidden flex flex-col min-h-0 outline-none" inert={sheetCoversView || undefined}>
           {children}
         </main>
         {hasDock && (
           <div ref={dockRef} className="shrink-0 min-h-0 flex flex-col">
-            <InstrumentDock view={view} available={available} onSheetShown={setSheetShown} />
+            <InstrumentDock available={available} onSheetShown={setSheetShown} />
           </div>
         )}
       </div>
@@ -108,8 +102,6 @@ export function AppShell({ children }: AppShellProps) {
           <Words />
         </Suspense>
       )}
-      {/* The self-playing tour, when asked for (state/demoRequest.ts): a lazy overlay. */}
-      <TourHost />
     </div>
   );
 }

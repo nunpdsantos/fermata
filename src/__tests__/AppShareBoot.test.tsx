@@ -3,7 +3,7 @@ import { render, screen, cleanup, act, waitFor } from '@testing-library/react';
 
 // ── Mocks: keep the heavy App subtree out of the boot test. ───────────────────
 // The three views become trivial markers so we can assert which one mounts.
-vi.mock('../views/ExploreView.tsx', () => ({ ExploreView: () => <div>EXPLORE_VIEW</div> }));
+vi.mock('../studio/StudioView.tsx', () => ({ default: () => <div>EXPLORE_VIEW</div> }));
 vi.mock('../views/LearnView.tsx', () => ({ LearnView: () => <div>LEARN_VIEW</div> }));
 vi.mock('../views/DrillView.tsx', () => ({ DrillView: () => <div>DRILL_VIEW</div> }));
 

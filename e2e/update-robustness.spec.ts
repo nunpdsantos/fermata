@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { startDeployProxy, type DeployProxy } from './helpers/deployProxy';
 import { seedWelcomeSeen } from './helpers/welcome';
+import { goTo, expectAt, openInstrument } from './helpers/places';
 
 /**
  * W9b — update robustness, in a real browser on the PRODUCTION build
@@ -12,7 +13,7 @@ import { seedWelcomeSeen } from './helpers/welcome';
  *
  *  1. A waiting update applies silently on a fresh start with nothing in
  *     progress — and says so afterwards.
- *  2. It is NEVER applied silently during a Drill session or a Sprint (a cold
+ *  2. It is NEVER applied silently during a Quiz session or a Sprint (a cold
  *     launch straight into one); the learner's Reload resumes it exactly.
  *  3. A critical update put off with "Later" applies at the next safe moment;
  *     its note shows in EN / PT / ES.
@@ -85,7 +86,8 @@ const updateToast = (page: Page) => page.getByRole('alert').filter({ hasText: /n
 async function firstVisit(page: Page) {
   await page.goto(`${proxy.origin}/`);
   await expect.poll(async () => (await workerState(page)).controlled, { timeout: 20_000 }).toBe(true);
-  await expect(page.getByRole('alert').filter({ hasText: /offline/i })).toBeVisible({ timeout: 15_000 });
+  // Said for screen readers only: a first visit has no card over it.
+  await expect(page.getByTestId('offline-ready-status')).toContainText(/offline/i, { timeout: 15_000 });
 }
 
 /** A deploy goes live and this page finds it: the new worker installs and waits. */
@@ -173,7 +175,7 @@ test('silence counts as busy: another tab that cannot answer (as on an older ver
   await expect(page.getByRole('alert').filter({ hasText: 'Updated to the latest version' })).toBeVisible();
 });
 
-// ── 1b. Learn: unfinished checks are busy; overview and reading are idle ──
+// ── 1b. The theory lessons: unfinished checks are busy; overview and reading are idle ──
 
 async function openLesson(page: Page, title: string) {
   await page.keyboard.press('Control+k');
@@ -192,10 +194,10 @@ async function openCheck(page: Page) {
 }
 
 for (const place of ['overview', 'lesson'] as const) {
-  test(`Learn ${place}: back after 31 min applies silently`, async ({ page }) => {
+  test(`theory lessons, ${place}: back after 31 min applies silently`, async ({ page }) => {
     await firstVisit(page);
     if (place === 'lesson') await openLesson(page, 'The Staff and Clefs');
-    else await page.getByRole('tab', { name: 'Learn' }).click();
+    else await goTo(page, 'learn');
     await deployAndFind(page);
     await expect(updateToast(page)).toBeVisible();
     const before = await loads(page);
@@ -206,7 +208,7 @@ for (const place of ['overview', 'lesson'] as const) {
   });
 }
 
-test('a cold launch with a saved Learn check asks before any lazy Learn view loads; Reload resumes it', async ({ page }) => {
+test('a cold launch with a saved check of a theory lesson asks before any of their lazy views loads; Reload resumes it', async ({ page }) => {
   await firstVisit(page);
   await openCheck(page);
   const prompt = await page.getByTestId('check-prompt').textContent();
@@ -223,7 +225,7 @@ test('a cold launch with a saved Learn check asks before any lazy Learn view loa
   await expect(page.getByTestId('check-prompt')).toHaveText(prompt!);
 });
 
-test('in a Learn check, back after 31 min: the update asks; reading afterwards is idle', async ({ page }) => {
+test('in a theory lesson\'s check, back after 31 min: the update asks; reading afterwards is idle', async ({ page }) => {
   await firstVisit(page);
   await openCheck(page);
   await deployAndFind(page);
@@ -245,7 +247,7 @@ test('in a Learn check, back after 31 min: the update asks; reading afterwards i
   await expect.poll(() => workerState(page), { timeout: 15_000 }).toEqual({ controlled: true, waiting: null, active: 'activated' });
 });
 
-test('a tab in a Learn check is not reloaded by another tab\'s cold launch (B1); a takeover it did not ask for asks instead', async ({ page, context }) => {
+test('a tab in a theory lesson\'s check is not reloaded by another tab\'s cold launch (B1); a takeover it did not ask for asks instead', async ({ page, context }) => {
   await firstVisit(page);
   await openCheck(page);
   await deployAndFind(page);
@@ -348,10 +350,10 @@ test('a silent apply whose takeover comes late: the prompt after 4 s, then "Relo
   await expect(page.getByRole('alert').filter({ hasText: 'Reload to finish updating' })).toHaveCount(0);
 });
 
-// ── 2. Never silently during a Drill session or a Sprint ──────────────────
+// ── 2. Never silently during a Quiz session or a Sprint ──────────────────
 
 /**
- * Seed a real v2 Drill save (a session left after 3 answers) and open Drill.
+ * Seed a real v2 Quiz save (a session left after 3 answers) and open the Quiz.
  * Its header reads "4 of 9" (was "4 of 8" before 2026-11-09): 6 facts, and a
  * second look for each of the 3 new to that session (triad C, scale C, and
  * the Roman numeral on screen) — the old total would have grown to 9 the
@@ -359,19 +361,19 @@ test('a silent apply whose takeover comes late: the prompt after 4 s, then "Relo
  */
 async function openDrillWithSave(page: Page, save: string) {
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [DRILL_KEY, save] as const);
-  await page.getByRole('tab', { name: 'Drill' }).click(); // also makes Drill the view a launch restores
+  await goTo(page, 'drill'); // also makes the Quiz the view a launch restores
   await expect(page.locator('#drill-panel')).toBeVisible();
 }
 const drillPrompt = (page: Page) => page.locator('#drill-panel p.text-xl').first();
 
-test('another tab saving idle cannot hide a live Drill session from either update decision', async ({ page, context }) => {
+test('another tab saving idle cannot hide a live Quiz session from either update decision', async ({ page, context }) => {
   await firstVisit(page);
   await openDrillWithSave(page, V2_DRILL_SAVE);
   await expect(page.getByText('4 of 9')).toBeVisible();
   const before = await loads(page);
   const tab2 = await context.newPage();
   await tab2.goto(`${proxy.origin}/?view=explore`);
-  await expect(tab2.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true');
+  await expectAt(tab2, 'explore');
   await tab2.evaluate((key) => {
     const saved = JSON.parse(localStorage.getItem(key)!);
     saved.state.activeSession = null;
@@ -390,7 +392,7 @@ test('another tab saving idle cannot hide a live Drill session from either updat
   await tab2.close();
 });
 
-test('NEVER silently during a Drill session: a cold launch into one asks; Reload resumes it exactly', async ({ page }) => {
+test('NEVER silently during a Quiz session: a cold launch into one asks; Reload resumes it exactly', async ({ page }) => {
   await firstVisit(page);
   await openDrillWithSave(page, V2_DRILL_SAVE);
   await expect(page.getByText('4 of 9')).toBeVisible(); // the saved session, resumed at question 4
@@ -481,7 +483,7 @@ test('a critical update put off with "Later" applies when the learner switches a
   await expect(page.getByRole('alert').filter({ hasText: 'Updated to the latest version' })).toBeVisible();
 });
 
-test('a critical update never applies while a Drill session is under way — not even when the page is hidden', async ({ page }) => {
+test('a critical update never applies while a Quiz session is under way — not even when the page is hidden', async ({ page }) => {
   await firstVisit(page);
   await openDrillWithSave(page, V2_DRILL_SAVE);
   await deployAndFind(page, { versionJson: nextRelease({ critical: true, criticalSince: 99 }) });
@@ -535,21 +537,28 @@ test('a page left on the old build opens every lazy view and level with the old 
   const errorScreen = page.getByText('This view encountered an error.');
 
   // Every view…
-  await page.getByRole('tab', { name: 'Learn' }).click();
+  await goTo(page, 'learn');
   await expect(page.getByText('Foundations of Music Literacy').first()).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('tab', { name: 'Drill' }).click();
+  await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('tab', { name: 'Explore' }).click();
-  await page.getByRole('radio', { name: 'Guitar' }).click(); // the lazy fretboard
-  await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 10_000 });
+  await goTo(page, 'explore');
+  await openInstrument(page);
+  await page.getByTestId('studio-sheet').getByRole('button', { name: 'Guitar', exact: true }).click();
+  await expect(page.locator('.ft-guitar')).toBeVisible({ timeout: 10_000 });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('studio-sheet')).toHaveCount(0);
+  await goTo(page, 'learn'); // the theory lessons' fretboard, a file of its own
+  const dock = page.getByTestId('instrument-dock');
+  if (!(await dock.locator('[role="grid"]').count())) await dock.locator('[aria-controls="instrument-region"]').click();
+  await expect(dock.locator('[role="grid"]').first()).toBeVisible({ timeout: 10_000 });
   // …every level (its curriculum, exercises and notation), via Quick Search…
   for (const title of FIRST_MODULES) await openLessonBySearch(page, title);
   // …and the translated content.
   for (const label of ['Português', 'Español']) {
     await switchLanguage(page, label);
-    await page.getByRole('tab').nth(1).click(); // Learn
+    await goTo(page, 'learn');
     await expect(page.locator('#learn-panel')).toBeVisible();
-    await page.getByRole('tab').first().click(); // Explore
+    await goTo(page, 'explore');
   }
   await expect(errorScreen).toHaveCount(0);
 

@@ -18,8 +18,8 @@ const VIEWS = [
 ] as const;
 
 const WORDS = {
-  en: { start: 'Start', myself: 'Choose topics myself', open: 'Open the lesson', settings: 'Drill settings', back: 'Back', end: 'End session', next: 'New session', topics: 'Topics', follows: /^It follows your lessons/ },
-  pt: { start: 'Iniciar', myself: 'Escolher eu os tópicos', open: 'Abrir a aula', settings: 'Definições de treino', back: 'Voltar', end: 'Terminar sessão', next: 'Nova sessão', topics: 'Tópicos', follows: /^Segue as tuas aulas/ },
+  en: { start: 'Start', myself: 'Choose topics myself', goOn: 'Go on with the lessons', settings: 'Quiz settings', back: 'Back', end: 'End session', next: 'New session', topics: 'Topics', follows: /^It follows your lessons/ },
+  pt: { start: 'Iniciar', myself: 'Escolher eu os tópicos', goOn: 'Continuar as aulas', settings: 'Definições do Quiz', back: 'Voltar', end: 'Terminar sessão', next: 'Nova sessão', topics: 'Tópicos', follows: /^Segue as tuas aulas/ },
 } as const;
 type Lang = keyof typeof WORDS;
 
@@ -30,7 +30,6 @@ async function open(browser: Browser, v: (typeof VIEWS)[number], lang: Lang, com
   await context.addInitScript(([settings, progress, welcomeKey, welcomeSeen]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem(welcomeKey, welcomeSeen);
     localStorage.setItem('music-theory-app', settings);
     if (progress) localStorage.setItem('music-theory-progress', progress);
@@ -71,7 +70,7 @@ for (const v of VIEWS) {
       await expect(intro.getByTestId('drill-follow-lead')).toHaveText(w.follows);
       await expect(intro.getByTestId('drill-follow-empty')).toBeVisible();
       await expect(intro.getByRole('button', { name: w.start, exact: true })).toHaveCount(0);
-      await expect(intro.getByRole('button', { name: w.open })).toBeVisible();
+      await expect(intro.getByRole('button', { name: w.goOn })).toBeVisible();
       await page.reload();
       await expect(intro).toBeVisible({ timeout: 15_000 });
       expect(await savedQueue(page)).toEqual([]);
@@ -79,6 +78,16 @@ for (const v of VIEWS) {
       await intro.getByRole('button', { name: w.myself }).click();
       await expect(intro.getByRole('button', { name: w.start, exact: true })).toBeVisible();
       await expect(intro.getByTestId('drill-follow-switch')).toHaveAttribute('aria-pressed', 'false');
+      await context.close();
+    });
+
+    test(`${combo}: a lesson opened from the Quiz: Back is the Quiz again, not home`, async ({ browser }) => {
+      const { context, page } = await open(browser, v, lang, []);
+      const intro = page.locator('#drill-panel').getByTestId('drill-intro');
+      await intro.getByTestId('drill-follow-empty').getByRole('button').click();
+      await expect(page.locator('#explore-panel .ft-question')).toBeVisible();
+      await page.goBack();
+      await expect(intro).toBeVisible();
       await context.close();
     });
 

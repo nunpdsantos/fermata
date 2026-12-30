@@ -1,6 +1,4 @@
 {
-  "chordsOnRoot": "Todos os acordes sobre {{root}}",
-  "buildTitle": "Construir um acorde",
   "rootInKey": "a fundamental é o grau {{degree}} de {{key}}; {{notes}} fora da tonalidade",
   "rootOutside": "a fundamental é o grau {{degree}}, que não está em {{key}}; {{notes}} fora da tonalidade",
   "match": {

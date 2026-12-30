@@ -5,8 +5,7 @@ import { setStudio, useStudio } from './session';
 
 /**
  * A newcomer who reads Portuguese or Spanish learned the notes as Dó, Ré, Mi
- * (the owner's decision of 10 November 2026, which Classic's start screen
- * carries out). Once only: whoever turns it off in Settings keeps it off.
+ * (the owner's decision of 10 November 2026). Once only: whoever turns it off in Settings keeps it off.
  */
 export function useNewcomerSolfege() {
   const language = useAppStore((s) => s.language);

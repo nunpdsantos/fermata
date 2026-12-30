@@ -37,7 +37,6 @@ const activeTimeouts: Set<ReturnType<typeof setTimeout>> = new Set();
 
 // Global audio settings
 let masterVolume = 0.7; // 0-1
-let playbackTempo = 1.0; // 1.0 = normal, 0.5 = half speed, 2.0 = double speed
 
 function getAudioContext(): AudioContext {
   if (!audioContext) {
@@ -224,37 +223,6 @@ export function setMasterVolume(volume: number): void {
   formerVoice?.setVolume(masterVolume);
 }
 
-// Get current master volume
-export function getMasterVolume(): number {
-  return masterVolume;
-}
-
-// Set playback tempo multiplier (0.5-2.0)
-export function setPlaybackTempo(tempo: number): void {
-  playbackTempo = Math.max(0.25, Math.min(2.0, tempo));
-}
-
-// Get current playback tempo
-export function getPlaybackTempo(): number {
-  return playbackTempo;
-}
-
-// Set reverb wet/dry mix (0 = all dry, 1 = all wet)
-export function setReverbMix(wetAmount: number): void {
-  const wet = Math.max(0, Math.min(1, wetAmount));
-  const dry = 1 - wet;
-  if (dryGainNode && wetGainNode) {
-    const ctx = getAudioContext();
-    dryGainNode.gain.setTargetAtTime(dry, ctx.currentTime, 0.05);
-    wetGainNode.gain.setTargetAtTime(wet, ctx.currentTime, 0.05);
-  }
-}
-
-// Get current reverb mix
-export function getReverbMix(): number {
-  return wetGainNode?.gain.value ?? 0.15;
-}
-
 const STOP_FADE_S = 0.03; // 30ms fade-out to avoid click artifacts
 
 /** Ramp an FM voice's gain to near-zero, then stop the oscillator (no click). */
@@ -439,11 +407,6 @@ export function stopPlayback(): void {
   settleVisualPhrases();
   activeTimeouts.forEach((timeout) => clearTimeout(timeout));
   activeTimeouts.clear();
-}
-
-// Check if audio is currently playing
-export function isPlaying(): boolean {
-  return activeOscillators.size > 0;
 }
 
 /**
@@ -929,15 +892,6 @@ function scheduleNote(
   playNote(note, octave, duration, config, startTime);
 }
 
-// Play a pitched note (with octave)
-export function playPitchedNote(
-  note: PitchedNote,
-  duration: number = 0.5,
-  config: Partial<SynthConfig> = {},
-): void {
-  playNote(note, note.octave, duration, config);
-}
-
 // Calculate chord volume scaling - gentler than 1/sqrt(n) to maintain presence
 function getChordVolumeScale(noteCount: number): number {
   // Formula: 1 / (1 + 0.2 * (n - 1)) — gentler rolloff than sqrt
@@ -979,14 +933,12 @@ export function playSequence(
   const ctx = getAudioContext();
   const startTime = ctx.currentTime;
   // Apply tempo to timing
-  const scaledNoteDuration = noteDuration / playbackTempo;
-  const scaledGap = gap / playbackTempo;
-  const noteInterval = scaledNoteDuration + scaledGap;
+  const noteInterval = noteDuration + gap;
 
   // Schedule all audio at precise times
   notes.forEach((note, index) => {
     const noteStartTime = startTime + index * noteInterval;
-    scheduleNote(note, octave, noteStartTime, scaledNoteDuration, config);
+    scheduleNote(note, octave, noteStartTime, noteDuration, config);
   });
 
   // Use setTimeout for visual callbacks with lookahead compensation
@@ -996,7 +948,7 @@ export function playSequence(
     scheduleVisualPhrase(
       notes.map((_, index) => Math.max(0, index * noteInterval * 1000 - visualLookahead)),
       (index) => onNotePlay?.(index, notes[index]),
-      scaledNoteDuration * 1000,
+      noteDuration * 1000,
       onComplete,
     );
   }
@@ -1022,10 +974,9 @@ export function playScale(
   const ctx = getAudioContext();
   const audioStartTime = ctx.currentTime;
   // Apply tempo to timing
-  const scaledNoteDuration = noteDuration / playbackTempo;
   // Gap proportional to note duration (15%) — maintains consistent phrasing
-  const scaledGap = scaledNoteDuration * 0.15;
-  const noteInterval = scaledNoteDuration + scaledGap;
+  const gap = noteDuration * 0.15;
+  const noteInterval = noteDuration + gap;
 
   // Build sequence with proper octave for each note
   const sequence: { note: Note; octave: number; noteIndex: number }[] = [];
@@ -1084,7 +1035,7 @@ export function playScale(
   // Schedule all audio at precise times
   sequence.forEach(({ note, octave }, seqIndex) => {
     const noteStartTime = audioStartTime + seqIndex * noteInterval;
-    scheduleNote(note, octave, noteStartTime, scaledNoteDuration, config);
+    scheduleNote(note, octave, noteStartTime, noteDuration, config);
   });
 
   // Use setTimeout for visual callbacks with lookahead compensation
@@ -1093,25 +1044,10 @@ export function playScale(
     scheduleVisualPhrase(
       sequence.map((_, seqIndex) => Math.max(0, seqIndex * noteInterval * 1000 - visualLookahead)),
       (seqIndex) => onNotePlay?.(seqIndex, sequence[seqIndex].noteIndex),
-      scaledNoteDuration * 1000,
+      noteDuration * 1000,
       onComplete,
     );
   }
-}
-
-// Play chord as arpeggio (notes one by one)
-export function playArpeggio(
-  notes: Note[],
-  octave: number = 4,
-  noteDuration: number = 0.3,
-  onNotePlay?: NotePlayCallback,
-  onComplete?: () => void,
-): void {
-  // Slightly reduced volume for arpeggios
-  const config = {
-    volume: DEFAULT_SYNTH_CONFIG.volume * 0.9,
-  };
-  playSequence(notes, octave, noteDuration, 0.05, config, onNotePlay, onComplete);
 }
 
 // Callback for pitched note playback events
@@ -1166,10 +1102,9 @@ export function playPitchedArpeggio(
   const ctx = getAudioContext();
   const audioStartTime = ctx.currentTime;
   // Apply tempo to timing
-  const scaledNoteDuration = noteDuration / playbackTempo;
   // Gap proportional to note duration (15%) — maintains consistent phrasing
-  const scaledGap = scaledNoteDuration * 0.15;
-  const noteInterval = scaledNoteDuration + scaledGap;
+  const gap = noteDuration * 0.15;
+  const noteInterval = noteDuration + gap;
 
   const notesWithOctaves = pitches.map((note) => ({ note, octave: note.octave }));
 
@@ -1182,7 +1117,7 @@ export function playPitchedArpeggio(
   // Schedule all audio at precise times
   notesWithOctaves.forEach(({ note, octave }, index) => {
     const noteStartTime = audioStartTime + index * noteInterval;
-    scheduleNote(note, octave, noteStartTime, scaledNoteDuration, config);
+    scheduleNote(note, octave, noteStartTime, noteDuration, config);
   });
 
   // Use setTimeout for visual callbacks with lookahead compensation
@@ -1191,7 +1126,7 @@ export function playPitchedArpeggio(
     scheduleVisualPhrase(
       notesWithOctaves.map((_, index) => Math.max(0, index * noteInterval * 1000 - visualLookahead)),
       (index) => onNotePlay?.(index, notesWithOctaves[index].note, notesWithOctaves[index].octave),
-      scaledNoteDuration * 1000,
+      noteDuration * 1000,
       onComplete,
     );
   }

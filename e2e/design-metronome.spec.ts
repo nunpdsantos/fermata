@@ -1,13 +1,15 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
+import { DRAWN_UP, openPractice } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
 import { audit, overlap, seededBrowser, type Box, type Lang, type View } from './helpers/wave1';
 
 /**
  * The design rules (e2e/helpers/designAudit.ts: type ≥ 12 px, targets ≥ 36 /
  * 44 px, contrast, no sideways scroll, nothing cut off) on the metronome's
- * bar (wave 3, stream M), at rest and running, in Explore and in a lesson
- * (and over a check's answers); over a phone's instrument sheet at Peek,
- * Half and Full; with a toast up — phone 390×844, landscape 844×390, tablet
+ * bar (wave 3, stream M), at rest and running, in the theory lessons (the
+ * overview, a lesson, over a check's answers) and in Explore; over a phone's
+ * instrument sheet at Peek, Half and Full; with a toast up — phone 390×844, landscape 844×390, tablet
  * 820×1180 (touch), laptop 1440×900 (mouse), day and night; PT and ES at
  * 320 and 360 px. And its geometry: never over the instrument, never over a
  * control of the top bar, never over a check's answers, inside the window;
@@ -25,9 +27,9 @@ const VIEWS: View[] = [
 const THEMES = [{ name: 'day', mode: 'fermata' }, { name: 'night', mode: 'fermata-night' }] as const;
 const SHOTS = process.env.METRONOME_SHOTS;
 const WORDS = {
-  en: { more: 'More', item: 'Metronome', start: 'Start the metronome', stop: 'Stop the metronome', learn: 'Learn', explore: 'Explore', lesson: 'The Staff and Clefs', check: 'Start the check' },
-  pt: { more: 'Mais', item: 'Metrónomo', start: 'Iniciar o metrónomo', stop: 'Parar o metrónomo', learn: 'Aprender', explore: 'Explorar', lesson: 'A pauta e as claves', check: 'Começar a verificação' },
-  es: { more: 'Más', item: 'Metrónomo', start: 'Iniciar el metrónomo', stop: 'Parar el metrónomo', learn: 'Aprender', explore: 'Explorar', lesson: 'El pentagrama y las claves', check: 'Empezar la comprobación' },
+  en: { more: 'More', item: 'Metronome', start: 'Start the metronome', stop: 'Stop the metronome', lesson: 'The Staff and Clefs', check: 'Start the check' },
+  pt: { more: 'Mais', item: 'Metrónomo', start: 'Iniciar o metrónomo', stop: 'Parar o metrónomo', lesson: 'A pauta e as claves', check: 'Começar a verificação' },
+  es: { more: 'Más', item: 'Metrónomo', start: 'Iniciar el metrónomo', stop: 'Parar el metrónomo', lesson: 'El pentagrama y las claves', check: 'Empezar la comprobación' },
 } as const;
 
 const BAR = '[data-testid="metronome"]';
@@ -46,9 +48,9 @@ const boxOf = (page: Page, sel: string) => page.evaluate((s) => {
   return r.height > 0 ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null;
 }, sel) as Promise<Box | null>;
 
-/** The top bar's controls (tabs, buttons), each a box. */
+/** The top bar's controls, each a box. */
 const topBarControls = (page: Page) => page.evaluate(() =>
-  Array.from(document.querySelectorAll('.app-topbar button, .app-topbar [role="tab"], .app-topbar a'))
+  Array.from(document.querySelectorAll('.app-topbar button, .app-topbar a'))
     .map((el) => el.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1)
     .map((r) => ({ top: r.top, bottom: r.bottom, left: r.left, right: r.right }))) as Promise<Box[]>;
 
@@ -110,11 +112,11 @@ async function halt(page: Page, lang: Lang) {
 }
 
 const setDetent = (page: Page, detent: 'peek' | 'half' | 'full') =>
-  page.evaluate(`(async () => (await import('/src/state/store.ts')).useAppStore.getState().setDockDetent('explore', '${detent}'))()`);
+  page.evaluate(`(async () => (await import('/src/state/store.ts')).useAppStore.getState().setDockDetent('learn', '${detent}'))()`);
 
 async function open(browser: Browser, v: View, theme: string, lang: Lang, instrument: 'piano' | 'guitar' = 'guitar') {
   const { context, page } = await seededBrowser(browser, v, {
-    themeMode: theme, language: lang, instrument, lastView: 'explore',
+    themeMode: theme, language: lang, instrument, ...DRAWN_UP, dockDetents: { explore: 'half', learn: 'peek' },
     selectedKey: { natural: 'G', accidental: '' }, selectedScale: 'major',
   }, {}, { lang });
   await page.goto('/');
@@ -155,9 +157,9 @@ async function sweep(browser: Browser, v: View, theme: string, themeName: string
   expect(await boxOf(page, DOCK), 'the bar moves the instrument by nothing').toEqual(without.dock);
   expect(await boxOf(page, '#main-content'), 'the bar moves the view by nothing').toEqual(without.main);
 
-  await check(page, v, `${combo}--explore-rest`);
+  await check(page, v, `${combo}--overview-rest`);
   await run(page, lang);
-  await check(page, v, `${combo}--explore-running`);
+  await check(page, v, `${combo}--overview-running`);
 
   if (full && dev && (v.name === 'phone' || v.name === 'landscape')) {
     // Over the phone's sheet at each detent (the guitar has a Full).
@@ -189,8 +191,7 @@ async function sweep(browser: Browser, v: View, theme: string, themeName: string
     expect(Math.abs(after.top - before.top) + Math.abs(after.left - before.left), 'the toast leaving moves the bar < 2 px').toBeLessThan(2);
   }
 
-  // In a lesson (Learn, from its Continue card), running, then at rest.
-  await page.getByRole('tab', { name: w.learn }).click();
+  // In a lesson (from the Continue card), running, then at rest.
   await page.getByRole('button', { name: new RegExp(w.lesson) }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: w.lesson })).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(700);
@@ -208,6 +209,13 @@ async function sweep(browser: Browser, v: View, theme: string, themeName: string
     await page.waitForTimeout(600);
     await check(page, v, `${combo}--check`);
   }
+
+  // In Explore, at rest, then running.
+  await allTools(page);
+  await page.waitForTimeout(300);
+  await check(page, v, `${combo}--explore-rest`);
+  await run(page, lang);
+  await check(page, v, `${combo}--explore-running`);
   await context.close();
 }
 
@@ -240,7 +248,7 @@ for (const lang of ['pt'] as const) {
 
 test('the count marks the beat with a fill (and a short pulse) — under reduced motion only an underline, no fill, no pulse', async ({ browser }) => {
   for (const reducedMotion of [false, true]) {
-    const { context, page } = await seededBrowser(browser, VIEWS[3], { themeMode: 'fermata', language: 'en', lastView: 'explore' }, {}, { reducedMotion });
+    const { context, page } = await seededBrowser(browser, VIEWS[3], { themeMode: 'fermata', language: 'en', ...DRAWN_UP }, {}, { reducedMotion });
     await page.goto('/');
     await expect(page.locator(DOCK)).toBeVisible({ timeout: 15_000 });
     await openBar(page, 'en');
@@ -275,9 +283,7 @@ test('landscape 844×390, the guitar practice sheet open: the bar covers no cont
   const { context, page } = await open(browser, v, 'fermata', 'en');
   await openBar(page, 'en');
   await run(page, 'en');
-  const practice = page.getByTestId('practice-open').first();
-  await practice.scrollIntoViewIfNeeded();
-  await practice.click();
+  await openPractice(page);
   const sheet = page.getByRole('dialog', { name: 'Practise on the guitar' });
   await expect(sheet).toBeVisible();
   const bar = sheet.getByRole('region', { name: 'Metronome' });

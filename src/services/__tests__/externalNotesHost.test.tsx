@@ -22,7 +22,7 @@ describe('the host', () => {
     const { emitExternalNote } = await import('../externalNotes');
     const { useAppStore } = await import('../../state/store');
     useAppStore.setState({ view: 'explore', exerciseInputActive: false, activeNotes: new Set() });
-    renderHook(() => useExternalNotes(false));
+    renderHook(() => useExternalNotes());
     emitExternalNote({ midi: 60, on: true, source: 'mic' });
     emitExternalNote({ midi: 64, on: true, source: 'mic' });
     emitExternalNote({ midi: 60, on: false, source: 'mic' });

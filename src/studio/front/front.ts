@@ -5,7 +5,7 @@ import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, followLessons, openLesson, partOf, useLesson } from '../lesson/place';
-import { showPath, useStudio } from '../session';
+import { setStudio, showPath, useStudio } from '../session';
 import {
   GRADES,
   ofInstrument,
@@ -605,6 +605,15 @@ export function useCourse() {
 /** Opens a lesson, or the first tune, which is one of them. */
 export const begin = ({ open }: Pick<Lesson, 'open'>) =>
   open === 'tune' ? showTune(true) : openLesson(open);
+/** A lesson opened from a view of its own, the Quiz: over that view, which Back returns to, and not over home. */
+export const beginFromAway = (lesson: Pick<Lesson, 'open'>) => {
+  closeLesson();
+  useFront.setState(HOME);
+  keep({ past: true, tune: false });
+  begin(lesson);
+  setStudio({ away: lesson.open });
+  showPath('learn');
+};
 /** A song opens with the beat when that is what is left of it, or when it comes back: from cold, as at a concert. */
 export const opensInTime = (id: SongId) =>
   beatIsNext(id) || (isToday(id) && useFront.getState().timed.includes(id));

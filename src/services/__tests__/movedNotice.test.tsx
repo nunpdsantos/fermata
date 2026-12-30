@@ -1,10 +1,10 @@
 /**
  * "We've moved" (2026-11-14: Fermata became Fermatina, at fermatina.com) — on
- * the old address only: the toast (waiting for work in progress and the
- * tour), the moving panel, "Don't remind me again" and its flag, Settings'
- * line and the start screen's line. Everywhere else: nothing shown, and the
+ * the old address only: the toast (waiting for work in progress), the moving
+ * panel, "Don't remind me again" and its flag, and Settings' line. Everywhere else: nothing shown, and the
  * flag never read or written. Expected words come from the locale files.
  */
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
@@ -24,7 +24,6 @@ import movedEn from '../../i18n/moved/en.json';
 import movedPt from '../../i18n/moved/pt.json';
 import movedEs from '../../i18n/moved/es.json';
 import { useToastStore } from '../../state/toastStore';
-import { clearDemoRequest, requestDemo } from '../../state/demoRequest';
 import { registerWorkInProgress } from '../workInProgress';
 import {
   MOVED_FLAG_KEY,
@@ -44,7 +43,6 @@ import { MovedNoticeHost } from '../../components/moved/MovedNoticeHost';
 import { ToastRegion } from '../../components/layout/ToastRegion';
 import { SettingsSheet } from '../../components/layout/SettingsSheet';
 import { TopBar } from '../../components/layout/TopBar';
-import StartScreen from '../../components/start/StartScreen';
 
 const LOCALES = { en, pt, es };
 const MOVED = { en: movedEn, pt: movedPt, es: movedEs };
@@ -72,7 +70,6 @@ async function flagTouches(run: () => unknown | Promise<unknown>): Promise<strin
 beforeEach(async () => {
   host.value = OLD;
   resetMovedNotice();
-  clearDemoRequest();
   useToastStore.setState({ toasts: [] });
   localStorage.removeItem(MOVED_FLAG_KEY);
   reloadPage.mockClear();
@@ -97,11 +94,14 @@ describe('the words', () => {
     }
   });
 
-  it('step 3 quotes the start screen\'s link and Settings → Your data → Import exactly as the app labels them', () => {
+  it('step 3 quotes the first screen\'s link and Settings → Your data → Import exactly as the app labels them', () => {
+    const link = { en: 'Already started? Bring your progress', pt: 'Já começaste? Traz o teu progresso', es: '¿Ya empezaste? Trae tu progreso' };
+    const firstScreen = readFileSync('src/studio/front/FirstTune.tsx', 'utf8');
     for (const lang of ['en', 'pt', 'es'] as const) {
       const l = LOCALES[lang];
       const step3 = MOVED[lang].step3;
-      expect(step3, lang).toContain(l.start.progressFile);
+      expect(firstScreen).toContain(link[lang]);
+      expect(step3, lang).toContain(link[lang]);
       expect(step3, lang).toContain(`${l.settings.title} → ${l.settings.yourData} → ${l.settings.import}`);
     }
   });
@@ -154,17 +154,6 @@ describe('the toast', () => {
     } finally {
       unregister();
     }
-  });
-
-  it('waits while the tour is asked for or playing, and shows once it has ended', () => {
-    vi.useFakeTimers();
-    requestDemo('intro', 'menu');
-    offerMovedNotice();
-    vi.advanceTimersByTime(MOVED_POLL_MS * 2);
-    expect(movedToasts()).toHaveLength(0);
-    clearDemoRequest();
-    vi.advanceTimersByTime(MOVED_POLL_MS);
-    expect(movedToasts()).toHaveLength(1);
   });
 
   it('its action opens the panel; closed without exporting, the reminder comes back; after an export in the panel, not in this visit', () => {
@@ -303,7 +292,7 @@ describe('the panel (MovedNoticeHost in the shell)', () => {
   });
 });
 
-describe('Settings → Your data, and the start screen', () => {
+describe('Settings → Your data', () => {
   it('Settings shows the moved line with the link on the old address — with the flag set too', () => {
     const { unmount } = render(<SettingsSheet open onClose={() => {}} />);
     const line = screen.getByTestId('settings-moved');
@@ -320,25 +309,5 @@ describe('Settings → Your data, and the start screen', () => {
     render(<SettingsSheet open onClose={() => {}} />);
     expect(screen.queryByTestId('settings-moved')).toBeNull();
     expect(screen.queryByRole('link', { name: 'fermatina.com' })).toBeNull();
-  });
-
-  it('the start screen on the old address: the toast\'s sentence as a line in the page, its address a link (PT too)', async () => {
-    const { unmount } = render(<StartScreen />);
-    const line = screen.getByTestId('start-moved');
-    expect(line.textContent).toBe(en.movedEntry.toast);
-    expect(within(line).getByRole('link', { name: 'fermatina.com' }).getAttribute('href')).toBe('https://fermatina.com');
-    // In the page's flow, in its header, under the tagline and above the tour button.
-    expect(line.previousElementSibling?.className).toBe('start-lead');
-    expect(line.nextElementSibling?.getAttribute('data-testid')).toBe('start-tour');
-    unmount();
-    await i18n.changeLanguage('pt');
-    render(<StartScreen />);
-    expect(screen.getByTestId('start-moved').textContent).toBe(pt.movedEntry.toast);
-  });
-
-  it.each(ELSEWHERE)('the start screen on %s: no line', (elsewhere) => {
-    host.value = elsewhere;
-    render(<StartScreen />);
-    expect(screen.queryByTestId('start-moved')).toBeNull();
   });
 });

@@ -7,7 +7,6 @@ import { toRomanNumeral } from '../../core/utils/guitarPositions';
 import type { FingeredNote } from '../../core/utils/guitarFingering';
 import { cancelScheduledAudio, playTimedNotes, resumeAudio } from '../../core/services/audio';
 import { useFingeringStore, type OverrideFinger } from '../../state/fingeringStore';
-import { useFocusNoteStore } from '../../state/focusNoteStore';
 import { useAppStore } from '../../state/store';
 import { getSynthConfig } from '../../services/synthConfig';
 import { Button, IconButton } from '../ui/Button';
@@ -43,11 +42,6 @@ export function PracticePlayer({ route, root, scale, tuning, editable = true }: 
   const current = route.events[index];
   const staffNotes = useMemo(() => current.notes.map((n) => n.pitched), [current]);
   const staffColors = useMemo(() => Object.fromEntries(staffNotes.map((_, i) => [i, 'var(--accent-text)'])), [staffNotes]);
-  const publish = useCallback((event: number) => {
-    setIndex(event);
-    const n = route.events[event].notes[0];
-    useFocusNoteStore.getState().set('pinned', { source: 'practice', midi: n.midi, pc: n.midi % 12, cell: { stringIndex: n.stringIndex, fret: n.fret } });
-  }, [route]);
   const stop = useCallback(() => {
     generation.current++;
     if (ownsAudio.current) cancelScheduledAudio();
@@ -63,7 +57,6 @@ export function PracticePlayer({ route, root, scale, tuning, editable = true }: 
       generation.current++;
       if (ownsAudio.current) cancelScheduledAudio();
       ownsAudio.current = false;
-      useFocusNoteStore.getState().clear('pinned', 'practice');
       document.removeEventListener('visibilitychange', hidden);
     };
   }, [stop]);
@@ -96,14 +89,14 @@ export function PracticePlayer({ route, root, scale, tuning, editable = true }: 
       const selected = event === undefined ? route : { ...route, events: [route.events[event]], overRinging: false };
       const schedule = practiceSchedule(selected, tempo);
       playTimedNotes(schedule.notes, getSynthConfig(useAppStore.getState().synthPreset), {
-        onNotePlay: (n) => publish(event ?? schedule.eventIndices[n]),
+        onNotePlay: (n) => setIndex(event ?? schedule.eventIndices[n]),
         onComplete: () => { ownsAudio.current = false; setPlaying(false); },
       });
     } catch {
       if (generation.current === token) { ownsAudio.current = false; setPlaying(false); setError(true); }
     }
   };
-  const select = (next: number) => { stop(); publish(next); };
+  const select = (next: number) => { stop(); setIndex(next); };
   // One finger cannot stop two frets at the same instant (music audit 2, M37): a finger that would is not
   // offered — the select disables it and a tap on the neck steps past it (a refused step would hold the tap's
   // cycle on that finger forever) — and the editor says where that finger already is.

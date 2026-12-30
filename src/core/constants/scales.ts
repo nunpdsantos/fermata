@@ -180,21 +180,3 @@ export function getRelativeMinor(majorRoot: Note): Note {
   const minorNatural = getNaturalAtInterval(majorRoot.natural, 5); // 6th degree
   return spellOnLetterOrSimplest(minorPitchClass, minorNatural);
 }
-
-// Get relative major of a minor key
-export function getRelativeMajor(minorRoot: Note): Note {
-  const minorPitchClass = getPitchClass(minorRoot);
-  const majorPitchClass = (minorPitchClass + 3) % 12; // Up 3 semitones
-  const majorNatural = getNaturalAtInterval(minorRoot.natural, 2); // 3rd degree
-  return spellOnLetterOrSimplest(majorPitchClass, majorNatural);
-}
-
-// Get parallel minor (same root, different mode)
-export function getParallelMinor(majorRoot: Note): Note {
-  return majorRoot; // Same root note
-}
-
-// Get parallel major
-export function getParallelMajor(minorRoot: Note): Note {
-  return minorRoot; // Same root note
-}

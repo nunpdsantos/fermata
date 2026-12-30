@@ -83,7 +83,7 @@ afterEach(cleanup);
 describe('"From the chords you know" in Learn (wave 2)', () => {
   it('the card opens the track page with its ten lessons; lesson 1 sits under the track, not Level 1', async () => {
     render(<LearnView />);
-    await h1('Learn Music Theory');
+    await h1('Theory library');
     fireEvent.click(within(screen.getByTestId('tracks-start-here')).getByTestId('track-card-chords'));
     await h1('From the chords you know');
     const page = screen.getByTestId('track-page-chords');
@@ -191,7 +191,7 @@ describe('"From the chords you know" in Learn (wave 2)', () => {
     expect(screen.queryByRole('button', { name: /Next lesson/ })).toBeNull();
     const ending = screen.getByTestId('track-ending');
     expect(within(ending).getByText('You have reached the end of “From the chords you know”. Two ways to go on:')).toBeDefined();
-    expect(within(ending).getAllByRole('button').map((b) => b.textContent)).toEqual(['Loop your own songs in the Progression panel', 'Go deeper: Level 2']);
+    expect(within(ending).getAllByRole('button').map((b) => b.textContent)).toEqual(['Loop your own songs in Progressions', 'Go deeper: Level 2']);
     fireEvent.click(within(ending).getByRole('button', { name: 'Go deeper: Level 2' }));
     await h1('Expanding Fundamentals');
   });
@@ -200,7 +200,7 @@ describe('"From the chords you know" in Learn (wave 2)', () => {
     useAppStore.setState({ pendingLearnTarget: { levelId: 'l1', unitId: 'u35', moduleId: 'l1u35m10' } });
     render(<LearnView />);
     await h1('A Chord from Outside');
-    fireEvent.click(within(screen.getByTestId('track-ending')).getByRole('button', { name: 'Loop your own songs in the Progression panel' }));
+    fireEvent.click(within(screen.getByTestId('track-ending')).getByRole('button', { name: 'Loop your own songs in Progressions' }));
     expect(getProgressionRequest()).toEqual({});
     expect(useAppStore.getState().view).toBe('explore');
   });

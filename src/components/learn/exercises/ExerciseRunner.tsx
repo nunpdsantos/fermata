@@ -42,8 +42,6 @@ export interface ItemOutcome {
   answer: string;
 }
 
-export type RunMode = 'check' | 'review' | 'practice';
-
 /** Answers longer than this are not quoted in the verdict's title (a whole statement read badly there). */
 const SHORT_ANSWER = 24;
 
@@ -555,4 +553,3 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     </div>
   );
 }
-

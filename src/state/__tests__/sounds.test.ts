@@ -5,8 +5,9 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { buildBackup, validateBackup } from '../../utils/backupHelpers';
 import { GUITAR_SOUNDS, PIANO_SOUNDS, USUAL_SOUND } from '../sounds';
 import { sanitizePersistedAppState, useAppStore } from '../store';
+import { sinceClassic } from './fixtures/sinceClassic';
 
-const FROZEN = readFileSync(join(__dirname, 'fixtures', 'settings-v6-before-start.json'), 'utf8');
+const FROZEN = sinceClassic(readFileSync(join(__dirname, 'fixtures', 'settings-v6-before-start.json'), 'utf8'));
 const KEY = 'music-theory-app';
 const state = () => (JSON.parse(localStorage.getItem(KEY)!) as { state: Record<string, unknown> }).state;
 beforeEach(() => localStorage.clear());

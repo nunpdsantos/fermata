@@ -20,7 +20,6 @@ import { LevelCard } from './LevelCard';
 import { ProgressBar } from './ProgressBar';
 import '../../i18n/learnWords/index.ts';
 import { useAppStore } from '../../state/store.ts';
-import { studio } from '../../studio/session.ts';
 import { useLearnerProfile } from '../../state/learnerProfile.ts';
 import type { TrackInfo } from '../../data/tracks';
 import { TrackSection } from './tracks/TrackCard';
@@ -149,10 +148,10 @@ export function LevelsOverview({
         className="mb-8"
       >
         <h1 className="text-2xl font-bold learn-serif mb-1.5" style={{ color: 'var(--text)' }}>
-          {t(studio ? 'learnWords.library.title' : 'learn.title')}
+          {t('learnWords.library.title')}
         </h1>
         <p className="text-sm" style={{ color: 'var(--text-dim)' }}>
-          {t(studio ? 'learnWords.library.subtitle' : 'learn.subtitle')}
+          {t('learnWords.library.subtitle')}
         </p>
 
         <div className="mt-4 flex items-center gap-4">
@@ -164,7 +163,7 @@ export function LevelsOverview({
             />
           </div>
           <span className="text-xs tabular-nums shrink-0" style={{ color: 'var(--text-dim)' }}>
-            {studio ? t('learnWords.library.total', { done: totalCompleted, count: totalModules }) : `${totalCompleted}/${totalModules}`}
+            {t('learnWords.library.total', { done: totalCompleted, count: totalModules })}
           </span>
         </div>
 

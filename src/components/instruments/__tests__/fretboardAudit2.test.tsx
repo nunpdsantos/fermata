@@ -11,7 +11,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import i18n from '../../../i18n';
 import { buildChord } from '../../../core/constants/chords';
-import { getGuitarPosition, GUITAR_MAX_FRET } from '../../../core/utils/guitarPositions';
+import { getGuitarPosition } from '../../../core/utils/guitarPositions';
 import { getTuningById } from '../../../core/constants/guitarTunings';
 import type { ChordQuality, Note } from '../../../core/types/music';
 import { useAppStore } from '../../../state/store';
@@ -42,7 +42,7 @@ beforeEach(async () => {
   useFingeringStore.setState({ overrides: {}, labelMode: 'finger' });
   useAppStore.setState({
     view: 'explore', instrument: 'guitar', selectedKey: N('C'), selectedScale: 'major', selectedChord: null, chordInversion: 0,
-    guitarScalePosition: null, guitarTuningId: 'standard', capoFret: 0, exerciseInputActive: false, quickSearchOpen: false,
+    guitarScalePosition: null, guitarTuningId: 'standard', exerciseInputActive: false, quickSearchOpen: false,
     neckNutSide: 'right', neckTopString: 'low', activeNotes: new Set<number>(),
   });
 });
@@ -84,14 +84,6 @@ describe('M43: every grip offered for an asked bass has that bass lowest', () =>
       fireEvent.click(chips()[i]);
       expect(Math.min(...gripMidis(container)) % 12, chips()[i].textContent!).toBe(0);
     }
-  });
-
-  it('root position never says "No shape here has C in the bass" (second review, item 6): C7♭5♯9 with a capo on 9, where no grip has C lowest', async () => {
-    const { chordShapesForCapo } = await import('../../../core/constants/guitarChordShapes');
-    expect(chordShapesForCapo(chord('C', 'dominant7flat5sharp9'), 0, 9).bassMatched).toBe(false);
-    await board({ selectedChord: chord('C', 'dominant7flat5sharp9'), chordInversion: 0, capoFret: 9 });
-    expect(chips().length).toBeGreaterThan(0);
-    expect(notice()).not.toMatch(/in the bass/);
   });
 
   it('where no grip has the asked bass, the board says so, and offers every grip of the chord (C7♯5♭9 over B)', async () => {
@@ -139,9 +131,9 @@ describe('M44: a shape that leaves out a tone the chord\'s name carries says whi
 
 describe('M46: the scale-position notice names every pitch it cannot reach, and where to find them', () => {
   const dropD = getTuningById('drop-d');
-  const skipped = (position: number) => getGuitarPosition(N('D'), 'major', position, dropD, GUITAR_MAX_FRET, 0).skippedMidi;
+  const skipped = (position: number) => getGuitarPosition(N('D'), 'major', position, dropD).skippedMidi;
   const plays = (position: number, midis: number[]) => {
-    const notes = new Set(getGuitarPosition(N('D'), 'major', position, dropD, GUITAR_MAX_FRET, 0).notes.map((x) => x.midi));
+    const notes = new Set(getGuitarPosition(N('D'), 'major', position, dropD).notes.map((x) => x.midi));
     return midis.every((m) => notes.has(m));
   };
   const ROMAN: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12 };
@@ -171,22 +163,8 @@ describe('M46: the scale-position notice names every pitch it cannot reach, and 
     expect(plays(named[1] ? ROMAN[named[1]] : 0, [m])).toBe(true);
   });
 
-  it('where no one position plays them all, each pitch says where (C Locrian, Drop D, capo 9, position X)', async () => {
-    const reach = (await import('../../../core/utils/guitarPositionReach')).skippedReach(N('C'), 'locrian', 10, dropD, 9);
-    expect(reach.playedIn).toBeNull();
-    expect(reach.notes.map((x) => x.midi)).toEqual([53, 54]);
-    const at = reach.notes.map((x) => x.playedIn!);
-    // Each named position really plays its pitch, worked out on its own.
-    for (const [i, m] of [53, 54].entries()) {
-      expect(new Set(getGuitarPosition(N('C'), 'locrian', at[i], dropD, GUITAR_MAX_FRET, 9).notes.map((x) => x.midi)).has(m)).toBe(true);
-    }
-    const name = (p: number) => (p === 0 ? 'the Open position' : `position ${Object.keys(ROMAN).find((k) => ROMAN[k] === p)}`);
-    await board({ selectedKey: N('C'), selectedScale: 'locrian', guitarTuningId: 'drop-d', guitarScalePosition: 10, capoFret: 9 });
-    expect(notice()).toBe(`In this tuning two strings are a 5th apart, so F3 and G♭3, between them, are out of the hand's reach in this position. You will find F3 in ${name(at[0])} and G♭3 in ${name(at[1])}.`);
-  });
-
   it('a tie goes to the lower position: C major, Drop D, position VII skips A2; VI and VIII both play it, VI is named', async () => {
-    const at = (p: number) => getGuitarPosition(N('C'), 'major', p, dropD, GUITAR_MAX_FRET, 0);
+    const at = (p: number) => getGuitarPosition(N('C'), 'major', p, dropD);
     const missing = at(7).skippedMidi;
     expect(missing).toHaveLength(1);
     const playsIt = (p: number) => at(p).notes.some((x) => x.midi === missing[0]);
@@ -197,7 +175,7 @@ describe('M46: the scale-position notice names every pitch it cannot reach, and 
   });
 
   it('the Open position in PT and ES: C major, Drop D, position I skips A2, which the Open position plays', async () => {
-    expect(getGuitarPosition(N('C'), 'major', 0, dropD, GUITAR_MAX_FRET, 0).notes.some((x) => x.midi === 45)).toBe(true);
+    expect(getGuitarPosition(N('C'), 'major', 0, dropD).notes.some((x) => x.midi === 45)).toBe(true);
     for (const [lang, end] of [['en', 'You will find it in the Open position.'], ['pt', 'Encontra-la na posição aberta.'], ['es', 'La encuentras en la posición abierta.']] as const) {
       await i18n.changeLanguage(lang);
       const { unmount } = await board({ selectedKey: N('C'), guitarTuningId: 'drop-d', guitarScalePosition: 1 });
@@ -216,23 +194,6 @@ describe('M46: the scale-position notice names every pitch it cannot reach, and 
       await i18n.changeLanguage(lang);
       const { unmount } = await board({ selectedKey: N('C'), guitarTuningId: 'drop-d', guitarScalePosition: 1 });
       expect(notice(), lang).toBe(sentence);
-      unmount();
-    }
-  });
-
-  it('each pitch where it is, in PT and ES (E Lydian, Open G, capo 9, position X: A♯3 in XI, B3 in the Open position)', async () => {
-    const openG = getTuningById('open-g');
-    const reach = (await import('../../../core/utils/guitarPositionReach')).skippedReach(N('E'), 'lydian', 10, openG, 9);
-    expect(reach.playedIn).toBeNull();
-    expect(reach.notes.map((x) => [x.midi, x.playedIn])).toEqual([[58, 11], [59, 0]]);
-    for (const [lang, end] of [
-      ['en', 'You will find A♯3 in position XI and B3 in the Open position.'],
-      ['pt', 'Encontras A♯3 na posição XI e B3 na posição aberta.'],
-      ['es', 'Encuentras A♯3 en la posición XI y B3 en la posición abierta.'],
-    ] as const) {
-      await i18n.changeLanguage(lang);
-      const { unmount } = await board({ selectedKey: N('E'), selectedScale: 'lydian', guitarTuningId: 'open-g', guitarScalePosition: 10, capoFret: 9 });
-      expect(notice().endsWith(` ${end}`), `${lang}: ${notice()}`).toBe(true);
       unmount();
     }
   });
@@ -303,15 +264,6 @@ describe('M47: the arrow keys reach the open strings', () => {
       expect(live()).toBe('String 3, open, G, in the chord');
     });
   }
-
-  it('with a capo the frets behind it stay out of play: toward the nut stops at the capo', async () => {
-    await board({ guitarScalePosition: 'all', capoFret: 2 });
-    const grid = screen.getByRole('grid');
-    const live = () => grid.querySelector('[aria-live]')!.textContent;
-    fireEvent.keyDown(grid, { key: 'ArrowDown' });
-    for (let i = 0; i < 4; i++) fireEvent.keyDown(grid, { key: 'ArrowRight' });
-    expect(live()).toMatch(/^String 6, fret 2, at the capo,/);
-  });
 });
 
 describe('M48: a cell of the grip says it is the chord\'s, and the finger its dot shows', () => {
@@ -335,13 +287,6 @@ describe('M48: a cell of the grip says it is the chord\'s, and the finger its do
   it('a barre says so (F major, E-shape barre: string 6 fret 1, finger 1, barre)', async () => {
     const { container } = await board({ selectedChord: chord('F', 'major') });
     expect(container.querySelector('[data-string-row="0"][data-fret="1"]')!.getAttribute('aria-label')).toBe('F, fret 1, string 6, in the chord, finger 1, barre');
-  });
-
-  it('with a capo: the grip\'s cells add the same words after "frets above the capo"', async () => {
-    const { container } = await board({ selectedChord: chord('D', 'major'), capoFret: 2 });
-    // D with capo 2 is the C shape at the capo: string 5 fret 5, finger 3.
-    expect(container.querySelector('[data-string-row="1"][data-fret="5"]')!.getAttribute('aria-label')).toBe('D, fret 5, string 5, 3 frets above the capo, in the chord, finger 3');
-    expect(container.querySelector('[data-string-row="3"][data-fret="2"]')!.getAttribute('aria-label')).toBe('A, fret 2, string 3, at the capo, in the chord');
   });
 
   it('a scale position\'s dot says its finger (position V, C major)', async () => {
@@ -393,27 +338,20 @@ describe('M48: a cell of the grip says it is the chord\'s, and the finger its do
   });
 });
 
-describe('M49: Spanish chips read the same with or without a capo (cured in release 16)', () => {
+describe('two grips of one name (release 46)', () => {
   const chipTexts = async (state: Partial<ReturnType<typeof useAppStore.getState>>) => {
     const { unmount } = await board(state);
     const texts = chips().map((c) => c.textContent);
     unmount();
     return texts;
   };
-  it('C major at capo 0 and D♭ major at capo 1; E minor at capo 0 and F minor at capo 1, and where the second of a name is', async () => {
+  it('the later one says where it is, in Spanish: C major, and E minor with its two E shapes', async () => {
     await i18n.changeLanguage('es');
-    const c0 = await chipTexts({ selectedChord: chord('C', 'major'), capoFret: 0 });
+    const c0 = await chipTexts({ selectedChord: chord('C', 'major') });
     expect(c0).toContain('forma de C');
     expect(c0).toContain('cejilla de A');
-    // The same shapes, one fret up: the same names (the C-shape barre, at fret
-    // 12 for C, would need fret 16 at capo 1, so that list ends one sooner).
-    const c1 = await chipTexts({ selectedChord: chord('Db', 'major'), capoFret: 1 });
-    expect(c1).toEqual(c0.slice(0, 5));
-    // Two grips of one shape: the later one says where it is (release 46), in
-    // both paths: E minor (two E shapes) and F minor at capo 1, one fret up.
-    const e0 = await chipTexts({ selectedChord: chord('E', 'minor'), capoFret: 0 });
+    // Two grips of one shape: the later one says where it is (release 46): E minor has two E shapes.
+    const e0 = await chipTexts({ selectedChord: chord('E', 'minor') });
     expect(e0).toEqual(['forma de E', 'forma de D', 'forma de A', 'forma de E · Traste 12']);
-    const e1 = await chipTexts({ selectedChord: chord('F', 'minor'), capoFret: 1 });
-    expect(e1).toEqual([...e0.slice(0, 3), 'forma de E · Traste 13']);
   });
 });

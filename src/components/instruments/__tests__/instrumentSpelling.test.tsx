@@ -93,7 +93,6 @@ function renderPianoKey(
       displayNote={displayNote}
       isHighlighted
       isActive={false}
-      isChordTone={false}
       isVoicingNote={false}
       isDimmed={false}
       onNoteOn={vi.fn()}

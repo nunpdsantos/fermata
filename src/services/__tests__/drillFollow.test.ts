@@ -103,12 +103,12 @@ describe('followInForce', () => {
     expect(followInForce(false, 'new', false)).toBe(false);
   });
 
-  it('never set: on for new / player with no Drill history; off for everyone else', () => {
+  it('never set: on for whoever has no Drill history, but not for one who knows the theory; off for everyone with a history', () => {
     expect(followInForce(undefined, 'new', false)).toBe(true);
     expect(followInForce(undefined, 'player', false)).toBe(true);
     expect(followInForce(undefined, 'new', true)).toBe(false);
     expect(followInForce(undefined, 'theory', false)).toBe(false);
-    expect(followInForce(undefined, null, false)).toBe(false);
+    expect(followInForce(undefined, null, false)).toBe(true);
     expect(followInForce(undefined, null, true)).toBe(false); // the owner
   });
 });

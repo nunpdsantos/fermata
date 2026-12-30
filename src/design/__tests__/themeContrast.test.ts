@@ -451,7 +451,7 @@ describe.each(Object.entries(THEMES))('piano focus ring and labels on every key 
 
   // Exercise the real component too: a correct token pair alone did not stop
   // G#4 in E major keeping black ink on the descending A-minor accent face.
-  it.each(['active', 'voicing', 'chord', 'scale'] as const)('rendered %s labels match their white/black key faces', (state) => {
+  it.each(['active', 'voicing', 'scale'] as const)('rendered %s labels match their white/black key faces', (state) => {
     useAppStore.setState({ themeMode: theme === 'fermata-night' ? 'fermata-night' : 'fermata' });
     for (const isBlack of [false, true]) {
       for (const fill of [undefined, ...fills.map((f) => f.fill)]) {
@@ -461,7 +461,6 @@ describe.each(Object.entries(THEMES))('piano focus ring and labels on every key 
           isHighlighted: state === 'scale',
           isActive: state === 'active',
           isVoicingNote: state === 'voicing' || state === 'active',
-          isChordTone: state === 'chord',
           isDimmed: false,
           showLabel: true,
           onNoteOn: () => {},

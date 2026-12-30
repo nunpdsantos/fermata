@@ -197,6 +197,9 @@ html[data-metro-room] .ft-frame {
 .ft-back span {
   margin: 0 3px 0 0;
 }
+.ft-back b {
+  font-weight: inherit;
+}
 .ft-backbar {
   flex-shrink: 0;
   padding-inline: max(16px, env(safe-area-inset-left));
@@ -217,7 +220,7 @@ html[data-metro-room] .ft-frame {
   min-height: 44px;
 }
 .ft-head h1 button[data-long] {
-  font-size: 0.74em;
+  font-size: max(12px, 0.74em);
   line-height: 1.12;
 }
 .ft-head h1 button span {
@@ -336,7 +339,7 @@ html[data-metro-room] .ft-frame {
   line-height: 1.24;
 }
 .ft-actions button span {
-  font-size: 0.8em;
+  font-size: max(12px, 0.8em);
 }
 .ft-song {
   justify-content: flex-start;
@@ -1105,9 +1108,6 @@ html[data-metro-room] .ft-frame {
     margin-top: 0;
     padding-top: 0;
   }
-  .ft-topic {
-    font-size: max(14px, 0.875rem);
-  }
   .ft-topics {
     order: 1;
     gap: 0;
@@ -1166,9 +1166,23 @@ html[data-metro-room] .ft-frame {
   .ft-studio .app-topbar > div.flex:first-child {
     gap: 7px;
   }
-  .ft-voice span,
+  .ft-voice span {
+    display: none;
+  }
+}
+/* The search key's hint leaves its room to the instrument and a connected keyboard. */
+@media (max-width: 1199.98px) {
   .ft-studio .app-topbar kbd {
     display: none;
+  }
+}
+/* The tools on the right change from view to view (the instrument is only in Explore): from here up to a laptop the
+   three places stand beside the name, so they never move. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .ft-studio .app-topbar {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 22px;
   }
 }
 @media (max-width: 639.98px) {
@@ -1306,8 +1320,6 @@ html[data-metro-room] .ft-frame {
 @media (max-height: 525px) and (min-width: 555px) {
   .ft-studio .app-topbar {
     height: 45px;
-    display: flex;
-    justify-content: space-between;
   }
   .ft-page {
     display: grid;

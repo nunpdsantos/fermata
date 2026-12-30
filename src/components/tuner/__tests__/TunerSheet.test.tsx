@@ -421,7 +421,7 @@ describe('TunerSheet: what is played, through the one listener', () => {
   });
 
   it('in Explore, with the microphone on, each note held is reported (source mic) and lights the instrument behind the tuner — no second control', async () => {
-    renderHook(() => useExternalNotes(false));
+    renderHook(() => useExternalNotes());
     const heard: ExternalNote[] = [];
     const off = subscribeExternalNotes((n) => heard.push(n));
     render(<TunerSheet open onClose={() => undefined} />);
@@ -437,7 +437,7 @@ describe('TunerSheet: what is played, through the one listener', () => {
 
   it('outside Explore (the tuner a sheet over Learn): the notes are reported, the one listener applies them nowhere', async () => {
     useAppStore.setState({ view: 'learn' });
-    renderHook(() => useExternalNotes(false));
+    renderHook(() => useExternalNotes());
     const heard: ExternalNote[] = [];
     const off = subscribeExternalNotes((n) => heard.push(n));
     render(<TunerSheet open onClose={() => undefined} />);

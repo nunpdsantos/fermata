@@ -7,7 +7,7 @@
  * language: the grip's CAGED shape, or for a generated voicing where it sits.
  *
  * (a) Every grip the board can offer (every quality x 12 roots x every
- *     inversion, no capo and a capo on 3) is named in one of the learner's
+ *     inversion) is named in one of the learner's
  *     forms in EN, PT and ES, and nothing else;
  * (b) the board itself shows those names (Cmaj13 in three languages).
  */
@@ -57,7 +57,7 @@ describe('the library names every hand-made grip by its CAGED shape', () => {
 
 describe('every chip the board can offer carries a learner\'s name (Q1)', () => {
   for (const lang of ['en', 'pt', 'es'] as const) {
-    it(`${lang}: every quality x 12 roots x every inversion, no capo and capo 3`, async () => {
+    it(`${lang}: every quality x 12 roots x every inversion`, async () => {
       await i18n.changeLanguage(lang);
       const t = i18n.getFixedT(lang);
       const bad = new Set<string>();
@@ -66,27 +66,23 @@ describe('every chip the board can offer carries a learner\'s name (Q1)', () => 
         for (const root of ROOTS) {
           const chord = buildChord(toNote(root), quality as ChordQuality);
           for (let inversion = 0; inversion < chord.notes.length; inversion++) {
-            for (const capo of [0, 3]) {
-              for (const entry of chordShapesForCapo(chord, inversion, capo).shapes) {
-                named++;
-                const label = chordChipLabel(entry, capo, t);
-                if (!LEARNER[lang].test(label)) bad.add(`${label}  (${root} ${quality}, "${entry.shape.shortName}")`);
-              }
+            for (const entry of chordShapesForCapo(chord, inversion, 0).shapes) {
+              named++;
+              const label = chordChipLabel(entry, t);
+              if (!LEARNER[lang].test(label)) bad.add(`${label}  (${root} ${quality}, "${entry.shape.shortName}")`);
             }
           }
         }
       }
       expect([...bad]).toEqual([]);
-      // 27,905 after the review of builder K (every way of giving the asked
-      // bass, the neck searched, eight grips at most); 11,017 at its head,
-      // 23,699 at 153caab.
-      expect(named).toBeGreaterThan(27_500);
+      // 14,307 (every way of giving the asked bass, the neck searched, eight grips at most).
+      expect(named).toBeGreaterThan(14_000);
     }, 120_000);
   }
 
   it('the audit\'s own case and a generated grip, word for word', () => {
     const chips = (root: string, quality: ChordQuality, lang: string) =>
-      chordShapesForCapo(buildChord(toNote(root), quality), 0, 0).shapes.map((e) => chordChipLabel(e, 0, i18n.getFixedT(lang)));
+      chordShapesForCapo(buildChord(toNote(root), quality), 0, 0).shapes.map((e) => chordChipLabel(e, i18n.getFixedT(lang)));
     expect(chips('C', 'major13', 'en')).toEqual(['A barre', 'E barre']);
     expect(chips('C', 'major13', 'pt')).toEqual(['pestana de A', 'pestana de E']);
     expect(chips('C', 'major13', 'es')).toEqual(['cejilla de A', 'cejilla de E']);
@@ -99,18 +95,16 @@ describe('every chip the board can offer carries a learner\'s name (Q1)', () => 
 });
 
 describe('a generated grip is named where it is drawn (review of a611beb)', () => {
-  it('a bass added at fret 9 to a voicing built at fret 2 reads "Fret 9/C♯", the anchor badge\'s fret; open is "Open"; a capo counts', () => {
+  it('a bass added at fret 9 to a voicing built at fret 2 reads "Fret 9/C♯", the anchor badge\'s fret; open is "Open"', () => {
     const t = i18n.getFixedT('en');
     const shape = (strings: (number | null)[], shortName: string) => ({
       name: shortName, shortName, type: 'barre' as const, cagedShape: 'E' as const, rootString: 6 as const, rootFretOffset: 0,
       strings: strings.map((fret) => ({ fret, finger: fret === null ? 0 : 1 })) as never,
     });
     // A add11 / C♯ as a611beb drew it: 9 0 0 x x 0, built at fret 2.
-    expect(chordChipLabel({ shape: shape([7, -2, -2, null, null, -2], 'Pos 2/C#'), baseFret: 2 }, 0, t)).toBe('Fret 9/C#');
-    expect(chordChipLabel({ shape: shape([0, 2, 2, 1, 0, 0], 'Open'), baseFret: 0 }, 0, t)).toBe('Open');
-    // Capo 3: the lowest fret above it.
-    expect(chordChipLabel({ shape: shape([0, 2, 2, 1, 0, 0], 'Pos 3'), baseFret: 3 }, 3, t)).toBe('Open');
-    expect(chordChipLabel({ shape: shape([2, 0, 0, 1, null, null], 'Pos 4'), baseFret: 4 }, 3, t)).toBe('Fret 4');
+    expect(chordChipLabel({ shape: shape([7, -2, -2, null, null, -2], 'Pos 2/C#'), baseFret: 2 }, t)).toBe('Fret 9/C#');
+    expect(chordChipLabel({ shape: shape([0, 2, 2, 1, 0, 0], 'Open'), baseFret: 0 }, t)).toBe('Open');
+    expect(chordChipLabel({ shape: shape([2, 0, 0, 1, null, null], 'Pos 4'), baseFret: 4 }, t)).toBe('Fret 4');
   });
 });
 

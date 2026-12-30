@@ -442,8 +442,8 @@ describe('DrillView — settings sub-screen', () => {
     const beforeIndex = before.index;
     const beforeItemId = before.queue[before.index];
 
-    // Open settings via the gear (aria-label "Drill settings").
-    fireEvent.click(screen.getByRole('button', { name: 'Drill settings' }));
+    // Open settings via the gear (aria-label "Quiz settings").
+    fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' }));
     // Settings screen: the "New facts per session" control renders.
     expect(screen.getByText('New facts per session')).toBeDefined();
     // The session is NOT ended (still active) — settings overlay only.
@@ -463,7 +463,7 @@ describe('DrillView — settings sub-screen', () => {
 
   it('changing session length from settings writes the store', () => {
     render(<DrillView />);
-    fireEvent.click(screen.getByRole('button', { name: 'Drill settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' }));
     act(() => {
       fireEvent.click(screen.getByRole('radio', { name: '40' }));
     });

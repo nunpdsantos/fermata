@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import i18n from '../../../i18n';
 import '../../../i18n/drillTerms';
 import type { DrillItem } from '../../../core/types/drill';
@@ -11,14 +11,6 @@ import { answerLabel } from '../answerText';
 import { choiceLabel, itemPrompt, itemWhy, type NoteNames } from '../drillText';
 import { partLabel } from '../followText';
 import { useNoteNames } from '../noteNames';
-
-const edition = vi.hoisted(() => ({ studio: true }));
-vi.mock('../../../studio/session', async (original) => ({
-  ...(await original<typeof import('../../../studio/session')>()),
-  get studio() {
-    return edition.studio;
-  },
-}));
 
 const bank = generateDrillBank({ includeRead: true });
 const open = withCourse(unlockedFor([]), Object.keys(COURSE_UNLOCKS), new Set());
@@ -33,19 +25,15 @@ const speak = async (lang: 'pt' | 'es' | 'en') => {
   useAppStore.setState({ language: lang, showSolfege: true });
   return renderHook(() => useNoteNames()).result.current;
 };
-beforeEach(() => void (edition.studio = true));
 afterEach(async () => {
   useAppStore.setState({ language: 'en', showSolfege: false });
   await i18n.changeLanguage('en');
 });
 
 describe('the Quiz says notes as the lessons do', () => {
-  it('only in Studio, only with Dó Ré Mi on, and never in English', async () => {
+  it('only with Dó Ré Mi on, and never in English', async () => {
     expect(await speak('en')).toBeUndefined();
     expect(await speak('pt')).toBeDefined();
-    edition.studio = false;
-    expect(await speak('pt')).toBeUndefined();
-    edition.studio = true;
     useAppStore.setState({ showSolfege: false });
     expect(renderHook(() => useNoteNames()).result.current).toBeUndefined();
   });

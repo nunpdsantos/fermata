@@ -5,17 +5,15 @@
  * entry to the saved last view (state/bootView.ts) — right for a plain reload
  * or an update's, which must land where the learner was; wrong when the save
  * itself has just been replaced: an import must open where the IMPORTED save
- * was (review of the merged branch, 19 November 2026: a file brought in from
- * the start screen opened Explore, the start screen's entry, not the
- * learner's Learn), and a reset where a fresh start puts it.
+ * was, and a reset where a fresh start puts it.
  *
  * It also forgets this tab's record of its entries (sessionStorage
  * `fermatina-history-v1`), so no entry written before can come back through
  * it as a place the app's own ← goes Back to; a reset's record is dropped by
  * the history module as it starts with no entry of its own.
  *
- * Imports nothing; only lazy chunks import it (the start screen's import,
- * Settings, the history module), so none of it is in the entry bundle.
+ * Imports nothing; only lazy chunks import it (Settings, the history
+ * module), so none of it is in the entry bundle.
  */
 
 /** This tab's record of its entries (written and read by state/appHistory.ts). */

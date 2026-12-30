@@ -16,7 +16,7 @@ import { generateScaleSummary } from '../../../utils/exportHelpers';
 import { buildScale } from '../../../core/constants/scales';
 import { getDiatonicChordsForScale, buildChord } from '../../../core/constants/chords';
 import { useAppStore } from '../../../state/store';
-import { defaultExploreDetent, sanitizeDockChosen } from '../../../state/dock';
+import { sanitizeDockChosen } from '../../../state/dock';
 import { Fretboard } from '../../instruments/Fretboard';
 
 vi.mock('../../../hooks/useAudio', () => ({
@@ -60,12 +60,7 @@ describe('Copy summary in the learner\'s language', () => {
   });
 });
 
-describe('Explore\'s dock until the learner sets it', () => {
-  it('Peek on a short screen, Half otherwise', () => {
-    expect(defaultExploreDetent(true)).toBe('peek');
-    expect(defaultExploreDetent(false)).toBe('half');
-  });
-
+describe('the dock\'s saved height', () => {
   it('the learner\'s setting is a choice; the app opening the dock for an exercise is not', () => {
     useAppStore.setState({ view: 'explore', dockDetents: { explore: 'peek', learn: 'peek' }, dockChosen: { explore: false, learn: false } });
     useAppStore.getState().setDockDetent('explore', 'half');

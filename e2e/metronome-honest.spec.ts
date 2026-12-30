@@ -1,11 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { seededBrowser, LAPTOP, PHONE, LANDSCAPE, TABLET, type View } from './helpers/wave1';
+import { DRAWN_UP, goTo } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
 
 /**
  * Audit fixes, 18 November 2026 (stream E), Q9 — the metronome's bar, as the
  * wave-3 design has it (CLAUDE.md "Metronome"): a fixed overlay above the
  * instrument; while it stands over the foot of the view, Learn's and
- * Explore's scrollers end below it; not in Drill (going into Drill stops it).
+ * Explore's scrollers end below it; not in the Quiz (going into it stops it).
  *
  *  - It never covers content that cannot be moved out from under it: on
  *    Learn's overview, a lesson and a check, and in Explore, at a laptop, a
@@ -14,7 +16,7 @@ import { seededBrowser, LAPTOP, PHONE, LANDSCAPE, TABLET, type View } from './he
  *    positive: with Learn's scroller unable to scroll, the cards under the
  *    bar are found stuck.
  *  - Honest state: a metronome that is sounding always has a way to stop it
- *    on screen, and one that is hidden is not sounding. Drill: it stops on the
+ *    on screen, and one that is hidden is not sounding. The Quiz: it stops on the
  *    way in, no bar, nothing queued; back in Explore, the bar, stopped. The
  *    landscape full-neck view, which covers the whole app (top bar, "⋯" and
  *    the bar with it): opening it stops the metronome (before: it went on
@@ -130,8 +132,7 @@ test.describe('the bar never covers what cannot be moved out from under it', () 
       await expect(page.getByTestId('check-prompt')).toBeVisible();
       await page.waitForTimeout(600);
       report.check = await stuckUnderBar(page);
-      await page.getByRole('tab', { name: 'Explore' }).click();
-      await expect(page.getByTestId('explore-header')).toBeVisible({ timeout: 15_000 });
+      await allTools(page);
       await page.waitForTimeout(600);
       report.explore = await stuckUnderBar(page);
       console.log(`${v.name} under the bar: ${JSON.stringify(report)}`);
@@ -178,24 +179,24 @@ test.describe('the bar never covers what cannot be moved out from under it', () 
 });
 
 test.describe('a metronome that sounds can be stopped on screen; a hidden one does not sound', () => {
-  test('Drill: it stops on the way in, no bar, nothing queued; back in Explore the bar, stopped', async ({ browser }) => {
+  test('the Quiz: it stops on the way in, no bar, nothing queued; back in Explore the bar, stopped', async ({ browser }) => {
     const { context, page } = await openApp(browser, LAPTOP, { lastView: 'explore' });
     await openMetronome(page);
     await page.getByTestId('metronome-play').click();
     await expect(bar(page)).toHaveAttribute('data-running', 'true');
     await expect.poll(() => clickCount(page)).toBeGreaterThan(2);
-    await page.getByRole('tab', { name: 'Drill' }).click();
+    await goTo(page, 'drill');
     await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
     await expect(bar(page)).toHaveCount(0);
     await expectSilent(page);
-    await page.getByRole('tab', { name: 'Explore' }).click();
+    await goTo(page, 'explore');
     await expect(bar(page)).toBeVisible();
     await expect(bar(page)).not.toHaveAttribute('data-running', 'true');
     await context.close();
   });
 
-  test('landscape: the full neck covers the whole app — opening it stops the metronome; closing it brings the bar back, stopped', async ({ browser }) => {
-    const { context, page } = await openApp(browser, LANDSCAPE, { lastView: 'explore', instrument: 'guitar' });
+  test('landscape, in the theory lessons: the full neck covers the whole app — opening it stops the metronome; closing it brings the bar back, stopped', async ({ browser }) => {
+    const { context, page } = await openApp(browser, LANDSCAPE, { ...DRAWN_UP, instrument: 'guitar' });
     await expect(page.getByTestId('instrument-dock')).toBeVisible();
     await openMetronome(page);
     await page.getByTestId('metronome-play').click();

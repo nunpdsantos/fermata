@@ -16,7 +16,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
 
-vi.mock('../views/ExploreView.tsx', () => ({ ExploreView: () => <div>EXPLORE_VIEW</div> }));
+vi.mock('../studio/StudioView.tsx', () => ({ default: () => <div>EXPLORE_VIEW</div> }));
 vi.mock('../views/LearnView.tsx', () => ({ LearnView: () => <div>LEARN_VIEW</div> }));
 vi.mock('../views/DrillView.tsx', () => ({ DrillView: () => <div>DRILL_VIEW</div> }));
 vi.mock('../hooks/useTheme.ts', () => ({ useTheme: () => {} }));
@@ -31,7 +31,7 @@ vi.mock('../components/layout/AppShell.tsx', () => ({
 import App from '../App';
 import { useAppStore } from '../state/store';
 
-const panels = () => Array.from(document.querySelectorAll('[role="tabpanel"]'), (p) => p.id);
+const panels = () => Array.from(document.querySelectorAll('[id$="-panel"]'), (p) => p.id);
 
 beforeEach(() => {
   useAppStore.setState({ view: 'explore', lastView: 'explore' });

@@ -1,17 +1,18 @@
 import { test, expect } from '@playwright/test';
+import { goTo } from './helpers/places';
 
 test.describe('Learn flow — curriculum navigation', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
 
     // Navigate to Learn view
-    await page.getByRole('tab', { name: 'Learn' }).click();
+    await goTo(page, 'learn');
     await expect(page.locator('#learn-panel')).toBeVisible();
   });
 
   test('Learn view shows heading and level cards', async ({ page }) => {
     // Main heading
-    await expect(page.getByRole('heading', { name: 'Learn Music Theory' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Theory library' })).toBeVisible();
 
     // At least one level card button should be visible (there are 9 levels)
     // Level cards render as buttons with the level title text

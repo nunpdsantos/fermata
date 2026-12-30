@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Browser, type BrowserContext, type Page, type Route } from '@playwright/test';
 import { LAPTOP, LOCALE, PHONE, audit, type Lang, type View } from './helpers/wave1';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
+import { DRAWN_UP, goTo, expectAt } from './helpers/places';
 
 /**
  * Fermata becomes Fermatina (2026-11-14), in a real browser, in both configs
@@ -15,10 +16,10 @@ import { CLASSIC_ONLY } from './helpers/welcome';
  *    old address goes on working with the learner's save as it was;
  *  - on the normal test address the same journey shows none of it and never
  *    reads or writes the reminder's flag;
- *  - the start screen's "I have a progress file", with a file exported in the
- *    same test from an old-shape save on the old address, lands in the app
- *    with that save, byte for byte, no door chosen; a file that is not a
- *    backup says so by the link and changes nothing;
+ *  - the first screen's "Already started? Bring your progress", with a file
+ *    exported in the same test from an old-shape save on the old address,
+ *    lands in the app with that save (a file that is not a backup:
+ *    backup.spec.ts);
  *  - robots.txt, sitemap.xml (the build's, since 2026-11-14 written with the
  *    search pages: on the dev server only robots.txt) and the canonical link
  *    (and, on the build, a page the service worker controls still gets the
@@ -41,8 +42,7 @@ const BACKUP_KEYS = ['music-theory-app', 'music-theory-progress', 'fermata-drill
 
 type Locale = {
   movedEntry: { toast: string; action: string };
-  start: { progressFile: string; doorsHeading: string };
-  backup: { invalidFile: string; exported: string };
+  backup: { exported: string };
   settings: { title: string };
   nav: { more: string; musicTheory: string };
   common: { close: string };
@@ -71,12 +71,27 @@ function oldSave(settings: Record<string, unknown> = {}): Record<string, string>
   };
 }
 
+/**
+ * The save as it was. The one thing opening the app takes out of an old save
+ * is whether Classic's circle of fifths stood open: nothing reads it any more.
+ */
+function expectAsItWas(after: Record<string, string | undefined>, stores: Record<string, string>, keys = Object.keys(stores)) {
+  for (const k of keys) {
+    if (k !== 'music-theory-app') {
+      expect(after[k], k).toBe(stores[k]);
+      continue;
+    }
+    const was = JSON.parse(stores[k]) as { state: Record<string, unknown> };
+    delete was.state.exploreCircleOpen;
+    expect(JSON.parse(after[k]!), k).toEqual(was);
+  }
+}
+
 /** Seeds storage once per context (a reload keeps what the app saved) and records every touch of the reminder's flag. */
 async function prepare(context: BrowserContext, stores: Record<string, string>) {
   await context.addInitScript((seed) => {
     if (!sessionStorage.getItem('__moved-seeded')) {
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
       sessionStorage.setItem('__moved-seeded', '1');
     }
@@ -121,7 +136,7 @@ interface Opened { context: BrowserContext; page: Page; toNew: string[]; served:
 async function oldAddress(browser: Browser, baseURL: string, v: View, lang: Lang, stores: Record<string, string>, colorScheme: 'light' | 'dark' = 'light'): Promise<Opened> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', colorScheme,
-    serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER,
   });
   const local = new URL(baseURL).origin;
   const served: string[] = [];
@@ -143,7 +158,7 @@ async function oldAddress(browser: Browser, baseURL: string, v: View, lang: Lang
 async function normalAddress(browser: Browser, v: View, lang: Lang, stores: Record<string, string>): Promise<Opened> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE[lang], storageState: EMPTY_BROWSER,
   });
   const toNew: string[] = [];
   await context.route(/^https?:\/\/(www\.)?fermatina\.com(\/|$)/, (route) => {
@@ -212,7 +227,7 @@ for (const [v, lang] of [[PHONE, 'en'], [LAPTOP, 'pt']] as const) {
     expect(exported.body.format).toBe('fermata-backup');
     expect(exported.body.version).toBe(1);
     expect(Object.keys(exported.body.data).sort()).toEqual([...BACKUP_KEYS].sort());
-    for (const k of BACKUP_KEYS) expect(JSON.stringify(exported.body.data[k]), k).toBe(stores[k]);
+    expectAsItWas(Object.fromEntries(BACKUP_KEYS.map((k) => [k, JSON.stringify(exported.body.data[k])])), stores, BACKUP_KEYS);
     await expect(toastRegion(page)).toContainText(WORDS[lang].backup.exported);
 
     // Closed after an export: no reminder for the rest of this visit.
@@ -233,7 +248,7 @@ for (const [v, lang] of [[PHONE, 'en'], [LAPTOP, 'pt']] as const) {
     expect(toNew).toEqual([]);
     const after = await storageOf(page);
     expect(after[FLAG]).toBeUndefined();
-    for (const k of Object.keys(stores)) expect(after[k], k).toBe(stores[k]);
+    expectAsItWas(after, stores);
     await context.close();
   });
 }
@@ -270,31 +285,31 @@ async function toastAt(page: Page, lang: Lang) {
   });
 }
 
-// 2026-11-14 follow-up: the owner's phone (390×844), Explore, the guitar sheet at Full — the toast
-// region keeps one toast's room there (toastLayout.ts, unchanged); the reminder must fit it in every
-// language, whole. Measured in Learn too (the dock at its resting detent).
-test('old address, 390×844, Explore with the instrument at Full: the reminder is shown whole in EN, PT and ES', async ({ browser, baseURL }) => {
+// 2026-11-14 follow-up: the owner's phone (390×844), the instrument's sheet at Full — the toast
+// region keeps one toast's room there (toastLayout.ts); the reminder must fit it in every
+// language, whole. Measured at home too, where there is no sheet.
+test('old address, 390×844, a theory lesson with the instrument at Full, and home: the reminder is shown whole in EN, PT and ES', async ({ browser, baseURL }) => {
   test.setTimeout(150_000);
   for (const lang of ['en', 'pt', 'es'] as const) {
-    const { context, page } = await oldAddress(browser, baseURL!, PHONE, lang, oldSave({ language: lang, lastView: 'explore', themeMode: 'fermata' }));
+    const { context, page } = await oldAddress(browser, baseURL!, PHONE, lang, oldSave({ language: lang, themeMode: 'fermata', ...DRAWN_UP }));
     await page.goto(`${OLD}/`);
     await appReady(page);
-    await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'full');
-    const explore = await toastAt(page, lang);
-    const where = `${lang} 390×844 Explore at Full`;
-    expect.soft(explore.detent, where).toBe('full');
-    expect.soft(explore.queued, `${where}: not queued`).toBe(false);
-    expect.soft(explore.shown, `${where}: shown`).toBe(true);
-    expect.soft(explore.clipped, `${where}: its words not cut`).toBe(false);
-    expect.soft(explore.top, `${where}: under the top bar`).toBeGreaterThanOrEqual(explore.barBottom - 0.5);
-    expect.soft(explore.bottom, `${where}: above the instrument sheet`).toBeLessThanOrEqual(explore.dockTop + 0.5);
-    await page.locator('[data-tab="learn"]').click();
-    await expect(page.locator('#learn-panel')).toBeVisible({ timeout: 15_000 });
-    const learn = await toastAt(page, lang);
-    expect.soft(learn.queued, `${lang} Learn: not queued`).toBe(false);
-    test.info().annotations.push({ type: 'toast', description: `${lang}: Explore at Full ${explore.height} px, ${explore.lines} line(s) + button ${explore.buttonLines} line(s), room ${explore.room} px; Learn (${learn.detent}) ${learn.height} px, ${learn.lines} line(s) + button ${learn.buttonLines} line(s)` });
-    console.log(`[toast] ${lang}: Explore at Full ${explore.height} px, ${explore.lines} line(s), button ${explore.buttonLines} line(s), queued=${explore.queued}, room ${explore.room} px; Learn (${learn.detent}) ${learn.height} px, ${learn.lines} line(s), button ${learn.buttonLines} line(s); dockTop ${explore.dockTop}, barBottom ${explore.barBottom}`);
+    await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'full', { timeout: 15_000 });
+    for (const place of ['learn', 'home'] as const) {
+      if (place === 'home') {
+        await goTo(page, 'home');
+        await expectAt(page, 'home');
+      }
+      const m = await toastAt(page, lang);
+      const where = `${lang} 390×844 ${place}`;
+      expect.soft(m.detent, where).toBe(place === 'learn' ? 'full' : null);
+      expect.soft(m.queued, `${where}: not queued`).toBe(false);
+      expect.soft(m.shown, `${where}: shown`).toBe(true);
+      expect.soft(m.clipped, `${where}: its words not cut`).toBe(false);
+      expect.soft(m.top, `${where}: under the top bar`).toBeGreaterThanOrEqual(m.barBottom - 0.5);
+      expect.soft(m.bottom, `${where}: above the instrument sheet`).toBeLessThanOrEqual(m.dockTop + 0.5);
+      console.log(`[toast] ${where}: ${m.height} px, ${m.lines} line(s), button ${m.buttonLines} line(s), queued=${m.queued}, room ${m.room} px; dockTop ${m.dockTop}, barBottom ${m.barBottom}`);
+    }
     await context.close();
   }
 });
@@ -348,13 +363,13 @@ for (const v of [PHONE, LAPTOP]) {
     expect(await flagTouches(page)).toEqual([]);
     const after = await storageOf(page);
     expect(after[FLAG]).toBeUndefined();
-    for (const k of Object.keys(stores)) expect(after[k], k).toBe(stores[k]);
+    expectAsItWas(after, stores);
     expect(toNew).toEqual([]);
     await context.close();
   });
 }
 
-test('the start screen: a file exported on the old address in this test brings the learner in, byte for byte, no door chosen', async ({ browser, baseURL }) => {
+test('the first screen: a file exported on the old address in this test brings the learner in, with the save as it was', async ({ browser, baseURL }) => {
   test.setTimeout(150_000);
   // 1. On the old address, an old-shape save (the owner's: Portuguese, Learn last, no profile): export it from the panel.
   const stores = oldSave();
@@ -368,81 +383,50 @@ test('the start screen: a file exported on the old address in this test brings t
   // 2. The new address (here the normal test address) in a browser that has never opened the app.
   const context = await browser.newContext({
     viewport: PHONE.viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.en, storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE.en, storageState: EMPTY_BROWSER,
   });
   const page = await context.newPage();
   await page.goto('/');
-  const start = page.getByTestId('start-screen');
-  await expect(start).toBeVisible({ timeout: 15_000 });
-  // The link stands under the three doors.
-  const link = start.getByRole('button', { name: WORDS.en.start.progressFile });
-  await expect(link).toBeVisible();
-  const doors = await start.getByRole('list').boundingBox();
-  const linkBox = await link.boundingBox();
-  expect(linkBox!.y).toBeGreaterThanOrEqual(doors!.y + doors!.height);
+  await expect(page.locator('.ft-front[data-step="first"]')).toBeVisible({ timeout: 15_000 });
+  await page.locator('.ft-bring').click();
   let navigations = 0;
   page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) navigations++; });
-  const dialogs: string[] = [];
-  page.on('dialog', (d) => { dialogs.push(d.message()); void d.dismiss(); });
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), link.click()]);
+  // The app asks once before it takes the file's place.
+  let asked = 0;
+  page.on('dialog', (d) => { asked++; void d.accept(); });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('settings-sheet').getByRole('button', { name: /import/i }).click()]);
   await chooser.setFiles(exported.file);
 
-  // 3. In the app, with exactly that save: his view (Learn), his language, every store byte for byte.
+  // 3. In the app, with that save: his view (the theory lessons), his language, every store.
   await expect(page.locator('#learn-panel')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('start-screen')).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Aprender' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.ft-front')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
+  await expectAt(page, 'learn');
   expect(navigations).toBeGreaterThan(0);
-  expect(dialogs).toEqual([]);
+  expect(asked).toBe(1);
   await page.waitForTimeout(1500);
   const after = await storageOf(page);
-  for (const k of BACKUP_KEYS) expect(after[k], k).toBe(stores[k]);
+  expectAsItWas(after, stores, BACKUP_KEYS);
   expect(after['fermata-welcome-v1']).toBe('seen');
   expect(JSON.parse(after['music-theory-app']).state.learnerProfile).toBeUndefined();
   expect(after[FLAG]).toBeUndefined();
   // A reload: still the app.
   await page.reload();
   await expect(page.locator('#learn-panel')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('start-screen')).toHaveCount(0);
+  await expect(page.locator('.ft-front')).toHaveCount(0);
   await old.context.close();
   await context.close();
 });
 
-test('the start screen: a file that is not a backup says so by the link, in the page; nothing changes', async ({ browser }) => {
-  for (const lang of ['en', 'pt'] as const) {
-    const context = await browser.newContext({
-      viewport: LAPTOP.viewport, reducedMotion: 'reduce', serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY,
-    });
-    const page = await context.newPage();
-    await page.goto('/');
-    const start = page.getByTestId('start-screen');
-    await expect(start).toBeVisible({ timeout: 15_000 });
-    const before = await storageOf(page);
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), start.getByRole('button', { name: WORDS[lang].start.progressFile }).click()]);
-    await chooser.setFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'something-else', data: {} })) });
-    const error = start.getByTestId('start-import-error');
-    await expect(error).toHaveText(WORDS[lang].backup.invalidFile);
-    await expect(error).toHaveAttribute('role', 'alert');
-    await audit(page, LAPTOP, `start screen, bad file (${lang})`);
-    expect(await storageOf(page)).toEqual(before);
-    await expect(start.getByRole('heading', { level: 2, name: WORDS[lang].start.doorsHeading })).toBeVisible();
-    await context.close();
-  }
-});
-
-test('the start screen on the old address: the moved line with its link, in the page; the progress-file link too', async ({ browser, baseURL }) => {
+test('a first visit to the old address is told where the app is now, over the first screen', async ({ browser, baseURL }) => {
   test.setTimeout(60_000);
   for (const lang of ['en', 'pt'] as const) {
     const { context, page, toNew } = await oldAddress(browser, baseURL!, PHONE, lang, {});
     await page.goto(`${OLD}/`);
-    const start = page.getByTestId('start-screen');
-    await expect(start).toBeVisible({ timeout: 20_000 });
-    const line = start.getByTestId('start-moved');
-    await expect(line).toHaveText(WORDS[lang].movedEntry.toast);
-    await expectAddressLink(line.getByRole('link'));
-    await expect(start.getByRole('button', { name: WORDS[lang].start.progressFile })).toBeVisible();
-    await audit(page, PHONE, `start screen on the old address (${lang})`);
+    await expect(page.locator('.ft-front[data-step="first"]')).toBeVisible({ timeout: 20_000 });
+    const panel = await openPanel(page, lang);
+    await expectAddressLink(panel.getByTestId('moved-link'));
     expect(toNew).toEqual([]);
-    expect(await flagTouches(page)).toEqual([]);
     await context.close();
   }
 });
@@ -516,36 +500,12 @@ test.describe('screenshots', () => {
     }
   });
 
-  test('the start screen with "I have a progress file" (390, 1440; EN, PT; and an error)', async ({ browser }) => {
-    test.setTimeout(120_000);
-    for (const lang of ['en', 'pt'] as const) {
-      for (const v of [PHONE, LAPTOP]) {
-        const context = await browser.newContext({ viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce', serviceWorkers: 'block', locale: LOCALE[lang], storageState: CLASSIC_ONLY });
-        const page = await context.newPage();
-        await page.goto('/');
-        const start = page.getByTestId('start-screen');
-        await expect(start).toBeVisible({ timeout: 15_000 });
-        await page.waitForTimeout(500);
-        await shot(page, `start-${lang}-${v.viewport.width}`);
-        await start.getByTestId('start-import').scrollIntoViewIfNeeded();
-        await shot(page, `start-${lang}-${v.viewport.width}-link`);
-        if (v === LAPTOP) {
-          const [chooser] = await Promise.all([page.waitForEvent('filechooser'), start.getByTestId('start-import').click()]);
-          await chooser.setFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{not json') });
-          await expect(start.getByTestId('start-import-error')).toBeVisible();
-          await shot(page, `start-${lang}-${v.viewport.width}-bad-file`);
-        }
-        await context.close();
-      }
-    }
-  });
-
-  test('the old address: the toast, the panel, Settings\' line and the start screen\'s line (390, 1440; EN, PT; day; one night)', async ({ browser, baseURL }) => {
+  test('the old address: the toast, the panel and Settings\' line (390, 1440; EN, PT; day; one night)', async ({ browser, baseURL }) => {
     test.setTimeout(240_000);
     const runs: [View, Lang, 'day' | 'night'][] = [[PHONE, 'en', 'day'], [PHONE, 'pt', 'day'], [LAPTOP, 'en', 'day'], [LAPTOP, 'pt', 'day'], [PHONE, 'pt', 'night']];
     for (const [v, lang, theme] of runs) {
       const tag = `${lang}-${v.viewport.width}-${theme}`;
-      // From Learn, the owner's own last view (the dock rests at Peek there; see the Explore-at-Full shot below).
+      // From Learn, the owner's own last view (the dock rests at Peek there; at Full, below).
       const { context, page } = await oldAddress(browser, baseURL!, v, lang, oldSave({ language: lang, lastView: 'learn', themeMode: theme === 'night' ? 'fermata-night' : 'fermata' }), theme === 'night' ? 'dark' : 'light');
       await page.goto(`${OLD}/`);
       await appReady(page);
@@ -564,25 +524,17 @@ test.describe('screenshots', () => {
       await shot(page, `old-settings-${tag}`);
       await context.close();
     }
-    // A phone in Explore with the instrument at Full (the owner's saved detent): the toast region keeps one
+    // A phone in a theory lesson with the instrument at Full: the toast region keeps one
     // toast line above the sheet; a card taller than that waits, queued and inert (layout/toastLayout.ts).
     for (const lang of ['en', 'pt', 'es'] as const) {
-      const { context, page } = await oldAddress(browser, baseURL!, PHONE, lang, oldSave({ language: lang, lastView: 'explore', themeMode: 'fermata' }));
+      const { context, page } = await oldAddress(browser, baseURL!, PHONE, lang, oldSave({ language: lang, themeMode: 'fermata', ...DRAWN_UP }));
       await page.goto(`${OLD}/`);
       await appReady(page);
       await expect(movedToast(page, lang)).toHaveCount(1, { timeout: 15_000 });
       await page.waitForTimeout(800);
       const queued = await movedToast(page, lang).getAttribute('data-toast-queued');
-      test.info().annotations.push({ type: 'explore-full', description: `${lang} 390 Explore at Full: the moved toast ${queued === null ? 'shows' : 'is queued (hidden, inert)'}` });
-      await shot(page, `old-toast-${lang}-390-explore-full`);
-      await context.close();
-    }
-    for (const [v, lang] of [[PHONE, 'en'], [PHONE, 'pt'], [LAPTOP, 'en'], [LAPTOP, 'pt']] as const) {
-      const { context, page } = await oldAddress(browser, baseURL!, v, lang, {});
-      await page.goto(`${OLD}/`);
-      await expect(page.getByTestId('start-moved')).toBeVisible({ timeout: 20_000 });
-      await page.waitForTimeout(500);
-      await shot(page, `old-start-${lang}-${v.viewport.width}`);
+      test.info().annotations.push({ type: 'full', description: `${lang} 390 at Full: the moved toast ${queued === null ? 'shows' : 'is queued (hidden, inert)'}` });
+      await shot(page, `old-toast-${lang}-390-full`);
       await context.close();
     }
   });

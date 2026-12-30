@@ -35,11 +35,9 @@ describe('release 16 (2026-11-19): the audit fixes', () => {
     expect([note.release, note.date, note.critical]).toEqual([16, '2026-11-19', false]);
     expect(previous.release).toBe(15);
     for (const lang of ['en', 'pt', 'es'] as const) expect(note.notes[lang].length, lang).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
-    // The Drill is wholly in Portuguese and Spanish since this release: the note names it as the top bar does.
-    const { default: pt } = await import('../../i18n/locales/pt.json');
-    const { default: es } = await import('../../i18n/locales/es.json');
-    expect(note.notes.pt).toContain(pt.nav.drill);
-    expect(note.notes.es).toContain(es.nav.drill);
+    // The Drill is wholly in Portuguese and Spanish since this release: the note names it as the top bar did.
+    expect(note.notes.pt).toContain('Treino');
+    expect(note.notes.es).toContain('Práctica');
     expect(note.notes.en).toContain('British spelling');
     expect([note.notes.en.length, note.notes.pt.length, note.notes.es.length]).toEqual([157, 160, 157]);
   });
@@ -58,9 +56,9 @@ describe('release 17 (2026-11-20): the second audit round', () => {
     const { default: en } = await import('../../i18n/locales/en.json');
     const { default: pt } = await import('../../i18n/locales/pt.json');
     const { default: es } = await import('../../i18n/locales/es.json');
-    expect(note.notes.en).toContain(en.nav.drill);
-    expect(note.notes.pt).toContain(pt.nav.drill);
-    expect(note.notes.es).toContain(es.nav.drill);
+    expect(note.notes.en).toContain('Drill');
+    expect(note.notes.pt).toContain('Treino');
+    expect(note.notes.es).toContain('Práctica');
     expect(note.notes.en).toContain(`“${en.lesson.nextLesson}”`);
     expect(note.notes.pt).toContain(`«${pt.lesson.nextLesson}»`);
     expect(note.notes.es).toContain(`«${es.lesson.nextLesson}»`);

@@ -1,6 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { audit, seededBrowser, type View } from './helpers/wave1';
+import { allTools } from './helpers/studioLessons';
 
 /**
  * The design rules (e2e/helpers/designAudit.ts: type ≥ 12 px, targets ≥
@@ -8,8 +9,7 @@ import { audit, seededBrowser, type View } from './helpers/wave1';
  * Progression panel (wave 2, stream S): empty, filled, playing, the
  * "Another chord" sheet, the common progressions sheet, and the capo lines
  * on the guitar — phone 390×844, landscape 844×390, tablet 820×1180 (touch),
- * laptop 1440×900 (mouse), day and night; PT and ES at 320 and 360 px. And:
- * the "Progression" button does not grow the card's heading row.
+ * laptop 1440×900 (mouse), day and night; PT and ES at 320 and 360 px.
  * PROGRESSION_SHOTS=<dir> saves a screenshot of each screen.
  */
 
@@ -22,9 +22,9 @@ const VIEWS: View[] = [
 const THEMES = [{ name: 'day', mode: 'fermata' }, { name: 'night', mode: 'fermata-night' }] as const;
 const SHOTS = process.env.PROGRESSION_SHOTS;
 const WORDS = {
-  en: { open: 'Progression', another: 'Another chord', common: 'Common progressions', add: 'Add', loop: 'Loop', close: 'Close' },
-  pt: { open: 'Progressão', another: 'Outro acorde', common: 'Progressões comuns', add: 'Adicionar', loop: 'Repetir', close: 'Fechar' },
-  es: { open: 'Progresión', another: 'Otro acorde', common: 'Progresiones comunes', add: 'Añadir', loop: 'Repetir', close: 'Cerrar' },
+  en: { open: 'Edit progression', another: 'Another chord', common: 'Common progressions', add: 'Add', loop: 'Loop', close: 'Close' },
+  pt: { open: 'Editar progressão', another: 'Outro acorde', common: 'Progressões comuns', add: 'Adicionar', loop: 'Repetir', close: 'Fechar' },
+  es: { open: 'Editar progresión', another: 'Otro acorde', common: 'Progresiones comunes', add: 'Añadir', loop: 'Repetir', close: 'Cerrar' },
 } as const;
 type Lang = keyof typeof WORDS;
 
@@ -39,6 +39,14 @@ async function check(page: Page, v: View, where: string) {
   await shot(page, where);
 }
 
+/** Explore → Progressions → "Edit progression", without the example chords that are there. */
+async function openEmpty(page: Page, lang: Lang) {
+  await allTools(page, 'progressions');
+  await page.getByRole('button', { name: WORDS[lang].open, exact: true }).click();
+  await page.getByTestId('progression-clear').click();
+  await expect(page.getByTestId('progression-panel')).toHaveAttribute('data-state', 'empty');
+}
+
 async function sweep(browser: Browser, v: View, theme: string, themeName: string, lang: Lang, full = true) {
   const w = WORDS[lang];
   const combo = `progression-${v.name}-${themeName}-${lang}`;
@@ -47,26 +55,14 @@ async function sweep(browser: Browser, v: View, theme: string, themeName: string
     selectedKey: { natural: 'E', accidental: 'b' }, selectedScale: 'major',
   }, {}, { lang });
   await page.goto('/');
-  await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-
-  // Closed: the button adds nothing to the heading row's height (it takes one line).
-  const head = page.locator('.chords-card .explore-card-head');
-  const toggle = page.getByTestId('progression-toggle');
-  expect((await toggle.boundingBox())!.height, 'a full tap target').toBeGreaterThanOrEqual(v.touch ? 44 : 36);
-  const withButton = (await head.boundingBox())!.height;
-  await toggle.evaluate((el) => { el.style.display = 'none'; });
-  const without = (await head.boundingBox())!.height;
-  await toggle.evaluate((el) => { el.style.display = ''; });
-  expect(Math.abs(withButton - without), 'the heading row does not grow').toBeLessThanOrEqual(0.5);
-  await page.getByRole('button', { name: w.open, exact: true }).click();
-  await expect(page.getByTestId('progression-panel')).toBeVisible();
+  await openEmpty(page, lang);
   await check(page, v, `${combo}--empty`);
 
   // Filled: E♭ A♭ B♭ Fm (the capo has an idea in E♭: fret 1, D G A Em, every
   // shape open). Until audit 2026-11-18 Q11 this was E♭ A♭ B♭ Cm, whose frets
   // all leave a barre shape (Bm, F, F♯m), so it no longer gets an idea.
   for (const c of ['E♭', 'A♭', 'B♭', 'Fm']) await page.getByRole('button', { name: `${w.add} ${c}`, exact: true }).click();
-  await page.getByTestId('chords-card').scrollIntoViewIfNeeded();
+  await page.getByTestId('progression-chips').scrollIntoViewIfNeeded();
   await check(page, v, `${combo}--filled`);
   if (!full) { await context.close(); return; }
 
@@ -143,8 +139,7 @@ for (const v of [VIEWS[0], VIEWS[1], VIEWS[3]]) {
           selectedKey: { natural: 'E', accidental: 'b' }, selectedScale: 'major',
         }, {}, { lang });
         await page.goto('/');
-        await expect(page.locator('[role="grid"]').first()).toBeVisible({ timeout: 15_000 });
-        await page.getByRole('button', { name: w.open, exact: true }).click();
+        await openEmpty(page, lang);
         for (const c of ['E♭', 'A♭', 'B♭']) await page.getByRole('button', { name: `${w.add} ${c}`, exact: true }).click();
         const line = page.getByTestId('progression-capo-standard');
         await expect(line).toBeVisible();

@@ -5,7 +5,7 @@ import { useAppStore } from '../state/store.ts';
 /**
  * The ONE subscriber to notes played on a real instrument (wave 3, stream K;
  * the contract is `services/externalNotes.ts`). Mounted once, in App, above
- * the start screen and the shell alike. This part is small and in the entry;
+ * the shell. This part is small and in the entry;
  * what a note DOES (`externalNotesListener.ts`) is a lazy chunk, loaded when
  * the MIDI keyboard is turned on or the first note arrives (notes that arrive
  * while it loads are applied, in order, once it has).
@@ -18,7 +18,6 @@ import { useAppStore } from '../state/store.ts';
 let apply: ((note: ExternalNote) => void) | null = null;
 let loading: Promise<void> | null = null;
 const queue: ExternalNote[] = [];
-let startScreen = false;
 let onPlace: ((force?: boolean) => void) | null = null;
 
 export function loadExternalNotesListener(): Promise<void> {
@@ -48,11 +47,6 @@ function receive(note: ExternalNote): void {
   void loadExternalNotesListener();
 }
 
-/** Is the start screen the page (App says)? It is not Explore. */
-export function isStartScreenShown(): boolean {
-  return startScreen;
-}
-
 useAppStore.subscribe((s, p) => {
   // A view change or another instrument ends every held note, even between
   // two views where a note does the same (Learn to Drill: both "elsewhere").
@@ -61,10 +55,6 @@ useAppStore.subscribe((s, p) => {
 });
 
 /** App, once: listen to every note reported, for as long as the app runs. */
-export function useExternalNotes(startScreenShown: boolean): void {
+export function useExternalNotes(): void {
   useEffect(() => subscribeExternalNotes(receive), []);
-  useEffect(() => {
-    startScreen = startScreenShown;
-    onPlace?.();
-  }, [startScreenShown]);
 }

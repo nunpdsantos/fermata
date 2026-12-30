@@ -24,8 +24,8 @@ const LONG_TOAST_MS = 8000;
 
 /**
  * A chosen file, read and vetted — the ONE way in, for Settings → Your data →
- * Import and the start screen's "I have a progress file": not JSON, or any
- * section its own store would refuse, and nothing is offered (W9-18).
+ * Import: not JSON, or any section its own store would refuse, and nothing
+ * is offered (W9-18).
  */
 export async function readBackupFile(file: Pick<File, 'text'>): Promise<BackupValidation> {
   let parsed: unknown;
@@ -42,7 +42,7 @@ export function backupFileName(exportedAt: string): string {
   return `fermatina-backup-${exportedAt.slice(0, 10)}.json`;
 }
 
-/** The parts of the learner's data, in their language ("Learn progress, Drill memory"), and how many they are. */
+/** The parts of the learner's data, in their language ("theory lesson progress, Drill memory"), and how many they are. */
 const parts = (keys: readonly BackupKey[]) => {
   const names = sectionsOf(keys).map((s) => i18n.t(`backup.section.${s}`));
   return { count: names.length, sections: names.join(', ') };

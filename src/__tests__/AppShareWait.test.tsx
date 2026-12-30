@@ -10,7 +10,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act, waitFor } from '@testing-library/react';
 
-vi.mock('../views/ExploreView.tsx', () => ({ ExploreView: () => <div>EXPLORE_VIEW</div> }));
+vi.mock('../studio/StudioView.tsx', () => ({ default: () => <div>EXPLORE_VIEW</div> }));
 vi.mock('../views/LearnView.tsx', () => ({ LearnView: () => <div>LEARN_VIEW</div> }));
 vi.mock('../views/DrillView.tsx', () => ({ DrillView: () => <div>DRILL_VIEW</div> }));
 vi.mock('../hooks/useTheme.ts', () => ({ useTheme: () => {} }));
@@ -45,7 +45,7 @@ import { resetShareLinkOpen } from '../services/shareLinkOpen';
 
 const C: Note = { natural: 'C', accidental: '' };
 const G: Note = { natural: 'G', accidental: '' };
-const panels = () => Array.from(document.querySelectorAll('[role="tabpanel"]'), (p) => p.id);
+const panels = () => Array.from(document.querySelectorAll('[id$="-panel"]'), (p) => p.id);
 const views = () => document.body.textContent?.match(/[A-Z]+_VIEW/g) ?? [];
 
 function hold(): () => Promise<void> {

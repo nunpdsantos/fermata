@@ -10,8 +10,6 @@ import { Suspense } from 'react';
 import { useAppStore } from '../../../state/store';
 import { useFingeringStore } from '../../../state/fingeringStore';
 import { useGuitarShapeStore } from '../../../state/guitarShapeStore';
-import { useFocusNoteStore } from '../../../state/focusNoteStore';
-import { useScaleDirectionStore } from '../../../state/scaleDirectionStore';
 import { buildChord } from '../../../core/constants/chords';
 import { GUITAR_TUNINGS } from '../../../core/constants/guitarTunings';
 import { genRead } from '../../../core/utils/drillBank/genRead';
@@ -34,9 +32,7 @@ const standard = GUITAR_TUNINGS[0];
 
 function resetStores(orientation: Record<string, string>) {
   localStorage.clear();
-  useScaleDirectionStore.setState({ direction: 'ascending' });
   useGuitarShapeStore.setState({ shapeChoice: { key: '', idx: 0 } });
-  useFocusNoteStore.setState({ hover: null, keyboard: null, pinned: null, locations: null });
   useAppStore.setState({
     selectedKey: C,
     selectedScale: 'major',
@@ -50,7 +46,7 @@ function resetStores(orientation: Record<string, string>) {
     guitarTuningId: 'standard',
     quickSearchOpen: false,
     themeMode: 'fermata',
-    view: 'explore',
+    view: 'learn',
     ...orientation,
   } as never);
   useFingeringStore.setState({ overrides: {}, labelMode: 'finger' });

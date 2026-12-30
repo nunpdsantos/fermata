@@ -7,12 +7,11 @@
  * fix never breaks these tests.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import i18n from '../../../i18n';
 import { useAppStore } from '../../../state/store';
-import { clearDemoRequest, requestDemo } from '../../../state/demoRequest';
 import { useToastStore } from '../../../state/toastStore';
 import { usePwaUpdateStore } from '../../../hooks/usePWA';
 import { REPORT_FORMS } from '../../../services/reportProblem';
@@ -29,7 +28,6 @@ beforeEach(() => {
 });
 afterEach(async () => {
   cleanup();
-  act(() => clearDemoRequest());
   usePwaUpdateStore.setState({ needRefresh: false, updateDeferred: false });
   vi.restoreAllMocks();
   await i18n.changeLanguage('en');
@@ -59,12 +57,6 @@ describe('the "⋯" row', () => {
     render(<TopBar />);
     const items = openMenu();
     expect(items.slice(-2)).toEqual([en.report.menuItem, en.pwa.updateReady]);
-  });
-
-  it('not while the tour plays', () => {
-    act(() => requestDemo('intro', 'menu'));
-    render(<TopBar />);
-    expect(openMenu()).not.toContain(en.report.menuItem);
   });
 });
 

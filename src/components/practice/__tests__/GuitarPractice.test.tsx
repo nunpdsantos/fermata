@@ -4,7 +4,6 @@ import i18n from '../../../i18n';
 import GuitarPractice from '../GuitarPractice';
 import { useAppStore } from '../../../state/store';
 import { useFingeringStore, FINGERING_STORE_KEY } from '../../../state/fingeringStore';
-import { useFocusNoteStore } from '../../../state/focusNoteStore';
 import { cancelScheduledAudio, playTimedNotes, resumeAudio } from '../../../core/services/audio';
 
 vi.mock('../../../core/services/audio', () => ({
@@ -18,7 +17,6 @@ beforeEach(async () => {
   vi.mocked(resumeAudio).mockResolvedValue(undefined);
   localStorage.clear();
   useFingeringStore.setState({ overrides: {}, labelMode: 'finger' });
-  useFocusNoteStore.getState().clearAll();
   useAppStore.setState({ selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major', guitarTuningId: 'standard', instrument: 'guitar', view: 'explore' });
   await i18n.changeLanguage('en');
 });
@@ -33,7 +31,6 @@ describe('guitar practice views', () => {
     expect(scaleOptions.slice(0, 4).map((o) => (o as HTMLOptionElement).value)).toEqual(['major', 'natural_minor', 'harmonic_minor', 'melodic_minor']);
     fireEvent.click(screen.getByRole('button', { name: 'Next note or chord' }));
     expect(screen.getByTestId('practice-current').textContent).toContain('2 of 29');
-    expect(useFocusNoteStore.getState().pinned?.source).toBe('practice');
     const events = within(screen.getByRole('group', { name: 'Route in playing order' })).getAllByRole('button');
     const shifted = events.find((e) => e.textContent?.includes('↗'))!;
     fireEvent.click(shifted);
@@ -95,10 +92,8 @@ describe('playback ownership and cancellation', () => {
     act(() => callbacks!.onNotePlay(4));
     expect(screen.getByTestId('practice-current').textContent).toContain('5 of 29');
     expect(JSON.parse(screen.getByTestId('staff-notes').textContent!)).toEqual([notes[4].note]);
-    expect(useFocusNoteStore.getState().pinned?.midi).toBe(55);
     fireEvent.click(screen.getByRole('tab', { name: 'Plucking hand' }));
     expect(cancelScheduledAudio).toHaveBeenCalledTimes(2); // start + leaving
-    expect(useFocusNoteStore.getState().pinned).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: '▶ Play' })));
     view.unmount();
     expect(cancelScheduledAudio).toHaveBeenCalledTimes(4);
@@ -144,8 +139,6 @@ describe('position walk', () => {
     expect(guideDots).toHaveLength(2);
     expect(guideDots[0].getAttribute('data-dot-string')).toBe(guideDots[1].getAttribute('data-dot-string'));
     expect(guideDots[0].textContent).toBe(guideDots[1].textContent);
-    const focus = useFocusNoteStore.getState().pinned!;
-    expect(focus.source).toBe('practice');
     const staff = JSON.parse(screen.getByTestId('staff-notes').textContent!);
     expect(staff).toHaveLength(1);
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: i18n.t('practice.play') })); });
@@ -153,7 +146,6 @@ describe('position walk', () => {
     const index = [...shift.parentElement!.children].indexOf(shift);
     expect(scheduled[index].note).toEqual(staff[0]);
     act(() => callbacks!.onNotePlay!(index));
-    expect(useFocusNoteStore.getState().pinned?.midi).toBe(focus.midi);
   });
   it('reports an unavailable fixed-position walk instead of dropping scale tones', () => {
     useAppStore.setState({ guitarTuningId: 'd-g', selectedScale: 'natural_minor' });

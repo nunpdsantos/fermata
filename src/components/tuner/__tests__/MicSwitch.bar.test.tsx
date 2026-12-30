@@ -1,8 +1,8 @@
 /**
  * The microphone switch in the top bar (brief U): in Explore (right side,
  * before search) and while a check answered on the instrument is open;
- * nowhere else — not in Learn's reading pages, not in Drill, not while the
- * tour plays, not where no microphone can work. What it has to say shows in
+ * nowhere else — not in Learn's reading pages, not in the Quiz, not where no
+ * microphone can work. What it has to say shows in
  * a note under the bar, which the next tap anywhere (or Escape) closes.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,6 @@ import '../../../services/microphone/micSession';
 import '../MicBarNote';
 import { micOff, setMic, useMic } from '../../../services/microphone/micSwitch';
 import { useAppStore } from '../../../state/store';
-import { clearDemoRequest, requestDemo } from '../../../state/demoRequest';
 import { TopBar } from '../../layout/TopBar';
 
 vi.mock('../hearString.ts', () => ({ REFERENCE_SECONDS: 2.5, prepareGuitarStrings: () => undefined, playGuitarString: () => undefined }));
@@ -23,14 +22,12 @@ beforeEach(() => {
   mic = installFakeMic();
   micOff();
   useMic.setState({ check: false });
-  clearDemoRequest();
   useAppStore.setState({ view: 'explore', language: 'en' });
 });
 afterEach(() => {
   cleanup();
   micOff();
   stopListening();
-  clearDemoRequest();
   mic.restore();
 });
 
@@ -82,19 +79,6 @@ describe('where the top bar offers the switch', () => {
     } finally {
       act(() => closeTuner());
     }
-  });
-
-  it('while the tour plays: no switch; "Show me around" turns the microphone off', () => {
-    render(<TopBar />);
-    act(() => setMic({ kind: 'on', heard: null }));
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Show me around' }));
-    expect(useMic.getState().state).toEqual({ kind: 'off' });
-    expect(bar()).toBeNull();
-    act(() => clearDemoRequest());
-    expect(bar()).toBeTruthy();
-    act(() => requestDemo('intro', 'start'));
-    expect(bar()).toBeNull();
   });
 
   it('where no microphone can work: no switch', () => {

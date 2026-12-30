@@ -12,9 +12,9 @@ import type { Accidental, ChordQuality, NaturalNote } from '../src/core/types/mu
  *  - Explore: turning it on in Settings asks once, for the least (no sysex,
  *    no software synths), and names the keyboard; C–E–G pressed lights the
  *    three keys, sounds them in the instrument voice (recorded on the app's
- *    own core audio seam — dev server only) and names the last in the dock's
- *    read-out; releasing ends them; the time from the MIDI message to the
- *    call that starts the sound is measured and reported;
+ *    own core audio seam — dev server only) and names them; releasing ends
+ *    them; the time from the MIDI message to the call that starts the sound is
+ *    measured and reported;
  *  - a lesson's "Build a C major triad" check answered from the keyboard
  *    (every build of the check, in fact), graded right;
  *  - the cable pulled mid-chord releases everything;
@@ -37,9 +37,8 @@ async function open(browser: Browser, state: Record<string, unknown>, opts: { gr
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({ state: { ...SAVE, ...state }, version: 6 }));
   const page = await context.newPage();
-  await page.goto('/');
-  await expect(page.locator('#root')).not.toBeEmpty();
-  await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
+  await page.goto(state.lastView === 'explore' ? '/?chord=C' : '/');
+  await expect(page.locator(state.lastView === 'explore' ? '.ft-board [data-midi="60"]' : '[data-testid="instrument-dock"]')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(600);
   return { context, page };
 }
@@ -56,29 +55,29 @@ async function turnOnInSettings(page: Page) {
   await expect(chip).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('settings-sheet')).toHaveCount(0);
-  // The mouse left over a piano key would be the focus note (hover wins over the last note played).
-  await page.mouse.move(2, 2);
 }
 
-const key = (page: Page, midi: number) => page.locator(`[data-piano-key][data-midi="${midi}"]`);
+const key = (page: Page, midi: number) => page.locator(`.ft-board [data-midi="${midi}"]`);
 
-test('Explore: C–E–G on the keyboard sounds and lights them and names the last; releasing ends them', async ({ browser }) => {
+test('Explore: C–E–G on the keyboard sounds, lights and names them; releasing ends them', async ({ browser }) => {
   test.setTimeout(90_000);
   const { context, page } = await open(browser, { lastView: 'explore' });
-  // Off by default: nothing asked, no mark.
+  // Off by default: nothing asked.
   expect(await midiCalls(page)).toEqual([]);
-  await expect(page.getByTestId('midi-mark')).toHaveCount(0);
   const dev = await recordVoice(page);
+  const mark = page.getByTestId('app-topbar').getByTestId('midi-mark');
+  await expect(mark).toHaveCount(0);
   await turnOnInSettings(page);
   expect(await midiCalls(page)).toEqual([{ sysex: false, software: false }]);
-  await expect(page.getByTestId('midi-mark')).toBeVisible();
-  await expect(page.getByTestId('midi-mark')).toHaveAttribute('aria-label', 'MIDI keyboard connected');
+  // The top bar says a keyboard is connected.
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute('aria-label', 'MIDI keyboard connected');
 
   for (const m of [60, 64, 67]) await sendMidi(page, noteOn(m));
-  for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('aria-pressed', 'true');
-  await expect(key(page, 62)).toHaveAttribute('aria-pressed', 'false');
-  // The read-out names the last note played (G; in F major, the 2nd).
-  await expect(page.getByTestId('dock-readout')).toContainText(/^G\b/);
+  for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('data-on', 'true');
+  await expect(key(page, 62)).not.toHaveAttribute('data-on', 'true');
+  // Each key held wears its name.
+  for (const [m, name] of [[60, 'C'], [64, 'E'], [67, 'G']] as const) await expect(key(page, m)).toHaveText(name);
   if (dev) {
     expect(await soundingNow(page)).toEqual([60, 64, 67]);
     const delays = (await voiceLog(page)).filter((c) => c.op === 'start').map((c) => c.delayMs);
@@ -89,7 +88,7 @@ test('Explore: C–E–G on the keyboard sounds and lights them and names the la
     test.info().annotations.push({ type: 'note', description: 'the sound is recorded on the dev server only (/src modules): not checked on this build' });
   }
   for (const m of [60, 64, 67]) await sendMidi(page, noteOff(m));
-  for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('aria-pressed', 'false');
+  for (const m of [60, 64, 67]) await expect(key(page, m)).not.toHaveAttribute('data-on', 'true');
   if (dev) expect(await soundingNow(page)).toEqual([]);
   // The saved field says "on".
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('music-theory-app')!).state.midiKeyboard);
@@ -104,16 +103,17 @@ test('the cable pulled mid-chord releases everything', async ({ browser }) => {
   await turnOnInSettings(page);
   for (const m of [60, 64, 67]) await sendMidi(page, noteOn(m));
   await sendMidi(page, [0xb0, 64, 127]); // the pedal down too
-  for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('aria-pressed', 'true');
+  for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('data-on', 'true');
   await page.evaluate(() => (window as unknown as { __midi: { unplug: (id: string) => void } }).__midi.unplug('kbd'));
-  for (const m of [60, 64, 67]) await expect(key(page, m)).toHaveAttribute('aria-pressed', 'false');
+  for (const m of [60, 64, 67]) await expect(key(page, m)).not.toHaveAttribute('data-on', 'true');
   if (dev) expect(await soundingNow(page)).toEqual([]);
-  await expect(page.getByTestId('midi-mark')).toHaveCount(0);
   // Plugged back in: heard again.
   await page.evaluate(() => (window as unknown as { __midi: { plug: (id: string, n: string) => void } }).__midi.plug('kbd', 'Test Piano'));
-  await expect(page.getByTestId('midi-mark')).toBeVisible();
-  await sendMidi(page, noteOn(62));
-  await expect(key(page, 62)).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => {
+    await sendMidi(page, noteOn(62));
+    return key(page, 62).getAttribute('data-on');
+  }).toBe('true');
+  await expect(key(page, 62)).toHaveText('D');
   await context.close();
 });
 
@@ -132,34 +132,35 @@ test('the pedal holds a note through All Notes Off (123) until it is lifted; All
   await sendMidi(page, [0xb0, 0x7b, 0x00]);
   // Held through the All Notes Off: still lit, still sounding, a moment later too.
   await page.waitForTimeout(300);
-  await expect(g4).toHaveAttribute('aria-pressed', 'true');
+  await expect(g4).toHaveAttribute('data-on', 'true');
   if (dev) expect(await soundingNow(page)).toEqual([67]);
   await sendMidi(page, [0xb0, 0x40, 0x00]);
-  await expect(g4).toHaveAttribute('aria-pressed', 'false');
+  await expect(g4).not.toHaveAttribute('data-on', 'true');
   if (dev) expect(await soundingNow(page)).toEqual([]);
 
   // The same with All Sound Off: it ends at once, the pedal still down.
   await sendMidi(page, [0xb0, 0x40, 0x7f]);
   await sendMidi(page, [0x90, 0x43, 0x40]);
   await sendMidi(page, [0x90, 0x43, 0x00]);
-  await expect(g4).toHaveAttribute('aria-pressed', 'true');
+  await expect(g4).toHaveAttribute('data-on', 'true');
   await sendMidi(page, [0xb0, 0x78, 0x00]);
-  await expect(g4).toHaveAttribute('aria-pressed', 'false');
+  await expect(g4).not.toHaveAttribute('data-on', 'true');
   if (dev) expect(await soundingNow(page)).toEqual([]);
   await sendMidi(page, [0xb0, 0x40, 0x00]);
   await context.close();
 });
 
-test('a later visit: back on only while the browser still allows it; otherwise nothing is asked', async ({ browser }) => {
+test('a later visit: back on, the instrument\'s bar saying so in the theory lessons, only while the browser still allows it; otherwise nothing is asked', async ({ browser }) => {
   test.setTimeout(90_000);
   {
-    const { context, page } = await open(browser, { lastView: 'explore', midiKeyboard: true }, { grant: true });
+    const { context, page } = await open(browser, { lastView: 'learn', midiKeyboard: true }, { grant: true });
     await expect(page.getByTestId('midi-mark')).toBeVisible();
+    await expect(page.getByTestId('midi-mark')).toHaveAttribute('aria-label', 'MIDI keyboard connected');
     expect(await midiCalls(page)).toEqual([{ sysex: false, software: false }]);
     await context.close();
   }
   {
-    const { context, page } = await open(browser, { lastView: 'explore', midiKeyboard: true });
+    const { context, page } = await open(browser, { lastView: 'learn', midiKeyboard: true });
     await page.waitForTimeout(800);
     expect(await midiCalls(page)).toEqual([]);
     await expect(page.getByTestId('midi-mark')).toHaveCount(0);

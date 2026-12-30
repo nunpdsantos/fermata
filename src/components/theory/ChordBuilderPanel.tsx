@@ -25,7 +25,6 @@ import { ChromaticStrip } from './ChromaticStrip.tsx';
 import { builderRole, matchText, otherReadings } from './builderRole.ts';
 import { SelectTrigger } from '../ui/SelectTrigger.tsx';
 import { Button } from '../ui/Button.tsx';
-import { exploreReturn, noteBuilt } from '../../state/appHistory';
 
 // Both everyday names of every black key, so the dropdown can always show the
 // strip's root as spelled (C♯ and D♭ are different roots to spell from).
@@ -79,13 +78,9 @@ export function ChordBuilderPanel() {
   const baseOctave = useAppStore((s) => s.baseOctave);
   const setSelectedChord = useAppStore((s) => s.setSelectedChord);
 
-  // Back into Explore brings back what was built (state/appHistory.ts); otherwise the key's root alone.
-  const [chordRoot, setChordRoot] = useState<Note>(() => exploreReturn()?.built?.root ?? selectedKey);
-  const [active, setActive] = useState<Set<number>>(() => new Set(exploreReturn()?.built?.steps ?? [0]));
-  useEffect(() => {
-    noteBuilt({ root: chordRoot, steps: [...active] });
-    return () => noteBuilt(null);
-  }, [chordRoot, active]);
+  // The key's root alone, to begin with.
+  const [chordRoot, setChordRoot] = useState<Note>(selectedKey);
+  const [active, setActive] = useState<Set<number>>(() => new Set([0]));
 
   // The note each block stands for, spelled by its interval from the root.
   const intervalNoteAtStep = useCallback(

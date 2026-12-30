@@ -2,6 +2,7 @@ import { smallScreenAssertions, dialogButtonsFit } from './smallScreenAssertions
 import { expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { auditPage, type AuditResult } from './designAudit';
+import { goTo } from './places';
 
 /**
  * The design-system rules (W11-A, e2e/design-system.spec.ts) on W4b's new
@@ -44,7 +45,6 @@ async function open(browser: Browser, v: Viewport, theme: string, lang: Lang, pr
   await context.addInitScript(([blob, prog, more]) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('music-theory-app', blob);
     if (prog) localStorage.setItem('music-theory-progress', prog);
     for (const [k, val] of Object.entries(JSON.parse(more) as Record<string, string>)) localStorage.setItem(k, val);
@@ -81,9 +81,9 @@ async function openLesson(page: Page, title: string) {
   const dialog = page.getByRole('dialog').filter({ has: page.locator('input') });
   await expect(dialog).toBeVisible();
   await dialog.locator('input').fill(title);
-  // QuickSearch appends the localized result type; a scale can share the title.
+  // Quick Search says where each result opens; a scale can share the title.
   // Its results are listbox options since the 2026-11-18 audit (A14).
-  await dialog.getByRole('option', { name: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+(Lesson|Lição|Lección)$`) }).click();
+  await dialog.getByRole('option', { name: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+(Theory|Teoria|Teoría)$`) }).click();
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(700);
 }
@@ -447,7 +447,7 @@ export async function keptScreens(browser: Browser, v: Viewport, theme: string, 
     }
     await page.waitForTimeout(400);
     // The active Learn tab leaves it: Learn's first screen, and the toast that says it is kept.
-    await page.locator('[role="tab"][data-tab="learn"]').click();
+    await goTo(page, 'learn');
     await auditKeptToast(page, v, combo, 'kept-toast-check', lang, KEPT_WORDS[lang].checkKept);
     await page.locator('.toast-card').getByRole('button').last().click().catch(() => undefined);
     // Its lesson again: the card's line, and Continue.
@@ -498,7 +498,7 @@ export async function keptScreens(browser: Browser, v: Viewport, theme: string, 
 /** The "paused" toast: a Sprint left by Back. A real save, its facts known (review), so a Sprint can run. */
 export async function pausedToast(browser: Browser, v: Viewport, theme: string, combo: string, lang: Lang, drillSave: string) {
   const { context, page } = await open(browser, v, theme, lang, undefined, { 'fermata-drill-v1': drillSave });
-  await page.locator('[role="tab"][data-tab="drill"]').click();
+  await goTo(page, 'drill');
   const panel = page.locator('#drill-panel');
   await panel.getByRole('button', { name: KEPT_WORDS[lang].endSession }).click();
   await panel.getByRole('button', { name: 'Sprint', exact: true }).click();

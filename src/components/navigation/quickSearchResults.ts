@@ -31,7 +31,6 @@ import type { ContentLanguage } from '../../i18n/content/types.ts';
 import { selectChordAsWritten } from '../../utils/chordSelection.ts';
 import { openTuner } from '../tuner/tunerRequest.ts';
 import { requestMetronome } from '../../state/metronomeRequest.ts';
-import { getDemoRequest } from '../../state/demoRequest.ts';
 import { requestProgression } from '../../state/progressionRequest.ts';
 import { MAX_PROGRESSION_CHORDS } from '../../state/progressionSave.ts';
 
@@ -63,12 +62,12 @@ export interface SearchResult {
  * The app's tools as results (review of b94d761, item 8): named by the "⋯"
  * menu's own labels, found by them and by their obvious words in the three
  * languages, opened exactly as the menu opens them, and offered only where the
- * menu offers them (layout/TopBar.tsx: the tuner everywhere but while the
- * tour plays; the metronome neither in Drill nor while the tour plays).
+ * menu offers them (layout/TopBar.tsx: the tuner everywhere; the metronome
+ * not in the Quiz).
  */
-const TOOLS: readonly { label: string; words: readonly string[]; offered: (view: string, tour: boolean) => boolean; open: () => void }[] = [
-  { label: 'tunerEntry.menuItem', words: ['tuner', 'tune', 'tuning', 'afinador', 'afinar', 'afinacao', 'afinacion'], offered: (_view, tour) => !tour, open: openTuner },
-  { label: 'metronomeToolEntry.menuItem', words: ['metronome', 'metronomo'], offered: (view, tour) => view !== 'drill' && !tour, open: requestMetronome },
+const TOOLS: readonly { label: string; words: readonly string[]; offered: (view: string) => boolean; open: () => void }[] = [
+  { label: 'tunerEntry.menuItem', words: ['tuner', 'tune', 'tuning', 'afinador', 'afinar', 'afinacao', 'afinacion'], offered: () => true, open: openTuner },
+  { label: 'metronomeToolEntry.menuItem', words: ['metronome', 'metronomo'], offered: (view) => view !== 'drill', open: requestMetronome },
 ];
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -431,9 +430,8 @@ export function getResults(
   const word = fold(q);
   if (word.length >= 3) {
     const { view } = useAppStore.getState();
-    const tour = getDemoRequest() !== null;
     const tools: SearchResult[] = TOOLS
-      .filter((tool) => tool.offered(view, tour) && tool.words.some((w) => w.startsWith(word) || word === fold(names.t(tool.label))))
+      .filter((tool) => tool.offered(view) && tool.words.some((w) => w.startsWith(word) || word === fold(names.t(tool.label))))
       .map((tool) => ({ type: 'Tool' as const, label: names.t(tool.label), action: tool.open, source: 'tool' as const }));
     const lessonAt = listed.findIndex((r) => r.type === 'Lesson');
     listed.splice(lessonAt < 0 ? listed.length : lessonAt, 0, ...tools);

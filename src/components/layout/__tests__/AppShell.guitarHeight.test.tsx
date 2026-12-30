@@ -22,7 +22,7 @@ const dock = (container: HTMLElement) => container.querySelector<HTMLElement>('[
 
 describe('instrument dock height', () => {
   it('guitar: never height-capped or internally scrolled, at any width', () => {
-    useAppStore.setState({ view: 'explore', instrument: 'guitar' });
+    useAppStore.setState({ view: 'learn', instrument: 'guitar', dockDetents: { explore: 'half', learn: 'half' } });
     const { container } = render(<AppShell><div /></AppShell>);
     const cls = dock(container).className;
     expect(cls).not.toMatch(/h-\[\d+px\]/);
@@ -31,7 +31,7 @@ describe('instrument dock height', () => {
   });
 
   it('piano: keeps its fixed desktop height (unchanged)', () => {
-    useAppStore.setState({ view: 'explore', instrument: 'piano' });
+    useAppStore.setState({ view: 'learn', instrument: 'piano', dockDetents: { explore: 'half', learn: 'half' } });
     const { container } = render(<AppShell><div /></AppShell>);
     expect(dock(container).className).toContain('md:h-[260px]');
   });

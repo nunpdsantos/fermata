@@ -24,12 +24,12 @@ export interface FollowInfo {
   lessonOpening: (family: DrillFamily) => string;
   /** Open a lesson in Learn. */
   onOpenLesson: (moduleId: string) => void;
-  /** Studio, whose course the questions follow: back to where the learner is in it. */
-  onGoOn?: () => void;
+  /** Back to where the learner is in the course. */
+  onGoOn: () => void;
 }
 
 /**
- * The switch itself: a toggle chip (the Drill settings' chip style, D-28),
+ * The switch itself: a toggle chip (the Quiz settings' chip style, D-28),
  * with one line under it (left out where the screen already says it).
  */
 export function FollowSwitch({ on, onToggle, hint = true }: { on: boolean; onToggle: () => void; hint?: boolean }) {

@@ -40,7 +40,7 @@ export function MicSwitch({ place, note }: {
         className="chip mic-switch"
         aria-pressed={on}
         aria-label={t('micSwitchEntry.label')}
-        // The bar's switch shows no words below 1200 px: a mouse reads its name and state here (brief U2).
+        // The bar's switch shows no words below 1400 px: a mouse reads its name and state here (brief U2).
         title={place === 'bar' ? `${t('micSwitchEntry.label')}: ${word}` : undefined}
         onClick={tapMic}
         data-testid="mic-switch"

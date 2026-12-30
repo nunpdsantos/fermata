@@ -12,8 +12,7 @@
  *
  * Kept as written: a bass that is not a chord tone (C/D, Dm7/G — a true
  * slash chord), a chord the parser built with its own name ("Cm(add9)/G",
- * whose name carries the bass), and anything in Simple view, which has no
- * inversions and resets them (wave 1).
+ * whose name carries the bass).
  *
  * Used by every way a chord is opened by name: Quick Search, a lesson's Try
  * This and its instrument (`applyResolvedTheoryQuery`), a shared link.
@@ -21,8 +20,6 @@
 import type { Chord } from '../core/types/music';
 import { getPitchClass } from '../core/constants/notes';
 import { useAppStore } from '../state/store';
-import { resolveExploreDetail } from '../state/exploreDetail';
-import { getLearnerProfile } from '../state/learnerProfile';
 
 /** The inversion a slash chord's bass names (0 = the root), or null when it is not one of the chord's tones. */
 export function inversionOfBass(chord: Chord): number | null {
@@ -34,16 +31,11 @@ export function inversionOfBass(chord: Chord): number | null {
   return at >= 0 ? at : null;
 }
 
-/** Does Explore show its Simple view (no inversions) now? */
-export function exploreIsSimple(): boolean {
-  return resolveExploreDetail(useAppStore.getState().exploreDetail, getLearnerProfile()) === 'simple';
-}
-
 /** Select a chord in the store as written: C/E as C major, first inversion (see the header). */
 export function selectChordAsWritten(chord: Chord): void {
   const store = useAppStore.getState();
   const inversion = inversionOfBass(chord);
-  if (inversion === null || exploreIsSimple()) {
+  if (inversion === null) {
     store.setSelectedChord(chord);
     return;
   }

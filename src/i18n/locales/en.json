@@ -5,23 +5,19 @@
     "musicTheory": "Fermatina",
     "explore": "Explore",
     "play": "Play",
-    "learn": "Learn",
-    "drill": "Drill",
     "search": "Search",
     "appViews": "App views",
     "skipToContent": "Skip to content",
-    "clickKeysToPlay": "Click keys to play",
     "showInstrument": "Show instrument",
     "hideInstrument": "Hide instrument",
-    "themeLabel": "Theme: {{mode}}. Click to change.",
     "quickSearchLabel": "Quick search, Command+K",
     "languageLabel": "Language"
   },
   "backup": {
     "section": {
       "preferences": "preferences",
-      "learnProgress": "Learn progress",
-      "drillProgress": "Quiz memory (Drill)",
+      "learnProgress": "theory lesson progress",
+      "drillProgress": "Quiz memory",
       "guitarFingerings": "guitar fingerings",
       "course": "course progress"
     },
@@ -43,7 +39,7 @@
     "continue": "Continue",
     "previous": "Previous",
     "tryAgain": "Try Again",
-    "tryingAgain": "Trying again\u2026",
+    "tryingAgain": "Trying again…",
     "replay": "Replay"
   },
   "status": {
@@ -53,25 +49,12 @@
     "contentInDevelopment": "Content in development"
   },
   "explore": {
-    "playScaleClassical": "Play classical melodic minor ascending and descending",
-    "playScaleBoth": "Play scale ↑↓",
     "minorVariant": "Minor scale variant",
     "diatonicChordsGroup": "Diatonic chords",
-    "chordButton": "{{root}} {{quality}} chord, degree {{degree}}",
-    "degreeButton": "Degree {{degree}}, {{interval}}, {{note}}",
-    "chords": "Chords",
-    "diatonic": "Diatonic",
-    "allChords": "All Chords",
-    "build": "Build",
-    "circleOfFifths": "Circle of Fifths",
     "notes": "{{count}} notes",
-    "playScaleAscending": "Play scale ascending",
-    "copyScaleSummary": "Copy scale summary to clipboard",
-    "printScaleDiagram": "Print scale diagram",
-    "compareScalesAction": "Compare scales",
     "compareScales": "Compare Scales",
     "scaleComparison": "Scale Comparison",
-    "chooseScale": "Choose a scale\u2026",
+    "chooseScale": "Choose a scale…",
     "selectScaleToCompare": "Select scale to compare",
     "changeComparisonScale": "Change comparison scale",
     "closeComparison": "Close comparison",
@@ -81,62 +64,15 @@
     "sharedLegend": "Shared",
     "onlyLegend": "{{name}} only",
     "vs": "vs",
-    "noDiatonicChords": "No diatonic chords for this scale type",
-    "noDiatonicChordsHint": "Try a different scale to see chord harmony",
-    "playScale": "Play scale",
-    "scaleActions": "Scale actions",
-    "keyPickerLabel": "Key: {{key}} — choose a key",
-    "keySheetTitle": "Key",
-    "relativeKey": "relative {{key}}",
-    "chordsIn": "Chords in {{key}}",
-    "inKey": "In key",
     "circleChordRoot": "root of the selected chord",
-    "strip": {
-      "classicalMinor": "Melodic minor · classical",
-      "direction": "Scale direction",
-      "ascending": "↑ Ascending",
-      "descending": "↓ Descending",
-      "title": "Notes of the scale",
-      "hint": "Tap a note to hear it",
-      "writtenOctave": "written an octave above sounding",
-      "group": "Notes of the scale: tap one to hear it"
-    },
     "facts": {
       "signature": "Signature",
       "relative": "Relative",
       "dominant": "Dominant key",
       "subdominant": "Subdominant key"
     },
-    "fn": {
-      "tonic": "tonic",
-      "supertonic": "supertonic",
-      "mediant": "mediant",
-      "subdominant": "subdominant",
-      "tritone": "tritone",
-      "dominant": "dominant",
-      "augFifth": "augmented 5th",
-      "submediant": "submediant",
-      "subtonic": "subtonic",
-      "leading": "leading note"
-    },
     "readout": {
-      "rootOf": "root of {{chord}}",
-      "bassOf": "bass of {{chord}}",
-      "toneOf": "{{tone}} of {{chord}}",
-      "tone2": "2nd",
-      "tone3": "3rd",
-      "tone4": "4th",
-      "tone5": "5th",
-      "tone6": "6th",
-      "tone7": "7th",
-      "tone9": "9th",
-      "tone11": "11th",
-      "tone13": "13th",
-      "fnOf": "{{fn}} of {{key}}",
-      "degreeOf": "{{degree}} of {{key}}",
-      "notIn": "not in {{key}}",
-      "stringFret": "string {{string}} fret {{fret}}",
-      "stringOpen": "string {{string}} open"
+      "stringFret": "string {{string}} fret {{fret}}"
     },
     "summary": {
       "notes": "Notes",
@@ -156,24 +92,21 @@
   "circle": {
     "currentKey": "Current key",
     "parentKey": "Parent key",
-    "noAccidentals": "no \u266f/\u266d",
+    "noAccidentals": "no ♯/♭",
     "noStandardSignature": "No standard key signature",
     "relative": "rel: {{key}}",
-    "distance1": "Closely related \u00b7 6 shared notes",
-    "distance2": "Related \u00b7 5 shared notes",
+    "distance1": "Closely related · 6 shared notes",
+    "distance2": "Related · 5 shared notes",
     "distance3": "4 shared notes",
     "distance4": "3 shared notes",
     "distance5": "2 shared notes",
-    "distance6": "Tritone \u00b7 2 shared notes",
-    "segmentLabel": "{{name}} \u2014 select {{key}}",
+    "distance6": "Tritone · 2 shared notes",
+    "segmentLabel": "{{name}} — select {{key}}",
     "keyMajor": "{{note}} major",
     "keyMinor": "{{note}} minor"
   },
   "keySelector": {
-    "root": "Root",
-    "scale": "Scale",
-    "label": "Key and scale selector",
-    "respellAs": "Respell as {{note}}"
+    "scale": "Scale"
   },
   "scaleGroup": {
     "core": "Core",
@@ -197,7 +130,7 @@
     "reportMistake": "Found a mistake? Tell me (Google form)",
     "tryThis": "Try This",
     "exercisesLoadError": "The exercises for this module couldn't be loaded. Completion stays locked until they load.",
-    "unitsModules": "{{units}} {{unitLabel}} \u00b7 {{modules}} modules",
+    "unitsModules": "{{units}} {{unitLabel}} · {{modules}} modules",
     "unitSingular": "unit",
     "unitPlural": "units",
     "emptyTitle": "Start Your Journey",
@@ -213,7 +146,7 @@
     "title": "Exercises",
     "score": "Score: {{score}}/{{total}}",
     "correct": "Correct!",
-    "correctPartial": "Correct \u2014 partial credit",
+    "correctPartial": "Correct — partial credit",
     "notQuite": "Not quite",
     "incorrect": "Incorrect",
     "hint": "Hint: {{hint}}",
@@ -311,7 +244,6 @@
     "resetNo": "Keep everything"
   },
   "toast": {
-    "copiedToClipboard": "Copied to clipboard",
     "moduleCompleted": "Module complete: {{title}}",
     "reviewPassed": "Review passed: {{title}}",
     "reviewFailed": "Review needs more practice: {{title}}",
@@ -365,28 +297,7 @@
     "modulesCompleted": "{{count}} modules mastered",
     "continue": "Continue"
   },
-  "panel": {
-    "notes": "Notes",
-    "voicing": "Voicing",
-    "formula": "Formula",
-    "learnMore": "Learn about this",
-    "keyOwnNotes": "The key’s own notes",
-    "compatibleScales": "Compatible Scales",
-    "moreScales_one": "+{{count}} more scale",
-    "moreScales_other": "+{{count}} more scales",
-    "degree": "Degree {{n}}",
-    "chord": "Chord",
-    "arpeggio": "Arpeggio",
-    "slashBass": "Slash bass note",
-    "rootPos": "Root",
-    "inv1": "1st Inv",
-    "inv2": "2nd Inv",
-    "inv3": "3rd Inv",
-    "chordInversion": "Chord inversion"
-  },
   "search": {
-    "placeholder": "Try \"G D Em C\" or \"Am\"",
-    "noMatch": "No match. Try a chord (Cmaj7#11), scale (D harmonic minor), or note (Ab).",
     "typeScale": "Scale",
     "typeChord": "Chord",
     "typeProgression": "Progression",
@@ -394,17 +305,6 @@
     "typeLesson": "Lesson",
     "dialogLabel": "Quick search",
     "typeTool": "Tool"
-  },
-  "chordCategory": {
-    "triads": "Triads",
-    "sixths": "6ths",
-    "sevenths": "7ths",
-    "sus": "Sus",
-    "power": "Power",
-    "ninths": "9ths",
-    "altDom": "Alt. Dom",
-    "elevenths": "11ths",
-    "thirteenths": "13ths"
   },
   "degreeShort": {
     "tonic": "Tonic",
@@ -484,9 +384,6 @@
     "noMatch": "no exact match — add or remove a note",
     "otherInterpretations": "Other interpretations",
     "ofKey": "of {{key}}",
-    "inversion": {
-      "nth": "{{n}}th Inv"
-    },
     "play": "Play"
   },
   "drill": {
@@ -508,7 +405,7 @@
     "settings": {
       "fewerNew": "Fewer new facts",
       "moreNew": "More new facts",
-      "title": "Drill settings",
+      "title": "Quiz settings",
       "length": "Session length",
       "newPerSession": "New facts per session",
       "families": "Topics",
@@ -516,7 +413,7 @@
       "showTimer": "Show timer",
       "back": "Back",
       "resetLabel": "Reset drill progress",
-      "resetWarning": "This permanently erases your drill memory, mastery and sprint bests. Learn progress and your settings are untouched.",
+      "resetWarning": "This permanently erases your Quiz memory, mastery and sprint bests. Your lessons and settings are untouched.",
       "resetConfirm": "Confirm reset",
       "resetCancel": "Cancel"
     },
@@ -696,7 +593,7 @@
     "themeNight": "Night",
     "themeAuto": "Auto",
     "yourData": "Your data",
-    "yourDataMeta": "Progress, drill memory, settings",
+    "yourDataMeta": "Progress, Quiz memory, settings",
     "yourDataMetaStudio": "Progress, quiz memory, settings",
     "export": "Export",
     "import": "Import",
@@ -873,7 +770,7 @@
     "practiseMissed_other": "Practise the {{count}} I didn't get first time",
     "startOver": "Start over",
     "backToLesson": "Back to the lesson",
-    "backToLearn": "Back to Learn",
+    "backToLearn": "Back to the theory lessons",
     "allRight": "Nothing to look at again.",
     "unitComplete": "Unit complete",
     "skillsNow": "What you can do now",
@@ -928,76 +825,22 @@
     "open": "Full neck",
     "close": "Close full neck"
   },
-  "practice": {"title": "Practise on the guitar"},
+  "practice": {
+    "title": "Practise on the guitar"
+  },
   "start": {
-    "tagline": "Learn how music works, on a piano or guitar you can play right here.",
-    "tour": "Watch the one-minute tour",
-    "instrumentLabel": "I'll use:",
-    "doorsHeading": "Where are you starting from?",
     "door": {
-      "new": {
-        "title": "I'm new to music",
-        "line": "Start with sound. You don't need to read music."
-      },
-      "player": {
-        "title": "I play, but never learned theory",
-        "line": "See why the chords you know go together."
-      },
       "theory": {
         "title": "I know some theory",
         "line": "Straight to the tools: keys, chords, scales, the circle of fifths."
       }
     },
     "footer": "Free. No account. Works offline after your first visit. Your progress stays in this browser.",
-    "progressFile": "I have a progress file",
     "settingsLabel": "How I use Fermatina",
     "profile": {
       "new": "New to music",
       "player": "I play, no theory",
       "theory": "I know some theory"
-    },
-    "hint": {
-      "label": "Getting started",
-      "newPiano": "Tap a piano key to hear it.",
-      "newGuitar": "Tap a string to hear it.",
-      "player": "Pick the key of a song you play, for example G. The chords below belong to it: tap one.",
-      "playerLesson": "Theory from the chords you know: lesson 1 →",
-      "dismiss": "Dismiss the tip"
-    }
-  },
-  "showMe": {
-    "menuItem": "Show me around",
-    "region": "Tour of the app",
-    "step": "Step {{n}} of {{total}}",
-    "back": "Back",
-    "next": "Next",
-    "pause": "Pause",
-    "resume": "Resume",
-    "sound": "Sound",
-    "tapForSound": "Tap for sound",
-    "close": "End the tour",
-    "end": "End",
-    "pausedTouch": "Paused: you touched the app.",
-    "stayHere": "Stay here",
-    "backToStart": "Back to where I was",
-    "putBack": "Put things back",
-    "elsewhereNote": "You will be in Explore; {{view}} is one tap away.",
-    "done": "Done",
-    "busyCheck": "Finish or leave your check first.",
-    "busyDrill": "Finish or leave your Drill session first.",
-    "loadFailed": "The tour could not open.",
-    "intro": {
-      "key": "Most songs use one family of notes, called a key. Here we pick G major.",
-      "scale": "These are the notes of that key, lit on the instrument.",
-      "chords": "…and these are the chords that belong to it.",
-      "chord": "Tap a chord to see it on the instrument, then press Chord to hear it.",
-      "word": "Any word with a dotted line explains itself. Tap it.",
-      "guitar": "The same chord on a guitar: where your fingers go.",
-      "piano": "The same chord on a piano: the keys you press.",
-      "circle": "The circle shows which keys are neighbours: they share all but one note.",
-      "learn": "Learn: short lessons, each with a quick check. A hint comes before any answer.",
-      "drill": "Drill: a few quick questions a day keep it in memory.",
-      "end": "Your turn."
     }
   },
   "neckView": {
@@ -1022,26 +865,8 @@
       "hear": "Hear it",
       "learn": "Learn more",
       "notHere": "In {{key}} this name is not used.",
-      "sevenOnly": "These names belong to seven-note scales; {{key}} has {{n}} notes.",
-      "loadError": "The explanation could not load. Try again."
+      "sevenOnly": "These names belong to seven-note scales; {{key}} has {{n}} notes."
     }
-  },
-  "simpleView": {
-    "label": "How much to show",
-    "simple": "Simple",
-    "full": "Full",
-    "menuFull": "Full view",
-    "allScales": "All scales…",
-    "seeEverything": "See everything about this chord",
-    "noteOf": "note {{n}} of {{key}}",
-    "noSharpsFlats": "no sharps or flats",
-    "sharps_one": "one sharp",
-    "sharps_other": "{{count}} sharps",
-    "flats_one": "one flat",
-    "flats_other": "{{count}} flats",
-    "notes_one": "{{count}} note",
-    "notes_other": "{{count}} notes",
-    "menuSimple": "Simple view"
   },
   "share": {
     "copyLink": "Copy link",
@@ -1066,16 +891,10 @@
     }
   },
   "solfege": {
-    "setting": "Also show Do, Re, Mi",
-    "hint": "Adds Do, Re, Mi beside the letters. Chord names and the lessons keep the letters (C = Do).",
     "studio": "Notes as Do, Re, Mi",
     "studioHint": "Keys, frets, the staff and the lessons show Do, Re, Mi in place of C, D, E. Chords keep their letters (Dm), except in practice (Rem)."
   },
   "progression": {
-    "open": "Progression",
-    "back": "Chords",
-    "backLabel": "Back to the chords",
-    "title": "Progression",
     "empty": "Put chords in the order you play them: Fermatina finds the key they fit, loops them while you try a tune, and moves them to another key.",
     "chips": "Your chords, in order",
     "chip": "{{chord}}, {{numeral}}, chord {{n}} of {{total}}",
@@ -1138,31 +957,16 @@
     "useOffer": "Use these",
     "keepMine": "Keep mine",
     "target": "the progression {{chords}}",
-    "targetCapo": "a capo on fret {{fret}}",
-    "loadError": "The Progression panel did not load. Check the connection and try again.",
-    "parentChords": "Chords that go with {{scale}}: the chords of {{key}}"
+    "targetCapo": "a capo on fret {{fret}}"
   },
   "capo": {
     "setting": "Capo",
-    "settingHint": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it; lessons, Drill and Practise on the guitar show the neck without it.",
-    "settingHintStudio": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it. The lessons, the Quiz and Practise on the guitar show the neck without it, so take it off there.",
     "none": "No capo",
     "onFret": "Capo {{fret}}",
-    "controlLabel": "Capo",
-    "line": "{{chord}}: the {{shape}} shape, capo on fret {{fret}}",
-    "noShape": "No shape for this chord fits above the capo. Showing its notes on the neck.",
-    "shapesStandardOnly": "Chord shapes are for standard tuning only. Showing the chord's notes from the capo up.",
     "shapeChip": "{{shape}} shape",
     "barreChip": "{{shape}} barre",
-    "openPositionTitle": "Open position at the capo: the strings at fret {{fret}} and frets {{from}}–{{to}}",
-    "announceAt": "String {{string}}, fret {{fret}}, at the capo, {{note}}",
-    "announceAbove_one": "String {{string}}, fret {{fret}}, {{count}} fret above the capo, {{note}}",
-    "announceAbove_other": "String {{string}}, fret {{fret}}, {{count}} frets above the capo, {{note}}",
-    "cellAt": "{{note}}, fret {{fret}}, string {{string}}, at the capo",
-    "cellAbove_one": "{{note}}, fret {{fret}}, string {{string}}, {{count}} fret above the capo",
-    "cellAbove_other": "{{note}}, fret {{fret}}, string {{string}}, {{count}} frets above the capo",
-    "readoutAt": "string {{string}} fret {{fret}} (capo)",
-    "practiceNote": "The capo is off here: these exercises use the neck without one."
+    "practiceNote": "The capo is off here: these exercises use the neck without one.",
+    "settingHint": "A capo clamps all six strings at one fret, so every string starts from there. Explore's guitar shows it. The lessons, the Quiz and Practise on the guitar show the neck without it, so take it off there."
   },
   "tracks": {
     "sound": {
@@ -1177,7 +981,7 @@
       "title": "From the chords you know",
       "line": "Theory that starts from the chords you already play.",
       "end": {
-        "progression": "Loop your own songs in the Progression panel",
+        "progression": "Loop your own songs in Progressions",
         "level2": "Go deeper: Level 2"
       }
     },
@@ -1201,7 +1005,7 @@
   },
   "drillFollow": {
     "switch": "Follow my lessons",
-    "switchHint": "Drill asks about what your lessons have covered, and adds more as you go.",
+    "switchHint": "The Quiz asks about what your lessons have covered, and adds more as you go.",
     "follows": "It follows your lessons: it asks about what they have covered, and adds more as you go.",
     "unlockedHeading": "Unlocked so far",
     "soFar": "So far: {{list}}",
@@ -1213,7 +1017,6 @@
     "chooseMyself": "Choose topics myself",
     "firstQuestions": "Nothing to ask yet. The first questions come with the lesson “{{lesson}}”.",
     "firstQuestionsLater": "Nothing to ask yet. The first questions come with your lessons.",
-    "openLesson": "Open the lesson",
     "goOn": "Go on with the lessons",
     "opensWith": "Unlocks with “{{lesson}}”",
     "opensLater": "Unlocks with a later lesson",

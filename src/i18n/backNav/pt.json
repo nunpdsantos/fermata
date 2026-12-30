@@ -5,7 +5,7 @@
   "reviewKept": "A tua revisão ficou guardada: pergunta {{current}} de {{total}}.",
   "continueCheck": "Continuar a verificação",
   "continuePractice": "Continuar a prática",
-  "drillKept": "A tua sessão de Treino ficou guardada, na pergunta em que estavas.",
+  "drillKept": "A tua sessão do Quiz ficou guardada, na pergunta em que estavas.",
   "sprintKept": "O teu sprint está em pausa, com o tempo que lhe restava.",
   "otherCheckKept": "A tua verificação em «{{title}}» ficou guardada: pergunta {{current}} de {{total}}.",
   "otherReviewKept": "A tua revisão de «{{title}}» ficou guardada: pergunta {{current}} de {{total}}.",

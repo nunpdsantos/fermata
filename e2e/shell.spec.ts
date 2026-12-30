@@ -1,19 +1,21 @@
 import * as fs from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
+import { goTo, expectAt } from './helpers/places';
 
 /**
  * The app shell (W11-A, D-26 / D-28) in a real browser: the "⋯" menu and the
- * Settings sheet (keyboard, focus trap / return, Escape), the settings that
- * moved there, the tab highlight that can no longer drift, arrow keys on
- * choice chips, and the phone instrument sheet (keyboard, tap, drag, per-view
- * memory, safe-area padding).
+ * Settings sheet (keyboard, focus trap / return, Escape), the settings
+ * there, where you are in the top bar, arrow keys on choice chips, and the
+ * theory lessons' phone instrument sheet (keyboard, tap, drag, memory,
+ * safe-area padding).
  */
+/** The theory lessons' instrument at Half, as a learner leaves it. */
+const DRAWN_UP = { dockDetents: { explore: 'half', learn: 'half' }, dockChosen: { explore: false, learn: true } };
 
 const seed = (page: Page, state: Record<string, unknown>) =>
   page.addInitScript((blob) => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
   }, JSON.stringify({ state: { language: 'en', themeMode: 'fermata', ...state }, version: 6 }));
@@ -34,22 +36,15 @@ test.describe('"⋯" menu and Settings sheet', () => {
     await page.keyboard.press('Enter');
     const menu = page.getByRole('menu', { name: 'More' });
     await expect(menu).toBeVisible();
-    // Wave 3: the whole menu, exactly, in this order (Search only below
-    // 360 px, Update only while one waits); since 2026-11-12 "Feedback or a problem" last.
-    await expect(page.getByRole('menuitem')).toHaveText(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+    // The whole menu, exactly, in this order (Search only below 360 px, the
+    // microphone only on an upright phone, Update only while one waits).
+    const ITEMS = ['Settings', 'Theory lessons', 'Quiz', 'Tuner', 'Metronome', REPORT('en')];
+    await expect(page.getByRole('menuitem')).toHaveText(ITEMS);
     await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
-    await page.keyboard.press('ArrowDown'); // the next items, then wraps
-    await expect(page.getByRole('menuitem', { name: 'Back to the new version' })).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('menuitem', { name: 'Show me around' })).toBeFocused();
-    await page.keyboard.press('ArrowDown'); // wave 3: the tuner
-    await expect(page.getByRole('menuitem', { name: 'Tuner' })).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('menuitem', { name: 'Metronome' })).toBeFocused();
-    await page.keyboard.press('ArrowDown'); // 2026-11-12: Feedback or a problem
-    await expect(page.getByRole('menuitem', { name: REPORT('en'), exact: true })).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+    for (const name of [...ITEMS.slice(1), 'Settings']) { // the next items, then wraps
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('menuitem', { name, exact: true })).toBeFocused();
+    }
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(more(page)).toBeFocused();
@@ -111,7 +106,7 @@ test.describe('"⋯" menu and Settings sheet', () => {
     // Language last: the whole UI switches (and the sheet with it).
     await sheet.getByRole('radio', { name: 'Português' }).click();
     await expect(page.getByRole('dialog', { name: 'Definições' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Explorar' })).toBeVisible();
+    await expect(page.locator('#tab-explore')).toHaveText('Explorar');
   });
 
   test('a theme saved as Auto paints before React (dark system → night)', async ({ browser }) => {
@@ -136,45 +131,37 @@ test.describe('"⋯" menu and Settings sheet', () => {
   });
 });
 
-test.describe('top bar tabs', () => {
-  test('the highlight is the selected tab itself — aligned after fonts load, a resize and a language change', async ({ page }) => {
-    await seed(page, { lastView: 'learn' });
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    const check = async (name: string) => {
-      const tab = page.getByRole('tab', { name });
-      await expect(tab).toHaveAttribute('aria-selected', 'true');
-      const r = await page.getByRole('tablist').first().evaluate((list) => {
-        const sel = list.querySelector('[aria-selected="true"]') as HTMLElement;
-        const label = sel.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(sel);
-        const text = range.getBoundingClientRect();
-        return {
-          // No separate, separately-measured indicator element any more.
-          indicators: Array.from(list.children).filter((c) => getComputedStyle(c).position === 'absolute').length,
-          bg: getComputedStyle(sel).backgroundColor,
-          others: Array.from(list.querySelectorAll('[role="tab"]:not([aria-selected="true"])')).map((o) => getComputedStyle(o).backgroundColor),
-          textInside: text.left >= label.left - 0.5 && text.right <= label.right + 0.5,
-        };
-      });
-      expect(r.indicators).toBe(0);
-      expect(r.others.every((b) => b !== r.bg)).toBe(true);
-      expect(r.textInside).toBe(true);
-    };
-    await check('Learn');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await check('Learn');
-    await page.setViewportSize({ width: 844, height: 390 }); // orientation change
-    await check('Learn');
+test('the bar says where you are, on the button itself: at every width, in every language', async ({ page }) => {
+  await seed(page, { lastView: 'explore' });
+  await page.goto('/?view=explore');
+  await page.evaluate(() => document.fonts.ready);
+  for (const lang of ['en', 'es']) {
+    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(size);
+      for (const place of ['home', 'lessons', 'explore'] as const) {
+        await goTo(page, place);
+        await expectAt(page, place);
+        await page.mouse.move(size.width / 2, size.height - 2);
+        // Read until the colours have settled.
+        await expect.poll(() => page.locator('.ft-paths').evaluate((nav) => {
+          const all = Array.from(nav.querySelectorAll('button'));
+          const here = all.filter((b) => b.getAttribute('aria-current') === 'page');
+          const box = here[0].getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(here[0]);
+          const text = range.getBoundingClientRect();
+          const look = (b: Element) => { const c = getComputedStyle(b); return [c.backgroundColor, c.color, c.fontWeight, c.borderColor, c.boxShadow].join(); };
+          return { here: here.length, others: all.filter((b) => b !== here[0]).every((b) => look(b) !== look(here[0])), inside: text.left >= box.left - 0.5 && text.right <= box.right + 0.5 };
+        }), `${lang} ${size.width} ${place}`).toEqual({ here: 1, others: true, inside: true });
+      }
+    }
     await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('music-theory-app')!);
       raw.state.language = 'es';
       localStorage.setItem('music-theory-app', JSON.stringify(raw));
     });
     await page.reload();
-    await check('Aprender');
-  });
+  }
 });
 
 for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
@@ -197,26 +184,25 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
 }
 
 // 2026-11-14: "Fermatina" is two letters longer than "Fermata", and from 640 to 743 px it ran
-// under the tab strip in PT / ES. The word is drawn from 744 px only; below, the mark alone (as on
+// under the places in PT / ES. The word is drawn from 744 px only; below, the mark alone (as on
 // phones), the name kept for screen readers. Drawn = a real box beside the mark; not drawn = the
 // screen-reader-only box (1 px, clipped). Every language, touch and mouse, Explore and Learn.
-test('the wordmark is drawn from 744 px only (not at 743): never under the tabs, always named', async ({ browser }) => {
+test('the wordmark is drawn from 744 px only (not at 743): never under the places, always named', async ({ browser }) => {
   test.setTimeout(120_000);
-  const names = { en: 'Explore', pt: 'Explorar', es: 'Explorar' } as const;
   for (const lang of ['en', 'pt', 'es'] as const) {
     for (const touch of [true, false]) {
       const context = await browser.newContext({ viewport: { width: 743, height: 800 }, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
       const page = await context.newPage();
       await seed(page, { language: lang, lastView: 'explore' });
       await page.goto('/');
-      await expect(page.getByRole('tab', { name: names[lang] })).toBeVisible();
+      await expect(page.locator('#tab-explore')).toBeVisible();
       for (const width of [639, 640, 743, 744, 768, 1024]) {
         await page.setViewportSize({ width, height: 800 });
         await page.waitForTimeout(150);
         const m = await page.evaluate(() => {
           const brand = document.querySelector('.app-brand') as HTMLElement;
           const b = brand.getBoundingClientRect();
-          const tabs = document.querySelector('.app-tabs')!.getBoundingClientRect();
+          const tabs = document.querySelector('.ft-paths')!.getBoundingClientRect();
           return { width: b.width, right: b.right, tabsLeft: tabs.left, clip: getComputedStyle(brand).clipPath, text: brand.textContent };
         });
         const where = `${lang} ${touch ? 'touch' : 'mouse'} ${width}px`;
@@ -249,10 +235,9 @@ test('the wordmark is drawn from 744 px only (not at 743): never under the tabs,
 });
 
 test('choice chips: one Tab stop, arrow keys move and select', async ({ page }) => {
-  // The piano's octave chips (the root chips moved into the phone's key
-  // picker sheet with the Explore workbench, W11-B).
-  await seed(page, { lastView: 'explore', instrument: 'piano', baseOctave: 4, selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major' });
-  await page.goto('/');
+  // The octave chips of the theory lessons' piano.
+  await seed(page, { lastView: 'learn', instrument: 'piano', baseOctave: 4, ...DRAWN_UP });
+  await page.goto('/?view=learn');
   const octaves = page.getByRole('radiogroup', { name: 'Base octave' });
   const c4 = octaves.getByRole('radio', { name: 'C4', exact: true });
   await expect(c4).toHaveAttribute('aria-checked', 'true');
@@ -273,14 +258,16 @@ test('choice chips: one Tab stop, arrow keys move and select', async ({ page }) 
 test.describe('phone instrument sheet (D-26)', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('Peek / Half / Full by keyboard, the Show button, a tap and a drag; remembered per view; Learn starts at Peek', async ({ page }) => {
+  test('starts at Peek; Peek / Half / Full by keyboard, the Show button, a tap and a drag; remembered', async ({ page }) => {
     // The guitar: its board and controls are taller than Half, so the sheet
     // has all three stops (the keyboard fits at Half — next test).
-    await seed(page, { lastView: 'explore', instrument: 'guitar' });
-    await page.goto('/');
+    await seed(page, { lastView: 'learn', instrument: 'guitar' });
+    await page.goto('/?view=learn');
     const dock = page.getByTestId('instrument-dock');
     const handle = page.getByRole('separator', { name: 'Instrument panel' });
-    await expect(dock).toHaveAttribute('data-detent', 'half'); // Explore's default
+    await expect(dock).toHaveAttribute('data-detent', 'peek');
+    await dock.getByRole('button', { name: 'Show' }).click();
+    await expect(dock).toHaveAttribute('data-detent', 'half');
     await expect(page.locator('.fretboard-scroll')).toBeVisible();
     await expect(handle).toHaveAttribute('aria-valuemax', '2');
 
@@ -318,12 +305,12 @@ test.describe('phone instrument sheet (D-26)', () => {
     await page.mouse.up();
     await expect(dock).toHaveAttribute('data-detent', 'full');
 
-    // Remembered across a reload, per view; Learn starts at Peek.
+    // Remembered across a reload, and while the learner is elsewhere.
     await page.reload();
     await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'full');
-    await page.getByRole('tab', { name: 'Learn' }).click();
-    await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'peek');
-    await page.getByRole('tab', { name: 'Explore' }).click();
+    await goTo(page, 'explore');
+    await expect(page.getByTestId('instrument-dock')).toHaveCount(0);
+    await goTo(page, 'learn');
     await expect(page.getByTestId('instrument-dock')).toHaveAttribute('data-detent', 'full');
   });
 
@@ -331,8 +318,8 @@ test.describe('phone instrument sheet (D-26)', () => {
     // 9 Nov (brief G): at 390×844 the keyboard ended 91 px above the sheet's
     // bottom at Half (407 px at Full). A Full the learner chose for the
     // guitar shows as Half under the keyboard; the guitar keeps its Full.
-    await seed(page, { lastView: 'explore', instrument: 'piano', dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false } });
-    await page.goto('/');
+    await seed(page, { lastView: 'learn', instrument: 'piano', dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true } });
+    await page.goto('/?view=learn');
     const dock = page.getByTestId('instrument-dock');
     const handle = page.getByRole('separator', { name: 'Instrument panel' });
     await expect(dock).toHaveAttribute('data-detent', 'half');
@@ -377,8 +364,8 @@ test.describe('phone instrument sheet (D-26)', () => {
   });
 
   test('a tap on the handle steps up; the sheet keeps the bottom safe area', async ({ page }) => {
-    await seed(page, { lastView: 'explore', dockDetents: { explore: 'peek', learn: 'peek' } });
-    await page.goto('/');
+    await seed(page, { lastView: 'learn' });
+    await page.goto('/?view=learn');
     const dock = page.getByTestId('instrument-dock');
     await expect(dock).toHaveAttribute('data-detent', 'peek');
     const handle = page.getByRole('separator', { name: 'Instrument panel' });
@@ -391,15 +378,15 @@ test.describe('phone instrument sheet (D-26)', () => {
   });
 });
 
-test('below 360 px the tabs keep their room: Search moves into the "⋯" menu; nothing scrolls sideways (PT)', async ({ browser }) => {
+test('below 360 px the places keep their room: Search moves into the "⋯" menu; nothing scrolls sideways (PT)', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await seed(page, { language: 'pt', lastView: 'explore' });
   await page.goto('/');
-  await expect(page.getByRole('tab', { name: 'Treino' })).toBeVisible();
+  await expect(page.locator('#tab-explore')).toBeVisible();
   await expect(page.getByRole('button', { name: /Pesquisa rápida/ })).toHaveCount(0);
-  // The last tab ends before the menu button starts.
-  const lastTab = (await page.getByRole('tab', { name: 'Treino' }).boundingBox())!;
+  // The last place ends before the menu button starts.
+  const lastTab = (await page.locator('#tab-explore').boundingBox())!;
   const menuButton = (await page.getByRole('button', { name: 'Mais', exact: true }).boundingBox())!;
   expect(lastTab.x + lastTab.width).toBeLessThanOrEqual(menuButton.x + 0.5);
   expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(320);

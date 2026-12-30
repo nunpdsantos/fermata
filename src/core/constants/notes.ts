@@ -108,12 +108,6 @@ export const PITCH_CLASS_SPELLINGS: Note[][] = [
 // Order of naturals for scale construction
 export const NATURAL_NOTE_ORDER: NaturalNote[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
-// Get next natural note
-export function getNextNatural(note: NaturalNote): NaturalNote {
-  const index = NATURAL_NOTE_ORDER.indexOf(note);
-  return NATURAL_NOTE_ORDER[(index + 1) % 7];
-}
-
 // Get natural note at interval (number of letter names away)
 export function getNaturalAtInterval(root: NaturalNote, interval: number): NaturalNote {
   const index = NATURAL_NOTE_ORDER.indexOf(root);
@@ -145,22 +139,4 @@ export function getNoteFrequency(note: Note, octave: number): number {
   // A4 is pitch class 9, octave 4
   const semitonesFromA4 = (octave - 4) * 12 + (pitchClass - 9);
   return A4_FREQUENCY * Math.pow(2, semitonesFromA4 / 12);
-}
-
-// All frequencies for standard piano range (A0 to C8)
-export function getAllNoteFrequencies(): Map<string, number> {
-  const frequencies = new Map<string, number>();
-  const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-  for (let octave = 0; octave <= 8; octave++) {
-    for (let i = 0; i < notes.length; i++) {
-      const noteName = notes[i];
-      const noteKey = `${noteName}${octave}`;
-      // Calculate semitones from A4
-      const semitones = (octave - 4) * 12 + (i - 9);
-      frequencies.set(noteKey, A4_FREQUENCY * Math.pow(2, semitones / 12));
-    }
-  }
-
-  return frequencies;
 }

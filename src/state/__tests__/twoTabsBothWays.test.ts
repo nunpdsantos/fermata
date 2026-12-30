@@ -382,7 +382,7 @@ describe('finding 8: a record the store could not have written; the hydration ra
     expect(s).toMatchObject({ themeMode: 'fermata', language: 'es', capoFret: 3 });
   });
 
-  it('the same race in Learn progress: the other tab\'s newer save stands, and this tab shows it once following has loaded', async () => {
+  it('the same race in theory lesson progress: the other tab\'s newer save stands, and this tab shows it once following has loaded', async () => {
     const v3 = JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: { l1u1m1: ['a'] } } }, version: 3 });
     const v4 = JSON.stringify({ state: { progress: { completedModules: ['l1u1m1', 'l1u1m2'], moduleProgress: { l1u1m1: ['a'], l1u1m2: ['b'] } } }, version: 4 });
     localStorage.setItem(PROGRESS, v3);
@@ -485,7 +485,7 @@ describe('third review (1ccd14d): marks that belong to one write; schedules; wha
     expect(printed('fingering-reset-to-suggested', FINGERING).state.overrides).toEqual({});
   });
 
-  it('item 3, the same shape in Learn progress: un-completing a module this tab never saw completed takes it out of the save', async () => {
+  it('item 3, the same shape in theory lesson progress: un-completing a module this tab never saw completed takes it out of the save', async () => {
     const a = await progressTab();
     const b = await progressTab();
     a.useProgressStore.getState().completeModule('l1u1m1');

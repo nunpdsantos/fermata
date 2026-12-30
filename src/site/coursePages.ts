@@ -8,7 +8,7 @@
 import { htmlLangFor } from '../i18n/language';
 import type { SongId } from '../studio/front/course';
 import { BAR_CHOICES, MAX_TEMPO, MIN_TEMPO } from '../state/metronomeSave';
-import { appDoorUrl, appLessonUrl, appLevelUrl, appSongUrl, ORIGIN, sitePath } from './addresses';
+import { appLessonUrl, appLevelUrl, appSongUrl, appTheoryUrl, ORIGIN, sitePath } from './addresses';
 import { appText, SITE_LANGS, type SiteLang } from './content';
 import { countsOf, exercisesOf, GRADES, partsOf, PLAYED, said, songsOf, type Grade, type Listed } from './courseData';
 import { LESSON_LINES, SKILL_LINES } from './courseWords';
@@ -162,7 +162,7 @@ ${button(appLessonUrl(lang, 'tune'), w.start)}
 ${listed(sitePath.songs(lang), w.songsLink, fill(w.songsLead, countsOf()))}
 ${listed(sitePath.index(lang), w.library, fill(w.libraryLead, { count: lessons }))}
 ${listed(sitePath.glossary(lang), newText(lang, 'wordsTitle'), newText(lang, 'wordsLead', { count: words }))}
-${listed(appDoorUrl(lang, 'theory'), t('start.door.theory.title'), t('start.door.theory.line'))}
+${listed(appTheoryUrl(lang), t('start.door.theory.title'), t('start.door.theory.line'))}
 </ul>
 <ul class="inside">
 ${labelled(newText(lang, 'quiz'), newText(lang, 'quizLine'))}

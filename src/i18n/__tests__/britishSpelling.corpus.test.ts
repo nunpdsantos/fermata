@@ -59,7 +59,7 @@ describe('English is spelt the British way (the owner\'s ruling, 18 November 202
     for (const f of [
       'src/core/constants/chords.ts', 'src/core/constants/scales.ts', 'src/core/constants/guitarChordShapes.ts', 'src/core/constants/guitarTunings.ts',
       'src/components/learn/exercises/validateExercise.ts', 'src/utils/backupHelpers.ts', 'src/utils/exportHelpers.ts', 'src/core/utils/reverseChordParser.ts',
-      'src/core/utils/guitarVoicingGenerator.ts', 'src/core/utils/guitarTechnique.ts', 'src/components/panels/LearnMoreButton.tsx',
+      'src/core/utils/guitarVoicingGenerator.ts', 'src/core/utils/guitarTechnique.ts',
     ]) expect(files, f).toContain(f);
     expect(corpus.filter(([w]) => w.startsWith('src/')).length).toBeGreaterThan(600);
     for (const [re, why] of NOT_READ_AS_CODE) expect(why.length, String(re)).toBeGreaterThan(4);
@@ -120,8 +120,8 @@ describe('English is spelt the British way (the owner\'s ruling, 18 November 202
   });
 
   it('every file left out of the code reading exists or is a whole class of files', () => {
-    for (const f of ['src/core/utils/rhythm.ts', 'src/release/releaseNotes.ts', 'src/i18n/scaleSuggestionContext.ts', 'src/i18n/chordQualityNames.ts',
-      'src/i18n/content/musicTerms.ts', 'src/data/moduleIndexI18n.ts', 'src/components/theory/chordCategoryLabel.tsx', 'src/studio/front/find.ts']) {
+    for (const f of ['src/core/utils/rhythm.ts', 'src/release/releaseNotes.ts', 'src/i18n/chordQualityNames.ts',
+      'src/i18n/content/musicTerms.ts', 'src/data/moduleIndexI18n.ts', 'src/studio/front/find.ts']) {
       expect(existsSync(f), f).toBe(true);
       expect(codeFiles()).not.toContain(f);
     }

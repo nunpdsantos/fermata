@@ -44,7 +44,7 @@ const main = () => document.getElementById('main-content')!;
 describe('phone sheet sized to its content', () => {
   it('a keyboard that fits at Half: a saved Full shows as Half, two stops, and the view stays live', () => {
     content.height = 228;
-    useAppStore.setState({ view: 'explore', instrument: 'piano', dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false } });
+    useAppStore.setState({ view: 'learn', instrument: 'piano', dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true } });
     render(<AppShell><div /></AppShell>);
     expect(screen.getByTestId('instrument-dock').getAttribute('data-detent')).toBe('half');
     const handle = screen.getByRole('separator');
@@ -52,12 +52,12 @@ describe('phone sheet sized to its content', () => {
     expect(handle.getAttribute('aria-valuetext')).toBe('Half');
     expect(main().hasAttribute('inert')).toBe(false);
     // The learner's choice is kept for an instrument that does need Full.
-    expect(useAppStore.getState().dockDetents.explore).toBe('full');
+    expect(useAppStore.getState().dockDetents.learn).toBe('full');
   });
 
   it('content taller than Half (or not measured): Full is Full and the view under it is inert', () => {
     content.height = 0;
-    useAppStore.setState({ view: 'explore', instrument: 'piano', dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false } });
+    useAppStore.setState({ view: 'learn', instrument: 'piano', dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true } });
     render(<AppShell><div /></AppShell>);
     expect(screen.getByTestId('instrument-dock').getAttribute('data-detent')).toBe('full');
     expect(screen.getByRole('separator').getAttribute('aria-valuemax')).toBe('2');
@@ -66,7 +66,7 @@ describe('phone sheet sized to its content', () => {
 
   it('at Half the view is live', () => {
     content.height = 228;
-    useAppStore.setState({ view: 'explore', instrument: 'piano', dockDetents: { explore: 'half', learn: 'peek' }, dockChosen: { explore: true, learn: false } });
+    useAppStore.setState({ view: 'learn', instrument: 'piano', dockDetents: { explore: 'half', learn: 'half' }, dockChosen: { explore: false, learn: true } });
     render(<AppShell><div /></AppShell>);
     expect(main().hasAttribute('inert')).toBe(false);
   });

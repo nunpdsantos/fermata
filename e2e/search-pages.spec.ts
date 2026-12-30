@@ -9,7 +9,7 @@ import { ANALYTICS_SRC } from '../src/site/analytics';
 import { PUBLIC_WORDS } from '../src/site/publicWords';
 import ptTitles from '../src/data/moduleTitles.pt';
 import esTitles from '../src/data/moduleTitles.es';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
 
 /**
  * The search pages (2026-11-14, scripts/pages/ + src/site/): plain HTML that
@@ -37,7 +37,7 @@ import { CLASSIC_ONLY } from './helpers/welcome';
  *    visitor, and leaves a saved language alone — fermatina.com is answered
  *    from this run's own server (`relay`) and resolved to this machine, so
  *    the live site is never contacted;
- *  - `?lang=pt` alone opens Classic's start screen, in Portuguese;
+ *  - `?lang=pt` alone opens the welcome, in Portuguese;
  *  - (2026-11-14) the only links to another host are the foot's feedback
  *    form of the page's language, its details box naming the page; the link
  *    opens that form (a stub: docs.google.com is routed, never contacted) in
@@ -254,8 +254,8 @@ async function relay(route: Route, local: string) {
 }
 
 /** A browser whose fermatina.com is this run's server; storage as given (empty = a first visit). */
-async function browserWithAddress(browser: Browser, baseURL: string, locale: string, stores: Record<string, string>, edition: 'classic' | 'studio' = 'classic'): Promise<{ context: BrowserContext; page: Page; asked: string[] }> {
-  const context = await browser.newContext({ serviceWorkers: 'block', locale, storageState: edition === 'classic' ? CLASSIC_ONLY : { cookies: [], origins: [] }, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+async function browserWithAddress(browser: Browser, baseURL: string, locale: string, stores: Record<string, string>): Promise<{ context: BrowserContext; page: Page; asked: string[] }> {
+  const context = await browser.newContext({ serviceWorkers: 'block', locale, storageState: EMPTY_BROWSER, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const local = new URL(baseURL).origin;
   const asked: string[] = [];
   await context.route(/^https?:\/\/(www\.)?fermatina\.com(\/|$)/, (route) => {
@@ -263,13 +263,12 @@ async function browserWithAddress(browser: Browser, baseURL: string, locale: str
     return relay(route, local);
   });
   await context.routeWebSocket(/fermatina\.com/, (ws) => ws.close());
-  await context.addInitScript(([seed, classic]) => {
+  await context.addInitScript((seed) => {
     if (location.hostname !== 'fermatina.com' || sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    if (classic) localStorage.setItem('fermatina.edition', 'classic-kept');
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     sessionStorage.setItem('__seeded', '1');
-  }, [stores, edition === 'classic'] as const);
+  }, stores);
   return { context, page: await context.newPage(), asked };
 }
 
@@ -327,20 +326,20 @@ test('a task\'s quoted phrase (2026-11-19): on the page it is an ordinary link, 
   await context.close();
 });
 
-test('?lang=pt alone shows Classic\'s start screen, in Portuguese, to a first-time visitor there', async ({ browser, baseURL }) => {
+test('?lang=pt alone shows the welcome, in Portuguese, to a first-time visitor there', async ({ browser, baseURL }) => {
   const { context, page } = await browserWithAddress(browser, baseURL!, 'en-GB', {});
   await page.goto('https://fermatina.com/?lang=pt');
-  await expect(page.getByTestId('start-screen')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(WORDS.pt.start.tagline)).toBeVisible();
-  await expect(page.getByRole('heading', { name: WORDS.pt.start.doorsHeading })).toBeVisible();
+  await expect(page.locator('.ft-front')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
   await expect.poll(() => page.evaluate(() => location.search)).toBe('');
   await context.close();
 });
 
+
 // What the site opens for somebody new: Studio, which is what the landing page and the course's pages are about.
 for (const lang of LANGS) {
   test(`${lang}: the landing page's button gives a newcomer the first tune, and a grade page's lesson opens that lesson, in the page's language`, async ({ browser, baseURL }) => {
-    const { context, page, asked } = await browserWithAddress(browser, baseURL!, 'en-GB', {}, 'studio');
+    const { context, page, asked } = await browserWithAddress(browser, baseURL!, 'en-GB', {});
     await page.goto(`https://fermatina.com/${lang}/`);
     await page.locator('a.button').first().click();
     await expect(page.locator('.ft-piano, .ft-key, .ft-board').first()).toBeVisible({ timeout: 20_000 });

@@ -7,8 +7,8 @@
  *  - A lasting toast in the app's one toast region (it moves nothing; one
  *    action): "Fermata is now Fermatina, at fermatina.com." · "Move my
  *    progress". Never over work in progress (a check, a Drill session, a
- *    Sprint — services/workInProgress.ts) or the tour (state/demoRequest.ts):
- *    it waits, checking every 1.5 s, and shows afterwards.
+ *    Sprint — services/workInProgress.ts): it waits, checking
+ *    every 1.5 s, and shows afterwards.
  *  - Its action opens the moving panel (components/moved/MovedPanel.tsx, a
  *    lazy chunk with its words): export here, open fermatina.com, import there.
  *  - It shows on every visit until the learner says "Don't remind me again"
@@ -26,12 +26,11 @@
 import { create } from 'zustand';
 import i18n from '../i18n/index.ts';
 import { useToastStore } from '../state/toastStore.ts';
-import { getDemoRequest } from '../state/demoRequest.ts';
 import { hasWorkInProgress } from './workInProgress.ts';
 import { currentHostname, onOldAddress } from './appAddress.ts';
 
 export const MOVED_FLAG_KEY = 'fermatina-moved-v1';
-/** How often a waiting reminder checks whether the work (or the tour) is over. */
+/** How often a waiting reminder checks whether the work is over. */
 export const MOVED_POLL_MS = 1500;
 
 const STOPPED = JSON.stringify({ stopped: true });
@@ -104,8 +103,8 @@ function owed(): boolean {
   return onOldAddress() && !stoppedThisVisit && !exportedThisVisit && !useMovedPanel.getState().open && !movedReminderStopped();
 }
 
-/** Nothing the toast could get in the way of: no work in progress, no tour. */
-const free = () => !hasWorkInProgress() && getDemoRequest() === null;
+/** Nothing the toast could get in the way of: no work in progress. */
+const free = () => !hasWorkInProgress();
 
 function raise(): void {
   toastId = useToastStore.getState().addToast({
@@ -119,7 +118,7 @@ function raise(): void {
 
 /**
  * Show the reminder when it is owed: now if nothing is under way, else once
- * the work or the tour is over. Safe to call again (one toast, one watch).
+ * the work is over. Safe to call again (one toast, one watch).
  */
 export function offerMovedNotice(): void {
   if (!owed() || toastUp()) return;
@@ -140,7 +139,7 @@ export function offerMovedNotice(): void {
   }, MOVED_POLL_MS);
 }
 
-/** The shell went away (the start screen came back): stop waiting; the next mount offers again. */
+/** The shell went away (the welcome came back): stop waiting; the next mount offers again. */
 export function pauseMovedNotice(): void {
   stopPolling();
 }

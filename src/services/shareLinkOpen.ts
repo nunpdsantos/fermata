@@ -18,37 +18,32 @@
  *     "Open" — nothing opens by itself. Choosing
  *     Open when work has started again waits again. The held link lives in
  *     this page only (the address bar was already cleaned): a reload drops it.
- *     The tour playing counts here as work does (`busy`): its end puts back
- *     what it found, which would undo a link applied under it, so a link
- *     arriving, or "Open" tapped, while it plays waits for its end (the tour
- *     clears its request last, after putting things back: services/tour/
- *     session.ts `finish`).
  *  3. It never pulls the learner back: one who, while the link was not yet
  *     applied (the work area showed the loading sign), went elsewhere or
  *     chose anything the link would set is offered the link with "Open"
  *     (App.tsx watches; asked at the moment of applying, after every wait).
- *     Work in progress (or the tour) comes first: then the link is held, and
+ *     Work in progress comes first: then the link is held, and
  *     offered with "Open" once that is over, which keeps both rules.
  */
 import i18n from '../i18n/index.ts';
 import { useAppStore } from '../state/store.ts';
 import { toast, useToastStore } from '../state/toastStore.ts';
 import { hasWorkInProgress } from './workInProgress.ts';
-import { getDemoRequest } from '../state/demoRequest.ts';
 import { withGlyphs } from '../core/utils/accidentalGlyphs.ts';
 import { getModuleTitle, loadModuleIndex } from '../data/moduleIndexI18n.ts';
 import { parseShareLink, isEmptyTarget, type ShareTarget } from './shareLinkParse.ts';
 import type { RawShareParams } from '../state/shareParams.ts';
 import { setCapoFret } from '../state/capo.ts';
 import { requestProgression } from '../state/progressionRequest.ts';
-import { selectChordAsWritten, inversionOfBass, exploreIsSimple } from '../utils/chordSelection.ts';
+import { selectChordAsWritten, inversionOfBass } from '../utils/chordSelection.ts';
+import { showInExplore } from '../studio/session.ts';
 import { noteToString } from '../core/types/music.ts';
 
 /** How often a held link checks whether the work is over. */
 export const HELD_LINK_POLL_MS = 1500;
 
-/** Work in progress, or the tour playing: a link is held, never applied (rule 2). */
-const busy = () => hasWorkInProgress() || getDemoRequest() !== null;
+/** Work in progress: a link is held, never applied (rule 2). */
+const busy = () => hasWorkInProgress();
 const WAIT_TOAST_MS = 8000;
 const UNREADABLE_TOAST_MS = 6000;
 
@@ -76,6 +71,8 @@ export function applyShareTarget(target: ShareTarget): void {
   }
   if (!target.key && !target.scale && !target.chord && !target.prog) return;
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
+  // On the link's own subject, wherever the learner is by now: home too.
+  showInExplore(target.prog ? 'progressions' : target.chord ? 'chords' : target.scale ? 'scales' : 'keys');
   // Scale before key: setScale never respells, so the link's spelling stands.
   if (target.scale) useAppStore.getState().setScale(target.scale);
   if (target.key) useAppStore.getState().setKey(target.key);
@@ -84,7 +81,7 @@ export function applyShareTarget(target: ShareTarget): void {
   // the chord (selecting a chord resets it), and not in Simple view, which has
   // no inversions and resets them (wave 1).
   if (target.chord) selectChordAsWritten(target.chord);
-  if (target.chord && target.inversion && inversionOfBass(target.chord) === null && !exploreIsSimple()) {
+  if (target.chord && target.inversion && inversionOfBass(target.chord) === null) {
     useAppStore.getState().setChordInversion(target.inversion);
   }
   if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}) });
@@ -155,7 +152,7 @@ function offerReady(target: ShareTarget): void {
   });
 }
 
-/** "Open" on the offer: apply, unless work has started again or the tour plays — then wait again. */
+/** "Open" on the offer: apply, unless work has started again — then wait again. */
 export function openNowOrWait(target: ShareTarget): void {
   if (busy()) offerWhenFree(target);
   else applyShareTarget(target);
@@ -185,8 +182,8 @@ export async function openShareLink(raw: RawShareParams | null, asTyped?: RawSha
   // A lesson's title in the learner's language, for the toasts (English if
   // that index cannot load).
   if (target.lesson) await loadModuleIndex(i18n.language || 'en').catch(() => null);
-  // Asked once, now (it also ends App's watch). Work in progress or the tour
-  // wins over it: held, then offered with "Open" once over (rules 2 and 3).
+  // Asked once, now (it also ends App's watch). Work in progress wins
+  // over it: held, then offered with "Open" once over (rules 2 and 3).
   const elsewhere = moved?.();
   if (busy()) {
     offerWhenFree(target);

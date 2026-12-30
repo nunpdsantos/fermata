@@ -6,7 +6,7 @@ export function Back({ onClick }: { onClick: () => void }) {
   const { w } = useWords();
   return (
     <button className="ft-link ft-back" onClick={onClick}>
-      <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
+      <span aria-hidden="true">‹</span> <b>{w('Back', 'Voltar', 'Atrás')}</b>
     </button>
   );
 }
@@ -16,3 +16,5 @@ export const BackBar = () => (
     <Back onClick={leaveView} />
   </div>
 );
+/** The same, on a line that is there already: a question on a phone needs every row (DrillView). */
+export const BackHere = () => <Back onClick={leaveView} />;

@@ -38,12 +38,7 @@
  *    "After a same-document back/forward, the intervention stops honoring
  *    earlier activations for creating new entries until a new activation
  *    arrives"). So the boot, a share link opening at boot, a popstate's own
- *    reaction and the tour never push: they replace.
- *  - The start screen is not a place to come back to (once a door is chosen
- *    it never shows again): a door replaces its entry.
- *  - The tour drives the screen itself and leaves no history behind it: while
- *    it plays, nothing is written; it is one layer of its own (Back ends it,
- *    as ✕ and Escape do).
+ *    reaction never push: they replace.
  *  - Sheets, dialogs and menus are LAYERS (`useBackLayer`): opening one pushes
  *    an entry covering it; Back closes the top one, as Escape does, and moves
  *    nowhere else. One closed by its own control (✕, Escape, the scrim, a menu
@@ -64,7 +59,7 @@
  *    a screen the learner opened meanwhile goes onto the entry after the
  *    landing (one step on), never onto a pushed one (`release`).
  *  - Leaving a screen that holds work in progress by Back or Forward (or by
- *    tapping its view's active tab) never drops it (the Learn session store
+ *    choosing its view again in "⋯") never drops it (the Learn session store
  *    and the Drill store keep it, as they do across a reload); the view that
  *    holds it says so (`useWorkKeeper`): a toast with "Continue", which
  *    returns — and a lesson's check card offers its kept check.
@@ -84,17 +79,14 @@
  *    (`placeToOpen`); the entries this tab knew are kept too (`saveKnown`),
  *    so the app's own ← still goes Back after a reload. Explore's chord is
  *    not (a reload starts without one). "Reset app data" forgets the place.
- * The tour, Quick Search, the sheets and the views talk to this module; the
+ * Quick Search, the sheets and the views talk to this module; the
  * entry bundle only imports it lazily (App.tsx, after the boot view is set)
  * and reads the entry's view (bootView.ts).
  */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useAppStore } from './store';
 import type { AppState, ViewMode } from './storeTypes';
-import type { Note } from '../core/types/music';
 import { HISTORY_RECORD_KEY, recordForgotten } from './savedPlace';
-import { useWelcomeStore } from './welcomeGate';
-import { getDemoRequest } from './demoRequest';
 import { useToastStore } from './toastStore';
 import i18n from '../i18n/index';
 import '../i18n/backNav';
@@ -113,21 +105,14 @@ export interface HistoryEntry {
 type Dir = 1 | -1;
 interface Layer {
   close: () => void;
-  tour: boolean;
   /** A layer that can go without telling (a menu): open while this holds. */
   live?: () => boolean;
 }
-/** What the chord builder has built: its root and its blocks (steps above the root). */
-export interface Built {
-  root: Note;
-  steps: number[];
-}
 /**
  * What Explore was when an Explore entry was left (`setView` clears the chord,
- * the degree and the detail, and Explore's chords card mounts again on its
- * first tab with an empty builder): Back brings all of it back.
+ * the degree and the detail): Back brings all of it back.
  */
-type ExploreLeft = Pick<AppState, 'selectedChord' | 'chordInversion' | 'selectedDegree' | 'detailPanelOpen'> & { tab: string | null; built: Built | null; category: number | null };
+type ExploreLeft = Pick<AppState, 'selectedChord' | 'chordInversion' | 'selectedDegree' | 'detailPanelOpen'>;
 
 const VIEWS: readonly string[] = ['explore', 'learn', 'drill'];
 
@@ -270,8 +255,6 @@ function release(landed: boolean): void {
   stepped = false;
 }
 
-const tourPlaying = () => getDemoRequest() !== null;
-
 /** The "kept" toast offers a way back only while that way is the entry next door. */
 function dropKeptToast(): void {
   if (keptToast !== null) useToastStore.getState().removeToast(keptToast);
@@ -300,57 +283,20 @@ export function currentEntry(): HistoryEntry {
   return cur;
 }
 
-/** The chord builder's blocks while it is on screen (it says so: `noteBuilt`), null otherwise. */
-let building: Built | null = null;
-
-/** The chord builder (Explore's Build tab) says what it has built, and null as it goes. */
-export function noteBuilt(b: Built | null): void {
-  building = b;
-}
-
-/** All Chords' category on screen (its chips), null otherwise. */
-let browsing: number | null = null;
-
-/** The chord browser (Explore's All Chords tab) says which category it shows, and null as it goes. */
-export function noteBrowsed(category: number | null): void {
-  browsing = category;
-}
-
-/** Explore as the Explore entry being left had it: the chord, its inversion, the degree, the detail, the chords card's tab, the builder's blocks, All Chords' category. */
-function noteExploreLeft(i: number, s: Pick<AppState, 'selectedChord' | 'chordInversion' | 'selectedDegree' | 'detailPanelOpen'>): void {
-  let tab: string | null = null;
-  for (const id of ['diatonic', 'all', 'build']) if (document.getElementById(`chords-tab-${id}`)?.getAttribute('aria-selected') === 'true') tab = id;
-  exploreLeft.set(i, {
-    selectedChord: s.selectedChord, chordInversion: s.chordInversion, selectedDegree: s.selectedDegree, detailPanelOpen: s.detailPanelOpen,
-    tab,
-    built: tab === 'build' && building ? { root: building.root, steps: [...building.steps] } : null,
-    category: tab === 'all' ? browsing : null,
-  });
+/** Explore as the Explore entry being left had it: the chord, its inversion, the degree, the detail. */
+function noteExploreLeft(i: number, s: ExploreLeft): void {
+  exploreLeft.set(i, { selectedChord: s.selectedChord, chordInversion: s.chordInversion, selectedDegree: s.selectedDegree, detailPanelOpen: s.detailPanelOpen });
 }
 
 /**
  * Back (or Forward) into an Explore entry: its chord, inversion, degree and
  * detail again (with no chord too: a lesson's "Open in Explore" leaves a
  * degree and its detail), set as `setView` has cleared them and before
- * Explore draws; the chords card's tab and the builder's blocks are read by
- * them as they mount (`exploreReturn`).
+ * Explore draws.
  */
 function bringExploreBack(i: number): void {
   const left = exploreLeft.get(i);
-  if (!left) return;
-  const { tab: _tab, built: _built, category: _category, ...chord } = left;
-  useAppStore.setState(chord);
-}
-
-/**
- * The chords card's tab, the builder's blocks and All Chords' category as the
- * Explore entry that Back / Forward is opening left them; null = as Explore
- * opens them. Pure: an initializer may call it.
- */
-export function exploreReturn(): Pick<ExploreLeft, 'tab' | 'built' | 'category'> | null {
-  if (opensAt !== cur.i || cur.v !== 'explore') return null;
-  const left = exploreLeft.get(cur.i);
-  return left ? { tab: left.tab, built: left.built, category: left.category } : null;
+  if (left) useAppStore.setState(left);
 }
 
 /**
@@ -377,19 +323,19 @@ function shown(v: ViewMode): boolean {
  */
 export function goTo(v: ViewMode, s: string | undefined): void {
   if (!shown(v)) return;
-  if (tourPlaying() || restoring || (cur.v === v && cur.s === s)) return;
+  if (restoring || (cur.v === v && cur.s === s)) return;
   if (holding) {
     held.push({ call: () => goTo(v, s), asked: armed });
     return;
   }
-  const push = armed && !useWelcomeStore.getState().open;
+  const push = armed;
   opensAt = null;
   write({ fm: 1, i: push ? cur.i + 1 : cur.i, v, s, l: push || stepped ? 0 : cur.l }, push);
 }
 
 /** A view says which screen it shows (on mount, a result, a correction): the entry is rewritten. */
 export function notePlace(v: ViewMode, s: string): void {
-  if (!shown(v) || tourPlaying()) return;
+  if (!shown(v)) return;
   if (holding) {
     held.push({ call: () => notePlace(v, s), asked: false });
     return;
@@ -406,7 +352,7 @@ export function notePlace(v: ViewMode, s: string): void {
  * moves the history under it.
  */
 export function backTo(v: ViewMode, s: string): void {
-  if (!shown(v) || tourPlaying() || restoring) return;
+  if (!shown(v) || restoring) return;
   if (holding) {
     held.push({ call: () => backTo(v, s), asked: false });
     return;
@@ -432,7 +378,7 @@ export function backTo(v: ViewMode, s: string): void {
  * none (the app opened here): the caller says where to go.
  */
 export function backOut(): boolean {
-  if (tourPlaying() || restoring || holding) return false;
+  if (restoring || holding) return false;
   for (let j = cur.i - 1; j >= 0; j--) {
     const k = known.get(j);
     if (!k) return false;
@@ -449,7 +395,7 @@ export function placeToOpen(v: ViewMode): string | undefined {
 }
 
 /**
- * A view shows the screens Back / Forward (and its active tab) ask for while
+ * A view shows the screens Back / Forward (and `openFirst`) ask for while
  * it is mounted; `undefined` = as its tab would show it. It registers before
  * the page paints, and then shows the screen the entry names if that changed
  * after the view chose its first screen (a Forward pressed right after a
@@ -473,8 +419,8 @@ export function useShowPlace(v: ViewMode, show: (s: string | undefined, dir: Dir
 
 /**
  * A view holding work in progress (a check under way, a Drill session with
- * answers, a Sprint with time left) says, when Back or Forward (or its active
- * tab) leaves it for `to`, what is kept — or null when there is nothing to
+ * answers, a Sprint with time left) says, when Back or Forward (or
+ * `openFirst`) leaves it for `to`, what is kept — or null when there is nothing to
  * say (`to` shows the work itself, or nothing was answered). It may put the
  * work away there.
  */
@@ -510,8 +456,8 @@ function prune(): void {
 }
 
 /** One entry per layer above what the entry on screen covers; one closed by its own control left its entry, which this reuses. */
-function pushForLayers(tour: boolean): void {
-  if (layers.length > cur.l && armed && !restoring && (tour || !tourPlaying())) {
+function pushForLayers(): void {
+  if (layers.length > cur.l && armed && !restoring) {
     write({ ...cur, i: cur.i + 1, l: layers.length }, true);
   }
 }
@@ -519,36 +465,35 @@ function pushForLayers(tour: boolean): void {
 function openLayer(layer: Layer): void {
   prune();
   layers.push(layer);
-  if (holding) held.push({ call: () => pushForLayers(layer.tour), asked: false });
-  else pushForLayers(layer.tour);
+  if (holding) held.push({ call: pushForLayers, asked: false });
+  else pushForLayers();
 }
 
 /**
  * A sheet or dialog: while `open`, Back closes it (calling `close`, what
- * Escape does) and moves nowhere else. `tour`: the tour's own layer, which
- * is written while everything else the tour does is not.
+ * Escape does) and moves nowhere else.
  */
-export function useBackLayer(open: boolean, close: () => void, tour = false): void {
+export function useBackLayer(open: boolean, close: () => void): void {
   const ref = useRef(close);
   useEffect(() => {
     ref.current = close;
   });
   useEffect(() => {
     if (!open) return;
-    const layer: Layer = { close: () => ref.current(), tour };
+    const layer: Layer = { close: () => ref.current() };
     openLayer(layer);
     return () => {
       const k = layers.indexOf(layer);
       if (k >= 0) layers.splice(k, 1);
-      // The tour may end elsewhere than it began ("Stay here"): the entry follows the view shown.
+      // It may close over another view than it opened on: the entry follows the view shown.
       const follow = () => {
         const view = useAppStore.getState().view;
-        if (cur.v !== view && !tourPlaying()) write({ ...cur, v: view, s: undefined }, false);
+        if (cur.v !== view) write({ ...cur, v: view, s: undefined }, false);
       };
       if (holding) held.push({ call: follow, asked: false });
       else follow();
     };
-  }, [open, tour]);
+  }, [open]);
 }
 
 /** The same screen: the view and the screen inside it, exactly (an entry with no screen named is no screen of the view shown). */
@@ -699,19 +644,13 @@ function onPopState(e: PopStateEvent): void {
 }
 
 /**
- * Tapping the tab of the view already shown (P10): its first screen — Drill's
- * question, intro or summary; Learn's overview — as a screen of its own (Back
- * returns), through the same keepers as Back out of work under way. Read in
- * the capture phase, before the tab's own handler: it is the tab that WAS
- * selected.
+ * A view chosen in "⋯" while it is the one on screen: its first screen — the
+ * theory lessons' list, the Quiz's question — as a screen of its own (Back
+ * returns), through the same keepers as Back out of work under way.
  */
-function onTabClick(e: MouseEvent): void {
-  const tab = e.target instanceof Element ? e.target.closest('[role="tab"][data-tab]') : null;
-  if (!tab || tab.getAttribute('aria-selected') !== 'true' || tourPlaying()) return;
-  const v = tab.getAttribute('data-tab') as ViewMode;
-  if (v === 'explore' || cur.v !== v || cur.s === '' || !shows.has(v)) return;
-  const to: HistoryEntry = { ...cur, i: cur.i + 1, s: '', l: 0 };
-  const kept = keepers.get(v)?.(to) ?? null;
+export function openFirst(v: ViewMode): void {
+  if (cur.v !== v || cur.s === '' || !shows.has(v)) return;
+  const kept = keepers.get(v)?.({ ...cur, i: cur.i + 1, s: '', l: 0 }) ?? null;
   goTo(v, '');
   shows.get(v)?.('', -1);
   if (kept) offerReturn(kept, -1);
@@ -729,7 +668,6 @@ function onMenuButton(e: Event): void {
   if (!button || button.getAttribute('aria-expanded') === 'true') return;
   if (e instanceof KeyboardEvent && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   openLayer({
-    tour: false,
     live: () => openMenu() !== null,
     close: () => openMenu()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
   });
@@ -801,7 +739,6 @@ export function installAppHistory(): void {
     if (document.visibilityState === 'hidden') saveKnown();
   });
   for (const type of ['keydown', 'mousedown', 'pointerup']) window.addEventListener(type, arm, true);
-  document.addEventListener('click', onTabClick, true);
   document.addEventListener('click', onMenuButton, true);
   document.addEventListener('keydown', onMenuButton, true);
   useAppStore.subscribe((state, prev) => {
@@ -821,8 +758,6 @@ export function resetAppHistoryForTests(): void {
   expecting = null;
   passing = null;
   stepped = false;
-  building = null;
-  browsing = null;
   layers.length = 0;
   known.clear();
   exploreLeft.clear();

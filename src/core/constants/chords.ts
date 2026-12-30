@@ -5,8 +5,6 @@ import {
   Note,
   NaturalNote,
   Chord,
-  SlashChord,
-  PitchedNote,
 } from '../types/music';
 import { getPitchClass, NATURAL_TO_PITCH_CLASS, getSimplestSpelling } from './notes';
 import type { ScaleType, Scale } from '../types/music';
@@ -428,16 +426,6 @@ export function getDiatonicSeventhChords(root: Note): { chord: Chord; numeral: s
   });
 }
 
-// Invert a chord (rearrange notes)
-export function invertChord(chord: Chord, inversion: number): Chord {
-  const notes = [...chord.notes];
-  for (let i = 0; i < inversion && i < notes.length - 1; i++) {
-    const first = notes.shift()!;
-    notes.push(first);
-  }
-  return { ...chord, notes, inversion };
-}
-
 // Interval labels for each semitone distance (including compound intervals - BUG-016 fix)
 export const INTERVAL_LABELS: Record<number, string> = {
   0: 'Root',
@@ -518,49 +506,6 @@ export function getChordIntervalLabels(quality: ChordQuality): string[] {
 // Get short interval labels for a chord quality ("R", "b3", "5", "bb7")
 export function getChordShortIntervalLabels(quality: ChordQuality): string[] {
   return CHORD_FORMULAS[quality].map((_, i) => formatDegree(chordToneDegree(quality, i), 'R'));
-}
-
-// Get interval labels for a chord with current inversion
-// Returns labels in display order (matching the inverted notes array)
-export function getInvertedChordIntervalLabels(
-  quality: ChordQuality,
-  inversion: number = 0
-): string[] {
-  const labels = getChordIntervalLabels(quality);
-  const result = [...labels];
-  for (let i = 0; i < inversion && i < result.length - 1; i++) {
-    const first = result.shift()!;
-    result.push(first);
-  }
-  return result;
-}
-
-// Get short interval labels for a chord with current inversion
-export function getInvertedChordShortLabels(
-  quality: ChordQuality,
-  inversion: number = 0
-): string[] {
-  const labels = getChordShortIntervalLabels(quality);
-  const result = [...labels];
-  for (let i = 0; i < inversion && i < result.length - 1; i++) {
-    const first = result.shift()!;
-    result.push(first);
-  }
-  return result;
-}
-
-// Get inversion name
-export function getInversionName(inversion: number, chordSize: number): string {
-  if (inversion === 0) return 'Root Position';
-  if (inversion === 1) return '1st Inversion';
-  if (inversion === 2) return '2nd Inversion';
-  if (inversion === 3 && chordSize >= 4) return '3rd Inversion';
-  return `${inversion}th Inversion`;
-}
-
-// Get max inversions for a chord (based on number of notes)
-export function getMaxInversions(quality: ChordQuality): number {
-  return CHORD_FORMULAS[quality].length - 1;
 }
 
 // ─── Diatonic harmony (audit W2-04 / W2-08) ─────────────────────────────────
@@ -733,56 +678,4 @@ export function getDiatonicSeventhChordsHarmonicMinor(
       numeral: numerals[i],
     };
   });
-}
-
-
-// Build a slash chord (chord with alternate bass note)
-export function buildSlashChord(
-  root: Note,
-  quality: ChordQuality,
-  bassNote: Note,
-  octave: number = 4
-): SlashChord {
-  const baseChord = buildChord(root, quality);
-  const bassPitchClass = getPitchClass(bassNote);
-
-  // Check if bass note is in the chord (making it an inversion)
-  const chordPitchClasses = baseChord.notes.map((n) => getPitchClass(n));
-  const isInversion = chordPitchClasses.includes(bassPitchClass);
-
-  // Build pitched notes with bass in lowest position
-  const bassOctave = octave - 1;
-  const pitchedBass: PitchedNote = { ...bassNote, octave: bassOctave };
-
-  // For inversions, remove the bass note from upper notes to avoid doubling
-  // For non-inversions (polychords), keep all notes
-  const upperNotes: PitchedNote[] = isInversion
-    ? baseChord.notes
-        .filter((n) => getPitchClass(n) !== bassPitchClass)
-        .map((n) => ({ ...n, octave }))
-    : baseChord.notes.map((n) => ({ ...n, octave }));
-
-  return {
-    root,
-    quality,
-    bassNote,
-    isInversion,
-    notes: [pitchedBass, ...upperNotes],
-  };
-}
-
-// Parse a slash chord string like "C/E" or "Am7/G"
-export function parseSlashChord(input: string): { chordPart: string; bassNote: string | null } {
-  const slashIndex = input.lastIndexOf('/');
-  if (slashIndex > 0 && slashIndex < input.length - 1) {
-    const possibleBass = input.substring(slashIndex + 1);
-    // Check if it looks like a bass note (single letter optionally with accidental)
-    if (/^[A-Ga-g][#b\u266F\u266D]?$/.test(possibleBass)) {
-      return {
-        chordPart: input.substring(0, slashIndex),
-        bassNote: possibleBass,
-      };
-    }
-  }
-  return { chordPart: input, bassNote: null };
 }

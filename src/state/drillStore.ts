@@ -133,8 +133,8 @@ export interface DrillSettings extends SessionConfig {
    * "Follow my lessons" (wave 2): Drill asks about what the completed
    * lessons open, plus every fact already scheduled. OPTIONAL, saved only once it says something: absent = never
    * set, and the value in force is derived (services/drillFollow.ts
-   * `followInForce`: on for a 'new' / 'player' learner with no Drill history,
-   * off for everyone else). Written when the learner touches the switch, or by
+   * `followInForce`: on for whoever has no Drill history, but not for one who
+   * said they know the theory). Written when the learner touches the switch, or by
    * their first session. Persist stays v3 (as `introDone`, no version bump);
    * a save without it is written back without it.
    */

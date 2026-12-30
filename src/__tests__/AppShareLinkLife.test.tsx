@@ -27,7 +27,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act, waitFor } from '@testing-library/react';
 
-vi.mock('../views/ExploreView.tsx', () => ({ ExploreView: () => <div>EXPLORE_VIEW</div> }));
+vi.mock('../studio/StudioView.tsx', () => ({ default: () => <div>EXPLORE_VIEW</div> }));
 vi.mock('../views/LearnView.tsx', () => ({ LearnView: () => <div>LEARN_VIEW</div> }));
 vi.mock('../views/DrillView.tsx', () => ({ DrillView: () => <div>DRILL_VIEW</div> }));
 vi.mock('../hooks/useTheme.ts', () => ({ useTheme: () => {} }));
@@ -96,8 +96,6 @@ import { useToastStore } from '../state/toastStore';
 import { resetShareLinkOpen } from '../services/shareLinkOpen';
 import { registerWorkInProgress } from '../services/workInProgress';
 import { setCapoFret } from '../state/capo';
-import { requestDemo, clearDemoRequest, getDemoRequest } from '../state/demoRequest';
-import { useFocusNoteStore } from '../state/focusNoteStore';
 import { parseChordSymbol, chordFromParsed } from '../core/utils/chordParser';
 import type { Note } from '../core/types/music';
 
@@ -193,7 +191,6 @@ beforeEach(() => {
 
 afterEach(async () => {
   gate.release?.(); // a test that failed while holding the code leaves no link waiting
-  clearDemoRequest();
   cleanup();
   resetShareLinkOpen();
   await i18n.changeLanguage('en');
@@ -275,7 +272,7 @@ describe('a lesson offered names its title in the learner’s language, also whe
 
 describe('anything the learner chooses while the link waits is drawn at once and never overwritten', () => {
   const OFFER = ['Ready to open the link: G Major, the C chord, on the piano', 'Open'];
-  const CHOICES: [string, () => void, () => void, (string | null)[]?][] = [
+  const CHOICES: [string, () => void, () => void][] = [
     ['another view (a tab)', () => useAppStore.getState().setView('learn'), () => expect(useAppStore.getState().view).toBe('learn')],
     [
       'Back or Forward to another entry of the same view (only the address and the entry change)',
@@ -289,15 +286,8 @@ describe('anything the learner chooses while the link waits is drawn at once and
     ['a lesson (Quick Search)', () => useAppStore.getState().openLearnTarget({ levelId: 'l1', unitId: 'u2', moduleId: 'l1u2m1' }), () => expect(useAppStore.getState().pendingLearnTarget?.moduleId).toBe('l1u2m1')],
     ['the capo (Settings)', () => setCapoFret(3), () => expect(useAppStore.getState().capoFret).toBe(3)],
     ['an inversion', () => useAppStore.getState().setChordInversion(1), () => expect(useAppStore.getState().chordInversion).toBe(1)],
-    // The tour playing holds the link (its end puts back what it found): the waiting line, no "Open" yet.
-    [
-      'the tour (“⋯” → Show me around): held while it plays',
-      () => requestDemo('intro', 'menu'),
-      () => expect(getDemoRequest()).toBe('intro'),
-      ['This link opens G Major, the C chord, on the piano. Fermatina will offer to open it when you have finished what you are doing.', null],
-    ],
   ];
-  for (const [what, choose, kept, offer = OFFER] of CHOICES) {
+  for (const [what, choose, kept] of CHOICES) {
     it(what, async () => {
       const release = hold();
       await boot('/?key=G&scale=major&chord=C&inst=piano');
@@ -306,7 +296,7 @@ describe('anything the learner chooses while the link waits is drawn at once and
       expect(await screen.findByText(/_VIEW/), 'the wait ends: what was chosen is drawn').toBeTruthy();
       expect(screen.queryByTestId('view-loading')).toBeNull();
       await act(release);
-      await waitFor(() => expect(toasts()).toEqual([offer]));
+      await waitFor(() => expect(toasts()).toEqual([OFFER]));
       kept();
       expect(useAppStore.getState().selectedKey).not.toEqual(G);
     });
@@ -363,7 +353,6 @@ describe('anything the learner chooses while the link waits is drawn at once and
     await boot('/?key=G&scale=major');
     act(() => {
       useAppStore.getState().addActiveNote(60);
-      useFocusNoteStore.getState().set('pinned', { pc: 0, midi: 60, source: 'piano' });
     });
     expect(useAppStore.getState().activeNotes.has(60)).toBe(true);
     expect(screen.getByTestId('view-loading')).toBeTruthy();

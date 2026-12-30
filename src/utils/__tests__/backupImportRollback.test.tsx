@@ -9,8 +9,8 @@
  * it notes what each key held, writes them all, and on any failure puts every
  * key back exactly as it was (removing a key that did not exist) and says so
  * plainly, in the learner's language — the matrix below fails each write in
- * turn, through both ways in (Settings → Your data → Import, and the start
- * screen's "I have a progress file"), and checks every old byte is back.
+ * turn, through Settings → Your data → Import, and checks every old byte is
+ * back.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -25,7 +25,6 @@ import { applyBackup, BACKUP_KEYS, type FermataBackup } from '../backupHelpers';
 import { WELCOME_KEY } from '../../state/welcomeGate';
 import { useToastStore } from '../../state/toastStore';
 import { SettingsSheet } from '../../components/layout/SettingsSheet';
-import StartScreen from '../../components/start/StartScreen';
 import { HISTORY_RECORD_KEY, recordForgotten } from '../../state/savedPlace';
 
 type Key = (typeof BACKUP_KEYS)[number];
@@ -244,25 +243,4 @@ describe('Settings → Your data → Import, storage full half-way', () => {
     expect(expected).toContain(i18n.t('backup.section.preferences'));
     expect(reloadPage).not.toHaveBeenCalled();
   });
-});
-
-describe('the start screen\'s "I have a progress file", storage full half-way', () => {
-  for (const lang of ['en', 'pt', 'es'] as const) {
-    it.each([1, 2])(`${lang}: write %i refused — the sentence by the link, nothing changed, no reload`, async (n) => {
-      await i18n.changeLanguage(lang);
-      localStorage.setItem(WELCOME_KEY, 'pending');
-      for (const k of ['music-theory-progress', 'fermata-drill-v1']) localStorage.removeItem(k);
-      const before = allStorage();
-      placeTab();
-      render(<StartScreen />);
-      storageFullAt(n);
-      fireEvent.change(screen.getByTestId('start-import-input'), { target: { files: [file(FILE)] } });
-      const error = await screen.findByTestId('start-import-error');
-      expect(error.textContent).toBe(i18n.t('backupFile.importFailed'));
-      expect(reloadPage).not.toHaveBeenCalled();
-      expect(allStorage()).toEqual(before);
-      expect(localStorage.getItem(WELCOME_KEY)).toBe('pending');
-      expectPlaceUntouched();
-    });
-  }
 });

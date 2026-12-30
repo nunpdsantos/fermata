@@ -6,34 +6,18 @@
 export type Detent = 'peek' | 'half' | 'full';
 export const DETENTS: readonly Detent[] = ['peek', 'half', 'full'];
 
-/** Views that show the dock (Drill owns the whole screen). */
+/** Only the theory lessons show the dock; `explore` was the old Explore's, kept so every save loads unchanged. */
 export type DockView = 'explore' | 'learn';
 
-/** Per-view detent, persisted. Learn starts collapsed (D-20): the lesson text
+/** The saved detents. The lessons' dock starts collapsed (D-20): the lesson text
  *  comes first, and an exercise that needs the instrument opens it. */
 export const DEFAULT_DOCK_DETENTS: Record<DockView, Detent> = {
   explore: 'half',
   learn: 'peek',
 };
 
-/** A phone held sideways (or any short window): the view above a Half
- *  sheet is ~120 px, all header — so Explore rests at Peek there until the
- *  learner sets the dock themselves (W11-B review). Mirrors SHEET_QUERY's
- *  height half. */
+/** A phone held sideways (or any short window). Mirrors SHEET_QUERY's height half. */
 export const SHORT_SCREEN_QUERY = '(max-height: 500px)';
-
-const shortScreen = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(SHORT_SCREEN_QUERY).matches;
-
-/** Explore's detent while the learner has not chosen one. */
-export function defaultExploreDetent(short: boolean = shortScreen()): Detent {
-  return short ? 'peek' : 'half';
-}
-
-/** The detents a first visit starts with, for this screen. */
-export function initialDockDetents(): Record<DockView, Detent> {
-  return { ...DEFAULT_DOCK_DETENTS, explore: defaultExploreDetent() };
-}
 
 /** A persisted `dockChosen` value ({ explore?, learn? } booleans), or null. */
 export function sanitizeDockChosen(v: unknown): Record<DockView, boolean> | null {

@@ -6,13 +6,13 @@
  * Three places:
  *   explore    Explore, nothing open over it: the note lights on the
  *              on-screen instrument (`activeNotes`, as a key or fret played
- *              there) for as long as it is held, and becomes the linked focus
- *              note (the last note played, named in the dock bar's read-out).
+ *              there) for as long as it is held, and is named in the dock
+ *              bar's read-out.
  *   answer     A check answered on the instrument (`exerciseInputActive`,
  *              with the answer taking notes — `externalAnswer.ts`): a note
  *              that starts ADDS its note to the answer; nothing is removed,
  *              nothing is submitted.
- *   elsewhere  Drill, a multiple-choice check, the start screen, a sheet or
+ *   elsewhere  Drill, a multiple-choice check, the welcome, a sheet or
  *              dialog open over the app (not the landscape full neck, nor
  *              the tuner, over which, with the microphone on, the notes
  *              played light Explore's instrument): nothing but the sound.
@@ -27,9 +27,7 @@
  */
 import type { ExternalNote } from './externalNotes.ts';
 import { externalAnswerTarget, watchExternalAnswer } from './externalAnswer.ts';
-import { isStartScreenShown } from './externalNotesHost.ts';
 import { useAppStore } from '../state/store.ts';
-import { useFocusNoteStore } from '../state/focusNoteStore.ts';
 import {
   startSustainedNote,
   stopSustainedNote,
@@ -88,7 +86,7 @@ function modalOpen(): boolean {
 
 /** Where a note played now lands. */
 export function externalPlace(): ExternalPlace {
-  if (isStartScreenShown() || modalOpen()) return 'elsewhere';
+  if (modalOpen()) return 'elsewhere';
   const s = useAppStore.getState();
   if (s.exerciseInputActive) return externalAnswerTarget() ? 'answer' : 'elsewhere';
   return s.view === 'explore' ? 'explore' : 'elsewhere';
@@ -192,8 +190,6 @@ export function applyExternalNote(note: ExternalNote): void {
   if (place === 'explore') {
     light(note.midi);
     h.lit = true;
-    const guitar = useAppStore.getState().instrument === 'guitar';
-    useFocusNoteStore.getState().set('pinned', { pc: note.midi % 12, midi: note.midi, source: guitar ? 'fret' : 'piano' });
   } else if (place === 'answer') {
     externalAnswerTarget()?.(note.midi);
   }

@@ -15,7 +15,7 @@ async function openSettings(page: Page) {
 }
 
 test.describe('Progress backup', () => {
-  test('export → wipe → import restores Learn progress', async ({ page }) => {
+  test('export → wipe → import restores theory lesson progress', async ({ page }) => {
     await page.goto('/');
 
     // Seed a distinctive progress envelope in the exact shape the progress

@@ -16,11 +16,11 @@ import es from '../../i18n/glossary/es.json';
 import enUi from '../../i18n/locales/en.json';
 import ptUi from '../../i18n/locales/pt.json';
 import esUi from '../../i18n/locales/es.json';
-import { TERM_IDS, BASE_TERM_IDS, SCALE_TERM_IDS, QUALITY_TERM, CATEGORY_TERM, functionTermId, isTermId, type TermId } from '../termIds';
+import { TERM_IDS, BASE_TERM_IDS, SCALE_TERM_IDS, QUALITY_TERM, isTermId, type TermId } from '../termIds';
 import { GLOSSARY, type GlossaryContext, type T } from '../entries';
 import { termTitle } from '../termTitle';
 import { MODULE_INDEX } from '../../data/moduleIndex';
-import { SCALE_FORMULAS, getScaleDegreeFunctionKey } from '../../core/constants/scales';
+import { SCALE_FORMULAS } from '../../core/constants/scales';
 import { buildChord, CHORD_SYMBOLS } from '../../core/constants/chords';
 import { preferredRootSpelling } from '../../core/utils/degreeSpelling';
 import { getMidiNumber } from '../../core/utils/pianoLayout';
@@ -156,48 +156,12 @@ describe('every term id used in a component has an entry', () => {
   it('literal ids (found, and known)', () => {
     const used = literalTermIds();
     // Sanity: the scan finds the words it should (a known positive).
-    expect(used.map((u) => u.id)).toEqual(expect.arrayContaining(['keySignature', 'relativeKey', 'chordsInKey', 'degree', 'romanNumeral', 'formula', 'compatibleScales', 'circleOfFifths', 'position', 'tirandoApoyando', 'relatedKeys']));
+    expect(used.map((u) => u.id)).toEqual(expect.arrayContaining(['root', 'romanNumeral', 'tempo', 'transpose', 'outOfKey', 'position', 'tuning', 'tirandoApoyando', 'relatedKeys']));
     for (const { file, id } of used) expect(isTermId(id), `${file}: ${id}`).toBe(true);
   });
 
-  it('computed ids: every chord quality, every All Chords category, every degree name the strip can show', () => {
+  it('computed ids: every chord quality', () => {
     for (const q of Object.keys(CHORD_SYMBOLS) as ChordQuality[]) expect(isTermId(QUALITY_TERM[q]), q).toBe(true);
-    const browser = readFileSync(join(__dirname, '../../components/theory/ChordBrowser.tsx'), 'utf8');
-    const keys = [...browser.matchAll(/labelKey: '([^']+)'/g)].map((m) => m[1]);
-    expect(keys.length).toBe(9);
-    for (const k of keys) expect(isTermId(CATEGORY_TERM[k]), k).toBe(true);
-    for (const type of Object.keys(SCALE_FORMULAS) as ScaleType[]) {
-      const f = SCALE_FORMULAS[type];
-      if (f.length !== 7) continue;
-      f.forEach((semi, i) => {
-        const key = getScaleDegreeFunctionKey(i, semi)!;
-        expect(functionTermId(key), `${type} ${i}`).not.toBeNull();
-      });
-    }
-  });
-});
-
-// Final review (2026-11-10): a word mapped to the wrong entry (the leading
-// note to the subtonic, 7ths to the triad) passed, since only "is an id" was
-// checked. A degree name opens the entry with that name; each All Chords
-// category its family's entry.
-describe('each computed word opens its own entry', () => {
-  it('every degree name the strip and read-out show: the entry titled with that name (EN)', () => {
-    const fn = enUi.explore.fn as Record<string, string>;
-    const titles = en.entries as unknown as Record<string, { title?: string }>;
-    expect(Object.keys(fn).length).toBe(10);
-    for (const [key, label] of Object.entries(fn)) {
-      const id = functionTermId(`explore.fn.${key}`)!;
-      expect(titles[id].title?.toLowerCase(), key).toBe(label.toLowerCase());
-      expect(functionTermId(`degreeShort.${key}`), key).toBe(id);
-    }
-  });
-  it('every All Chords category', () => {
-    expect(CATEGORY_TERM).toEqual({
-      'chordCategory.triads': 'triad', 'chordCategory.sixths': 'sixthChord', 'chordCategory.sevenths': 'seventhChord',
-      'chordCategory.sus': 'susChord', 'chordCategory.power': 'powerChord', 'chordCategory.ninths': 'extendedChord',
-      'chordCategory.altDom': 'alteredChord', 'chordCategory.elevenths': 'extendedChord', 'chordCategory.thirteenths': 'extendedChord',
-    });
   });
 });
 

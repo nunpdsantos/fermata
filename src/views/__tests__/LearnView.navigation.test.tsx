@@ -72,7 +72,7 @@ afterEach(cleanup);
 describe('LearnView navigation (W9-20)', () => {
   it('overview → level → unit → module, then back the same way', async () => {
     render(<LearnView />);
-    await h1('Learn Music Theory');
+    await h1('Theory library');
 
     fireEvent.click(screen.getByText('Foundations of Music Literacy').closest('button')!);
     await h1('Foundations of Music Literacy');
@@ -89,17 +89,17 @@ describe('LearnView navigation (W9-20)', () => {
     await h1(UNIT1.title);
     fireEvent.click(within(screen.getByRole('navigation', { name: /breadcrumb/i })).getByText('Level 1'));
     await h1('Foundations of Music Literacy');
-    fireEvent.click(within(screen.getByRole('navigation', { name: /breadcrumb/i })).getByText('Learn'));
-    await h1('Learn Music Theory');
+    fireEvent.click(within(screen.getByRole('navigation', { name: /breadcrumb/i })).getByText('Theory'));
+    await h1('Theory library');
   });
 
   it('the Level page Continue banner opens the next module directly (W9-09, in situ)', async () => {
     useProgressStore.setState({ progress: { ...getDefaultProgress(), completedModules: [MOD1.id] } });
     render(<LearnView />);
-    await h1('Learn Music Theory');
+    await h1('Theory library');
     fireEvent.click(screen.getByText('Foundations of Music Literacy').closest('button')!);
     await h1('Foundations of Music Literacy');
-    const banner = screen.getByText(/^continue$/i).closest('button, [role="button"]') as HTMLElement;
+    const banner = screen.getByText(/^continue/i).closest('button, [role="button"]') as HTMLElement;
     expect(banner.textContent).toContain(MOD2.title);
     fireEvent.click(banner);
     await h1(MOD2.title);
@@ -124,7 +124,7 @@ describe('LearnView navigation (W9-20)', () => {
       },
     });
     render(<LearnView />);
-    await h1('Learn Music Theory');
+    await h1('Theory library');
     expect(screen.getByText('Review Queue')).toBeTruthy();
 
     const row = screen.getByTitle('Level 1 · Unit 1 · Module 1').closest('button, [role="button"]') as HTMLElement;
@@ -157,7 +157,7 @@ describe('LearnView navigation (W9-20)', () => {
     const first = L1_UNITS[2].modules[0];
     useLearnSessionStore.setState({ screen: { type: 'module', levelId: 'l1', unitId: L1_UNITS[1].id, moduleId: first.id, section: null, at: Date.now() }, check: null });
     render(<LearnView />);
-    await h1('Learn Music Theory');
+    await h1('Theory library');
   });
 
   it('a deep link naming the wrong unit opens the lesson in its own', async () => {

@@ -35,7 +35,6 @@ import { join, relative } from 'node:path';
 import { EN_UNITS, overlayEntries } from '../content/__tests__/overlayEntries';
 import { MODULE_INDEX } from '../../data/moduleIndex';
 import { CURRICULUM_LEVELS } from '../../core/constants/levels';
-import { CHORD_SCALE_MAP } from '../../core/constants/chordScaleRelationships';
 import { GUIDE_TEMPLATE, SHEET_TEMPLATES, UI_TEMPLATES } from '../../site/testSheet/data';
 import { NEW_STRINGS } from '../../site/strings';
 import { renderBank } from '../../components/drill/__tests__/drillCorpus';
@@ -245,7 +244,7 @@ export const NOT_READ_AS_CODE: readonly (readonly [RegExp, string])[] = [
   [/^src\/core\/constants\/curriculumL\d\.ts$|^src\/core\/constants\/optionalCurriculum\.ts$|^src\/data\/exercises\/(exercises|templates)L\d\.ts$|^src\/data\/(songReferences|levelMetadata|moduleIndex|tracks)\.ts$|^src\/core\/constants\/(levels|chordScaleRelationships)\.ts$|^src\/site\/testSheet\/data\.ts$/,
     'content: read as data above (its queries and ids are values, not text)'],
   [/^src\/i18n\/content\/(pt|es)\//, 'Portuguese / Spanish overlays'],
-  [/^src\/(i18n\/(scaleSuggestionContext|chordQualityNames)|i18n\/content\/musicTerms|data\/moduleIndexI18n|data\/moduleTitles\.(pt|es)|components\/theory\/chordCategoryLabel)\.tsx?$/,
+  [/^src\/(i18n\/chordQualityNames|i18n\/content\/musicTerms|data\/moduleIndexI18n|data\/moduleTitles\.(pt|es))\.tsx?$/,
     'Portuguese / Spanish words (an English key here repeats an English text read elsewhere)'],
   [/^src\/site\//, 'the public pages\' and the test sheet\'s own code: their English sentences are read as data above (strings.ts NEW_STRINGS.en, the sheet\'s templates) and the pages print the curriculum, read above; the rest is markup, CSS and schema.org names'],
   [/^src\/core\/utils\/rhythm\.ts$|^src\/release\/releaseNotes\.ts$/, 'messages for whoever writes lessons or release notes (validation that fails a test or the build), never shown to a learner'],
@@ -331,7 +330,6 @@ export function englishCorpus(): [string, string][] {
   for (const [n, units] of Object.entries(EN_UNITS)) walk(units, `curriculumL${n}`, out); // + completion texts
   for (const m of MODULE_INDEX) out.push([`moduleIndex:${m.id}.title`, m.title], [`moduleIndex:${m.id}.subtitle`, m.subtitle]);
   for (const l of CURRICULUM_LEVELS) out.push([`levels:${l.id}.title`, l.title], [`levels:${l.id}.description`, l.description], [`levels:${l.id}.difficultyLabel`, l.difficultyLabel]);
-  for (const [q, list] of Object.entries(CHORD_SCALE_MAP)) list.forEach((s, i) => s.context && out.push([`chordScale:${q}[${i}]`, s.context]));
   for (const [file, mod] of Object.entries(NAMESPACES)) walk(mod.default, file.replace('../', 'i18n/'), out);
   walkEn({ ui: UI_TEMPLATES, sheets: SHEET_TEMPLATES, guide: GUIDE_TEMPLATE }, 'testSheet', out);
   walk(NEW_STRINGS.en, 'site/strings.en', out); // the public pages' own sentences (the home page's fallback lines too)

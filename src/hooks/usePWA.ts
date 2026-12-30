@@ -501,11 +501,9 @@ export async function applyUpdateOrReload(): Promise<void> {
 
 /**
  * The browser's install offer, kept from the first moment the app's code
- * runs (wave 1). On a first visit the start screen stands in place of the
- * shell, so PWAPrompts (the one user of this hook) is not mounted yet: a
- * listener inside the hook missed an offer made while the start screen was
- * up, for the whole visit. This module is in the entry chunk (AppShell →
- * PWAPrompts), so it listens before the start screen paints.
+ * runs: PWAPrompts (the one user of this hook) may mount after the browser
+ * made it, and it is made once. This module is in the entry chunk
+ * (AppShell → PWAPrompts), so it listens before the first paint.
  */
 const useInstallOfferStore = create<{ offer: BeforeInstallPromptEvent | null }>(() => ({ offer: null }));
 if (typeof window !== 'undefined') {

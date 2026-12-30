@@ -8,7 +8,10 @@ import { buildChord } from '../src/core/constants/chords';
 import { buildScale } from '../src/core/constants/scales';
 import { getPitchClass } from '../src/core/constants/notes';
 import type { Accidental, ChordQuality, NaturalNote, ScaleType } from '../src/core/types/music';
-import { CLASSIC_ONLY } from './helpers/welcome';
+import { EMPTY_BROWSER } from './helpers/welcome';
+import { expectAt, goTo, openPractice } from './helpers/places';
+import { allTools } from './helpers/studioLessons';
+import { sinceClassic } from '../src/state/__tests__/fixtures/sinceClassic';
 
 /**
  * The seams between wave 3's three branches (integration, 2026-11-11) — the
@@ -64,6 +67,7 @@ async function openApp(browser: Browser, baseURL: string, v: View, settings: Set
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#root')).not.toBeEmpty();
+  if (settings.lastView === 'explore') await allTools(page);
   return { context, page };
 }
 
@@ -113,7 +117,13 @@ async function recordVoice(page: Page) {
 }
 const voiceLog = (page: Page) => page.evaluate(() => (window as unknown as { __voice: { op: string; midi: number }[] }).__voice);
 
-const pianoKey = (page: Page, midi: number) => page.locator(`[data-piano-key][data-midi="${midi}"]`).first();
+/** A key of Explore's piano (the theory lessons draw one of their own), and whether it is lit by a note heard or played. */
+const pianoKey = (page: Page, midi: number) => page.locator(`.ft-board [data-midi="${midi}"]`);
+const isLit = async (page: Page, midi: number) => (await pianoKey(page, midi).getAttribute('data-on')) === 'true';
+const anyLit = async (page: Page, midis: number[]) => {
+  for (const m of midis) if (await isLit(page, m)) return true;
+  return false;
+};
 
 /** prompt|sorted options → the keyed answer; prompt → a build's pitch classes (the app's own corpus, read in Node). */
 function answerKey(modulePrefix: string) {
@@ -238,11 +248,7 @@ test.describe('1. the microphone answers a check', () => {
 
   test('Explore, the microphone on: the note heard lights the instrument, the tuner open or not; off: no track, nothing lit', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore' });
-    await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
-    const lit = async () => {
-      for (const m of [60, 64, 67]) if ((await pianoKey(page, m).getAttribute('aria-pressed')) === 'true') return true;
-      return false;
-    };
+    const lit = () => anyLit(page, [60, 64, 67]);
     // The top bar's switch, no tuner.
     await turnOnMic(page);
     await expect.poll(lit, { timeout: 15_000 }).toBe(true);
@@ -256,7 +262,7 @@ test.describe('1. the microphone answers a check', () => {
     expect(await tracks(page)).toEqual({ streams: 1, live: 1, ended: 0 });
     await page.locator('[data-testid="mic-switch"][data-place="bar"]').click();
     await expect.poll(() => tracks(page)).toEqual({ streams: 1, live: 0, ended: 1 });
-    for (const m of [60, 64, 67]) await expect(pianoKey(page, m)).toHaveAttribute('aria-pressed', 'false');
+    for (const m of [60, 64, 67]) await expect(pianoKey(page, m)).not.toHaveAttribute('data-on', 'true');
     await context.close();
   });
 });
@@ -272,7 +278,7 @@ test.describe('2. the app does not hear itself', () => {
     await expect(sheet.getByTestId('tuner-note')).toHaveText('E', { timeout: 10_000 });
     const end = Date.now() + ms;
     while (Date.now() < end) {
-      expect(await pianoKey(page, 64).getAttribute('aria-pressed'), 'the app\'s own sound reported as the learner\'s note').toBe('false');
+      expect(await isLit(page, 64), 'the app\'s own sound reported as the learner\'s note').toBe(false);
       await page.waitForTimeout(100);
     }
   }
@@ -280,17 +286,18 @@ test.describe('2. the app does not hear itself', () => {
   test('nothing playing: E held is reported (the known positive)', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore' });
     await openTunerListening(page);
-    await expect(pianoKey(page, 64)).toHaveAttribute('aria-pressed', 'true', { timeout: 10_000 });
+    await expect(pianoKey(page, 64)).toHaveAttribute('data-on', 'true', { timeout: 10_000 });
     await context.close();
   });
 
   test('while the Progression loop plays: the tuner still reads E, no note is reported', async ({ baseURL }) => {
     test.setTimeout(60_000);
-    const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore', progression: { chords: ['G', 'D', 'Em', 'C'], bpm: 120, beats: 4 } });
+    // Chords with no E: the loop lights the keys it plays, so a lit E could only be the microphone's.
+    const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore', progression: { chords: ['G', 'D', 'Bm', 'G'], bpm: 120, beats: 4 } });
     const dev = await devModules(page);
-    await page.getByTestId('progression-toggle').click();
-    await expect(page.getByTestId('progression-panel')).toBeVisible({ timeout: 15_000 });
-    await page.getByTestId('progression-panel').getByRole('button', { name: /^Loop/ }).click();
+    await allTools(page, 'progressions');
+    await page.getByRole('button', { name: 'Loop chords' }).click();
+    await expect(page.getByRole('button', { name: /^Stop/ })).toBeVisible();
     if (dev) await probeNotes(page);
     const sheet = await openTunerListening(page);
     // Four chords of four beats at 120 a minute: a cycle lasts 8 s. Watched for 9 s, so at least one handover from
@@ -323,7 +330,7 @@ test.describe('2. the app does not hear itself', () => {
     const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore', instrument: 'guitar' });
     const sheet = await openTunerListening(page);
     // The known positive first, then the reference string.
-    const fret = page.locator('[data-testid="instrument-dock"] [aria-pressed="true"], [data-testid="instrument-dock"] [data-active="true"]');
+    const fret = page.locator('.ft-board [data-on="true"]');
     await expect.poll(async () => fret.count(), { timeout: 10_000 }).toBeGreaterThan(0);
     await sheet.getByRole('button', { name: 'Hear string 1, E' }).click();
     await expect.poll(async () => fret.count(), { timeout: 2_000 }).toBe(0);
@@ -411,22 +418,12 @@ test.describe('5. the metronome', () => {
   for (const v of [PHONE, LAPTOP]) {
     test(`${v.name}: the guitar practice sheet open, the bar stands above it: ■ works by pointer and by keyboard, and it is in the sheet's content`, async ({ browser, baseURL }) => {
       const { context, page } = await openApp(browser, baseURL!, v, { lastView: 'explore', instrument: 'guitar' });
-      await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
       await page.getByRole('button', { name: /^More/ }).click();
       await page.getByRole('menuitem', { name: 'Metronome' }).click();
       const metro = page.getByTestId('metronome');
       await metro.getByTestId('metronome-play').click();
       await expect(metro).toHaveAttribute('data-running', 'true');
-      const open = page.getByTestId('practice-open').first();
-      // Scrolled to the very end, the view's last control comes out from under the bar
-      // (the scrollers end below it while it stands there).
-      await page.evaluate(() => document.querySelectorAll<HTMLElement>('.explore-work, .explore-main, .explore-root').forEach((el) => { el.scrollTop = el.scrollHeight; }));
-      await page.waitForTimeout(300);
-      const barBox = (await metro.boundingBox())!;
-      const openBox = (await open.boundingBox())!;
-      expect(openBox.y + openBox.height <= barBox.y || openBox.y >= barBox.y + barBox.height || openBox.x >= barBox.x + barBox.width,
-        `"Practise on the guitar" can be scrolled out from under the bar (${JSON.stringify(openBox)} / ${JSON.stringify(barBox)})`).toBe(true);
-      await open.click();
+      await openPractice(page);
       const sheet = page.getByRole('dialog', { name: 'Practise on the guitar' });
       await expect(sheet).toBeVisible();
       // In the dialog's own content (screen readers, the Tab cycle) and above its scrim.
@@ -472,7 +469,9 @@ test.describe('5. the metronome', () => {
     const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore', midiKeyboard: true }, { midi: true, grant: ['midi'] });
     const dev = await devModules(page);
     test.skip(!dev, 'the clicks are read on the audio seam through the dev server\'s own module');
-    await expect(page.getByTestId('midi-mark')).toBeVisible({ timeout: 15_000 });
+    // The keyboard is heard.
+    await expect.poll(async () => { await sendMidi(page, noteOn(60)); return isLit(page, 60); }, { timeout: 15_000 }).toBe(true);
+    await sendMidi(page, noteOff(60));
     await page.getByRole('button', { name: /^More/ }).click();
     await page.getByRole('menuitem', { name: 'Metronome' }).click();
     await page.getByTestId('metronome-play').click();
@@ -492,7 +491,7 @@ test.describe('5. the metronome', () => {
 });
 
 // ─── 6. One menu ───────────────────────────────────────────────────────────
-test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a problem since 2026-11-12); in Drill no Metronome; during the tour neither (nor Feedback or a problem)', async ({ browser, baseURL }) => {
+test('6. one menu, the same everywhere: Settings, Theory lessons, Quiz, Tuner, Metronome, Feedback or a problem; in the Quiz no Metronome', async ({ browser, baseURL }) => {
   test.setTimeout(60_000);
   const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore' });
   const items = async () => {
@@ -501,18 +500,16 @@ test('6. one menu: Settings, Show me around, Tuner, Metronome (+ Feedback or a p
     await page.keyboard.press('Escape');
     return list;
   };
-  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
-  await page.getByRole('tab', { name: 'Drill' }).click();
-  await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
-  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', REPORT('en')]);
-  await page.getByRole('tab', { name: 'Explore' }).click();
-  await page.getByRole('button', { name: /^More/ }).click();
-  await page.getByRole('menuitem', { name: 'Show me around' }).click();
-  await expect(page.getByTestId('tour-bar')).toBeVisible({ timeout: 15_000 });
-  expect(await items()).toEqual(['Settings', 'Show me around']);
-  await page.getByTestId('tour-close').click();
-  await expect(page.getByTestId('tour')).toHaveCount(0);
-  expect(await items()).toEqual(['Settings', 'Back to the new version', 'Show me around', 'Tuner', 'Metronome', REPORT('en')]);
+  const all = ['Settings', 'Theory lessons', 'Quiz', 'Tuner', 'Metronome', REPORT('en')];
+  expect(await items()).toEqual(all);
+  for (const place of ['home', 'lessons', 'explore', 'learn'] as const) {
+    await goTo(page, place);
+    await expectAt(page, place);
+    expect(await items(), place).toEqual(all);
+  }
+  await goTo(page, 'drill');
+  await expectAt(page, 'drill');
+  expect(await items()).toEqual(all.filter((item) => item !== 'Metronome'));
   await context.close();
 });
 
@@ -550,32 +547,14 @@ test.describe('8. the header (production build)', () => {
  * in Drop D, Portuguese, Learn last, no profile, no neck fields, no welcome
  * flag), months of progress, a Drill history with a session under way,
  * fingerings and Learn's empty session record (wave 2's owner, seam 10).
- * What he SEES is compared with what wave3/base (main + the contract file)
- * showed the same save: `e2e/fixtures/wave3-owner-base.json`, recorded there
- * with RECORD_OWNER_BASE=1. Wave 3 may add, for him, only: "Afinador" and
- * "Metrónomo" in "⋯", "Afinar" on the guitar dock's bar (640 px and wider),
- * the "Teclado MIDI" row in Settings, and (brief U) the microphone switch
- * ("Microfone", off) in Explore's top bar — not in Learn's or Drill's — and
- * the same switch in a check answered on the instrument (inline, and in the
- * top bar while the check is open). The top bar holds still between views
- * (brief U2): on a phone 360–639 px wide (his, 390 px), in Explore (and in
- * such a check), the switch stands where the magnifier was and "Pesquisar" is
- * the first item under "⋯"; in Learn and Drill his phone's bar is main's
- * (the magnifier, and no "Pesquisar" in "⋯"). Below 360 px and from 640 to
- * 1023 px an empty, inert slot of the switch's width stands in Learn's and
- * Drill's bar (and while the tour plays), so there the tabs sit further left
- * than on main in every view — measured on this Mac (design-mic-switch.spec.ts,
- * Learn against the microphone unsupported in the same run): 24 px at 320 and
- * 344 px in every language; on a touch screen 43.1 / 48 / 48 px at 640 px (EN /
- * PT / ES), 29.6 / 48 / 48 at 667, 0 / 33.8 / 19.6 at 744, 0 / 21.8 / 7.6 at
- * 768, 0 from 820 px; with a mouse 27.1 / 40 / 40 at 640, 13.6 / 40 / 40 at
- * 667, 0 / 17.8 / 3.6 at 744, 0 / 5.8 / 0 at 768, 0 from 820 px; from 1024 px
- * no slot and nothing moves. Nothing is asked of the browser on any
- * view or in any check until he taps the switch. Words are compared on every
- * system; pixel positions only on the system that recorded them; "the
- * additions move nothing" is measured with and without them in the same run
- * (the switch: from 1024 px up, and on his phone against Learn's bar in the
- * same run).
+ * What he SEES in the theory lessons, the Quiz and Settings is compared with
+ * what wave3/base (main + the contract file) showed the same save:
+ * `e2e/fixtures/wave3-owner-base.json`, recorded there. It may differ only by
+ * what is named in the test. (Its pixel positions, its Explore and its dock
+ * bar were Classic's, gone from the app in December 2026.) Nothing is asked
+ * of the browser on any view or in any check until he taps the microphone's
+ * switch. "The additions move nothing" is measured with and without them in
+ * the same run; the switch in the top bar, in design-mic-switch.spec.ts.
  */
 const OWNER_FIXTURE = 'e2e/fixtures/wave3-owner-base.json';
 const asSaved = (path: string) => JSON.stringify(JSON.parse(fs.readFileSync(path, 'utf8')));
@@ -599,12 +578,11 @@ function ownerStores(): Record<string, string> {
 async function ownerBrowser(browser: Browser, v: View): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
     viewport: v.viewport, isMobile: v.touch, hasTouch: v.touch, reducedMotion: 'reduce',
-    serviceWorkers: 'block', locale: LOCALE.pt, storageState: CLASSIC_ONLY,
+    serviceWorkers: 'block', locale: LOCALE.pt, storageState: EMPTY_BROWSER,
   });
   await context.addInitScript((stores) => {
     if (sessionStorage.getItem('__owner')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     for (const [k, val] of Object.entries(stores)) localStorage.setItem(k, val);
     sessionStorage.setItem('__owner', '1');
   }, ownerStores());
@@ -649,45 +627,30 @@ const rectsOf = (page: Page, selector: string, exclude = '[data-none]') => page.
     const b = e.getBoundingClientRect();
     return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)];
   }), exclude) as Promise<Rect[]>;
-// Everything saved but the edition, which these tests set themselves to be in Classic.
-const allStorage = (page: Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k !== 'fermatina.edition').sort().map((k) => [k, localStorage.getItem(k)!])));
+const allStorage = (page: Page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)!])));
 
-interface OwnerView {
-  learn: string[]; level1: string[]; explore: string[]; dockBar: string[]; dockBarButtons: Rect[]; menu: string[]; settings: string[]; drill: string[];
-}
+interface OwnerView { learn: string[]; level1: string[]; settings: string[]; drill: string[]; storageUnchanged: boolean; asked: string[] }
 // "Feedback or a problem" (2026-11-12, "Report a problem" until 2026-11-14), the row after the metronome where it is offered: its words from the locale file.
 const REPORT = (lang: 'en' | 'pt' | 'es') => (JSON.parse(fs.readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')) as { report: { menuItem: string } }).report.menuItem;
-/** Wave 3's additions for him, by what they say (PT); since 2026-11-12 also "Feedback or a problem" (its PT words). */
-const ADDED_MENU = ['Afinador', 'Metrónomo', REPORT('pt')];
-/** Since December 2026 the way to Studio stands right after Settings. */
-const withStudio = ([settings, ...rest]: string[]) => [settings, 'Voltar à versão nova', ...rest];
+/** Wave 3's additions, by what they say (PT). */
 const TUNE = 'Afinar';
 const MIDI_ROW = '[data-testid="midi-setting"]';
 
-async function ownerSession(page: Page, v: View): Promise<OwnerView> {
+async function ownerSession(page: Page) {
   await page.goto('/');
   const learn = page.locator('#learn-panel');
   await expect(learn.locator('button').filter({ hasText: 'Fundamentos' }).first()).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(800);
-  const view: Partial<OwnerView> = {};
+  const view = { learn: [] as string[], level1: [] as string[], menu: [] as string[], settings: [] as string[], drill: [] as string[] };
   view.learn = (await visibleText(page, '#learn-panel'))!;
   await learn.locator('button').filter({ hasText: 'Fundamentos' }).first().click();
   await page.waitForTimeout(800);
   view.level1 = (await visibleText(page, '#learn-panel'))!;
-  await page.locator('[data-tab="explore"]').click();
-  await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-  if (v.touch) {
-    await page.locator('[data-testid="instrument-dock"] [role="separator"]').focus();
-    await page.keyboard.press('ArrowDown');
-  }
-  await page.waitForTimeout(800);
-  view.explore = (await visibleText(page, '#main-content'))!;
-  view.dockBar = (await visibleText(page, '[data-testid="instrument-dock"] .dock-bar-row'))!;
-  view.dockBarButtons = await rectsOf(page, '[data-testid="instrument-dock"] .dock-bar-row button');
-  if (v.touch) {
-    await page.locator('[data-testid="instrument-dock"] [role="separator"]').focus();
-    await page.keyboard.press('ArrowUp');
-  }
+  // His scale in Explore, on his guitar.
+  await allTools(page, 'scales');
+  await expect(page.getByTestId('studio-title')).toContainText('B♭ dórico');
+  await expect(page.locator('.ft-guitar')).toBeVisible();
+  await page.waitForTimeout(500);
   // "⋯" and Settings (opened and closed: nothing written).
   await page.getByRole('button', { name: /^Mais/ }).click();
   view.menu = await page.getByRole('menuitem').allTextContents();
@@ -708,118 +671,77 @@ async function ownerSession(page: Page, v: View): Promise<OwnerView> {
   });
   await page.keyboard.press('Escape');
   await expect(settings).toHaveCount(0);
-  await page.locator('[data-tab="drill"]').click();
+  await goTo(page, 'drill');
   await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(1000);
   view.drill = (await visibleText(page, '#drill-panel'))!;
-  await page.locator('[data-tab="learn"]').click();
+  await goTo(page, 'learn');
   await expect(learn).toBeVisible();
   await page.waitForTimeout(500);
-  return view as OwnerView;
+  return view;
 }
 
 for (const v of [PHONE, LAPTOP]) {
-  test(`9. the owner (${v.name}): every screen as on wave3/base, plus only the named additions; nothing asked of a microphone or MIDI; his whole save byte for byte`, async ({ browser }) => {
+  test(`9. the owner (${v.name}): the theory lessons, the Quiz and Settings as they were, plus only the named additions; nothing asked of a microphone or MIDI; his whole save byte for byte`, async ({ browser }) => {
     test.setTimeout(120_000);
     const { context, page } = await ownerBrowser(browser, v);
     const before = ownerStores();
-    const seen = await ownerSession(page, v);
-    const after = await allStorage(page);
-    const asked = await page.evaluate(() => (window as unknown as { __asked: string[] }).__asked);
-
-    if (process.env.RECORD_OWNER_BASE) {
-      const all = fs.existsSync(OWNER_FIXTURE) ? JSON.parse(fs.readFileSync(OWNER_FIXTURE, 'utf8')) : {};
-      const changedKeys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((k) => after[k] !== before[k]);
-      all[v.name] = { ...seen, storageUnchanged: changedKeys.length === 0, changedKeys, asked };
-      all.platform = process.platform;
-      fs.mkdirSync('e2e/fixtures', { recursive: true });
-      fs.writeFileSync(OWNER_FIXTURE, `${JSON.stringify(all, null, 1)}\n`);
-      await context.close();
-      return;
-    }
-    const recorded = JSON.parse(fs.readFileSync(OWNER_FIXTURE, 'utf8'));
-    const base = recorded[v.name] as OwnerView & { storageUnchanged: boolean; asked: string[] };
-    const samePlatform = recorded.platform === process.platform;
+    const seen = await ownerSession(page);
+    const base = JSON.parse(fs.readFileSync(OWNER_FIXTURE, 'utf8'))[v.name] as OwnerView;
     expect(base.storageUnchanged, 'on wave3/base his save was written back unchanged').toBe(true);
-
-    // Nothing asked of a microphone, a camera or MIDI (not even whether it is allowed).
-    expect(asked).toEqual(base.asked);
-    expect(asked.filter((a) => /getUserMedia|enumerateDevices|getDisplayMedia|requestMIDIAccess|microphone|midi|camera/.test(a))).toEqual([]);
-    // Learn, Level 1, Explore's view and Drill: the same words — Explore's
-    // led, since audit 2026-11-18 Q14, by its one top heading, read by screen
-    // readers and not drawn (e2e/explore-tools-audit.spec.ts).
-    expect(seen.learn).toEqual(base.learn);
-    expect(seen.level1).toEqual(base.level1);
-    // The circle's inner ring holds minor keys only (26 December 2026): Gm stands where the mode's G° (vi°) did.
-    const circle = base.explore.findIndex((x, k) => x === 'G°' && base.explore[k + 1] === 'vi°');
-    expect(circle >= 0, 'the circle is on the laptop\'s page').toBe(v === LAPTOP);
-    const explore = circle < 0 ? base.explore : [...base.explore.slice(0, circle), 'Gm', ...base.explore.slice(circle + 2)];
-    expect(seen.explore).toEqual(['Explorar', ...explore]);
-    // Drill's one top heading, for screen readers and not drawn (December 2026).
-    expect(seen.drill).toEqual(['Treino', ...base.drill]);
-    // Explore's "⋯": the same items, then Afinador, Metrónomo and (2026-11-12) Comunicar problema — on his phone (390 px) with "Pesquisar" first:
-    // from 360 to 639 px the switch takes the magnifier's place in Explore's bar (brief U2); Learn's below.
-    const phone = v.viewport.width < 640;
-    expect(seen.menu).toEqual([...(phone ? ['Pesquisar'] : []), ...withStudio(base.menu), ...ADDED_MENU]);
-    if (phone) expect(base.menu, 'on wave3/base search was in his phone\'s bar').not.toContain('Pesquisar');
-    // Settings: the same words outside the one new row; the row is there.
-    expect(seen.settings).toEqual(base.settings);
-    // The dock's bar: the same words, plus "Afinar" from 640 px.
     const wide = v.viewport.width >= 640;
-    expect(seen.dockBar.filter((t) => t !== TUNE)).toEqual(base.dockBar);
-    expect(seen.dockBar.filter((t) => t === TUNE)).toHaveLength(wide ? 1 : 0);
-    const labels = (rs: Rect[]) => rs.map((r) => r[4]);
-    expect(labels(seen.dockBarButtons).filter((l) => l !== TUNE)).toEqual(labels(base.dockBarButtons));
-    if (samePlatform) expect(seen.dockBarButtons.filter((r) => r[4] !== TUNE)).toEqual(base.dockBarButtons);
+    /** Every store of his: byte for byte, but for the choices of Classic's screens; beside them, only the course's own. */
+    const hisSave = async () => {
+      const now = Object.entries(await allStorage(page)).filter(([k]) => !k.startsWith('fermatina.studio.'));
+      expect(Object.fromEntries(now)).toEqual({ ...before, 'music-theory-app': sinceClassic(before['music-theory-app']) });
+    };
+    // Nothing asked of a microphone, a camera or MIDI (not even whether it is allowed).
+    const nothingAsked = async () => {
+      const asked = await page.evaluate(() => (window as unknown as { __asked: string[] }).__asked);
+      expect(asked).toEqual(base.asked);
+      expect(asked.filter((a) => /getUserMedia|enumerateDevices|getDisplayMedia|requestMIDIAccess|microphone|midi|camera/.test(a))).toEqual([]);
+    };
+    await hisSave();
+    await nothingAsked();
+
+    // The theory lessons: below their new heading, the same words; Level 1 the same.
+    const renamed = (words: string[]) => words.map((x) => (x === 'Continuar' ? 'Continuar a teoria' : x === 'Aprender' ? 'Teoria' : x));
+    expect(seen.learn).toEqual([
+      '‹', 'Voltar', 'Biblioteca de teoria', 'Lições para ler a par do curso, por qualquer ordem. Contam-se à parte.', '13 de 118 lições principais de teoria',
+      ...renamed(base.learn.slice(3)),
+    ]);
+    expect(seen.level1).toEqual(renamed(base.level1));
+    // The Quiz: the same, below the way back and its heading (on a phone the way back stands on the counter's line).
+    expect(seen.drill).toEqual([...(wide ? ['‹', 'Voltar', 'Quiz'] : ['Quiz', '‹', 'Voltar']), ...base.drill]);
+    // "⋯": on his phone the microphone is turned on from here.
+    expect(seen.menu).toEqual([...(wide ? [] : ['Microfone']), 'Definições', 'Aulas de teoria', 'Quiz', 'Afinador', 'Metrónomo', REPORT('pt')]);
+    // Settings: the same words outside the MIDI row, but for four sentences about the app as it is now, and the
+    // question he was never asked ("Como uso a Fermatina") is not answered for him.
+    const now = JSON.parse(fs.readFileSync('src/i18n/locales/pt.json', 'utf8')) as { solfege: Record<string, string>; capo: Record<string, string>; settings: Record<string, string> };
+    const words = [...base.settings];
+    const solfege = words.indexOf('Mostrar também Dó, Ré, Mi');
+    words.splice(solfege, 2, now.solfege.studio, now.solfege.studioHint);
+    words.splice(words.indexOf('Como uso a Fermatina'), 4);
+    words[words.findIndex((x) => x.startsWith('O capo prende'))] = now.capo.settingHint;
+    words[words.indexOf('Progresso, memória do Treino, definições')] = now.settings.yourDataMetaStudio;
+    expect(seen.settings).toEqual(words);
 
     // In this run, with and without each addition: it moves nothing else.
-    await page.locator('[data-tab="explore"]').click();
-    await expect(page.getByTestId('explore-root')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('start-hint')).toHaveCount(0);
-    await page.waitForTimeout(600);
+    // "Afinar" on the guitar's bar in the theory lessons, from 640 px: the read-out's free room gives it its place.
+    const tune = page.getByTestId('dock-tune');
     if (wide) {
-      const tune = page.getByTestId('dock-tune');
       await expect(tune).toHaveText(TUNE);
       const others = '[data-testid="instrument-dock"] .dock-bar-row button:not([data-testid="dock-tune"]), [data-testid="instrument-dock"] .dock-bar-row select, [data-testid="dock-readout"] .dock-context-text';
       const withTune = await rectsOf(page, others);
+      expect(withTune.map((r) => r[4])).toEqual(expect.arrayContaining(['Piano', 'Guitarra', 'Esconder']));
       const dockWith = await page.getByTestId('instrument-dock').boundingBox();
       await tune.evaluate((el) => { (el as HTMLElement).style.display = 'none'; });
       await page.waitForTimeout(300);
-      const withoutTune = await rectsOf(page, others);
-      const dockWithout = await page.getByTestId('instrument-dock').boundingBox();
+      expect(withTune).toEqual(await rectsOf(page, others));
+      expect(dockWith, 'the dock does not grow with Afinar').toEqual(await page.getByTestId('instrument-dock').boundingBox());
       await tune.evaluate((el) => { (el as HTMLElement).style.display = ''; });
-      test.info().annotations.push({ type: 'measured', description: `${v.name} dock bar with Afinar ${JSON.stringify(withTune)} / without ${JSON.stringify(withoutTune)}` });
-      expect(dockWith, 'the dock does not grow with Afinar').toEqual(dockWithout);
-      // Every other control of the bar, and the read-out's words, exactly where they were: the read-out's free room gives Afinar its place.
-      expect(withTune).toEqual(withoutTune);
     } else {
-      await expect(page.getByTestId('dock-tune')).toHaveCount(0);
-    }
-    // The microphone switch: in Explore's top bar, off, named in his language; it moves nothing else from 640 px up.
-    const mic = page.getByTestId('mic-switch');
-    await expect(mic).toHaveCount(1);
-    await expect(mic).toHaveAttribute('data-place', 'bar');
-    await expect(mic).toHaveAttribute('aria-pressed', 'false');
-    await expect(mic).toHaveAccessibleName('Microfone');
-    await expect(mic).toHaveAttribute('title', 'Microfone: Desligado');
-    if (v.viewport.width >= 1200) await expect(mic).toHaveText('Microfone Desligado');
-    const micBox = await rectsOf(page, '.app-topbar [data-testid="mic-switch"]');
-    const exploreTabs = await page.locator('.app-tabs').boundingBox();
-    await expect(page.getByTestId('mic-slot'), 'no slot where the switch stands').toHaveCount(0);
-    if (wide) {
-      const topOthers = '.app-topbar button:not([data-testid="mic-switch"]), .app-topbar .app-brand';
-      const withMic = await rectsOf(page, topOthers);
-      const barWith = await page.getByTestId('app-topbar').boundingBox();
-      await mic.evaluate((el) => { (el as HTMLElement).style.display = 'none'; });
-      await page.waitForTimeout(200);
-      const withoutMic = await rectsOf(page, topOthers);
-      const barWithout = await page.getByTestId('app-topbar').boundingBox();
-      await mic.evaluate((el) => { (el as HTMLElement).style.display = ''; });
-      test.info().annotations.push({ type: 'measured', description: `${v.name} top bar with the switch ${JSON.stringify(withMic)} / without ${JSON.stringify(withoutMic)}` });
-      // Known positive: the tabs, search, "⋯" and the name are all measured.
-      expect(withMic.map((r) => r[4])).toEqual(expect.arrayContaining(['Explorar', 'Aprender', 'Treino', 'Mais', 'Fermatina']));
-      expect(barWith, 'the top bar does not grow with the switch').toEqual(barWithout);
-      expect(withMic).toEqual(withoutMic);
+      await expect(tune).toHaveCount(0);
     }
     // Settings: every row above the MIDI row stays put; below it, all move by exactly its height.
     await page.getByRole('button', { name: /^Mais/ }).click();
@@ -830,8 +752,7 @@ for (const v of [PHONE, LAPTOP]) {
     await expect(row.getByRole('button', { name: 'Usar um teclado MIDI' })).toHaveAttribute('aria-pressed', 'false');
     await page.waitForTimeout(400);
     const controls = `[data-testid="settings-sheet"] button:not(${MIDI_ROW} *), [data-testid="settings-sheet"] select:not(${MIDI_ROW} *)`;
-    const scroller = sheet.locator('.sheet-body');
-    await scroller.evaluate((el) => { el.scrollTop = 0; });
+    await sheet.locator('.sheet-body').evaluate((el) => { el.scrollTop = 0; });
     const withRow = await rectsOf(page, controls);
     const rowBox = (await row.boundingBox())!;
     const gap = await row.evaluate((el) => {
@@ -854,42 +775,30 @@ for (const v of [PHONE, LAPTOP]) {
       else expect(Math.abs((t - t0) - (rowBox.height + gap)), `${name} (below the MIDI row) moves by the row's height`).toBeLessThanOrEqual(1);
     }
     await page.keyboard.press('Escape');
-    // No mark in the dock bar for MIDI (off), the microphone off, no metronome bar anywhere.
+    await expect(sheet).toHaveCount(0);
+    // No mark in the dock bar for MIDI (off), no metronome bar, and no microphone switch in the theory lessons or
+    // the Quiz (nothing there can use a played note).
     await expect(page.getByTestId('midi-mark')).toHaveCount(0);
-    await expect(page.getByTestId('mic-switch')).toHaveAttribute('data-state', 'off');
     await expect(page.getByTestId('metronome')).toHaveCount(0);
-    // Drill's top bar has no switch (nothing there can use a played note); nor has Learn's (below).
-    await page.locator('[data-tab="drill"]').click();
-    await expect(page.locator('#drill-panel')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('mic-switch')).toHaveCount(0);
-    // Still nothing asked; his whole save, every store, byte for byte, after a session through every view.
-    // (The same two checks as above: exactly what wave3/base asked, and nothing of a microphone, a camera, a screen or MIDI.)
-    const askedAfter = await page.evaluate(() => (window as unknown as { __asked: string[] }).__asked);
-    expect(askedAfter).toEqual(base.asked);
-    expect(askedAfter.filter((a) => /getUserMedia|enumerateDevices|getDisplayMedia|requestMIDIAccess|microphone|midi|camera/.test(a))).toEqual([]);
-    expect(after).toEqual(before);
-    // And once more after these measurements, back where he was.
-    await page.locator('[data-tab="learn"]').click();
-    await expect(page.locator('#learn-panel')).toBeVisible();
+    await goTo(page, 'drill');
+    await expectAt(page, 'drill');
+    await expect(page.getByTestId('mic-switch')).toHaveCount(0);
+    // In Explore it is in the top bar where there is room for it: off, named in his language.
+    await goTo(page, 'explore');
+    const mic = page.getByTestId('mic-switch');
+    await expect(mic).toHaveCount(wide ? 1 : 0);
+    if (wide) {
+      await expect(mic).toHaveAttribute('aria-pressed', 'false');
+      await expect(mic).toHaveAccessibleName('Microfone');
+      await expect(mic).toHaveText('Microfone Desligado');
+    }
+    // Back where he was: still nothing asked, and his whole save.
+    await goTo(page, 'learn');
+    await expectAt(page, 'learn');
     await page.waitForTimeout(500);
-    await expect(page.getByTestId('mic-switch')).toHaveCount(0);
-    // Learn's bar (brief U2): the tabs exactly where they are in Explore; no slot at 390 or 1440 px; on his phone
-    // the magnifier where Explore's switch stands, and "⋯" as wave3/base's plus Afinador and Metrónomo, no "Pesquisar".
-    await expect(page.getByTestId('mic-slot')).toHaveCount(0);
-    const learnTabs = (await page.locator('.app-tabs').boundingBox())!;
-    // (The selected tab's word is bolder, as on main, so the strip's own width changes by a pixel or two under
-    // Linux's text: each edge may move by that much and no more. A switch or slot out of place moves it by 24 px or more.)
-    const widthChange = Math.abs(learnTabs.width - exploreTabs!.width);
-    expect(widthChange, 'the tabs\' width in Learn as in Explore, but for the bolder selected word').toBeLessThanOrEqual(3);
-    expect(Math.abs(learnTabs.x - exploreTabs!.x), 'the tabs\' left edge in Learn as in Explore').toBeLessThanOrEqual(widthChange + 0.5);
-    expect(Math.abs(learnTabs.x + learnTabs.width - exploreTabs!.x - exploreTabs!.width), 'the tabs\' right edge in Learn as in Explore').toBeLessThanOrEqual(widthChange + 0.5);
-    const magnifier = page.locator('.app-topbar').getByRole('button', { name: 'Pesquisa rápida, Command+K' });
-    await expect(magnifier).toBeVisible();
-    if (phone) expect((await rectsOf(page, '.app-topbar button[aria-label="Pesquisa rápida, Command+K"]')).map((r) => r.slice(0, 4)), 'the magnifier where Explore\'s switch stands').toEqual(micBox.map((r) => r.slice(0, 4)));
-    await page.getByRole('button', { name: /^Mais/ }).click();
-    expect(await page.getByRole('menuitem').allTextContents()).toEqual([...withStudio(base.menu), ...ADDED_MENU]);
-    await page.keyboard.press('Escape');
-    expect(await allStorage(page)).toEqual(before);
+    await nothingAsked();
+    await hisSave();
     await context.close();
   });
 }
@@ -979,10 +888,11 @@ for (const v of [PHONE, LAPTOP]) {
     // Every store: byte for byte what the same visit leaves without the control (the time it was recorded aside)…
     expect(stamp(withIt.stores)).toEqual(stamp(without.stores));
     // …and, against his save before, only the visit's own two values: the dock at Peek in Learn, and where he is.
+    // (Beside them only the course's own record of where the app was, and gone from his the choices of Classic's screens.)
     const changed = Object.keys(before).filter((k) => withIt.stores[k] !== before[k]).sort();
-    expect(Object.keys(withIt.stores).sort()).toEqual(Object.keys(before).sort());
+    expect(Object.keys(withIt.stores).filter((k) => !k.startsWith('fermatina.studio.')).sort()).toEqual(Object.keys(before).sort());
     expect(changed).toEqual(['fermata-learn-session-v1', 'music-theory-app']);
-    expect(withIt.stores['music-theory-app']).toBe(before['music-theory-app'].replace('"learn":"half"', '"learn":"peek"'));
+    expect(withIt.stores['music-theory-app']).toBe(sinceClassic(before['music-theory-app']).replace('"learn":"half"', '"learn":"peek"'));
     expect(stamp(withIt.stores)['fermata-learn-session-v1']).toBe('{"state":{"screen":{"type":"module","levelId":"l1","unitId":"u3","moduleId":"l1u3m4","section":"check","at":#},"check":null},"version":1}');
   });
 }
@@ -1100,7 +1010,6 @@ test.describe('11. nothing heard or played is recorded, stored or sent', () => {
   test('a session in Explore (on at the tuner\'s top, notes lit, off; on again from the top bar, off): only same-origin GETs, no recorder, no live track; every store byte for byte', async ({ baseURL }) => {
     test.setTimeout(60_000);
     const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore' }, { init: PRIVACY_WATCH });
-    await expect(page.getByTestId('instrument-dock')).toBeVisible({ timeout: 15_000 });
     // Known positive for the IndexedDB reader: a database of its own, there before and after.
     await page.evaluate(() => new Promise<void>((res, rej) => {
       const r = indexedDB.open('w3-privacy-probe', 1);
@@ -1115,10 +1024,7 @@ test.describe('11. nothing heard or played is recorded, stored or sent', () => {
     const seen = watchTraffic(page, baseURL!);
     const sheet = await openTunerListening(page);
     // A note fed into the microphone is read and shown on the instrument (C, E or G).
-    await expect.poll(async () => {
-      for (const m of [60, 64, 67]) if ((await pianoKey(page, m).getAttribute('aria-pressed')) === 'true') return true;
-      return false;
-    }, { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => anyLit(page, [60, 64, 67]), { timeout: 15_000 }).toBe(true);
     await page.waitForTimeout(1500);
     await sheet.getByRole('button', { name: 'Microphone' }).click();
     await expect.poll(() => tracks(page)).toEqual({ streams: 1, live: 0, ended: 1 });
@@ -1126,10 +1032,7 @@ test.describe('11. nothing heard or played is recorded, stored or sent', () => {
     await page.waitForTimeout(600);
     // Again, from the top bar (no tuner): the same promise.
     await turnOnMic(page);
-    await expect.poll(async () => {
-      for (const m of [60, 64, 67]) if ((await pianoKey(page, m).getAttribute('aria-pressed')) === 'true') return true;
-      return false;
-    }, { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => anyLit(page, [60, 64, 67]), { timeout: 15_000 }).toBe(true);
     await page.locator('[data-testid="mic-switch"][data-place="bar"]').click();
     await expect.poll(() => tracks(page)).toEqual({ streams: 2, live: 0, ended: 2 });
     await page.waitForTimeout(600);

@@ -57,7 +57,8 @@ beforeEach(() => {
   localStorage.clear();
   useDrillStore.getState().resetDrillData();
   localStorage.removeItem(DRILL_STORE_KEY);
-  useAppStore.setState({ learnerProfile: null, instrument: 'piano' });
+  // Whoever knows some theory chooses their own topics; a newcomer's Quiz follows the lessons.
+  useAppStore.setState({ learnerProfile: 'theory', instrument: 'piano' });
 });
 
 afterEach(async () => {
@@ -162,7 +163,7 @@ describe('P4: guitar reading follows the instrument until the learner chooses', 
       useDrillStore.setState({ introDone: true, lifetime: { answered: 12, correct: 10 } });
       useDrillStore.setState({ settings: { ...useDrillStore.getState().settings, families: { ...useDrillStore.getState().settings.families, read: true } } });
       render(<DrillView />);
-      act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+      act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
       expect(chip(READING).getAttribute('aria-pressed'), instrument).toBe('true');
     }
   });
@@ -175,7 +176,7 @@ describe('P4: guitar reading follows the instrument until the learner chooses', 
       useDrillStore.setState({ introDone: true, lifetime: { answered: 12, correct: 10 } });
       expect(useDrillStore.getState().settings.families).not.toHaveProperty('read');
       render(<DrillView />);
-      act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
+      act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
       expect(chip(READING).getAttribute('aria-pressed'), instrument).toBe('true');
     }
   });
@@ -218,7 +219,7 @@ describe('P6: no session of nothing', () => {
     expect(screen.getByTestId('drill-nothing').textContent).toBe('No topic is chosen, so there is nothing to ask.');
     expect(screen.queryByText('Session complete')).toBeNull();
     act(() => fireEvent.click(chip('Choose topics')));
-    expect(screen.getByRole('heading', { name: 'Drill settings' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Quiz settings' })).toBeDefined();
     expect(useDrillStore.getState().activeSession).toBeNull();
     expect(useDrillStore.getState().introDone).toBe(false);
   });
@@ -253,13 +254,13 @@ describe('P6: no session of nothing', () => {
     expect(useDrillStore.getState().activeSession).toBeNull();
   });
 
-  it('0 new facts per session and no fact met yet: the same rule, with its own reason, and Drill settings', () => {
+  it('0 new facts per session and no fact met yet: the same rule, with its own reason, and Quiz settings', () => {
     useDrillStore.getState().updateSettings({ newPerSession: 0 });
     render(<DrillView />);
     expect(screen.getByTestId('drill-nothing').textContent).toBe('Nothing to ask: new facts per session is set to 0, and you have not met any of these facts yet.');
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Drill settings' })));
-    expect(screen.getByRole('heading', { name: 'Drill settings' })).toBeDefined();
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Quiz settings' })));
+    expect(screen.getByRole('heading', { name: 'Quiz settings' })).toBeDefined();
   });
 
   it('following the lessons, lessons open but 0 new facts and nothing met: no dead Start, the same line', () => {

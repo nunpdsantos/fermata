@@ -1,5 +1,7 @@
 # Where things are
 
+> `src/studio/` (the app's own screens: `front/` the course's map, `lesson/` its lessons, `Board.tsx` the instrument and staff of Explore, `Panels.tsx` its sheets, `session.ts` its state) is described in `studio.md`. The tree below is what stands beside it; Classic's screens left it in release 51.
+
 ### Architecture
 
 ```
@@ -14,7 +16,6 @@ src/
   state/drillWork.ts Drill's work-in-progress source for silent updates (W9b; live getter from the lazy store, persisted fallback before load, no drill-store import)
   release/           releaseNotes.ts: parses release-notes.json (repo root) for the build's version.json + __APP_RELEASE__ (W9b)
   state/dock.ts      Instrument-dock detents (Peek / Half / Full) per view + shape guard; state/dockContextStore.ts = what the instrument shows (dock bar line)
-  state/focusNoteStore.ts  The linked focus note (W11-B): hover / keyboard / pinned slots, where the instrument lights it
   state/guitarShapeStore.ts  The chord grip shared by dock and full neck (W11-B; session-only, never persisted)
   state/tabSafe.ts   The storage every persisted store writes through (2026-11-19, audit A1): byte for byte alone; tabMerge.ts (the merging write and its rule, in the entry) when another tab wrote; tabSync.ts (following other tabs, lazy, loaded by tabFollow.ts)
   state/startLink.ts A start-screen door taken by a link (`?start=`) and a `?view=` carried through the start screen (lazy; `startGate.ts` `startLinkPending` decides; 2026-11-19)
@@ -31,13 +32,12 @@ src/
   components/
     ErrorBoundary    App-level error boundary with auto-recovery
     ViewSlot         Code-split view behind its own boundary; "Try again" really retries a failed download (fresh lazy(), or reload/apply-update when online)
-    explore/         Explore workbench (W11-B): ExploreHeader, ScaleStrip, ChordsCard, CircleNavigator (+ KeyFactsList), focusReadout.ts, keyFacts.ts, staffTrim.ts
+    explore/         progression/ and ProgressionHost (the Progression panel), exploreRegister.ts, focusReadout.ts, keyFacts.ts, staffTrim.ts
     instruments/     Piano, PianoKey, Fretboard (variant dock | neck), FretCell, FretboardString, FretboardPositionSelector, InstrumentSelector, NeckView (landscape full neck), chordChipLabel.ts (a grip's chip name, 2026-11-19)
-    theory/          ChordGrid, ChordBrowser, ChordBuilderPanel, ChromaticStrip, CircleOfFifths (+ circleOfFifthsConstants.ts), ScaleComparison, builderRole.ts (Build's readout, 2026-11-19)
+    theory/          ChordBuilderPanel, ChromaticStrip, CircleOfFifths (+ circleOfFifthsConstants.ts), ScaleComparison, builderRole.ts (Build's readout, 2026-11-19)
     drill/           The Drill's screens (DrillIntro, QuestionCard, DrillInput, SprintRunner, MasteryMap …), drillText.ts (PT / ES text at render time), answerText.ts (the answer the feedback names, 2026-11-19)
-    panels/          CurrentChordPanel, LearnMoreButton
-    navigation/      KeySelector (KeyPicker, ScalePicker, RootChips, RespellButton) + keyChoice.ts, QuickSearch (Cmd+K; lazy chunk), QuickSearchHost (owns Cmd/Ctrl+K until search first opens; a failed download is retried on the next open), quickSearchResults.ts (the rows, their ranking and names, each result's `source`), searchBadge.ts (category label colours, 2026-11-19)
-    ui/              Design system v2: Button/IconButton, ChipGroup/ChoiceChip, Segment, SelectTrigger, Card, ListRow, Badge, Feedback, Sheet, DetentSheet, Menu (+ roving.ts keyboard, focus.ts trap)
+    navigation/      keyChoice.ts, QuickSearch (Cmd+K; lazy chunk), QuickSearchHost (owns Cmd/Ctrl+K until search first opens; a failed download is retried on the next open), quickSearchResults.ts (the rows, their ranking and names, each result's `source`)
+    ui/              Design system v2: Button/IconButton, ChipGroup/ChoiceChip, Segment, SelectTrigger, Card, Badge, Feedback, Sheet, DetentSheet, Menu (+ roving.ts keyboard, focus.ts trap)
     layout/          AppShell, TopBar, SettingsSheet, InstrumentDock, DockReadout (+ dockTools.ts), MidiMark, ToastRegion, Toast, PWAPrompts
     tuner/           TunerHost, TunerSheet, MicSwitch (the one microphone switch; + MicLines, MicBarNote, micAsk), hearString, tunerReading (wave 3)
     metronome/       MetronomeHost, MetronomeBar, placement (wave 3)
@@ -46,7 +46,7 @@ src/
       lesson/        SectionNav (rail + phone picker), InlineTryThis, ResultScreen, MilestoneSheet, UnlockLevel, levelPairs, rereadSection, tryThisPicture
       exercises/     ExerciseRunner (the focused check), ExercisePrompt, referenceLine, scoring
         inputs/      ChoiceInput (struck tries, melody staves), InstrumentInput
-  views/             ExploreView, LearnView
+  views/             LearnView (the theory lessons), DrillView (the Quiz)
   hooks/             useAudio, useKeyContext (incl. exercise-input mode), useTheme, usePWA (prompt-mode updates), useLanguage, useLearnProgress, useMediaQuery, useDegreeColors, useStopPlaybackOnViewChange, useServiceWorkerActive
   services/          workInProgress (W9b: what a silent update must not cut off), freshStart, otherTabs, appVersion (version.json, the "Updated" marker),
                      spacedRepetition, exerciseSelector, synthConfig (FM fallback voice),

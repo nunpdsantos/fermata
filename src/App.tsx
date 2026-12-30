@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'framer-motion';
-import { studio } from './studio/session';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { ViewSlot, ViewLoadingFallback, type ViewLoader } from './components/ViewSlot.tsx';
 import { QuickSearchHost } from './components/navigation/QuickSearchHost.tsx';
@@ -14,16 +13,13 @@ import { LANG_PARAM } from './i18n/language.ts';
 import { ShareLinkHost } from './components/share/ShareLinkHost.tsx';
 import { openLinkCode } from './services/shareLinkBoot.ts';
 import type { ViewMode } from './state/storeTypes.ts';
-import { StartHost } from './components/start/StartHost.tsx';
-import { useStartScreenOwed, useStartScreenShown } from './state/startGate.ts';
-import { useDemoRequest } from './state/demoRequest.ts';
 import { useExternalNotes } from './services/externalNotesHost.ts';
 import { restoreMidiKeyboard } from './services/midi/midiStatus.ts';
 
 // Code-split views. ViewSlot owns the lazy() wrappers so a failed download
 // can be retried (audit W9-03); this table must stay a stable module constant.
 const VIEW_LOADERS: Record<ViewMode, ViewLoader> = {
-  explore: studio ? () => import('./studio/StudioView.tsx') : () => import('./views/ExploreView.tsx').then((m) => ({ default: m.ExploreView })),
+  explore: () => import('./studio/StudioView.tsx'),
   learn: () => import('./views/LearnView.tsx').then((m) => ({ default: m.LearnView })),
   drill: () => import('./views/DrillView.tsx').then((m) => ({ default: m.DrillView })),
 };
@@ -33,20 +29,6 @@ const LINK_SETS = ['view', 'selectedKey', 'selectedScale', 'selectedChord', 'cho
 
 function App() {
   const view = useAppStore((s) => s.view);
-  // First visit (wave 1): the start screen is the page, in place of the
-  // shell — the workbench never shows first. Hidden while a tour is asked
-  // for (the app shows behind the tour), back when it ends without a door.
-  const startOwed = useStartScreenOwed();
-  const startShown = useStartScreenShown();
-  const startWasOwed = useRef(startOwed);
-  // A door was chosen: focus goes to the tab of the view now shown.
-  useEffect(() => {
-    if (startWasOwed.current && !startOwed) {
-      document.getElementById(`tab-${useAppStore.getState().view}`)?.focus();
-    }
-    startWasOwed.current = startOwed;
-  }, [startOwed]);
-
   // Sync theme preference to <html> class
   useTheme();
   // Sync language preference to i18next
@@ -54,8 +36,8 @@ function App() {
   // Leaving a view stops its playback (W8-01)
   useStopPlaybackOnViewChange();
   // Notes played on a real instrument (wave 3): the one listener, above the
-  // start screen and the shell; a MIDI keyboard left on comes back if allowed.
-  useExternalNotes(startShown);
+  // shell; a MIDI keyboard left on comes back if allowed.
+  useExternalNotes();
   useEffect(() => restoreMidiKeyboard(), []);
 
   // Boot view resolution (runs ONCE, before first paint of the view):
@@ -81,15 +63,6 @@ function App() {
   const bootResolved = useRef(false);
   // The learner has gone elsewhere since a shared link began to open (below).
   const moved = useRef(false);
-  // The tour asked for while the link waits: it needs the view drawn, and its
-  // end puts back what it found, so the link is offered, never applied under it.
-  const tour = useDemoRequest();
-  useEffect(() => {
-    if (tour) {
-      moved.current = true;
-      setLinkOpening(false);
-    }
-  }, [tour]);
   useLayoutEffect(() => {
     if (bootResolved.current) return; // guard StrictMode's double-invoke
     bootResolved.current = true;
@@ -118,8 +91,8 @@ function App() {
       // going elsewhere or choosing anything the link would set (by a tab,
       // Quick Search, the instrument switch, Settings' capo), Back or Forward
       // to any entry (another screen of the same view too: only the address
-      // and the entry change), or asking for the tour (below), ends the wait,
-      // and the link is then offered, never applied over it. Only this tab's
+      // and the entry change) ends the wait, and the link is then offered,
+      // never applied over it. Only this tab's
       // own acts can change these: the settings store does not follow other
       // tabs (state/tabSafe.ts).
       const end = () => {
@@ -149,7 +122,6 @@ function App() {
   return (
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">
-      {startShown ? <StartHost /> : (
       <AppShell>
         {/* A view fades in and does NOT fade out (20 November 2026): the one
             it replaces is unmounted at once. Until then the view on its way
@@ -176,16 +148,12 @@ function App() {
           transition={{ duration: 0.15 }}
           className="h-full flex flex-col min-h-0"
           id={`${view}-panel`}
-          // Classic's three places are tabs; Studio's are links in a bar, and what they open is simply the page.
-          role={studio ? undefined : 'tabpanel'}
-          aria-labelledby={studio ? undefined : `tab-${view}`}
         >
           {linkOpening ? <ViewLoadingFallback /> : <ViewSlot viewKey={view} loaders={VIEW_LOADERS} />}
         </m.div>
       </AppShell>
-      )}
-      {!startShown && <QuickSearchHost />}
-      {!startShown && <ShareLinkHost />}
+      <QuickSearchHost />
+      <ShareLinkHost />
       </MotionConfig>
     </LazyMotion>
   );

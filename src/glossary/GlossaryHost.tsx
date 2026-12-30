@@ -6,9 +6,6 @@ import { useAppStore } from '../state/store.ts';
 import { useMediaQuery, SHEET_QUERY } from '../hooks/useMediaQuery.ts';
 import { Sheet } from '../components/ui/Sheet.tsx';
 import { ScrollBody } from '../components/ui/ScrollBody.tsx';
-import { Segment } from '../components/ui/Segment.tsx';
-import { useExploreDetail } from '../state/exploreDetail.ts';
-import type { ExploreDetail } from '../state/storeTypes.ts';
 import { Button, IconButton } from '../components/ui/Button.tsx';
 import { trapTab, focusableIn } from '../components/ui/focus.ts';
 import { MODULE_INDEX } from '../data/moduleIndex.ts';
@@ -17,7 +14,6 @@ import { playTimedNotes, resumeAudio, cancelScheduledAudio } from '../core/servi
 import { getMidiNumber } from '../core/utils/pianoLayout.ts';
 import { getSynthConfig } from '../services/synthConfig.ts';
 import { keyName } from '../components/explore/focusReadout.ts';
-import { studio } from '../studio/session';
 import { useGlossaryUi } from './glossaryUi.ts';
 import { useBackLayer } from '../state/appHistory.ts';
 import { GLOSSARY, type GlossaryContext } from './entries.ts';
@@ -310,7 +306,6 @@ export default function GlossaryHost() {
   const closeUi = useGlossaryUi((s) => s.close);
   const sheet = useMediaQuery(SHEET_QUERY);
   const hear = useHear();
-  const detail = useExploreDetail();
 
   // However an explanation closes (✕, Escape, the word tapped again), its sound stops.
   const wasOpen = useRef(false);
@@ -334,7 +329,7 @@ export default function GlossaryHost() {
     // Again once the page has laid itself out (a part that mounts a frame later).
     const frame = requestAnimationFrame(reread);
     return () => cancelAnimationFrame(frame);
-  }, [detail, listOpen]);
+  }, [listOpen]);
 
   const close = useCallback((refocus: boolean) => {
     const anchor = useGlossaryUi.getState().request?.anchor;
@@ -376,22 +371,8 @@ export default function GlossaryHost() {
     return <Popover key={request.id} id={request.id} also={request.also} anchor={request.anchor} onClose={close} hear={hear} />;
   }
   const title = request.kind === 'term' ? termTitle(request.id, t) : t('glossary.ui.wordsLabel');
-  // Fewer words or all of them: the word list offers the Simple / Full
-  // switch too (on a phone it is the one place it can stand in Full). Only
-  // Classic's Explore has the two views.
-  const detailSwitch = request.kind === 'words' && !studio ? (
-    <Segment<ExploreDetail>
-      label={t('simpleView.label')}
-      value={detail}
-      onChange={(d) => useAppStore.getState().setExploreDetail(d)}
-      options={[
-        { value: 'simple', label: t('simpleView.simple') },
-        { value: 'full', label: t('simpleView.full') },
-      ]}
-    />
-  ) : undefined;
   return (
-    <Sheet open onClose={() => close(true)} title={title} closeLabel={t('common.close')} testId="glossary-sheet" actions={detailSwitch}>
+    <Sheet open onClose={() => close(true)} title={title} closeLabel={t('common.close')} testId="glossary-sheet">
       <div data-glossary="">
         {request.kind === 'term'
           ? <>

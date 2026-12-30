@@ -22,6 +22,8 @@ interface QuestionCardProps {
    *  lower half of the screen — the one-handed thumb zone (D-26). */
   children: ReactNode;
   stimulus?: ReactNode;
+  /** The way out of the Quiz, first on the counter's line, where the screen has no room for a bar. */
+  back?: ReactNode;
 }
 
 export function QuestionCard({
@@ -35,6 +37,7 @@ export function QuestionCard({
   elapsedSeconds,
   children,
   stimulus,
+  back,
 }: QuestionCardProps) {
   const { t } = useTranslation();
   const answersRef = useRef<HTMLDivElement>(null);
@@ -45,8 +48,9 @@ export function QuestionCard({
 
   return (
     <div ref={rootRef} className={stimulus ? 'drill-run drill-run--read' : 'drill-run'}>
-      {/* Slim header: progress · [elapsed] · spacer · settings · end-session */}
+      {/* Slim header: [Back] · progress · [elapsed] · spacer · settings · end-session */}
       <div className={`drill-question-header flex items-center gap-2 ${stimulus ? 'mb-1' : 'mb-5'}`}>
+        {back}
         <span className="text-ui font-medium tabular-nums" style={{ color: 'var(--text-dim)' }}>
           {extra > 0 ? t('drill.extra', { n: extra }) : t('drill.progress', { current, total })}
         </span>

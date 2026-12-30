@@ -9,12 +9,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render, cleanup, act } from '@testing-library/react';
+import { sinceClassic } from '../../../state/__tests__/fixtures/sinceClassic';
 import { useAppStore, sanitizePersistedAppState, invalidAppStateFields } from '../../../state/store';
 import { buildBackup, validateBackup } from '../../../utils/backupHelpers';
 import { restoreMidiKeyboard, useMidiStatus, setMidiKeyboard } from '../midiStatus';
 import { MidiMark } from '../../../components/layout/MidiMark';
 
-const FROZEN = readFileSync(join(__dirname, '../../../state/__tests__/fixtures/settings-v6-before-start.json'), 'utf8');
+const FROZEN = sinceClassic(readFileSync(join(__dirname, '../../../state/__tests__/fixtures/settings-v6-before-start.json'), 'utf8'));
 const frozen = () => JSON.parse(FROZEN) as { state: Record<string, unknown>; version: number };
 const saved = () => localStorage.getItem('music-theory-app')!;
 const touch = () => useAppStore.setState({ volume: useAppStore.getState().volume });

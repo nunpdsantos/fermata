@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppStore } from '../../state/store.ts';
-import { useDemoRequest } from '../../state/demoRequest.ts';
-import { stopMetronome } from '../../services/metronome/metronome.ts';
 import { prepareClicks } from '../../services/metronome/clickVoice.ts';
 import { fullScreenCoverOpen, watchFullScreenCover } from '../../services/metronome/fullScreenCover.ts';
 import { MetronomeBar } from './MetronomeBar.tsx';
@@ -17,21 +15,17 @@ export interface MetronomeHostProps {
 /**
  * The metronome's lazy chunk (wave 3, stream M), mounted by the top bar the
  * first time "⋯" → "Metronome" is chosen and kept mounted after. It shows
- * the bar while it is open in Explore and Learn — not in Drill, not under
+ * the bar while it is open in Explore and Learn — not in the Quiz, not under
  * the landscape full-neck view (it covers the whole app; the metronome stops
- * as it opens: services/metronome/fullScreenCover.ts), and not while the tour
- * plays (the start screen has no top bar, so no metronome).
- * Asking for the tour stops it here (synchronously, before the tour asks
- * whether work is in progress). Going into Drill is stopped by the service
- * (`metronome.ts`, a store subscription) and ✕ by the bar's close(): one
- * place each, so a test fails if one of them goes.
+ * as it opens: services/metronome/fullScreenCover.ts). Going into the Quiz is
+ * stopped by the service (`metronome.ts`, a store subscription) and ✕ by the
+ * bar's close(): one place each, so a test fails if one of them goes.
  */
 /**
  * Where the bar is portalled: the page, or — while a sheet that keeps tools
  * in reach is open (the guitar practice sheet: `Sheet companions`) — the
  * room inside that sheet, so ■ stays above its scrim, in its Tab cycle and
- * in what a screen reader reads (wave 3 integration, seam 5), as the tour's
- * layer stands above sheets.
+ * in what a screen reader reads (wave 3 integration, seam 5).
  */
 function useBarHome(): HTMLElement | null {
   const find = () => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-sheet-companions]'));
@@ -48,10 +42,9 @@ function useBarHome(): HTMLElement | null {
 
 export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
   const view = useAppStore((s) => s.view);
-  const tour = useDemoRequest();
   // The full-neck view covers everything: the bar waits under it, stopped (the service stops it as it opens).
   const covered = useSyncExternalStore(watchFullScreenCover, fullScreenCoverOpen, () => false);
-  const shown = open && view !== 'drill' && tour === null && !covered;
+  const shown = open && view !== 'drill' && !covered;
   const home = useBarHome();
   // ▶ takes focus when the bar is opened, not again when it only moves into
   // or out of a sheet (a remount: the sheet gives focus back itself).
@@ -63,9 +56,6 @@ export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
   }
   const onFocused = useCallback(() => setFocusedOnce(true), []);
 
-  useLayoutEffect(() => {
-    if (tour !== null) stopMetronome('tour');
-  }, [tour]);
   // The two samples download when the bar first opens, not before ▶.
   useLayoutEffect(() => {
     if (open) void prepareClicks();

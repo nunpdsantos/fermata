@@ -74,20 +74,6 @@ export function placesInPosition(
   return { places: reach, stretch: reach.length > 0 };
 }
 
-/** The sounding pitches a position holds (ascending), with or without stretches. */
-export function pitchesInPosition(
-  position: number,
-  tuning: GuitarTuning = TUNING_STANDARD,
-  maxFret: number = GUITAR_MAX_FRET,
-): number[] {
-  const open = tuningOpenMidi(tuning);
-  const out: number[] = [];
-  for (let m = Math.min(...open); m <= Math.max(...open) + maxFret; m++) {
-    if (placesInPosition(m, position, tuning, maxFret).places.length > 0) out.push(m);
-  }
-  return out;
-}
-
 // ─── Grading ────────────────────────────────────────────────────────────────
 
 /** What the fretboard input reports: the place the learner tapped. */

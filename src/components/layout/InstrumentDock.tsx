@@ -1,10 +1,10 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Piano } from '../instruments/Piano.tsx';
 import { DockReadout } from './DockReadout.tsx';
 import { MidiMark } from './MidiMark.tsx';
 import { DockToolsContext, DOCK_TOOLS_QUERY, NECK_QUERY } from './dockTools.ts';
-import { SHORT_SCREEN_QUERY, defaultExploreDetent } from '../../state/dock.ts';
+import { SHORT_SCREEN_QUERY } from '../../state/dock.ts';
 
 // The landscape full-neck view is its own chunk (precached): only a phone
 // held sideways with the guitar ever opens it.
@@ -15,8 +15,7 @@ import { DetentSheet } from '../ui/DetentSheet.tsx';
 import { Button, IconButton } from '../ui/Button.tsx';
 import { useAppStore } from '../../state/store.ts';
 import { useDockContextStore } from '../../state/dockContextStore.ts';
-import { useExploreCapo } from '../instruments/capoView.ts';
-import type { Detent, DockView } from '../../state/dock.ts';
+import type { Detent } from '../../state/dock.ts';
 import { useMediaQuery, SHEET_QUERY } from '../../hooks/useMediaQuery.ts';
 import { openTuner } from '../tuner/tunerRequest.ts';
 
@@ -48,31 +47,26 @@ function useContextLine(): string {
   const baseOctave = useAppStore((s) => s.baseOctave);
   const octaves = useAppStore((s) => s.scaleOctaves);
   const position = useDockContextStore((s) => s.guitarPosition);
-  // A capo on Explore's guitar (wave 2) is said beside what the board shows.
-  const capo = useExploreCapo();
   if (exercise) return t('dock.exerciseInput');
   const count = t('dock.octaves', { count: octaves });
   if (instrument === 'piano') return `C${baseOctave} · ${count}`;
-  const capoWords = capo > 0 ? t('capo.onFret', { fret: capo }) : null;
-  if (position === null) return capoWords ?? '';
-  const shown = position === 'all'
-    ? t('fretboard.allTitle')
-    : position === 0 ? t('dock.openPosition') : t('dock.position', { numeral: ROMAN[position] ?? String(position) });
-  return capoWords ? `${shown} · ${capoWords}` : shown;
+  if (position === null) return '';
+  if (position === 'all') return t('fretboard.allTitle');
+  return position === 0 ? t('dock.openPosition') : t('dock.position', { numeral: ROMAN[position] ?? String(position) });
 }
 
 /**
- * The instrument dock (W11-A, D-26). On a phone it is a pull-up sheet with
+ * The theory lessons' instrument dock (W11-A, D-26). On a phone it is a pull-up sheet with
  * detents Peek / Half / Full (DetentSheet); on a tablet or laptop it is a
  * docked panel that collapses to its bar. Either way the bar carries the
  * instrument switch, what the instrument shows, and Show / Hide; the detent
- * is remembered per view (Learn starts at Peek, D-20). Any code can open it
+ * is remembered (it starts at Peek, D-20). Any code can open it
  * with `useAppStore.getState().requestDock('half')`.
  */
-export function InstrumentDock({ view, available, onSheetShown }: { view: DockView; available: number; onSheetShown?: (detent: Detent) => void }) {
+export function InstrumentDock({ available, onSheetShown }: { available: number; onSheetShown?: (detent: Detent) => void }) {
   const { t } = useTranslation();
   const instrument = useAppStore((s) => s.instrument);
-  const detent = useAppStore((s) => s.dockDetents[view]);
+  const detent = useAppStore((s) => s.dockDetents.learn);
   const setDockDetent = useAppStore((s) => s.setDockDetent);
   const isPhone = useMediaQuery(SHEET_QUERY);
   // Prefer room for one toast. Full can use that gap to fit the guitar
@@ -84,7 +78,7 @@ export function InstrumentDock({ view, available, onSheetShown }: { view: DockVi
   const short = useMediaQuery(SHORT_SCREEN_QUERY);
   const pianoTools = short && exercise && instrument === 'piano';
   const open = detent !== 'peek';
-  const setDetent = (d: Detent) => setDockDetent(view, d);
+  const setDetent = (d: Detent) => setDockDetent('learn', d);
   // Laptop: the bar carries the fretboard's position stepper and label
   // toggle (DockToolsContext), so the guitar dock is one row shorter.
   const wideBar = useMediaQuery(DOCK_TOOLS_QUERY) && !isPhone;
@@ -95,16 +89,6 @@ export function InstrumentDock({ view, available, onSheetShown }: { view: DockVi
   const uprightPhone = useMediaQuery('(max-width: 639px)');
   const [neckOpen, setNeckOpen] = useState(false);
   const showNeck = neckOpen && neckAvailable && !exercise;
-
-  // Until the learner sets Explore's dock, it follows the screen: Peek when
-  // short (a phone sideways), Half otherwise — also when the phone turns.
-  const exploreChosen = useAppStore((s) => s.dockChosen.explore);
-  useEffect(() => {
-    if (view !== 'explore' || exploreChosen) return;
-    const want = defaultExploreDetent(short);
-    const s = useAppStore.getState();
-    if (s.dockDetents.explore !== want) useAppStore.setState({ dockDetents: { ...s.dockDetents, explore: want } });
-  }, [short, exploreChosen, view]);
 
   const bar = (
     <div className="dock-bar-row">
@@ -216,7 +200,7 @@ export function InstrumentDock({ view, available, onSheetShown }: { view: DockVi
         detentLabels={{ peek: t('dock.peek'), half: t('dock.half'), full: t('dock.full') }}
         bar={bar}
         onShown={onSheetShown}
-        wholeNeck={view === 'learn'}
+        wholeNeck
       >
         {region}
         {neck}

@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { openPractice } from './helpers/places';
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
   test(`guitar practice, four tabs and teacher fingerings at ${viewport.width}×${viewport.height}`, async ({ browser }) => {
@@ -10,7 +11,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     });
     const page = await context.newPage();
     await page.goto('/');
-    await page.getByTestId('practice-open').click();
+    await openPractice(page);
     const sheet = page.getByTestId('practice-sheet');
     await expect(sheet.getByTestId('practice-player')).toBeVisible();
     await expect(sheet.getByTestId('practice-staff').locator('svg')).toBeVisible();
@@ -27,7 +28,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await expect(sheet.locator('[data-edited-mark]')).not.toHaveCount(0);
     await sheet.getByRole('button', { name: 'Close', exact: true }).click();
     await page.reload();
-    await page.getByTestId('practice-open').click();
+    await openPractice(page);
     await sheet.getByRole('button', { name: 'Edit fingering' }).click();
     await expect(finger).toHaveValue(chosen);
     await sheet.getByRole('button', { name: 'Reset to suggested' }).click();
@@ -67,7 +68,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     expect(fretNumbers).toEqual([...fretNumbers].sort((a, b) => b - a));
     await sheet.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(sheet).toHaveCount(0);
-    await expect(page.getByTestId('practice-open')).toBeFocused();
+    // Back where it was opened from: the instrument's button in the bar.
+    await expect(page.locator('.ft-voice')).toBeFocused();
     await context.close();
   });
 }
@@ -78,9 +80,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await context.addInitScript(() => {
       if (sessionStorage.getItem('tuning-seeded')) return;
       localStorage.setItem('music-theory-app', JSON.stringify({ state: {
-        instrument: 'guitar', lastView: 'explore', language: 'en', guitarTuningId: 'drop-d', guitarScalePosition: 5,
+        instrument: 'guitar', lastView: 'learn', language: 'en', guitarTuningId: 'drop-d', guitarScalePosition: 5,
         selectedKey: { natural: 'D', accidental: '' }, selectedScale: 'major',
-        dockDetents: { explore: 'full', learn: 'peek' }, dockChosen: { explore: true, learn: false },
+        dockDetents: { explore: 'half', learn: 'full' }, dockChosen: { explore: false, learn: true },
       }, version: 6 }));
       sessionStorage.setItem('tuning-seeded', '1');
     });
@@ -99,11 +101,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await page.reload();
     await expect(tuning).toHaveValue('drop-d');
     await expect(page.getByTestId('position-badge')).toHaveText('V');
-    // Fold the phone dock so the Explore action is reachable.
-    if (viewport.width < 1000) {
-      await page.getByRole('separator').press('Home');
-    }
-    await page.getByTestId('practice-open').click();
+    await openPractice(page);
     const sheet = page.getByTestId('practice-sheet');
     await sheet.getByRole('tab', { name: 'Position walk' }).click();
     await expect(sheet.getByTestId('practice-player')).toBeVisible();
@@ -225,7 +223,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       }, neckFields);
       const page = await context.newPage();
       await page.goto('/');
-      await page.getByTestId('practice-open').click();
+      await openPractice(page);
       const sheet = page.getByTestId('practice-sheet');
       const neck = sheet.getByTestId('practice-neck');
       await expect(sheet.getByTestId('practice-staff').locator('svg')).toBeVisible();

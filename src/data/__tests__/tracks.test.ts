@@ -2,12 +2,10 @@
  * Wave 2: the frame for the starting tracks (src/data/tracks.ts). A track is
  * an optional unit that also carries `track`: registered as optional, its
  * lessons exactly the contract's ids, not part of its level's page or counts,
- * its Next / Previous chain its own (it never runs on into another unit), and
- * the eager "written" set the start hint reads kept equal to the module index.
+ * and its Next / Previous chain its own (it never runs on into another unit).
  */
 import { describe, it, expect } from 'vitest';
-import { TRACKS, TRACK_IDS, WRITTEN_TRACK_LESSONS, isTrackWritten, trackOfModule, firstLessonOf } from '../tracks';
-import { MODULE_INDEX } from '../moduleIndex';
+import { TRACKS, trackOfModule, firstLessonOf } from '../tracks';
 import {
   LEVEL_METADATA, computeLevelState, computeLevelStateMeta, getLevelCompletedCountMeta, getLevelCompletedModuleCount, getLevelModuleCount,
   getNextModuleInLevel, getPreviousModuleInLevel,
@@ -28,7 +26,6 @@ const L1: CurriculumLevel = {
   id: 'l1', number: 1, title: '', description: '', difficulty: 'beginner', difficultyLabel: '', accentColor: '', prerequisites: [], units: L1_UNITS,
 };
 const trackUnits = L1_UNITS.filter((u) => u.track);
-const indexed = new Set(MODULE_INDEX.map((m) => m.id));
 
 describe('the tracks in the curriculum', () => {
   it('every track unit is optional, registered, and holds exactly its contract lessons in order', () => {
@@ -84,19 +81,6 @@ describe('the tracks in the curriculum', () => {
     expect(meta.moduleCount).toBe(10);
   });
 
-  it('the eager written set equals the track lessons in the module index (so the start hint cannot drift)', () => {
-    const inIndex = TRACK_IDS.flatMap((id) => TRACKS[id].moduleIds).filter((id) => indexed.has(id));
-    expect([...WRITTEN_TRACK_LESSONS].sort()).toEqual([...inIndex].sort());
-    // Every written lesson is in the curriculum data too.
-    const inData = new Set(trackUnits.flatMap((u) => u.modules.map((m) => m.id)));
-    expect([...WRITTEN_TRACK_LESSONS].every((id) => inData.has(id))).toBe(true);
-    expect(isTrackWritten(TRACKS.sound)).toBe(true);
-    expect(isTrackWritten(TRACKS.chords)).toBe(true);
-    expect(indexed.has('l1u35m1')).toBe(true);
-    expect([...WRITTEN_TRACK_LESSONS]).toEqual([...TRACKS.sound.moduleIds, ...TRACKS.chords.moduleIds]);
-    expect(isTrackWritten(TRACKS.chords, new Set(['l1u35m1']))).toBe(true);
-  });
-
   it('the unit\'s title is the track card\'s title, in EN, PT and ES', () => {
     for (const unit of trackUnits) {
       const id = unit.track!;
@@ -122,7 +106,7 @@ describe('the tracks in the curriculum', () => {
       { kind: 'progression', label: 'tracks.chords.end.progression' },
       { kind: 'level', label: 'tracks.chords.end.level2', levelId: 'l2' },
     ]);
-    expect(en.tracks.chords.end).toEqual({ progression: 'Loop your own songs in the Progression panel', level2: 'Go deeper: Level 2' });
+    expect(en.tracks.chords.end).toEqual({ progression: 'Loop your own songs in Progressions', level2: 'Go deeper: Level 2' });
   });
 });
 

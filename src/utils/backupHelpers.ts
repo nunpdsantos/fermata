@@ -11,7 +11,7 @@
  * (audit W9-18 / F-24): when a section failed only after the reload, the
  * progress store fell back to EMPTY progress and saved that over the
  * learner's real progress. No store validation is duplicated here — the
- * guards are imported (Learn progress and Drill lazily, so neither store, nor
+ * guards are imported (theory lesson progress and Drill lazily, so neither store, nor
  * ts-fsrs, joins the entry chunk).
  */
 import { useAppStore, invalidAppStateFields } from '../state/store.ts';
@@ -248,7 +248,7 @@ export function applyBackup(backup: FermataBackup, storage: WritableStorage): Ap
   }
 }
 
-/** Each section's store, loaded on demand (Learn progress and Drill stay out of the entry chunk). */
+/** Each section's store, loaded on demand (theory lesson progress and Drill stay out of the entry chunk). */
 const STORE_MODULES: Record<Exclude<BackupKey, CourseKey>, () => Promise<unknown>> = {
   'music-theory-app': () => import('../state/store.ts'),
   'music-theory-progress': () => import('../state/progressStore.ts'),

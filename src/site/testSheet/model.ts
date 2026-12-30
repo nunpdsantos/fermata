@@ -31,7 +31,7 @@ export const SHORT_CLOSING: readonly ClosingId[] = ['device', 'lang'];
  * so the name matters: the app's first-visit gate counts any key starting
  * `music-theory` or `fermata-` as app data (APP_KEY_PREFIXES,
  * src/state/welcomeGate.ts), and a tester who opened the sheet first would
- * then never see the start screen. `fermatina-` starts neither, so the key
+ * then never see the welcome. `fermatina-` starts neither, so the key
  * is not app data, never enters a backup (utils/backupHelpers.ts lists its
  * keys), is cleared by no "Reset app data" (which clears `music-theory*` and
  * three named keys), and no app code reads it (welcomeGate.test.ts and

@@ -1,6 +1,4 @@
 import { useMemo } from 'react';
-import { useScaleDirectionStore } from '../state/scaleDirectionStore.ts';
-import { classicalDescendingType } from '../core/utils/classicalScale.ts';
 import { useAppStore } from '../state/store.ts';
 import { blankInstrument } from '../state/slices/instrumentSlice.ts';
 import { buildScale } from '../core/constants/scales.ts';
@@ -21,8 +19,6 @@ export interface DiatonicChord {
 
 export interface KeyContextValue {
   scale: Scale;
-  /** Direction-aware Explore pitches; harmonic context remains `scale`. */
-  displayScale: Scale;
   scaleNotesWithOctaves: PitchedNote[];
   diatonicChords: DiatonicChord[];
   getNoteColor: (note: Note) => string | undefined;
@@ -61,20 +57,11 @@ export function useKeyContext(): KeyContextValue {
   const baseOctave = useAppStore((s) => s.baseOctave);
   const degreeColorsOn = useDegreeColorsEnabled();
   const exerciseInputActive = useAppStore(blankInstrument);
-  const exploring = useAppStore((s) => s.view === 'explore');
-  const direction = useScaleDirectionStore((s) => s.direction);
   const highlightedNotes = useAppStore((s) => s.highlightedNotes);
 
   const scale = useMemo(
     () => buildScale(selectedKey, selectedScale),
     [selectedKey, selectedScale]
-  );
-
-  const displayScale = useMemo(
-    () => exploring && !exerciseInputActive && selectedScale === 'melodic_minor' && direction === 'descending'
-      ? buildScale(selectedKey, classicalDescendingType(selectedScale))
-      : scale,
-    [exploring, exerciseInputActive, direction, selectedKey, selectedScale, scale],
   );
 
   const scaleNotesWithOctaves = useMemo(
@@ -100,12 +87,12 @@ export function useKeyContext(): KeyContextValue {
   // chromatic and bebop notes (audit W3-03).
   const pitchClassToDegree = useMemo(() => {
     const m = new Map<number, number>();
-    for (const note of displayScale.notes) {
+    for (const note of scale.notes) {
       const pc = getPitchClass(note);
-      if (!m.has(pc)) m.set(pc, degreeColorSlot(degreeOf(displayScale.root, note)));
+      if (!m.has(pc)) m.set(pc, degreeColorSlot(degreeOf(scale.root, note)));
     }
     return m;
-  }, [displayScale]);
+  }, [scale]);
 
   // Fermata-coherent fallback when functional degree colours are disabled.
   // Single hue, two saturations: tonic strong walnut, other scale notes a
@@ -128,8 +115,6 @@ export function useKeyContext(): KeyContextValue {
     };
   }, [pitchClassToDegree, degreeColorsOn]);
 
-  // Chord panels describe the harmonic scale, even while the instruments
-  // practise its classical descent. Their degrees and in-key hints stay put.
   const getNoteDegree = useMemo(() => {
     return (note: Note): number | undefined => {
       const spelled = scale.notes.find((n) => getPitchClass(n) === getPitchClass(note));
@@ -142,9 +127,9 @@ export function useKeyContext(): KeyContextValue {
   // chord or scale changes. Display labels only — positions/colours/pitch are
   // unaffected (those still key off the physical MIDI/note).
   const spellPitchClass = useMemo(() => {
-    const m = buildSpellingMap(selectedChord, displayScale);
+    const m = buildSpellingMap(selectedChord, scale);
     return (pc: number): Note => spellFromMap(m, pc);
-  }, [selectedChord, displayScale]);
+  }, [selectedChord, scale]);
 
   // The chord builder's in-key hints follow the harmonic scale.
   const scalePitchClasses = useMemo(() => {
@@ -157,13 +142,13 @@ export function useKeyContext(): KeyContextValue {
   const scaleMidiNumbers = useMemo(() => {
     const s = new Set<number>();
     for (let oct = 0; oct < scaleOctaves; oct++) {
-      const pitched = getScaleNotesWithOctaves(displayScale.notes, baseOctave + oct);
+      const pitched = getScaleNotesWithOctaves(scale.notes, baseOctave + oct);
       for (const p of pitched) {
         s.add(getMidiNumber(p, p.octave));
       }
     }
     return s;
-  }, [displayScale, scaleOctaves, baseOctave]);
+  }, [scale, scaleOctaves, baseOctave]);
 
   const chordPitchClasses = useMemo(() => {
     const s = new Set<number>();
@@ -226,7 +211,6 @@ export function useKeyContext(): KeyContextValue {
   if (exerciseInputActive) {
     return {
       scale,
-      displayScale,
       scaleNotesWithOctaves,
       diatonicChords,
       getNoteColor: () => undefined,
@@ -247,7 +231,6 @@ export function useKeyContext(): KeyContextValue {
 
   return {
     scale,
-    displayScale,
     scaleNotesWithOctaves,
     diatonicChords,
     getNoteColor,

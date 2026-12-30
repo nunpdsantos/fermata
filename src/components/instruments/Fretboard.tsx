@@ -18,8 +18,7 @@ import {
   toRomanNumeral,
   OPEN_POSITION,
   GUITAR_MAX_FRET,
-  capoPositions,
-  positionForCapo,
+  POSITION_NUMBERS,
 } from '../../core/utils/guitarPositions.ts';
 import { skippedReach } from '../../core/utils/guitarPositionReach.ts';
 import type { PositionNote } from '../../core/utils/guitarPositions.ts';
@@ -45,17 +44,12 @@ import type { FretNote, PositionDot } from './fretboardConstants.ts';
 import { ChordShapeSelector, ScalePositionSelector, LabelToolbar, PositionLegend } from './FretboardPositionSelector.tsx';
 import { FretboardString } from './FretboardString.tsx';
 import { DockToolsContext } from '../layout/dockTools.ts';
-import { useFocusNote, useFocusNoteStore, type FocusNote } from '../../state/focusNoteStore.ts';
 import { FretboardExercise, type FretboardExerciseProps } from './FretboardExercise.tsx';
 import type { FretboardMode } from './FretboardString.tsx';
 import { useNeckOrientation, fretsAcross, stringsDown, drawnNeighbour, nutScrollLeft } from './neckOrientation.ts';
-import { useExploreCapo } from './capoView.ts';
-import { CapoControl } from './CapoControl.tsx';
 import { FlipNeckButton } from './FlipNeckButton.tsx';
-import { chordSymbol } from '../explore/focusReadout.ts';
 
 const EMPTY_POSITION_DOTS = new Map<number, Map<number, PositionDot>>();
-const NO_FRETS: ReadonlySet<number> = new Set();
 /** Frets the full-neck view draws: 12, or 15 when the position reaches past 12. */
 const NECK_FRETS = 12;
 
@@ -77,14 +71,14 @@ export function Fretboard(props: FretboardProps | { exercise: FretboardExerciseP
 function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const neck = variant === 'neck';
   const { t, i18n } = useTranslation();
-  const { displayScale, getNoteColor, spellPitchClass, chordPitchClasses } = useKeyContext();
+  const { getNoteColor, spellPitchClass, chordPitchClasses } = useKeyContext();
   const instrumentName = useInstrumentName();
   const { noteOn, noteOff } = useAudio();
   const activeNotes = useAppStore((s) => s.activeNotes);
   const selectedChord = useAppStore((s) => s.selectedChord);
   const chordInversion = useAppStore((s) => s.chordInversion);
   const selectedKey = useAppStore((s) => s.selectedKey);
-  const selectedScale = displayScale.type;
+  const selectedScale = useAppStore((s) => s.selectedScale);
   const guitarScalePosition = useAppStore((s) => s.guitarScalePosition);
   const setGuitarScalePosition = useAppStore((s) => s.setGuitarScalePosition);
   const quickSearchOpen = useAppStore((s) => s.quickSearchOpen);
@@ -102,22 +96,12 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const mobile = phoneWidth || neck;
   // Laptop dock: the position stepper and label toggle live in the dock bar.
   const toolsSlot = useContext(DockToolsContext);
-  const focus = useFocusNote();
-  const setFocus = useFocusNoteStore((s) => s.set);
-  const clearFocus = useFocusNoteStore((s) => s.clear);
-  const setLocations = useFocusNoteStore((s) => s.setLocations);
-  // The linked focus note is Explore's (W11-B); Learn's instrument shows none.
-  const exploring = useAppStore((s) => s.view === 'explore');
-  // The capo (wave 2): Explore's guitar only — Learn and exercise input draw
-  // the neck without it. 0 = no capo = the board exactly as before.
-  const capo = useExploreCapo();
   // How the neck is drawn (Settings → Guitar neck); never what is on it.
   const orientation = useNeckOrientation();
   const nutLeft = orientation.nut === 'left';
   const rows = stringsDown(orientation.top);
 
   const tuning: GuitarTuning = useMemo(() => getTuningById(guitarTuningId), [guitarTuningId]);
-  // The one rule the Progression panel's capo ideas use too (wave 2 integration).
   const isStandardTuning = hasChordShapes(tuning.id);
   const tuningPitchClasses = useMemo(() => getTuningPitchClasses(tuning), [tuning]);
   const stringNames = useMemo(() => getTuningStringLabels(tuning), [tuning]);
@@ -134,16 +118,15 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   }, [selectedChord, chordInversion]);
 
   // ─── Chord shapes (standard tuning only) ─────────────
-  const { chordShapes, bassMatched, shapeChord } = useMemo(() => {
-    if (exerciseInputActive || !selectedChord || !isStandardTuning) return { chordShapes: [], bassMatched: true, shapeChord: null };
+  const { chordShapes, bassMatched } = useMemo(() => {
+    if (exerciseInputActive || !selectedChord || !isStandardTuning) return { chordShapes: [], bassMatched: true };
     // Nut-closest first so the DEFAULT voicing is the familiar one (Cm → the
     // A-shape barre at fret 3), C-/G-shape barres offered after the rest; a
-    // shape with the requested bass first (or say it can't be done). With a
-    // capo: the shapes of the chord that many half steps lower, moved up to
-    // the capo (B♭, capo 3 → the open G shape at the capo).
-    const found = chordShapesForCapo(selectedChord, chordInversion, capo);
-    return { chordShapes: found.shapes, bassMatched: found.bassMatched, shapeChord: found.shapeChord };
-  }, [selectedChord, chordInversion, isStandardTuning, exerciseInputActive, capo]);
+    // shape with the requested bass first (or say it can't be done). The
+    // lessons' neck has no capo.
+    const found = chordShapesForCapo(selectedChord, chordInversion, 0);
+    return { chordShapes: found.shapes, bassMatched: found.bassMatched };
+  }, [selectedChord, chordInversion, isStandardTuning, exerciseInputActive]);
 
   // The selected shape index belongs to ONE chord. Deriving the reset from
   // the chord (instead of an effect + microtask) means the first render after
@@ -151,9 +134,9 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   const chordKey = useMemo(
     () =>
       selectedChord
-        ? JSON.stringify([selectedChord.root, selectedChord.quality, selectedChord.bassNote ?? null, selectedChord.algorithmicDisplayName ?? null, chordInversion, ...(capo ? [capo] : [])])
+        ? JSON.stringify([selectedChord.root, selectedChord.quality, selectedChord.bassNote ?? null, selectedChord.algorithmicDisplayName ?? null, chordInversion])
         : '',
-    [selectedChord, chordInversion, capo],
+    [selectedChord, chordInversion],
   );
   const shapeChoice = useGuitarShapeStore((s) => s.shapeChoice);
   const setShapeChoice = useGuitarShapeStore((s) => s.setShapeChoice);
@@ -165,14 +148,10 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   // ─── Scale positions (any tuning) ────────────────────
   const scaleView = !exerciseInputActive && selectedChord === null;
   const suggestedPosition = useMemo(
-    () => suggestGuitarPosition(selectedKey, selectedScale, tuning, capo),
-    [selectedKey, selectedScale, tuning, capo],
+    () => suggestGuitarPosition(selectedKey, selectedScale, tuning),
+    [selectedKey, selectedScale, tuning],
   );
-  // With a capo, the positions behind it are not offered: a saved one there
-  // shows the Open position (at the capo), and comes back when the capo goes.
-  const offeredPositions = useMemo(() => capoPositions(capo), [capo]);
-  const savedChoice: number | 'all' = guitarScalePosition ?? suggestedPosition;
-  const positionChoice: number | 'all' = savedChoice === 'all' ? 'all' : positionForCapo(savedChoice, capo);
+  const positionChoice: number | 'all' = guitarScalePosition ?? suggestedPosition;
   const positionNumber = scaleView && positionChoice !== 'all' ? positionChoice : null;
   // Tell the dock bar which position is on the board ("Position II", W11-A).
   const publishPosition = useDockContextStore((s) => s.setGuitarPosition);
@@ -181,8 +160,8 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
     return () => publishPosition(null);
   }, [scaleView, positionChoice, publishPosition]);
   const position = useMemo(
-    () => (positionNumber === null ? null : getGuitarPosition(selectedKey, selectedScale, positionNumber, tuning, GUITAR_MAX_FRET, capo)),
-    [positionNumber, selectedKey, selectedScale, tuning, capo],
+    () => (positionNumber === null ? null : getGuitarPosition(selectedKey, selectedScale, positionNumber, tuning, GUITAR_MAX_FRET)),
+    [positionNumber, selectedKey, selectedScale, tuning],
   );
 
   // ─── What the board shows ─────────────────────────────
@@ -205,22 +184,18 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
 
   // ─── Position dots (with the learner's fingering, W10-04/05) ─────────
   const keyRootPc = getPitchClass(selectedKey);
-  // A fingering is stored per shape (fingeringKey). The Open position at a
-  // capo is the open position of the key that many half steps lower, drawn
-  // higher: the same hand, so the same key, at the frets above the capo.
+  // A fingering is stored per shape (fingeringKey).
   const keyFor = useCallback(
     (pos: number, note: Pick<PositionNote, 'stringIndex' | 'fret'>) =>
-      capo > 0 && pos === OPEN_POSITION
-        ? fingeringKey(selectedScale, tuning.id, pos, (keyRootPc - capo + 12) % 12, note.stringIndex, note.fret - capo)
-        : fingeringKey(selectedScale, tuning.id, pos, keyRootPc, note.stringIndex, note.fret),
-    [capo, selectedScale, tuning.id, keyRootPc],
+      fingeringKey(selectedScale, tuning.id, pos, keyRootPc, note.stringIndex, note.fret),
+    [selectedScale, tuning.id, keyRootPc],
   );
   const positionKeys = useMemo(() => {
     if (!position) return [] as string[];
     return position.notes
-      .filter((n) => n.fret > capo)
+      .filter((n) => n.fret > 0)
       .map((n) => keyFor(position.position, n));
-  }, [position, capo, keyFor]);
+  }, [position, keyFor]);
   const hasOverrides = positionKeys.some((k) => k in overrides);
 
   const positionDots = useMemo(() => {
@@ -229,8 +204,8 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
     const byString = new Map<number, Map<number, PositionDot>>();
     for (const note of position.notes) {
       const key = keyFor(position.position, note);
-      const override = note.fret > capo ? overrides[key] : undefined;
-      const finger = note.fret === capo ? 0 : (override ?? note.finger);
+      const override = note.fret > 0 ? overrides[key] : undefined;
+      const finger = note.fret === 0 ? 0 : (override ?? note.finger);
       const noteName = instrumentName(note.note);
       const label = shown === 'finger' ? String(finger) : shown === 'degree' ? note.degreeLabel : noteName;
       const description = [
@@ -250,7 +225,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       byString.set(note.stringIndex, row);
     }
     return byString;
-  }, [position, editing, labelMode, overrides, keyFor, capo, t, instrumentName]);
+  }, [position, editing, labelMode, overrides, keyFor, t, instrumentName]);
 
   // Whole-neck labels: degree or note name.
   const degreeMap = useMemo(() => scaleDegreeMap(selectedKey, selectedScale), [selectedKey, selectedScale]);
@@ -275,14 +250,14 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       } else {
         const absoluteFret = baseFret + (pos.fret as number);
         const inChord = t('fretboardWords.inChord');
-        const spoken = absoluteFret === capo || !pos.finger
+        const spoken = absoluteFret === 0 || !pos.finger
           ? inChord
           : `${inChord}, ${pos.finger === 'bar' ? t('fretboardWords.fingerBarre') : t('fretboard.fingerN', { finger: pos.finger })}`;
         map.set(stringIndex, { fret: absoluteFret, finger: pos.finger, spoken });
       }
     });
     return map;
-  }, [currentShape, capo, t]);
+  }, [currentShape, t]);
 
   // ─── Dynamic fret range ───────────────────────────────
   const { visibleFrets, isZoomed } = useMemo(() => {
@@ -294,9 +269,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
     if (neck) {
       // The whole neck at once: frets 1–12, or 1–15 when the position or
       // the chord shape reaches past the 12th fret.
-      // The Open position at a capo spans the capo and the five frets above
-      // it, as the dock draws it (capo 9: frets 9–14 — final review of wave 2).
-      let reach = positionNumber === null ? 0 : positionNumber === OPEN_POSITION && capo > 0 ? capo + 5 : positionNumber + 4;
+      let reach = positionNumber === null ? 0 : positionNumber + 4;
       if (mode === 'chord' && currentShape) {
         for (const pos of currentShape.shape.strings) {
           if (pos.fret !== null) reach = Math.max(reach, currentShape.baseFret + pos.fret);
@@ -306,8 +279,8 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
     }
     if (mode === 'position' && positionNumber !== null) {
       // The 4-fret window plus the stretch fret on each side.
-      // The Open position: the open strings (or the capo) and frets above them.
-      if (positionNumber === OPEN_POSITION) return { visibleFrets: capo > 0 ? range(capo, capo + 5) : range(1, 5), isZoomed: true };
+      // The Open position: the open strings and the frets above them.
+      if (positionNumber === OPEN_POSITION) return { visibleFrets: range(1, 5), isZoomed: true };
       return {
         visibleFrets: range(Math.max(1, positionNumber - 1), Math.min(FULL_FRETS, positionNumber + 4)),
         isZoomed: true,
@@ -336,20 +309,18 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       maxUsed = 3;
     }
 
-    // Never a fret behind the capo in a zoomed view: it starts AT the capo.
-    const start = Math.max(1, capo, minUsed - 1);
+    const start = Math.max(1, minUsed - 1);
     const end = Math.min(FULL_FRETS, Math.max(start + CHORD_FRET_WINDOW - 1, maxUsed + 1));
     return { visibleFrets: range(start, end), isZoomed: true };
-  }, [mode, positionNumber, currentShape, neck, capo]);
+  }, [mode, positionNumber, currentShape, neck]);
   // The same frets in the order they are drawn, left to right.
   const drawnFrets = useMemo(() => fretsAcross(visibleFrets, orientation.nut), [visibleFrets, orientation.nut]);
-  // The frets a hand can play, in drawn order: with a capo, those behind it are
-  // drawn out of play and the arrow keys skip them; with none, the open
-  // strings' column at the nut end is one more stop (music audit 2, M47: the
+  // The frets a hand can play, in drawn order: the open strings' column at
+  // the nut end is one more stop for the arrow keys (music audit 2, M47: the
   // arrow toward the nut stopped at fret 1).
   const playableFrets = useMemo(
-    () => (capo > 0 ? drawnFrets.filter((f) => f >= capo) : orientation.nut === 'left' ? [0, ...drawnFrets] : [...drawnFrets, 0]),
-    [drawnFrets, capo, orientation.nut],
+    () => (orientation.nut === 'left' ? [0, ...drawnFrets] : [...drawnFrets, 0]),
+    [drawnFrets, orientation.nut],
   );
 
   // Generate all notes on the fretboard as a Map for O(1) lookup
@@ -423,13 +394,9 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   // Tap / Enter on a cell. In fingering-edit mode a fretted position dot
   // cycles its finger 1→2→3→4→1 instead of sounding (W10-05); landing back on
   // the suggested finger removes the override.
-  const fretFocus = useCallback((fn: FretNote): FocusNote => ({
-    pc: fn.pitchClass, midi: fn.midiNumber, source: 'fret', cell: { stringIndex: fn.stringIndex, fret: fn.fret },
-  }), []);
   const handleCellActivate = useCallback(
     (fn: FretNote) => {
-      setFocus('pinned', fretFocus(fn));
-      if (editing && position && fn.fret > capo) {
+      if (editing && position && fn.fret > 0) {
         const note = position.notes.find((n) => n.stringIndex === fn.stringIndex && n.fret === fn.fret);
         if (note) {
           const key = keyFor(position.position, note);
@@ -441,15 +408,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       }
       playFretNote(fn);
     },
-    [editing, position, capo, keyFor, overrides, setOverride, playFretNote, setFocus, fretFocus],
-  );
-  // A real mouse over a cell makes it the focus note while it stays there.
-  const handleCellHover = useCallback(
-    (fn: FretNote | null) => {
-      if (fn) setFocus('hover', fretFocus(fn));
-      else clearFocus('hover', 'fret');
-    },
-    [setFocus, clearFocus, fretFocus],
+    [editing, position, keyFor, overrides, setOverride, playFretNote],
   );
 
   // ─── Walking positions (W10-07) ───────────────────────
@@ -460,12 +419,11 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
         setGuitarScalePosition(suggestedPosition);
         return;
       }
-      // One place along the positions offered (with a capo: Open, then the
-      // first position above it), clamped at the ends.
-      const at = offeredPositions.indexOf(positionForCapo(saved, capo));
-      setGuitarScalePosition(offeredPositions[Math.min(offeredPositions.length - 1, Math.max(0, at + delta))]);
+      // One place along Open, I–XII, clamped at the ends.
+      const at = POSITION_NUMBERS.indexOf(saved);
+      setGuitarScalePosition(POSITION_NUMBERS[Math.min(POSITION_NUMBERS.length - 1, Math.max(0, at + delta))]);
     },
-    [suggestedPosition, setGuitarScalePosition, offeredPositions, capo],
+    [suggestedPosition, setGuitarScalePosition],
   );
 
   useEffect(() => {
@@ -498,10 +456,9 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   }, [scaleView, stepPosition]);
 
   // Position labels for chord shapes: the learner's name in the learner's
-  // language, with or without a capo (chordChipLabel.ts; two of one name say where they are; the capo rule of the
-  // seat's decision S-3, final review of wave 2, now for every grip — QA
-  // audit Q1: "AMaj13 barre" and "Pos 5" reached the screen).
-  const positionLabels = useMemo(() => chordChipLabels(chordShapes, capo, t), [chordShapes, capo, t]);
+  // language (chordChipLabel.ts; two of one name say where they are; QA audit
+  // Q1: "AMaj13 barre" and "Pos 5" reached the screen).
+  const positionLabels = useMemo(() => chordChipLabels(chordShapes, t), [chordShapes, t]);
 
   // ─── Drag-to-scroll (desktop mouse) ───────────────────
   // Shared with the mobile scroll strip via useDragScroll. On desktop the
@@ -572,14 +529,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   }, [mode, currentShape, visibleFrets, orientation.top, orientation.nut]);
 
   // ─── Keyboard navigation (roving tabindex on 2D grid) ─
-  const [keyboardCell, setFocusedCell] = useState<{ stringIdx: number; fret: number } | null>(null);
-  // A capo put on (or moved up) after the keyboard reached a fret behind it:
-  // the cell is taken to the capo, since nothing behind it plays. With no
-  // capo this is the stored cell itself.
-  const focusedCell = useMemo(
-    () => (keyboardCell && keyboardCell.fret < capo ? { ...keyboardCell, fret: capo } : keyboardCell),
-    [keyboardCell, capo],
-  );
+  const [focusedCell, setFocusedCell] = useState<{ stringIdx: number; fret: number } | null>(null);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -607,14 +557,11 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
         return;
       }
 
-      setFocusedCell((stored) => {
-        // Never a fret behind the capo (see focusedCell).
-        const prev = stored && stored.fret < capo ? { ...stored, fret: capo } : stored;
+      setFocusedCell((prev) => {
         // Initialize focus at first visible cell if none selected
         if (!prev) {
-          // The top string as drawn, at the fret nearest the nut (or the capo).
-          const initFret = capo > 0 ? Math.max(capo, visibleFrets[visibleFrets.length - 1] ?? 1) : (visibleFrets[visibleFrets.length - 1] ?? 1);
-          return { stringIdx: rows[0], fret: initFret };
+          // The top string as drawn, at the fret nearest the nut.
+          return { stringIdx: rows[0], fret: visibleFrets[visibleFrets.length - 1] ?? 1 };
         }
 
         if (key === 'Enter' || key === ' ') return prev;
@@ -630,12 +577,11 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
         return { stringIdx, fret };
       });
     },
-    [quickSearchOpen, visibleFrets, playableFrets, capo, rows, getFretNote, handleCellActivate, focusedCell, mode, voicingLookup]
+    [quickSearchOpen, visibleFrets, playableFrets, rows, getFretNote, handleCellActivate, focusedCell, mode, voicingLookup]
   );
 
   // Announce the focused note for screen readers, with the context-aware
   // spelling that matches the visible cell label.
-  // With a capo it also says where the fret is from the capo ("2 frets above the capo").
   // An open string says so; a cell of the grip or a position dot adds what
   // its dot shows (M47, M48), as the cell's own name does.
   const announcedNote = (() => {
@@ -644,86 +590,13 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
     const string = 6 - stringIdx;
     const note = noteToString(spellPitchClass(getFretNote(stringIdx, fret).pitchClass));
     const voiced = mode === 'chord' ? voicingLookup.get(stringIdx) : undefined;
-    if (fret === 0 && capo === 0 && voiced === null) return t('fretboard.mutedStringLabel', { string });
-    const said = fret === 0 && capo === 0
+    if (fret === 0 && voiced === null) return t('fretboard.mutedStringLabel', { string });
+    const said = fret === 0
       ? t('fretboardWords.announceOpen', { string, note })
-      : t(capo > 0 ? (fret === capo ? 'capo.announceAt' : 'capo.announceAbove') : 'fretboard.announce', {
-          string, fret, note, ...(capo > 0 ? { count: fret - capo } : {}),
-        });
+      : t('fretboard.announce', { string, fret, note });
     const marks = voiced && voiced.fret === fret ? voiced.spoken : mode === 'position' ? positionDots.get(stringIdx)?.get(fret)?.spoken : undefined;
     return marks ? `${said}, ${marks}` : said;
   })();
-
-  // The keyboard's cell is the focus note while the board has focus.
-  useEffect(() => {
-    if (focusedCell) setFocus('keyboard', fretFocus(getFretNote(focusedCell.stringIdx, focusedCell.fret)));
-    else clearFocus('keyboard', 'fret');
-  }, [focusedCell, getFretNote, setFocus, clearFocus, fretFocus]);
-
-  // ─── Linked focus note (W11-B, D-25) ─────────────────
-  // The touched cell comes first, even without a dot. Other surfaces use the
-  // cells showing a dot: the exact pitch if it is there, else its pitch
-  // class; only when no dot matches, any visible cell (a note outside the
-  // scale / chord).
-  const showsDot = useCallback(
-    (fn: FretNote): boolean => {
-      if (mode === 'chord') {
-        const v = voicingLookup.get(fn.stringIndex);
-        return !!v && v.fret === fn.fret;
-      }
-      if (mode === 'position') return positionDots.get(fn.stringIndex)?.has(fn.fret) ?? false;
-      if (mode === 'scale') return getNoteColor(midiToNote(fn.midiNumber)) !== undefined;
-      return highlightPcs?.has(fn.pitchClass) ?? false;
-    },
-    [mode, voicingLookup, positionDots, getNoteColor, highlightPcs],
-  );
-  const focusCells = useMemo(() => {
-    const byString = new Map<number, Set<number>>();
-    const list: FretNote[] = [];
-    if (!focus || exerciseInputActive || !exploring) return { byString, list };
-    const all: FretNote[] = [];
-    // Nothing behind a capo can sound, so nothing there is lit.
-    for (let st = 0; st < 6; st++) for (const f of [0, ...visibleFrets]) if (f >= capo) all.push(getFretNote(st, f));
-    const pick = (pool: FretNote[]) => {
-      if (focus.midi !== undefined) {
-        const exact = pool.filter((fn) => fn.midiNumber === focus.midi);
-        if (exact.length) return exact;
-      }
-      return pool.filter((fn) => fn.pitchClass === focus.pc);
-    };
-    let lit = pick(all.filter(showsDot));
-    const cell = focus.source === 'fret' ? focus.cell : undefined;
-    const touched = cell
-      ? all.find((fn) => fn.stringIndex === cell.stringIndex && fn.fret === cell.fret && fn.midiNumber === focus.midi)
-      : undefined;
-    if (touched) lit = [touched, ...lit.filter((fn) => fn !== touched && fn.midiNumber === touched.midiNumber)];
-    else if (lit.length === 0) lit = pick(all);
-    for (const fn of lit) {
-      const row = byString.get(fn.stringIndex) ?? new Set<number>();
-      row.add(fn.fret);
-      byString.set(fn.stringIndex, row);
-      list.push(fn);
-    }
-    return { byString, list };
-  }, [focus, exerciseInputActive, exploring, visibleFrets, capo, getFretNote, showsDot]);
-
-  // Tell the read-out where the note is: "string 5 fret 2, string 2 open".
-  useEffect(() => {
-    if (!focus || focusCells.list.length === 0) {
-      setLocations(null);
-      return;
-    }
-    const words = focusCells.list
-      .slice(0, 4)
-      .map((fn) => (fn.fret === 0
-        ? t('explore.readout.stringOpen', { string: 6 - fn.stringIndex })
-        : capo > 0 && fn.fret === capo
-          ? t('capo.readoutAt', { string: 6 - fn.stringIndex, fret: fn.fret })
-          : t('explore.readout.stringFret', { string: 6 - fn.stringIndex, fret: fn.fret })));
-    if (focusCells.list.length > 4) words.push('…');
-    setLocations({ instrument: 'guitar', items: words });
-  }, [focus, focusCells, capo, setLocations, t]);
-  useEffect(() => () => setLocations(null), [setLocations]);
 
   // Auto-scroll the focused cell into view.
   useEffect(() => {
@@ -753,8 +626,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   }, [isZoomed, orientation.nut]);
 
   // ─── Display state ────────────────────────────────────
-  // An open grip — with a capo, the open grip AT the capo (the capo is its nut).
-  const isOpenChordShape = mode === 'chord' && currentShape !== null && currentShape.baseFret === capo;
+  const isOpenChordShape = mode === 'chord' && currentShape !== null && currentShape.baseFret === 0;
   // The translated open-position badge determines the shared column width.
   // Keep it centred over the open strings without crossing the nut or edge.
   const [openBadge, setOpenBadge] = useState<HTMLSpanElement | null>(null);
@@ -780,11 +652,11 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
     for (const pos of currentShape.shape.strings) {
       if (pos.fret !== null) {
         const abs = currentShape.baseFret + pos.fret;
-        if (abs > capo) min = Math.min(min, abs);
+        if (abs > 0) min = Math.min(min, abs);
       }
     }
     return min === Infinity ? null : min;
-  }, [mode, currentShape, isOpenChordShape, capo]);
+  }, [mode, currentShape, isOpenChordShape]);
   const positionAnchorFret = mode === 'position' && positionNumber !== null && positionNumber > 0 ? positionNumber : null;
   const anchorFret = chordAnchorFret ?? positionAnchorFret;
 
@@ -804,15 +676,11 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   // Notice when a chord has no shape to draw (alternate tunings, W3-05), or
   // when no shape can put the requested bass lowest (W3-11).
   const chordNotice = mode === 'highlight' && selectedChord && !exerciseInputActive
-    ? (isStandardTuning
-      ? t(capo > 0 ? 'capo.noShape' : 'fretboard.noChordShape')
-      // With a capo the frets behind it are blank: not "the whole neck" (final review of wave 2).
-      : t(capo > 0 ? 'capo.shapesStandardOnly' : 'fretboard.chordShapesStandardOnly'))
+    ? t(isStandardTuning ? 'fretboard.noChordShape' : 'fretboard.chordShapesStandardOnly')
     // Only where a bass was asked for (an inversion, a slash chord): in root
     // position no bass was, and "No shape here has C in the bass" is never the
-    // right sentence there (second review of builder K, item 6: C7♭5♯9 with a
-    // capo on 9) — the chips show the chord's grips, the first with the root
-    // lowest wherever one exists.
+    // right sentence there — the chips show the chord's grips, the first with
+    // the root lowest wherever one exists.
     : mode === 'chord' && !bassMatched && requestedBass && (selectedChord?.bassNote || chordInversion > 0)
       ? t('fretboard.bassNotice', { bass: noteToString(requestedBass) })
       : null;
@@ -830,19 +698,12 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   // cannot reach: named, with their octave, and where the hand finds them
   // (music audit 2, M46: two were missing and the notice spoke of one).
   const gap = mode === 'position' && position !== null && position.skippedMidi.length > 0
-    ? skippedReach(selectedKey, selectedScale, position.position, tuning, capo)
+    ? skippedReach(selectedKey, selectedScale, position.position, tuning)
     : null;
   const whereOf = (n: number) => (n === OPEN_POSITION ? t('fretboardWords.whereOpen') : t('fretboardWords.wherePosition', { numeral: toRomanNumeral(n) }));
   const pitchName = (x: { note: Note; octave: number }) => `${withGlyphs(noteToString(x.note))}${x.octave}`;
-  // No one position plays them all (a capo high up): where each one is.
-  const eachIn = gap ? gap.notes.flatMap((x) => (x.playedIn === null ? [] : [t('fretboardWords.noteIn', { note: pitchName(x), where: whereOf(x.playedIn) })])) : [];
-  const tuningGapNotice = gap
-    ? [
-        t('fretboardWords.gap', { count: gap.notes.length, notes: listOf(gap.notes.map(pitchName)) }),
-        gap.playedIn !== null
-          ? t('fretboardWords.reach', { count: gap.notes.length, where: whereOf(gap.playedIn) })
-          : eachIn.length > 0 ? t('fretboardWords.reachEach', { list: listOf(eachIn) }) : '',
-      ].filter(Boolean).join(' ')
+  const tuningGapNotice = gap && gap.playedIn !== null
+    ? `${t('fretboardWords.gap', { count: gap.notes.length, notes: listOf(gap.notes.map(pitchName)) })} ${t('fretboardWords.reach', { count: gap.notes.length, where: whereOf(gap.playedIn) })}`
     : null;
   const notices = [chordNotice, leavesOutNotice, tuningGapNotice].filter((n): n is string => !!n);
 
@@ -850,20 +711,8 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
   // full-neck view: into its header (with the chord-shape chips).
   const barTools = !!toolsSlot && scaleView && !neck;
   const neckTools = !!toolsSlot && neck;
-  // With a capo and a grip: the chord that sounds and the shape the hand
-  // makes, in the app's own chord names ("B♭: the G shape, capo on fret 3").
-  const capoLine = capo > 0 && mode === 'chord' && selectedChord && shapeChord
-    ? t('capo.line', { chord: chordSymbol(selectedChord), shape: chordSymbol(shapeChord), fret: capo })
-    : null;
-  // The board's own capo control, only while a capo is on. Taking it off
-  // hands focus to the board (the control is gone).
-  const capoControl = capo > 0
-    ? <CapoControl fret={capo} onRemoved={() => scrollContainerRef.current?.focus()} />
-    : null;
   const positionSelector = scaleView ? (
     <ScalePositionSelector
-      positions={offeredPositions}
-      capo={capo}
       position={positionChoice}
       onSelect={(p) => setGuitarScalePosition(p)}
       onStep={stepPosition}
@@ -898,7 +747,6 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       {barTools && toolsSlot && createPortal(<>{positionSelector}{labelToolbar('labels')}</>, toolsSlot)}
       {neckTools && toolsSlot && createPortal(
         <>
-          {capoControl}
           {mode === 'chord' && (
             <ChordShapeSelector
               shapeCount={chordShapes.length}
@@ -912,10 +760,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
         </>,
         toolsSlot,
       )}
-      {/* The full neck has no controls row: the capo's line sits over the board, and so do the notices. */}
-      {neck && capoLine && (
-        <p className="text-ui px-4 pt-1" style={{ color: 'var(--text-muted)' }} data-testid="capo-line">{capoLine}</p>
-      )}
+      {/* The full neck has no controls row: the notices sit over the board. */}
       {neck && notices.length > 0 && (
         <p role="status" className="text-ui px-4 pt-1" style={{ color: 'var(--text-muted)' }} data-testid="board-notice">{notices.join(' ')}</p>
       )}
@@ -924,7 +769,6 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
           sheet shows first at Half (W11-A review). */}
       {!exerciseInputActive && !neck && (
         <div className="fretboard-controls px-4 max-sm:px-2 pt-2 max-sm:pb-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 max-sm:order-last">
-          {capoControl}
           {mode === 'chord' && (
             <ChordShapeSelector
               shapeCount={chordShapes.length}
@@ -934,7 +778,6 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
               oneLine
             />
           )}
-          {capoLine && <p className="text-ui" style={{ color: 'var(--text-muted)' }} data-testid="capo-line">{capoLine}</p>}
           {!barTools && positionSelector}
           {scaleView && labelToolbar(barTools ? 'edit' : 'all')}
           {!flipAfterEdit && <FlipNeckButton place="before-tuning" />}
@@ -987,9 +830,6 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
       onPointerDown={mobile ? undefined : dragScroll.onPointerDown}
       onClickCapture={mobile ? undefined : handleFretboardClickCapture}
       onKeyDown={handleKeyDown}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) clearFocus('keyboard', 'fret');
-      }}
     >
       {/* Screen reader live region */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
@@ -1011,16 +851,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
                     className="flex-1 text-center"
                     style={{ color: 'var(--text-dim)', minWidth: fretMinWidth, fontSize: 12 }}
                   >
-                    {capo > 0 && f === capo && mode === 'position' && positionNumber === OPEN_POSITION ? (
-                      <span
-                        data-testid="position-badge"
-                        title={t('capo.openPositionTitle', { fret: capo, from: capo + 1, to: capo + 4 })}
-                        className="inline-block px-1 rounded font-bold"
-                        style={badgeStyle}
-                      >
-                        {t('fretboard.open')}
-                      </span>
-                    ) : anchorFret === f ? (
+                    {anchorFret === f ? (
                       chordAnchorFret !== null ? (
                         <span className="inline-block px-1.5 rounded font-bold font-mono" style={badgeStyle} data-term="anchorFret">
                           {f}fr
@@ -1047,7 +878,7 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
             const nutGap = <div key="nut" style={{ width: 6 }} />;
             const openMark = (
               <div key="open" style={{ width: 'var(--fret-open-width)', flexShrink: 0 }} className="flex items-center justify-center">
-                {mode === 'position' && positionNumber === OPEN_POSITION && capo === 0 && (
+                {mode === 'position' && positionNumber === OPEN_POSITION && (
                   <span
                     ref={setOpenBadge}
                     data-testid="position-badge"
@@ -1114,11 +945,8 @@ function ExplorationFretboard({ variant = 'dock' }: FretboardProps) {
               scaleLabelFor={scaleLabelFor}
               highlightPcs={highlightPcs}
               focusedFret={focusedCell?.stringIdx === stringIdx ? focusedCell.fret : null}
-              focusFrets={focusCells.byString.get(stringIdx) ?? NO_FRETS}
-              onCellHover={mobile ? undefined : handleCellHover}
               rowHeight={neck ? '100%' : undefined}
               scaleContext={!exerciseInputActive && selectedChord !== null && (mode === 'chord' || mode === 'highlight')}
-              {...(capo > 0 ? { capo, capoEnd: stringIdx === rows[0] ? 'top' as const : stringIdx === rows[rows.length - 1] ? 'bottom' as const : undefined } : {})}
             />
           ))}
         </div>

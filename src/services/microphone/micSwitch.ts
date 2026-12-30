@@ -17,7 +17,7 @@
  * Only a tap on the switch turns it on; nothing is asked of the browser
  * before that tap. It turns itself off when nothing on screen can use a
  * played note: the view changes, a check ends or is left, the tuner closes
- * over a view that cannot use it, the tour starts, the page is hidden, three
+ * over a view that cannot use it, the page is hidden, three
  * minutes pass with no note. Every way off leaves no track running and the
  * audio context closed (`micSession.ts` / `microphone.ts`).
  */

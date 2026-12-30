@@ -16,7 +16,6 @@ import { setInstrumentVoice } from '../../core/services/audio';
 import { installMockAudioContext } from '../../test/mockAudioContext';
 import { getSynthConfig } from '../synthConfig';
 import { useAppStore } from '../../state/store';
-import { useFocusNoteStore } from '../../state/focusNoteStore';
 import { InstrumentInput } from '../../components/learn/exercises/inputs/InstrumentInput';
 import { ExerciseRunner } from '../../components/learn/exercises/ExerciseRunner';
 import type { ExerciseDefinition } from '../../core/types/exercise';
@@ -55,20 +54,14 @@ function soundingNow(): number[] {
   return [...s].sort((a, b) => a - b);
 }
 const lit = () => [...useAppStore.getState().activeNotes].sort((a, b) => a - b);
-const pinned = () => useFocusNoteStore.getState().pinned;
 
-let hostStartScreen = false;
-function mountHost() {
-  return renderHook(({ start }) => useExternalNotes(start), { initialProps: { start: hostStartScreen } });
-}
+const mountHost = () => renderHook(() => useExternalNotes());
 
 beforeEach(async () => {
   installMockAudioContext(1);
   calls = [];
   setInstrumentVoice(voice);
-  hostStartScreen = false;
   useAppStore.setState({ view: 'explore', exerciseInputActive: false, instrument: 'piano', activeNotes: new Set(), highlightedNotes: [] });
-  useFocusNoteStore.getState().clearAll();
   await loadExternalNotesListener();
 });
 afterEach(() => {
@@ -97,36 +90,31 @@ describe('in Explore', () => {
     mountHost();
   });
 
-  it('a midi note sounds in the instrument voice, lights the key and is the focus note, while held', () => {
+  it('a midi note sounds in the instrument voice, lights the key while held', () => {
     play(midi(60, true), midi(64, true), midi(67, true));
     expect(started()).toEqual([60, 64, 67]);
     expect(lit()).toEqual([60, 64, 67]);
-    expect(pinned()).toEqual({ pc: 7, midi: 67, source: 'piano' });
     play(midi(64, false));
     expect(soundingNow()).toEqual([60, 67]);
     expect(lit()).toEqual([60, 67]);
     play(midi(60, false), midi(67, false));
     expect(soundingNow()).toEqual([]);
     expect(lit()).toEqual([]);
-    // The focus note stays the last note played, as a tap's does.
-    expect(pinned()).toEqual({ pc: 7, midi: 67, source: 'piano' });
     expect(heldExternalNotes()).toEqual([]);
   });
 
-  it('a mic note lights and focuses, and never reaches the audio engine', () => {
+  it('a mic note lights, and never reaches the audio engine', () => {
     play(mic(69, true));
     expect(lit()).toEqual([69]);
-    expect(pinned()).toEqual({ pc: 9, midi: 69, source: 'piano' });
     play(mic(69, false));
     expect(lit()).toEqual([]);
     expect(calls).toEqual([]);
   });
 
-  it('the guitar selected: the fretboard lights that pitch (activeNotes) and the focus is a fret note', () => {
+  it('the guitar selected: the fretboard lights that pitch (activeNotes)', () => {
     useAppStore.setState({ instrument: 'guitar' });
     play(midi(52, true));
     expect(lit()).toEqual([52]);
-    expect(pinned()).toEqual({ pc: 4, midi: 52, source: 'fret' });
     expect(started()).toEqual([52]);
   });
 
@@ -246,7 +234,6 @@ describe('everywhere else: midi sounds, nothing else; mic does nothing', () => {
       d.setAttribute('data-test-modal', '');
       document.body.appendChild(d);
     }],
-    ['the start screen', () => { hostStartScreen = true; }],
   ];
   for (const [name, arrange] of cases) {
     it(name, () => {
@@ -256,7 +243,6 @@ describe('everywhere else: midi sounds, nothing else; mic does nothing', () => {
       play(midi(60, true), mic(64, true));
       expect(started()).toEqual([60]);
       expect(lit()).toEqual([]);
-      expect(pinned()).toBeNull();
       play(midi(60, false), mic(64, false));
       expect(soundingNow()).toEqual([]);
     });
@@ -377,25 +363,5 @@ describe('every stop path leaves no note held, lit or sounding', () => {
     play(midi(62, true));
     expect(soundingNow()).toEqual([62]);
     expect(lit()).toEqual([]);
-  });
-});
-
-describe('the start screen coming or going (App tells the one subscriber)', () => {
-  it('a note held in Explore is let go when the start screen shows, and one held on the start screen when it goes', () => {
-    const host = renderHook(({ start }) => useExternalNotes(start), { initialProps: { start: false } });
-    play(midi(60, true), mic(67, true));
-    expect(soundingNow()).toEqual([60]);
-    expect(lit()).toEqual([60, 67]);
-    host.rerender({ start: true });
-    expect(soundingNow()).toEqual([]);
-    expect(lit()).toEqual([]);
-    expect(heldExternalNotes()).toEqual([]);
-    expect(externalPlace()).toBe('elsewhere');
-    play(midi(64, true));
-    expect(soundingNow()).toEqual([64]);
-    host.rerender({ start: false });
-    expect(soundingNow()).toEqual([]);
-    expect(heldExternalNotes()).toEqual([]);
-    host.unmount();
   });
 });

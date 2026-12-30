@@ -2,7 +2,8 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import { auditPage, type AuditResult } from './helpers/designAudit';
 import { smallScreenAssertions, dialogButtonsFit } from './helpers/smallScreenAssertions';
-import { installFakeMidi, noteOn } from './helpers/fakeMidi';
+import { installFakeMidi } from './helpers/fakeMidi';
+import { DRAWN_UP } from './helpers/places';
 
 /**
  * Wave 3, stream K: the MIDI keyboard's screens under the design system's
@@ -10,8 +11,8 @@ import { installFakeMidi, noteOn } from './helpers/fakeMidi';
  * (type ≥ 12 px, targets ≥ 44 px on touch / 36 px with a mouse, text
  * contrast on what is painted under it, nothing cut off, no sideways page
  * scroll), on: Settings' "MIDI keyboard" row off, on with a keyboard, on with
- * none connected, and in a browser without Web MIDI; and the dock bar with
- * its mark (a key held, so the read-out names a note beside it). The mark
+ * none connected, and in a browser without Web MIDI; and the instrument's
+ * bar in the theory lessons with its mark. The mark
  * must not change the bar's height or move the instrument, measured with
  * and without it in the same run. Phone 390×844, phone sideways 844×390,
  * tablet 768×1024 (touch) and laptop 1440×900, day and night; PT and ES at
@@ -54,7 +55,7 @@ async function open(browser: Browser, v: Viewport, theme: string, midi: Midi, la
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.setItem('music-theory-app', blob);
     sessionStorage.setItem('__seeded', '1');
-  }, JSON.stringify({ state: { themeMode: theme, language: lang, instrument: 'piano', lastView: 'explore', selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major' }, version: 6 }));
+  }, JSON.stringify({ state: { themeMode: theme, language: lang, instrument: 'piano', ...DRAWN_UP, selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major' }, version: 6 }));
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#root')).not.toBeEmpty();
@@ -123,8 +124,6 @@ async function openSettings(page: Page, lang: Lang) {
 async function closeSettings(page: Page) {
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('settings-sheet')).toHaveCount(0);
-  // A mouse left over a key would be the focus note (hover wins over the last note played).
-  await page.mouse.move(2, 2);
 }
 
 /** The dock bar and the instrument under it, measured. */
@@ -155,12 +154,7 @@ for (const v of VIEWPORTS) {
         await expect(page.getByTestId('midi-mark')).toBeVisible();
         // The mark changes neither the bar's height nor where the instrument sits.
         expect(await dockBoxes(page), `${combo}: the mark moves nothing`).toEqual(before);
-        // A key held: the read-out names it beside the mark.
-        await page.evaluate((b) => (window as unknown as { __midi: { send: (i: string, b: number[]) => void } }).__midi.send('kbd', b), noteOn(64));
-        await expect(page.locator('[data-piano-key][data-midi="64"]')).toHaveAttribute('aria-pressed', 'true');
-        await expect(page.getByTestId('dock-readout')).toContainText(/^E\b/);
         await check(page, v, combo, 'midi-dock-mark');
-        expect(await dockBoxes(page), `${combo}: a held key moves nothing`).toEqual(before);
         await context.close();
       }
       {
@@ -200,7 +194,6 @@ for (const lang of ['pt', 'es'] as const) {
         await expect(row.getByTestId('midi-status')).toHaveText(W[lang].connected);
         await check(page, v, combo, 'midi-settings-on-device');
         await closeSettings(page);
-        await page.evaluate((b) => (window as unknown as { __midi: { send: (i: string, b: number[]) => void } }).__midi.send('kbd', b), noteOn(64));
         await expect(page.getByTestId('midi-mark')).toBeVisible();
         await check(page, v, combo, 'midi-dock-mark');
         await context.close();

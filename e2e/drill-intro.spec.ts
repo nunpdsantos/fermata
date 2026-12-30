@@ -12,7 +12,6 @@ async function openFresh(page: Page) {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('__seeded')) return;
     localStorage.clear();
-    localStorage.setItem('fermatina.edition', 'classic-kept');
     localStorage.setItem('music-theory-app', JSON.stringify({ state: { lastView: 'drill', language: 'en' }, version: 6 }));
     sessionStorage.setItem('__seeded', '1');
   });
@@ -27,13 +26,15 @@ test('a fresh browser opens Drill on the intro; settings and back; Start begins;
   const intro = panel.getByTestId('drill-intro');
   await expect(intro).toBeVisible({ timeout: 15_000 });
   await expect(intro.getByRole('heading', { name: 'Quick questions on music facts' })).toBeVisible();
+  // It follows the lessons, and none is done yet: the topics are the learner's own choice.
+  await intro.getByRole('button', { name: 'Choose topics myself' }).click();
   await expect(intro.getByText('Key signatures')).toBeVisible();
   await expect(intro.getByText('A session is up to 24 questions. Your first one is shorter: just the new facts.')).toBeVisible();
   await expect(counter(page)).toHaveCount(0);
 
   // The settings link opens Drill's own settings; Back returns to the intro.
-  await intro.getByRole('button', { name: /Choose topics/ }).click();
-  await expect(panel.getByRole('heading', { name: 'Drill settings' })).toBeVisible();
+  await intro.getByRole('button', { name: 'Choose topics', exact: true }).click();
+  await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
   await panel.getByRole('button', { name: 'Back' }).click();
   await expect(intro).toBeVisible();
 

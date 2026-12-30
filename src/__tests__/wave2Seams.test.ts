@@ -29,12 +29,8 @@ import glossaryEs from '../i18n/glossary/es.json';
 const LOCALES = { en, pt, es } as const;
 
 describe('seam 2: one name for the Progression panel', () => {
-  it.each(Object.entries(LOCALES))('%s: the panel button, its heading and the closing card name it with the same word', (_lang, m) => {
-    const name = m.progression.open;
-    expect(m.progression.title).toBe(name);
-    expect({ en: 'Progression', pt: 'Progressão', es: 'Progresión' }[_lang as 'en' | 'pt' | 'es']).toBe(name);
-    // The chords track's closing card sends the learner to the panel by that name.
-    expect(m.tracks.chords.end.progression).toContain(name);
+  it.each(Object.entries(LOCALES))('%s: the chords track\'s closing card names it as Explore does', (lang, m) => {
+    expect(m.tracks.chords.end.progression).toContain({ en: 'Progressions', pt: 'Progressões', es: 'Progresiones' }[lang]);
   });
 });
 

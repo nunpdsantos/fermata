@@ -10,7 +10,7 @@ import type { ExportNote } from '../utils/backupFile';
 /**
  * The view/selection part of the main store — what the learner is LOOKING AT,
  * not what they have learned or chosen as a preference. "Reset view settings"
- * restores exactly these to their defaults. Learn progress
+ * restores exactly these to their defaults. theory lesson progress
  * ('music-theory-progress'), Drill memory ('fermata-drill-v1') and preferences
  * (instrument, tuning, colours, volume, theme, language, octave range) are
  * untouched. A persisted selection that crashes the render (audit W0-01: the
@@ -249,7 +249,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <Button variant="secondary" onClick={() => reloadPage()}>
                 {i18n.t('common.reload')}
               </Button>
-              {/* Destructive: erases the course, Learn progress and Drill memory. */}
+              {/* Destructive: erases the course, theory lesson progress and Drill memory. */}
               {this.state.asking ? (
                 <div role="alertdialog" aria-labelledby="reset-ask" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 8 }}>
                   <p id="reset-ask" style={{ fontSize: 14 }}>{i18n.t('error.resetAsk')}</p>

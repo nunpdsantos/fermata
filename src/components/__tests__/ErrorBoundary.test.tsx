@@ -1,7 +1,7 @@
 /**
  * Audit W0-01: when a persisted view setting (e.g. a scale that crashed the
  * render) brings the app down, the error screen's only way out used to be
- * "Reset app data", which also deletes all Learn progress and Drill memory.
+ * "Reset app data", which also deletes all theory lesson progress and Drill memory.
  * The first, primary action must now reset ONLY the view/selection state of
  * the main store and keep progress, drill data and preferences.
  */

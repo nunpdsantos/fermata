@@ -10,7 +10,6 @@ for (const size of [
     await context.addInitScript((save) => {
       if (sessionStorage.getItem('reading-seeded')) return;
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'drill', instrument: 'piano', guitarTuningId: 'drop-d', guitarScalePosition: 9, language: 'en' } }));
       localStorage.setItem('fermata-drill-v1', JSON.stringify(save));
       sessionStorage.setItem('reading-seeded', '1');
@@ -66,7 +65,6 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 844]]) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
     await context.addInitScript((save) => {
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'drill', language: 'en' } }));
       localStorage.setItem('fermata-drill-v1', JSON.stringify(save));
     }, readingSave());
@@ -82,7 +80,7 @@ for (const [width, height] of [[360, 640], [375, 667], [390, 844]]) {
     // The strings that say what was tapped and what was right are both in view.
     await expect(fret(page, 0, 5)).toBeInViewport({ ratio: 1 });
     await expect(fret(page, 3, 5)).toBeInViewport({ ratio: 1 });
-    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(height >= 740 ? 1 : 65);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(height >= 667 ? 3 : 32);
     await context.close();
   });
 }
@@ -94,7 +92,6 @@ for (const [width, height] of [[320, 740], [360, 800], [390, 844], [844, 390], [
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     await context.addInitScript((save) => {
       localStorage.clear();
-      localStorage.setItem('fermatina.edition', 'classic-kept');
       localStorage.setItem('music-theory-app', JSON.stringify({ version: 6, state: { lastView: 'drill', language: 'en' } }));
       localStorage.setItem('fermata-drill-v1', JSON.stringify(save));
     }, readingSave());

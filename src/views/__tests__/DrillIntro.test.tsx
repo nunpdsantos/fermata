@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 import { DrillView } from '../DrillView';
 import { useDrillStore, validatePersistedShape, DEFAULT_SETTINGS, DRILL_STORE_KEY } from '../../state/drillStore';
+import { useAppStore } from '../../state/store';
 import { generateDrillBank } from '../../core/utils/drillBank';
 import i18n from '../../i18n';
 
@@ -10,14 +11,17 @@ vi.mock('../../components/drill/answerAudio', () => ({ playAnswerAudio: vi.fn() 
 const intro = () => screen.queryByTestId('drill-intro');
 const counter = () => screen.queryByText(/^\d+ of \d+$/);
 
+/** Whoever knows some theory chooses their own topics (a newcomer's Quiz follows the lessons: DrillFollow.test.tsx). */
 beforeEach(() => {
   localStorage.clear();
   useDrillStore.getState().resetDrillData();
+  useAppStore.setState({ learnerProfile: 'theory' });
 });
 
 afterEach(async () => {
   cleanup();
   useDrillStore.getState().resetDrillData();
+  useAppStore.setState({ learnerProfile: null });
   localStorage.clear();
   await i18n.changeLanguage('en');
 });
@@ -79,10 +83,10 @@ describe('Drill first-visit intro (brief 2026-11-09)', () => {
     expect(counter()).not.toBeNull();
   });
 
-  it('the settings link opens the Drill settings; Back returns to the intro; a topic change shows in it', () => {
+  it('the settings link opens the Quiz settings; Back returns to the intro; a topic change shows in it', () => {
     render(<DrillView />);
     act(() => fireEvent.click(screen.getByRole('button', { name: /Choose topics/ })));
-    expect(screen.getByRole('heading', { name: 'Drill settings' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Quiz settings' })).toBeDefined();
     expect(useDrillStore.getState().activeSession).toBeNull();
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Intervals' })));
     act(() => fireEvent.click(screen.getByRole('radio', { name: '12' })));

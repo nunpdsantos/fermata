@@ -165,10 +165,6 @@ interface ScalePositionSelectorProps {
   /** Takes a row of its own below 1024 px (the dock's controls); false in
    *  the laptop dock bar and the full-neck view's header. */
   fullRow?: boolean;
-  /** The positions offered (default Open, I–XII). With a capo: Open (at the capo) and those above it. */
-  positions?: readonly number[];
-  /** A capo on this fret (0 = none): the Open position's title says it starts at the capo. */
-  capo?: number;
 }
 
 /**
@@ -176,19 +172,19 @@ interface ScalePositionSelectorProps {
  * announce themselves as tabs without behaving like tabs); on phones a
  * select. ‹ › step one position.
  */
-export function ScalePositionSelector({ position, onSelect, onStep, mobile = false, fullRow = true, positions = POSITION_NUMBERS, capo = 0 }: ScalePositionSelectorProps) {
+export function ScalePositionSelector({ position, onSelect, onStep, mobile = false, fullRow = true }: ScalePositionSelectorProps) {
   const { t } = useTranslation();
   const name = (n: number) => (n === OPEN_POSITION ? t('fretboard.open') : toRomanNumeral(n));
   // The numeral names the position; the fret is a plain number (review B2).
   // Position I gets its own line so it reads differently from Open (#4).
   const title = (n: number) =>
     n === OPEN_POSITION
-      ? capo > 0 ? t('capo.openPositionTitle', { fret: capo, from: capo + 1, to: capo + 4 }) : t('fretboard.openPositionTitle')
+      ? t('fretboard.openPositionTitle')
       : n === 1
         ? t('fretboard.positionOneTitle')
         : t('fretboard.positionTitle', { numeral: toRomanNumeral(n), fret: n });
-  const prevDisabled = position === positions[0];
-  const nextDisabled = position === positions[positions.length - 1];
+  const prevDisabled = position === POSITION_NUMBERS[0];
+  const nextDisabled = position === POSITION_NUMBERS[POSITION_NUMBERS.length - 1];
 
   const stepButton = (delta: 1 | -1) => {
     const disabled = delta === -1 ? prevDisabled : nextDisabled;
@@ -217,7 +213,7 @@ export function ScalePositionSelector({ position, onSelect, onStep, mobile = fal
           onChange={(e) => onSelect(e.target.value === 'all' ? 'all' : Number(e.target.value))}
           aria-label={t('fretboard.scalePosition')}
         >
-          {positions.map((n) => (
+          {POSITION_NUMBERS.map((n) => (
             <option key={n} value={n}>{name(n)}</option>
           ))}
           <option value="all">{t('fretboard.all')}</option>
@@ -232,7 +228,7 @@ export function ScalePositionSelector({ position, onSelect, onStep, mobile = fal
             value={position}
             onChange={onSelect}
             options={[
-              ...positions.map((n) => ({ value: n as number | 'all', label: name(n), title: title(n) })),
+              ...POSITION_NUMBERS.map((n) => ({ value: n as number | 'all', label: name(n), title: title(n) })),
               { value: 'all' as const, label: t('fretboard.all'), title: t('fretboard.allTitle') },
             ]}
           />
