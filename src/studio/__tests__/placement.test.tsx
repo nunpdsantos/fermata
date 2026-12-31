@@ -150,6 +150,18 @@ describe('find my level', () => {
     await click('Start in grade 1');
     expect(useLesson.getState().open).toBe('staff');
   });
+  it('keeps the grade that was chosen when the page is opened again', async () => {
+    const { unmount } = render(<Placement />);
+    await click(/^I read music/);
+    await click('Too hard');
+    await click(/^Grade 5/);
+    expect(heading()).toBe('You chose grade 5');
+    unmount();
+    render(<Placement />);
+    expect(heading()).toBe('You chose grade 5');
+    await click('Start in grade 5');
+    expect(LEVELS[useFront.getState().level].grade).toBe(5);
+  });
   it('is left by Back, a step at a time, with nothing saved', async () => {
     render(<Placement />);
     await click(/^I read music/);

@@ -115,7 +115,7 @@ const templates: ModuleTemplateConfig[] = [
     templates: [
       {
         type: 'chord_build',
-        promptTemplate: 'Build the diatonic seventh chord on {root} in C major. Use only white keys.',
+        promptTemplate: 'Build the diatonic seventh chord on {root} in C major. None of its notes has a sharp or a flat.',
         hintTemplate: 'Diatonic 7th chords in C major: Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. Build on {root} using only C major scale notes.',
         params: {
           roots: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],

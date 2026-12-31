@@ -435,7 +435,8 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
       await page.keyboard.press('Control+k');
       await chunkUrl; // asked for, and held
       await frames(page);
-      expect(await closedForThePiano(page), 'after Ctrl+K: asked for').toBe(false);
+      // From here a letter is kept for the search that is coming (release 54): the piano has none of it.
+      await page.keyboard.press('a');
       if (dev) expect(await storeOpen(page), 'after Ctrl+K: asked for (store)').toBe(true);
       await expect(dialogOf(page), 'its code held back: nothing drawn yet').toHaveCount(0);
       for (const [i, key] of keys.entries()) {
@@ -443,7 +444,8 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
         await frames(page);
         // Looked at after EACH key: two toggles would cancel out.
         const open = i % 2 === 1;
-        expect(await closedForThePiano(page), `after ${key} (key ${i + 2})`).toBe(!open);
+        if (open) await page.keyboard.press('a');
+        else expect(await closedForThePiano(page), `after ${key} (key ${i + 2})`).toBe(true);
         if (dev) expect(await storeOpen(page), `after ${key} (key ${i + 2}, store)`).toBe(open);
       }
       await expect(dialogOf(page)).toHaveCount(0);
@@ -453,6 +455,7 @@ test.describe('leftovers: Quick Search from the moment it is asked for', () => {
       if (opens) {
         await expect(dialogOf(page)).toBeVisible();
         await expect(dialogOf(page).locator('input')).toBeFocused();
+        await expect(dialogOf(page).locator('input'), 'what was typed since it was asked for, and nothing from before').toHaveValue('a');
         await page.keyboard.press('Escape');
         await expect(dialogOf(page)).toHaveCount(0);
         await expect(menuButton(page), 'Escape gives focus back').toBeFocused();

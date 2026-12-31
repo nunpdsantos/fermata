@@ -30,7 +30,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Já conheces as 12 alturas e como funciona a distância no teclado. A seguir vais aprender como se organiza o tempo na música — figuras rítmicas, pausas e compasso.',
-        tryThisLabel: 'Toca as 12 notas por ordem',
+        tryThisLabel: 'Ouve as 12 notas por ordem e, no fim, C outra vez',
         tryThisPrompt: 'Consegues nomear cada nota antes de a ouvir?',
       },
     },
@@ -95,7 +95,7 @@ const curriculumL1: CurriculumLevelOverlay = {
           instruction: 'Seleciona Guitarra em Explorar. Encontra o pequeno 8 debaixo da clave de sol e explica a diferença entre o E4 escrito e o E3 que soa.'
         },
         {
-          instruction: 'Na tua guitarra ou no braço da guitarra da aplicação (seleciona Guitarra em Explorar), aponta para ① e ⑥. Diz as suas alturas sonoras na afinação padrão e depois encontra ③.'
+          instruction: 'Na tua guitarra ou no braço da guitarra da aplicação (seleciona Guitarra em Explorar), aponta para ① e ⑥. Diz as suas alturas sonoras na afinação padrão e depois encontra ③. O braço da aplicação dá às cordas o nome das notas: os números descobre-los tu.'
         }
       ]
     },

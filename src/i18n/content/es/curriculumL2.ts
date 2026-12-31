@@ -48,8 +48,8 @@ const curriculumL2: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Ya comprendes el ritmo simple y el compuesto. La unidad final reúne el sistema completo de intervalos, los cuatro tipos de tríadas y la armonía diatónica.',
-        tryThisLabel: 'Siente el pulso en A mayor',
-        tryThisPrompt: 'Prueba a contar en grupos de 3 (compuesto) y después de 2 (simple).',
+        tryThisLabel: 'Dos tiempos por compás, tres corcheas en cada uno',
+        tryThisPrompt: 'Cuenta UNO dos tres, DOS dos tres. Después da palmadas en dos tiempos igual de regulares, con dos en cada uno: UNO y, DOS y.',
       },
     },
     u7: {

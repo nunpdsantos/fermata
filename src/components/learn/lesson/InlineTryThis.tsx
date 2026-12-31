@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, type ReactNode } from 'react';
+import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RhythmPattern } from '../../../core/types/exercise';
 import type { PitchedNote } from '../../../core/types/music';
@@ -51,6 +51,10 @@ interface InlineTryThisProps {
   descending?: boolean;
   /** A demonstration written out note by note (the concept's or task's `demo`, second audit M50–M56): played and drawn instead of the query's picture. */
   demo?: Demonstration;
+  /** A question for the ear: the notes stay hidden until they are asked for. */
+  covered?: boolean;
+  /** In a sheet that covers the instrument: nothing is shown on it from there. */
+  overInstrument?: boolean;
   /** The button that opens the rest of the explanation. */
   more?: ReactNode;
 }
@@ -71,7 +75,8 @@ function shownPitchClasses(picture: TryThisPicture): Set<number> | null {
  * Explore" keeps the old executor behaviour (jump to Explore with it
  * selected) for anyone who wants the full workbench.
  */
-export function InlineTryThis({ query, label, accent, rhythm, compact = false, prompt, clefs = false, eight = false, names = false, descending = false, demo, more }: InlineTryThisProps) {
+export function InlineTryThis({ query, label, accent, rhythm, compact = false, prompt, clefs = false, eight = false, names = false, descending = false, demo, covered = false, overInstrument = false, more }: InlineTryThisProps) {
+  const [uncovered, setUncovered] = useState(!covered);
   const { t } = useTranslation();
   const noteLabel = useNoteLabel();
   const instrument = useAppStore((s) => s.instrument);
@@ -154,12 +159,12 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
     }
   };
 
-  const explore = !rhythm && showsDemoNotes && (
+  const explore = !rhythm && uncovered && showsDemoNotes && (
     <Button variant="quiet" onClick={openInExplore}>
       {t('lesson.openInExplore')}
     </Button>
   );
-  const canShow = !rhythm && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
+  const canShow = !rhythm && uncovered && !overInstrument && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
   return (
     <>
     <div
@@ -185,10 +190,15 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
               {t(instrument === 'guitar' ? 'lesson.showOnGuitar' : 'lesson.showOnPiano')}
             </Button>
           )}
+          {!uncovered && (
+            <Button variant="secondary" onClick={() => setUncovered(true)}>
+              {t('lesson.showNotes')}
+            </Button>
+          )}
           {compact && explore}
         </div>
       </div>
-      {rhythm ? (
+      {!uncovered ? null : rhythm ? (
         <RhythmStaff pattern={rhythm} />
       ) : picture.kind === 'chords' ? (
         <div role="group" aria-label={t('tracks.chordList.label')} className="flex flex-wrap gap-2 min-w-0" data-testid="try-this-chords">

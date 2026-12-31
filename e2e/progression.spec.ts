@@ -168,7 +168,8 @@ test('a link never replaces the learner\'s own progression silently: it is offer
   await page.goto('/?key=G&scale=major&prog=G,D,Em,C&bpm=96');
   const offer = page.getByTestId('progression-offer');
   await expect(offer).toBeVisible({ timeout: 15_000 });
-  expect(await chipTexts(page)).toEqual(['AII', 'EVI']);
+  // Their own chords, in the key they were in: the link's comes with its chords.
+  expect(await chipTexts(page)).toEqual(['AVI', 'EIII']);
   await shot(page, 'progression-offer-laptop-en');
   await offer.getByRole('button', { name: 'Use these' }).click();
   expect(await chipTexts(page)).toEqual(['GI', 'DV', 'Emvi', 'CIV']);

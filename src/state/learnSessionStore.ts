@@ -55,6 +55,13 @@ export interface RunItem {
 }
 
 /** Everything the focused check needs to continue exactly where it was. */
+/** A wrong first try; `at` is its place among a question's own choices, the same in every language (added in release 54). */
+export interface Tried {
+  value: string;
+  words: string;
+  at?: number;
+}
+
 export interface RunSnapshot {
   /** Exercise ids in the order they are asked. */
   order: string[];
@@ -65,7 +72,7 @@ export interface RunSnapshot {
   /** Pitch classes currently selected on a build question. */
   selectedNotes: number[];
   /** Wrong first tries of the current question (struck through). */
-  tried: { value: string; words: string }[];
+  tried: Tried[];
   /** The current question's first miss, in words ('' for a build answer), or null. */
   missed: string | null;
   /** The current question is over (its verdict is showing). */
@@ -133,7 +140,7 @@ export function isValidRun(v: unknown, finished = false): v is RunSnapshot {
   if (!Array.isArray(v.scores) || !v.scores.every(isScore) || v.scores.length > v.order.length) return false;
   if (!Array.isArray(v.items) || !v.items.every((i) => isObj(i) && isStr(i.id) && isStrArr(i.answers) && isScore(i.score) && isStr(i.answer))) return false;
   if (v.attempt !== 1 && v.attempt !== 2) return false;
-  if (!Array.isArray(v.tried) || !v.tried.every((x) => isObj(x) && isStr(x.value) && isStr(x.words))) return false;
+  if (!Array.isArray(v.tried) || !v.tried.every((x) => isObj(x) && isStr(x.value) && isStr(x.words) && (x.at === undefined || Number.isInteger(x.at)))) return false;
   if (!(v.missed === null || isStr(v.missed))) return false;
   const f = v.final;
   if (!(f === null || (isObj(f) && isScore(f.score) && typeof f.correct === 'boolean' && isStr(f.explanation) && isStr(f.expected)))) return false;
@@ -252,7 +259,7 @@ export function identitiesOf(exercises: readonly ExerciseDefinition[]): Record<s
 }
 
 /** The labels a question's options carry as their values (multiple choice; ear chord / scale / progression). */
-function labelledChoices(ex: ExerciseDefinition): { label: string; correct: boolean }[] | null {
+export function labelledChoices(ex: ExerciseDefinition): { label: string; correct: boolean }[] | null {
   const c = ex.config;
   if (c.type === 'multiple_choice') return c.choices;
   if (c.type === 'ear_training' && c.mode !== 'melody' && c.choices) return c.choices;
@@ -264,7 +271,9 @@ function labelledChoices(ex: ExerciseDefinition): { label: string; correct: bool
  * questions an option's value is its label in the run's language: a wording
  * fix can leave a saved value naming no option, or another one. So a tried
  * value counts only while it is, word for word, an option that is still
- * wrong. Otherwise that question cannot be paired with certainty:
+ * wrong; or, where its place among the choices was saved, while the choice
+ * there is still wrong (the run goes on in another language, and the miss with
+ * it). Otherwise that question cannot be paired with certainty:
  *  - its verdict showing: the verdict stays (the score is recorded and the
  *    exercise is the same), the unpaired option is simply not struck through;
  *  - mid-retry: the question starts again from its first try — no score was
@@ -277,6 +286,13 @@ export function pairTriedOptions(run: RunSnapshot, current: ExerciseDefinition):
   if (!choices || run.tried.length === 0) return run;
   const wrong = new Set(choices.filter((c) => !c.correct).map((c) => c.label));
   if (run.tried.every((x) => wrong.has(x.value))) return run;
+  const there = run.tried.map((x) => {
+    const now = x.at === undefined || wrong.has(x.value) ? undefined : choices[x.at];
+    return now && !now.correct ? { ...x, value: now.label, ...(!run.final && { words: now.label }) } : x;
+  });
+  if (there.every((x) => wrong.has(x.value))) {
+    return { ...run, tried: there, missed: run.missed && !run.final ? there[there.length - 1].words : run.missed };
+  }
   if (run.final) return { ...run, tried: run.tried.map((x) => (wrong.has(x.value) ? x : { ...x, value: '' })) };
   return { ...run, attempt: 1, tried: [], missed: null, selectedNotes: [] };
 }

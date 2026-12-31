@@ -16,8 +16,8 @@ const curriculumL9: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Já consegues ouvir altura, direção, intervalos e consonância vs. dissonância. Agora vais treinar os teus ouvidos para reconhecer escalas inteiras, qualidades de acordes e passagens musicais completas.',
-        tryThisLabel: 'Ouve C menor — sombrio e estável',
-        tryThisPrompt: 'Consegues perceber que é menor antes de olhar para as notas?',
+        tryThisLabel: 'Ouve uma tríade construída sobre C',
+        tryThisPrompt: 'É maior ou menor? Decide e só depois vê as notas.',
       },
     },
     u31: {
@@ -32,8 +32,8 @@ const curriculumL9: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Os teus ouvidos já conseguem descodificar escalas e acordes apenas pelo som. As competências finais são o ditado, a leitura à primeira vista e a audição contextual — ligando os teus ouvidos à compreensão musical completa.',
-        tryThisLabel: 'Ouve o meio-diminuto — sombrio e cheio de anseio',
-        tryThisPrompt: 'Consegues distingui-lo de um acorde de 7.ª menor de ouvido?',
+        tryThisLabel: 'Ouve dois acordes sobre C: um de 7.ª menor e um meio-diminuto',
+        tryThisPrompt: 'Qual soa primeiro? Decide e só depois vê as notas.',
       },
     },
     u32: {

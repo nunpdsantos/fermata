@@ -24,8 +24,8 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
 
   // L1U1: Notation and Pitch
   'l1u1m1': [
-    { song: 'Für Elise', artist: 'Ludwig van Beethoven', context: 'Written primarily in the treble clef, making it a classic first piece for reading staff notation.' },
     { song: 'Ode to Joy', artist: 'Ludwig van Beethoven', context: 'Uses stepwise motion in a narrow range — ideal for practising note reading on the treble staff.' },
+    { song: 'Für Elise', artist: 'Ludwig van Beethoven', context: 'Its tune is written in the treble clef. One for later: its opening is played in Grade 4.' },
   ],
   'l1u1m2': [
     { song: 'Clair de Lune', artist: 'Claude Debussy', context: 'The left hand frequently ventures into ledger lines below the bass clef, demonstrating extended range across the grand staff.' },
@@ -78,7 +78,7 @@ const SONG_REFERENCES: Record<string, SongReference[]> = {
   ],
   'l2u4m2': [
     { song: 'Twinkle Twinkle Little Star', artist: 'Traditional', context: 'Melody moves 1–1–5–5–6–6–5, clearly outlining tonic, dominant, and submediant scale degrees.' },
-    { song: 'Happy Birthday', artist: 'Traditional', context: 'Contains prominent 5th (dominant) and 1st (tonic) scale degree motion — a natural example of functional degrees.' },
+    { song: 'Happy Birthday', artist: 'Patty and Mildred Hill', context: 'Contains prominent 5th (dominant) and 1st (tonic) scale degree motion — a natural example of functional degrees.' },
   ],
 
   // L2U5: Minor Scales and Key Relationships

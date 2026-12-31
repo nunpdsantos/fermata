@@ -154,6 +154,12 @@ export function HearIt({ player, done }: StepProps) {
       }),
     [],
   );
+  // Unplugged or turned off, and on again: it may be another one, so it is heard anew.
+  const [was, setWas] = useState(on);
+  if (was !== on) {
+    setWas(on);
+    if (on) setHeard([]);
+  }
   const got = heard.length > 0;
   useEffect(() => {
     if (got || none) done();

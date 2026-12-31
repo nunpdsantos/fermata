@@ -91,7 +91,7 @@ const overlay: TemplateLevelOverlay = {
     {
       // chord_build
       promptTemplate:
-        'Construye el acorde de séptima diatónico sobre {root} en C mayor. Usa solo teclas blancas.',
+        'Construye el acorde de séptima diatónico sobre {root} en C mayor. Ninguna de sus notas tiene sostenido ni bemol.',
       hintTemplate:
         'Acordes de 7.ª diatónicos en C mayor: Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. Construye sobre {root} usando solo notas de la escala de C mayor.',
     },

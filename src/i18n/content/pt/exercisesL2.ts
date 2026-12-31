@@ -92,7 +92,7 @@ const overlay: ExerciseLevelOverlay = {
   // ---- l2u5m1: Menor Natural ----
 
   l2u5m1e1: {
-    prompt: 'Constrói a escala de A menor natural. Seleciona as 7 notas. Esta escala usa apenas teclas brancas.',
+    prompt: 'Constrói a escala de A menor natural. Seleciona as 7 notas. Nenhuma tem sustenido nem bemol.',
     hint: 'A escala de A menor natural: A, B, C, D, E, F, G. O padrão de intervalos é T-mT-T-T-mT-T-T. Sem sustenidos nem bemóis.',
   },
   l2u5m1e2: {

@@ -45,13 +45,18 @@ export default function Placement() {
   const [seed, setSeed] = useState(() => from?.seed ?? fresh());
   /** The line that ended it was left by its slips, and not with "Too hard". */
   const [missed, setMissed] = useState(!!from?.missed);
+  const [picked, pick] = useState<Grade | null>(from?.picked ?? null);
   const way = player.piano ? 'piano' : 'guitar';
   // Opened again, it goes on from the line it was at.
   useEffect(
-    () => placeAt({ grade, read, seed, way, slips: missedIn(way, grade, seed), ...(missed && { missed }) }),
-    [way, grade, read, seed, missed],
+    () =>
+      placeAt({
+        ...{ grade, read, seed, way, slips: missedIn(way, grade, seed) },
+        ...(missed && { missed }),
+        ...(picked && { picked }),
+      }),
+    [way, grade, read, seed, missed, picked],
   );
-  const [picked, pick] = useState<Grade | null>(null);
   const [done, setDone] = useState(false);
   /** Notes missed in the line that is on. */
   const slips = useRef({ of: '', n: 0 });

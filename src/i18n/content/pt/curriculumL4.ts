@@ -15,7 +15,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Já compreendes todos os tipos de notas estranhas ao acorde e consegues resolver a sétima da dominante em todas as inversões. A seguir vais explorar a paleta completa de acordes de sétima diatónicos, classificar acordes por função harmónica e descobrir como as sequências criam movimento harmónico direcionado.',
-        tryThisLabel: 'Toca G7 e resolve para C maior',
+        tryThisLabel: 'Ouve G7 a resolver em C maior',
         tryThisPrompt: 'Consegues nomear as duas notas de tendência e para onde resolve cada uma?',
       },
     },

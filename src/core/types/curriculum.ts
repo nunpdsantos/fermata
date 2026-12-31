@@ -103,6 +103,12 @@ export interface CurriculumMilestone {
   tryThisQuery: string;
   tryThisLabel: string;
   tryThisPrompt: string;
+  /** Heard and drawn instead of the query's picture: what one chord or one scale cannot say. */
+  tryThisDemo?: import('./demonstration').Demonstration;
+  /** A rhythm, played as clicks, instead of the query's picture. */
+  tryThisRhythm?: import('./exercise').RhythmPattern;
+  /** A question for the ear: the notes stay hidden until they are asked for. */
+  tryThisCovered?: true;
 }
 
 /** Curriculum completion content for Unit 5 */

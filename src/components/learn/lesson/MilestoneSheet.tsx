@@ -30,7 +30,17 @@ export function MilestoneSheet({ unit, accent, onClose }: { unit: CurriculumUnit
           </ul>
         </section>
         {ms.bridgeText && <p className="text-body" style={{ color: 'var(--text-muted)' }}>{ms.bridgeText}</p>}
-        <InlineTryThis query={ms.tryThisQuery} label={ms.tryThisLabel} prompt={ms.tryThisPrompt} accent={accent} compact />
+        <InlineTryThis
+          query={ms.tryThisQuery}
+          label={ms.tryThisLabel}
+          prompt={ms.tryThisPrompt}
+          demo={ms.tryThisDemo}
+          rhythm={ms.tryThisRhythm}
+          covered={ms.tryThisCovered}
+          accent={accent}
+          compact
+          overInstrument
+        />
       </div>
     </Sheet>
   );

@@ -492,7 +492,7 @@ const guitarNotation: CurriculumUnit = {
         },
         {
           id: 'l1u33m1t2',
-          instruction: 'On your guitar or the app fretboard (select Guitar in Explore), point to ① and ⑥. Say their sounding pitches in standard tuning, then find ③.'
+          instruction: 'On your guitar or the app fretboard (select Guitar in Explore), point to ① and ⑥. Say their sounding pitches in standard tuning, then find ③. The app fretboard names its strings by letter, so the numbers are yours to work out.'
         }
       ],
       id: 'l1u33m1',
@@ -1280,7 +1280,7 @@ export const L1_UNITS: CurriculumUnit[] = [
       bridgeText:
         "You know the 12 pitches and how distance works on the keyboard. Next you'll learn how time is organised in music — note values, rests, and metre.",
       tryThisQuery: 'C chromatic scale',
-      tryThisLabel: 'Play all 12 notes in order',
+      tryThisLabel: 'Hear the 12 notes in order, then C again',
       tryThisPrompt: 'Can you name every note before hearing it?',
     },
   },

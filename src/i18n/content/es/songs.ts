@@ -19,8 +19,8 @@ const overlay: SongOverlay = {
   // ---- L1U1: Notación y Altura ----
 
   'l1u1m1': [
-    'Escrita predominantemente en la clave de sol, lo que la convierte en una pieza clásica de iniciación a la lectura en el pentagrama.',
     'Utiliza movimiento por grados conjuntos en un registro estrecho — ideal para practicar la lectura de notas en la clave de sol.',
+    'La melodía se escribe en la clave de sol. Es para más adelante: su comienzo se toca en el Grado 4.',
   ],
   'l1u1m2': [
     'La mano izquierda se aventura frecuentemente por las líneas adicionales por debajo de la clave de fa, demostrando la extensión del registro en el sistema de pentagramas.',

@@ -12,9 +12,9 @@ import type { SkillId } from '../studio/practice/skills';
 export const LESSON_LINES: Record<'tune' | Exclude<LessonId, 'key'>, Said> = {
   // Grade 1 · Hear and play
   tune: [
-    'Play the first line of “Ode to Joy” by following the green key.',
-    'Toca a primeira linha da «Ode à Alegria» seguindo a tecla verde.',
-    'Toca la primera línea del «Himno de la alegría» siguiendo la tecla verde.',
+    'Play the first line of “Ode to Joy” by following the green key, or the green dot on the guitar.',
+    'Toca a primeira linha da «Ode à Alegria» seguindo a tecla verde, ou o ponto verde na guitarra.',
+    'Toca la primera línea del «Himno de la alegría» siguiendo la tecla verde, o el punto verde en la guitarra.',
   ],
   high: ['Hear two notes and say which one is higher.', 'Ouve duas notas e diz qual é a mais aguda.', 'Oye dos notas y di cuál es la más aguda.'],
   beat: ['Tap a drum and keep the beat even.', 'Bate num tambor e mantém a pulsação certa.', 'Marca en un tambor y mantén el pulso igual.'],

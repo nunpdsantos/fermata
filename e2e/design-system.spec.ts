@@ -1391,11 +1391,16 @@ async function chordWords(page: Page, v: Viewport, combo: string) {
   await sheet.getByRole('button', { name: IDENTIFY }).click();
   await expect(sheet.getByTestId('builder-readout')).toBeVisible();
   const strip = sheet.locator('[aria-pressed]');
-  await strip.nth(7).click();
+  /** The builder opens on the chord that is shown (release 54): the notes that are wanted, and no other. */
+  const press = async (...notes: number[]) => {
+    for (let n = 0; n < 12; n++) {
+      const on = (await strip.nth(n).getAttribute('aria-pressed')) === 'true';
+      if (on !== notes.includes(n)) await strip.nth(n).click();
+    }
+  };
   // The longest plain texts: PT's and ES's minor chord at the 220 cap (the seat's decision 6).
-  for (const [entry, third, other] of [['majorChord', 4, 3], ['minorChord', 3, 4]] as const) {
-    if (entry === 'minorChord') await strip.nth(other).click();
-    await strip.nth(third).click();
+  for (const [entry, third] of [['majorChord', 4], ['minorChord', 3]] as const) {
+    await press(0, third, 7);
     await sheet.locator(`.term[data-term="${entry}"]`).click();
     const words = page.getByTestId(isSheet(v) ? 'glossary-sheet' : 'glossary-popover');
     await expect(words.locator(`[data-entry="${entry}"]`)).toBeVisible();

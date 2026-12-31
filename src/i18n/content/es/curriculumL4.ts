@@ -15,7 +15,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Ya comprendes todos los tipos de notas extrañas al acorde y puedes resolver la séptima de dominante en todas las inversiones. A continuación explorarás la paleta completa de acordes de séptima diatónicos, clasificarás acordes por función armónica y descubrirás cómo las secuencias crean movimiento armónico dirigido.',
-        tryThisLabel: 'Toca G7 y resuelve a C mayor',
+        tryThisLabel: 'Escucha cómo G7 resuelve en C mayor',
         tryThisPrompt: '¿Puedes nombrar las dos notas de tendencia y adónde resuelve cada una?',
       },
     },

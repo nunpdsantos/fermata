@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { placeKey, placeOf } from '../../components/drill/placeKey';
 import { MODULE_INDEX } from '../../data/moduleIndex';
 import { SCALE_TO_MODULE } from '../../data/scaleToModule';
@@ -17,6 +17,15 @@ describe('what an exercise asks', () => {
     expect(seedOf('ear.down')).not.toBe(first);
     drawAgain();
     expect(seedOf('ear.up')).not.toBe(first);
+  });
+  it('is the same after a reload', async () => {
+    const first = seedOf('ear.up');
+    vi.resetModules();
+    const again = await import('../practice/seeds');
+    expect(again.seedOf('ear.up')).toBe(first);
+    again.drawAgain();
+    vi.resetModules();
+    expect((await import('../practice/seeds')).seedOf('ear.up')).not.toBe(first);
   });
 });
 

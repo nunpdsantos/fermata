@@ -1002,7 +1002,14 @@ export const L4_UNITS: CurriculumUnit[] = [
       bridgeText:
         'You now understand all non-chord tone types and can resolve the dominant seventh in every inversion. Next you will explore the full palette of diatonic seventh chords, classify chords by harmonic function, and discover how sequences create directed harmonic motion.',
       tryThisQuery: 'G7',
-      tryThisLabel: 'Play G7 and resolve to C major',
+      tryThisDemo: demonstration('l4 u12 milestone', {
+        tempo: 72, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [chord('h', ['B4', 'D5', 'F5']), chord('h', ['C5', 'E5'])] },
+          { staff: 'bass', events: [note('h', 'G3'), note('h', 'C3')] },
+        ],
+      }),
+      tryThisLabel: 'Hear G7 resolve to C major',
       tryThisPrompt: 'Can you name the two tendency tones and where each one resolves?',
     },
   },

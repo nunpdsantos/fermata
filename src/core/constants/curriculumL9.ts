@@ -1035,8 +1035,9 @@ export const L9_UNITS: CurriculumUnit[] = [
       bridgeText:
         'You can hear pitch, direction, intervals, and consonance vs. dissonance. Now you\u2019ll train your ears to recognise entire scales, chord qualities, and complete musical passages.',
       tryThisQuery: 'Cm',
-      tryThisLabel: 'Hear C minor — dark and grounded',
-      tryThisPrompt: 'Can you tell it is minor before looking at the notes?',
+      tryThisCovered: true,
+      tryThisLabel: 'Hear a triad built on C',
+      tryThisPrompt: 'Is it major or minor? Decide, then look at the notes.',
     },
   },
   {
@@ -1056,8 +1057,13 @@ export const L9_UNITS: CurriculumUnit[] = [
       bridgeText:
         'Your ears can now decode scales and chords by sound alone. The final skills are dictation, sight singing, and contextual listening — connecting your ears to full musical comprehension.',
       tryThisQuery: 'Cm7b5',
-      tryThisLabel: 'Hear half-diminished — dark and yearning',
-      tryThisPrompt: 'Can you distinguish this from a minor 7th chord by ear?',
+      tryThisDemo: demonstration('l9 u31 milestone', {
+        tempo: 60, time: '4/4',
+        voices: [{ staff: 'treble', events: [chord('h', ['C4', 'Eb4', 'Gb4', 'Bb4']), chord('h', ['C4', 'Eb4', 'G4', 'Bb4'])] }],
+      }),
+      tryThisCovered: true,
+      tryThisLabel: 'Hear two chords on C: a minor 7th and a half-diminished',
+      tryThisPrompt: 'Which one comes first? Decide, then look at the notes.',
     },
   },
   {

@@ -93,8 +93,19 @@ describe('the microphone switch in a check answered on the instrument', () => {
     expect(mic.contexts).toHaveLength(0);
   });
 
-  it('the answer submitted (locked): the "notes are added to your answer" line goes, since none would be; the switch stays, in a polite region that was there before', async () => {
+  it('the answer submitted (locked): the switch goes with the question while it is off, and stays where it is on', async () => {
     const { rerender } = render(ui());
+    rerender(ui(true));
+    expect(screen.queryByRole('button', { name: 'Microphone' })).toBeNull();
+    rerender(ui());
+    await turnOn();
+    rerender(ui(true));
+    expect(toggle().getAttribute('data-state')).toBe('on');
+  });
+
+  it('the answer submitted (locked), with it on: the "notes are added to your answer" line goes, since none would be; the switch stays, in a polite region that was there before', async () => {
+    const { rerender } = render(ui());
+    await turnOn();
     expect(screen.getByTestId('mic-lines').getAttribute('aria-live')).toBe('polite');
     expect(screen.getByText('With the microphone on, the notes you play are added to your answer.')).toBeTruthy();
     rerender(ui(true));

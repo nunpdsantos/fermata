@@ -311,6 +311,15 @@ describe('the current question\'s tried option is paired by its words, or that q
     expect(isValidLearnSession({ screen: null, check: r?.check })).toBe(true);
   });
 
+  it('gone on with in another language, a miss is still a miss: its option is struck there, and the second try is the last', () => {
+    const run: RunSnapshot = { ...ptCheck(serve(PT)).run, tried: [{ value: 'Clave de fá', words: 'Clave de fá', at: 1 }], missed: 'Clave de fá' };
+    const inEnglish = reword(PT[0], PT[0].prompt, ['Treble clef', 'Bass clef', 'Alto clef']);
+    expect(pairTriedOptions(run, inEnglish)).toMatchObject({ attempt: 2, tried: [{ value: 'Bass clef', words: 'Bass clef', at: 1 }], missed: 'Bass clef' });
+    // Where that place holds the right answer now, nothing can be paired.
+    const moved = reword(PT[0], PT[0].prompt, ['Treble clef', 'Bass clef', 'Alto clef']);
+    expect(pairTriedOptions({ ...run, tried: [{ ...run.tried[0], at: 0 }] }, moved)).toMatchObject({ attempt: 1, tried: [] });
+  });
+
   it('values that never depend on wording (a build\'s notes) are left alone', () => {
     const run: RunSnapshot = { ...ptCheck(serve(PT)).run, index: 2, scores: [1, 1], items: [{ id: 'l1u1m1e2', answers: ['Cinco'], score: 1 as const, answer: 'Cinco' }, { id: 'l1u1m1e1', answers: ['Clave de sol'], score: 1 as const, answer: 'Clave de sol' }], tried: [{ value: 'C D G', words: 'C D G' }], missed: '', selectedNotes: [0, 4] };
     expect(pairTriedOptions(run, PT[2])).toBe(run);

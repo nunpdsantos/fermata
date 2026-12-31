@@ -181,15 +181,20 @@ interface Placed {
   slips?: number;
   /** The answer came from its last slip, and not from "Too hard". */
   missed?: boolean;
+  /** The grade chosen in place of the one that was found. */
+  picked?: Grade;
 }
 export const placedAt = (): Placed | null => {
   try {
-    const { grade, read, seed, way, slips, missed } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
+    const { grade, read, seed, way, slips, missed, picked } = JSON.parse(
+      sessionStorage.getItem(PLACING_KEY)!,
+    );
     const upTo = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= GRADES.length;
     return {
       grade: upTo(grade) ? grade : 0,
       read: upTo(read) ? read : null,
       ...(missed === true && { missed }),
+      ...(!!picked && upTo(picked) && { picked }),
       ...(Number.isInteger(seed) && { seed, way: String(way), slips: Number.isInteger(slips) ? slips : 0 }),
     };
   } catch {

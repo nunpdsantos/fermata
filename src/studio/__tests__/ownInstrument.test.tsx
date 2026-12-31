@@ -94,6 +94,12 @@ describe('a real instrument', () => {
     // Pulled out: it no longer counts, and the way on is said.
     cable('on');
     expect(heading()).toBe('Plug in your keyboard');
+    // Another one in its place has not been heard yet.
+    cable('on', 'Other keys');
+    expect(heading()).toBe('Now play any note');
+    expect(all('.ft-heard [data-on]')).toEqual([]);
+    await heard(62);
+    expect(heading()).toBe('✓It heard D');
   });
   it('is asked for once: without a guitar to tune, there is none to hear', async () => {
     useAppStore.setState({ instrument: 'guitar' });
