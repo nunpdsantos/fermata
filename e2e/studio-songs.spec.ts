@@ -88,7 +88,7 @@ test('a song is read once its lesson is done, played, played in time, and wears 
   const { page, look, low } = v;
   await page.locator('.ft-more').getByRole('button', { name: SONGS.en }).click();
   await expect(page.locator('h1.ft-question')).toHaveText('Pick a song');
-  await expect(page.locator('.ft-tally')).toHaveText(`0 / ${ALL}`);
+  await expect(page.locator('.ft-tally')).toHaveText(`0 of ${ALL} played`);
   await expect(page.locator('.ft-levels button')).toHaveCount(SHELVES[0]);
   // Those whose lesson is still to come say which it is.
   await expect(page.locator('.ft-levels button small').filter({ hasText: 'Lesson: ' })).toHaveCount(SHELVES[0] - 5);

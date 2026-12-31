@@ -24,7 +24,10 @@ for (const [lang, w, h, how] of [
     await look('the first line');
     await page.locator('.ft-foot [data-skip]').click();
     await look('the level');
+    // Back is to the question (release 54), and from there to where it was asked.
     await page.goBack();
+    await expect(page.locator('.ft-ways')).toBeVisible();
+    await page.locator('.ft-foot button').first().click();
     await page.evaluate(() => {
       const at = Object.fromEntries(['high', 'beat', 'long', 'names', 'ear'].map((id) => [id, { step: 0, runs: 1, done: true }]));
       localStorage.setItem('fermatina.studio.lesson.v1', JSON.stringify({ open: null, at }));
