@@ -60,9 +60,8 @@ for (const view of ['phone', 'laptop'] as const) {
         await page.getByTestId('studio-title').click();
         const sheet = page.getByTestId('studio-sheet');
         await sheet.getByRole('button', { name: TEXT[lang].build }).click();
-        const strip = sheet.locator('[aria-pressed]');
+        // It opens on the chord that is shown, C major (release 54).
         await expect(sheet.getByTestId('builder-readout')).toBeVisible();
-        for (const step of [4, 7]) await strip.nth(step).click();
         const word = sheet.locator('.term[data-term="majorChord"]');
         await expect(word).toHaveCSS('text-decoration-style', 'dotted');
         await word.scrollIntoViewIfNeeded();
