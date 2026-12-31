@@ -386,13 +386,15 @@ test('a lesson is found by its name: Back goes to the list, then home', async ({
   await context.close();
 });
 
-test('the older lessons are in Explore, at the one left open', async ({ browser }) => {
+test('the older lessons are in Explore, the one left open first', async ({ browser }) => {
   const { context, page } = await returning(browser, USED, '/?lesson=l1u1m1');
   const name = (await page.locator('#learn-panel h1').first().textContent())!;
   await page.locator('#tab-home').click();
   await step(page, 'home');
   await more(page, 'Explore').click();
   await exploreDoor(page, 'theory').click();
+  await expect(page.getByTestId('continue-learning')).toContainText(name);
+  await page.getByTestId('continue-learning').click();
   await expect(page.locator('#learn-panel h1').first()).toHaveText(name);
   await context.close();
 });

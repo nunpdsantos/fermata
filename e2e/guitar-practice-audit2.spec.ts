@@ -180,9 +180,9 @@ test('M41: B major (p+a) i m i names the barré and its strings, printed and spo
     await expect(current(sheet)).toContainText('p · B · Fretting hand 1 · string 5 fret 2 · Partial barré');
     await expect(current(sheet)).toContainText('a · F♯ · Fretting hand 1 · string 1 fret 2 · Partial barré');
     await expect(sheet.getByTestId('practice-barre')).toHaveText('Barré: finger 1 across strings 1 to 5, fret 2');
-    await expect(sheet.locator('.practice-event').first()).toHaveAttribute('aria-label', 'Step 1: B + F#. Barré: finger 1 across strings 1 to 5, fret 2');
+    await expect(sheet.locator('.practice-event').first()).toHaveAttribute('aria-label', 'Step 1: B + F#. p, Fretting hand 1, string 5 fret 2. a, Fretting hand 1, string 1 fret 2. Barré: finger 1 across strings 1 to 5, fret 2');
     // Step 2 plucks string 3 at fret 4: the index stays down, so the line and the step's name stay; its note has no barré word.
-    await expect(sheet.locator('.practice-event').nth(1)).toHaveAttribute('aria-label', 'Step 2: B. Barré: finger 1 across strings 1 to 5, fret 2');
+    await expect(sheet.locator('.practice-event').nth(1)).toHaveAttribute('aria-label', /^Step 2: B\. i, .*string 3 fret 4\. Barré: finger 1 across strings 1 to 5, fret 2$/);
     await next(sheet).click();
     await expect(sheet.getByTestId('practice-barre')).toHaveText('Barré: finger 1 across strings 1 to 5, fret 2');
     await expect(current(sheet)).toContainText(/i · B · Fretting hand \d · string 3 fret 4/);
