@@ -47,7 +47,7 @@ const SHOTS = process.env.TRACKS_SHOTS ? '_review/shots' : null;
 const SHOT_SIZES = ['phone', 'landscape', 'laptop'];
 
 const W = {
-  en: { start: 'Start the check', submit: 'Submit', build: 'Check Answer', cont: 'Continue', lesson5: 'Three Notes Make a Chord' },
+  en: { start: 'Start the check', submit: 'Submit', build: 'Check answer', cont: 'Continue', lesson5: 'Three Notes Make a Chord' },
   pt: { start: 'Começar a verificação', submit: 'Enviar', build: 'Verificar resposta', cont: 'Continuar', lesson5: 'Três notas fazem um acorde' },
   es: { start: 'Empezar la comprobación', submit: 'Enviar', build: 'Comprobar respuesta', cont: 'Continuar', lesson5: 'Tres notas forman un acorde' },
 } as const;

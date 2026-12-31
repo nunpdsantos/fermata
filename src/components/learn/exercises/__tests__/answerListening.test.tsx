@@ -101,7 +101,7 @@ describe('one microphone session for the whole check', () => {
     expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
     await playCEG();
     expect(chips()).toEqual(['C', 'E', 'G']);
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     expect(screen.getByTestId('check-pips').querySelector('i:nth-child(1)')?.getAttribute('data-score')).toBe('1');
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
@@ -128,7 +128,7 @@ describe('one microphone session for the whole check', () => {
 
     // The check over: off the moment it finishes (before the result screen replaces the runner), no track.
     expect(useMic.getState().check).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(live()).toBe(0);
     expect(mic.contexts.every((c) => c.state === 'closed')).toBe(true);
@@ -142,7 +142,7 @@ describe('one microphone session for the whole check', () => {
     mount();
     await turnOn();
     await playCEG();
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(toggle());
     expect(live()).toBe(0);
@@ -170,7 +170,7 @@ describe('one microphone session for the whole check', () => {
     mount();
     await turnOn();
     await playCEG();
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
     act(() => {
@@ -211,7 +211,7 @@ describe('a check whose questions answered on the instrument are all scale_build
       await wait(250);
     }
     expect(chips()).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     // The screen-answered question: the switch, pressed, is still there to turn it off.
     expect(screen.getByText('Which statement is true?')).toBeTruthy();

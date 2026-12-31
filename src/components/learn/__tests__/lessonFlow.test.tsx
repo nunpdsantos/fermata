@@ -113,7 +113,7 @@ describe('the lesson: sections, Try This in place, the check one tap away', () =
     expect(screen.getAllByTestId('inline-try-this')).toHaveLength(MOD.concepts.length);
     expect(screen.getAllByRole('button', { name: 'Show on the piano' }).length).toBeGreaterThan(0);
     fireEvent.click(within(rail).getByRole('button', { name: /^Check/ }));
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(Element.prototype.scrollTo).toHaveBeenCalled();
   });
 
   it('phone: the rail folds into "1 / n  Section ▾" with Check beside it', () => {

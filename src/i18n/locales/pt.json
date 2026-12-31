@@ -432,7 +432,8 @@
       "byHeartTotal_other": "{{count}} factos de cor",
       "dueToday_one": "{{count}} para hoje",
       "dueToday_other": "{{count}} para hoje",
-      "counts": "{{byHeart}} de cor · {{total}} no total"
+      "counts": "{{byHeart}} de cor · {{total}} no total",
+      "countsBegun": "{{byHeart}} de cor · {{begun}} em curso · {{total}} no total"
     },
     "sprint": {
       "timeLeft": "{{seconds}}s",
@@ -486,6 +487,7 @@
     "feedback": {
       "correct": "Correto",
       "wrong": "Não é bem isso",
+      "itIs": " — é ",
       "nearMiss": "Mesmo som, escrita errada — a grafia correta aqui é {{expected}}",
       "continue": "Continuar",
       "learnMore": "Aprender sobre isto"
@@ -721,8 +723,8 @@
     "openInExplore": "Abrir em Explorar",
     "tryOnInstrument": "Experimenta no instrumento",
     "ready": "Pronto para te testares?",
-    "readyMeta_one": "{{count}} pergunta · cerca de {{minutes}} min · uma dica antes de qualquer resposta ser mostrada",
-    "readyMeta_other": "{{count}} perguntas · cerca de {{minutes}} min · uma dica antes de qualquer resposta ser mostrada",
+    "readyMeta_one": "{{count}} pergunta · cerca de {{minutes}} min",
+    "readyMeta_other": "{{count}} perguntas · cerca de {{minutes}} min",
     "startCheck": "Começar a verificação",
     "checkPassed": "Verificação concluída com sucesso",
     "checkAgain": "Fazer a verificação de novo",
@@ -756,7 +758,7 @@
     "passedMark": "Passaste — a nota mínima é {{score}} em {{total}}.",
     "nothingLost": "Nada se perde — tenta as que falhaste.",
     "scoring": "Certa à primeira vale 1; certa à segunda, ½.",
-    "practiceScore": "{{right}} de {{total}} certas",
+    "practiceScore": "Certas: {{right}} de {{total}}",
     "practiceNote": "As respostas de prática não contam para a nota. Quando estiveres pronto, faz a verificação toda de novo para passar.",
     "lookAgain": "O que rever",
     "questionN": "P{{n}}",
@@ -879,6 +881,7 @@
     "ready": "Já podes abrir a ligação: {{target}}",
     "open": "Abrir",
     "unreadable": "Não foi possível ler esta ligação, por isso a Fermatina abriu como de costume.",
+    "partMissing": "Essa parte da lição não foi encontrada.",
     "loadError": "Não foi possível abrir a ligação.",
     "target": {
       "chord": "o acorde {{chord}}",

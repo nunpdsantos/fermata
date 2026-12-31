@@ -24,14 +24,16 @@ interface DrillInputProps {
   item: DrillItem;
   phase: 'answering' | 'feedback';
   onAnswer: (payload: AnswerPayload) => void;
+  /** What was chosen before the page was opened again on its verdict. */
+  picked?: string | null;
 }
 
-export function DrillInput({ item, phase, onAnswer }: DrillInputProps) {
+export function DrillInput({ item, phase, onAnswer, picked: before = null }: DrillInputProps) {
   const disabled = phase === 'feedback';
   // The choice the learner tapped, so feedback can mark it (audit W7-07).
   // The parent keys this component per presentation, so it starts empty for
-  // every question.
-  const [picked, setPicked] = useState<string | null>(null);
+  // every new question.
+  const [picked, setPicked] = useState<string | null>(before);
   const { t, i18n } = useTranslation();
   const lang = toContentLanguage(i18n.language);
   const names = useNoteNames();

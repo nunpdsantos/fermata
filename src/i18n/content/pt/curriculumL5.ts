@@ -44,7 +44,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         skillsSummary: [
           'Analisar formas binárias, ternárias e de canção com rótulos de letras',
           'Identificar as estruturas de forma sonata, rondó e tema com variações',
-          'Traçar linhas de notas-guia (3.as e 7.as) ao longo de progressões de acordes para uma condução de vozes suave',
+          'Traçar linhas de notas-guia (3.ªs e 7.ªs) ao longo de progressões de acordes para uma condução de vozes suave',
         ],
         bridgeText: '',
         tryThisLabel: 'Começa a traçar as notas-guia de um ii–V–I',
@@ -165,7 +165,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Totalmente diminuto vs. meio-diminuto',
           explanation:
-            'Decide o acorde para onde vais: totalmente diminuto antes de menor, qualquer dos dois antes de maior. vii°7/X (sétima totalmente diminuta) é o mais intenso dos dois, e a escolha entre eles depende do acorde a ser tonicizado e não do modo da tonalidade de partida: alvos menores recebem o vii°7/X totalmente diminuto, enquanto alvos maiores podem ser abordados tanto por vii°7/X como pelo mais suave viiø7/X — acordes secundários totalmente diminutos também são comuns em tonalidades maiores. Todos os intervalos do vii°7 são terceiras menores, tornando o acorde simétrico — qualquer nota pode funcionar como fundamental. Essa simetria permite a reinterpretação enarmónica, o que se torna importante para modulações distantes no Nível 6.',
+            'Decide o acorde para onde vais: totalmente diminuto antes de menor, qualquer dos dois antes de maior. vii°7/X (sétima totalmente diminuta) é o mais intenso dos dois, e a escolha entre eles depende do acorde a ser tonicizado e não do modo da tonalidade de partida: alvos menores recebem o vii°7/X totalmente diminuto, enquanto alvos maiores podem ser abordados tanto por vii°7/X como pelo mais suave viiø7/X — acordes secundários totalmente diminutos também são comuns em tonalidades maiores. vii°7 constrói-se com terças menores, umas em cima das outras, e da sua nota mais aguda até à fundamental seguinte soa mais uma. Isso torna o acorde simétrico — qualquer nota pode funcionar como fundamental. Essa simetria permite a reinterpretação enarmónica, o que se torna importante para modulações distantes no Nível 6.',
           tryThisLabel: 'Ouve C#dim7 → Dm e depois o mais suave F#m7b5 → G',
         },
         {
@@ -644,9 +644,9 @@ const curriculumL5: CurriculumLevelOverlay = {
     // ── U17 M4: Guide Tone Lines ───────────────────────────────────────────
     l5u17m4: {
       title: 'Linhas de notas-guia',
-      subtitle: 'Traçar 3.as e 7.as ao longo de progressões',
+      subtitle: 'Traçar 3.ªs e 7.ªs ao longo de progressões',
       objectives: [
-        'Definir notas-guia como as 3.as e 7.as dos acordes',
+        'Definir notas-guia como as 3.ªs e 7.ªs dos acordes',
         'Traçar linhas de notas-guia ao longo de progressões',
         'Usar a condução de vozes por notas-guia como ferramenta de composição',
       ],
@@ -660,13 +660,13 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Traçar linhas de notas-guia através de ii–V–I',
           explanation:
-            'Quando traças as 3.as e 7.as ao longo de uma progressão ii–V–I em C maior, formam linhas de condução de vozes suaves. Dm7: 3.ª = F, 7.ª = C. G7: 3.ª = B, 7.ª = F. Cmaj7: 3.ª = E, 7.ª = B. A 7.ª de cada acorde torna-se a 3.ª do seguinte (C, 7.ª de Dm7, desce para B, 3.ª de G7; F, 7.ª de G7, desce para E, 3.ª de Cmaj7). Para improvisadores, visar as notas-guia garante que acertas nas notas essenciais do acorde. Para arranjadores, as linhas de notas-guia são o esqueleto das partes de vozes internas.',
+            'Quando traças as 3.ªs e 7.ªs ao longo de uma progressão ii–V–I em C maior, formam linhas de condução de vozes suaves. Dm7: 3.ª = F, 7.ª = C. G7: 3.ª = B, 7.ª = F. Cmaj7: 3.ª = E, 7.ª = B. A 7.ª de cada acorde torna-se a 3.ª do seguinte (C, 7.ª de Dm7, desce para B, 3.ª de G7; F, 7.ª de G7, desce para E, 3.ª de Cmaj7). Para improvisadores, visar as notas-guia garante que acertas nas notas essenciais do acorde. Para arranjadores, as linhas de notas-guia são o esqueleto das partes de vozes internas.',
           tryThisLabel: 'Ouve F–C, F–B e E–B sobre D, G e C: move-se uma nota de cada vez',
         },
         {
           title: 'Notas-guia como ferramenta de composição e improvisação',
           explanation:
-            'A condução de vozes por notas-guia é a abordagem Berklee para escrita suave de vozes internas. Para compor um arranjo, começa com notas do baixo (fundamentais ou inversões) e notas-guia (3.as e 7.as), depois preenche com notas de cor (5.as, extensões, alterações) à volta desse esqueleto. Para improvisação, tocar apenas as notas-guia de uma progressão de acordes delineia a harmonia com máxima eficiência — um baixista a cobrir fundamentais mais um pianista a tocar 3.as e 7.as dá o quadro harmónico completo. A consciência das notas-guia transforma escolhas de notas aleatórias em linhas direcionadas e harmonicamente conectadas.',
+            'A condução de vozes por notas-guia é a abordagem Berklee para escrita suave de vozes internas. Para compor um arranjo, começa com notas do baixo (fundamentais ou inversões) e notas-guia (3.ªs e 7.ªs), depois preenche com notas de cor (5.ªs, extensões, alterações) à volta desse esqueleto. Para improvisação, tocar apenas as notas-guia de uma progressão de acordes delineia a harmonia com máxima eficiência — um baixista a cobrir fundamentais mais um pianista a tocar 3.ªs e 7.ªs dá o quadro harmónico completo. A consciência das notas-guia transforma escolhas de notas aleatórias em linhas direcionadas e harmonicamente conectadas.',
           tryThisLabel: 'Ouve Dm7 → G7 → Cmaj7 e procura o C que desce para B lá dentro',
         },
       ],

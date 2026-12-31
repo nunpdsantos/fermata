@@ -158,8 +158,8 @@ export function Instrument({
   hold?: readonly [number, number];
   /** The note to play next. */
   target?: number;
-  /** And the finger for it. */
-  finger?: string;
+  /** And the finger for it; of a chord put down whole, for each of its notes. */
+  finger?: string | ((n: number) => string | undefined);
   /** How the last note played went. */
   mark?: Mark;
   /** The black keys, from C, that are named after the note above. */

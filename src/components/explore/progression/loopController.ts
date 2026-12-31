@@ -7,7 +7,8 @@
  *
  * It stops on ■, when the panel closes (`closeProgressionPanel`, also the
  * tour), when the view changes, when the page is hidden, when the learner
- * changes Explore's key or scale or the list of chords, and when any other
+ * changes Explore's key or scale, the list of chords, the instrument, its
+ * tuning or capo, and when any other
  * playback cancels the scheduled audio. While it plays it is work in
  * progress (`services/workInProgress.ts`): an update waits.
  */
@@ -94,6 +95,8 @@ export function startLoop(chords: readonly Chord[], bpm: number, beats: number, 
     if (state.view !== prev.view) stopLoop('closed');
     else if (state.selectedKey !== prev.selectedKey || state.selectedScale !== prev.selectedScale) stopLoop('changed');
     else if (state.progression?.chords !== prev.progression?.chords) stopLoop('changed');
+    // The shapes it plays are of the instrument it began on.
+    else if (state.instrument !== prev.instrument || state.guitarTuningId !== prev.guitarTuningId || state.capoFret !== prev.capoFret) stopLoop('changed');
   });
   const unregisterStop = registerLoopStop(() => stopLoop('closed'));
   const unregisterWork = registerWorkInProgress('progression', () => loop.playing);

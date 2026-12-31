@@ -11,12 +11,13 @@ import { usePhrases } from './usePhrases';
 interface Props extends StepProps {
   song: OwnSong;
   ask?: string;
-  copy?: string;
+  /** Said after the names of the chords. */
+  after?: string;
   won: string;
   wonCopy?: ReactNode;
 }
 /** Each chord of a song once, note by note, with its fingers. */
-export function InHand({ song, ask, copy, ...props }: Props) {
+export function InHand({ song, ask, after = '', ...props }: Props) {
   const { w } = useWords();
   const { name, piano } = useChords(props.player);
   const { tune, under, on } = song.once[piano ? 'piano' : 'guitar'];
@@ -26,7 +27,7 @@ export function InHand({ song, ask, copy, ...props }: Props) {
       {...tune}
       label={w('In your hand', 'Na tua mão', 'En tu mano')}
       ask={ask ?? w('The chords, note by note', 'Os acordes, nota a nota', 'Los acordes, nota a nota')}
-      copy={copy ?? song.chords.map(name).join(' · ')}
+      copy={song.chords.map(name).join(' · ') + after}
       fingers={{ under, on }}
       guided
       known
@@ -36,7 +37,7 @@ export function InHand({ song, ask, copy, ...props }: Props) {
   );
 }
 /** All of them with the beat, while the song goes on above. */
-export function UnderSong({ song, ...props }: Props) {
+export function UnderSong({ song, ...props }: Omit<Props, 'after'> & { copy?: string }) {
   const { octave, home, piano } = useChords(props.player);
   const say = usePhrases();
   const { tune, under, on } = song.whole[piano ? 'piano' : 'guitar'];

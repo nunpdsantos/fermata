@@ -189,6 +189,7 @@ function oneInstrument(text: string): boolean {
 /** Tasks that name one instrument and may stay so, each with its reason. */
 const ONE_INSTRUMENT_ALLOWED: Readonly<Record<string, string>> = {
   l1u33m2t1: 'a lesson of the guitar-only unit, and the task says "On your guitar" (an open string stopped by fingers 1 to 4): accepted by the seat, 18 November 2026',
+  l1u33m3t1: 'a lesson of the guitar-only unit: a position is a place on the neck, and the task names the button that shows it',
   l1u33m3t2: 'reading the barre marks aloud: no instrument is played',
   l9u32m5t3: 'the orchestra\'s strings, not the guitar',
 };

@@ -374,7 +374,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas afirmações sobre o cantus firmus e a primeira espécie (1:1) é verdadeira?',
       hintTemplate:
-        'Cantus firmus: 8–12 semibreves, da tónica à tónica, sobretudo por grau conjunto, um só ponto culminante. Primeira espécie: só consonâncias (1P, 3.as, 5P, 6.as, 8P); começa em 1P ou 8P, ou em 5P apenas quando o contraponto está acima do cantus; termina em 1P ou 8P alcançado por grau conjunto.',
+        'Cantus firmus: 8–12 semibreves, da tónica à tónica, sobretudo por grau conjunto, um só ponto culminante. Primeira espécie: só consonâncias (1P, 3.ªs, 5P, 6.ªs, 8P); começa em 1P ou 8P, ou em 5P apenas quando o contraponto está acima do cantus; termina em 1P ou 8P alcançado por grau conjunto.',
       choiceSets: [
         [
           'Um cantus firmus começa e termina na tónica e move-se sobretudo por grau conjunto',
@@ -383,10 +383,10 @@ const overlay: TemplateLevelOverlay = {
           'Um cantus firmus repete notas com frequência e tem vários pontos culminantes diferentes',
         ],
         [
-          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 3.as, 5.as perfeitas, 6.as e oitavas',
-          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 3.as, 4.as, 5.as perfeitas, 6.as e oitavas',
-          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 5.as perfeitas e oitavas',
-          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 2.as, 4.as, 6.as e oitavas',
+          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 3.ªs, 5.ªs perfeitas, 6.ªs e oitavas',
+          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 3.ªs, 4.ªs, 5.ªs perfeitas, 6.ªs e oitavas',
+          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 5.ªs perfeitas e oitavas',
+          'A primeira espécie permite apenas estes intervalos acima do baixo: uníssonos, 2.ªs, 4.ªs, 6.ªs e oitavas',
         ],
         [
           "Começa com uma consonância perfeita e termina num uníssono ou oitava",
@@ -522,10 +522,10 @@ const overlay: TemplateLevelOverlay = {
           'Trocar C4–E4 à oitava dá E4–D5',
         ],
         [
-          'À oitava, evitam-se as 5.as porque se tornam 4.as dissonantes',
-          'À oitava, evitam-se as 3.as porque se tornam 6.as dissonantes',
-          'À oitava, preferem-se as 5.as porque continuam 5.as perfeitas',
-          'À oitava, evitam-se as 6.as porque se tornam 2.as dissonantes',
+          'À oitava, evitam-se as 5.ªs porque se tornam 4.ªs dissonantes',
+          'À oitava, evitam-se as 3.ªs porque se tornam 6.ªs dissonantes',
+          'À oitava, preferem-se as 5.ªs porque continuam 5.ªs perfeitas',
+          'À oitava, evitam-se as 6.ªs porque se tornam 2.ªs dissonantes',
         ],
         [
       "À décima, uma 3.ª torna-se uma oitava e uma 6.ª torna-se uma 5.ª",

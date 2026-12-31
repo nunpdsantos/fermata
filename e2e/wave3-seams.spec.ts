@@ -170,7 +170,7 @@ async function answerOnScreen(page: Page, key: Key) {
         await k.click({ position: { x: box.width / 2, y: box.height * 0.8 } });
       }
     }
-    await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.waitForTimeout(250);
@@ -232,7 +232,7 @@ test.describe('1. the microphone answers a check', () => {
     }
     await turnOnCheckMic(page);
     await expect.poll(async () => (await chips(page)).sort(), { timeout: 20_000 }).toEqual(['C', 'E', 'G']);
-    await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click();
     const cur = Number((await position(page)).split('/')[0]);
     await expect(page.getByTestId('check-pips').locator(`i:nth-child(${cur})`)).toHaveAttribute('data-score', '1');
     if (dev) {
@@ -356,7 +356,7 @@ test.describe('3. one microphone session for the whole check', () => {
     await checkUntil(page, 'l1u3m4', key, (p) => p === C_MAJOR_L1);
     await turnOnCheckMic(page);
     await expect.poll(async () => (await chips(page)).sort(), { timeout: 20_000 }).toEqual(['C', 'E', 'G']);
-    await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click();
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     // Every later question: still listening, through the first stream.
     for (let i = 0; i < 3 && (await page.getByTestId('check-position').count()); i++) {
@@ -912,7 +912,7 @@ test.describe('10. a newcomer on a phone answers a sound-first check by playing'
     await checkUntil(page, 'l1u34m5', key, (p) => p === want);
     await turnOnCheckMic(page);
     await expect.poll(async () => (await chips(page)).sort(), { timeout: 20_000 }).toEqual(['C', 'E', 'G']);
-    await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click();
     const cur = Number((await position(page)).split('/')[0]);
     await expect(page.getByTestId('check-pips').locator(`i:nth-child(${cur})`)).toHaveAttribute('data-score', '1');
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -1058,7 +1058,7 @@ test.describe('11. nothing heard or played is recorded, stored or sent', () => {
     if (how === 'microphone') {
       await turnOnCheckMic(page);
       await expect.poll(async () => { const c = await chips(page); return ['C', 'E', 'G'].every((n) => c.includes(n)); }, { timeout: 20_000 }).toBe(true);
-      await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+      await page.getByRole('button', { name: 'Check answer', exact: true }).click();
     } else {
       const key = answerKey('l1u3m4');
       const pcs = key.build.get(await prompt(page))!;
@@ -1069,7 +1069,7 @@ test.describe('11. nothing heard or played is recorded, stored or sent', () => {
         const box = (await k.boundingBox())!;
         await k.click({ position: { x: box.width / 2, y: box.height * 0.8 } });
       }
-      await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+      await page.getByRole('button', { name: 'Check answer', exact: true }).click();
     }
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'Exit the check' }).click();

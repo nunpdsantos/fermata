@@ -80,20 +80,20 @@ describe('making the link', () => {
   });
   it('with the panel open: prog with readable commas, bpm, and the capo when one is on (no chord)', () => {
     const progression = { chords: ['G', 'D', 'Em', 'F#m7'], bpm: 96, beats: 4 as const };
-    expect(buildShareSearch(exploreLinkValues(state(), { progression, capo: 3 }))).toBe('?key=C&scale=major&inst=guitar&prog=G,D,Em,F%23m7&bpm=96&capo=3');
-    expect(buildShareSearch(exploreLinkValues(state(), { progression, capo: 0 }))).toBe('?key=C&scale=major&inst=guitar&prog=G,D,Em,F%23m7&bpm=96');
+    expect(buildShareSearch(exploreLinkValues(state(), { progression, capo: 3 }))).toBe('?key=C&scale=major&inst=guitar&prog=G,D,Em,F%23m7&bpm=96&beats=4&capo=3');
+    expect(buildShareSearch(exploreLinkValues(state(), { progression, capo: 0 }))).toBe('?key=C&scale=major&inst=guitar&prog=G,D,Em,F%23m7&bpm=96&beats=4');
   });
   it('exploreLinkUrl reads the open panel, the saved progression and the capo', () => {
     useAppStore.getState().setProgression({ chords: ['A', 'E'], bpm: 70, beats: 2 });
     setCapoFret(2);
     expect(exploreLinkUrl('https://x.test')).toBe('https://x.test/?key=C&scale=major&inst=guitar');
     openProgressionPanel();
-    expect(exploreLinkUrl('https://x.test')).toBe('https://x.test/?key=C&scale=major&inst=guitar&prog=A,E&bpm=70&capo=2');
+    expect(exploreLinkUrl('https://x.test')).toBe('https://x.test/?key=C&scale=major&inst=guitar&prog=A,E&bpm=70&beats=2&capo=2');
   });
   it('the link it makes reads back as the same progression', () => {
     const progression = { chords: ['Bb', 'F/A', 'Gm7', 'Eb', 'C7(#5)'], bpm: 132, beats: 2 as const };
     const url = new URL(`https://x.test/${buildShareSearch(exploreLinkValues(state(), { progression, capo: 1 }))}`);
-    expect(link(url.search)).toMatchObject({ prog: progression.chords, bpm: 132, capo: 1 });
+    expect(link(url.search)).toMatchObject({ prog: progression.chords, bpm: 132, beats: 2, capo: 1 });
   });
 });
 

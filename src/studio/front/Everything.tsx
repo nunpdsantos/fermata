@@ -2,10 +2,12 @@ import { useRef } from 'react';
 import { openTuner } from '../../components/tuner/tunerRequest';
 import { useAppStore } from '../../state/store';
 import { requestMetronome } from '../../state/metronomeRequest';
-import { openSubject } from '../actions';
+import { openLibrary, openSubject } from '../actions';
 import { openExplore, setStudio, subjects, type Subject } from '../session';
 import { leaveExplore } from '../ways';
 import { useWords } from '../words';
+import { Voice } from '../lesson/parts';
+import { usePlayer } from '../lesson/usePlayer';
 import { useSpot } from './useSpot';
 import './front.css';
 
@@ -16,6 +18,7 @@ import './front.css';
  */
 export default function Everything() {
   const { w, t, labels } = useWords();
+  const player = usePlayer();
   const frame = useRef<HTMLDivElement>(null);
   useSpot('explore', frame);
   const about: Record<Subject, string> = {
@@ -76,7 +79,7 @@ export default function Everything() {
         [
           w('Theory', 'Teoria', 'Teoría'),
           w('The why, in short lessons', 'O porquê, em aulas curtas', 'El porqué, en lecciones cortas'),
-          () => setView('learn'),
+          openLibrary,
         ],
         [
           'Quiz',
@@ -123,6 +126,7 @@ export default function Everything() {
           <span aria-hidden="true">‹</span> {w('Back', 'Voltar', 'Atrás')}
         </button>
       </nav>
+      <Voice player={player} />
     </div>
   );
 }

@@ -32,10 +32,17 @@ const ledgers = (at: number) => [
 ];
 
 /** The curve from a note to the same one going on, on the side away from the stems. */
-export function Tie({ from, to, y }: { from: Placed; to: Placed; y: (space: number) => number }) {
-  const [a, b] = [middle(from) + 2, middle(to) - 2];
-  const way = from.up && to.up ? 1 : -1;
-  const at = y(from.at) + way * 7;
+export const Tie = ({ from, to, y }: { from: Placed; to: Placed; y: (space: number) => number }) => (
+  <Bow a={middle(from) + 2} b={middle(to) - 2} at={y(from.at)} way={from.up && to.up ? 1 : -1} />
+);
+/** Its half at the edge of a line: into the line, from the one before, or out of it, to the next. */
+export function HalfTie({ note, out, y }: { note: Placed; out?: boolean; y: (space: number) => number }) {
+  const [a, b] = out ? [middle(note) + 2, middle(note) + HALF] : [middle(note) - HALF, middle(note) - 2];
+  return <Bow a={a} b={b} at={y(note.at)} way={note.up ? 1 : -1} />;
+}
+const HALF = 24;
+function Bow({ a, b, at: head, way }: { a: number; b: number; at: number; way: 1 | -1 }) {
+  const at = head + way * 7;
   const deep = way * Math.min(9, 4 + (b - a) / 12);
   const mid = (a + b) / 2;
   return (

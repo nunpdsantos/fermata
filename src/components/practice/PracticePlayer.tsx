@@ -219,7 +219,8 @@ export function PracticePlayer({ route, root, scale, tuning, editable = true }: 
           }}
           onClick={() => select(i)} data-guide={event.notes.some((n) => n.shift?.kind === 'guide') || undefined}
           title={event.notes.map(guideText).filter(Boolean).join(' ')}
-          aria-label={[t('practice.event', { number: i + 1, notes: event.notes.map((n) => noteToString(n.note)).join(' + ') }), ...event.notes.map(guideText),
+          aria-label={[t('practice.event', { number: i + 1, notes: event.notes.map((n) => noteToString(n.note)).join(' + ') }),
+            ...event.notes.map((n, j) => `${event.rh[j]}, ${t('practice.finger', { finger: fingerFor(i, n) })}, ${t('explore.readout.stringFret', { string: 6 - n.stringIndex, fret: n.fret })}`), ...event.notes.map(guideText),
             ...barreCues(route, i, fingerFor).map(barreLine)].filter(Boolean).join('. ')}>
           <span className="text-caption">{event.rh.join('+')}</span>
           <span>{event.notes.map((n) => withGlyphs(n.note)).join('+')}</span>

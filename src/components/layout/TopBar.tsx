@@ -93,6 +93,8 @@ export function TopBar() {
   /** The theory lessons or the Quiz: as they were left, or their first screen when they are the ones on screen. */
   const openView = (v: 'learn' | 'drill') => {
     if (view === v) void import('../../state/appHistory').then((h) => h.openFirst(v));
+    // The lessons' own name is their list, which offers the one that was open.
+    else if (v === 'learn') void import('../../studio/actions').then((a) => a.openLibrary(), () => setView(v));
     else setView(v);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);

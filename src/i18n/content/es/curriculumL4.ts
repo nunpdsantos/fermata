@@ -205,7 +205,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'Notas de tendencia del V7',
           explanation:
-            'El acorde de séptima de dominante contiene dos notas de tendencia que crean su poderosa atracción gravitacional hacia la tónica. La sensible (la 3.ª de V7) resuelve por semitono ascendente hacia la tónica. La 7.ª del acorde resuelve por grado conjunto descendente hacia la 3.ª de I. Juntas, estas dos voces forman un tritono que contrae hacia una consonancia imperfecta (una 3.ª o 6.ª), generando el impulso armónico más fuerte en la música tonal.',
+            'El acorde de séptima de dominante contiene dos notas de tendencia que crean su poderosa atracción gravitacional hacia la tónica. La sensible (la 3.ª de V7) resuelve por semitono ascendente hacia la tónica. La 7.ª del acorde resuelve por grado conjunto descendente hacia la 3.ª de I. Juntas, estas dos voces forman un tritono. Escrito como 5.ª disminuida (B–F), se cierra en una 3.ª (C–E); invertido, como 4.ª aumentada (F–B), se abre a una 6.ª (E–C). De un modo u otro, genera el impulso armónico más fuerte en la música tonal.',
           tryThisLabel: 'Escucha G7 → C: B sube a C y F baja a E',
         },
         {
@@ -389,25 +389,25 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'El viiø7 semidisminuido',
           explanation:
             'El viiø7 en tonalidades mayores funciona como un V7 sin fundamental — sus notas son la 3.ª, 5.ª, 7.ª y 9.ª de V. En C mayor, Bø7 contiene B-D-F-A, que son las cuatro notas superiores de G9 (G-B-D-F-A con la fundamental G eliminada). Resuelve a I con la misma lógica de notas de tendencia: B sube a C, F baja a E. La cualidad semidisminuida es menos tensa que la totalmente disminuida, confiriéndole una atracción dominante más suave.',
-          tryThisLabel: 'Escucha Bm7b5 → C: tira hacia casa como un G7 sin la fundamental',
+          tryThisLabel: 'Escucha Bm7b5 → C: tira hacia casa como un G9 sin la fundamental',
         },
         {
           title: 'El vii°7 totalmente disminuido',
           explanation:
-            'El vii°7 en tonalidades menores se construye a partir del 7.º grado elevado de la escala menor armónica. Las cuatro notas son todas notas de tendencia que tiran hacia la resolución, convirtiéndolo en el más tenso de todos los acordes de séptima diatónicos. En A menor, G#dim7 contiene G#-B-D-F — cada nota quiere moverse por grado conjunto. El acorde de séptima disminuida divide la octava en 3.as menores iguales, confiriéndole una cualidad simétrica e inquieta.',
+            'El vii°7 en tonalidades menores se construye a partir del 7.º grado elevado de la escala menor armónica. Las cuatro notas son todas notas de tendencia que tiran hacia la resolución, convirtiéndolo en el más tenso de todos los acordes de séptima diatónicos. En A menor, G#dim7 contiene G#-B-D-F — cada nota quiere moverse por grado conjunto. El acorde de séptima disminuida divide la octava en 3.ªs menores iguales, confiriéndole una cualidad simétrica e inquieta.',
           tryThisLabel: 'Escucha Bdim7 → Cm: una fuerte atracción hacia casa en menor',
         },
         {
           title: 'Flexibilidad enarmónica',
           explanation:
-            'Como el acorde de séptima disminuida divide la octava en cuatro 3.as menores iguales, cualquiera de sus cuatro notas puede ser renombrada como fundamental. G#dim7, Bdim7, Ddim7 y Fdim7 contienen todos las mismas alturas (enarmónicamente). Esto convierte al acorde de séptima disminuida en un poderoso acorde pivote para la modulación — un solo acorde puede resolver a cuatro tonalidades diferentes. Esta flexibilidad enarmónica se vuelve central en la modulación cromática del Nivel 6.',
+            'Como el acorde de séptima disminuida divide la octava en cuatro 3.ªs menores iguales, cualquiera de sus cuatro notas puede ser renombrada como fundamental. G#dim7, Bdim7, Ddim7 y Fdim7 contienen todos las mismas alturas (enarmónicamente). Esto convierte al acorde de séptima disminuida en un poderoso acorde pivote para la modulación — un solo acorde puede resolver a cuatro tonalidades diferentes. Esta flexibilidad enarmónica se vuelve central en la modulación cromática del Nivel 6.',
           tryThisLabel: 'Escucha las mismas cuatro notas dos veces: Bdim7 va a Cm, G#dim7 a Am',
         },
       ],
       tasks: [
         {
           instruction:
-            'Pulsa "Bm7b5" (B séptima semidisminuido) — esto es viiø7 en C mayor. Sus notas B-D-F-A son las mismas que G9 sin la fundamental G. Resuelve a C mayor con B subiendo a C y F bajando a E',
+            'Pulsa "Bm7b5" (el acorde semidisminuido de B) — esto es viiø7 en C mayor. Sus notas B-D-F-A son las mismas que G9 sin la fundamental G. Resuelve a C mayor con B subiendo a C y F bajando a E',
         },
         {
           instruction:
@@ -487,7 +487,7 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'La secuencia de quintas descendentes',
           explanation:
             'La secuencia más frecuente puede pasar por los siete acordes de la tonalidad. Las fundamentales descienden por quintas: I-IV-vii°-iii-vi-ii-V-I. Cada acorde resuelve al siguiente como si fuera un movimiento V-I local. El ciclo completo regresa a la tonalidad inicial. Cualquier subconjunto funciona como progresión utilizable: vi-ii-V-I es un fragmento de quintas descendentes usado constantemente en la música tonal. Añadir acordes de séptima hace la conducción de voces aún más suave porque la 7.ª de cada acorde resuelve por grado conjunto al acorde siguiente.',
-          tryThisLabel: 'Escucha C → F → Bdim → Em → Am → Dm → G → C: cada fundamental baja una 5.ª',
+          tryThisLabel: 'Escucha C → F → Bdim → Em → Am → Dm → G → C: cada fundamental baja una 5.ª o, lo que da la misma nota, sube una 4.ª',
         },
         {
           title: 'Segundas ascendentes y terceras descendentes',

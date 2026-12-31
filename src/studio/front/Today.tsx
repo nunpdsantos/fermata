@@ -52,6 +52,7 @@ export function Today() {
   const all = lessonsIn(grade).every(done) && !practice && !(concert && !up && rows.length);
   const part = concert && PART[concert];
   const ending = [...SONGS, ...DUETS].find((s) => s.id === concert)?.name;
+  const name = !ending ? '' : typeof ending === 'string' ? ending : w(...ending);
   /** The way in for those who play: how far that lesson was left. */
   const { step, runs, done: played } = places.key;
   const carry = w('Carry on', 'Continuar', 'Continuar');
@@ -95,9 +96,17 @@ export function Today() {
           <p className="ft-overline">
             {won && (
               <span className="ft-won">
-                <i aria-hidden="true">✓</i> {won}
+                {!won.some && <i aria-hidden="true">✓ </i>}
+                {won.name}
+                {won.some && ` · ${won.some}`}
                 <span className="sr-only">
-                  {w('. That is done. Next: ', '. Está feito. A seguir: ', '. Ya está. Ahora: ')}
+                  {won.some
+                    ? w(
+                        '. The rest is still to play. Next: ',
+                        '. O resto ainda está por tocar. A seguir: ',
+                        '. El resto está aún por tocar. Ahora: ',
+                      )
+                    : w('. That is done. Next: ', '. Está feito. A seguir: ', '. Ya está. Ahora: ')}
                 </span>
               </span>
             )}
@@ -140,8 +149,9 @@ export function Today() {
             {ending ? (
               <>
                 {w('You ended it with ', 'Acabaste-o com ', 'Lo has terminado con ')}
-                <cite>{typeof ending === 'string' ? ending : w(...ending)}</cite>
-                {part && ', ' + w(...part)}.
+                <cite>{name}</cite>
+                {part && ', ' + w(...part)}
+                {(part || !/[?!.]$/.test(name)) && '.'}
               </>
             ) : (
               w(

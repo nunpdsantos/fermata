@@ -1,6 +1,6 @@
 {
   "title": "Practicar en la guitarra",
-  "keyOfPiece": "Tonalidad de la pieza: {{key}}",
+  "keyOfPiece": "Tonalidad: {{key}}",
   "tabs": {
     "scales": "Escalas",
     "technical": "Conjunto técnico",
@@ -23,10 +23,10 @@
     "tonicArpeggio": "Arpegio de tónica",
     "dominantSeventh": "Arpegio de 7.ª de dominante, con resolución en la tónica",
     "diminishedSeventh": "Arpegio de 7.ª disminuida sobre la tónica",
-    "thirds-broken": "Escala en 3.as, alternadas",
-    "thirds-together": "Escala en 3.as, simultáneas",
-    "sixths-broken": "Escala en 6.as, alternadas",
-    "sixths-together": "Escala en 6.as, simultáneas",
+    "thirds-broken": "Escala en 3.ªs, alternadas",
+    "thirds-together": "Escala en 3.ªs, simultáneas",
+    "sixths-broken": "Escala en 6.ªs, alternadas",
+    "sixths-together": "Escala en 6.ªs, simultáneas",
     "octaves-broken": "Escala en octavas, alternadas",
     "octaves-together": "Escala en octavas, simultáneas",
     "chromatic": "Escala cromática",

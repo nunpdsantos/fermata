@@ -21,7 +21,7 @@ const overlay: ExerciseLevelOverlay = {
       'F B E A D G C',
     ],
     hint: 'Lembra-te: os sustenidos acumulam-se nesta ordem fixa: F-C-G-D-A-E-B.',
-    nudge: 'Cada novo sustenido fica uma 5.ª perfeita acima do anterior. Começa pelo único sustenido da armação de clave de G maior e continua a subir por 5.as.',
+    nudge: 'Cada novo sustenido fica uma 5.ª perfeita acima do anterior. Começa pelo único sustenido da armação de clave de G maior e continua a subir por 5.ªs.',
   },
   l2u4m1e2: {
     prompt: 'Qual é a ordem dos bemóis tal como aparecem nas armações de clave?',
@@ -289,7 +289,7 @@ const overlay: ExerciseLevelOverlay = {
       'Ocorre da tónica para os graus 2, 3, 6 e 7 de uma escala maior',
       'Tem formas maiores e menores, como as terceiras e sextas',
     ],
-    hint: 'Uníssonos, 4.as, 5.as e oitavas são intervalos "perfeitos". Ao contrário das 2.as, 3.as, 6.as e 7.as que têm pares maior/menor, os intervalos perfeitos têm apenas uma forma básica.',
+    hint: 'Uníssonos, 4.ªs, 5.ªs e oitavas são intervalos "perfeitos". Ao contrário das 2.ªs, 3.ªs, 6.ªs e 7.ªs que têm pares maior/menor, os intervalos perfeitos têm apenas uma forma básica.',
   },
   l2u7m1e_ear1: {
     prompt: 'Ouve este intervalo e identifica-o.',
@@ -344,7 +344,7 @@ const overlay: ExerciseLevelOverlay = {
   },
   l2u7m3e2: {
     prompt: 'Constrói uma tríade de B diminuta. Seleciona as 3 notas: fundamental, 3.ª menor e 5.ª diminuta.',
-    hint: 'B diminuta = B, D, F. Fundamental (B) + 3.ª menor (D, 3 meios-tons acima) + 5.ª diminuta (F, 6 meios-tons acima da fundamental). Ambos os intervalos são 3.as menores empilhadas.',
+    hint: 'B diminuta = B, D, F. Fundamental (B) + 3.ª menor (D, 3 meios-tons acima) + 5.ª diminuta (F, 6 meios-tons acima da fundamental). Ambos os intervalos são 3.ªs menores empilhadas.',
   },
   l2u7m3e3: {
     prompt: 'Que notas compõem uma tríade aumentada construída sobre C?',
@@ -354,18 +354,18 @@ const overlay: ExerciseLevelOverlay = {
       'C, E, G — fundamental, 3.ª maior, 5.ª perfeita',
       'C, Eb, Gb — fundamental, 3.ª menor, 5.ª diminuta',
     ],
-    hint: 'Uma tríade aumentada empilha duas 3.as maiores: C a E (4 meios-tons) e E a G# (4 meios-tons). A 5.ª é elevada (aumentada) em relação à tríade maior.',
+    hint: 'Uma tríade aumentada empilha duas 3.ªs maiores: C a E (4 meios-tons) e E a G# (4 meios-tons). A 5.ª é elevada (aumentada) em relação à tríade maior.',
   },
   l2u7m3e4: {
     prompt: 'Que tipo de tríade tem um trítono entre a fundamental e a 5.ª?',
     choices: [
-      'Diminuta — duas 3.as menores sobrepostas',
+      'Diminuta — duas 3.ªs menores sobrepostas',
       'Menor — uma 3.ª menor sob uma 3.ª maior',
       'Maior — uma 3.ª maior sob uma 3.ª menor',
-      'Aumentada — duas 3.as maiores sobrepostas',
+      'Aumentada — duas 3.ªs maiores sobrepostas',
     ],
-    hint: 'Um trítono tem 6 meios-tons. Duas 3.as menores (3 + 3) somam exatamente 6, por isso só a tríade diminuta tem um trítono da fundamental à 5.ª. As tríades maior e menor somam 7 (uma 5.ª perfeita); a aumentada soma 8 (uma 5.ª aumentada).',
-    nudge: 'Um trítono tem 6 meios-tons. Para cada tipo de tríade, soma os meios-tons das suas duas 3.as (3.ª maior = 4, 3.ª menor = 3) e procura a combinação que dá 6.',
+    hint: 'Um trítono tem 6 meios-tons. Duas 3.ªs menores (3 + 3) somam exatamente 6, por isso só a tríade diminuta tem um trítono da fundamental à 5.ª. As tríades maior e menor somam 7 (uma 5.ª perfeita); a aumentada soma 8 (uma 5.ª aumentada).',
+    nudge: 'Um trítono tem 6 meios-tons. Para cada tipo de tríade, soma os meios-tons das suas duas 3.ªs (3.ª maior = 4, 3.ª menor = 3) e procura a combinação que dá 6.',
   },
 
   // ---- l2u7m4: Inversões/Baixo Cifrado ----
@@ -412,7 +412,7 @@ const overlay: ExerciseLevelOverlay = {
       'Aumentada',
     ],
     hint: 'As tríades diatónicas na escala maior são: I(M) ii(m) iii(m) IV(M) V(M) vi(m) vii\u00b0(dim). Algarismos romanos minúsculos indicam qualidade menor. O acorde iii é menor.',
-    nudge: 'Constrói-o em C maior: sobrepõe 3.as sobre E usando só teclas brancas e conta os meios-tons da fundamental até à 3.ª e até à 5.ª. A numeração romana em minúsculas também é uma pista.',
+    nudge: 'Constrói-o em C maior: sobrepõe 3.ªs sobre E usando só teclas brancas e conta os meios-tons da fundamental até à 3.ª e até à 5.ª. A numeração romana em minúsculas também é uma pista.',
   },
   l2u7m5e2: {
     prompt: 'Numa tonalidade maior, qual é a qualidade do acorde vii\u00b0 (construído sobre o 7.º grau)?',

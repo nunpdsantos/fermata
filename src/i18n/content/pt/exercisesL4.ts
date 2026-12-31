@@ -238,7 +238,7 @@ const overlay: ExerciseLevelOverlay = {
   l4u13m3e1: {
     prompt:
       'Constrói vii°7 em C menor (menor harmónica): o acorde de sétima diminuta sobre a sensível. Seleciona as 4 notas.',
-    hint: 'B°7 = B, D, F, Ab. Fundamental (B) + 3.ª menor (D) + 5.ª diminuta (F) + 7.ª diminuta (Ab). Todos os três intervalos superiores são 3.as menores empilhadas (3+3+3 meios-tons).',
+    hint: 'B°7 = B, D, F, Ab. Fundamental (B) + 3.ª menor (D) + 5.ª diminuta (F) + 7.ª diminuta (Ab). Todos os três intervalos superiores são 3.ªs menores empilhadas (3+3+3 meios-tons).',
   },
   l4u13m3e2: {
     prompt:
@@ -342,18 +342,18 @@ const overlay: ExerciseLevelOverlay = {
       'Nota contra nota, permitindo dissonâncias de passagem',
       'Duas notas contra uma, permitindo dissonâncias de passagem',
     ],
-    hint: 'A primeira espécie (1:1) é o contraponto mais simples: uma nota na voz acrescentada para cada nota do cantus firmus. Cada intervalo vertical deve ser consonante (3.as, 5.as, 6.as, oitavas, uníssonos). Nenhuma dissonância é permitida.',
+    hint: 'A primeira espécie (1:1) é o contraponto mais simples: uma nota na voz acrescentada para cada nota do cantus firmus. Cada intervalo vertical deve ser consonante (3.ªs, 5.ªs, 6.ªs, oitavas, uníssonos). Nenhuma dissonância é permitida.',
   },
   l4u14m1e2: {
     prompt:
       'Que intervalos são considerados consonantes no contraponto de espécies?',
     choices: [
-      'Uníssonos, 3.as, 5.as, 6.as e oitavas',
-      'Uníssonos, 2.as, 5.as, 6.as e oitavas',
-      'Uníssonos, 3.as, 5.as, 7.as e oitavas',
-      'Uníssonos, 2.as, 5.as, 7.as e oitavas',
+      'Uníssonos, 3.ªs, 5.ªs, 6.ªs e oitavas',
+      'Uníssonos, 2.ªs, 5.ªs, 6.ªs e oitavas',
+      'Uníssonos, 3.ªs, 5.ªs, 7.ªs e oitavas',
+      'Uníssonos, 2.ªs, 5.ªs, 7.ªs e oitavas',
     ],
-    hint: 'No contraponto a duas vozes, as consonâncias são: consonâncias perfeitas (uníssono, 5P, 8P) e consonâncias imperfeitas (3m, 3M, 6m, 6M). A 4.ª perfeita é tratada como dissonância no contraponto a duas vozes. Segundas, 7.as e trítonos são dissonantes.',
+    hint: 'No contraponto a duas vozes, as consonâncias são: consonâncias perfeitas (uníssono, 5P, 8P) e consonâncias imperfeitas (3m, 3M, 6m, 6M). A 4.ª perfeita é tratada como dissonância no contraponto a duas vozes. Segundas, 7.ªs e trítonos são dissonantes.',
   },
   l4u14m1e3: {
     prompt:

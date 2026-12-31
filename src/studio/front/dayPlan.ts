@@ -204,7 +204,8 @@ function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
     played,
   );
   const all = [
-    ...[...halfway].reverse(),
+    // One of a harder grade waits in its own: it is no part of today.
+    ...[...halfway].reverse().filter((id) => gradeOf(id) <= grade),
     ...known.filter((id) => {
       const rhythm = rhythmOf(id);
       return !timed.includes(id) && (!rhythm || done(COURSE.find((l) => l.open === rhythm)!));
@@ -326,8 +327,13 @@ export function rowsOf(things: readonly Thing[], learner: Learner, day?: number)
       thing.slot === 'lesson'
         ? lessons.shift()
         : (thing.id ?? (thing.slot === 'with' ? withOf(first, learner)?.id : undefined));
-    if (!id || (kindOf({ ...thing, id }) === 'song' && !isFor(id, learner.way))) return [];
     const { done, ...rest } = thing;
+    if (id && kindOf({ ...thing, id }) === 'song' && !isFor(id, learner.way)) {
+      // Written for the other instrument: on this one the day has another in its place.
+      const instead = !done && songs(learner).find((s) => !things.some((t) => t.id === s));
+      return instead ? [{ ...rest, id: instead, kind: 'song' as const }] : [];
+    }
+    if (!id) return [];
     const elsewhere = day && isHand({ id: id as Step['id'] }) && learner.when[id as PracticeId]?.[0] !== day;
     if (done && elsewhere && learner.passed.includes(id as PracticeId)) return [];
     return [{ ...rest, ...(done && !elsewhere && { done }), id, kind: kindOf({ ...thing, id }) }];
@@ -351,10 +357,9 @@ export function ticked(
   const loose = left.find(({ t }) =>
     kind === 'lesson'
       ? t.slot === 'lesson' && !t.id
-      : kind === 'practice' &&
-        t.slot === 'with' &&
-        !t.id &&
-        rows.some((r) => r.slot === 'with' && r.id === id),
+      : kind === 'practice'
+        ? t.slot === 'with' && !t.id && rows.some((r) => r.slot === 'with' && r.id === id)
+        : t.slot === 'song' && rows.some((r) => r.slot === 'song' && r.id === id),
   );
   const at = (its ?? (own ? loose : undefined))?.i;
   return at === undefined ? things : things.map((t, i) => (i === at ? { ...t, id, done: true } : t));

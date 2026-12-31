@@ -238,7 +238,7 @@ const overlay: ExerciseLevelOverlay = {
   l4u13m3e1: {
     prompt:
       'Construye vii°7 en C menor (menor armónica): el acorde de séptima disminuida sobre la sensible. Selecciona las 4 notas.',
-    hint: 'B°7 = B, D, F, Ab. Fundamental (B) + 3.ª menor (D) + 5.ª disminuida (F) + 7.ª disminuida (Ab). Los tres intervalos superiores son 3.as menores apiladas (3+3+3 semitonos).',
+    hint: 'B°7 = B, D, F, Ab. Fundamental (B) + 3.ª menor (D) + 5.ª disminuida (F) + 7.ª disminuida (Ab). Los tres intervalos superiores son 3.ªs menores apiladas (3+3+3 semitonos).',
   },
   l4u13m3e2: {
     prompt:
@@ -342,18 +342,18 @@ const overlay: ExerciseLevelOverlay = {
       'Nota contra nota, permitiendo disonancias de paso',
       'Dos notas contra una, permitiendo disonancias de paso',
     ],
-    hint: 'La primera especie (1:1) es el contrapunto más simple: una nota en la voz añadida por cada nota del cantus firmus. Cada intervalo vertical debe ser consonante (3.as, 5.as, 6.as, octavas, unísonos). No se permite ninguna disonancia.',
+    hint: 'La primera especie (1:1) es el contrapunto más simple: una nota en la voz añadida por cada nota del cantus firmus. Cada intervalo vertical debe ser consonante (3.ªs, 5.ªs, 6.ªs, octavas, unísonos). No se permite ninguna disonancia.',
   },
   l4u14m1e2: {
     prompt:
       '¿Qué intervalos se consideran consonantes en el contrapunto de especies?',
     choices: [
-      'Unísonos, 3.as, 5.as, 6.as y octavas',
-      'Unísonos, 2.as, 5.as, 6.as y octavas',
-      'Unísonos, 3.as, 5.as, 7.as y octavas',
-      'Unísonos, 2.as, 5.as, 7.as y octavas',
+      'Unísonos, 3.ªs, 5.ªs, 6.ªs y octavas',
+      'Unísonos, 2.ªs, 5.ªs, 6.ªs y octavas',
+      'Unísonos, 3.ªs, 5.ªs, 7.ªs y octavas',
+      'Unísonos, 2.ªs, 5.ªs, 7.ªs y octavas',
     ],
-    hint: 'En el contrapunto a dos voces, las consonancias son: consonancias perfectas (unísono, 5J, 8J) y consonancias imperfectas (3m, 3M, 6m, 6M). La 4.ª justa se trata como disonancia en el contrapunto a dos voces. Segundas, 7.as y tritonos son disonantes.',
+    hint: 'En el contrapunto a dos voces, las consonancias son: consonancias perfectas (unísono, 5J, 8J) y consonancias imperfectas (3m, 3M, 6m, 6M). La 4.ª justa se trata como disonancia en el contrapunto a dos voces. Segundas, 7.ªs y tritonos son disonantes.',
   },
   l4u14m1e3: {
     prompt:

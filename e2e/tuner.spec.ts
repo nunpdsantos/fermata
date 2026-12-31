@@ -324,7 +324,7 @@ test.describe('refused by the browser itself', () => {
     const start = page.getByRole('button', { name: 'Start the check' });
     await start.scrollIntoViewIfNeeded();
     await start.click();
-    const checkAnswer = page.getByRole('button', { name: 'Check Answer' });
+    const checkAnswer = page.getByRole('button', { name: 'Check answer' });
     for (let i = 0; i < 12 && !(await checkAnswer.count()); i++) await answerChoice(page);
     await tapMicOn(page.getByTestId('check-mic'));
     await expect(page.getByTestId('mic-problem')).toHaveText("The microphone is blocked for Fermatina. To allow it, open this site's settings (beside the address, or your phone's settings for this browser). You can still answer on the screen.");
@@ -372,7 +372,7 @@ test.describe('answering a check by playing', () => {
     await start.scrollIntoViewIfNeeded();
     await start.click();
     await expect(page.getByTestId('focused-check')).toBeVisible();
-    const checkAnswer = page.getByRole('button', { name: 'Check Answer' });
+    const checkAnswer = page.getByRole('button', { name: 'Check answer' });
     for (let i = 0; i < 12 && !(await checkAnswer.count()); i++) await answerChoice(page);
     await expect(checkAnswer, 'reached a chord_build question').toBeVisible();
 
@@ -432,7 +432,7 @@ test.describe('answering a check by playing', () => {
     await search.locator('input').fill('Major Triads');
     await search.getByRole('option', { name: /^Your First Chords — Major Triads/ }).first().click();
     await page.getByRole('button', { name: 'Start the check' }).click();
-    const checkAnswer = page.getByRole('button', { name: 'Check Answer' });
+    const checkAnswer = page.getByRole('button', { name: 'Check answer' });
     for (let i = 0; i < 12 && !(await checkAnswer.count()); i++) await answerChoice(page);
     await turnOnMic(page.getByTestId('check-mic'));
     await expect.poll(async () => (await page.getByTestId('check-answer-zone').locator('span.rounded-md').allTextContents()).sort(), { timeout: 15_000 }).toEqual(['C', 'E', 'G']);

@@ -378,7 +378,14 @@ const l8u26m3: CurriculumModule = {
       explanation:
         'Strings (violin, viola, cello, double bass) form the orchestra\'s backbone — they sustain, articulate, and span the widest dynamic range through techniques like pizzicato, tremolo, harmonics, and col legno. Woodwinds (flute, oboe, clarinet, bassoon and their auxiliaries) contribute distinct timbral colours and excel in melodic writing. Brass (horn, trumpet, trombone, tuba) deliver power and brilliance, dominating climaxes. Percussion divides into pitched (timpani, xylophone, glockenspiel, vibraphone, marimba, celesta) and unpitched (snare drum, bass drum, cymbals, triangle), providing rhythmic definition, colour, and structural punctuation.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See the range — strings span nearly this entire keyboard',
+      tryThisLabel: 'Hear the lowest string of the cello (C2), the viola (C3) and the violin (G3), then its highest open string (E5)',
+      demo: demonstration('l8u26m3 c0', {
+        tempo: 66,
+        voices: [
+          { staff: 'treble', events: [rest('h'), rest('h'), rest('h'), note('h', 'E5')] },
+          { staff: 'bass', events: [...run('h', ['C2', 'C3', 'G3']), rest('h')] },
+        ],
+      }),
     },
     {
       title: 'Transposing Instruments and Score Reading',

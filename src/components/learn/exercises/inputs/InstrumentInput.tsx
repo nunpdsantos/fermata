@@ -123,9 +123,13 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
   // The microphone switch names a heard note as the chips below do.
   const nameOf = useCallback((midi: number) => withGlyphs(spell(((midi % 12) + 12) % 12)), [spell]);
 
+  // The same notes checked again would only use up the second try.
+  const now = [...toggledPCs].sort((a, b) => a - b).join();
+  const [checked, setChecked] = useState('');
   const handleCheck = useCallback(() => {
+    setChecked(now);
     onSubmit(toggledPCs);
-  }, [toggledPCs, onSubmit]);
+  }, [toggledPCs, now, onSubmit]);
 
   return (
     <div className="space-y-3">
@@ -136,13 +140,6 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
         <span className="text-caption flex items-center gap-1.5" style={{ color: 'var(--text-dim)' }}>
           {t('exercise.instrumentToggle')}
         </span>
-      </div>
-
-      {/* Answer by playing a real instrument: the app's one microphone switch
-          (brief U), off until the learner taps it, and what it does here. */}
-      <div className="flex flex-col gap-2 items-start" data-testid="check-mic">
-        <MicSwitch place="check" />
-        <MicLines place="check" here active={!submitted} nameOf={nameOf} />
       </div>
 
       <div ref={answerRef} className="space-y-3" data-testid="instrument-answer">
@@ -179,11 +176,18 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
           >
             {t('common.clear')}
           </button>
-          <Button variant="primary" onClick={handleCheck} disabled={toggledPCs.size === 0}>
+          <Button variant="primary" onClick={handleCheck} disabled={toggledPCs.size === 0 || now === checked}>
             {t('exercise.checkAnswer')}
           </Button>
         </div>
       )}
+      </div>
+
+      {/* Answer by playing a real instrument: the app's one microphone switch
+          (brief U), off until the learner taps it, and what it does here. */}
+      <div className="flex flex-col gap-2 items-start" data-testid="check-mic">
+        <MicSwitch place="check" />
+        <MicLines place="check" here active={!submitted} nameOf={nameOf} />
       </div>
     </div>
   );

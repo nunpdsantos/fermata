@@ -95,9 +95,11 @@ describe.each(ANSWERS)('%s', (step) => {
     await answer('New question', bar, [0, home], [1, home], [2, away]);
     expect(copy()).toMatch(/^It stays open\./);
     // One that is not among them is told apart, and counts all the same.
-    const strange = Array.from({ length: 12 }, (_, n) => n).find((n) => !pool.some((p) => (p - n) % 12 === 0))!;
+    const strange = Array.from({ length: 12 }, (_, n) => n).find(
+      (n) => !pool.some((p) => (p - n) % 12 === 0),
+    )!;
     await answer('New question', bar, [0, home], [1, strange], [2, home]);
-    expect(copy()).toMatch(/is not one of the notes shown/);
+    expect(copy()).toMatch(/: not among the notes shown\.$/);
     // More than there is room to write, and one just before the end: it is said, and never lost.
     await answer('New question', bar, ...[0, 0.1, 0.2].map((at) => [at, home] as [number, number]));
     expect(copy()).toMatch(/^Very quick/);

@@ -82,7 +82,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'El pequeño 8 debajo de la clave',
           explanation: 'La música para guitarra usa la clave de sol con un pequeño 8 debajo: las notas suenan una octava por debajo de lo escrito. Un E4 escrito suena como E3. El pequeño 8 cambia el registro, no los nombres de las notas. En Explorar, selecciona Guitarra para ver esta clave; el Piano usa la clave de sol simple.',
-          tryThisLabel: 'Abre en Explorar, selecciona Guitarra y compara la clave con la del Piano'
+          tryThisLabel: 'Escucha: escrita de E4 a E5, suena de E3 a E4'
         },
         {
           title: 'Los números en círculo indican cuerdas',
@@ -138,7 +138,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Posiciones en números romanos',
           explanation: 'Un número romano indica la posición de la mano izquierda: I = 1.ª, II = 2.ª, V = 5.ª, VII = 7.ª. En la posición V, el índice tiene como base el traste 5; los demás dedos cubren normalmente los trastes 6, 7 y 8. Una posición es un lugar de la mano, no un número de cuerda ni un acorde. Una indicación de posición, por sí sola, no exige una cejilla.',
-          tryThisLabel: 'Muestra en la Guitarra y elige la posición V'
+          tryThisLabel: 'Muestra en la guitarra y elige la posición V debajo del mástil'
         },
         {
           title: 'El signo de cejilla',
@@ -148,7 +148,7 @@ const curriculumL1: CurriculumLevelOverlay = {
       ],
       tasks: [
         {
-          instruction: 'Selecciona Guitarra en Explorar y elige la posición V en el mástil de la aplicación. Localiza el traste 5 y compara el número de posición con los números de los dedos en los puntos.'
+          instruction: 'En Posiciones en números romanos, pulsa Mostrar en la guitarra y elige la posición V debajo del mástil. Localiza el traste 5 y compara el número de posición con los números de los dedos en los puntos.'
         },
         {
           instruction: 'Lee V, CV y ½CV en voz alta. Explica qué indicación solo sitúa la mano, cuál pide una cejilla completa y cuál pide una cejilla parcial.'
@@ -175,7 +175,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Clave de Sol y clave de Fa',
           explanation:
-            'La clave, al comienzo del pentagrama, dice qué nota corresponde a cada línea y a cada espacio. La clave de sol (𝄞) indica el sol (G) por encima del do central (C) — se usa para instrumentos más agudos y para la mano derecha en el piano. La clave de fa (𝄢) indica el fa (F) por debajo del do central — se usa para instrumentos más graves y para la mano izquierda en el piano. Sin la clave, no sabes qué nota corresponde a cada línea o espacio. La guitarra usa la clave de sol con un pequeño 8 debajo: suena una octava por debajo de lo escrito. La unidad opcional Notación de Guitarra explica esta convención.',
+            'La clave, al comienzo del pentagrama, dice qué nota corresponde a cada línea y a cada espacio. La clave de sol (𝄞) se enrosca en la segunda línea contando desde abajo y la convierte en el sol (G) por encima del do central (C). Cuenta desde ahí, una letra por cada línea o espacio: hacia arriba, A, B y C; hacia abajo, F, E, D y, en una pequeña línea propia por debajo del pentagrama, el do central. Se usa para instrumentos más agudos y para la mano derecha en el piano. La clave de fa (𝄢) tiene sus dos puntos alrededor de la cuarta línea y la convierte en el fa (F) por debajo del do central: cuenta desde ahí de la misma manera. Se usa para instrumentos más graves y para la mano izquierda en el piano. Sin la clave, no sabes qué nota corresponde a cada línea o espacio. La guitarra usa la clave de sol con un pequeño 8 debajo: suena una octava por debajo de lo escrito. La unidad opcional Notación de Guitarra explica esta convención.',
           tryThisLabel: 'De do (C) a do (C), en clave de sol y en clave de fa',
         },
       ],
@@ -211,7 +211,7 @@ const curriculumL1: CurriculumLevelOverlay = {
           title: 'El sistema de pentagramas',
           explanation:
             'La música para piano usa el sistema de pentagramas — un pentagrama de clave de sol arriba y un pentagrama de clave de fa abajo, unidos a la izquierda por una llave y una línea. El C central queda entre ellos, pero no hay una línea fija para él: se escribe en una pequeña línea adicional propia, justo por debajo del pentagrama de clave de sol o justo por encima del pentagrama de clave de fa, donde haga falta la nota. La mano derecha lee típicamente la clave de sol; la izquierda lee la clave de fa. Juntos, cubren la mayor parte de la extensión del piano. Por eso los pianistas aprenden ambas claves desde el principio.',
-          tryThisLabel: 'Explora el C en todo el teclado',
+          tryThisLabel: 'Escucha las notas subir del pentagrama de clave de fa al de clave de sol: el C central se escribe en los dos',
         },
       ],
       tasks: [

@@ -14,6 +14,7 @@
  * The words themselves are in i18n/glossary/<lang>.json (`glossary.entries`).
  * Lazy: only the glossary panel imports this.
  */
+import { SCALE_TO_MODULE } from '../data/scaleToModule';
 import { noteToString, type Chord, type ChordQuality, type Note, type PitchedNote, type ScaleType } from '../core/types/music.ts';
 import { withGlyphs } from '../core/utils/accidentalGlyphs.ts';
 import { buildScale, SCALE_FORMULAS, getScaleDegreeFunctionKey } from '../core/constants/scales.ts';
@@ -180,23 +181,6 @@ const scaleEntry = (type: ScaleType, learn?: string): EntrySpec => ({
   },
   hear: (ctx) => phrase(...scalePitches(ctx, type, scaleRootFor(ctx, type))),
 });
-
-const SCALE_LEARN: Partial<Record<ScaleType, string>> = {
-  major: 'l1u3m1',
-  natural_minor: 'l2u5m1',
-  harmonic_minor: 'l2u5m2',
-  melodic_minor: 'l2u5m2',
-  dorian: 'l7u22m4', phrygian: 'l7u22m4', lydian: 'l7u22m4', mixolydian: 'l7u22m4', locrian: 'l7u22m4',
-  pentatonic_major: 'l9u31m3', pentatonic_minor: 'l9u31m3', blues: 'l9u31m3', major_blues: 'l9u31m3',
-  whole_tone: 'l7u23m4', diminished_whole_half: 'l7u23m4', diminished_half_whole: 'l7u23m4',
-  chromatic: 'l1u1m4',
-  altered: 'l7u23m3', lydian_dominant: 'l7u23m3', locrian_natural2: 'l7u23m3', dorian_b2: 'l7u23m3',
-  lydian_augmented: 'l7u23m3', mixolydian_b6: 'l7u23m3',
-  phrygian_dominant: 'l7u23m4',
-  hungarian_minor: 'l7u23m4', hungarian_major: 'l7u23m4', double_harmonic: 'l7u23m4', persian: 'l7u23m4',
-  neapolitan_minor: 'l7u23m4', neapolitan_major: 'l7u23m4', hirajoshi: 'l7u23m4', in_sen: 'l7u23m4',
-  iwato: 'l7u23m4', egyptian: 'l7u23m4',
-};
 
 // ── The entries ─────────────────────────────────────────────────────────────
 
@@ -582,7 +566,7 @@ const BASE: Record<string, EntrySpec> = {
 const SCALES: Record<string, EntrySpec> = Object.fromEntries(
   SCALE_TERM_IDS.map((id) => {
     const type = id.slice('scale_'.length) as ScaleType;
-    return [id, scaleEntry(type, SCALE_LEARN[type])];
+    return [id, scaleEntry(type, SCALE_TO_MODULE[type])];
   }),
 );
 

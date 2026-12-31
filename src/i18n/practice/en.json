@@ -1,6 +1,6 @@
 {
   "title": "Practise on the guitar",
-  "keyOfPiece": "Key of the piece: {{key}}",
+  "keyOfPiece": "Key: {{key}}",
   "tabs": {
     "scales": "Scales",
     "technical": "Technical set",

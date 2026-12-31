@@ -166,9 +166,9 @@ function aKey({ w, noteName, noteLabel }: Words, root: Note, scale: ScaleType) {
     ),
     names.length
       ? w(
-          `It has ${names.length} ${kind}: ${dots(names)}. They are written once, at the start of each staff, and count for the whole piece.`,
-          `Tem ${names.length} ${kind}: ${dots(names)}. Escrevem-se uma só vez, no início de cada pauta, e valem para a peça toda.`,
-          `Tiene ${names.length} ${kind}: ${dots(names)}. Se escriben una sola vez, al principio de cada pentagrama, y valen para toda la pieza.`,
+          `It has ${names.length} ${kind}: ${dots(names)}. They are written at the start of each staff, and count until a natural sign or a new key.`,
+          `Tem ${names.length} ${kind}: ${dots(names)}. Escrevem-se no início de cada pauta, e valem até um bequadro ou um tom novo.`,
+          `Tiene ${names.length} ${kind}: ${dots(names)}. Se escriben al principio de cada pentagrama, y valen hasta un becuadro o un tono nuevo.`,
         )
       : w(
           'It has no sharps and no flats.',
@@ -307,9 +307,9 @@ export function explained(words: Words, s: Shown): Explained {
         'Una progresión son acordes uno tras otro. Casi todas salen de casa, el acorde I, y vuelven a él, al final o al empezar otra vez: eso lleva una canción hacia delante.',
       ),
       w(
-        'A number says a chord’s place in the key: capitals are major, small letters minor, and ° is diminished. The same numbers in another key are the same song, higher or lower.',
-        'Um número diz o lugar do acorde na tonalidade: maiúsculas são maiores, minúsculas menores, e ° é diminuto. Os mesmos números noutra tonalidade são a mesma canção, mais acima ou mais abaixo.',
-        'Un número dice el lugar del acorde en la tonalidad: las mayúsculas son mayores, las minúsculas menores, y ° es disminuido. Los mismos números en otra tonalidad son la misma canción, más arriba o más abajo.',
+        'A number says a chord’s place in the key: capitals are major, small letters minor, and ° is diminished. The same numbers in another key are the same chord progression, higher or lower.',
+        'Um número diz o lugar do acorde na tonalidade: maiúsculas são maiores, minúsculas menores, e ° é diminuto. Os mesmos números noutra tonalidade são a mesma progressão, mais acima ou mais abaixo.',
+        'Un número dice el lugar del acorde en la tonalidad: las mayúsculas son mayores, las minúsculas menores, y ° es disminuido. Los mismos números en otra tonalidad son la misma progresión, más arriba o más abajo.',
       ),
     ],
   };

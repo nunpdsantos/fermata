@@ -64,7 +64,7 @@ beforeAll(() => {
 beforeEach(() => {
   loads.levels = [];
   useAppStore.setState({ language: 'en', view: 'learn', pendingLearnTarget: null, learnerProfile: null, selectedChord: null });
-  useLearnSessionStore.setState({ screen: null, check: null });
+  useLearnSessionStore.setState({ screen: null, last: null, check: null });
 });
 afterEach(cleanup);
 

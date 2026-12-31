@@ -16,6 +16,8 @@ import { forget } from '../lesson/stay';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import type { PracticeId } from './skills';
+// The account of a review is a list like the course's, also where a reload opens it before any of those.
+import '../front/front.css';
 
 /** One after another; one that is not wanted this time is left out. */
 export type Screens = Record<string, ((props: StepProps) => ReactNode) | false>;
@@ -60,7 +62,7 @@ function Account({
       }
       copy={
         all
-          ? w('That is the whole grade.', 'É o grau inteiro.', 'Es el grado entero.')
+          ? w('That is the whole review.', 'É a revisão inteira.', 'Es el repaso entero.')
           : w('Tap one to play it.', 'Carrega numa para a tocar.', 'Pulsa una para tocarla.')
       }
       stage={null}

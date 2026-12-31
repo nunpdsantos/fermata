@@ -25,6 +25,11 @@ type Panel =
   | 'song'
   | 'guitar'
   | 'related';
+/** What Explore shows, of what the whole app shares. */
+type Shown = Pick<
+  ReturnType<typeof useAppStore.getState>,
+  'selectedKey' | 'selectedScale' | 'selectedChord' | 'chordInversion'
+>;
 interface Session {
   topic: Subject;
   path: Path;
@@ -52,6 +57,8 @@ interface Session {
   away: string | null;
   /** What to play is open in Explore. Neither this nor a tool: Explore's first page (front/Everything.tsx). Never saved. */
   free: Free | null;
+  /** What was on the instrument before something looked up from it, or a question about it, and the sheet it was chosen in: Back is that. Never saved. */
+  over: { kept: Partial<Session>; app: Partial<Shown> } | null;
   /** Explore was opened from Learn's screen, which is as it was left: Back returns there. Never saved. */
   map: boolean;
   /** Which of the bar's places a screen of the course belongs to. Never saved. */
@@ -82,6 +89,7 @@ function initial(): Session {
     visit: false,
     away: null,
     free: null,
+    over: null,
     map: false,
     at: 'home',
     link: '',
@@ -113,7 +121,7 @@ function initial(): Session {
   }
   // Whoever says on a public page that they play, or know some theory, gets every tool;
   // whoever plays, on the home that offers them their lesson (main.tsx).
-  const start = params.get('start');
+  const start = params.get('start')?.trim().toLowerCase();
   if (start === 'player' || start === 'theory') s.tools = true;
   if (start === 'theory') s.path = 'explore';
   if (params.get('view') === 'explore' && !params.has('studio')) s.path = 'explore';
@@ -139,6 +147,7 @@ useStudio.subscribe((s, was) => {
     setStudio({
       map: s.path !== 'learn' && useAppStore.getState().view === 'explore',
       free: null,
+      over: null,
       visit: false,
     });
 });
@@ -165,7 +174,7 @@ useStudio.subscribe((s) => {
 
 export function showTopic(topic: Subject) {
   closeProgressionPanel();
-  setStudio({ topic, panel: null, range: null, extra: false });
+  setStudio({ topic, panel: null, range: null, extra: false, over: null });
 }
 export function showPath(path: Path) {
   setStudio({ path, panel: null, ...(path !== 'learn' && { welcome: false }) });
@@ -174,8 +183,27 @@ export function showPath(path: Path) {
 /** Explore, from anywhere: always its first page, or something to play. What was on in Learn stays as it is for Back. */
 export function openExplore(free: Free | null = null) {
   if (!free) leaveSpot('explore');
+  const { path, visit, free: was } = useStudio.getState();
+  // Something to play, opened from Learn: Back is there, and not a page nobody has been to.
+  const straight = !!free && (path === 'learn' || (!!was && visit));
   showPath('explore');
-  setStudio({ tools: false, visit: false, free });
+  setStudio({ tools: false, visit: straight, free, over: null });
+}
+/** Before something else is put on the instrument that was asked for from what is on it: `panel`, the sheet that was done in. */
+export function remember(panel: Panel | null = null) {
+  const { topic, variant, single, interval, symbol, index } = useStudio.getState();
+  const { selectedKey, selectedScale, selectedChord, chordInversion } = useAppStore.getState();
+  return {
+    kept: { topic, variant, single, interval, symbol, index, panel, path: 'explore' as const },
+    app: { selectedKey, selectedScale, selectedChord, chordInversion },
+  };
+}
+/** And back to it, as it was. */
+export function comeBack() {
+  const { over } = useStudio.getState();
+  if (!over) return;
+  useAppStore.setState(over.app);
+  setStudio({ range: null, ...over.kept, over: null });
 }
 /** Back from something opened in Explore: from a tool looked at in the middle of a song to that song, or to the first page. */
 export const toExplore = () =>
@@ -184,6 +212,7 @@ export const toExplore = () =>
     tools: false,
     visit: false,
     free: s.tools ? s.free : null,
+    over: null,
     panel: null,
   }));
 /** Something chosen in a lesson was opened in Explore: show it there, on its own subject. */

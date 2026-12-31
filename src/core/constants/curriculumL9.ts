@@ -755,7 +755,7 @@ const l9u32m1: CurriculumModule = {
     {
       id: 'l9u32m1t1',
       instruction:
-        'Have a friend play 4-5 random notes from the C major scale. Try to sing them back, then find them on your instrument. Start with stepwise motion only',
+        'Press five keys of the C major scale, each a step from the one before, and record them with your phone. Do it a few times, and wait. Then listen to one, sing it back and find it on your instrument. Later, let it leap',
     },
     {
       id: 'l9u32m1t2',
@@ -917,7 +917,7 @@ const l9u32m4: CurriculumModule = {
       explanation:
         'Minor keys require modified syllables for the lowered degrees. In do-based minor: flat 3 = "me," flat 6 = "le," flat 7 = "te." Natural minor becomes: do-re-me-fa-sol-le-te-do. Harmonic minor raises the 7th back to "ti": do-re-me-fa-sol-le-ti-do. Melodic minor ascending raises both: do-re-me-fa-sol-la-ti-do. For chromatic alterations: ascending sharps use -i (di, ri, fi, si, li); descending flats use modified vowels (ra, me, se, le, te). These syllables make altered degrees explicit when you sing.',
       tryThisQuery: 'A natural minor scale',
-      tryThisLabel: 'Sing: do-re-me-fa-sol-le-te-do (la-based minor, an alternative system common in Kodály practice: la-ti-do-re-mi-fa-sol)',
+      tryThisLabel: 'Sing: do-re-me-fa-sol-le-te-do (la-based minor, an alternative system common in Kodály practice: la-ti-do-re-mi-fa-sol-la)',
     },
     {
       title: 'Sight Reading Process',

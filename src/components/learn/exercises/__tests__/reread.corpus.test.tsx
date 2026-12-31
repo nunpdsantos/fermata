@@ -66,7 +66,7 @@ it('a build restores selected notes from real persistence on its second attempt'
     act(() => useAppStore.setState({ activeNotes: new Set([midi]) }));
     act(() => useAppStore.setState({ activeNotes: new Set() }));
   }
-  fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
   expect(screen.getByText('Selected 3 of 3 notes')).toBeTruthy();
   const raw = localStorage.getItem(LEARN_SESSION_KEY)!;
   first.unmount();
@@ -78,7 +78,7 @@ it('a build restores selected notes from real persistence on its second attempt'
   render(<ExerciseRunner {...props} resume={restored.check.run} />);
   expect(screen.getByText('Selected 3 of 3 notes')).toBeTruthy();
   expect(useAppStore.getState().highlightedNotes.map((n) => `${n.natural}${n.accidental}`)).toEqual(['C', 'E', 'F#']);
-  fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
   expect(props.onRecordResult).toHaveBeenCalledWith(exercise.id, 0);
 });
 

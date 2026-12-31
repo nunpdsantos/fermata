@@ -165,14 +165,14 @@ describe('a build question (instrument input)', () => {
     const { onRecordResult } = run([build]);
     expect(useAppStore.getState().dockDetents.learn).toBe('half');
     press(60); press(64); press(66); // C E F# — wrong
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     expect(screen.getByText('Not quite — have another go.')).toBeTruthy();
     // The nudge is the chord's interval recipe — never its notes (review B1).
     expect(screen.getByText('Hint: Count up from the root: the other notes lie a major 3rd and a perfect 5th above it.')).toBeTruthy();
     expect(screen.queryByText(/C, E, G/)).toBeNull();
     expect(onRecordResult).not.toHaveBeenCalled();
     press(66); press(67); // un-toggle F#, add G — the picks C E are still there
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     expect(onRecordResult).toHaveBeenCalledWith('b1', 0.5);
     cleanup();
     expect(useAppStore.getState().dockDetents.learn).toBe('peek');

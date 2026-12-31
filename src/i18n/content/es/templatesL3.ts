@@ -25,7 +25,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Qué definición de acorde de séptima es correcta?',
       hintTemplate:
-        'Escucha la cualidad de la tríada (mayor/menor/dim) y la cualidad de la 7.ª (mayor/menor/disminuida) apilada encima.',
+        'Dos cosas dan nombre a un acorde de séptima: su tríada (mayor, menor o disminuida) y la 7.ª sobre la fundamental (mayor, menor o disminuida). C–E–G–B es una tríada mayor con 7.ª mayor; C–E–G–Bb es la misma tríada con 7.ª menor.',
       choiceSets: [
         [
           'Tríada mayor + 7.ª mayor = acorde de séptima mayor',
@@ -171,7 +171,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Cuál de estas afirmaciones sobre la conducción de voces es verdadera?',
       hintTemplate:
-        'Evita 5.as y 8.as paralelas, resuelve la sensible hacia arriba, cuidado con las 5.as y 8.as directas entre las voces extremas, y mantén notas comunes cuando sea posible.',
+        'Evita 5.ªs y 8.ªs paralelas, resuelve la sensible hacia arriba, cuidado con las 5.ªs y 8.ªs directas entre las voces extremas, y mantén notas comunes cuando sea posible.',
       choiceSets: [
         [
           'Quintas paralelas: D4–A4 → E4–B4',
@@ -208,7 +208,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Cuál de estas afirmaciones sobre la escritura a partes con tríadas en estado fundamental es verdadera?',
       hintTemplate:
-        'Fundamentales a una 5.ª comparten una nota común, a una 3.ª comparten dos, a una 2.ª ninguna. Mantén las notas comunes en la misma voz; si no hay ninguna, mueve las voces superiores en contra del bajo.',
+        'Fundamentales a una 5.ª comparten una nota común, a una 3.ª comparten dos, a una 2.ª ninguna. Mantén las notas comunes en la misma voz; si no hay ninguna, mueve las voces superiores en contra del bajo. En una tríada en estado fundamental a cuatro voces, la fundamental es la nota que se canta dos veces: C–G–E–C.',
       nudgeTemplate: 'Prueba cada afirmación con acordes reales en C mayor — I–V (fundamentales a una 5.ª), I–vi (a una 3.ª), IV–V (a una 2.ª): escribe los dos acordes, cuenta las notas que comparten y mira cuánto tiene que moverse cada voz superior. Para saber qué nota doblar, pregúntate cuál es el miembro más estable del acorde.',
       choiceSets: [
         [

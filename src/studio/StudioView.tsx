@@ -1,12 +1,14 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { ViewLoadingFallback } from '../components/ViewSlot';
 import { micOff } from '../services/microphone/micSwitch';
 import { useBackLayer } from '../state/appHistory';
 import { useBareNeck } from '../state/capo';
+import { useTunerRequest } from '../components/tuner/tunerRequest';
 import { useProgressionRequest } from '../state/progressionRequest';
 import { useAppStore } from '../state/store';
 import { receiveSelection } from './actions';
 import {
+  backFromDetour,
   closePractice,
   showCourse,
   showDrills,
@@ -34,7 +36,7 @@ import {
   type RhythmStep,
   type SingStep,
 } from './practice/skills';
-import { setStudio, showPath, toExplore, useStudio } from './session';
+import { comeBack, setStudio, showPath, toExplore, useStudio } from './session';
 import Studio from './Studio';
 import { useWords } from './words';
 
@@ -183,6 +185,7 @@ export default function StudioView() {
   const visit = useStudio((s) => s.visit);
   const away = useStudio((s) => s.away);
   const map = useStudio((s) => s.map);
+  const over = useStudio((s) => !!s.over);
   useEffect(() => receiveSelection(), []);
   useEffect(() => {
     useBareNeck.setState({ bare: path === 'learn' });
@@ -206,9 +209,10 @@ export default function StudioView() {
   useBackLayer(learn && !open && !!song && song !== 'list', () => showSong('list'));
   // From Explore to what was on before it, from what it opens to its first page, and from a question to what it is about.
   useBackLayer(path !== 'learn' && map, () => showPath('learn'));
-  useBackLayer(path !== 'learn' && !!free, toExplore);
+  useBackLayer(path !== 'learn' && !!free && !visit, toExplore);
   useBackLayer(path !== 'learn' && tools && !kept && !visit, toExplore);
-  useBackLayer(path === 'try', () => showPath('explore'));
+  useBackLayer(path === 'try' && !over, () => showPath('explore'));
+  useBackLayer(path !== 'learn' && over, comeBack);
   useEffect(() => {
     if (kept && !tools) setStudio({ kept: false });
   }, [kept, tools]);
@@ -246,14 +250,21 @@ export default function StudioView() {
     path === 'learn'
       ? !!open || !!practice || placing || tune || (!!song && song !== 'list')
       : Screen !== Everything;
+  // The tuner hears over any of them, and leaves nothing listening behind it.
+  const tuning = useTunerRequest((s) => s.open);
   useEffect(() => {
-    if (!playing) micOff();
-  }, [playing]);
+    if (!playing && !tuning) micOff();
+  }, [playing, tuning]);
   // Chords searched for are shown by the full Explore, which takes the request once it is on screen.
   const asked = useProgressionRequest() !== null && !!Screen;
   useEffect(() => {
     if (asked) setStudio({ tools: true, path: 'explore' });
   }, [asked]);
+  // What was found over something else has been left: that is on again, before home is seen.
+  const home = Screen === Home;
+  useLayoutEffect(() => {
+    if (home) backFromDetour();
+  }, [home]);
   const { w } = useWords();
   /** Songs, the exercises and their maps are reached from home; the first tune is the first lesson. */
   const at = open || Screen === Path || Screen === Names || Screen === FirstTune ? 'lessons' : 'home';

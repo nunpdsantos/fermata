@@ -280,7 +280,7 @@ describe('Twelve bars of blues', () => {
     expect(heading()).toBe('✓That is a blues');
     cleanup();
     open('blues', 'walk');
-    expect(copy()).toBe('C · F · G · C');
+    expect(copy()).toBe('C · F · G · C, each with its sixth.');
     await press(...toPress(WALKING.once.piano.tune, 48));
     expect(heading()).toBe('✓The bass walks');
     cleanup();

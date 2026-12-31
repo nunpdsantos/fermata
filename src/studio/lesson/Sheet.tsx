@@ -4,7 +4,7 @@ import { Brace, Figure } from './Figure';
 import { CLEFS, SIGN } from './glyphs';
 import type { Duet, Hand } from './duet';
 import { figuresOf, MANY_BARS, middle, S, type Look, type Placed, type Size } from './layOut';
-import { NoteShape, Tie } from './NoteShape';
+import { HalfTie, NoteShape, Tie } from './NoteShape';
 import { barAt, starts } from './pulse';
 import { sheetOf } from './pageOf';
 import { SpokenBars } from './SpokenBars';
@@ -25,6 +25,8 @@ interface Props {
   meter?: boolean;
   size?: Size;
   guides?: readonly { n: number; name: string }[];
+  /** One of several lines played on end: what is held from the one before, or into the next, has half a tie there. */
+  joined?: boolean;
 }
 /** The middle of the names beside the clef, in the drawing's units (Score.tsx). */
 const GUIDE_X = 52;
@@ -45,6 +47,7 @@ export function Sheet({
   meter,
   size,
   guides,
+  joined,
 }: Props) {
   const { w } = useWords();
   const place = usePlaces();
@@ -257,6 +260,19 @@ export function Sheet({
                       </g>
                     ),
                 )}
+                {joined &&
+                  placed.flatMap((note, i) => {
+                    const { notes, on = [] } = parts[p].events[i];
+                    return notes.flatMap((x, k) => {
+                      const its = { ...note, at: note.heads[k].at };
+                      return [
+                        ...(!i && x.held ? [<HalfTie key={'in' + k} note={its} y={y} />] : []),
+                        ...(i === placed.length - 1 && on.includes(x.n)
+                          ? [<HalfTie key={'out' + k} note={its} out y={y} />]
+                          : []),
+                      ];
+                    });
+                  })}
                 {placed.flatMap((note, i) =>
                   parts[p].events[i].notes.flatMap((x, k) => {
                     const from = parts[p].events[i - 1]?.notes.findIndex((b) => b.n === x.n) ?? -1;

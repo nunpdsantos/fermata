@@ -119,6 +119,7 @@ export default function BluesLesson() {
             {...props}
             song={WALKING}
             ask={w('Walk up each chord', 'Sobe por cada acorde', 'Sube por cada acorde')}
+            after={w(', each with its sixth.', ', cada um com a sexta.', ', cada uno con su sexta.')}
             won={w('The bass walks', 'O baixo anda', 'El bajo camina')}
             wonCopy={w(
               'One note a beat. The last one holds.',

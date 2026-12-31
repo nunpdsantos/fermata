@@ -51,6 +51,7 @@ export function LookAt({ done, undone, look, copy }: StepProps & { look: Look; c
               <span>{w(...point)}</span>
             </button>
           ))}
+          {look.aside && <p>{w(...look.aside)}</p>}
         </div>
       }
     >

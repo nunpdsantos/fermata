@@ -515,6 +515,11 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
           <Quiz
             {...props}
             label={w('Key signatures', 'Armações de clave', 'Armaduras')}
+            copy={w(
+              'Half steps only from 3 to 4 and from 7 to 8.',
+              'Meios-tons só de 3 para 4 e de 7 para 8.',
+              'Semitonos solo de 3 a 4 y de 7 a 8.',
+            )}
             cards={x.cards.map(({ signature, from }): Card => {
               const { notes, flats, span } = scaleOn(majorHome(signature), 'major');
               return {

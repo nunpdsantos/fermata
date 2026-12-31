@@ -65,12 +65,12 @@ describe('what the pages say of the course is the course\'s', () => {
 
   it('the counts are what the pages list', () => {
     const all = countsOf();
-    expect(all).toEqual({ lessons: lessons.length, exercises: SKILLS.reduce((n, skill) => n + skill.steps.length, 0), pieces: ids.length });
+    expect(all).toEqual({ lessons: lessons.length, exercises: SKILLS.reduce((n, skill) => n + skill.steps.length, 0), pieces: new Set(songsOf('en').map(({ name }) => name)).size });
     for (const grade of GRADES) {
       const main = gradeMain('pt', grade).main;
       const counts = countsOf(grade);
       expect(main.match(/<ol class="lessons">[\s\S]*?<\/ol>/g)!.join('').match(/<li>/g)).toHaveLength(counts.lessons);
-      expect(main.match(/\?song=/g)).toHaveLength(counts.pieces);
+      expect(main.match(/\?song=/g)).toHaveLength(songsOf('pt').filter((s) => s.grade === grade).length);
       expect(partsOf(grade).length).toBeGreaterThan(0);
     }
   });

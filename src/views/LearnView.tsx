@@ -324,7 +324,7 @@ export function LearnView() {
             <LevelsOverview
               progress={progress}
               onOpenLevel={goToLevel}
-              onOpenModule={(moduleId) => goToModule(moduleId)}
+              onOpenModule={(moduleId, _unit, _level, section) => goToModule(moduleId, section)}
               onOpenTrack={(track) => goToUnit(track.levelId, track.unitId)}
               // The lesson's own level and unit (this used to build the unit
               // id "l1u1", which no unit has, so starting a review showed a

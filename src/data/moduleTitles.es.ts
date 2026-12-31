@@ -84,7 +84,7 @@ const titles: Record<string, readonly [title: string, subtitle: string]> = {
   l5u17m1: ["Forma binaria y ternaria", "Estructuras musicales en dos y tres partes"],
   l5u17m2: ["Formas de canción e introducción a las grandes formas", "Estrofa-estribillo, AABA, forma sonata, rondó y tema con variaciones"],
   l5u17m3: ["Textura", "Monofónica, homofónica, polifónica y otros tipos de textura"],
-  l5u17m4: ["Líneas de notas guía", "Trazar 3.as y 7.as a lo largo de progresiones"],
+  l5u17m4: ["Líneas de notas guía", "Trazar 3.ªs y 7.ªs a lo largo de progresiones"],
   l6u18m1: ["El acorde napolitano (bII)", "Un dramático predominante cromático construido sobre el segundo grado rebajado"],
   l6u18m2: ["Sexta italiana y sexta francesa", "El intervalo de sexta aumentada y sus dos variedades nacionales más simples"],
   l6u18m3: ["Sexta alemana y su doble identidad", "El acorde Gr+6 y su equivalencia enarmónica con el acorde de séptima de dominante"],

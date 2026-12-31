@@ -78,9 +78,38 @@ describe('what the search finds of the course', () => {
     for (const name of ['Theory lessons', 'Aulas de teoria', 'Lecciones de teoría'])
       expect(ids(name), name).toContain('room.theory');
   });
+  it.each([
+    ['home', 'room.home'],
+    ['início', 'room.home'],
+    ['plan de hoy', 'room.home'],
+    ['grau 3', 'level.3'],
+    ['teste de nível', 'room.level'],
+    ['I already play', 'room.level'],
+    ['lista de canciones', 'room.songs'],
+    ['explorar', 'room.explore'],
+    ['legato', 'hand.quiet'],
+    ['o meu piano', 'hand.own'],
+    ['practice plan', 'hand.plan'],
+    ['improvisação', 'ear.answer'],
+    ['call and response', 'ear.answer'],
+  ])('knows what people call it: %s', (typed, first) => {
+    expect(ids(typed)[0]).toBe(first);
+  });
+
+  it('offers what only the other instrument has, and nothing of it where this one has its own', () => {
+    expect(findInCourse('pedal', 6, 'guitar')).toEqual([
+      expect.objectContaining({ id: 'hand.pedal', on: 'piano' }),
+    ]);
+    expect(findInCourse('hammer on', 6, 'guitar')).toEqual([expect.not.objectContaining({ on: 'guitar' })]);
+    expect(findInCourse('ligados', 6, 'guitar')[0]).toMatchObject({ id: 'hand.alberti' });
+  });
+
   it('gives an exercise the name it has on the instrument in hand, and only that', () => {
     for (const word of ['barre', 'pestana', 'cejilla']) {
-      expect(ids(word, 9, 'piano'), word).not.toContain('hand.pedal');
+      // The piano has no barre: what is found is the guitar's, and says so.
+      expect(findInCourse(word, 9, 'piano'), word).toEqual([
+        expect.objectContaining({ id: 'hand.pedal', on: 'guitar' }),
+      ]);
       expect(ids(word, 9, 'guitar'), word).toContain('hand.pedal');
     }
     expect(ids('piano', 9, 'guitar')).not.toContain('hand.own');

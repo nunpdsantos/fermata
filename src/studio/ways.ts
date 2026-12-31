@@ -1,5 +1,5 @@
 import { backOut, setTool } from '../state/appHistory';
-import { openExplore, setStudio, showPath, toExplore, useStudio } from './session';
+import { comeBack, openExplore, setStudio, showPath, toExplore, useStudio } from './session';
 
 /** What Back into Explore finds as it was left, whatever a lesson's example or a search has shown since. */
 const AS_LEFT = [
@@ -42,7 +42,8 @@ export function leaveExplore() {
 }
 /** Out of one of its tools: to its first page, or straight to the lesson, the question or the song it was opened from. */
 export function leaveTool() {
-  const { visit, map, path } = useStudio.getState();
+  const { visit, map, path, over } = useStudio.getState();
+  if (over) return comeBack();
   if (path === 'try') return showPath('explore');
   if (!visit) return toExplore();
   if (map) return showPath('learn');

@@ -37,7 +37,7 @@ import { Board } from './Board';
 import { Explain } from './Explain';
 import { explained } from './explained';
 import { Panels } from './Panels';
-import { setStudio, useStudio, showPath, showTopic, subjects } from './session';
+import { remember, setStudio, useStudio, showPath, showTopic, subjects } from './session';
 import { leaveTool } from './ways';
 import { getKeySignatureForScale } from '../utils/notationHelpers';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -207,7 +207,7 @@ export default function Studio() {
   }, [free]);
   useEffect(() => {
     shown.current?.scrollTo(0, 0);
-  }, [topic]);
+  }, [topic, path]);
   function stop() {
     stopLoop();
     cancelScheduledAudio();
@@ -332,8 +332,21 @@ export default function Studio() {
   const compare = chords && !inv && !chord.bassNote && ['major', 'minor'].includes(chord.quality);
   const home = sequence ? countKey.root : key;
   /** Another question of the same kind, about something else. */
+  const any = <T,>(from: readonly T[]) => from[Math.floor(Math.random() * from.length)];
+  /** The question, or the two chords side by side, about what is on the instrument: Back is that again. */
+  function ask(about: 'question' | 'compare') {
+    const over = remember();
+    stop();
+    listen('');
+    practise(false);
+    setChangedChord('');
+    // Standing on its root there is nothing to find: the question is about its lowest note.
+    if (about === 'question' && compare) selectChord(chord, any([1, 2]));
+    showPath('try');
+    setStudio({ over });
+  }
   function another() {
-    const any = <T,>(from: readonly T[]) => from[Math.floor(Math.random() * from.length)];
+    shown.current?.scrollTo(0, 0);
     stop();
     listen('');
     shift(null);
@@ -524,7 +537,8 @@ export default function Studio() {
                 'Escucha de nuevo y prueba otra nota.',
               )
             : chords
-              ? chordSymbol(actual) +
+              ? // Without the note after the stroke: that is the answer.
+                chordSymbol(chord.bassNote ? { ...chord, bassNote: undefined } : chord) +
                 ' · ' +
                 w(
                   'Play the chord. Tap the lowest note you hear.',
@@ -844,7 +858,8 @@ export default function Studio() {
           </section>
           <div className="ft-stage">
             <Board
-              grip={grip}
+              // Down the melodic minor its other two notes are written, too, while they sound.
+              grip={playing === 'down' && scales ? comingDown(grip, key, scale, opens, capo) : grip}
               free={free}
               changedPitch={changed ? pc(chord.notes[1]) : undefined}
               opens={opens}
@@ -885,6 +900,7 @@ export default function Studio() {
                           ? w('Back to question', 'Voltar à pergunta', 'Volver a la pregunta')
                           : w('Play it back', 'Repete', 'Repítelo'),
                         () => {
+                          shown.current?.scrollTo(0, 0);
                           stop();
                           practise(!practice);
                           answer({ id: '', i: 0, miss: '' });
@@ -912,7 +928,8 @@ export default function Studio() {
           name={asking ? labels[topic] : title}
           text={explanation()}
           hear={asking || sequence ? undefined : () => play(grip, chords && !grip.broken ? 'chord' : 'line')}
-          onTry={answering ? undefined : () => showPath('try')}
+          onCompare={!answering && compare ? () => ask('compare') : undefined}
+          onTry={answering ? undefined : () => ask('question')}
           lessons
         />
       )}

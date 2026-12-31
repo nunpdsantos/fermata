@@ -29,6 +29,7 @@ import { directionSpeller } from '../../../core/utils/spelling';
 import { selectWeightedExercises } from '../../../services/exerciseSelector';
 import { Button } from '../../ui/Button';
 import { Feedback } from '../../ui/Feedback';
+import { unbroken } from '../lesson/lead';
 import { useToastAvoid } from '../../layout/toastLayout';
 
 /** What happened on one question of a run — the result screen's material. */
@@ -500,7 +501,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
                 data-testid="check-reread"
               >
                 <p className="text-ui font-semibold" style={{ color: 'var(--text)' }}>{t('lesson.conceptItem', { n: (pointer?.index ?? 0) + 1, title: concept.title })}</p>
-                <p className="learn-concept-text text-ui" style={{ color: 'var(--text-muted)', lineHeight: 1.55 }}>{concept.explanation}</p>
+                <p className="learn-concept-text text-ui" style={{ color: 'var(--text-muted)', lineHeight: 1.55 }}>{unbroken(concept.explanation)}</p>
               </section>
             )}
           </>

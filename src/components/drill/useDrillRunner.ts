@@ -86,6 +86,8 @@ export interface DrillRunner {
    */
   presentationKey: string;
   result: GradeResult | null; // set during feedback
+  /** What was chosen, when the page was opened again on its verdict. */
+  picked: string | null;
   asked: number;
   /** Zero-based number of the question ON SCREEN (stays put during feedback). */
   position: number;
@@ -110,6 +112,8 @@ export interface DrillRunner {
 }
 
 const AUTO_ADVANCE_MS = 600;
+/** After the last note of the answer: the next question never comes in over it. */
+const AFTER_SOUND_MS = 250;
 
 export function useDrillRunner({
   autoStart = true,
@@ -228,12 +232,12 @@ export function useDrillRunner({
 
   // Auto-advance after a brief feedback flash (correct answers). Timing is
   // not an animation — kept even under prefers-reduced-motion.
-  const scheduleAutoAdvance = useCallback(() => {
+  const scheduleAutoAdvance = useCallback((sounding = 0) => {
     clearAdvanceTimer();
     advanceTimer.current = setTimeout(() => {
       advanceTimer.current = null;
       advance();
-    }, AUTO_ADVANCE_MS);
+    }, sounding ? Math.max(AUTO_ADVANCE_MS, sounding + AFTER_SOUND_MS) : AUTO_ADVANCE_MS);
   }, [clearAdvanceTimer, advance]);
 
   // Resumed on a CORRECT verdict: it auto-advances as it would have.
@@ -250,13 +254,14 @@ export function useDrillRunner({
       const graded = gradeAnswer(item, payload);
       // Advances the store pointer, logs the answer for the summary and keeps
       // the verdict (so a reload comes back on it).
-      recordAnswer(item, graded.correct, ms, Date.now(), graded.nearMiss);
+      const picked = payload.format === 'choice' ? payload.choice : undefined;
+      recordAnswer(item, graded.correct, ms, Date.now(), graded.nearMiss, picked);
       setResult(graded);
       setPhase('feedback'); // displayId stays on the answered item
       // Reveal audio: play the answer (chords/intervals/scales) on every answer,
       // right or wrong, when sound is on. Fire-and-forget — never blocks advance.
-      if (settings.sound) playAnswerAudio(item);
-      if (graded.correct) scheduleAutoAdvance();
+      const sounding = settings.sound ? playAnswerAudio(item) : 0;
+      if (graded.correct) scheduleAutoAdvance(sounding);
     },
     [phase, item, recordAnswer, settings.sound, scheduleAutoAdvance],
   );
@@ -318,6 +323,7 @@ export function useDrillRunner({
     phase,
     item: complete ? null : item,
     presentationKey: `${displayId ?? ''}:${presentation}`,
+    picked: presentation === 0 ? (resumed?.picked ?? null) : null,
     result,
     asked,
     position,

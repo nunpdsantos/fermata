@@ -140,7 +140,7 @@ const overlay: TemplateLevelOverlay = {
         'Escucha esta tríada e identifica su cualidad.',
       hintTemplate:
         'Mayor = brillante/estable. Menor = sombría/estable. Disminuida = tensa/inestable. Aumentada = brillante/sin resolución.',
-      nudgeTemplate: 'Escucha la tríada como dos 3.as apiladas, de abajo arriba: ¿4 + 3, 3 + 4, 3 + 3 o 4 + 4 semitonos? Comprueba también la 5.ª exterior: ¿es justa, o un semitono más estrecha o más amplia?',
+      nudgeTemplate: 'Escucha la tríada como dos 3.ªs apiladas, de abajo arriba: ¿4 + 3, 3 + 4, 3 + 3 o 4 + 4 semitonos? Comprueba también la 5.ª exterior: ¿es justa, o un semitono más estrecha o más amplia?',
     },
   ],
 

@@ -439,7 +439,7 @@ const overlay: ExerciseLevelOverlay = {
       'Novenas y oncenas de los acordes',
       'Notas de la melodía en tiempos fuertes',
     ],
-    hint: 'Las notas guía (3.as y 7.as) son las notas armónicamente más definitorias de un acorde. La fundamental y la 5.ª son estructuralmente importantes pero genéricas; la 3.ª determina mayor/menor y la 7.ª determina el tipo de acorde.',
+    hint: 'Las notas guía (3.ªs y 7.ªs) son las notas armónicamente más definitorias de un acorde. La fundamental y la 5.ª son estructuralmente importantes pero genéricas; la 3.ª determina mayor/menor y la 7.ª determina el tipo de acorde.',
   },
   l5u17m4e2: {
     prompt:

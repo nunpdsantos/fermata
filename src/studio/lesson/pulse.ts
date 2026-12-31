@@ -268,6 +268,8 @@ export function sung(
     ties?: readonly number[];
     short?: readonly number[];
     levels?: readonly { at: number; is: Level }[];
+    /** Not plucked: the hand on the neck plays them. */
+    soft?: readonly number[];
   },
   low: number,
   gap = GAP,
@@ -283,7 +285,7 @@ export function sung(
       note: tone(low + (n ?? 0)),
       at: from[i] * gap,
       duration: lasting(tune, i) * gap * (tune.short?.includes(i) ? CUT : 0.96),
-      volume: n === null || tune.ties?.includes(i) ? 0 : levelAt(i),
+      volume: n === null || tune.ties?.includes(i) ? 0 : levelAt(i) * (tune.soft?.includes(i) ? 0.6 : 1),
     })),
     at: tune.notes.map((_, i) => i),
     length: sum(tune.beats) * gap,

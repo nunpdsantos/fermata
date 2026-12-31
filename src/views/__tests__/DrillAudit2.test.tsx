@@ -150,6 +150,9 @@ describe('P4: guitar reading follows the instrument until the learner chooses', 
     act(() => fireEvent.click(chip(READING)));
     expect(chip(READING).getAttribute('aria-pressed')).toBe('false');
     expect(savedDrill()!.settings.families.read).toBe(false);
+    // The map was opened from the topics: back to them first, then to the intro.
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Back' })));
+    expect(screen.getByRole('button', { name: /Mastery map/ })).toBeDefined();
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Back' })));
     // Back on the intro: no longer listed, though the instrument is the guitar.
     expect(intro()).not.toBeNull();

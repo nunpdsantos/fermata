@@ -77,6 +77,7 @@ export function countsOf(grade?: Grade): { lessons: number; exercises: number; p
   return {
     lessons: sum((g) => partsOf(g).reduce((n, part) => n + part.lessons.length, 0)),
     exercises: sum((g) => SKILLS.reduce((n, skill) => n + stepsIn(skill, g).length, 0)),
-    pieces: sum((g) => [...SONGS, ...DUETS].filter(({ id }) => gradeOf(id) === g).length),
+    // A tune that comes back for two hands, or for the guitar, is one of them, not two.
+    pieces: new Set([...SONGS, ...DUETS].filter(({ id }) => own.includes(gradeOf(id))).map(({ name }) => said('en', name))).size,
   };
 }

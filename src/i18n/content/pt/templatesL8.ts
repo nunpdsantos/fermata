@@ -194,7 +194,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas afirmações sobre os instrumentos da orquestra é verdadeira?',
       hintTemplate:
-        'Famílias da orquestra: cordas, madeiras, metais, percussão. Cada instrumento tem uma extensão, timbre e função característicos no conjunto. Um instrumento transpositor soa numa altura diferente da escrita.',
+        'Famílias da orquestra: cordas, madeiras, metais, percussão. Cada instrumento tem uma extensão, timbre e função característicos no conjunto. Um instrumento transpositor soa numa altura diferente da escrita. Na partitura, as cordas vão da mais aguda para a mais grave: violinos I, violinos II, violas, violoncelos, contrabaixos.',
       choiceSets: [
         [
           "Pautas das cordas de cima para baixo numa partitura orquestral convencional: violino I, violino II, viola, violoncelo, contrabaixo",

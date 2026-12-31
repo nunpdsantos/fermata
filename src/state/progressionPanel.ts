@@ -10,11 +10,13 @@
  * its snapshot — stops the sound at once, before anything re-renders.
  */
 import { create } from 'zustand';
+import type { BeatsPerChord } from './progressionSave';
 
 /** Chords a lesson or a link brings while the learner already has some: offered, never put in silently. */
 export interface ProgressionOffer {
   chords: readonly string[];
   bpm?: number;
+  beats?: BeatsPerChord;
 }
 
 interface PanelState {

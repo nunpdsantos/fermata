@@ -1,4 +1,6 @@
 import { useAppStore } from '../state/store';
+import { openFirst } from '../state/appHistory';
+import { useLearnSessionStore } from '../state/learnSessionStore';
 import { setStudio, showTopic, useStudio, type Subject } from './session';
 import { interpret } from './music';
 import type { Chord, Note, ScaleType } from '../core/types/music';
@@ -54,6 +56,12 @@ export function launchLesson(id: string) {
     setStudio({ panel: null });
     useAppStore.getState().openLearnTarget({ moduleId: m.id, levelId: m.level, unitId: m.unitId });
   }
+}
+/** The theory lessons by their own name: the list of them, which offers the one that was open (LevelsOverview.tsx). */
+export function openLibrary() {
+  if (useAppStore.getState().view === 'learn') return openFirst('learn');
+  useLearnSessionStore.getState().setScreen(null);
+  useAppStore.getState().setView('learn');
 }
 export const compareMinor = (c: Chord) => buildChord(c.root, c.quality === 'minor' ? 'major' : 'minor');
 export const cleanChord = (c: Chord) =>

@@ -439,7 +439,7 @@ const overlay: ExerciseLevelOverlay = {
       'Nonas e décimas primeiras dos acordes',
       'Notas da melodia nos tempos fortes',
     ],
-    hint: 'As notas-guia (3.as e 7.as) são as notas harmonicamente mais definidoras de um acorde. A fundamental e a 5.ª são estruturalmente importantes mas genéricas; a 3.ª determina maior/menor e a 7.ª determina o tipo de acorde.',
+    hint: 'As notas-guia (3.ªs e 7.ªs) são as notas harmonicamente mais definidoras de um acorde. A fundamental e a 5.ª são estruturalmente importantes mas genéricas; a 3.ª determina maior/menor e a 7.ª determina o tipo de acorde.',
   },
   l5u17m4e2: {
     prompt:

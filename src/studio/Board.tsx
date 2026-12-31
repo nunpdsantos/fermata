@@ -239,6 +239,8 @@ export function Board({
     const asked = wanted.includes(n) && (finger === undefined || selected);
     // Struck again, a key says the next finger, and not the name it just had.
     const byFinger = asked && !!finger && !marked?.wrong;
+    /** A name that a round dot has no room for. */
+    const wide = (name: string) => !piano && /..[♯♭]?$|[♯♭]$/.test(name);
     const sign = byFinger ? finger : marked ? marked.sign : canReveal || on || wanted.includes(n) ? text : '';
     const guide =
       !!again ||
@@ -285,16 +287,13 @@ export function Board({
         }}
       >
         {(selected && (canReveal || quiet)) || on || asked || marked ? (
-          <span
-            data-long={(!piano && /..[♯♭]?$|[♯♭]$/.test(sign)) || undefined}
-            data-finger={byFinger || undefined}
-          >
+          <span data-long={wide(sign) || undefined} data-finger={byFinger || undefined}>
             {fitted(sign, piano && !white(n))}
           </span>
         ) : guide ? (
-          <em>{text}</em>
+          <em>{(typeof fingers === 'function' && fingers(n)) || text}</em>
         ) : open ? (
-          <small>{text}</small>
+          <small data-long={wide(text) || undefined}>{text}</small>
         ) : piano && n % 12 === 0 && !quiet ? (
           <small>{bare || sol ? text : position(note)}</small>
         ) : null}

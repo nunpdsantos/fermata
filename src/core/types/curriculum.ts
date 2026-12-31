@@ -37,6 +37,11 @@ export interface CurriculumConcept {
    */
   clefs?: boolean;
   /**
+   * The guitar's own writing: the clef with its small 8, the notes on the
+   * staff an octave above what sounds.
+   */
+  eight?: boolean;
+  /**
    * A scale Try This heard and written from the top down: the tonic an octave
    * up first, the lower tonic last (audit A22, 18 November 2026: the L9
    * "Descending Large Intervals" lesson). The query stays the scale's own

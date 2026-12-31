@@ -38,6 +38,19 @@ export function usePhrases() {
     /** Good enough to go on, and not yet all of it. */
     some: (right: number, all: number) =>
       right + w(' of ', ' de ', ' de ') + all + w(' notes right.', ' notas certas.', ' notas bien.'),
+    /** The right notes, with the beat, and so many of them not on the string that is being learnt. */
+    strays: (many: number) => ({
+      title: w(
+        'Right notes. Now the string',
+        'Notas certas. Agora a corda',
+        'Notas correctas. Ahora la cuerda',
+      ),
+      why:
+        many +
+        (many > 1
+          ? w(' were on another string.', ' estavam noutra corda.', ' estaban en otra cuerda.')
+          : w(' was on another string.', ' estava noutra corda.', ' estaba en otra cuerda.')),
+    }),
     /** All of them, and some that are not written. */
     extra: (many: number) =>
       w(`All of them, and ${many} more.`, `Todas, e mais ${many}.`, `Todas, y ${many} de más.`),

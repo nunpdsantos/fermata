@@ -20,6 +20,12 @@ import { useGraded, useTitleFirst } from './useWay';
 import './front.css';
 
 const BOTH: readonly Hand[] = ['right', 'left'];
+const fresh = () => Math.floor(Math.random() * 2 ** 32);
+/** Notes missed in this line before the page was opened again. */
+const missedIn = (way: string, grade: number, seed: number) => {
+  const at = placedAt();
+  return (at?.way === way && at.grade === grade && at.seed === seed && at.slips) || 0;
+};
 
 /**
  * "Find my level", for whoever plays already: how, in one question; for those
@@ -35,16 +41,20 @@ export default function Placement() {
   const [grade, setGrade] = useState<Grade | 0>(from?.grade ?? 0);
   /** How many grades were read; null until it is known. */
   const [read, setRead] = useState<number | null>(from?.read ?? null);
+  /** What its line is drawn with: the page opened again has the same one, and what was missed in it. */
+  const [seed, setSeed] = useState(() => from?.seed ?? fresh());
+  const way = player.piano ? 'piano' : 'guitar';
   // Opened again, it goes on from the line it was at.
-  useEffect(() => placeAt({ grade, read }), [grade, read]);
+  useEffect(
+    () => placeAt({ grade, read, seed, way, slips: missedIn(way, grade, seed) }),
+    [way, grade, read, seed],
+  );
   const [picked, pick] = useState<Grade | null>(null);
   const [done, setDone] = useState(false);
   /** The line that ended it was left by its slips, and not with "Too hard". */
   const [missed, setMissed] = useState(false);
   /** Notes missed in the line that is on. */
   const slips = useRef({ of: '', n: 0 });
-  const [rnd] = useState(() => seeded(Math.random() * 2 ** 32));
-  const way = player.piano ? 'piano' : 'guitar';
   const [asked, ask] = useState<{ of: string; its: ReturnType<typeof lineFor> } | null>(null);
   const screen = read !== null ? 'level' : grade ? `line.${grade}` : 'ask';
   const page = useTitleFirst(screen);
@@ -61,7 +71,9 @@ export default function Placement() {
     setDone(false);
     if (next > GRADES.length) return end(GRADES.length);
     setGrade(next as Grade);
-    ask({ of: way + next, its: lineFor(next as Grade, way, rnd) });
+    const drawn = fresh();
+    setSeed(drawn);
+    ask({ of: way + next, its: lineFor(next as Grade, way, seeded(drawn)) });
   };
   const end = (read: number) => {
     player.stop();
@@ -71,18 +83,20 @@ export default function Placement() {
   // The other instrument was asked for on the way: the same grade, written for that one. Or the page was opened again.
   if (grade && asked?.of !== way + grade) {
     setDone(false);
-    ask({ of: way + grade, its: lineFor(grade, way, rnd) });
+    ask({ of: way + grade, its: lineFor(grade, way, seeded(seed)) });
   }
   const slip = useCallback(() => {
     const { of, n } = slips.current;
     const line = way + grade;
-    slips.current = { of: line, n: of === line ? n + 1 : 1 };
+    // Opened again in the middle of a line, what was missed in it before still counts.
+    slips.current = { of: line, n: (of === line ? n : missedIn(way, grade, seed)) + 1 };
+    placeAt({ grade, read: null, seed, way, slips: slips.current.n });
     if (slips.current.n <= MISSES || !grade) return;
     setMissed(true);
     end(grade - 1);
     // `end` only sets what is said here and stops the sound.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [grade, way]);
+  }, [grade, way, seed]);
   const word = w('Grade ', 'Grau ', 'Grado ');
   const title = w('Find my level', 'Encontrar o meu nível', 'Encontrar mi nivel');
   const start = picked ?? startsIn(read ?? 0);
@@ -126,7 +140,7 @@ export default function Placement() {
       () => to(1),
     ],
     [
-      w('By ear, or with chords', 'De ouvido, ou com acordes', 'De oído, o con acordes'),
+      w('By ear, or with chords', 'De ouvido ou com acordes', 'De oído o con acordes'),
       w(
         'Four chords of a song, and why they fit.',
         'Quatro acordes de uma canção, e porque encaixam.',
@@ -135,7 +149,7 @@ export default function Placement() {
       skipTune,
     ],
     [
-      w('I play, and want to read', 'Toco, e quero aprender a ler', 'Toco, y quiero aprender a leer'),
+      w('I play, and want to read', 'Toco e quero aprender a ler', 'Toco y quiero aprender a leer'),
       w(
         'From the staff and its first notes.',
         'A partir da pauta e das primeiras notas.',
@@ -166,32 +180,36 @@ export default function Placement() {
               </div>
               <h1 className="ft-question" tabIndex={-1} data-verdict={read ? 'right' : undefined}>
                 {!!read && <i aria-hidden="true">✓</i>}
-                {!read
-                  ? w('Start with the staff', 'Começa pela pauta', 'Empieza por el pentagrama')
-                  : read === GRADES.length
-                    ? w('You read all five', 'Leste os cinco graus', 'Has leído los cinco')
-                    : w('You read grade ', 'Já lês o grau ', 'Ya lees el grado ') + read}
+                {!read && start > 1
+                  ? w('You chose grade ', 'Escolheste o grau ', 'Has elegido el grado ') + start
+                  : !read
+                    ? w('Start with the staff', 'Começa pela pauta', 'Empieza por el pentagrama')
+                    : read === GRADES.length
+                      ? w('You read all five', 'Leste os cinco graus', 'Has leído los cinco')
+                      : w('You read grade ', 'Já lês o grau ', 'Ya lees el grado ') + read}
               </h1>
               <p className="ft-copy">
-                {!read
-                  ? w(
-                      'Grade 1 teaches how to read that line.',
-                      'O grau 1 ensina a ler aquela linha.',
-                      'El grado 1 enseña a leer esa línea.',
-                    )
-                  : read === GRADES.length
+                {!read && start > 1
+                  ? w('That line was grade 1.', 'Aquela linha era do grau 1.', 'Esa línea era del grado 1.')
+                  : !read
                     ? w(
-                        'Grade 5 is the last one here.',
-                        'O grau 5 é o último que há aqui.',
-                        'El grado 5 es el último que hay aquí.',
+                        'Grade 1 teaches how to read that line.',
+                        'O grau 1 ensina a ler aquela linha.',
+                        'El grado 1 enseña a leer esa línea.',
                       )
-                    : w(
-                        'Lines like the last one are grade ',
-                        'Linhas como a última são do grau ',
-                        'Líneas como la última son del grado ',
-                      ) +
-                      (read + 1) +
-                      '.'}{' '}
+                    : read === GRADES.length
+                      ? w(
+                          'Grade 5 is the last one here.',
+                          'O grau 5 é o último que há aqui.',
+                          'El grado 5 es el último que hay aquí.',
+                        )
+                      : w(
+                          'Lines like the last one are grade ',
+                          'Linhas como a última são do grau ',
+                          'Líneas como la última son del grado ',
+                        ) +
+                        (read + 1) +
+                        '.'}{' '}
                 {missed &&
                   w('The second slip ended it.', 'O segundo erro acabou-a.', 'El segundo fallo la terminó.')}
               </p>

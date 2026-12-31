@@ -269,9 +269,9 @@ const overlay: TemplateLevelOverlay = {
     {
       // chord_build
       promptTemplate:
-        'Construye la tríada de {root} mayor utilizando las notas de la armadura de clave.',
+        'Construye la tríada de {root} mayor: los grados 1, 3 y 5 de la escala de {root} mayor.',
       hintTemplate:
-        'Tríada de {root} mayor: fundamental ({root}), 3.ª mayor, 5.ª justa. Recuerda la armadura de clave para encontrar las notas correctas.',
+        'Tríada de {root} mayor: fundamental ({root}), 3.ª mayor, 5.ª justa. Son las notas 1, 3 y 5 de la escala de {root} mayor.',
     },
   ],
 };

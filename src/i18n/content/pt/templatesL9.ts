@@ -140,7 +140,7 @@ const overlay: TemplateLevelOverlay = {
         'Ouve esta tríade e identifica a sua qualidade.',
       hintTemplate:
         'Maior = brilhante/estável. Menor = sombria/estável. Diminuta = tensa/instável. Aumentada = brilhante/não resolvida.',
-      nudgeTemplate: 'Ouve a tríade como duas 3.as empilhadas, de baixo para cima: 4 + 3, 3 + 4, 3 + 3 ou 4 + 4 meios-tons? Verifica também a 5.ª exterior: é perfeita, ou meio-tom mais estreita ou mais larga?',
+      nudgeTemplate: 'Ouve a tríade como duas 3.ªs empilhadas, de baixo para cima: 4 + 3, 3 + 4, 3 + 3 ou 4 + 4 meios-tons? Verifica também a 5.ª exterior: é perfeita, ou meio-tom mais estreita ou mais larga?',
     },
   ],
 

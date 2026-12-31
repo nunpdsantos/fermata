@@ -262,15 +262,15 @@ const overlay: ExerciseLevelOverlay = {
     prompt:
       'Ouve esta tríade e identifica a sua qualidade.',
     choices: ['Maior', 'Menor', 'Diminuta', 'Aumentada'],
-    hint: 'Diminuta = duas 3.as menores empilhadas. O trítono entre fundamental e 5.ª cria a sua qualidade tensa e instável.',
-    nudge: 'Ouve o intervalo exterior, da fundamental à 5.ª: é uma 5.ª perfeita, ou meio-tom mais estreita ou mais larga? Depois verifica as duas 3.as empilhadas: 4 ou 3 meios-tons cada uma?',
+    hint: 'Diminuta = duas 3.ªs menores empilhadas. O trítono entre fundamental e 5.ª cria a sua qualidade tensa e instável.',
+    nudge: 'Ouve o intervalo exterior, da fundamental à 5.ª: é uma 5.ª perfeita, ou meio-tom mais estreita ou mais larga? Depois verifica as duas 3.ªs empilhadas: 4 ou 3 meios-tons cada uma?',
   },
   l9u31m4e2: {
     prompt:
       'Ouve esta tríade e identifica a sua qualidade.',
     choices: ['Maior', 'Menor', 'Diminuta', 'Aumentada'],
-    hint: 'Aumentada = duas 3.as maiores empilhadas. A estrutura simétrica dá-lhe uma qualidade sonhadora e não resolvida.',
-    nudge: 'Empilha as duas 3.as que ouves, de baixo para cima: têm 4 + 3, 3 + 4, 3 + 3 ou 4 + 4 meios-tons? A 5.ª exterior também ajuda: é perfeita, ou meio-tom mais estreita ou mais larga?',
+    hint: 'Aumentada = duas 3.ªs maiores empilhadas. A estrutura simétrica dá-lhe uma qualidade sonhadora e não resolvida.',
+    nudge: 'Empilha as duas 3.ªs que ouves, de baixo para cima: têm 4 + 3, 3 + 4, 3 + 3 ou 4 + 4 meios-tons? A 5.ª exterior também ajuda: é perfeita, ou meio-tom mais estreita ou mais larga?',
   },
   l9u31m4e3: {
     prompt: 'Que intervalos compõem uma tríade diminuta?',
@@ -280,7 +280,7 @@ const overlay: ExerciseLevelOverlay = {
       'Fundamental + 3.ª menor + 5.ª perfeita',
       'Fundamental + 3.ª maior + 5.ª perfeita',
     ],
-    hint: 'Diminuta = 3.ª menor (3 meios-tons) + 5.ª diminuta (6 meios-tons). Duas 3.as menores empilhadas produzem o trítono entre fundamental e 5.ª.',
+    hint: 'Diminuta = 3.ª menor (3 meios-tons) + 5.ª diminuta (6 meios-tons). Duas 3.ªs menores empilhadas produzem o trítono entre fundamental e 5.ª.',
   },
   l9u31m4e4: {
     prompt: 'Como descreverias o som de uma tríade aumentada?',

@@ -142,6 +142,7 @@ export default function SecondaryLesson() {
           <InHand
             {...props}
             song={SLEIGH}
+            after={w('. Two notes of each.', '. Duas notas de cada.', '. Dos notas de cada uno.')}
             won={
               player.piano
                 ? w('Four chords, one hand', 'Quatro acordes, uma mão', 'Cuatro acordes, una mano')

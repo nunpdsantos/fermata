@@ -12,7 +12,7 @@ const curriculumL9: CurriculumLevelOverlay = {
           'Hacer corresponder alturas de oído e identificar la dirección melódica en diferentes registros',
           'Reconocer instintivamente la tonalidad mayor frente a menor en acordes y escalas',
           'Identificar de oído todos los intervalos simples (de 2m a 8J), ascendentes y descendentes, tanto melódicos como armónicos',
-          'Reconocer intervalos compuestos (9.as, 10.as, 11.as) como versiones más amplias de intervalos simples',
+          'Reconocer intervalos compuestos (9.ªs, 10.ªs, 11.ªs) como versiones más amplias de intervalos simples',
         ],
         bridgeText:
           'Ya puedes oír altura, dirección, intervalos y consonancia frente a disonancia. Ahora entrenarás tus oídos para reconocer escalas enteras, cualidades de acordes y pasajes musicales completos.',
@@ -255,13 +255,13 @@ const curriculumL9: CurriculumLevelOverlay = {
       objectives: [
         'Escuchar intervalos cuando ambas notas suenan simultáneamente (intervalos armónicos)',
         'Distinguir intervalos armónicos consonantes de disonantes por la cualidad sonora',
-        'Reconocer intervalos compuestos (9.as, 10.as, 11.as) como versiones más amplias de intervalos simples',
+        'Reconocer intervalos compuestos (9.ªs, 10.ªs, 11.ªs) como versiones más amplias de intervalos simples',
       ],
       concepts: [
         {
           title: 'Intervalos armónicos',
           explanation:
-            'Escuchar intervalos cuando ambas notas suenan simultáneamente es más difícil que los intervalos melódicos (secuenciales) porque los sonidos se funden. Las consonancias perfectas (5J, 8J) suenan «abiertas» y «huecas». Las consonancias imperfectas (3.as, 6.as) suenan «cálidas» y «fundidas». Las disonancias (2.as, 7.as, tritono) suenan «ásperas» o «tensas». Aprende primero los intervalos melódicos y después transita a los armónicos. La distinción de cualidad — consonante frente a disonante — es tu pista principal cuando las notas suenan simultáneamente.',
+            'Escuchar intervalos cuando ambas notas suenan simultáneamente es más difícil que los intervalos melódicos (secuenciales) porque los sonidos se funden. Las consonancias perfectas (5J, 8J) suenan «abiertas» y «huecas». Las consonancias imperfectas (3.ªs, 6.ªs) suenan «cálidas» y «fundidas». Las disonancias (2.ªs, 7.ªs, tritono) suenan «ásperas» o «tensas». Aprende primero los intervalos melódicos y después transita a los armónicos. La distinción de cualidad — consonante frente a disonante — es tu pista principal cuando las notas suenan simultáneamente.',
           tryThisLabel: 'Escucha C y G uno tras otro y después juntos; luego, C y E',
         },
         {
@@ -453,7 +453,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Cualidades de tríadas de oído',
           explanation:
-            'Mayor suena brillante y asentado — el acorde predeterminado, estable. Menor suena sombrío pero apoyado — misma estabilidad, color diferente. Disminuido suena tenso, pequeño y ansioso — quiere moverse hacia algún lugar. Aumentado suena extraño, suspendido y sin dirección — sin resolución clara. La distinción clave: mayor y menor tienen ambos una 5.ª justa (estabilidad). Disminuido y aumentado tienen 5.as alteradas (inestabilidad). Practica tocando las cuatro cualidades a partir de la misma fundamental y cerrando los ojos antes de cada una.',
+            'Mayor suena brillante y asentado — el acorde predeterminado, estable. Menor suena sombrío pero apoyado — misma estabilidad, color diferente. Disminuido suena tenso, pequeño y ansioso — quiere moverse hacia algún lugar. Aumentado suena extraño, suspendido y sin dirección — sin resolución clara. La distinción clave: mayor y menor tienen ambos una 5.ª justa (estabilidad). Disminuido y aumentado tienen 5.ªs alteradas (inestabilidad). Practica tocando las cuatro cualidades a partir de la misma fundamental y cerrando los ojos antes de cada una.',
           tryThisLabel: 'Escucha las cuatro en C: C → Cm → Cdim → Caug',
         },
         {
@@ -482,7 +482,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Toca "Cdim" y después "Caug" — ambos tienen 5.as alteradas y suenan inestables, pero de maneras diferentes. Disminuido contrae hacia dentro (pequeño, ansioso). Aumentado expande hacia fuera (extraño, flotante)',
+            'Toca "Cdim" y después "Caug" — ambos tienen 5.ªs alteradas y suenan inestables, pero de maneras diferentes. Disminuido contrae hacia dentro (pequeño, ansioso). Aumentado expande hacia fuera (extraño, flotante)',
         },
       ],
     },
@@ -514,7 +514,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'El lado sombrío: semidisminuido y disminuido',
           explanation:
-            'Semidisminuido (Cm7b5) y disminuido (Cdim7) son las cualidades de acordes de séptima más sombrías. El semidisminuido combina una tríada disminuida con una 7.ª menor — suena anhelante, inestable y cinematográfico. El disminuido apila 3.as menores simétricamente — es máximamente tenso, con cada nota equidistante y cada nota queriendo resolver. La distinción: el semidisminuido tiene un intervalo «normal» (la 7.ª menor desde la fundamental) que le da un toque de calidez. El disminuido está uniformemente comprimido y tenso a lo largo de toda la estructura. En jazz, el semidisminuido es el acorde ii en tonalidades menores; el disminuido es un acorde de paso o sustituto del dominante.',
+            'Semidisminuido (Cm7b5) y disminuido (Cdim7) son las cualidades de acordes de séptima más sombrías. El semidisminuido combina una tríada disminuida con una 7.ª menor — suena anhelante, inestable y cinematográfico. El disminuido apila 3.ªs menores simétricamente — es máximamente tenso, con cada nota equidistante y cada nota queriendo resolver. La distinción: el semidisminuido tiene un intervalo «normal» (la 7.ª menor desde la fundamental) que le da un toque de calidez. El disminuido está uniformemente comprimido y tenso a lo largo de toda la estructura. En jazz, el semidisminuido es el acorde ii en tonalidades menores; el disminuido es un acorde de paso o sustituto del dominante.',
           tryThisLabel:
             'Escucha Cm7b5 → Cdim7: la 7.ª baja un semitono',
         },
@@ -571,7 +571,7 @@ const curriculumL9: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Pide a un amigo que toque 4-5 notas aleatorias de la escala de C mayor. Intenta cantarlas de vuelta y después encuéntralas en tu instrumento. Comienza solo con movimiento por grados',
+            'Toca cinco teclas de la escala de C mayor, cada una al lado de la anterior, y grábalas con el móvil. Hazlo unas cuantas veces y espera un poco. Luego escucha una de las grabaciones, cántala y encuéntrala en tu instrumento. Más adelante, deja que dé saltos',
         },
         {
           instruction:
@@ -703,7 +703,7 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'Las tonalidades menores requieren sílabas modificadas para los grados descendidos. En el menor basado en do: 3.ª b = «me», 6.ª b = «le», 7.ª b = «te». Menor natural se convierte en: do-re-me-fa-sol-le-te-do. Menor armónica eleva el 7.º de vuelta a «ti»: do-re-me-fa-sol-le-ti-do. Menor melódica ascendente eleva ambos: do-re-me-fa-sol-la-ti-do. Para alteraciones cromáticas: sostenidos ascendentes usan -i (di, ri, fi, si, li); bemoles descendentes usan vocales modificadas (ra, me, se, le, te). Estas sílabas hacen explícitos los grados alterados al cantar.',
           tryThisLabel:
-            'Canta: do-re-me-fa-sol-le-te-do (menor basado en la, un sistema alternativo común en la práctica Kodály: la-ti-do-re-mi-fa-sol)',
+            'Canta: do-re-me-fa-sol-le-te-do (menor basado en la, un sistema alternativo común en la práctica Kodály: la-ti-do-re-mi-fa-sol-la)',
         },
         {
           title: 'Proceso de lectura a primera vista',

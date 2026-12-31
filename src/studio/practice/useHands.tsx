@@ -12,6 +12,7 @@ import { HearIt, InStandardTuning, TuneIt } from './OwnInstrument';
 import type { Screens } from './Practice';
 import type { HandStep } from './skills';
 import { Which } from './Which';
+import { useHasNone } from './without';
 
 /** Laid out once for each line, however often its screen is drawn. */
 const lines = new WeakMap<Together, readonly Duet[]>();
@@ -26,6 +27,7 @@ const letters = (text?: string) => (text === undefined ? undefined : [...text]);
 export function useHands(step: HandStep, player: Player): Screens {
   const { w } = useWords();
   const say = usePhrases();
+  const none = useHasNone(player.piano);
   const way = player.piano ? 'piano' : 'guitar';
   const retune = !player.piano && !isStandard(player.opens);
   /** A line, its fingers, and what the instrument has to have in view for it. */
@@ -33,6 +35,7 @@ export function useHands(step: HandStep, player: Player): Screens {
     under,
     on,
     stops,
+    chords,
     notes,
     beats,
     bar,
@@ -44,7 +47,7 @@ export function useHands(step: HandStep, player: Player): Screens {
     levels,
   }: Fingered) => ({
     tune: { notes, beats, bar, signature, flats, clef, short, slurs, levels },
-    fingers: { under: letters(under)!, on: letters(on), stops },
+    fingers: { under: letters(under)!, on: letters(on), stops, chords },
     span: spanOf(notes),
   });
   return Object.fromEntries(
@@ -118,7 +121,7 @@ export function useHands(step: HandStep, player: Player): Screens {
                 {...props}
                 {...tune}
                 label={w('At your own pace', 'Ao teu ritmo', 'A tu ritmo')}
-                ask={it.ask && w(...it.ask)}
+                ask={(none && it.bare && w(...it.bare)) || (it.ask && w(...it.ask))}
                 copy={it.copy && w(...it.copy)}
                 fingers={fingers}
                 span={span}

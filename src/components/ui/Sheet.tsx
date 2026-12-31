@@ -58,7 +58,11 @@ export function Sheet({ open, onClose, title, closeLabel, children, actions, tes
     const panel = panelRef.current;
     if (panel) (focusableIn(panel)[0] ?? panel).focus();
     const onKey = (e: KeyboardEvent) => {
+      // One layer at a time: a sheet opened over this one, or a menu of it, is closed first.
+      const sheets = document.querySelectorAll('[data-sheet-root]');
+      if (panel && !sheets[sheets.length - 1]?.contains(panel)) return;
       if (e.key === 'Escape') {
+        if (document.activeElement?.closest('[role="menu"]')) return;
         e.preventDefault();
         e.stopPropagation();
         onCloseRef.current();

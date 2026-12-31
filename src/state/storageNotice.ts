@@ -3,9 +3,9 @@ import { useAppStore } from './store.ts';
 import { useToastStore } from './toastStore.ts';
 
 const SAID: Record<string, string> = {
-  en: 'This browser is not saving anything. Your progress lasts until you close this tab.',
-  pt: 'Este browser não está a guardar nada. O teu progresso dura até fechares este separador.',
-  es: 'Este navegador no está guardando nada. Tu progreso dura hasta que cierres esta pestaña.',
+  en: 'This browser is not saving anything. Your progress is lost when this page is closed or loaded again.',
+  pt: 'Este browser não está a guardar nada. O teu progresso perde-se quando fechares ou recarregares esta página.',
+  es: 'Este navegador no está guardando nada. Tu progreso se pierde al cerrar esta página o volver a cargarla.',
 };
 /** Long enough to be read, and put away with ✕ before that. */
 const NOTICE_MS = 15_000;

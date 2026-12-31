@@ -305,7 +305,7 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'As quatro famílias orquestrais',
           explanation:
             'As cordas (violino, viola, violoncelo, contrabaixo) formam a espinha dorsal da orquestra — sustentam, articulam e abrangem a gama dinâmica mais ampla através de técnicas como pizzicato, tremolo, harmónicos e col legno. As madeiras (flauta, oboé, clarinete, fagote e os seus auxiliares) contribuem com cores tímbricas distintas e destacam-se na escrita melódica. Os metais (trompa, trompete, trombone, tuba) conferem potência e brilho, dominando os clímaxes. A percussão divide-se em afinada (tímpanos, xilofone, glockenspiel, vibrafone, marimba, celesta) e não afinada (caixa, bombo, pratos, triângulo), proporcionando definição rítmica, cor e pontuação estrutural.',
-          tryThisLabel: 'Vê a extensão — as cordas abrangem quase todo este teclado',
+          tryThisLabel: 'Ouve a corda mais grave do violoncelo (C2), da viola (C3) e do violino (G3), e depois a corda solta mais aguda deste (E5)',
         },
         {
           title: 'Instrumentos transpositores e leitura de partitura',

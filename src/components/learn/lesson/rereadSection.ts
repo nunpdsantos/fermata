@@ -36,12 +36,51 @@ export function contentWords(text: string): Set<string> {
   return new Set(words.filter((w) => w.length >= 4 && !STOP.has(w)));
 }
 
-/** The concept index (0-based) a question is about; `answer` is the keyed answer, in words. */
+/**
+ * Questions whose words are nearer to another part of their lesson than to the
+ * one that teaches them: the part to read, counted from 1 as the lesson does.
+ */
+const TAUGHT_IN: Readonly<Record<string, number>> = {
+  l1u1m1g1: 2,
+  l1u2m1g2: 3,
+  l2u6m2g1: 1,
+  l2u6m2g2: 1,
+  l3u10m1g3: 2,
+  l3u11m2g1: 3,
+  l3u11m4g2: 2,
+  l4u12m2g1: 3,
+  l4u12m2g4: 2,
+  l4u12m3g2: 3,
+  l4u13m3e3: 1,
+  l4u13m4e3: 3,
+  l4u13m4g5: 2,
+  l4u14m2e1: 1,
+  l5u16m3g1: 2,
+  l5u17m1g2: 1,
+  l6u19m4e2: 3,
+  l6u20m1e3: 3,
+  l7u22m5g3: 1,
+  l7u23m4g1: 2,
+  l8u25m2g2: 3,
+  l8u26m1g1: 2,
+  l8u26m2g3: 1,
+  l8u26m3g2: 2,
+  l8u27m1g4: 2,
+  l8u27m2e1: 1,
+  l8u27m4g1: 3,
+  l8u27m4g4: 2,
+  l8u27m3g4: 3,
+};
+
+/** The concept index (0-based) a question is about, by its id where its words mislead; `answer` is the keyed answer, in words. */
 export function conceptForQuestion(
   question: string,
   module: { concepts: readonly Pick<CurriculumConcept, 'title' | 'explanation'>[] },
   answer = '',
+  id = '',
 ): number {
+  const known = TAUGHT_IN[id];
+  if (known && known <= module.concepts.length) return known - 1;
   const q = contentWords(`${question} ${answer}`);
   const a = contentWords(answer);
   const sets = module.concepts.map((c) => contentWords(`${c.title} ${c.title} ${c.explanation}`));

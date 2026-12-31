@@ -84,7 +84,7 @@ export function applyShareTarget(target: ShareTarget): void {
   if (target.chord && target.inversion && inversionOfBass(target.chord) === null) {
     useAppStore.getState().setChordInversion(target.inversion);
   }
-  if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}) });
+  if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}), ...(target.beats ? { beats: target.beats } : {}) });
 }
 
 /** "D Major, the A chord, on the guitar" / "the lesson “The Major Scale”", in the app's language. */

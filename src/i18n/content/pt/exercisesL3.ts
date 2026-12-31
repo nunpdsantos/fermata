@@ -193,12 +193,12 @@ const overlay: ExerciseLevelOverlay = {
   l3u10m1e2: {
     prompt: 'Na escrita SATB, qual tipo de movimento entre duas vozes é geralmente proibido?',
     choices: [
-      'Movimento paralelo em 5.as ou 8.as perfeitas',
+      'Movimento paralelo em 5.ªs ou 8.ªs perfeitas',
       'Movimento contrário em qualquer intervalo',
       'Movimento oblíquo em que uma voz se mantém na mesma nota',
-      'Movimento direto em 3.as',
+      'Movimento direto em 3.ªs',
     ],
-    hint: 'As 5.as e 8.as perfeitas paralelas são evitadas porque comprometem a independência das vozes. Cada voz deve soar como a sua própria linha melódica, e paralelas perfeitas fazem as vozes fundirem-se.',
+    hint: 'As 5.ªs e 8.ªs perfeitas paralelas são evitadas porque comprometem a independência das vozes. Cada voz deve soar como a sua própria linha melódica, e paralelas perfeitas fazem as vozes fundirem-se.',
     nudge: 'A regra protege a independência de cada voz. Que movimento faz duas vozes fundirem-se numa só, ao moverem-se juntas mantendo a mesma consonância de som aberto e oco?',
   },
   l3u10m1e3: {
@@ -222,7 +222,7 @@ const overlay: ExerciseLevelOverlay = {
       'Costumam colocar ambas as vozes fora da tessitura que os cantores conseguem produzir',
       'Alteram as durações escritas quando duas vozes se movem na mesma direção',
     ],
-    hint: 'Os intervalos perfeitos (uníssonos, 5.as, 8.as) têm forte fusão acústica. Quando duas vozes se movem em 5.as paralelas, perdem a sua identidade individual, reduzindo o número de linhas independentes percecionadas.',
+    hint: 'Os intervalos perfeitos (uníssonos, 5.ªs, 8.ªs) têm forte fusão acústica. Quando duas vozes se movem em 5.ªs paralelas, perdem a sua identidade individual, reduzindo o número de linhas independentes percecionadas.',
   },
   l3u10m2e2: {
     prompt: "Que definições descrevem corretamente os quatro tipos de movimento entre duas vozes?",

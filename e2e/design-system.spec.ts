@@ -449,7 +449,7 @@ async function openLessonBySearch(page: Page, title: string) {
 /** The check's words in each language (en.json / pt.json / es.json). W4b: the
  *  exercises run in a focused check opened from the lesson's Check section. */
 const EXERCISE_WORDS = {
-  en: { start: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check Answer', exit: 'Exit the check' },
+  en: { start: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check answer', exit: 'Exit the check' },
   pt: { start: 'Começar a verificação', submit: 'Enviar', next: /^(Continuar|Seguinte)$/, check: 'Verificar resposta', exit: 'Sair da verificação' },
   es: { start: 'Empezar la comprobación', submit: 'Enviar', next: /^(Continuar|Siguiente)$/, check: 'Comprobar respuesta', exit: 'Salir de la comprobación' },
 } as const;
@@ -503,7 +503,7 @@ async function passExercise(page: Page, lang: Lang) {
   if (!(await check.count())) return;
   for (let attempt = 0; attempt < 2 && !(await cont.count()); attempt++) {
     // A miss keeps the picks and the input in place for the second try (W4b).
-    await expect(check, `${lang}: a build exercise's Check Answer`).toBeVisible();
+    await expect(check, `${lang}: a build exercise's Check answer`).toBeVisible();
     // Middle C, which every dock shows (the strip's first key, A0, sits off
     // screen on a phone), tapped low on the key, below the black keys.
     if (await check.isDisabled()) {
@@ -1008,7 +1008,7 @@ for (const v of VIEWPORTS) {
         await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
         await openLessonBySearch(page, 'The Major Scale');
         await startCheck(page);
-        const checkAnswer = page.getByRole('button', { name: 'Check Answer' });
+        const checkAnswer = page.getByRole('button', { name: 'Check answer' });
         // 12 exercises, 3 of them builds: 9 answers always reach one (8 missed
         // when all three were shuffled last — 1 in 220 per run).
         for (let i = 0; i < 9 && !(await checkAnswer.count()); i++) await answerChoice(page);

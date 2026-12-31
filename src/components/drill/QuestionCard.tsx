@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -13,6 +13,8 @@ interface QuestionCardProps {
   /** k > 0: the k-th extra re-ask outside the planned total — "Extra k" replaces "n of N". */
   extra?: number;
   prompt: string;
+  /** Another one for each question put, also when the same one comes twice. */
+  shown?: string;
   onEndSession: () => void;
   onOpenSettings: () => void;
   /** Elapsed session seconds — rendered subtly when the showTimer setting is on.
@@ -32,6 +34,7 @@ export function QuestionCard({
   again = false,
   extra = 0,
   prompt,
+  shown,
   onEndSession,
   onOpenSettings,
   elapsedSeconds,
@@ -45,13 +48,20 @@ export function QuestionCard({
   useToastAvoid(answersRef, !stimulus);
   useToastAvoid(rootRef, !!stimulus);
   const current = Math.min(asked + 1, total);
+  // The next question takes the focus, and is read out with its number: the button pressed before it is gone.
+  const promptRef = useRef<HTMLParagraphElement>(null);
+  const before = useRef(shown);
+  useEffect(() => {
+    if (before.current !== shown) promptRef.current?.focus({ preventScroll: true });
+    before.current = shown;
+  }, [shown]);
 
   return (
     <div ref={rootRef} className={stimulus ? 'drill-run drill-run--read' : 'drill-run'}>
       {/* Slim header: [Back] · progress · [elapsed] · spacer · settings · end-session */}
       <div className={`drill-question-header flex items-center gap-2 ${stimulus ? 'mb-1' : 'mb-5'}`}>
         {back}
-        <span className="text-ui font-medium tabular-nums" style={{ color: 'var(--text-dim)' }}>
+        <span id="drill-count" className="text-ui font-medium tabular-nums" style={{ color: 'var(--text-dim)' }}>
           {extra > 0 ? t('drill.extra', { n: extra }) : t('drill.progress', { current, total })}
         </span>
         {again && <Badge data-testid="drill-again">{t('drill.reask')}</Badge>}
@@ -89,7 +99,7 @@ export function QuestionCard({
 
       <div className="drill-question-prompt">
         {/* Prompt — title step (20 px) */}
-        <p className={`text-xl font-medium leading-snug ${stimulus ? 'mb-1' : 'mb-6'}`} style={{ color: 'var(--text)' }}>
+        <p ref={promptRef} tabIndex={-1} aria-describedby="drill-count" className={`text-xl font-medium leading-snug outline-none ${stimulus ? 'mb-1' : 'mb-6'}`} style={{ color: 'var(--text)' }}>
           {prompt}
         </p>
         {stimulus}

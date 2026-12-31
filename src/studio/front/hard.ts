@@ -3,7 +3,7 @@
  * by what can be counted in it: how many notes, how far the hand jumps or has
  * to open, how close together they come. Pure; hard.test.ts.
  */
-import { pressesOf, wholeOf, type Hand } from '../lesson/duet';
+import { beginnings, pressesOf, wholeOf, type Hand } from '../lesson/duet';
 import { exact } from '../lesson/pulse';
 import type { Said, SongId } from './course';
 import { DUETS, type Piece } from './duets';
@@ -35,13 +35,24 @@ function ofPiece({ lines }: Piece): Weight {
   const presses = pressesOf(wholeOf(lines), ['right', 'left']);
   const held = new Map<string, number[]>();
   for (const { hand, at, n } of presses) held.set(hand + at, [...(held.get(hand + at) ?? []), n]);
-  const widest = (hand: Hand) =>
-    Math.max(
+  const pressed = Math.max(...[...held.values()].map((all) => Math.max(...all) - Math.min(...all)));
+  /** What a hand has down at once: also a note still held when the next one comes. */
+  const widest = (hand: Hand) => {
+    const down = wholeOf(lines)
+      .parts.filter((part) => part.hand === hand)
+      .flatMap((part) => {
+        const at = beginnings(part);
+        return part.events.flatMap((e, i) =>
+          e.notes.map(({ n }) => ({ n, from: at[i], to: at[i] + e.beats })),
+        );
+      });
+    return Math.max(
       0,
-      ...[...held]
-        .filter(([at]) => at.startsWith(hand))
-        .map(([, all]) => Math.max(...all) - Math.min(...all)),
+      ...down.map(({ n, from }) =>
+        Math.max(...down.filter((d) => d.from <= from && d.to > from + 0.01).map((d) => Math.abs(d.n - n))),
+      ),
     );
+  };
   const hands = { right: widest('right'), left: widest('left') };
   const reach = Math.max(hands.right, hands.left);
   const often = presses.length / exact(Math.max(...presses.map((p) => p.at)) + 1);
@@ -50,7 +61,7 @@ function ofPiece({ lines }: Piece): Weight {
     leap: 0,
     reach,
     hands,
-    load: presses.length / 70 + reach / 6 + often / 2,
+    load: presses.length / 70 + pressed / 6 + often / 2,
   };
 }
 const weights = new Map<SongId, Weight>();

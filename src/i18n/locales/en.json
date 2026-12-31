@@ -153,7 +153,7 @@
     "replayAudio": "Replay audio",
     "instrumentSelected": "Selected {{selected}} of {{expected}} notes",
     "instrumentToggle": "Play notes on the instrument to toggle",
-    "checkAnswer": "Check Answer",
+    "checkAnswer": "Check answer",
     "degree1": "1st (Tonic)",
     "degree2": "2nd (Supertonic)",
     "degree3": "3rd (Mediant)",
@@ -432,7 +432,8 @@
       "byHeartTotal_other": "{{count}} facts by heart",
       "dueToday_one": "{{count}} due today",
       "dueToday_other": "{{count}} due today",
-      "counts": "{{byHeart}} by heart · {{total}} total"
+      "counts": "{{byHeart}} by heart · {{total}} total",
+      "countsBegun": "{{byHeart}} by heart · {{begun}} begun · {{total}} total"
     },
     "sprint": {
       "timeLeft": "{{seconds}}s",
@@ -486,6 +487,7 @@
     "feedback": {
       "correct": "Correct",
       "wrong": "Not quite",
+      "itIs": " — it is ",
       "nearMiss": "Same sound, wrong spelling — the correct spelling here is {{expected}}",
       "continue": "Continue",
       "learnMore": "Learn about this"
@@ -721,8 +723,8 @@
     "openInExplore": "Open in Explore",
     "tryOnInstrument": "Try this on the instrument",
     "ready": "Ready to check yourself?",
-    "readyMeta_one": "{{count}} question · about {{minutes}} min · a hint before any answer is shown",
-    "readyMeta_other": "{{count}} questions · about {{minutes}} min · a hint before any answer is shown",
+    "readyMeta_one": "{{count}} question · about {{minutes}} min",
+    "readyMeta_other": "{{count}} questions · about {{minutes}} min",
     "startCheck": "Start the check",
     "checkPassed": "Check passed",
     "checkAgain": "Take the check again",
@@ -879,6 +881,7 @@
     "ready": "Ready to open the link: {{target}}",
     "open": "Open",
     "unreadable": "This link could not be read, so Fermatina opened as usual.",
+    "partMissing": "That part of the lesson was not found.",
     "loadError": "The link could not open.",
     "target": {
       "chord": "the {{chord}} chord",

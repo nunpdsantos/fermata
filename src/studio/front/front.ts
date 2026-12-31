@@ -4,7 +4,7 @@ import { frontIn, levelIn, songIn, tuneIn } from '../../state/bootView';
 import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
-import { closeLesson, followLessons, openLesson, partOf, useLesson } from '../lesson/place';
+import { closeLesson, followLessons, openLesson, partOf, useLesson, type LessonId } from '../lesson/place';
 import { forget } from '../lesson/stay';
 import { setStudio, showPath, useStudio } from '../session';
 import {
@@ -117,6 +117,8 @@ interface Front {
   slips: Kept;
   /** The exercises, a line for each skill, are on screen or under what was opened from there. */
   drills: boolean;
+  /** What was open in Learn when something was looked up over it: Back from that is here again (`backFromDetour`). Never saved. */
+  detour: Detour | null;
   /** "Find my level" is on screen. Kept for this visit alone (`placedAt`): it is short. */
   placing: boolean;
   /** When each exercise was last done, and how soon it comes back; and the things of today. Added in release 43. */
@@ -125,6 +127,20 @@ interface Front {
   /** The piece each grade ended with, played whole and in time once everything else in it was done. Added in release 43. */
   concerts: Partial<Record<Grade, SongId>>;
 }
+type Detour = Pick<
+  Front,
+  | 'tune'
+  | 'song'
+  | 'shelf'
+  | 'course'
+  | 'touched'
+  | 'names'
+  | 'skill'
+  | 'practice'
+  | 'drills'
+  | 'placing'
+  | 'detour'
+> & { lesson: LessonId | null };
 interface SongPlace {
   step: number;
   note: number;
@@ -147,16 +163,28 @@ const readConcerts = (saved: unknown): Front['concerts'] => {
 };
 /** Where "Find my level" is, in this tab until it is closed: the grade whose line is being read, and how many were read. */
 const PLACING_KEY = 'fermatina.studio.placing.v1';
-export const placedAt = (): { grade: Grade | 0; read: number | null } | null => {
+interface Placed {
+  grade: Grade | 0;
+  read: number | null;
+  /** What the line is drawn with, and the notes missed in it. Added in release 54. */
+  seed?: number;
+  way?: string;
+  slips?: number;
+}
+export const placedAt = (): Placed | null => {
   try {
-    const { grade, read } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
+    const { grade, read, seed, way, slips } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
     const upTo = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= GRADES.length;
-    return { grade: upTo(grade) ? grade : 0, read: upTo(read) ? read : null };
+    return {
+      grade: upTo(grade) ? grade : 0,
+      read: upTo(read) ? read : null,
+      ...(Number.isInteger(seed) && { seed, way: String(way), slips: Number.isInteger(slips) ? slips : 0 }),
+    };
   } catch {
     return null;
   }
 };
-export const placeAt = (at: ReturnType<typeof placedAt>) => {
+export const placeAt = (at: Placed | null) => {
   try {
     if (at) sessionStorage.setItem(PLACING_KEY, JSON.stringify(at));
     else sessionStorage.removeItem(PLACING_KEY);
@@ -196,6 +224,7 @@ function initial(): Front {
     parts: {},
     slips: {},
     drills: false,
+    detour: null,
     placing: false,
     when: {},
     today: null,
@@ -573,6 +602,7 @@ const HOME = {
   skill: null,
   practice: null,
   drills: false,
+  detour: null,
   placing: false,
 } as const;
 /** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
@@ -615,12 +645,39 @@ useLesson.subscribe((s, was) => {
   if (done) useFront.setState({ filled: id });
   else if (finished) pass(id);
 });
+// What was just finished is called by the name it has on that instrument: with the other one in hand it is not said again.
+useAppStore.subscribe((s, was) => {
+  const { filled } = useFront.getState();
+  if (s.instrument !== was.instrument && PRACTICES.some((p) => p.id === filled))
+    useFront.setState({ filled: null });
+});
 /** Home, from wherever the learner is. Whoever asks for it is not sent back to the first tune. */
 export const openHome = () => {
   closeLesson();
   useFront.setState(HOME);
   keep({ past: true, tune: false });
   showPath('learn');
+};
+/** Home, to open there what was looked up; what was on in Learn waits, and comes back when that is left. */
+export const openDetour = () => {
+  const { tune, song, shelf, course, touched, names, skill, practice, drills, placing, detour } =
+    useFront.getState();
+  const lesson = useLesson.getState().open;
+  const here = useAppStore.getState().view === 'explore' && useStudio.getState().path === 'learn';
+  const on = here && (lesson || tune || song || course || names || skill || practice || drills || placing);
+  openHome();
+  if (on)
+    useFront.setState({
+      detour: { lesson, tune, song, shelf, course, touched, names, skill, practice, drills, placing, detour },
+    });
+};
+/** It was left, and home is on screen: what was on before it comes back instead. */
+export const backFromDetour = () => {
+  const { detour } = useFront.getState();
+  if (!detour) return;
+  const { lesson, ...was } = detour;
+  useFront.setState(was);
+  if (lesson) openLesson(lesson);
 };
 /** The map of the lessons, the same way; but a lesson left open, for Explore or the Quiz, comes back first. */
 export const openCourse = () => {

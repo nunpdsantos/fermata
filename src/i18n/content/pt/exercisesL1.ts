@@ -175,11 +175,11 @@ const overlay: ExerciseLevelOverlay = {
   },
   l1u1m2e_ear2: {
     prompt: 'Ouve esta nota e identifica-a.',
-    hint: 'Esta nota natural situa-se na primeira linha da pauta de clave de sol.',
+    hint: 'Canta a subir a partir do C que ouviste primeiro: C, D, E. Esta nota é esse E, uma 3.ª maior acima, na primeira linha da pauta de clave de sol.',
   },
   l1u1m2e_ear3: {
     prompt: 'Ouve esta nota e identifica-a.',
-    hint: 'Esta nota situa-se na segunda linha da pauta de clave de sol — a linha em torno da qual a clave de sol se enrola.',
+    hint: 'Canta a subir a partir do C que ouviste primeiro: C, D, E, F, G. Esta nota é esse G, uma 5.ª perfeita acima, na linha em torno da qual a clave de sol se enrola.',
   },
   l1u1m2e_ear4: {
     prompt: 'Ouve esta nota e identifica-a.',

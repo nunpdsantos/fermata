@@ -181,7 +181,19 @@ const joined = (lines: readonly Duet[]): Duet => ({
     };
   }),
 });
-const beginnings = (part: Part) => starts(part.events.map((e) => e.beats));
+/** The same lines as they are played in it: what goes on from the line before is held there, and not struck again. */
+export function linesIn(lines: readonly Duet[]): readonly Duet[] {
+  if (lines.length < 2) return lines;
+  const whole = wholeOf(lines);
+  return lines.map((line, i) => ({
+    ...line,
+    parts: line.parts.map((part, p) => {
+      const from = lines.slice(0, i).reduce((sum, l) => sum + l.parts[p].events.length, 0);
+      return { ...part, events: whole.parts[p].events.slice(from, from + part.events.length) };
+    }),
+  }));
+}
+export const beginnings = (part: Part) => starts(part.events.map((e) => e.beats));
 
 /**
  * As it is written, part by part: a sign where neither the key signature nor

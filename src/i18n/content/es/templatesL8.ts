@@ -194,7 +194,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Cuál de estas afirmaciones sobre los instrumentos de la orquesta es verdadera?',
       hintTemplate:
-        'Familias de la orquesta: cuerdas, maderas, metales, percusión. Cada instrumento tiene una extensión, timbre y función característicos en el conjunto. Un instrumento transpositor suena a una altura diferente de la escrita.',
+        'Familias de la orquesta: cuerdas, maderas, metales, percusión. Cada instrumento tiene una extensión, timbre y función característicos en el conjunto. Un instrumento transpositor suena a una altura diferente de la escrita. En la partitura, las cuerdas van de la más aguda a la más grave: violines I, violines II, violas, violonchelos, contrabajos.',
       choiceSets: [
         [
           "Pentagramas de cuerda de arriba abajo en una partitura orquestal convencional: violín I, violín II, viola, violonchelo, contrabajo",

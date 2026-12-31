@@ -79,7 +79,7 @@ describe('the microphone switch in a check answered on the instrument', () => {
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
     render(ui());
     expect(screen.queryByRole('button', { name: 'Microphone' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Check Answer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeTruthy();
   });
 
   it('off, "Microphone Off", and one line saying what it does here; opening the question asks the browser NOTHING', async () => {
@@ -193,7 +193,7 @@ describe('the microphone switch in a check answered on the instrument', () => {
     await turnOn();
     act(() => useAppStore.setState({ activeNotes: new Set([60]) }));
     act(() => useAppStore.setState({ activeNotes: new Set<number>() }));
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     expect(onSubmit).toHaveBeenCalledWith(new Set([0]));
   });
 
@@ -253,7 +253,7 @@ describe('the microphone switch in a check answered on the instrument', () => {
     expect(pressed()).toBe('false');
     expect(toggle().textContent).toBe('Microphone Off');
     expect(live()).toBe(0);
-    expect(screen.getByRole('button', { name: 'Check Answer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeTruthy();
   });
 
   it('no microphone: a true sentence; no track', async () => {

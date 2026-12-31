@@ -90,6 +90,7 @@ export function exploreLinkValues(state: {
   if (prog) {
     values.prog = prog.chords.join(',');
     values.bpm = String(prog.bpm);
+    values.beats = String(prog.beats);
   } else {
     const selected = state.selectedChord;
     const chord = selected ? chordLinkSymbol(selected) : null;

@@ -66,6 +66,8 @@ export interface Fingers {
   on?: readonly string[];
   /** Where on the neck, when that is not the place nearest the nut. */
   stops?: readonly { row: number; fret: number }[];
+  /** Notes pressed together, from the first to the last: all of them are shown while any of them is to be played. */
+  chords?: readonly (readonly [from: number, to: number])[];
 }
 /** The note to press now, in the one place its finger goes to; without fingers, wherever it is. */
 const pressed = (
@@ -84,6 +86,26 @@ const inHand = (octave: ReturnType<typeof useOctave>, fingers?: Fingers) => {
   return frets ? ([Math.min(...frets), Math.max(...frets)] as const) : octave.hold;
 };
 const fingerAt = (i: number, fingers?: Fingers) => (i < 0 ? undefined : (fingers?.on ?? fingers?.under)?.[i]);
+/** The rest of a chord that is put down whole: where it is pressed, and by which finger. */
+const heldWith = (
+  octave: ReturnType<typeof useOctave>,
+  notes: readonly Sound[],
+  i: number,
+  flats?: readonly number[],
+  fingers?: Fingers,
+) => {
+  const chord = fingers?.chords?.find(([a, b]) => i >= a && i <= b);
+  if (!chord) return undefined;
+  const all = notes.slice(chord[0], chord[1] + 1).flatMap((n, k, those) => {
+    if (n === null || those.indexOf(n) < k) return [];
+    const at = octave.at(n);
+    return [{ at, finger: fingerAt(chord[0] + k, fingers), shown: octave.show([at], flats, true) }];
+  });
+  return {
+    guides: { notes: all.flatMap((x) => x.shown.notes), stops: all.flatMap((x) => x.shown.stops) },
+    finger: (n: number) => all.find((x) => x.at === n)?.finger,
+  };
+};
 const fingered = <T extends object>(notes: readonly T[], fingers?: Fingers) =>
   fingers ? notes.map((x, i) => ({ ...x, name: fingers.under[i]?.trim() || undefined })) : [...notes];
 
@@ -430,6 +452,11 @@ export function ReadLine({
   const at = now.id === 'line' ? now.at : null;
   /** While it is heard nothing is asked for: what lights up then is what sounds. */
   const shown = at === null && want !== undefined && (guided || (misses > 2 && !alone) || (first && !found));
+  const chord = shown ? heldWith(octave, notes, next, named, fingers) : undefined;
+  /** Up or down one string without the hand that plucks: those notes come out softer. */
+  const soft = player.piano
+    ? undefined
+    : slurs?.flatMap(([a, b]) => notes.flatMap((_, i) => (i > a && i <= b ? [i] : [])));
   const here = at ?? Math.min(next, notes.length - 1);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((a, b) => a + b, 0));
   const line = begins.filter((b) => b <= here).length - 1;
@@ -477,8 +504,8 @@ export function ReadLine({
     player.stop();
     if (want === undefined) return;
     const ok = n === want && !elsewhere;
-    // `Page` tells of the first miss in a row; to find a level each of them counts.
-    if (!ok && misses && alone) slipped();
+    // `Page` tells of the first miss in a row. The next ones count too: each of them to find a level, else another wrong note.
+    if (!ok && misses && (alone || n !== last?.n)) slipped();
     setLast({ n, ok, elsewhere });
     setMisses(ok ? 0 : misses + 1);
     if (!ok) return;
@@ -541,9 +568,9 @@ export function ReadLine({
                 : octave.show(finished ? tune : [], named, !!fingers)
             }
             target={shown ? want : undefined}
-            finger={shown ? fingerAt(next, fingers) : undefined}
+            finger={shown ? (chord?.finger ?? fingerAt(next, fingers)) : undefined}
             lit={at !== null && notes[at] !== null ? [octave.at(notes[at])] : []}
-            guides={help.board}
+            guides={help.board ?? chord?.guides}
             mark={
               last && !finished
                 ? {
@@ -571,11 +598,11 @@ export function ReadLine({
               // Whoever asks for help may hear it too.
               off: !finished && !known && !(show ?? help.action).on,
               run: () =>
-                (other || ties || short || levels) && beats
+                (other || ties || short || levels || soft) && beats
                   ? player.phrase(
                       'line',
                       together(
-                        sung({ notes, beats, ties, short, levels }, octave.low, gap),
+                        sung({ notes, beats, ties, short, levels, soft }, octave.low, gap),
                         ...besides({ other }, octave.low, gap),
                       ),
                     )
@@ -656,8 +683,10 @@ export function InTime({
   const octave = useOctave(player, tune.span ?? span, tune.clef);
   const eight = useEight(player);
   const help = useHelp(octave, { ...tune, rhythm: tune, played: !drum });
-  const played = useRef<Played[]>([]);
+  const played = useRef<(Played & { elsewhere?: boolean })[]>([]);
   const [read, setRead] = useState<Reading | null>(null);
+  /** All the right notes with the beat, and so many of them not on the string that is asked for. */
+  const [strays, setStrays] = useState(0);
   /** The notes that have come out so far, of this time through. */
   const [seen, see] = useState<readonly number[]>([]);
   const [over, setOver] = useState(false);
@@ -678,7 +707,16 @@ export function InTime({
   const leadOf = (t: Tune<Sound>, hush = quiet) =>
     echo ? lengthOf(t) + (hush ? (t.bar ?? BAR) : 0) : leadIn(t);
   const tell = (t: Tune<Sound>, g: number, hush = quiet) => {
-    const result = judgeTune(played.current, t, leadOf(t, hush) * g, g, drum ? 'rhythm' : 'notes');
+    const judged = (all: readonly Played[]) =>
+      judgeTune(all, t, leadOf(t, hush) * g, g, drum ? 'rhythm' : 'notes');
+    const heard = judged(played.current);
+    const placed = played.current.some((p) => p.elsewhere)
+      ? judged(played.current.map((p) => (p.elsewhere ? { ...p, n: NaN } : p)))
+      : heard;
+    const stray = heard.notes.filter((ok, i) => ok && !placed.notes[i]).length;
+    // What went wrong is told of the notes first, and of the strings once those are right.
+    const result = stray ? { ...heard, notes: placed.notes, good: heard.good && placed.good } : heard;
+    setStrays(heard.good ? stray : 0);
     setRead(result);
     return result;
   };
@@ -719,7 +757,7 @@ export function InTime({
     const t = (when - player.began()) / 1000;
     const early = !on || t < (leadOf(tune) - 0.5 * gridOf(tune)) * gap;
     if (!early) {
-      played.current = [...played.current, { t, n: elsewhere ? NaN : n - octave.low }];
+      played.current = [...played.current, { t, n: n - octave.low, elsewhere }];
       const result = tell(tune, gap);
       see((was) => [...new Set([...was, ...result.notes.flatMap((ok, i) => (ok ? [i] : []))])]);
       const beat = result.hits.at(-1)?.beat ?? 0;
@@ -761,6 +799,7 @@ export function InTime({
         )
       : -1;
   const wanted = turn < 0 ? undefined : octave.at(tune.notes[turn]!);
+  const chord = over ? undefined : heldWith(octave, tune.notes, Math.max(turn, 0), flatsIn(tune), fingers);
   /** What went wrong can be practised by itself, unless nothing was heard at all. */
   const mend = over && read && follow >= 0 ? missed?.(follow) : undefined;
   /** Good enough to go on, and still not all of it: how much was right. */
@@ -772,9 +811,10 @@ export function InTime({
   /** What is counted: beats, or in 6/8 eighth notes. */
   const here = at === null ? null : barAt(at, tune);
   const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
-  const notes = help.counts
-    ? write(tune).map((x, i) => ({ ...x, name: help.counts![i] }))
-    : fingered(write(tune), fingers);
+  const notes =
+    help.counts && !fingers
+      ? write(tune).map((x, i) => ({ ...x, name: help.counts![i] }))
+      : fingered(write(tune), fingers);
   const across = tunes.some((t) =>
     isLong(layOut(write(t), 'plain', 'line', { ...t, key: t.signature, meter })),
   );
@@ -792,6 +832,8 @@ export function InTime({
             ) : (
               won[round]
             )
+          ) : strays ? (
+            say.strays(strays).title
           ) : !drum && read?.order ? (
             w(
               'Right notes. Now with the beat',
@@ -814,7 +856,16 @@ export function InTime({
           echo ? (
             w('Your turn!', 'Agora tu!', '¡Te toca!')
           ) : (
-            w('Play!', 'Toca!', '¡Toca!')
+            <>
+              {w('Play!', 'Toca!', '¡Toca!')}
+              {/* The letters under the notes stay what the fingers do: the count is here. */}
+              {fingers && help.counts && (
+                <span className="ft-lead" aria-hidden="true">
+                  {' '}
+                  {count}
+                </span>
+              )}
+            </>
           )
         ) : ask ? (
           ask
@@ -832,9 +883,11 @@ export function InTime({
           ? nearlyAll || (wonCopies[round] ?? wonCopy)
           : !on &&
             (over
-              ? !drum && read?.order
-                ? say.timed(kept, asked.length)
-                : nearly.say(read).why
+              ? strays
+                ? say.strays(strays).why
+                : !drum && read?.order
+                  ? say.timed(kept, asked.length)
+                  : nearly.say(read).why
               : (help.copy ?? (mic ? say.quiet : copy)))
       }
       call={on && !drum}
@@ -852,9 +905,9 @@ export function InTime({
               wanted === undefined ? octave.show([]) : pressed(octave, wanted, turn, flatsIn(tune), fingers)
             }
             target={wanted}
-            finger={fingerAt(turn, fingers)}
+            finger={chord?.finger ?? fingerAt(turn, fingers)}
             lit={[]}
-            guides={help.board}
+            guides={help.board ?? chord?.guides}
             strict={!!fingers?.stops}
             onTap={(n, elsewhere) => hit(n, performance.now(), elsewhere)}
           />

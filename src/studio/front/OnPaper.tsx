@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import type { Duet } from '../lesson/duet';
+import { linesIn, type Duet } from '../lesson/duet';
 import { Score } from '../lesson/Score';
 import { Sheet } from '../lesson/Sheet';
 import { write } from '../lesson/spelling';
@@ -56,8 +56,16 @@ export function OnPaper({
             across
           />
         ))}
-        {duets.map((duet, i) => (
-          <Sheet key={i} duet={duet} size="whole" eight={eight} meter={!i} end={i === duets.length - 1} />
+        {linesIn(duets).map((duet, i) => (
+          <Sheet
+            key={i}
+            duet={duet}
+            joined
+            size="whole"
+            eight={eight}
+            meter={!i}
+            end={i === duets.length - 1}
+          />
         ))}
       </div>
     </div>

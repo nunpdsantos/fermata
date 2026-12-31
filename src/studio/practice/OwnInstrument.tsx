@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { create } from 'zustand';
 import { confirmMic } from '../../components/tuner/micAsk';
 import { openTuner, useTunerRequest } from '../../components/tuner/tunerRequest';
 import { subscribeExternalNotes } from '../../services/externalNotes';
@@ -11,21 +10,19 @@ import { Actions, Page, type Action, type StepProps } from '../lesson/parts';
 import { tone } from '../music';
 import { useWords } from '../words';
 import { STRINGS } from '../lesson/strings';
+import { hasOne, useHasNone } from './without';
 import './hands.css';
 
 /** The last few notes heard, the newest last. */
 const KEPT = 5;
-/** They have said they have no instrument of their own: they are not asked twice. Not kept: another day they may. */
-const useWithout = create<{ piano?: boolean; guitar?: boolean }>(() => ({}));
 const Microphone = () => <i className="mic-switch-icon" aria-hidden="true" />;
 
 /** What to call it, and the way on for whoever has none. */
 function useOwn(piano: boolean) {
   const { w } = useWords();
-  const way = piano ? 'piano' : 'guitar';
   return {
-    without: !!useWithout((s) => s[way]),
-    have: (it: boolean) => useWithout.setState({ [way]: !it }),
+    without: useHasNone(piano),
+    have: (it: boolean) => hasOne(piano, it),
     none: piano
       ? w('No piano here', 'Não tenho piano', 'No tengo piano')
       : w('No guitar here', 'Não tenho guitarra', 'No tengo guitarra'),

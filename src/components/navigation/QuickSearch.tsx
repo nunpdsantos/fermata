@@ -402,7 +402,9 @@ export function QuickSearch() {
                       style={{
                         backgroundColor: i === active ? 'var(--card-hover)' : 'transparent',
                       }}
-                      onMouseEnter={() => {
+                      // Moved, and not only lying where the list has appeared: until then Enter opens the first.
+                      onMouseMove={(e) => {
+                        if (i === selectedIdx || (e.movementX === 0 && e.movementY === 0)) return;
                         revealRef.current = null;
                         setSelectedIdx(i);
                       }}

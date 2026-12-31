@@ -20,6 +20,9 @@
  *   bpm    — (optional, added by stream S for share links) the tempo to go
  *            with the chords, 50–200; anything else is ignored.
  *
+ *   beats  — (optional, 31 December 2026, for share links) how many beats
+ *            each chord lasts, 4 or 2; anything else is ignored.
+ *
  * A request with chords REPLACES the learner's saved progression only when
  * the learner has none; otherwise the panel offers the new chords and the
  * learner chooses (stream S decides how; nothing saved is lost silently).
@@ -33,10 +36,12 @@
  * either way. A request made while Explore is not mounted waits until it is.
  */
 import { create } from 'zustand';
+import type { BeatsPerChord } from './progressionSave';
 
 export interface ProgressionRequest {
   chords?: readonly string[];
   bpm?: number;
+  beats?: BeatsPerChord;
 }
 
 interface ProgressionRequestState {

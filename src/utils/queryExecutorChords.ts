@@ -49,6 +49,14 @@ export function parseChordListQuery(query: string): ChordListEntry[] | null {
   return out;
 }
 
+/** The key a list of chords is in, when it says so itself: three or more that begin and end on the same major or minor chord. */
+export function homeOf(query: string): { root: Note; minor: boolean } | null {
+  const list = parseChordListQuery(query);
+  if (!list || list.length < 3 || list[0].symbol !== list[list.length - 1].symbol) return null;
+  const { root, quality } = list[0].chord;
+  return quality === 'major' || quality === 'minor' ? { root, minor: quality === 'minor' } : null;
+}
+
 /** The query the lesson's instrument shows for a section: a chord list shows its first chord. */
 export function lessonInstrumentQuery(query: string): string {
   const list = parseChordListQuery(query);

@@ -32,6 +32,9 @@
  *          A link with `prog` opens Explore with the panel open.
  *   bpm    (wave 2) the panel's tempo, a whole number 50–200; read only
  *          beside `prog`.
+ *   beats  (31 December 2026) how many beats each of its chords lasts, `4` or
+ *          `2`; read only beside `prog`. Absent (every link made before): the
+ *          panel keeps the length it has.
  *   capo   (wave 2) the guitar capo, a whole number 0–9 (setCapoFret).
  *   inv    (audit A6, 2026-11-18) the chord's inversion: a whole number from
  *          1 to the chord's number of notes − 1 (`chord=C&inv=1` = C major
@@ -53,7 +56,7 @@
  */
 import { LANG_PARAM } from '../i18n/language.ts';
 
-export const SHARE_PARAM_KEYS = ['key', 'scale', 'chord', 'inst', 'lesson', 'prog', 'bpm', 'capo', 'inv', 'part'] as const;
+export const SHARE_PARAM_KEYS = ['key', 'scale', 'chord', 'inst', 'lesson', 'prog', 'bpm', 'beats', 'capo', 'inv', 'part'] as const;
 
 export type ShareParamKey = (typeof SHARE_PARAM_KEYS)[number];
 
@@ -134,6 +137,8 @@ export interface ShareLinkValues {
   /** Symbols already joined with commas (`G,D,Em,C`). */
   prog?: string;
   bpm?: string;
+  /** Beats to a chord (only with `prog`). */
+  beats?: string;
   capo?: string;
   /** The chord's inversion, 1 … notes − 1 (only with `chord`). */
   inv?: string;

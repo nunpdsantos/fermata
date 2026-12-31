@@ -13,6 +13,7 @@ import {
   judgeDuet,
   leadOf,
   lengthOf,
+  linesIn,
   momentsOf,
   pressesOf,
   reachOf,
@@ -354,6 +355,8 @@ export function ReadHands({
     notes: whole.grand ? [0] : [0, 12],
     clef: whole.grand ? 'grand' : undefined,
   });
+  /** Played on end: a note held from one line into the next is written so in both. */
+  const written = useMemo(() => linesIn(lines), [lines]);
   const presses = pressesOf(whole, hands);
   const moments = momentsOf(presses);
   /** The two never sound at the same moment. */
@@ -483,7 +486,8 @@ export function ReadHands({
     >
       <Sheet
         key={line}
-        duet={lines[line]}
+        duet={written[line]}
+        joined={lines.length > 1}
         look={(p, i) => (status(p, before(p) + i) ? 'have' : undefined)}
         here={
           hearing !== null || moment

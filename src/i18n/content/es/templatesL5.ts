@@ -155,10 +155,10 @@ const overlay: TemplateLevelOverlay = {
           'En una cadena de dominantes, cada acorde actúa como vi7 del acorde siguiente',
         ],
         [
-      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 5.as descendentes',
-      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 3.as descendentes',
-      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 2.as descendentes',
-      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 4.as descendentes',
+      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 5.ªs descendentes',
+      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 3.ªs descendentes',
+      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 2.ªs descendentes',
+      'La cadena V7/vi → V7/ii → V7/V → V → I se mueve por 4.ªs descendentes',
     ],
         [
           'Cada dominante aplicada suele añadir una nota cromática: la sensible de su objetivo',

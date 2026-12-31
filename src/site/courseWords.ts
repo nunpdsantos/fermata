@@ -94,7 +94,7 @@ export const LESSON_LINES: Record<'tune' | Exclude<LessonId, 'key'>, Said> = {
   // Grade 5 · Real pieces
   dominant: ['Build the chord that pulls hardest towards home.', 'Constrói o acorde que mais puxa para casa.', 'Construye el acorde que más tira hacia casa.'],
   close: ['Hear how Mozart ends a phrase open, then closed.', 'Ouve como Mozart acaba uma frase em aberto e depois a fecha.', 'Oye cómo Mozart acaba una frase abierta y luego la cierra.'],
-  modes: ['Play Dorian and Mixolydian and hear the one note that changes.', 'Toca os modos dórico e mixolídio e ouve a nota que muda.', 'Toca los modos dórico y mixolidio y oye la nota que cambia.'],
+  modes: ['Play Dorian beside minor and Mixolydian beside major: one note changes.', 'Toca o dórico ao lado do menor e o mixolídio ao lado do maior: muda uma nota.', 'Toca el dórico al lado del menor y el mixolidio al lado del mayor: cambia una nota.'],
   travel: ['Play the Spanish-Arab scale and the Hungarian one.', 'Toca a escala hispano-árabe e a húngara.', 'Toca la escala hispanoárabe y la húngara.'],
   ornament: ['Tell a trill, a mordent, a turn and a grace note apart, then play the “Turkish March”.', 'Distingue o trilo, o mordente, o grupeto e a apogiatura, e depois toca a «Marcha Turca».', 'Distingue el trino, el mordente, el grupeto y la apoyatura, y luego toca la «Marcha turca».'],
   whole: ['Look it over first, read it in halves, then play it in time.', 'Observa-a primeiro, lê-a em duas metades e toca-a a tempo.', 'Obsérvala primero, léela en dos mitades y tócala a tiempo.'],

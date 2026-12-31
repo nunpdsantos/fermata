@@ -38,10 +38,9 @@ const press = (n: number) =>
   });
 /** The notes of each grade's line, in the order they are asked for. */
 const lines = (way: 'piano' | 'guitar') => {
-  const rnd = seeded(CHANCE * 2 ** 32);
   const low = way === 'piano' ? 60 : 48;
   return GRADES.map((g) => {
-    const its = lineFor(g, way, rnd);
+    const its = lineFor(g, way, seeded(CHANCE * 2 ** 32));
     return 'line' in its
       ? its.line.notes.map((n) => n + low)
       : momentsOf(pressesOf(wholeOf(its.hands))).flatMap((m) => m.notes.map((n) => n + low));
@@ -166,10 +165,18 @@ describe('find my level', () => {
     const [first] = lines('piano');
     for (const n of first) await press(n);
     await click('Next');
-    expect(placedAt()).toEqual({ grade: 2, read: null });
+    expect(placedAt()).toMatchObject({ grade: 2, read: null, way: 'piano', slips: 0 });
+    const line = document.querySelector('.ft-paper')!.innerHTML;
+    // The slip counts still, and so does the line: opening the page again is no way round either.
+    const second = lines('piano')[1];
+    await press(second.find((n) => n !== second[0])!);
+    expect(placedAt()!.slips).toBe(1);
     cleanup();
+    vi.mocked(Math.random).mockReturnValue(0.81);
     render(<Placement />);
     expect(document.querySelector('.ft-front')!.getAttribute('data-screen')).toBe('line.2');
+    expect(document.querySelector('.ft-paper')!.innerHTML).toBe(line);
+    expect(placedAt()!.slips).toBe(1);
     await click('Back');
     await click('Back');
     expect(placedAt()).toBeNull();

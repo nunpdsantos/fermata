@@ -4,7 +4,7 @@ import { m } from 'framer-motion';
 import { SPRING_SNAPPY } from '../../design/tokens/motion';
 import { ScrollBody } from '../ui/ScrollBody';
 import { Confetti } from './Confetti';
-import { accentText } from '../../design/tokens/learnColors';
+import { Button } from '../ui/Button';
 
 interface LevelAchievementProps {
   levelNumber: number;
@@ -72,19 +72,9 @@ export function LevelAchievement({ levelNumber, accentColor, moduleCount, onDism
         </p>
 
         </ScrollBody>
-        <button
-          onClick={onDismiss}
-          className="inline-flex items-center justify-center min-h-(--tap) px-6 py-2.5 rounded-xl text-sm font-semibold transition-colors"
-          style={{
-            backgroundColor: `${accentColor}20`,
-            color: accentText(accentColor),
-            border: `1px solid ${accentColor}30`,
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = `${accentColor}30`; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = `${accentColor}20`; }}
-        >
+        <Button variant="primary" onClick={onDismiss}>
           {t('celebration.continue')}
-        </button>
+        </Button>
       </m.div>
     </div>
   );

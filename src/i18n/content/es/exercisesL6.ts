@@ -279,10 +279,10 @@ const overlay: ExerciseLevelOverlay = {
   l6u20m1e1: {
     prompt: '¿Cuál es el conjunto completo de intervalos consonantes permitidos sobre el cantus firmus inferior en la primera especie?',
     choices: [
-      'Unísonos, 3.as, 5.as justas, 6.as y octavas',
-      'Unísonos, 3.as, 4.as, 5.as justas, 6.as y octavas',
-      'Unísonos, 5.as justas y octavas',
-      'Unísonos, 2.as, 4.as, 6.as y octavas',
+      'Unísonos, 3.ªs, 5.ªs justas, 6.ªs y octavas',
+      'Unísonos, 3.ªs, 4.ªs, 5.ªs justas, 6.ªs y octavas',
+      'Unísonos, 5.ªs justas y octavas',
+      'Unísonos, 2.ªs, 4.ªs, 6.ªs y octavas',
     ],
     hint: 'La primera especie permite solo consonancias: consonancias perfectas (1J, 5J, 8J) y consonancias imperfectas (terceras y sextas). Las disonancias (segundas, cuartas, séptimas, tritonos) están prohibidas en la primera especie.',
   },
