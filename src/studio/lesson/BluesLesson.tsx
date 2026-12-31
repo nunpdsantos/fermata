@@ -121,9 +121,9 @@ export default function BluesLesson() {
             ask={w('Walk up each chord', 'Sobe por cada acorde', 'Sube por cada acorde')}
             won={w('The bass walks', 'O baixo anda', 'El bajo camina')}
             wonCopy={w(
-              'Four notes to a bar, one a beat.',
-              'Quatro notas por compasso.',
-              'Cuatro notas por compás.',
+              'One note a beat. The last one holds.',
+              'Uma nota por tempo. A última fica.',
+              'Una nota por tiempo. La última se queda.',
             )}
           />
         ),
@@ -148,11 +148,19 @@ export default function BluesLesson() {
             flats={BLUES_FLATS}
             label={say.read}
             ask={w('Say it, then say it again', 'Diz uma vez, e outra', 'Dilo una vez, y otra')}
-            copy={w(
-              'The blues repeats its question.',
-              'O blues repete a pergunta.',
-              'El blues repite la pregunta.',
-            )}
+            copy={
+              player.piano
+                ? w(
+                    'The blues repeats its question.',
+                    'O blues repete a pergunta.',
+                    'El blues repite la pregunta.',
+                  )
+                : w(
+                    'That tune again, now in another key.',
+                    'A mesma melodia, agora noutro tom.',
+                    'La misma melodía, ahora en otro tono.',
+                  )
+            }
             won={w('Now it wants an answer', 'Agora falta a resposta', 'Ahora falta la respuesta')}
             meter
           />

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { pickBootView, songIn } from '../../state/bootView';
+import { brokenTry, pickBootView, songIn } from '../../state/bootView';
 import { FRONT_KEY } from '../courseSave';
 
 /** The course as it opens at an address, with what was saved before. */
@@ -43,9 +43,20 @@ describe("a song's own address", () => {
     expect(await at('joy')).toBe('piano');
     expect(await at('thumb-mary')).toBe('guitar');
   });
-  it('that is not one of ours opens the app as always', async () => {
-    expect(await openAt('/?song=toString')).toMatchObject({ song: null });
-    expect(await openAt('/?song=%3Cb%3E', { played: true })).toMatchObject({ song: null, tune: false });
+  it('that is not one of ours opens the list, which says so; opened from there, it says it no more', async () => {
+    expect(await openAt('/?song=toString')).toMatchObject({ song: 'list', tune: false, lost: true });
+    expect(location.search).toBe('');
+    expect(await openAt('/?song=%3Cb%3E', { played: true })).toMatchObject({ song: 'list', lost: true });
+    const { showSong, useFront } = await import('../front/front');
+    showSong('joy');
+    showSong('list');
+    expect(useFront.getState().lost).toBe(false);
+  });
+  it('of something to try that is not here is known for what it is', () => {
+    expect(['?try=removed', '?try='].map(brokenTry)).toEqual([true, true]);
+    expect(['', '?try=start', '?try=tune', '?try=level', '?try=lead', '?song=x'].map(brokenTry)).toEqual(
+      Array(6).fill(false),
+    );
   });
 });
 

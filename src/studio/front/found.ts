@@ -6,6 +6,7 @@ import { openExplore } from '../session';
 import { SKILLS } from '../practice/skills';
 import type { Said } from './course';
 import { findInCourse, type Found } from './find';
+export { nearestTo } from './find';
 import {
   begin,
   openHome,

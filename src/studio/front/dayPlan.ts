@@ -136,7 +136,7 @@ const withOf = (lesson: Lesson | undefined, { steps, passed }: Learner): Step | 
   );
 };
 /**
- * How long ago the time of an exercise came; undefined before it has. One done before anybody wrote down when has waited
+ * How much its time an exercise has waited, 1 when that has just come; undefined before. One done before anybody wrote down when has waited
  * least. One from two grades down that has come back well three times is known: it leaves its place to what is harder.
  */
 const KNOWN = 3;
@@ -145,8 +145,9 @@ function waited({ id, grade }: Step, { steps, when, level }: Learner, day: numbe
   const at = when[id];
   if (!at) return -1;
   if (grade <= LEVELS[level].grade - 2 && at[1] >= KNOWN) return undefined;
-  const over = day - at[0] - SPACES[at[1]];
-  return over < 0 ? undefined : over;
+  // Against how long it was to wait: what went wrong yesterday is back before what was well known a month ago.
+  const by = (day - at[0]) / SPACES[at[1]];
+  return by < 1 ? undefined : by;
 }
 /** Of some exercises, the one that has waited longest. */
 function dueIn(steps: readonly Step[], learner: Learner, day: number) {

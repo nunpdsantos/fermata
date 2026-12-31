@@ -97,6 +97,13 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
       )
     : undefined;
   const missed = chords.findIndex((_, i) => look(i) === 'wrong');
+  const kept = chords.filter((_, i) => look(i) === 'right').length;
+  /** Good enough to go on, and still not all of it: which one it was. */
+  const almost =
+    missed >= 0 &&
+    `${kept}${w(' of ', ' de ', ' de ')}${chords.length}. ${w('Bar ', 'Compasso ', 'Compás ')}${
+      Math.floor(from[missed] / bar) + 1
+    }: ${name(chords[missed])}.`;
   const count = at === null ? null : (((Math.floor(at) % bar) + bar) % bar) + 1;
   return (
     <Page
@@ -105,7 +112,11 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
       title={
         over ? (
           good ? (
-            won
+            almost ? (
+              w('Nearly all, in time', 'Quase todos, a tempo', 'Casi todos, a tiempo')
+            ) : (
+              won
+            )
           ) : (
             nearly.say(read, true).title
           )
@@ -127,7 +138,7 @@ export function PadTime({ player, done, label, ask, copy, line, pads, won, wonCo
           ask
         )
       }
-      copy={good ? wonCopy : !on && (over ? nearly.say(read, true).why : (copy ?? twice))}
+      copy={good ? almost || wonCopy : !on && (over ? nearly.say(read, true).why : (copy ?? twice))}
       stage={
         <Pads
           player={player}

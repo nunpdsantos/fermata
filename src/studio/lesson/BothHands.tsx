@@ -535,14 +535,12 @@ export function HandsInTime({
   slow = 1,
   guided,
   missed,
-  piece,
+  copy,
 }: Omit<PieceProps, 'lines'> & {
   /** Every note is shown on the instrument as its turn comes. */
   guided?: boolean;
   /** Another way on after a miss: `at` is the beat of the first thing that went wrong. */
   missed?: (at: number) => Action | undefined;
-  /** A piece, not an exercise: one of the two is not enough. Where two keys cannot be pressed at once, one after the other is. */
-  piece?: boolean;
 }) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -603,7 +601,7 @@ export function HandsInTime({
       else {
         const now = alone.includes(mine) ? alone : [...alone, mine];
         setAlone(now);
-        if (single && (!piece || now.length === busy.length)) done();
+        if (single && now.length === busy.length) done();
       }
     });
   }
@@ -743,14 +741,17 @@ export function HandsInTime({
                         'O microfone ouve uma nota de cada vez.',
                         'El micrófono oye una nota cada vez.',
                       )
-                    : phrases.quiet)))
-              : off.length === 1 && !read?.order
-                ? `${hands[off[0].hand]}: ${lower(slip.why)}`
-                : read?.tried && off.length > 1 && !off[0].cut
-                  ? off
-                      .map((h) => short[h.hand] + ': ' + h.kept + w(' of ', ' de ', ' de ') + h.asked)
-                      .join(' · ')
-                  : slip.why)
+                    : phrases.quiet)) ??
+                copy)
+              : read?.order
+                ? phrases.timed(kept, asks)
+                : off.length === 1
+                  ? `${hands[off[0].hand]}: ${lower(slip.why)}`
+                  : read?.tried && off.length > 1 && !off[0].cut
+                    ? off
+                        .map((h) => short[h.hand] + ': ' + h.kept + w(' of ', ' de ', ' de ') + h.asked)
+                        .join(' · ')
+                    : slip.why)
       }
       call={on}
       stage={

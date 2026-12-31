@@ -7,11 +7,13 @@ import { useTheme } from './hooks/useTheme.ts';
 import { useLanguage } from './hooks/useLanguage.ts';
 import { useStopPlaybackOnViewChange } from './hooks/useStopPlaybackOnViewChange.ts';
 import { useAppStore } from './state/store.ts';
-import { noteOpenedOn, pickBootView } from './state/bootView.ts';
+import { brokenTry, noteOpenedOn, pickBootView } from './state/bootView.ts';
 import { readShareParams, cleanedAddress, markOpenedFromShareLink } from './state/shareParams.ts';
 import { LANG_PARAM } from './i18n/language.ts';
 import { ShareLinkHost } from './components/share/ShareLinkHost.tsx';
 import { openLinkCode } from './services/shareLinkBoot.ts';
+import { useToastStore } from './state/toastStore.ts';
+import i18n from './i18n/index.ts';
 import type { ViewMode } from './state/storeTypes.ts';
 import { useExternalNotes } from './services/externalNotesHost.ts';
 import { restoreMidiKeyboard } from './services/midi/midiStatus.ts';
@@ -81,6 +83,13 @@ function App() {
     // other params) without a navigation.
     if (paramView !== null || link !== null || params.has(LANG_PARAM)) {
       window.history.replaceState(window.history.state, '', cleanedAddress(pathname, search, hash));
+    }
+
+    if (brokenTry(search)) {
+      const left = new URL(window.location.href);
+      left.searchParams.delete('try');
+      window.history.replaceState(window.history.state, '', left.pathname + left.search + left.hash);
+      useToastStore.getState().addToast({ type: 'info', message: i18n.t('share.unreadable'), duration: 6000 });
     }
 
     // Back and Forward inside the app (P3): its own chunk, once the boot view is set.

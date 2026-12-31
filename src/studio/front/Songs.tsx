@@ -76,6 +76,7 @@ function List() {
   const earned = useEarned();
   const known = useFront((s) => s.known);
   const timed = useFront((s) => s.timed);
+  const lost = useFront((s) => s.lost);
   const { grade } = useCourse();
   const shelf = useFront((s) => s.shelf) ?? grade;
   const { songs, duets, way } = useBook();
@@ -139,6 +140,15 @@ function List() {
                 ? w('Choose a concert piece', 'Escolhe a peça do concerto', 'Elige la pieza del concierto')
                 : w('Pick a song', 'Escolhe uma canção', 'Elige una canción')}
             </h1>
+            {lost && (
+              <p className="ft-copy" role="status">
+                {w(
+                  'The song in that link is not here. These are.',
+                  'A canção dessa ligação não está aqui. Estas estão.',
+                  'La canción de ese enlace no está aquí. Estas sí.',
+                )}
+              </p>
+            )}
             <GradeRow
               now={shelf}
               count={(g) => [played(inGrade(all, g)), inGrade(all, g).length]}

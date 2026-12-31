@@ -766,7 +766,9 @@ export function InTime({
   /** Good enough to go on, and still not all of it: how much was right. */
   const asked = tune.notes.flatMap((n, i) => (n === null || tune.ties?.includes(i) ? [] : [i]));
   const kept = asked.filter((i) => read?.notes[i]).length;
-  const nearlyAll = kept < asked.length && say.some(kept, asked.length);
+  /** Taps that no note asked for; through the microphone one note may be heard as two. */
+  const extra = !drum && !mic && read ? read.hits.length - asked.length : 0;
+  const nearlyAll = kept < asked.length ? say.some(kept, asked.length) : extra > 0 && say.extra(extra);
   /** What is counted: beats, or in 6/8 eighth notes. */
   const here = at === null ? null : barAt(at, tune);
   const count = here && Math.floor((at! - here.from) / countedIn(here.unit)) + 1;
@@ -828,7 +830,12 @@ export function InTime({
       copy={
         good
           ? nearlyAll || (wonCopies[round] ?? wonCopy)
-          : !on && (over ? nearly.say(read).why : (help.copy ?? (mic ? say.quiet : copy)))
+          : !on &&
+            (over
+              ? !drum && read?.order
+                ? say.timed(kept, asked.length)
+                : nearly.say(read).why
+              : (help.copy ?? (mic ? say.quiet : copy)))
       }
       call={on && !drum}
       stage={

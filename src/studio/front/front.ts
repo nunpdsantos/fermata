@@ -104,6 +104,8 @@ interface Front {
   /** The learner's own song there, kept; and the chord on the instrument, for as long as the app is open. */
   mine: readonly string[];
   shown: string | null;
+  /** The song a link asked for is not one of them: the list says so. */
+  lost: boolean;
   /** Songs played whole, and those of them that were played with the beat. */
   known: readonly SongId[];
   timed: readonly SongId[];
@@ -111,6 +113,8 @@ interface Front {
   places: Partial<Record<SongId, SongPlace>>;
   /** What of a review, or of a step for the hands, has been done: a bit for each of its screens, until all of it has. */
   parts: Kept;
+  /** What went wrong so far in an exercise that was left before its end: it still counts when that is played. */
+  slips: Kept;
   /** The exercises, a line for each skill, are on screen or under what was opened from there. */
   drills: boolean;
   /** "Find my level" is on screen. Kept for this visit alone (`placedAt`): it is short. */
@@ -185,10 +189,12 @@ function initial(): Front {
     filled: null,
     mine: [],
     shown: null,
+    lost: false,
     known: [],
     timed: [],
     places: {},
     parts: {},
+    slips: {},
     drills: false,
     placing: false,
     when: {},
@@ -218,6 +224,7 @@ function initial(): Front {
       front.chords = saved.chords;
     front.places = Object.fromEntries(Object.entries(readSongs(saved.songs)).filter(([id]) => isSong(id)));
     front.parts = practised(saved.parts);
+    front.slips = practised(saved.slips);
     front.when = readWhen(saved.when);
     front.today = readDay(saved.today);
     front.concerts = readConcerts(saved.concerts);
@@ -257,6 +264,13 @@ function initial(): Front {
   }
   // `/?song=<id>`: that song for whoever opens it, and nothing of theirs changes: the first tune waits for a newcomer.
   const song = songIn(url.search);
+  if (song !== null && !isSong(song)) {
+    // One that is not here: the songs that are.
+    url.searchParams.delete('song');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    useLesson.setState({ open: null });
+    Object.assign(front, { tune: false, practice: null, song: 'list', placing: false, lost: true });
+  }
   if (isSong(song)) {
     url.searchParams.delete('song');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
@@ -314,7 +328,7 @@ const keep = (change: Partial<Front>) => {
   const today = change.today ?? dayKept(saved);
   useFront.setState({ ...change, today, ...(change.level !== undefined && { settled: change.level }) });
   const now = useFront.getState();
-  const { settled, last, left, practice, chords, song, places, parts, mine } = now;
+  const { settled, last, left, practice, chords, song, places, parts, slips, mine } = now;
   try {
     const { known, timed, passed, steps, when, concerts } = joined(saved);
     const played = now.played || saved.played === true;
@@ -339,6 +353,7 @@ const keep = (change: Partial<Front>) => {
         ...(song && song !== 'list' && { song }),
         ...(Object.keys(places).length && { songs: places }),
         ...(Object.keys(parts).length && { parts }),
+        ...(Object.keys(slips).length && { slips }),
         ...(chords !== null && { chords }),
         ...(Object.keys(when).length && { when }),
         ...(today && { today }),
@@ -372,8 +387,15 @@ export const partDone = (step: PracticeId, screen?: number) =>
     return { parts: screen === undefined ? rest : { ...rest, [own(step)]: was | (1 << screen) } };
   });
 export const partsOf = (id: PracticeId) => useFront.getState().parts[own(id)] ?? 0;
+/** How often an exercise went wrong before it was left; none, once it has been counted. */
+export const slipsOf = (id: PracticeId) => useFront.getState().slips[own(id)] ?? 0;
+export const slipsAt = (step: PracticeId, many: number) =>
+  useFront.setState(({ slips }) => {
+    const { [own(step)]: _, ...rest } = slips;
+    return { slips: many ? { ...rest, [own(step)]: many } : rest };
+  });
 /** What is written down as soon as it changes. */
-const KEPT = ['practice', 'left', 'note', 'chords', 'song', 'places', 'parts', 'mine'] as const;
+const KEPT = ['practice', 'left', 'note', 'chords', 'song', 'places', 'parts', 'slips', 'mine'] as const;
 useFront.subscribe((s, was) => {
   if (KEPT.some((k) => s[k] !== was[k])) keep({});
 });
@@ -444,6 +466,7 @@ export const showSong = (song: Front['song']) => {
   if (song !== was) forget();
   useFront.setState({
     song,
+    lost: false,
     // Back in the list, the song that was open is in sight.
     from: song === 'list' && was !== 'list' ? was : null,
     ...(song !== 'list' && { shelf: song && gradeOf(song) }),

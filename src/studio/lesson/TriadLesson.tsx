@@ -92,6 +92,15 @@ export default function TriadLesson() {
             label={w('One press each', 'Um toque cada', 'Un toque cada uno')}
             line={{ chords: FIRST_CHANGE, beats: FIRST_CHANGE.map(() => 4), row: FIRST_CHANGE.length }}
             pads={[1, 4]}
+            copy={
+              player.piano
+                ? undefined
+                : w(
+                    'Six strings, but only three note names.',
+                    'Seis cordas, mas só três nomes de notas.',
+                    'Seis cuerdas, pero solo tres nombres de notas.',
+                  )
+            }
             won={w('You changed chords', 'Mudaste de acorde', 'Has cambiado de acorde')}
           />
         ),

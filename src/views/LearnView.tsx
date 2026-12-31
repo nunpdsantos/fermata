@@ -19,8 +19,8 @@ import { ScreenFrame } from '../components/learn/ScreenFrame';
 import { MilestoneSheet } from '../components/learn/lesson/MilestoneSheet';
 import { TrackDetail } from '../components/learn/tracks/TrackDetail';
 import { useLearnSessionStore, restorableScreen, putCheckAway, type SavedCheck } from '../state/learnSessionStore';
-import type { LearnDeepLink } from '../state/storeTypes';
-import { backTo, goTo, notePlace, placeToOpen, useBackLayer, useShowPlace } from '../state/appHistory';
+import type { LearnDeepLink, ViewMode } from '../state/storeTypes';
+import { backTo, cameFrom, goTo, notePlace, placeToOpen, useBackLayer, useShowPlace } from '../state/appHistory';
 import { BackBar } from '../studio/Back';
 import { learnPlace, learnScreenOf, lessonAt, type LearnScreen } from './learnPlaces';
 
@@ -127,8 +127,11 @@ export function LearnView() {
     if (savedCheck && !savedCheck.finished && !savedCheck.away && !showsRun(screen, savedCheck)) putCheckAway();
   }, [screen, savedCheck]);
   // The entry names the screen shown (a lesson's check opening or closing included).
+  // Opened from a question or from Explore, a lesson has a way straight back there, beside its own up the library.
+  const [from, setFrom] = useState<ViewMode | null>(null);
   useEffect(() => {
     notePlace('learn', learnPlace(screen));
+    queueMicrotask(() => setFrom(cameFrom()));
   }, [screen]);
 
   const goToLevels = useCallback(() => navigate({ type: 'levels' }, 'back'), [navigate]);
@@ -313,11 +316,11 @@ export function LearnView() {
 
   return (
     <>
-    {screen.type === 'levels' && <BackBar />}
+    {(screen.type === 'levels' || from) && <BackBar from={screen.type === 'levels' ? null : from} />}
     <div ref={scrollRef} className="learn-scroll flex-1 min-h-0 overflow-y-auto" role="region" aria-label={t('learn.region')} data-learn-scroll="">
       <AnimatePresence mode="wait" initial={false}>
         {screen.type === 'levels' && (
-          <ScreenFrame key="levels" xOffset={xOffset} enterFrom="left">
+          <ScreenFrame key="levels" xOffset={xOffset} enterFrom="left" spot="levels" back={direction === 'back'}>
             <LevelsOverview
               progress={progress}
               onOpenLevel={goToLevel}
@@ -332,7 +335,7 @@ export function LearnView() {
         )}
 
         {screen.type === 'level' && (
-          <ScreenFrame key={`level-${screen.levelId}`} xOffset={xOffset} enterFrom="right">
+          <ScreenFrame key={`level-${screen.levelId}`} xOffset={xOffset} enterFrom="right" spot={`level-${screen.levelId}`} back={direction === 'back'}>
             {!loadedLevel ? loadingSpinner : (
               <LevelDetail
                 level={loadedLevel}

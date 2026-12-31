@@ -307,9 +307,9 @@ export function explained(words: Words, s: Shown): Explained {
         'Una progresión son acordes uno tras otro. Casi todas salen de casa, el acorde I, y vuelven a él, al final o al empezar otra vez: eso lleva una canción hacia delante.',
       ),
       w(
-        'A number says a chord’s place in the key: capitals are major, small letters minor. The same numbers in another key are the same song, higher or lower.',
-        'Um número diz o lugar do acorde na tonalidade: maiúsculas são maiores, minúsculas menores. Os mesmos números noutra tonalidade são a mesma canção, mais acima ou mais abaixo.',
-        'Un número dice el lugar del acorde en la tonalidad: las mayúsculas son mayores, las minúsculas menores. Los mismos números en otra tonalidad son la misma canción, más arriba o más abajo.',
+        'A number says a chord’s place in the key: capitals are major, small letters minor, and ° is diminished. The same numbers in another key are the same song, higher or lower.',
+        'Um número diz o lugar do acorde na tonalidade: maiúsculas são maiores, minúsculas menores, e ° é diminuto. Os mesmos números noutra tonalidade são a mesma canção, mais acima ou mais abaixo.',
+        'Un número dice el lugar del acorde en la tonalidad: las mayúsculas son mayores, las minúsculas menores, y ° es disminuido. Los mismos números en otra tonalidad son la misma canción, más arriba o más abajo.',
       ),
     ],
   };

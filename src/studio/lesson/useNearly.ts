@@ -29,6 +29,8 @@ export function useNearly() {
   const [early, setEarly] = useState(false);
   const say = (read: Judged | null, chords = false): { title: string; why?: string } => {
     const slip = read ? slipOf(read) : 'none';
+    /** One of what is played: a note, unless it is said to be a chord. */
+    const one = chords ? ['a chord', 'um acorde', 'un acorde'] : ['a note', 'uma nota', 'una nota'];
     if (slip === 'none')
       return {
         title: early
@@ -86,8 +88,8 @@ export function useNearly() {
         title: w('Not yet. Once more', 'Ainda não. Mais uma vez', 'Todavía no. Otra vez'),
         why: w(
           `${others}, and not all in time.`,
-          `${others}, e nem todas a tempo.`,
-          `${others}, y no todas a tiempo.`,
+          `${others}, e nem ${chords ? 'todos' : 'todas'} a tempo.`,
+          `${others}, y no ${chords ? 'todos' : 'todas'} a tiempo.`,
         ),
       };
     }
@@ -124,19 +126,19 @@ export function useNearly() {
           slip < 0 && loose
             ? w(
                 `${n} missing, and not all in time.`,
-                `${n > 1 ? `Faltaram ${n}` : 'Faltou uma'}, e nem todas a tempo.`,
-                `${n > 1 ? `Faltaron ${n}` : 'Faltó una'}, y no todas a tiempo.`,
+                `${n > 1 ? `Faltaram ${n}` : `Faltou ${one[1]}`}, e nem ${chords ? 'todos' : 'todas'} a tempo.`,
+                `${n > 1 ? `Faltaron ${n}` : `Faltó ${one[2]}`}, y no ${chords ? 'todos' : 'todas'} a tiempo.`,
               )
             : slip < 0
               ? w(
                   `${n} missing.`,
-                  n > 1 ? `Faltaram ${n}.` : 'Faltou uma.',
-                  n > 1 ? `Faltaron ${n}.` : 'Faltó una.',
+                  n > 1 ? `Faltaram ${n}.` : `Faltou ${one[1]}.`,
+                  n > 1 ? `Faltaron ${n}.` : `Faltó ${one[2]}.`,
                 )
               : w(
                   `${n} too many.`,
-                  n > 1 ? `${n} a mais.` : 'Uma a mais.',
-                  n > 1 ? `${n} de más.` : 'Una de más.',
+                  n > 1 ? `${n} a mais.` : `${chords ? 'Um' : 'Uma'} a mais.`,
+                  n > 1 ? `${n} de más.` : `${chords ? 'Uno' : 'Una'} de más.`,
                 ),
       };
     }

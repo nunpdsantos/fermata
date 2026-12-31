@@ -133,7 +133,7 @@ export default function OddLesson() {
             {...props}
             {...say.tap}
             tunes={ODD_TAPS}
-            won={['3 + 2!', '2 + 3!', '2 + 2 + 3!']}
+            won={['3 + 2', '2 + 3', '2 + 2 + 3']}
             more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
             drum
             meter

@@ -174,7 +174,11 @@ export default function DominantLesson() {
           <InHand
             {...props}
             song={BIRTHDAY_CHORDS}
-            won={w('Three chords, one hand', 'Três acordes, uma mão', 'Tres acordes, una mano')}
+            won={
+              player.piano
+                ? w('Three chords, one hand', 'Três acordes, uma mão', 'Tres acordes, una mano')
+                : w('Three broken chords', 'Três acordes, nota a nota', 'Tres acordes, nota a nota')
+            }
             wonCopy={w('Now with a tune on top.', 'Agora com uma melodia.', 'Ahora con una melodía.')}
           />
         ),

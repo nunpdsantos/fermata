@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useToastAvoid } from '../../components/layout/toastLayout';
 import { useInstall } from '../../hooks/usePWA';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
@@ -33,6 +35,8 @@ export default function Home() {
   const players = useForPlayers();
   const install = useInstall();
   useFilled();
+  const more = useRef<HTMLElement>(null);
+  useToastAvoid(more);
   /** What each is for: a tall enough screen says it under the name. */
   const doors: readonly [string, string, () => void][] = [
     [
@@ -63,6 +67,7 @@ export default function Home() {
           <Today />
           <section
             className="ft-more"
+            ref={more}
             aria-label={w('More to explore', 'Mais para explorar', 'Más para explorar')}
           >
             {doors.map(([label, what, go]) => (

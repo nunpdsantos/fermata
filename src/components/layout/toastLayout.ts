@@ -15,6 +15,11 @@ import { useLayoutEffect, useSyncExternalStore, type RefObject } from 'react';
  * when the stack is taller than the room.
  */
 const avoided = new Set<HTMLElement>();
+/** On a phone, what they go under and not over: home's title and its button (`useToastUnder`). */
+let over: HTMLElement | null = null;
+const PHONE = 640;
+/** A card of one line and a half: with less than that under it, they stay at the top. */
+const LEAST = 72;
 let observer: ResizeObserver | null = null;
 let frame = 0;
 
@@ -29,12 +34,14 @@ export function measureToastRoom(): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const bar = document.querySelector('.app-topbar');
-  const top = (bar ? bar.getBoundingClientRect().bottom : 0) + GAP;
+  let top = (bar ? bar.getBoundingClientRect().bottom : 0) + GAP;
   let limit = window.innerHeight;
   for (const el of avoided) {
     const r = el.getBoundingClientRect();
     if (r.height > 0 && r.top < limit) limit = r.top;
   }
+  const under = over && window.innerWidth < PHONE ? over.getBoundingClientRect().bottom + GAP : 0;
+  if (under > top && limit - GAP - under >= LEAST) top = under;
   const room = Math.max(0, Math.floor(limit - GAP - top));
   root.style.setProperty('--toast-top', `${Math.round(top)}px`);
   root.style.setProperty('--toast-room', `${room}px`);
@@ -103,9 +110,27 @@ export function useToastAvoid(ref: RefObject<HTMLElement | null>, active = true)
   }, [ref, active]);
 }
 
+/** On a phone, toasts leave this in sight: the one title and the one button of a screen. */
+export function useToastUnder(ref: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    over = el;
+    const ro = ensureObserver();
+    ro?.observe(el);
+    measureToastRoom();
+    return () => {
+      over = null;
+      ro?.unobserve(el);
+      schedule();
+    };
+  }, [ref]);
+}
+
 /** For tests: forget every registration. */
 export function resetToastLayoutForTests(): void {
   avoided.clear();
+  over = null;
   observer?.disconnect();
   observer = null;
   lastRoom = Number.POSITIVE_INFINITY;

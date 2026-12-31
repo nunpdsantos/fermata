@@ -205,7 +205,7 @@ const curriculumL1: CurriculumLevelOverlay = {
           title: 'Líneas adicionales',
           explanation:
             'Cuando las notas sobrepasan el pentagrama de cinco líneas, se añaden pequeñas líneas horizontales llamadas líneas adicionales. El C central, por ejemplo, está en una línea adicional por debajo del pentagrama de clave de sol o en una línea adicional por encima del pentagrama de clave de fa. Las líneas adicionales extienden el pentagrama temporalmente — aparecen solo donde son necesarias.',
-          tryThisLabel: 'Observa el C central en el piano',
+          tryThisLabel: 'Observa el C central',
         },
         {
           title: 'El sistema de pentagramas',

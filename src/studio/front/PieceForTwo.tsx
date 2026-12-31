@@ -146,7 +146,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
               {...props}
               label={label(say.time.label)}
               guided={guided}
-              piece
+              copy={title}
               missed={
                 part === null && piece.lines.length > 1
                   ? (at) => ({

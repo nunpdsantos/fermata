@@ -58,7 +58,7 @@ const l1u1m2: CurriculumModule = {
       explanation:
         'When notes go above or below the five-line staff, short horizontal lines called ledger lines are added. Middle C, for example, sits on one ledger line below the treble staff or one ledger line above the bass staff. Ledger lines extend the staff temporarily — they appear only where needed.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See middle C on the piano',
+      tryThisLabel: 'See middle C',
     },
     {
       title: 'The Grand Staff',

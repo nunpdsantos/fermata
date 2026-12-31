@@ -142,7 +142,7 @@ const SKILL_WORDS: Record<SkillId, string> = {
   sing: 'sing solfege sight singing voice cantar canto solfejo voz solfeo do re mi',
   build:
     'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
-  hand: 'hands fingers fingering technique posture thumb arpeggio tremolo barre pedal maos dedos dedilhaçao digitaçao tecnica postura polegar arpejo tremulo pestana manos digitacion pulgar arpegio cejilla postura',
+  hand: 'hands fingers fingering technique posture thumb arpeggio tremolo barre pedal maos dedos dedilhaçao digitaçao tecnica postura polegar arpejo tremulo pestana manos digitacion pulgar arpegio cejilla postura number numbers numero numeros dedo dedos',
 };
 const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] = [
   [
@@ -175,7 +175,11 @@ const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] =
     ['Quiz', 'Quiz', 'Quiz'],
     'questions test exam drill perguntas teste exame treino preguntas examen prueba',
   ],
-  ['theory', ['Theory', 'Teoria', 'Teoría'], 'theory lessons read teoria harmonia armonia'],
+  [
+    'theory',
+    ['Theory', 'Teoria', 'Teoría'],
+    'theory lesson lessons read aula aulas teoria harmonia leccion lecciones armonia',
+  ],
   [
     'list',
     ['List of lessons', 'Lista de aulas', 'Lista de lecciones'],
@@ -199,14 +203,13 @@ const SMALL = new Set(
   ),
 );
 
-type Entry = { found: Found; names: string[]; words: string[] };
+type Entry = { found: Found; names: string[]; words: string[]; guitar?: Pick<Entry, 'names' | 'words'> };
 const plain = (name: Said) => name.map((n) => fold(n.replace(/[{}]/g, '')));
-const entry = (found: Found, words: string): Entry => ({
-  found,
-  names: plain(found.name),
+const called = (name: Said, words: string) => ({
+  names: plain(name),
   // "A linha do baixo" is not about the note Dó: a small word counts only where it is written as a name.
   words: [
-    ...found.name.flatMap((n) =>
+    ...name.flatMap((n) =>
       n
         .replace(/[{}]/g, '')
         .split(/\s+/)
@@ -215,6 +218,12 @@ const entry = (found: Found, words: string): Entry => ({
     ),
     ...wordsOf(words),
   ],
+});
+/** An exercise that is another one on the guitar is found there by that name, and not by it at the piano. */
+const entry = (found: Found, words: string): Entry => ({
+  found,
+  ...called(found.name, words),
+  ...('guitar' in found && found.guitar && { guitar: called(found.guitar, words) }),
 });
 const said = (name: string | Said): Said => (typeof name === 'string' ? [name, name, name] : name);
 
@@ -233,8 +242,6 @@ const ENTRIES: readonly Entry[] = [
     return entry(
       { kind: 'practice', id, name, guitar, grade, skill: skill?.id },
       (PRACTICE_WORDS[id] ?? '') +
-        ' ' +
-        (guitar?.join(' ') ?? '') +
         ' ' +
         (skill?.name.join(' ') ?? 'review test exam revisao teste exame repaso examen'),
     );
@@ -266,7 +273,9 @@ export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found
     have.some((h) =>
       word.length < 3 ? h === word : h.startsWith(word) || (h.length > 4 && word.startsWith(h)),
     );
-  const mine = ENTRIES.filter(({ found }) => !('of' in found) || found.of === way);
+  const mine = ENTRIES.filter(({ found }) => !('of' in found) || found.of === way).map((e) =>
+    way === 'guitar' && e.guitar ? { ...e, ...e.guitar } : e,
+  );
   const has = mine.map((e) => words.filter((x) => met(e.words, x)).length);
   const best = Math.max(...has);
   if (best <= words.length / 2) return [];
@@ -285,4 +294,45 @@ export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
     .slice(0, most)
     .map(({ e }) => e.found);
+}
+
+/** How many letters are wrong, left out, too many, or the other way round. */
+function apart(a: string, b: string): number {
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    rows[i] = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1];
+      const turned = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
+      rows[i][j] = Math.min(
+        rows[i - 1][j] + 1,
+        rows[i][j - 1] + 1,
+        rows[i - 1][j - 1] + (same ? 0 : 1),
+        turned ? rows[i - 2][j - 2] + 1 : Infinity,
+      );
+    }
+  }
+  return rows[a.length][b.length];
+}
+/**
+ * What was meant, where nothing has what was typed: "chrods", "ritimo",
+ * "Betoven". Each word of four letters or more becomes the nearest one there
+ * is, a letter away, or two in a long one. None, where no word changes.
+ */
+export function nearestTo(query: string, more: readonly string[] = []): string | null {
+  const known = [...new Set([...ENTRIES.flatMap((e) => [...e.words, ...(e.guitar?.words ?? [])]), ...more])];
+  let changed = false;
+  const words = wordsOf(query).map((word) => {
+    if (word.length < 4 || known.some((k) => k.startsWith(word))) return word;
+    const far = word.length < 6 ? 1 : 2;
+    const [best] = known
+      .filter((k) => k.length > 3 && Math.abs(k.length - word.length) <= far)
+      .map((k) => ({ k, by: apart(word, k) }))
+      .filter(({ by }) => by <= far)
+      .sort((a, b) => a.by - b.by);
+    if (!best) return word;
+    changed = true;
+    return best.k;
+  });
+  return changed ? words.join(' ') : null;
 }

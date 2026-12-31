@@ -9,7 +9,14 @@ import i18n from '../../i18n/index.ts';
 import { useAppStore } from '../../state/store.ts';
 import { noteToString, type Chord, type Note, type ScaleType, type ChordQuality } from '../../core/types/music.ts';
 import { withGlyphs } from '../../core/utils/accidentalGlyphs.ts';
-import { buildChord, CHORD_QUALITY_NAMES } from '../../core/constants/chords.ts';
+import {
+  buildChord,
+  CHORD_QUALITY_NAMES,
+  getDiatonicSeventhChords,
+  getDiatonicSeventhChordsMinor,
+  getDiatonicTriads,
+  getDiatonicTriadsMinor,
+} from '../../core/constants/chords.ts';
 import { SCALE_TYPE_NAMES } from '../../core/constants/scales.ts';
 import {
   parseChordSymbol,
@@ -31,6 +38,7 @@ import type { ContentLanguage } from '../../i18n/content/types.ts';
 import { selectChordAsWritten } from '../../utils/chordSelection.ts';
 import { openTuner } from '../tuner/tunerRequest.ts';
 import { requestMetronome } from '../../state/metronomeRequest.ts';
+import { requestSettings, requestYourData } from '../../state/settingsRequest.ts';
 import { requestProgression } from '../../state/progressionRequest.ts';
 import { showInExplore, type Subject } from '../../studio/session.ts';
 import { MAX_PROGRESSION_CHORDS } from '../../state/progressionSave.ts';
@@ -57,6 +65,8 @@ export interface SearchResult {
   badge?: string;
   /** A solfège chord ("Sol7", "Do7" as C7: A3), added to what search found before. */
   solfege?: true;
+  /** A tool asked for by its whole name: that, before anything that only mentions it. */
+  named?: true;
 }
 
 /**
@@ -66,10 +76,44 @@ export interface SearchResult {
  * menu offers them (layout/TopBar.tsx: the tuner everywhere; the metronome
  * not in the Quiz).
  */
-const TOOLS: readonly { label: string; words: readonly string[]; offered: (view: string) => boolean; open: () => void }[] = [
+interface Tool {
+  label: string;
+  words: readonly string[];
+  offered: (view: string, instrument: string) => boolean;
+  open: () => void;
+}
+const TOOLS: readonly Tool[] = [
   { label: 'tunerEntry.menuItem', words: ['tuner', 'tune', 'tuning', 'afinador', 'afinar', 'afinacao', 'afinacion'], offered: () => true, open: openTuner },
   { label: 'metronomeToolEntry.menuItem', words: ['metronome', 'metronomo'], offered: (view) => view !== 'drill', open: requestMetronome },
+  // Asked for by its name, the other instrument is what was meant, and not a lesson that says it.
+  { label: 'settings.soundsPiano', words: ['piano', 'keyboard'], offered: (_, instrument) => instrument !== 'piano', open: () => useAppStore.getState().setInstrument('piano') },
+  {
+    label: 'settings.soundsGuitar',
+    words: ['guitar', 'guitarra', 'classical guitar', 'guitarra classica', 'guitarra clasica', 'barre', 'pestana', 'cejilla'],
+    offered: (_, instrument) => instrument === 'piano',
+    open: () => useAppStore.getState().setInstrument('guitar'),
+  },
+  {
+    label: 'settings.title',
+    words: ['settings', 'preferences', 'theme', 'dark mode', 'definicoes', 'configuracoes', 'preferencias', 'tema', 'modo escuro', 'ajustes', 'configuracion', 'modo oscuro'],
+    offered: () => true,
+    open: requestSettings,
+  },
+  { label: 'settings.language', words: ['language', 'idioma', 'lingua', 'lengua', 'english', 'ingles', 'portugues', 'portuguese', 'espanol', 'spanish'], offered: () => true, open: requestSettings },
+  {
+    label: 'settings.yourData',
+    words: [
+      'your data', 'save progress', 'save my progress', 'my progress', 'progress', 'backup', 'back up', 'export', 'import', 'new phone',
+      'os teus dados', 'guardar progresso', 'guardar o progresso', 'progresso', 'copia', 'exportar', 'importar', 'telemovel novo',
+      'tus datos', 'guardar progreso', 'guardar el progreso', 'progreso', 'copia de seguridad', 'movil nuevo',
+    ],
+    offered: () => true,
+    open: requestYourData,
+  },
 ];
+
+/** What a tool is found by: for a word that was nearly one of these (studio/front/find.ts `nearestTo`). */
+export const TOOL_WORDS: readonly string[] = TOOLS.flatMap((t) => t.words.flatMap((x) => x.split(' ')));
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
@@ -163,6 +207,36 @@ const TYPED_CHORD = /^[A-Ga-g][#b]?(?:maj|min|dim|aug|m|M)?\d{0,2}(?:(?:sus|add|
 const ROOT_AND_QUALITY = /^(?:do|re|mi|fa|sol|la|si|[a-g])[#b♯♭]?(?: (?:sustenido|sostenido|bemol))? (?:maior|mayor|menor)$/;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** The chords of "I V vi IV" in the key Explore is in; null where any of them is not the number of a chord of it. */
+export function numbersTyped(query: string, key: Note, scale: ScaleType): string[] | null {
+  const parts = query.split(/\s*[,|–—→·]\s*|\s*-\s*|\s+/).filter(Boolean);
+  if (parts.length < 2 || parts.length > MAX_PROGRESSION_CHORDS) return null;
+  const minor = scale === 'natural_minor' || scale === 'harmonic_minor' || scale === 'melodic_minor';
+  const own = minor
+    ? [...getDiatonicTriadsMinor(key), ...getDiatonicSeventhChordsMinor(key)]
+    : [...getDiatonicTriads(key), ...getDiatonicSeventhChords(key)];
+  const plain = (n: string) => n.replace(/[°ºo]/g, '').replace('ø', '');
+  // Capitals say major and small letters minor, unless somebody typed them all alike.
+  const alike = parts.every((p) => p === p.toLowerCase()) || parts.every((p) => p === p.toUpperCase());
+  const read = (n: string) => (alike ? plain(n).toLowerCase() : plain(n));
+  const chords = parts.map((p) => {
+    // The major dominant of a minor key, which its own notes do not make.
+    if (minor && !alike && /^V7?$/.test(p)) return buildChord(own[4].chord.root, p === 'V' ? 'major' : 'dominant7');
+    return (own.find((c) => c.numeral === p) ?? own.find((c) => read(c.numeral) === read(p)))?.chord;
+  });
+  if (!chords.every((c): c is Chord => !!c)) return null;
+  const symbols = chords.map((c) => noteToString(c.root) + (NUMBERED[c.quality] ?? ''));
+  return symbols.every((s) => parseChordSymbol(s) !== null) ? symbols : null;
+}
+const NUMBERED: Partial<Record<ChordQuality, string>> = {
+  minor: 'm',
+  diminished: 'dim',
+  major7: 'maj7',
+  minor7: 'm7',
+  dominant7: '7',
+  half_diminished7: 'm7b5',
+};
+
 /** The chords of "G D Em C" (also "G, D, Em, C" and "g-d-em-c"), or null when any part is not a chord. */
 export function chordsTyped(query: string): string[] | null {
   const parts = query
@@ -246,8 +320,8 @@ export function getResults(
     return true;
   };
 
-  // Several chords in a row are a progression, whatever else the words might be.
-  const typed = chordsTyped(q);
+  // Several chords in a row are a progression, whatever else the words might be; so are their numbers.
+  const typed = chordsTyped(q) ?? numbersTyped(q, explore.key, explore.scale);
   if (typed) {
     results.push({
       type: 'Progression',
@@ -432,10 +506,16 @@ export function getResults(
   // The app's tools (item 8), before the lessons, where the menu offers them.
   const word = fold(q);
   if (word.length >= 3) {
-    const { view } = useAppStore.getState();
+    const { view, instrument } = useAppStore.getState();
     const tools: SearchResult[] = TOOLS
-      .filter((tool) => tool.offered(view) && tool.words.some((w) => w.startsWith(word) || word === fold(names.t(tool.label))))
-      .map((tool) => ({ type: 'Tool' as const, label: names.t(tool.label), action: tool.open, source: 'tool' as const }));
+      .filter((tool) => tool.offered(view, instrument) && tool.words.some((w) => w.startsWith(word) || word === fold(names.t(tool.label))))
+      .map((tool) => ({
+        type: 'Tool' as const,
+        label: names.t(tool.label),
+        action: tool.open,
+        source: 'tool' as const,
+        ...((tool.words.includes(word) || word === fold(names.t(tool.label))) && { named: true as const }),
+      }));
     const lessonAt = listed.findIndex((r) => r.type === 'Lesson');
     listed.splice(lessonAt < 0 ? listed.length : lessonAt, 0, ...tools);
   }
@@ -456,5 +536,7 @@ export function withCourse(query: string, course: readonly SearchResult[], rest:
   const q = query.trim();
   const symbol = TYPED_CHORD.test(q) || chordsTyped(q) !== null || (rest[0] !== undefined && NAMED.includes(rest[0].source));
   const others = rest.map((r) => (r.type === 'Lesson' ? { ...r, badge: theory } : r));
-  return (symbol ? [...others, ...course] : [...course, ...others]).slice(0, 12);
+  const named = others.filter((r) => r.named);
+  const after = others.filter((r) => !r.named);
+  return [...named, ...(symbol ? [...after, ...course] : [...course, ...after])].slice(0, 12);
 }

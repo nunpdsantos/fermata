@@ -193,7 +193,7 @@ describe('Five and seven', () => {
   it('are tapped and played', async () => {
     open('odd', 'tap');
     await perform('Start', B.ODD_TAPS[0], PACES[0]);
-    expect([allRight(), heading()]).toEqual([true, '✓3 + 2!']);
+    expect([allRight(), heading()]).toEqual([true, '✓3 + 2']);
     cleanup();
     open('odd', 'play');
     await press(...toPress(B.LIMPING_TUNE));

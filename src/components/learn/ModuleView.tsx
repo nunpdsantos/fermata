@@ -940,6 +940,9 @@ export function ModuleView({
                         {t(kept.kind === 'practice' ? 'backNav.continuePractice' : 'backNav.continueCheck')}
                       </Button>
                     )}
+                    {!isModuleCompleted && exercisesPassed && !allTasksDone && (
+                      <Button variant={kept ? 'secondary' : 'primary'} onClick={() => jump('tasks')} className="max-sm:w-full">{t('lesson.goToTasks')}</Button>
+                    )}
                     {!isModuleCompleted && canComplete && (
                       <Button variant={kept ? 'secondary' : 'primary'} onClick={complete} className="max-sm:w-full">{t('lesson.completeLesson')}</Button>
                     )}

@@ -142,7 +142,11 @@ export default function SecondaryLesson() {
           <InHand
             {...props}
             song={SLEIGH}
-            won={w('Four chords, one hand', 'Quatro acordes, uma mão', 'Cuatro acordes, una mano')}
+            won={
+              player.piano
+                ? w('Four chords, one hand', 'Quatro acordes, uma mão', 'Cuatro acordes, una mano')
+                : w('Four broken chords', 'Quatro acordes, nota a nota', 'Cuatro acordes, nota a nota')
+            }
             wonCopy={w('Now with a tune on top.', 'Agora com uma melodia.', 'Ahora con una melodía.')}
           />
         ),
@@ -151,7 +155,11 @@ export default function SecondaryLesson() {
             {...props}
             song={SLEIGH}
             ask={w('Play under the tune', 'Toca por baixo da melodia', 'Toca bajo la melodía')}
-            copy={w('Listen for ', 'Repara no ', 'Escucha el ') + name(2) + '.'}
+            copy={w(
+              'Two notes of each chord are enough.',
+              'De cada acorde bastam duas notas.',
+              'De cada acorde bastan dos notas.',
+            )}
             won={w('You played the whole refrain', 'Tocaste o refrão todo', 'Has tocado el estribillo')}
             wonCopy={w('Jingle Bells', 'Jingle Bells', 'Navidad, Navidad')}
           />

@@ -25,11 +25,17 @@ export function LookAt({ done, undone, look, copy }: StepProps & { look: Look; c
       title={w(...look.ask)}
       copy={
         copy ??
-        w(
-          'Tick each one once it is so.',
-          'Marca cada ponto quando for assim.',
-          'Marca cada punto cuando sea así.',
-        )
+        (look.later
+          ? w(
+              'A plan to keep. Tick what you have read.',
+              'Um plano para guardar. Marca o que leste.',
+              'Un plan para guardar. Marca lo que has leído.',
+            )
+          : w(
+              'Tick each one once it is so.',
+              'Marca cada ponto quando for assim.',
+              'Marca cada punto cuando sea así.',
+            ))
       }
       stage={
         <div className="ft-checks" data-call={!all || undefined}>

@@ -113,6 +113,11 @@ export const tuneIn = (search: string) => new URLSearchParams(search).get('try')
 /** `/?try=level`: Studio, on "Find my level", for whoever plays already (src/studio/front/). */
 export const levelIn = (search: string) => new URLSearchParams(search).get('try') === 'level';
 
+/** `/?try=` something that is not here, or no longer: the app opens as ever, and says so (App.tsx). */
+export const brokenTry = (search: string) =>
+  new URLSearchParams(search).get('try') !== null &&
+  !trialIn(search) && !frontIn(search) && !tuneIn(search) && !levelIn(search);
+
 /** `/?song=<id>`, a song's own link: which one, for the course to know (src/studio/front/). */
 export const songIn = (search: string) => new URLSearchParams(search).get('song');
 

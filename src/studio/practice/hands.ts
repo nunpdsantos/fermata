@@ -26,6 +26,8 @@ export interface Look {
   ask: Said;
   picture: Picture;
   points: readonly Said[];
+  /** For another day: it is read now, and done then. */
+  later?: true;
 }
 export type Picture =
   | 'piano-sit'
@@ -1576,6 +1578,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
     piano: [
       {
         is: 'look',
+        later: true,
         ask: ['A piece in 10 minutes', 'Uma peça em 10 minutos', 'Una pieza en 10 minutos'],
         picture: 'slow',
         points: [
@@ -1594,6 +1597,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       },
       {
         is: 'look',
+        later: true,
         ask: ['And tomorrow, this', 'E amanhã, isto', 'Y mañana, esto'],
         picture: 'slow',
         points: [
@@ -1612,6 +1616,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       },
       {
         is: 'look',
+        later: true,
         ask: ['When it goes wrong', 'Quando corre mal', 'Cuando sale mal'],
         picture: 'slow',
         points: [
@@ -1636,6 +1641,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
     guitar: [
       {
         is: 'look',
+        later: true,
         ask: ['A piece in 10 minutes', 'Uma peça em 10 minutos', 'Una pieza en 10 minutos'],
         picture: 'slow',
         points: [
@@ -1658,6 +1664,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       },
       {
         is: 'look',
+        later: true,
         ask: ['And tomorrow, this', 'E amanhã, isto', 'Y mañana, esto'],
         picture: 'slow',
         points: [
@@ -1676,6 +1683,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       },
       {
         is: 'look',
+        later: true,
         ask: ['When it goes wrong', 'Quando corre mal', 'Cuando sale mal'],
         picture: 'slow',
         points: [

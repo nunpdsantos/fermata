@@ -198,7 +198,7 @@ describe('Beats of three', () => {
     open('swing', 'tap');
     for (const [k, tune] of TAPS.slice(0, i + 1).entries())
       await perform(k ? 'Another rhythm' : 'Start', tune, THREES);
-    expect(heading()).toBe('✓' + ['6/8!', '9/8!', '12/8!'][i]);
+    expect(heading()).toBe('✓' + ['6/8', '9/8', '12/8'][i]);
   });
   it('carry a whole song, line by line', async () => {
     open('swing', 'row');

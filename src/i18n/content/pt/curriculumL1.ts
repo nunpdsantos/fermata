@@ -205,7 +205,7 @@ const curriculumL1: CurriculumLevelOverlay = {
           title: 'Linhas suplementares',
           explanation:
             'Quando as notas ultrapassam a pauta de cinco linhas, acrescentam-se pequenas linhas horizontais chamadas linhas suplementares. O C central, por exemplo, está numa linha suplementar abaixo da pauta de clave de sol ou numa linha suplementar acima da pauta de clave de fá. As linhas suplementares estendem a pauta temporariamente — aparecem apenas onde são necessárias.',
-          tryThisLabel: 'Vê o C central no piano',
+          tryThisLabel: 'Vê o C central',
         },
         {
           title: 'A pauta dupla',

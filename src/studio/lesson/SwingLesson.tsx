@@ -107,7 +107,7 @@ export default function SwingLesson() {
             {...props}
             {...say.tap}
             tunes={TAPS}
-            won={['6/8!', '9/8!', '12/8!']}
+            won={['6/8', '9/8', '12/8']}
             more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
             drum
             meter

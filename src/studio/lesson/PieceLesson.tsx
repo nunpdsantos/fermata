@@ -32,9 +32,9 @@ export default function PieceLesson() {
   const last = piano
     ? title
     : w(
-        'Half of the waltz. All of it is in Songs.',
-        'Metade da valsa. Inteira, está em Canções.',
-        'La mitad del vals. Entero, en Canciones.',
+        'There is more of this waltz in Songs.',
+        'Há mais desta valsa em Canções.',
+        'Hay más de este vals en Canciones.',
       );
   return (
     <LessonFrame

@@ -115,7 +115,11 @@ export default function DuskLesson() {
             label={w('In your hand', 'Na tua mão', 'En tu mano')}
             ask={w('The chords, note by note', 'Os acordes, nota a nota', 'Los acordes, nota a nota')}
             copy={([1, 4, 5, 1] as const).map(name).join(' · ')}
-            won={w('Three chords, one hand', 'Três acordes, uma mão', 'Tres acordes, una mano')}
+            won={
+              piano
+                ? w('Three chords, one hand', 'Três acordes, uma mão', 'Tres acordes, una mano')
+                : w('Three broken chords', 'Três acordes, nota a nota', 'Tres acordes, nota a nota')
+            }
             wonCopy={w('Now press them in time.', 'Agora a tempo.', 'Ahora a tiempo.')}
             guided
             meter

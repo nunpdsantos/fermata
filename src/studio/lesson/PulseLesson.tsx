@@ -128,7 +128,7 @@ export default function PulseLesson() {
             {...props}
             {...say.tap}
             tunes={TAPS}
-            won={TAPS.map((t) => sign(t.bar!, t.unit) + '!')}
+            won={TAPS.map((t) => sign(t.bar!, t.unit))}
             more={w('Another rhythm', 'Outro ritmo', 'Otro ritmo')}
             drum
             meter

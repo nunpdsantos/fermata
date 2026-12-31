@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { withCourse, type SearchResult } from '../../components/navigation/quickSearchResults';
 import { COURSE } from '../front/course';
-import { findInCourse, type Found } from '../front/find';
+import { findInCourse, nearestTo, type Found } from '../front/find';
 import { PRACTICES } from '../practice/skills';
 import { DUETS } from '../front/duets';
 import { SONGS } from '../front/tunes';
@@ -74,6 +74,25 @@ describe('what the search finds of the course', () => {
     expect(ids(query)).toContain(id);
   });
 
+  it('finds the theory lessons by the name they have in the menu', () => {
+    for (const name of ['Theory lessons', 'Aulas de teoria', 'Lecciones de teoría'])
+      expect(ids(name), name).toContain('room.theory');
+  });
+  it('gives an exercise the name it has on the instrument in hand, and only that', () => {
+    for (const word of ['barre', 'pestana', 'cejilla']) {
+      expect(ids(word, 9, 'piano'), word).not.toContain('hand.pedal');
+      expect(ids(word, 9, 'guitar'), word).toContain('hand.pedal');
+    }
+    expect(ids('piano', 9, 'guitar')).not.toContain('hand.own');
+    expect(ids('guitar', 9, 'piano')).not.toContain('hand.own');
+    expect(ids('finger numbers')).toContain('skill.hand');
+  });
+  it('knows what was meant by a word with a letter wrong, and leaves alone what is right or too short', () => {
+    expect(
+      ['chrods', 'rythm', 'ritimo', 'Betoven', 'metronmo'].map((q) => nearestTo(q, ['metronomo'])),
+    ).toEqual(['chords', 'rhythm', 'ritmo', 'beethoven', 'metronomo']);
+    for (const query of ['', 'xyz', 'chords', 'zzzzzzzz', 'Am7']) expect(nearestTo(query), query).toBeNull();
+  });
   it('finds nothing for what the course does not have', () => {
     for (const query of ['', '  ', 'lydian', 'xyz', 'Cmaj7#11']) expect(findInCourse(query)).toEqual([]);
   });

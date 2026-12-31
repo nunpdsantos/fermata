@@ -456,6 +456,17 @@ export function backOut(): boolean {
   return false;
 }
 
+/** The view this screen was opened from, or none: what comes before it is another screen of its own view, or not known. */
+export function cameFrom(): ViewMode | null {
+  for (let j = cur.i - 1; j >= 0; j--) {
+    const k = known.get(j);
+    if (!k) return null;
+    // A sheet over this same screen is an entry too.
+    if (k.v !== cur.v || k.s !== cur.s) return k.v === cur.v ? null : k.v;
+  }
+  return null;
+}
+
 /** The screen a view opens at as it mounts (a reload, Back / Forward into it); undefined = its own choice. Pure: an initializer may call it. */
 export function placeToOpen(v: ViewMode): string | undefined {
   return opensAt === cur.i && cur.v === v ? cur.s : undefined;
