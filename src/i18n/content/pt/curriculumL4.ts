@@ -382,7 +382,7 @@ const curriculumL4: CurriculumLevelOverlay = {
       objectives: [
         'Construir e resolver viiø7 (meio-diminuto, em maior) e vii°7 (diminuto, em menor)',
         'Compreender as sétimas da sensível como dominantes de 9.ª sem fundamental',
-        'Reconhecer a flexibilidade enarmónica do acorde de sétima diminuto',
+        'Reconhecer a flexibilidade enarmónica do acorde de sétima diminuta',
       ],
       concepts: [
         {
@@ -394,13 +394,13 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'O vii°7 totalmente diminuto',
           explanation:
-            'O vii°7 em tonalidades menores é construído a partir do 7.º grau elevado da escala menor harmónica. As quatro notas são todas notas de tendência que puxam para a resolução, tornando-o o mais tenso de todos os acordes de sétima diatónicos. Em A menor, G#dim7 contém G#-B-D-F — cada nota quer mover-se por grau conjunto. O acorde de sétima diminuto divide a oitava em 3.ªs menores iguais, conferindo-lhe uma qualidade simétrica e inquieta.',
+            'O vii°7 em tonalidades menores é construído a partir do 7.º grau elevado da escala menor harmónica. As quatro notas são todas notas de tendência que puxam para a resolução, tornando-o o mais tenso de todos os acordes de sétima diatónicos. Em A menor, G#dim7 contém G#-B-D-F — cada nota quer mover-se por grau conjunto. O acorde de sétima diminuta divide a oitava em 3.ªs menores iguais, conferindo-lhe uma qualidade simétrica e inquieta.',
           tryThisLabel: 'Ouve Bdim7 → Cm: uma forte atração para casa em menor',
         },
         {
           title: 'Flexibilidade enarmónica',
           explanation:
-            'Como o acorde de sétima diminuto divide a oitava em quatro 3.ªs menores iguais, qualquer uma das suas quatro notas pode ser renomeada como fundamental. G#dim7, Bdim7, Ddim7 e Fdim7 contêm todos as mesmas alturas (enarmonicamente). Isto torna o acorde de sétima diminuto um poderoso acorde pivot para modulação — um único acorde pode resolver para quatro tonalidades diferentes. Esta flexibilidade enarmónica torna-se central na modulação cromática no Nível 6.',
+            'Como o acorde de sétima diminuta divide a oitava em quatro 3.ªs menores iguais, qualquer uma das suas quatro notas pode ser renomeada como fundamental. G#dim7, Bdim7, Ddim7 e Fdim7 contêm todos as mesmas alturas (enarmonicamente). Isto torna o acorde de sétima diminuta um poderoso acorde pivot para modulação — um único acorde pode resolver para quatro tonalidades diferentes. Esta flexibilidade enarmónica torna-se central na modulação cromática no Nível 6.',
           tryThisLabel: 'Ouve as mesmas quatro notas duas vezes: Bdim7 vai para Cm, G#dim7 para Am',
         },
       ],
@@ -411,7 +411,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Carrega em "Bdim7" (B sétima diminuto) — isto é vii°7 em C menor. Compara o som com "Bm7b5": a versão totalmente diminuta é mais tensa porque cada nota é uma nota de tendência',
+            'Carrega em "Bdim7" (acorde de sétima diminuta de B) — isto é vii°7 em C menor. Compara o som com "Bm7b5": a versão totalmente diminuta é mais tensa porque cada nota é uma nota de tendência',
         },
         {
           instruction:

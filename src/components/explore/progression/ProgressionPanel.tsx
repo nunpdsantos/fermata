@@ -171,10 +171,11 @@ export default function ProgressionPanel() {
       <div className="prog-row">
         <Button variant="primary" onClick={() => {
           stopLoop('user');
+          offer.take?.();
           write({ chords: presetSymbols(readChords(offer.chords)), ...(offer.bpm !== undefined ? { bpm: offer.bpm } : {}), ...(offer.beats !== undefined ? { beats: offer.beats } : {}) });
           setProgressionOffer(null);
         }}>{t('progression.useOffer')}</Button>
-        <Button onClick={() => { offer.back?.(); setProgressionOffer(null); }}>{t('progression.keepMine')}</Button>
+        <Button onClick={() => setProgressionOffer(null)}>{t('progression.keepMine')}</Button>
       </div>
     </div>
   );

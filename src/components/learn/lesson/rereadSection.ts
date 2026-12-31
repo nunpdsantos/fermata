@@ -61,6 +61,7 @@ const TAUGHT_IN: Readonly<Record<string, number>> = {
   l6u20m1e3: 3,
   l7u22m5g3: 1,
   l7u23m4g1: 2,
+  l7u23m5g6: 3,
   l8u25m2g2: 3,
   l8u26m1g1: 2,
   l8u26m2g3: 1,

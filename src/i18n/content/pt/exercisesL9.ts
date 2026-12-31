@@ -15,7 +15,7 @@ const overlay: ExerciseLevelOverlay = {
   l9u30m1e1: {
     prompt:
       'Ouve esta altura e identifica-a.',
-    hint: 'O C central (C4) é o ponto de referência central no piano — ancora-o no teu ouvido.',
+    hint: 'As duas notas têm a mesma altura: ouviste duas vezes o C central (C4). É uma boa nota para reconhecer de ouvido.',
     nudge: 'Compara-a com a altura de referência que ouviste primeiro: é mais aguda, mais grave ou exatamente a mesma nota? Canta a referência e depois a nota, e ouve se há algum passo entre elas.',
   },
   l9u30m1e2: {

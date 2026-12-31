@@ -613,7 +613,7 @@ const l7u22m5: CurriculumModule = {
     {
       title: 'Quartal Voicings',
       explanation:
-        'Quartal chords are built by stacking perfect fourths instead of thirds. A quartal voicing on D: D-G-C-F. This could imply Dm7, Dm11, or simply a floating quartal sonority with no clear major/minor identity. The ambiguity is intentional and perfect for modal music — quartal voicings do not pull towards resolution the way triads do. McCoy Tyner built his entire signature sound on quartal stacks, often moving them in parallel over a bass pedal. In the left hand: fourths, over the modal tonic struck low as a drone. In the right hand: the melody.',
+        'Quartal chords are built by stacking perfect fourths instead of thirds. A quartal voicing on D: D-G-C-F. This could imply Dm7, Dm11, or simply a floating quartal sonority with no clear major/minor identity. The ambiguity is intentional and perfect for modal music — quartal voicings do not pull towards resolution the way triads do. McCoy Tyner built his entire signature sound on quartal stacks, often moving them in parallel over a bass pedal. Moving one chord shape up or down in parallel is called planing: chromatic planing keeps its exact intervals, diatonic planing fits every note to the key. In the left hand: fourths, over the modal tonic struck low as a drone. In the right hand: the melody.',
       tryThisQuery: 'Dm11',
       tryThisLabel: 'Hear D–G–C–F — perfect fourths stacked on D, one at a time, then together',
       // Second audit, M51: the voicing the sentence names, five half steps between neighbours.
@@ -943,7 +943,7 @@ const l7u23m5: CurriculumModule = {
     {
       title: 'Special Structures: Quartal, Power, and Beyond',
       explanation:
-        'Not all chords are built from stacked thirds. Quartal chords stack perfect fourths (D-G-C-F), producing an ambiguous, open quality central to modal jazz — McCoy Tyner built his signature sound on these voicings. Power chords (root and fifth only, no third) are the backbone of rock guitar, neither major nor minor. Polychords stack two independent triads to create complex sonorities used in orchestral and jazz writing. The engine covers dozens of chord types spanning triads, sevenths, extensions, alterations, suspensions, added tones, and power chords.',
+        'Not all chords are built from stacked thirds. Quartal chords stack perfect fourths (D-G-C-F), producing an ambiguous, open quality central to modal jazz — McCoy Tyner built his signature sound on these voicings. Power chords (root and fifth only, no third) are the backbone of rock guitar, neither major nor minor. Polychords stack two independent triads to create complex sonorities used in orchestral and jazz writing. A minor triad with a major 7th on top is the minor-major seventh: C-Eb-G-B, dark and unsettled, the chord on the tonic of harmonic and melodic minor. The engine covers dozens of chord types spanning triads, sevenths, extensions, alterations, suspensions, added tones, and power chords.',
       tryThisQuery: 'C6/9',
       tryThisLabel: 'Hear C6/9 — a classic jazz voicing with no 7th',
     },

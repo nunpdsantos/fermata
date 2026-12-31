@@ -411,7 +411,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Pulsa "Bdim7" (B séptima disminuido) — esto es vii°7 en C menor. Compara el sonido con "Bm7b5": la versión totalmente disminuida es más tensa porque cada nota es una nota de tendencia',
+            'Pulsa "Bdim7" (acorde de séptima disminuida de B) — esto es vii°7 en C menor. Compara el sonido con "Bm7b5": la versión totalmente disminuida es más tensa porque cada nota es una nota de tendencia',
         },
         {
           instruction:

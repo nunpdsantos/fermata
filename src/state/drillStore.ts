@@ -107,6 +107,8 @@ export interface SprintRun {
   priorBest: number;
   /** The final score was recorded (never record twice after a reload). */
   recorded: boolean;
+  /** The clock was stopped, and is still. */
+  paused?: true;
 }
 
 /**
@@ -406,6 +408,7 @@ export function sanitizeSprint(v: unknown): SprintRun | null {
     familiesKey: v.familiesKey,
     priorBest: v.priorBest as number,
     recorded: v.recorded,
+    ...(v.paused === true ? { paused: true } : {}),
   };
 }
 

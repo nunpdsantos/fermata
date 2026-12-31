@@ -123,7 +123,7 @@ describe('a running Drill session survives a reload exactly', () => {
     expect(currentItem().id).toBe(question);
     expect(screen.getByText(/2 of 12/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
-    for (const c of choices) expect(screen.getByRole('button', { name: c })).toBeTruthy();
+    for (const c of choices) expect(screen.getByRole('button', { name: new RegExp(`^${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(your answer\\))?$`) })).toBeTruthy();
     expect(store.getState().activeSession!.asked).toBe(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));

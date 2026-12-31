@@ -280,4 +280,20 @@ describe('SprintRunner — leaving Drill pauses the run (W9b, review W9b-a)', ()
     expect(screen.getByText('57s')).toBeDefined();
     expect(screen.getByText('1 correct')).toBeDefined();
   });
+
+  it('with the clock stopped it is still stopped when the run is taken up again', () => {
+    vi.useFakeTimers();
+    const { bank, items } = eligibleBank(6);
+    const props = { bank, items, families: ALL_ON, priorBest: 0, onRecord: vi.fn(), onExit: () => {} };
+    const { unmount } = render(<SprintRunner {...props} />);
+    act(() => vi.advanceTimersByTime(3_000));
+    act(() => void fireEvent.keyDown(window, { key: 'Escape' }));
+    expect(useDrillStore.getState().sprint).toMatchObject({ secondsLeft: 57, paused: true });
+    unmount();
+    render(<SprintRunner {...props} />);
+    act(() => vi.advanceTimersByTime(30_000));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByText('57s')).toBeDefined();
+    expect(useDrillStore.getState().sprint).not.toHaveProperty('paused');
+  });
 });

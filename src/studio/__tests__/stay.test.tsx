@@ -70,6 +70,26 @@ describe('a line half played, when the page is loaded again', () => {
     render(<app.Songs />);
     expect(screen.getByText(/ 3 \/ 30/)).toBeTruthy();
   });
+  it('and still does when the page is loaded again over what was looked at', async () => {
+    let app = await reload();
+    act(() => app.front.showSong('joy'));
+    render(<app.Songs />);
+    for (const n of [64, 64, 65]) await key(n);
+    cleanup();
+    act(() => app.front.openDetour());
+    act(() => app.front.showSkill('rhythm'));
+    app = await reload();
+    expect(app.front.useFront.getState()).toMatchObject({ skill: 'rhythm', song: null, tune: false });
+    act(() => app.front.backFromDetour());
+    render(<app.Songs />);
+    expect(screen.getByText(/ 3 \/ 30/)).toBeTruthy();
+    // Back there, nothing waits any more; and what makes no sense is not read.
+    for (const kept of ['{}', '[]', '{"detour":7}', '{"detour":{"lesson":"x","song":"y"},"over":{"skill":"z"}}']) {
+      if (kept !== '{}') sessionStorage.setItem('fermatina.studio.detour.v1', kept);
+      app = await reload();
+      expect(app.front.useFront.getState()).toMatchObject({ skill: null });
+    }
+  });
   it('begins again when it was left with a button, or when what is kept makes no sense', async () => {
     let app = await reload();
     act(() => app.front.showSong('joy'));

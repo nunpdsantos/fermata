@@ -243,7 +243,7 @@ const overlay: ExerciseLevelOverlay = {
   l4u13m3e2: {
     prompt:
       'Constrói viiø7 em C maior: o acorde de sétima meio-diminuta sobre a sensível. Seleciona as 4 notas.',
-    hint: 'Bø7 = B, D, F, A. Fundamental (B) + 3.ª menor (D) + 5.ª diminuta (F) + 7.ª menor (A). Ao contrário do sétima diminuto, o intervalo superior é uma 3.ª maior (F a A), tornando a 7.ª menor em vez de diminuta.',
+    hint: 'Bø7 = B, D, F, A. Fundamental (B) + 3.ª menor (D) + 5.ª diminuta (F) + 7.ª menor (A). Ao contrário do acorde de sétima diminuta, o intervalo superior é uma 3.ª maior (F a A), tornando a 7.ª menor em vez de diminuta.',
   },
   l4u13m3e3: {
     prompt:

@@ -185,7 +185,7 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
   // Monotonic question counter — drives both the pool index (modulo recycle)
   // and the input `key` so each question remounts a fresh input instance.
   const [step, setStep] = useState(resumed?.step ?? 0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(resumed?.paused ?? false);
   /** Each new question is where the keyboard and a screen reader are; the first one too. */
   const promptRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => promptRef.current?.focus({ preventScroll: true }), [step, paused]);
@@ -196,26 +196,28 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
   // The latest numbers, mirrored into a ref (in an effect, never during
   // render) so the savers below always write the current run. Declared FIRST:
   // effects run in order, so the savers in the same commit see fresh values.
-  const latest = useRef({ step, correct, secondsLeft });
+  const latest = useRef({ step, correct, secondsLeft, paused });
   useEffect(() => {
-    latest.current = { step, correct, secondsLeft };
-  }, [step, correct, secondsLeft]);
+    latest.current = { step, correct, secondsLeft, paused };
+  }, [step, correct, secondsLeft, paused]);
   const recordedRef = useRef(resumed?.recorded ?? false);
   const exitedRef = useRef(false);
   const poolIds = useMemo(() => pool.map((item) => item.id), [pool]);
   const save = useCallback(() => {
     if (exitedRef.current) return; // closed: nothing to resume
+    const { paused: still, ...now } = latest.current;
     useDrillStore.getState().saveSprint({
       seed,
       pool: poolIds,
-      ...latest.current,
+      ...now,
+      ...(still ? { paused: true } : {}),
       familiesKey,
       priorBest,
       recorded: recordedRef.current,
     });
   }, [seed, poolIds, familiesKey, priorBest]);
-  // On mount (the run is now resumable) and after every answer…
-  useEffect(() => save(), [step, correct, save]);
+  // On mount (the run is now resumable), after every answer and with the clock stopped…
+  useEffect(() => save(), [step, correct, paused, save]);
   // …every few seconds of the clock…
   useEffect(() => {
     if (secondsLeft % SAVE_EVERY_SECONDS === 0) save();

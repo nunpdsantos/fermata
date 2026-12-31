@@ -48,10 +48,12 @@ export const songKept = (was: Kept | undefined, day: number, slips: number): Kep
 /**
  * It has been done today, with so many slips in so many screens. More than two
  * a screen and it is back tomorrow; more than one, after as long as last time.
- * Done again before its time says nothing new.
+ * Done again before its time says nothing new. The first time, what went well
+ * is back after three days, so that what did not comes before it.
  */
 export function kept(was: Kept | undefined, day: number, slips: number, screens: number): Kept {
-  if (!was || slips > 2 * screens) return [day, 0];
+  if (slips > 2 * screens) return [day, 0];
+  if (!was) return [day, slips > screens ? 0 : 1];
   const early = day < was[0] + SPACES[was[1]];
   return [day, early || slips > screens ? was[1] : Math.min(was[1] + 1, SPACES.length - 1)];
 }

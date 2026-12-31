@@ -68,7 +68,7 @@ function sameChord(a: Chord, b: Chord): boolean {
   return id(a) === id(b);
 }
 
-export function ChordBuilderPanel() {
+export function ChordBuilderPanel({ shown }: { shown?: Chord } = {}) {
   const { t, i18n } = useTranslation();
   const lang = toContentLanguage(i18n.language);
   const { scale, scalePitchClasses, diatonicChords, invertedNotes } = useKeyContext();
@@ -79,7 +79,7 @@ export function ChordBuilderPanel() {
   const setSelectedChord = useAppStore((s) => s.setSelectedChord);
 
   // The chord that is on the instrument, to go on from; without one, the key's root alone.
-  const [begun] = useState(() => useAppStore.getState().selectedChord);
+  const [begun] = useState(() => useAppStore.getState().selectedChord ?? shown);
   const [chordRoot, setChordRoot] = useState<Note>(begun?.root ?? selectedKey);
   const [active, setActive] = useState<Set<number>>(
     () => new Set([0, ...(begun?.notes ?? []).map((n) => (getPitchClass(n) - getPitchClass(begun!.root) + 12) % 12)]),

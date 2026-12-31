@@ -120,6 +120,12 @@ describe('ChordBuilderPanel — live selectedChord', () => {
     expect(useAppStore.getState().selectedChord).toBeNull();
   });
 
+  it('without a selected chord it opens on the one that is shown', async () => {
+    const { buildChord } = await import('../../../core/constants/chords');
+    render(<ChordBuilderPanel shown={buildChord({ natural: 'C', accidental: '' }, 'minor7')} />);
+    expect(useAppStore.getState().selectedChord?.quality).toBe('minor7');
+  });
+
   it('Play does NOT mutate selectedChord — selection is live (set by effect, not Play)', async () => {
     render(<ChordBuilderPanel />);
 

@@ -33,7 +33,7 @@ import { later } from './chords';
 import { Sheet } from './Sheet';
 import { spelled } from './spelling';
 import { PACES } from './staff';
-import { useStay } from './stay';
+import { usePlayedAlone, useStay } from './stay';
 import { keyAt, stringsFor } from './strings';
 import { useHandNames } from './useHandNames';
 import { useHelp } from './useHelp';
@@ -574,13 +574,18 @@ export function HandsInTime({
   const mic = useMic((s) => s.state.kind === 'on');
   /** The hands that have something to play: in one line by itself, one of them may only wait. */
   const busy = BOTH.filter((h) => pressesOf(whole, [h]).length);
-  const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() || mic ? busy[0] : 'both'));
+  /** Those played in time by themselves, while the app played the other. */
+  const [alone, setAlone] = usePlayedAlone(
+    (player.piano ? 'piano ' : 'guitar ') + JSON.stringify(pressesOf(whole, BOTH).map((p) => [p.at, p.n])),
+    busy,
+  );
+  const [mine, setMine] = useState<Hand | 'both'>(() =>
+    oneAtATime() || mic ? (busy.find((h) => !alone.includes(h)) ?? busy[0]) : 'both',
+  );
   const asked = mine === 'both' ? BOTH : [mine];
   const other = BOTH.find((h) => !asked.includes(h));
   /** One key, or one note, at a time: the two together cannot be asked for. */
   const single = oneAtATime() || mic;
-  /** Those played in time by themselves, while the app played the other. */
-  const [alone, setAlone] = useState<readonly Hand[]>([]);
   const presses = pressesOf(whole, asked);
   const [read, setRead] = useState<DuetRead | null>(null);
   const [over, setOver] = useState(false);
@@ -617,11 +622,14 @@ export function HandsInTime({
     player.phrase('round', mic ? hushed(sounds, lead * pace) : sounds, () => {
       setOver(true);
       if (!tell(pace).good) setMisses(tried + 1);
-      else if (mine === 'both') done();
-      else {
+      else if (mine === 'both') {
+        setAlone(alone, true);
+        done();
+      } else {
         const now = alone.includes(mine) ? alone : [...alone, mine];
-        setAlone(now);
-        if (single && now.length === busy.length) done();
+        const all = single && now.length === busy.length;
+        setAlone(now, all);
+        if (all) done();
       }
     });
   }

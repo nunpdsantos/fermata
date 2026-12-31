@@ -2,13 +2,15 @@ import { useLayoutEffect, useRef } from 'react';
 import { fitToastQueue, useToastRoom } from './toastLayout';
 import { PWAPrompts } from './PWAPrompts.tsx';
 import { ToastContainer } from './Toast.tsx';
+import { holdToasts } from '../../state/toastStore.ts';
 
 /**
  * The ONE place toasts appear (W11-A / W9-22): a fixed overlay under the top
  * bar that grows down at most to the instrument dock / sheet or Drill's
  * answers (toastLayout.ts) — it covers neither, and since it is not in the
  * page flow nothing moves when a toast comes or goes. The PWA stack (update,
- * then install) comes first, then app toasts.
+ * then install) comes first, then app toasts. One with no room waits, and its
+ * time with it (toastStore.ts).
  */
 export function ToastRegion() {
   const ref = useRef<HTMLDivElement>(null);
@@ -28,6 +30,7 @@ export function ToastRegion() {
         card.style.top = `${fitted.tops[i]}px`;
       });
       region.style.height = `${fitted.height}px`;
+      holdToasts(new Set(cards.filter((_, i) => !fitted.visible[i]).map((card) => card.dataset.toast ?? '')));
     };
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(layout);
     const observe = () => {

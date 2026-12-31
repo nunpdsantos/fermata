@@ -7,6 +7,7 @@ import { Voice } from '../lesson/parts';
 import { Bookmark, Slips, useSlips } from '../lesson/place';
 import { useHandNames } from '../lesson/useHandNames';
 import { isStandard } from '../lesson/strings';
+import { useAppStore } from '../../state/store';
 import { usePhrases } from '../lesson/usePhrases';
 import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
@@ -91,13 +92,24 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
     );
   /** In another tuning a bass and its tune may lie further apart than a hand reaches. */
   const retune =
-    !player.piano &&
-    !isStandard(player.opens) &&
-    w(
-      'Written for standard tuning: E A D G B E.',
-      'Escrita para a afinação normal: Mi Lá Ré Sol Si Mi.',
-      'Escrita para la afinación normal: Mi La Re Sol Si Mi.',
-    );
+    !player.piano && !isStandard(player.opens) ? (
+      <>
+        {w(
+          'Written for standard tuning.',
+          'Escrita para a afinação normal.',
+          'Escrita para la afinación normal.',
+        )}{' '}
+        <button
+          className="ft-link"
+          onClick={() => {
+            player.stop();
+            useAppStore.getState().setGuitarTuningId('standard');
+          }}
+        >
+          <b>{w('Use it', 'Usá-la', 'Usarla')}</b>
+        </button>
+      </>
+    ) : undefined;
   /** What the small numbers by the notes are; on a neck they could be frets. */
   const fingered =
     (id === 'right' || id === 'left') &&

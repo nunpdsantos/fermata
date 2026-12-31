@@ -53,3 +53,33 @@ export function useStay(what: string, from: number, end: number) {
   }, [what, at, from, end]);
   return [at, set] as const;
 }
+
+/**
+ * Which hands of a piece have been played in time by themselves, for as long
+ * as this tab is open: going back a screen or a reload leaves them played. `what` says
+ * which piece it is, and on what.
+ */
+export const HANDS_KEY = 'fermatina.studio.hands.v1';
+const inTime = (): Record<string, readonly string[]> => {
+  try {
+    const v: unknown = JSON.parse(sessionStorage.getItem(HANDS_KEY) ?? '{}');
+    if (typeof v !== 'object' || v === null) return {};
+    return Object.fromEntries(Object.entries(v).filter(([, hands]) => Array.isArray(hands)));
+  } catch {
+    return {};
+  }
+};
+export function usePlayedAlone<T extends string>(what: string, all: readonly T[]) {
+  const [alone, set] = useState<readonly T[]>(() => all.filter((h) => inTime()[what]?.includes(h)));
+  /** `whole`: that was the last of it, and next time it begins anew. */
+  const keep = (hands: readonly T[], whole = false) => {
+    set(hands);
+    const { [what]: _, ...rest } = inTime();
+    try {
+      sessionStorage.setItem(HANDS_KEY, JSON.stringify(whole ? rest : { ...rest, [what]: hands }));
+    } catch {
+      /* Blocked: it is kept for as long as the screen is. */
+    }
+  };
+  return [alone, keep] as const;
+}

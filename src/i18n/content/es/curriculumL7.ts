@@ -556,7 +556,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'Voicings cuartales',
           explanation:
-            'Los acordes cuartales se construyen apilando cuartas justas en lugar de terceras. Un voicing cuartal sobre D: D-G-C-F. Puede implicar Dm7, Dm11 o simplemente una sonoridad cuartal flotante sin identidad mayor/menor clara. La ambigüedad es intencional y perfecta para la música modal — los voicings cuartales no tiran hacia la resolución como las tríadas. McCoy Tyner construyó toda su sonoridad de firma sobre apilamientos cuartales, moviéndolos frecuentemente en paralelo sobre un pedal de bajo. En la mano izquierda: cuartas, sobre la tónica modal tocada en el grave como pedal. En la mano derecha: la melodía.',
+            'Los acordes cuartales se construyen apilando cuartas justas en lugar de terceras. Un voicing cuartal sobre D: D-G-C-F. Puede implicar Dm7, Dm11 o simplemente una sonoridad cuartal flotante sin identidad mayor/menor clara. La ambigüedad es intencional y perfecta para la música modal — los voicings cuartales no tiran hacia la resolución como las tríadas. McCoy Tyner construyó toda su sonoridad de firma sobre apilamientos cuartales, moviéndolos frecuentemente en paralelo sobre un pedal de bajo. Mover una misma forma de acorde en paralelo, hacia arriba o hacia abajo, se llama planing: el planing cromático mantiene los intervalos exactos, el diatónico ajusta cada nota a la tonalidad. En la mano izquierda: cuartas, sobre la tónica modal tocada en el grave como pedal. En la mano derecha: la melodía.',
           tryThisLabel: 'Escucha D–G–C–F — cuartas justas apiladas sobre D, una a una y después juntas',
         },
         {
@@ -807,7 +807,7 @@ const curriculumL7: CurriculumLevelOverlay = {
         {
           title: 'Estructuras especiales: cuartales, power chords y más',
           explanation:
-            'No todos los acordes se construyen a partir de terceras apiladas. Los acordes cuartales apilan cuartas justas (D-G-C-F), produciendo una cualidad ambigua y abierta central al jazz modal — McCoy Tyner construyó su sonoridad de firma sobre estos voicings. Los power chords (solo fundamental y quinta, sin tercera) son la columna vertebral de la guitarra rock, ni mayores ni menores. Los poliacordes apilan dos tríadas independientes para crear sonoridades complejas usadas en la escritura orquestal y jazz. El motor cubre decenas de tipos de acordes abarcando tríadas, séptimas, extensiones, alteraciones, suspensiones, notas añadidas y power chords.',
+            'No todos los acordes se construyen a partir de terceras apiladas. Los acordes cuartales apilan cuartas justas (D-G-C-F), produciendo una cualidad ambigua y abierta central al jazz modal — McCoy Tyner construyó su sonoridad de firma sobre estos voicings. Los power chords (solo fundamental y quinta, sin tercera) son la columna vertebral de la guitarra rock, ni mayores ni menores. Los poliacordes apilan dos tríadas independientes para crear sonoridades complejas usadas en la escritura orquestal y jazz. Una tríada menor con una 7.ª mayor encima es el acorde menor con séptima mayor: C-Eb-G-B, oscuro e inquieto, el acorde de la tónica en la menor armónica y la menor melódica. El motor cubre decenas de tipos de acordes abarcando tríadas, séptimas, extensiones, alteraciones, suspensiones, notas añadidas y power chords.',
           tryThisLabel: 'Escucha C6/9 — un voicing jazz clásico sin séptima',
         },
       ],

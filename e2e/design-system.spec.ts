@@ -655,6 +655,10 @@ async function exportToast(page: Page): Promise<Box> {
   await download;
   await page.keyboard.press('Escape');
   const toast = page.getByRole('status').filter({ hasText: 'Backup downloaded' });
+  // It waits for room: on a phone held sideways, a quiz scrolled to its way on has none until it is scrolled back.
+  await page.evaluate(() => {
+    for (let el = document.querySelector('[data-testid="drill-answers"]')?.parentElement; el; el = el.parentElement) el.scrollTop = 0;
+  });
   await expect(toast).toBeVisible();
   const box = await toast.evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -1094,8 +1098,8 @@ for (const v of VIEWPORTS) {
         await focusWalk(page, where('drill-question'));
         await drillWrong(page, /Not quite|Same sound/, 'Continue');
         await check(page, v, combo, 'drill-feedback');
-        const answers = await boxOf(page, '[data-testid="drill-answers"]');
         const toast = await exportToast(page);
+        const answers = await boxOf(page, '[data-testid="drill-answers"]');
         expect(overlaps(toast, answers), where('toast vs drill answers')).toBe(false);
         await toastsInAndOut(page, where('drill'), [ANSWERS, `${ANSWERS} button`, '#main-content'], [ANSWERS, TOPBAR]);
         await panel.getByRole('button', { name: 'Quiz settings' }).click();
@@ -1104,6 +1108,9 @@ for (const v of VIEWPORTS) {
         await panel.getByRole('button', { name: /Mastery map/ }).click();
         await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
         await check(page, v, combo, 'drill-mastery');
+        // To the settings it was opened from, then to the question.
+        await panel.getByRole('button', { name: 'Back' }).click();
+        await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
         await panel.getByRole('button', { name: 'Back' }).click();
         await panel.getByRole('button', { name: 'End session' }).click();
         await expect(panel.getByRole('button', { name: 'New session' })).toBeVisible();

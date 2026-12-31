@@ -37,7 +37,7 @@ import { setCapoFret } from '../state/capo.ts';
 import { getTuningById } from '../core/constants/guitarTunings.ts';
 import { requestProgression } from '../state/progressionRequest.ts';
 import { selectChordAsWritten, inversionOfBass } from '../utils/chordSelection.ts';
-import { showInExplore } from '../studio/session.ts';
+import { showInExplore, useStudio } from '../studio/session.ts';
 import { noteToString } from '../core/types/music.ts';
 
 /** How often a held link checks whether the work is over. */
@@ -61,29 +61,46 @@ const t = (key: string, opts?: Record<string, unknown>) => i18n.t(key, opts) as 
  * Wave 2: `capo` sets the capo; `prog` asks Explore for its Progression panel
  * (state/progressionRequest.ts) with the chords and tempo — Explore's host
  * loads them, or offers them when the learner has a progression of their own.
+ * Offered chords change nothing until they are taken: their key, instrument,
+ * capo and tuning go along as `take`.
  */
 export function applyShareTarget(target: ShareTarget): void {
-  const s = useAppStore.getState();
-  /** As it was: the chords in a link are offered, and whoever keeps their own keeps their key and instrument too. */
-  const back = () => {
-    const now = useAppStore.getState();
-    if (target.inst) now.setInstrument(s.instrument);
-    if (target.capo !== undefined) setCapoFret(s.capoFret);
-    if (target.tuning) now.setGuitarTuningId(s.guitarTuningId);
-    if (target.scale) useAppStore.getState().setScale(s.selectedScale);
-    if (target.key) useAppStore.getState().setKey(s.selectedKey);
-  };
-  if (target.inst && target.inst !== s.instrument) s.setInstrument(target.inst);
-  if (target.capo !== undefined) setCapoFret(target.capo);
-  if (target.tuning) s.setGuitarTuningId(target.tuning);
+  if (target.prog) {
+    if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
+    showInExplore('progressions');
+    const mine = useAppStore.getState().progression?.chords ?? [];
+    // None of their own yet, or the example the app itself put there.
+    const free = mine.length === 0 || mine.join(' ') === useStudio.getState().made;
+    if (free) set(target);
+    requestProgression({
+      chords: target.prog,
+      ...(target.bpm !== undefined ? { bpm: target.bpm } : {}),
+      ...(target.beats ? { beats: target.beats } : {}),
+      ...(free ? {} : { take: () => set(target) }),
+    });
+    return;
+  }
   if (target.lesson) {
+    play(target);
     useAppStore.getState().openLearnTarget(target.lesson);
     return;
   }
-  if (!target.key && !target.scale && !target.chord && !target.prog) return;
+  if (!target.key && !target.scale && !target.chord) return play(target);
   if (useAppStore.getState().view !== 'explore') useAppStore.getState().setView('explore');
   // On the link's own subject, wherever the learner is by now: home too.
-  showInExplore(target.prog ? 'progressions' : target.chord ? 'chords' : target.scale ? 'scales' : 'keys');
+  showInExplore(target.chord ? 'chords' : target.scale ? 'scales' : 'keys');
+  set(target);
+}
+/** What the link is played on. */
+function play(target: ShareTarget): void {
+  const s = useAppStore.getState();
+  if (target.inst && target.inst !== s.instrument) s.setInstrument(target.inst);
+  if (target.capo !== undefined) setCapoFret(target.capo);
+  if (target.tuning) s.setGuitarTuningId(target.tuning);
+}
+/** All that a link sets in Explore. */
+function set(target: ShareTarget): void {
+  play(target);
   // Scale before key: setScale never respells, so the link's spelling stands.
   if (target.scale) useAppStore.getState().setScale(target.scale);
   if (target.key) useAppStore.getState().setKey(target.key);
@@ -95,7 +112,6 @@ export function applyShareTarget(target: ShareTarget): void {
   if (target.chord && target.inversion && inversionOfBass(target.chord) === null) {
     useAppStore.getState().setChordInversion(target.inversion);
   }
-  if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}), ...(target.beats ? { beats: target.beats } : {}), back });
 }
 
 /** "D Major, the A chord, on the guitar" / "the lesson “The Major Scale”", in the app's language. */

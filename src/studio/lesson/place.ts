@@ -103,6 +103,7 @@ interface Lessons {
 export { LESSON_KEY };
 
 const ids = Object.keys(LESSONS) as LessonId[];
+export const isLesson = (id: unknown): id is LessonId => ids.some((known) => known === id);
 /** Every lesson at its beginning. */
 export const unplayed = () =>
   Object.fromEntries(ids.map((id) => [id, { step: 0, runs: 0 }])) as Record<LessonId, Place>;

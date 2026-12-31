@@ -4,7 +4,15 @@ import { frontIn, levelIn, songIn, tuneIn } from '../../state/bootView';
 import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
-import { closeLesson, followLessons, openLesson, partOf, useLesson, type LessonId } from '../lesson/place';
+import {
+  closeLesson,
+  followLessons,
+  isLesson,
+  openLesson,
+  partOf,
+  useLesson,
+  type LessonId,
+} from '../lesson/place';
 import { forget, halfPlayed, recall, type Stays } from '../lesson/stay';
 import { setStudio, showPath, useStudio } from '../session';
 import {
@@ -13,6 +21,7 @@ import {
   OWN_IDS,
   ownId,
   PRACTICES,
+  SKILLS,
   type Grade,
   type Kept,
   type OwnId,
@@ -117,7 +126,7 @@ interface Front {
   slips: Kept;
   /** The exercises, a line for each skill, are on screen or under what was opened from there. */
   drills: boolean;
-  /** What was open in Learn when something was looked up over it: Back from that is here again (`backFromDetour`). Never saved. */
+  /** What was open in Learn when something was looked up over it: Back from that is here again (`backFromDetour`). Kept for this visit alone (`awayAt`). */
   detour: Detour | null;
   /** "Find my level" is on screen. Kept for this visit alone (`placedAt`): it is short. */
   placing: boolean;
@@ -191,6 +200,52 @@ export const placeAt = (at: Placed | null) => {
   try {
     if (at) sessionStorage.setItem(PLACING_KEY, JSON.stringify(at));
     else sessionStorage.removeItem(PLACING_KEY);
+  } catch {
+    /* Optional */
+  }
+};
+/** What was looked up over something else, and what waits under it, in this tab: a reload keeps both. */
+const DETOUR_KEY = 'fermatina.studio.detour.v1';
+type Over = Pick<Front, 'song' | 'shelf' | 'course' | 'names' | 'skill' | 'drills'>;
+const readOver = (v: Partial<Record<string, unknown>>): Over => ({
+  song: v.song === 'list' || isSong(v.song) ? v.song : null,
+  shelf: GRADES.find((g) => g === v.shelf) ?? null,
+  course: v.course === true,
+  names: v.names === true,
+  skill: SKILLS.find((s) => s.id === v.skill)?.id ?? null,
+  drills: v.drills === true,
+});
+const readDetour = (v: unknown): Detour | null => {
+  if (typeof v !== 'object' || v === null) return null;
+  const was = v as Partial<Record<string, unknown>>;
+  return {
+    ...readOver(was),
+    lesson: isLesson(was.lesson) ? was.lesson : null,
+    half: typeof was.half === 'object' && was.half ? (was.half as Stays) : {},
+    tune: was.tune === true,
+    touched: null,
+    practice: PRACTICES.find((s) => s.id === was.practice)?.id ?? null,
+    placing: was.placing === true,
+    detour: readDetour(was.detour),
+  };
+};
+const awayAt = (): { over: Over; detour: Detour } | null => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DETOUR_KEY)!);
+    const detour = readDetour(saved.detour);
+    return detour && { over: readOver(saved.over ?? {}), detour };
+  } catch {
+    return null;
+  }
+};
+const keepAway = ({ detour, song, shelf, course, names, skill, drills }: Front) => {
+  try {
+    if (detour)
+      sessionStorage.setItem(
+        DETOUR_KEY,
+        JSON.stringify({ over: { song, shelf, course, names, skill, drills }, detour }),
+      );
+    else sessionStorage.removeItem(DETOUR_KEY);
   } catch {
     /* Optional */
   }
@@ -273,6 +328,13 @@ function initial(): Front {
   front.placing = placedAt() !== null && !useLesson.getState().open;
   // A song opened by its link is a newcomer's own choice, also after a reload: the first tune waits at home.
   front.tune = !front.past && !front.song && !front.placing;
+  // Something looked up over something else, unless the address asks for its own.
+  const away = /[?&](try|song|lesson)=/.test(location.search) ? null : awayAt();
+  if (away) {
+    front.detour = away.detour;
+    if (!useLesson.getState().open && !front.practice && !front.placing)
+      Object.assign(front, away.over, { tune: false });
+  }
   const url = new URL(location.href);
   if (frontIn(url.search)) {
     url.searchParams.delete('try');
@@ -398,6 +460,7 @@ const keep = (change: Partial<Front>) => {
 };
 useFront.subscribe((now, was) => {
   if (was.placing && !now.placing) placeAt(null);
+  if (now.detour || was.detour) keepAway(now);
 });
 /** How far the first tune is, and the screen a step is at: where they go on from, opened again. */
 export const tuneAt = (note: number) => useFront.setState({ note: note % ODE.length });

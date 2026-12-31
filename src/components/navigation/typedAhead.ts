@@ -11,7 +11,9 @@ export function typeAhead(e: KeyboardEvent): boolean {
   ahead += e.key;
   return true;
 }
-/** What was typed so far, once. */
+/** What was typed so far; still there for whoever takes it. */
+export const typedSoFar = () => ahead;
+/** The same, once. */
 export function takeTyped(): string {
   const typed = ahead;
   ahead = '';

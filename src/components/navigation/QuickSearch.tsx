@@ -4,7 +4,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import {setStudio,showTopic} from '../../studio/session';
 import { useAppStore } from '../../state/store.ts';
 import { useBackLayer } from '../../state/appHistory';
-import { takeTyped, typeAhead } from './typedAhead.ts';
+import { takeTyped, typeAhead, typedSoFar } from './typedAhead.ts';
 import { getResults, searchNames, TOOL_WORDS, withCourse, type SearchResultType } from './quickSearchResults.ts';
 import { toContentLanguage } from '../drill/drillText';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex.ts';
@@ -74,7 +74,12 @@ export function QuickSearch() {
   const { t } = useTranslation();
   const quickSearchOpen = useAppStore((s) => s.quickSearchOpen);
   const setQuickSearchOpen = useAppStore((s) => s.setQuickSearchOpen);
-  const [query, setQuery] = useState(takeTyped);
+  const [query, setQuery] = useState(typedSoFar);
+  // Taken once it is on the screen: a render that comes to nothing takes no letters with it.
+  useEffect(() => {
+    const typed = takeTyped();
+    setQuery((q) => (typed.startsWith(q) ? typed : q));
+  }, []);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);

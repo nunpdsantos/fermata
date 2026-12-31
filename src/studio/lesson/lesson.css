@@ -111,7 +111,7 @@
   background: var(--no);
 }
 /* No sound came: said at the top, over whatever is there. */
-.ft-mute {
+.ft-lesson .ft-mute {
   order: -1;
   margin: 0;
   padding: 10px 16px;
@@ -167,6 +167,15 @@
 }
 .ft-lesson .ft-copy cite {
   font: italic 500 1em/1 var(--ft-serif);
+}
+/* As tall as a finger, and its line no taller for it. */
+.ft-lesson .ft-copy .ft-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -14px;
+  padding-inline: 6px;
+  font-size: 1em;
 }
 /* Not about the exercise: what the microphone does, what it costs. */
 .ft-lesson .ft-copy small {

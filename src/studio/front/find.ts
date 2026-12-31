@@ -121,7 +121,8 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'hand.own':
     'microphone midi cable tuner tune microfone cabo afinador afinar microfono cable afinador my own meu minha mi instrument instrumento connect ligar conectar',
   'hand.fingers': 'finger number numbers numero numeros dedo dedos',
-  'hand.plan': 'practice practise plan study plano estudo estudar estudio estudiar routine rotina rutina',
+  'hand.plan':
+    'practice practise plan study plano estudo estudar pratica praticar treino ensaio estudio estudiar practica practicar ensayo routine rotina rutina',
   'hand.quiet': 'legato staccato articulation articulaçao articulacion',
   'hand.pedal': 'sustain damper sustentaçao resonancia',
   'hand.alberti': 'alberti bass baixo bajo',
@@ -308,8 +309,11 @@ export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found
   return findOn(query, most, on).flatMap((f) => (f.kind === 'practice' && f.guitar ? [{ ...f, on }] : []));
 }
 function findOn(query: string, most: number, way: Way): Found[] {
-  const typed = fold(query).trim();
-  const all = wordsOf(query);
+  // "Mi piano" is what the app calls "Tu piano", and no note of the scale.
+  const typed = fold(query)
+    .trim()
+    .replace(/^mi (?=(piano|guitarra|instrumento)$)/, 'tu ');
+  const all = wordsOf(typed);
   const asked = all.filter((x) => !SMALL.has(x));
   const words = asked.length ? asked : all;
   if (!words.length) return [];

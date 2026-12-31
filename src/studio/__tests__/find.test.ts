@@ -90,6 +90,9 @@ describe('what the search finds of the course', () => {
     ['legato', 'hand.quiet'],
     ['o meu piano', 'hand.own'],
     ['practice plan', 'hand.plan'],
+    ['mi piano', 'hand.own'],
+    ['plano de treino', 'hand.plan'],
+    ['plan de práctica', 'hand.plan'],
     ['improvisação', 'ear.answer'],
     ['call and response', 'ear.answer'],
   ])('knows what people call it: %s', (typed, first) => {

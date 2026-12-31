@@ -209,11 +209,15 @@ export default function Studio() {
     if (!offer) return;
     const mine = useAppStore.getState().progression;
     if (mine && mine.chords.join(' ') === useStudio.getState().made) {
-      const { back: _, ...theirs } = offer;
+      const { take, ...theirs } = offer;
+      take?.();
       useAppStore.getState().setProgression({ ...mine, ...theirs, chords: [...offer.chords] });
       setProgressionOffer(null);
     } else setStudio({ panel: 'song' });
   }, [offer]);
+  // Closed without an answer: they keep their own.
+  const editing = panel === 'song';
+  useEffect(() => (editing ? () => setProgressionOffer(null) : undefined), [editing]);
   useEffect(() => {
     if (chords && selected) {
       const s = symbolFor(actual);
@@ -857,9 +861,7 @@ export default function Studio() {
                     {chordSymbol(c)}
                   </button>
                 ))}
-                {bare && (
-                  <p className="ft-mute">{w('No chords yet', 'Ainda sem acordes', 'Todavía sin acordes')}</p>
-                )}
+                {bare && <p>{w('No chords yet', 'Ainda sem acordes', 'Todavía sin acordes')}</p>}
                 <button
                   className="ft-onscreen"
                   aria-label={w('Edit progression', 'Editar progressão', 'Editar progresión')}

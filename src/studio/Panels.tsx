@@ -686,7 +686,7 @@ export function Panels(props: PanelProps) {
           {panel === 'course' && <Library chord={chord} inv={inv} />}
           {panel === 'builder' && (
             <>
-              <ChordBuilderPanel />
+              <ChordBuilderPanel shown={topic === 'chords' ? actual : undefined} />
               <button className="ft-list" onClick={close}>
                 {w('Back to the instrument', 'Voltar ao instrumento', 'Volver al instrumento')} →
               </button>

@@ -63,7 +63,7 @@ describe('choice items: the tapped wrong chip is marked (W7-07)', () => {
     const wrong = item.input.format === 'choice' ? item.input.choices.find((c) => c !== correct)! : '';
     render(<Harness item={item} />);
     fireEvent.click(screen.getByRole('button', { name: wrong }));
-    expect(screen.getByRole('button', { name: wrong }).className).toContain('text-danger');
+    expect(screen.getByRole('button', { name: `${wrong} (your answer)` }).className).toContain('text-danger');
     expect(screen.getByRole('button', { name: correct }).className).toContain('text-success');
     // Untouched lures stay neutral.
     const others = item.input.format === 'choice' ? item.input.choices.filter((c) => c !== wrong && c !== correct) : [];
@@ -85,7 +85,7 @@ describe('choice items: the tapped wrong chip is marked (W7-07)', () => {
     const item = BY_ID.get('interval:note-above:D:M3')!; // F♯; G♭ is offered
     render(<Harness item={item} />);
     fireEvent.click(screen.getByRole('button', { name: 'G♭' }));
-    expect(screen.getByRole('button', { name: 'G♭' }).className).toContain('text-warning');
+    expect(screen.getByRole('button', { name: 'G♭ (your answer)' }).className).toContain('text-warning');
     expect(screen.getByRole('button', { name: 'F♯' }).className).toContain('text-success');
   });
 });

@@ -75,7 +75,7 @@ describe('ChoiceChips', () => {
       />,
     );
     const correct = screen.getByRole('button', { name: 'Tonic' });
-    const wrong = screen.getByRole('button', { name: 'Dominant' });
+    const wrong = screen.getByRole('button', { name: 'Dominant (your answer)' });
     expect(correct.className).toMatch(/emerald/);
     expect(wrong.className).toMatch(/red/);
     // An untouched, non-correct chip carries neither state class.

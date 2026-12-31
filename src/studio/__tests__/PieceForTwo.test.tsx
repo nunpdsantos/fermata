@@ -195,6 +195,14 @@ describe('a piece for two hands', () => {
     expect(screen.queryByText('Minuet in G minor (Petzold)')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Both hands' })).toBeNull();
   });
+  it('says that it is written for standard tuning, and puts the guitar in it', async () => {
+    useAppStore.setState({ guitarTuningId: 'open-g' });
+    open('thumb-landler');
+    expect(copy()).toContain('Written for standard tuning.');
+    await click('Use it');
+    expect(useAppStore.getState().guitarTuningId).toBe('standard');
+    expect(copy()).not.toContain('standard');
+  });
   it('one hand with the beat is said to be one, and does not make the piece known', async () => {
     const whole = wholeOf(piece('hands-mary').lines);
     open('hands-mary');
@@ -224,6 +232,21 @@ describe('a piece for two hands', () => {
     await click('Left hand');
     await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
     expect([heading(), known()]).toEqual(['✓You played it!', ['hands-mary']]);
+    vi.unstubAllGlobals();
+  });
+  it('a hand played with the beat stays played, after Back or a reload', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    const whole = wholeOf(piece('hands-mary').lines);
+    open('hands-mary');
+    for (let i = 0; i < 3; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['right'] });
+    await click('Back');
+    await act(async () => all('.ft-foot button').at(-1)!.click());
+    expect(document.querySelector('.ft-whose [aria-pressed="true"]')!.textContent).toBe('Left');
+    await performTwo('Start', whole, pace('hands-mary'), { hands: ['left'] });
+    expect([heading(), known()]).toEqual(['✓You played it!', ['hands-mary']]);
+    // All of it played, it begins anew.
+    expect(sessionStorage.getItem('fermatina.studio.hands.v1')).toBe('{}');
     vi.unstubAllGlobals();
   });
   it('left half-way, it goes on from the line and the way of playing it was left in', async () => {

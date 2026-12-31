@@ -89,7 +89,7 @@ export function SoundChoice() {
         ))}
       </div>
       {missing && (
-        <p className="ft-mute" role="status">
+        <p role="status">
           {w(
             'That sound did not arrive. Check your connection and try again.',
             'Esse som não chegou. Verifica a ligação e tenta outra vez.',

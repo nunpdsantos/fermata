@@ -53,7 +53,7 @@ function Along({ player }: { player: Player }) {
           </span>
         ) : (
           playing &&
-          w('They all fit. Make something up.', 'Todas ficam bem. Inventa.', 'Todas quedan bien. Inventa.')
+          w('Make something up. Your ear chooses.', 'Inventa. O ouvido escolhe.', 'Inventa. El oído elige.')
         )
       }
       call={playing && !counting}

@@ -17,8 +17,8 @@ export interface ProgressionOffer {
   chords: readonly string[];
   bpm?: number;
   beats?: BeatsPerChord;
-  /** Puts back what the link changed with them (key, instrument, capo): for whoever keeps their own. */
-  back?: () => void;
+  /** Sets what the link brings with them (key, instrument, capo, tuning): only once they are taken. */
+  take?: () => void;
 }
 
 interface PanelState {

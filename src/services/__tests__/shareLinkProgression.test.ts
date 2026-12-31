@@ -104,15 +104,19 @@ describe('opening the link', () => {
     expect(getCapoFret()).toBe(3);
     expect(useAppStore.getState().view).toBe('explore');
     expect(useAppStore.getState().selectedKey).toEqual({ natural: 'G', accidental: '' });
-    expect(getProgressionRequest()).toEqual({ chords: ['G', 'D', 'Em', 'C'], bpm: 96, back: expect.any(Function) });
+    expect(getProgressionRequest()).toEqual({ chords: ['G', 'D', 'Em', 'C'], bpm: 96 });
   });
 
-  it('the tuning goes along with the chords, and comes back with whoever keeps their own', () => {
-    useAppStore.setState({ view: 'explore', instrument: 'guitar', guitarTuningId: 'standard' });
-    applyShareTarget(link('?key=D&scale=major&inst=guitar&prog=D/F%23,G,A&tuning=drop-d'));
-    expect(useAppStore.getState().guitarTuningId).toBe('drop-d');
-    getProgressionRequest()!.back!();
-    expect(useAppStore.getState().guitarTuningId).toBe('standard');
+  it('beside chords of the learner\'s own, the key, the instrument, the capo and the tuning wait until the chords are taken', async () => {
+    const mine = { view: 'explore', instrument: 'piano', guitarTuningId: 'standard' } as const;
+    useAppStore.setState({ ...mine, progression: { chords: ['A', 'E'], bpm: 70, beats: 2 } });
+    applyShareTarget(link('?key=D&scale=major&inst=guitar&prog=D/F%23,G,A&tuning=drop-d&capo=2'));
+    await applyProgressionRequest(getProgressionRequest()!);
+    expect(useAppStore.getState()).toMatchObject({ ...mine, selectedKey: { natural: 'C', accidental: '' } });
+    expect(getCapoFret()).toBe(0);
+    getProgressionOffer()!.take!();
+    expect(useAppStore.getState()).toMatchObject({ instrument: 'guitar', guitarTuningId: 'drop-d', selectedKey: { natural: 'D', accidental: '' } });
+    expect(getCapoFret()).toBe(2);
     // One this app does not have, or without chords to play in it, is not read.
     expect(link('?prog=G,D&tuning=banjo').tuning).toBeUndefined();
     expect(link('?key=D&tuning=drop-d').tuning).toBeUndefined();

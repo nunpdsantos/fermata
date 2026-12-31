@@ -30,15 +30,17 @@ export async function applyProgressionRequest(request: ProgressionRequest): Prom
   const mine = s.progression?.chords ?? [];
   const sameChords = mine.length === symbols.length && mine.every((m, i) => m === symbols[i]);
   if (mine.length === 0) {
+    request.take?.();
     s.setProgression({ ...(s.progression ?? EMPTY_PROGRESSION), chords: symbols, ...pace });
     setProgressionOffer(null);
   } else if (sameChords && (pace.bpm ?? s.progression?.bpm) === s.progression?.bpm && (pace.beats ?? s.progression?.beats) === s.progression?.beats) {
-    // The learner already has exactly this: nothing to ask, nothing changes.
+    // The learner already has exactly these: nothing to ask.
+    request.take?.();
     setProgressionOffer(null);
   } else {
     // Other chords, or the same chords at another pace: the saved one is
     // the learner's too, so it is offered, never replaced silently.
-    setProgressionOffer({ chords: symbols, ...pace, ...(request.back ? { back: request.back } : {}) });
+    setProgressionOffer({ chords: symbols, ...pace, ...(request.take ? { take: request.take } : {}) });
   }
 }
 
