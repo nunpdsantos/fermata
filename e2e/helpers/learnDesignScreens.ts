@@ -118,7 +118,7 @@ async function skipQuestion(page: Page, lang: Lang) {
     const cont = page.getByRole('button', { name: WORDS[lang].cont, exact: true });
     for (let attempt = 0; attempt < 2 && !(await cont.count()); attempt++) {
       if (await submit.isDisabled()) {
-        const key = page.locator('[data-piano-key][aria-label="C4"]:visible').first();
+        const key = page.locator(`[data-piano-key][aria-label="${attempt ? 'D4' : 'C4'}"]:visible`).first();
         const box = (await key.boundingBox())!;
         await key.click({ position: { x: box.width / 2, y: box.height * 0.85 } });
       }
@@ -255,7 +255,7 @@ export async function learnScreens(browser: Browser, v: Viewport, theme: string,
     await page.getByRole('button', { name: w.submit, exact: true }).click();
     await page.getByTestId('check-reread-toggle').click();
     await expect(page.getByTestId('check-reread')).toBeVisible();
-    await expect(page.getByTestId('check-reread')).toContainText(w.pattern);
+    await expect(page.getByTestId('check-reread')).toContainText(w.pattern.replaceAll('-', '-\u2060')); // kept on one line
     await expect(page.getByTestId('check-position')).toHaveText(position!);
     // The same settle as before 'check-pointer': on GitHub's Linux run of 19 November 2026 the audit read the
     // answer in the frame it turned final, still in the selected option's ink (#181208 on the night's #142b1a,
@@ -266,7 +266,7 @@ export async function learnScreens(browser: Browser, v: Viewport, theme: string,
     await expect(page.getByTestId('check-position')).toHaveText(position!);
     await expect(page.locator('[data-state="answer"]')).toHaveCount(1);
     await page.getByTestId('check-reread-toggle').click();
-    await expect(page.getByTestId('check-reread')).toContainText(w.pattern);
+    await expect(page.getByTestId('check-reread')).toContainText(w.pattern.replaceAll('-', '-\u2060'));
     await context.close();
   }
   // A melody item (staves as answers, the reference line) and a rhythm item.

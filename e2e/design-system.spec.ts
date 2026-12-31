@@ -507,7 +507,7 @@ async function passExercise(page: Page, lang: Lang) {
     // Middle C, which every dock shows (the strip's first key, A0, sits off
     // screen on a phone), tapped low on the key, below the black keys.
     if (await check.isDisabled()) {
-      const key = page.locator('[data-piano-key][aria-label="C4"]:visible').first();
+      const key = page.locator(`[data-piano-key][aria-label="${attempt ? 'D4' : 'C4'}"]:visible`).first(); // the same notes cannot be checked twice
       const box = (await key.boundingBox())!;
       await key.click({ position: { x: box.width / 2, y: box.height * 0.85 } });
     }

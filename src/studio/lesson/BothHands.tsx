@@ -754,15 +754,15 @@ export function HandsInTime({
             // What went wrong comes before what "Help" has to say.
             (!over
               ? (help.copy ??
-                (mic &&
-                  (mine === 'both'
+                (!mic
+                  ? copy
+                  : mine === 'both'
                     ? w(
                         'The microphone hears one note at a time.',
                         'O microfone ouve uma nota de cada vez.',
                         'El micrófono oye una nota cada vez.',
                       )
-                    : phrases.quiet)) ??
-                copy)
+                    : phrases.quiet))
               : read?.order
                 ? phrases.timed(kept, asks)
                 : off.length === 1

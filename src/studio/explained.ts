@@ -166,9 +166,9 @@ function aKey({ w, noteName, noteLabel }: Words, root: Note, scale: ScaleType) {
     ),
     names.length
       ? w(
-          `It has ${names.length} ${kind}: ${dots(names)}. They are written at the start of each staff, and count until a natural sign or a new key.`,
-          `Tem ${names.length} ${kind}: ${dots(names)}. Escrevem-se no início de cada pauta, e valem até um bequadro ou um tom novo.`,
-          `Tiene ${names.length} ${kind}: ${dots(names)}. Se escriben al principio de cada pentagrama, y valen hasta un becuadro o un tono nuevo.`,
+          `It has ${names.length} ${kind}: ${dots(names)}. They are written at the start of each staff, and count until the key changes. A natural sign stops one of them, only until the bar ends.`,
+          `Tem ${names.length} ${kind}: ${dots(names)}. Escrevem-se no início de cada pauta, e valem até o tom mudar. Um bequadro suspende um deles, só até ao fim do compasso.`,
+          `Tiene ${names.length} ${kind}: ${dots(names)}. Se escriben al principio de cada pentagrama, y valen hasta que cambie el tono. Un becuadro anula uno de ellos, solo hasta el final del compás.`,
         )
       : w(
           'It has no sharps and no flats.',

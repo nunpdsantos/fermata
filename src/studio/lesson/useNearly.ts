@@ -70,7 +70,7 @@ export function useNearly() {
       if (hits.length === kept + other)
         return {
           title:
-            missing > asked / 2
+            missing * 2 >= asked
               ? w('Not yet. Once more', 'Ainda não. Mais uma vez', 'Todavía no. Otra vez')
               : chords
                 ? w('In time. Now the chords', 'A tempo. Agora os acordes', 'A tiempo. Ahora los acordes')
