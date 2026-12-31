@@ -1589,6 +1589,9 @@ html[data-metro-room] .ft-frame {
     display: block !important;
     position: static;
   }
+  .sheet-root:has(> .sheet-panel[data-testid='practice-sheet']) > .sheet-scrim {
+    display: none;
+  }
   .sheet-root > .sheet-panel[data-testid='practice-sheet'] {
     position: static;
     width: auto;
