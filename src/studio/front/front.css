@@ -815,6 +815,19 @@
   .ft-front[data-screen='level'] .ft-level {
     min-height: 42px;
   }
+  /* Four of them, under "Another line" too. */
+  .ft-front[data-screen='level'] .ft-level:first-child:nth-last-child(n + 4),
+  .ft-front[data-screen='level'] .ft-level:first-child:nth-last-child(n + 4) ~ .ft-level {
+    min-height: 30px;
+    padding-block: 0;
+  }
+  .ft-front[data-screen='level'] .ft-question {
+    font-size: min(27px, 7.3vw);
+  }
+  .ft-front[data-screen='level'] .ft-go {
+    min-height: 50px;
+    margin-top: 12px;
+  }
   .ft-front .ft-song {
     margin-top: 6px;
   }

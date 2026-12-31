@@ -112,3 +112,29 @@ test('a lesson and a song have an address to give, which opens for anybody', asy
   await other.context.close();
   await context.close();
 });
+
+// The smallest phone in use, with Safari's bars: 375×549.
+test('the level it finds fits the smallest phones, also when slips ended the line', async ({ browser }) => {
+  test.setTimeout(120_000);
+  for (const [w, h] of [[375, 549], [320, 568]] as const)
+    for (const lang of ['en', 'pt', 'es'] as const) {
+      const { page, context } = await visit(browser, '/?try=start', { lang, w, h });
+      const tooTall = () => page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight);
+      await page.locator('.ft-foot button').first().click();
+      await on(page, 'place');
+      await page.locator('.ft-ways button').first().click();
+      await page.locator('.ft-foot [data-skip]').click();
+      for (let grade = 0; grade < 5; grade++) {
+        await page.locator('.ft-ends button').nth(grade).click();
+        expect.soft(await tooTall(), `${w}×${h} ${lang}, grade ${grade + 1}`).toBeLessThanOrEqual(1);
+      }
+      // Two wrong notes end the line, and the page says so.
+      await page.locator('.ft-retry').click();
+      const keys = page.locator('.ft-board [data-midi]');
+      for (let i = 0; i < 12 && !(await page.locator('.ft-ends').count()); i++) await keys.nth(i % 2 ? 1 : 3).click();
+      await expect(page.locator('.ft-ends')).toBeVisible();
+      expect.soft(await tooTall(), `${w}×${h} ${lang}, ended by slips`).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: test.info().outputPath(`${w}${lang}.png`) });
+      await context.close();
+    }
+});
