@@ -37,6 +37,10 @@
  *          1 to the chord's number of notes − 1 (`chord=C&inv=1` = C major
  *          with E in the bass); read only beside a valid `chord`. Absent (every
  *          link made before) or 0 = root position; anything else is ignored.
+ *   part   (30 December 2026) the part of the lesson to open at, counted from
+ *          1: `3` = its third explanation, `t2` = its second task, `t2.1` =
+ *          that task with its first quoted phrase open. Read only beside a
+ *          valid `lesson`; a part the lesson does not have opens its top.
  *
  * NOT share parameters either: `view` (above) and `lang` (2026-11-14, the
  * search pages' links: i18n/language.ts `LANG_PARAM`), which chooses the
@@ -49,7 +53,7 @@
  */
 import { LANG_PARAM } from '../i18n/language.ts';
 
-export const SHARE_PARAM_KEYS = ['key', 'scale', 'chord', 'inst', 'lesson', 'prog', 'bpm', 'capo', 'inv'] as const;
+export const SHARE_PARAM_KEYS = ['key', 'scale', 'chord', 'inst', 'lesson', 'prog', 'bpm', 'capo', 'inv', 'part'] as const;
 
 export type ShareParamKey = (typeof SHARE_PARAM_KEYS)[number];
 
@@ -133,6 +137,8 @@ export interface ShareLinkValues {
   capo?: string;
   /** The chord's inversion, 1 … notes − 1 (only with `chord`). */
   inv?: string;
+  /** The part of the lesson (only with `lesson`). */
+  part?: string;
 }
 
 /** `?key=D&scale=major&chord=A&inst=guitar` — in the grammar's order, `#` as `%23`. */

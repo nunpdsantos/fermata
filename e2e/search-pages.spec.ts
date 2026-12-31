@@ -303,14 +303,14 @@ test('"Open this lesson in Fermatina" leaves a saved language alone: an English 
   await context.close();
 });
 
-test('a task\'s quoted phrase (2026-11-19): on the page it is an ordinary link, and tapped it opens the app on that lesson, in the page\'s language', async ({ browser, baseURL }) => {
+test('a task\'s quoted phrase (2026-11-19): on the page it is an ordinary link, and tapped it opens the app on that task with the phrase open, in the page\'s language', async ({ browser, baseURL }) => {
   // With scripts off the page's phrase is already the link (the page has no script either way).
   const off = await browser.newContext({ javaScriptEnabled: false });
   const plain = await off.newPage();
   await plain.goto(lessonPath('pt'));
   const phrases = plain.locator('ul.tasks a.query');
   expect(await phrases.count(), 'the lesson\'s tasks have quoted phrases (known positive)').toBeGreaterThan(1);
-  for (const href of await phrases.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(href).toBe(`https://fermatina.com/?lesson=${LESSON}&lang=pt`);
+  for (const href of await phrases.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(href).toMatch(new RegExp(`^https://fermatina\\.com/\\?lesson=${LESSON}&part=t\\d+\\.\\d+&lang=pt$`));
   await expect(plain.locator('ul.tasks span.query')).toHaveCount(0);
   await off.close();
   // Tapped, as a first-time visitor: the app on that lesson, where the same words are its buttons.
@@ -318,11 +318,13 @@ test('a task\'s quoted phrase (2026-11-19): on the page it is an ordinary link, 
   await page.goto(`https://fermatina.com${lessonPath('pt')}`);
   const phrase = page.locator('ul.tasks a.query').first();
   const words = (await phrase.innerText()).replace(/^‘|’$/g, '');
+  const href = await phrase.getAttribute('href');
   await phrase.click();
   await expect(page.getByRole('heading', { level: 1, name: titleOf(LESSON, 'pt') })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT');
-  expect(asked).toContain(`https://fermatina.com/?lesson=${LESSON}&lang=pt`);
-  await expect(page.getByRole('button', { name: `‘${words}’` }).first()).toBeAttached();
+  expect(asked).toContain(href);
+  await expect(page.getByRole('button', { name: `‘${words}’`, exact: true })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('[data-section="tasks"] [data-testid="inline-try-this"]')).toBeInViewport();
   await context.close();
 });
 

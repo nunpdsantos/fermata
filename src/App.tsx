@@ -7,7 +7,7 @@ import { useTheme } from './hooks/useTheme.ts';
 import { useLanguage } from './hooks/useLanguage.ts';
 import { useStopPlaybackOnViewChange } from './hooks/useStopPlaybackOnViewChange.ts';
 import { useAppStore } from './state/store.ts';
-import { pickBootView } from './state/bootView.ts';
+import { noteOpenedOn, pickBootView } from './state/bootView.ts';
 import { readShareParams, cleanedAddress, markOpenedFromShareLink } from './state/shareParams.ts';
 import { LANG_PARAM } from './i18n/language.ts';
 import { ShareLinkHost } from './components/share/ShareLinkHost.tsx';
@@ -74,6 +74,7 @@ function App() {
     const { setView, lastView } = useAppStore.getState();
     setView(pickBootView(search, lastView, window.history.state));
     setOpened(useAppStore.getState().view);
+    noteOpenedOn(useAppStore.getState().view);
 
     // Strip ?view=, ?lang= (i18n/language.ts: it has chosen the language of a
     // first visit by now, or was ignored) and the link's parameters (keep

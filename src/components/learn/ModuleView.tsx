@@ -21,6 +21,7 @@ import { Confetti } from './Confetti';
 import { useSongReferences } from '../../hooks/useSongReferences';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useAppStore } from '../../state/store';
+import type { LessonPart } from '../../state/storeTypes';
 import { SPRING_BOUNCY } from '../../design/tokens/motion';
 import { accentText } from '../../design/tokens/learnColors';
 import { splitLead } from './lesson/lead';
@@ -121,6 +122,16 @@ function KeptChoice({ kept, review, onBack, onStart, onCancel }: { kept: SavedCh
   );
 }
 
+/** Where a link's part is in this lesson, and the phrase it opens; null when the lesson has no such part. */
+function placeOfPart(module: CurriculumModule, part: LessonPart | undefined): { section: string; scroll: string; open: { taskId: string; query: string } | null } | null {
+  if (!part) return null;
+  if ('concept' in part) return module.concepts[part.concept] ? { section: `c${part.concept}`, scroll: `c${part.concept}`, open: null } : null;
+  const task = module.tasks[part.task];
+  if (!task) return null;
+  const query = part.phrase === undefined ? undefined : findQuotedQueries(task.instruction)[part.phrase]?.query;
+  return { section: 'tasks', scroll: `task-${part.task}`, open: query === undefined ? null : { taskId: task.id, query } };
+}
+
 /** The scrolling Learn region this screen lives in (LearnView's). */
 function scrollerOf(el: HTMLElement | null): HTMLElement | null {
   return el?.closest<HTMLElement>('[data-learn-scroll]') ?? null;
@@ -165,6 +176,8 @@ interface ModuleViewProps {
   onOpenLesson?: (section: string) => void;
   /** The section to open at (a restored position, or "Re-read ›" from a review). */
   initialSection?: string | null;
+  /** The part a link asked for: an explanation, or a task with one of its phrases open. */
+  part?: LessonPart;
   /** Legacy hook kept for callers that still pass it; level celebrations now run in LearnView. */
   onLevelComplete?: () => void;
   /** Opens a level's page (a track's closing card, wave 2). */
@@ -211,6 +224,7 @@ export function ModuleView({
   onNavigateModule,
   onOpenLesson,
   initialSection = null,
+  part,
   onOpenLevel,
   run: runWanted,
   onRunChange,
@@ -278,7 +292,10 @@ export function ModuleView({
     return out;
   }, [module, songRefs.length, instrument, hasExercises, exercises.length, t]);
 
-  const [currentSection, setCurrentSection] = useState<string>(initialSection ?? 'intro');
+  // A link's part (`?lesson=…&part=t2.1`): its place, where the lesson opens; one the lesson lacks is its top.
+  const [asked, setAsked] = useState(part);
+  const [linkedTo] = useState(() => placeOfPart(module, part));
+  const [currentSection, setCurrentSection] = useState<string>((part ? linkedTo?.section : initialSection) ?? 'intro');
   const [reached, setReached] = useState(0);
   const currentIndex = Math.max(0, sections.findIndex((s) => s.id === currentSection));
   const railSections: LessonSection[] = sections.map((s, i) => ({
@@ -479,7 +496,7 @@ export function ModuleView({
   }, [currentSection, mode, saveSection]);
 
   // Open at a section (restored position, or "Re-read ›" from a review).
-  const pendingScroll = useRef<string | null>(initialSection);
+  const pendingScroll = useRef<string | null>(part ? linkedTo?.scroll ?? null : initialSection);
   useLayoutEffect(() => {
     if (mode !== 'lesson' || !pendingScroll.current) return;
     const id = pendingScroll.current;
@@ -536,7 +553,23 @@ export function ModuleView({
   }, [runWanted, mode, isReviewMode, resumeSaved, onRunChange, hasExercises, module.id, startRun, exercises]);
 
   // ── Tasks with an inline Try This ─────────────────────────────────────────
-  const [taskTry, setTaskTry] = useState<{ taskId: string; query: string } | null>(null);
+  const [taskTry, setTaskTry] = useState<{ taskId: string; query: string } | null>(linkedTo?.open ?? null);
+  // A link to another part of the lesson already open.
+  if (part !== asked) {
+    setAsked(part);
+    const to = placeOfPart(module, part);
+    if (to) {
+      setCurrentSection(to.section);
+      setTaskTry(to.open);
+    }
+  }
+  const scrolledFor = useRef(part);
+  useEffect(() => {
+    if (scrolledFor.current === part) return;
+    scrolledFor.current = part;
+    const to = placeOfPart(module, part);
+    if (to) requestAnimationFrame(() => scrollTo(to.scroll, false));
+  }, [part, module, scrollTo]);
 
   // ── Completing the lesson ─────────────────────────────────────────────────
   const complete = useCallback(() => {
@@ -812,11 +845,11 @@ export function ModuleView({
                 <span className="text-ui tabular-nums" style={{ color: 'var(--text-muted)' }}>{completedTaskCount}/{module.tasks.length}</span>
               </div>
               <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
-                {module.tasks.map((task) => {
+                {module.tasks.map((task, i) => {
                   const done = isTaskCompleted(module.id, task.id);
                   const openQuery = taskTry?.taskId === task.id ? taskTry.query : null;
                   return (
-                    <div key={task.id}>
+                    <div key={task.id} data-section={`task-${i}`} className={sectionClass}>
                       <div
                         onClick={() => onToggleTask(module.id, task.id)}
                         className="w-full text-left px-4 py-3 flex items-start gap-3 cursor-pointer"
@@ -886,7 +919,7 @@ export function ModuleView({
                       </p>
                     )}
                   </div>
-                  {!keptChoice && <div className="flex flex-wrap gap-2 max-sm:flex-col">
+                  {!keptChoice && <div className="flex flex-wrap gap-2 max-sm:flex-col sm:shrink-0 sm:max-w-[60%]">
                     {kept && (
                       // The same test as the card (resumableCheck): a check that can no longer continue is dropped and the card goes.
                       <Button variant="primary" onClick={() => { if (resumeSaved()) onRunChange?.(true, 'user'); }} className="max-sm:w-full" data-testid="check-continue">

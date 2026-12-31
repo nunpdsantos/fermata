@@ -14,6 +14,7 @@ import { levelIn, trialIn, tuneIn } from '../state/bootView';
 import { GRADES, partsOf, songsOf } from './courseData';
 import { PUBLIC_WORDS } from './publicWords';
 import { MAX_DESCRIPTION, ORIGIN, OG_IMAGE, PATH_WORDS, SENTENCE_END, appLessonUrl, appSongUrl, appTheoryUrl, appUrl, sitePath, type PageKind } from './render';
+import { parseSharePart } from '../services/shareLinkParse';
 import { ANALYTICS_SCRIPT, ANALYTICS_SRC } from './analytics';
 import type { SlugRegistry } from './slugs';
 import { esc } from './html';
@@ -592,13 +593,25 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
       const buttons = [...html.matchAll(/<p class="open"><a class="button" href="([^"]*)"/g)].map((m) => decode(m[1]));
       if (buttons.length !== 2) where(`${buttons.length} "Open this lesson" button(s): exactly two, at the top and at the foot of the lesson`);
       const wrong = new Map<string, number>();
-      for (const href of p.hrefs) if (href.startsWith(`${ORIGIN}/?`) && href !== own && href !== appUrl(kind.lang)) wrong.set(href, (wrong.get(href) ?? 0) + 1);
+      // The buttons open its top; an explanation and a task's phrase open themselves (`part`), each its own.
+      const part = (href: string) => new URLSearchParams(href.slice(ORIGIN.length + 2)).get('part') ?? undefined;
+      const ours = (href: string) => href === own || (!!id && href === appUrl(kind.lang, id, part(href)));
+      for (const href of p.hrefs) if (href.startsWith(`${ORIGIN}/?`) && !ours(href) && href !== appUrl(kind.lang)) wrong.set(href, (wrong.get(href) ?? 0) + 1);
       for (const [href, n] of wrong) where(`${n} link(s) open the app on ${href}, not on this page's lesson ${own}`);
       const tasks = html.match(/<ul class="tasks">([\s\S]*?)<\/ul>/)?.[1] ?? '';
       const PHRASE = /<a class="query" href="[^"]*">‘[^‘’<]*’<\/a>/g;
       const left = tasks.replace(PHRASE, '').match(/<[^>]*\bclass="query"[^>]*>[^<]*|‘[^’<]*’?/);
       if (left) where(`a task's quoted phrase is not an ordinary link to this lesson in the app: ${left[0]}`);
       if ((html.match(/class="query"/g) ?? []).length !== (tasks.match(/class="query"/g) ?? []).length) where('a quoted phrase\'s mark outside the task list');
+      for (const [i, block] of html.split('<section class="concept">').slice(1).entries()) {
+        const at = block.match(/<p class="try">[^<]*<a href="([^"]*)"/)?.[1];
+        if (at && part(decode(at)) !== `${i + 1}`) where(`explanation ${i + 1} opens the app on ${decode(at)}, not on itself`);
+      }
+      for (const [i, li] of tasks.split('<li>').slice(1).entries()) {
+        for (const [k, m] of [...li.matchAll(/<a class="query" href="([^"]*)"/g)].entries()) {
+          if (part(decode(m[1])) !== `t${i + 1}.${k + 1}`) where(`phrase ${k + 1} of task ${i + 1} opens the app on ${decode(m[1])}, not on itself`);
+        }
+      }
     }
 
     // Files the page loads: same origin, existing.
@@ -627,7 +640,7 @@ export function checkSite(site: SiteFiles, expect: CheckExpect): CheckReport {
         // The course: a lesson the app opens by its name (state/bootView.ts), "Find my level", a song it has.
         const inCourse = here && ['landing', 'course', 'grade', 'songs'].includes(here.kind);
         const ofCourse = inCourse && ((keys === 'try,lang' && (trialIn(`?${q}`) !== undefined || levelIn(`?${q}`) || tuneIn(`?${q}`))) || (keys === 'song,lang' && Object.hasOwn(EARNED, q.get('song')!)));
-        if (!(keys === 'lang' || keys === 'lesson,lang' || theoryDoor || ofCourse) || !SITE_LANGS.includes(q.get('lang') as SiteLang) || (q.has('lesson') && !/^l\du\d+m\d+$/.test(q.get('lesson')!))) where(`app link ${href}`);
+        if (!(keys === 'lang' || keys === 'lesson,lang' || (keys === 'lesson,part,lang' && parseSharePart(q.get('part'))) || theoryDoor || ofCourse) || !SITE_LANGS.includes(q.get('lang') as SiteLang) || (q.has('lesson') && !/^l\du\d+m\d+$/.test(q.get('lesson')!))) where(`app link ${href}`);
         continue;
       }
       if (href.startsWith(ORIGIN)) target = href.slice(ORIGIN.length);

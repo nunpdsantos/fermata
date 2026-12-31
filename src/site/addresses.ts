@@ -28,9 +28,12 @@ export const sitePath = {
   glossary: (lang: SiteLang) => `/${lang}/${PATH_WORDS[lang].words}/`,
 };
 
-/** The app, opened on a theory lesson or on its home, in this language (`?lesson=…&lang=…`, state/shareParams.ts). */
-export function appUrl(lang: SiteLang, lessonId?: string): string {
-  return `${ORIGIN}/?${lessonId ? `lesson=${encodeURIComponent(lessonId)}&` : ''}lang=${lang}`;
+/**
+ * The app, opened on a theory lesson or on its home, in this language (`?lesson=…&lang=…`, state/shareParams.ts);
+ * `part`: at one of the lesson's explanations (`3`) or on a task's phrase (`t2.1`).
+ */
+export function appUrl(lang: SiteLang, lessonId?: string, part?: string): string {
+  return `${ORIGIN}/?${lessonId ? `lesson=${encodeURIComponent(lessonId)}&` : ''}${lessonId && part ? `part=${part}&` : ''}lang=${lang}`;
 }
 /** The app on a lesson of the course (`?try=…`, state/bootView.ts). */
 export const appLessonUrl = (lang: SiteLang, id: 'tune' | TrialLesson) => `${ORIGIN}/?try=${id}&lang=${lang}`;

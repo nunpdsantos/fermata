@@ -47,8 +47,7 @@ export function ContinueBanner({ module, unit, level, onClick, context }: Contin
             {module.title}
           </h2>
           <p className="text-xs mt-0.5" style={{ color: 'var(--text-dim)' }}>
-            {/* unit.title is empty when the banner was built from the static
-                index because the level could not load (offline, W9-19). */}
+            {/* unit.title is empty on the list of levels, whose card is built from the static index. */}
             {context ?? [t('learn.level', { n: level.number }), unit.title, module.subtitle].filter(Boolean).join(' \u00b7 ')}
           </p>
         </div>

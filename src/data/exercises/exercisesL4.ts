@@ -358,7 +358,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
     {
       id: 'l4u13m3e1',
       type: 'chord_build',
-      prompt: 'Build viio7 in C minor (harmonic minor): the fully diminished seventh chord on the leading tone. Select all 4 notes.',
+      prompt: 'Build vii°7 in C minor (harmonic minor): the fully diminished seventh chord on the leading tone. Select all 4 notes.',
       config: {
         type: 'chord_build',
         root: 'B',
@@ -366,7 +366,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
         quality: 'diminished7',
         noteCount: 4,
       },
-      hint: 'Bo7 = B, D, F, Ab. Root (B) + minor 3rd (D) + diminished 5th (F) + diminished 7th (Ab). All three upper intervals are minor 3rds stacked on top of each other (3+3+3 semitones).',
+      hint: 'B°7 = B, D, F, Ab. Root (B) + minor 3rd (D) + diminished 5th (F) + diminished 7th (Ab). All three upper intervals are minor 3rds stacked on top of each other (3+3+3 semitones).',
     },
     {
       id: 'l4u13m3e2',
@@ -728,7 +728,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
         quality: 'major',
         noteCount: 3,
       },
-      hint: 'In A natural minor, the triad on the 7th degree is G-B-D, a major triad. VII (subtonic chord) is a whole step below the tonic, unlike viio (leading-tone chord) from harmonic minor.',
+      hint: 'In A natural minor, the triad on the 7th degree is G-B-D, a major triad. VII (subtonic chord) is a whole step below the tonic, unlike vii° (leading-tone chord) from harmonic minor.',
     },
     {
       id: 'l4u14m5e3',

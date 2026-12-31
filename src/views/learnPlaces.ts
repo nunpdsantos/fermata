@@ -7,13 +7,17 @@
  * `review/l1/u3/l1u3m1` (a review is its check). Pure, so it is tested alone.
  */
 import { MODULE_INDEX } from '../data/moduleIndex';
+import type { LessonPart } from '../state/storeTypes';
 
 export type LearnScreen =
   | { type: 'levels' }
   | { type: 'level'; levelId: string }
   | { type: 'unit'; levelId: string; unitId: string }
-  /** `run`: its check (or result) is open; undefined = as the lesson decides (a saved check opens). */
-  | { type: 'module'; levelId: string; unitId: string; moduleId: string; section?: string | null; run?: boolean }
+  /**
+   * `run`: its check (or result) is open; undefined = as the lesson decides (a saved check opens).
+   * `part`: where a link asked for (no part of the place: Back to the lesson is where it was read).
+   */
+  | { type: 'module'; levelId: string; unitId: string; moduleId: string; section?: string | null; run?: boolean; part?: LessonPart }
   | { type: 'review'; levelId: string; unitId: string; moduleId: string };
 
 export function learnPlace(s: LearnScreen): string {

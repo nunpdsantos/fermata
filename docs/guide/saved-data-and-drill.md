@@ -34,7 +34,7 @@ v6 (`lastView` restore + `?view=` boot param + PWA "Start Drill" shortcut).
   were put right in release 41.)
 - The L6/L7 "Learn about this" gap: scales/modes/intervals have no deep link (only
   chords do, via qualityToModule).
-- Welcome banner in LevelsOverview is unreachable (fresh users always get the Continue
-  card — since W9-19 even offline, built from the static module index) — harmless;
-  remove or repurpose someday.
+- The welcome banner in LevelsOverview was taken out in release 53. It was not unreachable, as this list said: on a slow
+  connection a newcomer saw it first, and it turned into the Continue card under the finger. The card now comes from the
+  static index at once.
 

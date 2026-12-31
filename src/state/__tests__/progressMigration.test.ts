@@ -32,18 +32,30 @@ import identities from '../../data/exercises/__tests__/exerciseIdentities.json';
 import respellings from '../../data/exercises/__tests__/exerciseRespellings.json';
 import previousIdentities from './fixtures/learn-identities-v2.json';
 import v3Identities from './fixtures/learn-identities-v3.json';
+import v4Identities from './fixtures/learn-identities-v4.json';
 
 /**
  * Current identities of every served exercise (snapshot pinned by
  * exerciseIdentity.snapshot.test), up to spelling: an id respelled since
  * (exerciseRespellings.json — the British pass of 2026-11-19, scores kept,
  * proved in exerciseRespellings.test.ts) is the same exercise, so it counts
- * at its fingerprint before the respelling (the earliest one, if respelled twice).
+ * at its fingerprint before the respelling (the earliest one, if respelled
+ * twice) — unless its words changed again later and its score went with them.
  */
-const NOW: Record<string, Record<string, string>> = structuredClone(identities as Record<string, Record<string, string>>);
-for (const [, entry] of Object.entries(respellings as Record<string, { ids: Record<string, Record<string, string>> }>).sort(([a], [b]) => b.localeCompare(a))) {
-  for (const [m, ids] of Object.entries(entry.ids)) Object.assign((NOW[m] ??= {}), ids);
+type Identities = Record<string, Record<string, string>>;
+function beforeRespelling(at: Identities, version: number): Identities {
+  const out = structuredClone(at);
+  const retiredSince = (made: number) => new Set(RETIRED_EXERCISE_IDS.filter((r) => r.version > made && r.version <= version)
+    .flatMap((r) => Object.entries(r.ids).flatMap(([m, s]) => s.split(' ').map((x) => m + x))));
+  for (const [, entry] of Object.entries(respellings as Record<string, { progressVersion: number; ids: Identities }>).sort(([a], [b]) => b.localeCompare(a))) {
+    const gone = retiredSince(entry.progressVersion);
+    for (const [m, ids] of Object.entries(entry.ids)) Object.assign((out[m] ??= {}), Object.fromEntries(Object.entries(ids).filter(([id]) => !gone.has(id))));
+  }
+  return out;
 }
+const NOW = beforeRespelling(identities as Identities, PROGRESS_STORE_VERSION);
+/** The questions as version 4 served them (until release 53). */
+const V4 = beforeRespelling(v4Identities as Identities, 4);
 
 /**
  * Main-era (v1 content) fingerprints of the blob's ids — frozen oracle, taken
@@ -235,7 +247,6 @@ function previousReleaseSave(): { state: { progress: CurriculumProgress }; versi
 
 describe('MC-cue release: production-shaped previous-version saved progress', () => {
   it('retires exactly the main-to-release identity difference once, in version 3', () => {
-    expect(PROGRESS_STORE_VERSION).toBe(4);
     const releases = RETIRED_EXERCISE_IDS.filter((r) => r.version === 3);
     expect(releases).toHaveLength(1);
     const retired = Object.entries(releases[0].ids).flatMap(([moduleId, suffixes]) =>
@@ -248,7 +259,6 @@ describe('MC-cue release: production-shaped previous-version saved progress', ()
 
   it('drops exactly scores whose identities changed, preserving every other field and unlock', async () => {
     const saved = previousReleaseSave();
-    expect(PROGRESS_STORE_VERSION).toBe(4);
     expect(saved.version).toBe(2);
     const expected = structuredClone(saved.state.progress);
     let dropped = 0;
@@ -289,6 +299,11 @@ describe('MC-cue release: production-shaped previous-version saved progress', ()
 const V4_IDS = [
   'l4u13m1g3', 'l5u15m5g3', 'l8u27m1g5',
 ];
+/** Release 53: six melodies told by their first note, "1 through 6", and three questions that wrote vii° as "viio". */
+const V5_IDS = [
+  'l5u15m3e1', 'l5u15m3e3', 'l6u19m1e3', 'l8u27m1g3',
+  'l9u32m1e5', 'l9u32m1e6', 'l9u32m1e8', 'l9u32m2e4', 'l9u32m2e6', 'l9u32m2e7',
+];
 
 /** Synthetic production-shaped v3 envelope, with scores across all nine levels. */
 function v3Save() {
@@ -299,9 +314,9 @@ function v3Save() {
   }]));
   return saved;
 }
-function expectedV4Progress() {
-  const expected = structuredClone(v3Save().state.progress);
-  for (const id of V4_IDS) delete expected.exerciseResults![id.replace(/[eg]\d+$/, '')].scores[id];
+function expectedProgress(from = [...V4_IDS, ...V5_IDS], saved = v3Save()) {
+  const expected = structuredClone(saved.state.progress);
+  for (const id of from) delete expected.exerciseResults![id.replace(/[eg]\d+$/, '')].scores[id];
   return expected;
 }
 
@@ -310,20 +325,20 @@ describe('glossary/typography release v4: exactly three retired scores', () => {
     const releases = RETIRED_EXERCISE_IDS.filter(r => r.version === 4);
     expect(releases).toHaveLength(1);
     const retired = Object.entries(releases[0].ids).flatMap(([m, suffixes]) => suffixes.split(' ').map(s => m + s));
-    const changed = Object.entries(v3Identities).flatMap(([m, ids]) => Object.entries(ids).filter(([id, fp]) => NOW[m]?.[id] !== fp).map(([id]) => id));
+    const changed = Object.entries(v3Identities).flatMap(([m, ids]) => Object.entries(ids).filter(([id, fp]) => V4[m]?.[id] !== fp).map(([id]) => id));
     expect(retired.sort()).toEqual([...V4_IDS].sort());
     expect(changed.sort()).toEqual([...V4_IDS].sort());
     expect(new Set(retired).size).toBe(3);
   });
 
-  it('reload drops only those three scores, preserving all other fields and unlocks', async () => {
+  it('reload drops only those three scores, and the ten of version 5, preserving all other fields and unlocks', async () => {
     const saved = v3Save();
-    const expected = expectedV4Progress();
+    const expected = expectedProgress();
     const scoreCount = (p: CurriculumProgress) => Object.values(p.exerciseResults!).reduce((n, r) => n + Object.keys(r.scores).length, 0);
-    expect(scoreCount(saved.state.progress) - scoreCount(expected)).toBe(3);
+    expect(scoreCount(saved.state.progress) - scoreCount(expected)).toBe(13);
     expect(await hydrateFrom(saved)).toEqual(expected);
     expect(unlocks(expected)).toEqual(unlocks(saved.state.progress));
-    expect(JSON.parse(localStorage.getItem('music-theory-progress')!)).toEqual({ state: { progress: expected }, version: 4 });
+    expect(JSON.parse(localStorage.getItem('music-theory-progress')!)).toEqual({ state: { progress: expected }, version: PROGRESS_STORE_VERSION });
     await useProgressStore.persist.rehydrate();
     expect(useProgressStore.getState().progress).toEqual(expected);
   });
@@ -336,14 +351,14 @@ describe('glossary/typography release v4: exactly three retired scores', () => {
     if (!validated.ok) throw new Error(validated.reason);
     applyBackup(validated.backup, localStorage);
     await useProgressStore.persist.rehydrate();
-    expect(useProgressStore.getState().progress).toEqual(expectedV4Progress());
-    expect(JSON.parse(localStorage.getItem('music-theory-progress')!).version).toBe(4);
+    expect(useProgressStore.getState().progress).toEqual(expectedProgress());
+    expect(JSON.parse(localStorage.getItem('music-theory-progress')!).version).toBe(PROGRESS_STORE_VERSION);
   });
 
-  it('a v2 save retires v3 then v4, without replaying the v2 retirement', async () => {
+  it('a v2 save retires v3, v4 and v5, without replaying the v2 retirement', async () => {
     const saved = previousReleaseSave();
     const expected = structuredClone(saved.state.progress);
-    for (const version of [3, 4]) {
+    for (const version of [3, 4, 5]) {
       const release = RETIRED_EXERCISE_IDS.find(r => r.version === version)!;
       for (const [m, suffixes] of Object.entries(release.ids)) for (const suffix of suffixes.split(' ')) {
         delete expected.exerciseResults![m]?.scores[m + suffix];
@@ -351,5 +366,24 @@ describe('glossary/typography release v4: exactly three retired scores', () => {
     }
     expect(await hydrateFrom(saved)).toEqual(expected);
     expect(unlocks(expected)).toEqual(unlocks(saved.state.progress));
+  });
+});
+
+describe('release 53, version 5: exactly ten retired scores', () => {
+  it('has one v5 retirement, and exactly the questions that changed since version 4', () => {
+    const releases = RETIRED_EXERCISE_IDS.filter((r) => r.version === 5);
+    expect(releases).toHaveLength(1);
+    const retired = Object.entries(releases[0].ids).flatMap(([m, suffixes]) => suffixes.split(' ').map((s) => m + s));
+    const changed = Object.entries(v4Identities as Identities).flatMap(([m, ids]) => Object.entries(ids).filter(([id, fp]) => (identities as Identities)[m]?.[id] !== fp).map(([id]) => id));
+    expect(retired.sort()).toEqual([...V5_IDS].sort());
+    expect(changed.sort()).toEqual([...V5_IDS].sort());
+  });
+
+  it('a save as people have it today loses those ten scores and nothing else', async () => {
+    const saved = { ...v3Save(), version: 4 };
+    const expected = expectedProgress(V5_IDS, saved);
+    expect(await hydrateFrom(saved)).toEqual(expected);
+    expect(unlocks(expected)).toEqual(unlocks(saved.state.progress));
+    expect(JSON.parse(localStorage.getItem('music-theory-progress')!)).toEqual({ state: { progress: expected }, version: 5 });
   });
 });

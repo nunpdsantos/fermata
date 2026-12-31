@@ -148,6 +148,7 @@ describe('parse ⇄ build round trip', () => {
 /** Invalid, oversized and hostile values: each ignored, the store untouched. */
 const FUZZ: { name: string; raw: Record<string, unknown> }[] = [
   { name: 'script tags', raw: { key: '<script>alert(1)</script>', scale: '<img src=x onerror=alert(1)>', chord: '<script>', inst: '<b>', lesson: '"><svg onload=alert(1)>' } },
+  { name: 'a part with no lesson', raw: { part: 't2.1' } },
   { name: 'very long strings', raw: { key: 'C'.repeat(10_000), scale: 'major'.repeat(500), chord: `C${'7'.repeat(5_000)}`, lesson: `l1u1m1${'0'.repeat(999)}` } },
   { name: 'unknown ids', raw: { scale: 'superlocrian', inst: 'banjo', lesson: 'l99u1m1', chord: 'Cblah', key: 'H' } },
   { name: 'prototype names', raw: { key: '__proto__', scale: 'constructor', chord: 'toString', inst: 'hasOwnProperty', lesson: '__proto__' } },
@@ -249,6 +250,7 @@ describe('applying a link', () => {
       await i18n.changeLanguage('en');
     }
     expect(describeShareTarget(parseShareLink({ lesson: 'l1u3m1' }))).toBe('the lesson “The Major Scale”');
+    expect(describeShareTarget(parseShareLink({ lesson: 'l1u3m1', part: 't2' }))).toBe('the lesson “The Major Scale”');
     expect(describeShareTarget(parseShareLink({ key: 'F#', chord: 'C#m7' }))).toBe('F♯ Major, the C♯m7 chord');
     // Release 46: the instrument of a lesson, and which way up a chord is.
     expect(describeShareTarget(parseShareLink({ lesson: 'l1u3m1', inst: 'guitar' }))).toBe('the lesson “The Major Scale”, on the guitar');
@@ -382,5 +384,17 @@ describe('a fragment after a key or chord', () => {
     const [raw, plain] = read('?chord=A', '#section');
     await expect(openShareLink(raw, plain)).resolves.toBe('applied');
     expect(useAppStore.getState().selectedChord?.root).toEqual({ natural: 'A', accidental: '' });
+  });
+});
+
+describe('a part of a lesson (30 December 2026)', () => {
+  const at = { levelId: 'l1', unitId: 'u3', moduleId: 'l1u3m1' };
+  it('an explanation, a task, a phrase of it: counted from 1 in the link', () => {
+    expect(parseShareLink({ lesson: 'l1u3m1', part: '3' }).lesson).toEqual({ ...at, part: { concept: 2 } });
+    expect(parseShareLink({ lesson: 'l1u3m1', part: 't2' }).lesson).toEqual({ ...at, part: { task: 1 } });
+    expect(parseShareLink({ lesson: 'l1u3m1', part: 't2.1' }).lesson).toEqual({ ...at, part: { task: 1, phrase: 0 } });
+  });
+  it('anything else opens the lesson as before', () => {
+    for (const part of ['0', 't0', 't1.0', '100', 'c3', 't', '1.1', '-1', ' ', '<b>', 't1.1.1']) expect(parseShareLink({ lesson: 'l1u3m1', part }).lesson, part).toEqual(at);
   });
 });

@@ -646,6 +646,47 @@ test('a first visit by a link: Back leaves (a lesson page\'s "Open this lesson",
   }
 });
 
+test('Quick Search opened by its keys before anything else was touched: Back closes it and stays in the app', async ({ browser }) => {
+  const { context, page } = await open(browser, MODES[0]);
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('dialog').filter({ has: page.locator('input') });
+  await expect(search).toBeVisible();
+  await back(page);
+  await expect(search).toHaveCount(0);
+  await expectView(page, 'explore');
+  await back(page);
+  await expectLeft(page);
+  await context.close();
+});
+
+test('a link to one part of a lesson opens there: an explanation, a task with its phrase open; a part it lacks is its top', async ({ browser }) => {
+  for (const mode of [MODES[0], MODES[1]]) {
+    const at = async (path: string) => {
+      const opened = await open(browser, mode, { fresh: true }, path);
+      await expect(opened.page.getByRole('heading', { level: 1, name: 'The Major Scale' })).toBeAttached();
+      return opened;
+    };
+    const phrase = await at('/?lesson=l1u3m1&part=t2.1&lang=en');
+    const task = phrase.page.locator('[data-section="task-1"]');
+    await expect(task.getByTestId('inline-try-this')).toBeInViewport();
+    await expect(task.locator('button[aria-expanded="true"]')).toHaveCount(1);
+    await expect(phrase.page.locator('[data-section^="task-"] [data-testid="inline-try-this"]')).toHaveCount(1);
+    await phrase.context.close();
+
+    const words = await at('/?lesson=l1u3m1&part=3&lang=en');
+    await expect(words.page.locator('[data-section="c2"] h2')).toBeInViewport();
+    // Gone from the address, and a reload stays there.
+    await expect.poll(() => new URL(words.page.url()).search).toBe('');
+    await words.page.reload();
+    await expect(words.page.locator('[data-section="c2"] h2')).toBeInViewport();
+    await words.context.close();
+
+    const none = await at('/?lesson=l1u3m1&part=t99&lang=en');
+    await expect(none.page.getByRole('heading', { level: 1, name: 'The Major Scale' })).toBeInViewport();
+    await none.context.close();
+  }
+});
+
 test('the landscape full neck: Back closes it', async ({ browser }) => {
   const mode = { name: 'landscape', viewport: { width: 844, height: 390 }, touch: true };
   const { context, page } = await open(browser, mode, { settings: { instrument: 'guitar' } });

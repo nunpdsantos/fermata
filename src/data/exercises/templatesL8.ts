@@ -256,7 +256,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about pitch-class sets is true?',
-        hintTemplate: 'Pitch classes: C=0 through B=11. A pitch-class set lists unique PCs in ascending order. Normal order (also called normal form) puts them in the most compact arrangement.',
+        hintTemplate: 'Pitch classes: C=0 to B=11. A pitch-class set lists unique PCs in ascending order. Normal order (also called normal form) puts them in the most compact arrangement.',
         params: {
           choiceSets: [
             [
@@ -287,10 +287,10 @@ const templates: ModuleTemplateConfig[] = [
         params: {
           choiceSets: [
             [
-              { label: 'The interval vector counts occurrences of each interval class (1 through 6) in a pitch-class set', correct: true },
-              { label: "The interval vector counts occurrences of each interval class (1 through 12) in a pitch-class set", correct: false },
-              { label: "The interval vector counts occurrences of each interval class (0 through 5) in a pitch-class set", correct: false },
-              { label: "The interval vector counts occurrences of each interval class (0 through 11) in a pitch-class set", correct: false },
+              { label: 'The interval vector counts occurrences of each interval class (1 to 6) in a pitch-class set', correct: true },
+              { label: "The interval vector counts occurrences of each interval class (1 to 12) in a pitch-class set", correct: false },
+              { label: "The interval vector counts occurrences of each interval class (0 to 5) in a pitch-class set", correct: false },
+              { label: "The interval vector counts occurrences of each interval class (0 to 11) in a pitch-class set", correct: false },
             ],
             [
               { label: 'Prime form compares transpositions and inversions, then starts the selected form on 0', correct: true },

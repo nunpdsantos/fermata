@@ -198,7 +198,9 @@ for (const place of ['overview', 'lesson'] as const) {
     await firstVisit(page);
     if (place === 'lesson') await openLesson(page, 'The Staff and Clefs');
     else await goTo(page, 'learn');
-    await deployAndFind(page);
+    // 1.5 s late, for the reason given in the interaction test below: here too the old worker was
+    // started again while it stopped (GitHub, 15 and 20 November 2026: no reload within 20 s).
+    await deployAndFind(page, { lateSkipWaitingMs: 1500 });
     await expect(updateToast(page)).toBeVisible();
     const before = await loads(page);
     await awayFor(page, 31 * 60_000);

@@ -29,7 +29,7 @@ import { HISTORY_RECORD_KEY, recordForgotten } from '../../state/savedPlace';
 
 type Key = (typeof BACKUP_KEYS)[number];
 const FAR = 4102444800000;
-const progress = (done: string[], version = 4) => JSON.stringify({ state: { progress: {
+const progress = (done: string[], version = 5) => JSON.stringify({ state: { progress: {
   completedModules: done,
   moduleProgress: { l2u4m2: ['t1'] },
   exerciseResults: Object.fromEntries(done.map((id) => [id, { scores: {}, totalAttempts: 2, lastAttemptAt: 1793500000000, passed: true }])),
