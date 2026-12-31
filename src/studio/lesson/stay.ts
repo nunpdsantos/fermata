@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
  * several lines at the one it was left in (`Bookmark`).
  */
 export const STAY_KEY = 'fermatina.studio.line.v1';
-type Stays = Record<string, number>;
+export type Stays = Record<string, number>;
 const read = (): Stays => {
   try {
     const v: unknown = JSON.parse(sessionStorage.getItem(STAY_KEY) ?? '{}');
@@ -30,6 +30,12 @@ const write = () => {
 /** On to another screen, or this one again from its beginning. */
 export function forget() {
   stays = {};
+  write();
+}
+/** All that is half played now, and those same lines again: for what waits while something else is looked up. */
+export const halfPlayed = () => stays;
+export function recall(were: Readonly<Stays>) {
+  stays = { ...were };
   write();
 }
 

@@ -466,7 +466,12 @@ export default function Studio() {
           ? songInfo?.current
           : keys
             ? [info.signatureText, info.relative].filter(Boolean).join(' · ')
-            : grip.notes.map(noteName).join(' · ');
+            : (playing === 'down'
+                ? [...comingDown(grip, key, scale, opens, capo).notes].reverse()
+                : grip.notes
+              )
+                .map(noteName)
+                .join(' · ');
   const canPlayBack = !sequence && !keys;
   const comparing = compare && !practice && !exploring;
   const changed = comparing && changedChord === chordSymbol(chord);

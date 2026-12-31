@@ -16,6 +16,7 @@ import { isLooping, stopLoop } from '../components/explore/progression/loopContr
 import { cancelScheduledAudio } from '../core/services/audio';
 import { MODULE_INDEX } from '../data/moduleIndex';
 import { getPitchClass } from '../core/constants/notes';
+import { homeOf } from '../utils/queryExecutorChords';
 import { buildChord } from '../core/constants/chords';
 import { DEFAULT_BEATS, DEFAULT_BPM } from '../state/progressionSave';
 
@@ -82,10 +83,15 @@ function edited(prev: readonly string[], next: readonly string[]) {
 /**
  * The key a list of chords is read in: the one on screen while it holds every
  * chord, else the likeliest key that does. G D Em C is in G major, whatever
- * was being explored before. Null: leave the key as it is.
+ * was being explored before. One that begins and ends on the chord of the key
+ * on screen is at home in it, a chord from outside or not: G F C G in G major.
+ * Null: leave the key as it is.
  */
 export function keyOfSong(symbols: readonly string[], root: Note, scale: ScaleType) {
   const now = panelKeyFor(root, scale).key;
+  const home = homeOf('chords: ' + symbols.join(' '));
+  if (home && home.minor === (now.mode === 'minor') && getPitchClass(home.root) === getPitchClass(now.root))
+    return null;
   const [best, ...rest] = findKeys(readChords(symbols));
   if (!best || best.outsideIndexes.length) return null;
   const current = [best, ...rest].find(

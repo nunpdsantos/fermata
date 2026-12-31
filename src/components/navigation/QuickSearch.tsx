@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import {setStudio,showTopic} from '../../studio/session';
 import { useAppStore } from '../../state/store.ts';
 import { useBackLayer } from '../../state/appHistory';
+import { takeTyped, typeAhead } from './typedAhead.ts';
 import { getResults, searchNames, TOOL_WORDS, withCourse, type SearchResultType } from './quickSearchResults.ts';
 import { toContentLanguage } from '../drill/drillText';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex.ts';
@@ -73,7 +74,7 @@ export function QuickSearch() {
   const { t } = useTranslation();
   const quickSearchOpen = useAppStore((s) => s.quickSearchOpen);
   const setQuickSearchOpen = useAppStore((s) => s.setQuickSearchOpen);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(takeTyped);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -198,6 +199,11 @@ export function QuickSearch() {
       }
       if (e.key === 'Escape' && open) {
         closeDialog();
+      }
+      // Typed before the box has the focus: into the box all the same.
+      if (open && !dialogRef.current?.contains(document.activeElement) && typeAhead(e)) {
+        const typed = takeTyped();
+        setQuery((q) => q + typed);
       }
     };
     window.addEventListener('keydown', handleKeyDown);

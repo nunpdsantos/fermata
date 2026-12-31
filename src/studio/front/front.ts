@@ -5,7 +5,7 @@ import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, followLessons, openLesson, partOf, useLesson, type LessonId } from '../lesson/place';
-import { forget } from '../lesson/stay';
+import { forget, halfPlayed, recall, type Stays } from '../lesson/stay';
 import { setStudio, showPath, useStudio } from '../session';
 import {
   GRADES,
@@ -140,7 +140,7 @@ type Detour = Pick<
   | 'drills'
   | 'placing'
   | 'detour'
-> & { lesson: LessonId | null };
+> & { lesson: LessonId | null; half: Stays };
 interface SongPlace {
   step: number;
   note: number;
@@ -170,14 +170,17 @@ interface Placed {
   seed?: number;
   way?: string;
   slips?: number;
+  /** The answer came from its last slip, and not from "Too hard". */
+  missed?: boolean;
 }
 export const placedAt = (): Placed | null => {
   try {
-    const { grade, read, seed, way, slips } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
+    const { grade, read, seed, way, slips, missed } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
     const upTo = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= GRADES.length;
     return {
       grade: upTo(grade) ? grade : 0,
       read: upTo(read) ? read : null,
+      ...(missed === true && { missed }),
       ...(Number.isInteger(seed) && { seed, way: String(way), slips: Number.isInteger(slips) ? slips : 0 }),
     };
   } catch {
@@ -409,11 +412,13 @@ export const songAt = (id: SongId, place?: SongPlace) =>
   useFront.setState(({ places: { [id]: _, ...places } }) => ({
     places: place && (place.step || place.note) ? { ...places, [id]: place } : places,
   }));
-/** Of a step whose parts are kept, what has been done: one screen more, or all of it and none is kept. */
-export const partDone = (step: PracticeId, screen?: number) =>
+/** Of a step whose parts are kept, what has been done: one screen more (or, with `on` false, one fewer), or all of it and none is kept. */
+export const partDone = (step: PracticeId, screen?: number, on = true) =>
   useFront.setState(({ parts }) => {
     const { [own(step)]: was = 0, ...rest } = parts;
-    return { parts: screen === undefined ? rest : { ...rest, [own(step)]: was | (1 << screen) } };
+    if (screen === undefined) return { parts: rest };
+    const bit = 1 << screen;
+    return { parts: { ...rest, [own(step)]: on ? was | bit : was & ~bit } };
   });
 export const partsOf = (id: PracticeId) => useFront.getState().parts[own(id)] ?? 0;
 /** How often an exercise went wrong before it was left; none, once it has been counted. */
@@ -663,21 +668,38 @@ export const openDetour = () => {
   const { tune, song, shelf, course, touched, names, skill, practice, drills, placing, detour } =
     useFront.getState();
   const lesson = useLesson.getState().open;
+  const half = halfPlayed();
   const here = useAppStore.getState().view === 'explore' && useStudio.getState().path === 'learn';
   const on = here && (lesson || tune || song || course || names || skill || practice || drills || placing);
   openHome();
   if (on)
     useFront.setState({
-      detour: { lesson, tune, song, shelf, course, touched, names, skill, practice, drills, placing, detour },
+      detour: {
+        lesson,
+        half,
+        tune,
+        song,
+        shelf,
+        course,
+        touched,
+        names,
+        skill,
+        practice,
+        drills,
+        placing,
+        detour,
+      },
     });
 };
 /** It was left, and home is on screen: what was on before it comes back instead. */
 export const backFromDetour = () => {
   const { detour } = useFront.getState();
   if (!detour) return;
-  const { lesson, ...was } = detour;
-  useFront.setState(was);
+  const { lesson, half, ...was } = detour;
   if (lesson) openLesson(lesson);
+  // Before it is on screen again: a line half played goes on where it was.
+  recall(half);
+  useFront.setState(was);
 };
 /** The map of the lessons, the same way; but a lesson left open, for Explore or the Quiz, comes back first. */
 export const openCourse = () => {

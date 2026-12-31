@@ -2,6 +2,7 @@ import { keyChords, panelKeyFor, relativeKey } from '../components/explore/progr
 import { getPitchClass as pc } from '../core/constants/notes';
 import type { Chord, Note, PitchedNote, ScaleType } from '../core/types/music';
 import type { MusicKey } from '../core/utils/progression';
+import { classicalDescendingNotes, classicalDescendingType } from '../core/utils/classicalScale';
 import { keySignatureForScale, scaleDegreeLabels } from '../core/utils/degreeSpelling';
 import { BAND } from './front/band';
 import { midi, mod, otherName, position } from './music';
@@ -103,7 +104,7 @@ function aChord({ w, noteName, halfSteps }: Words, name: string, chord: Chord, b
     bass,
   ];
 }
-function aScale({ w, noteName }: Words, root: Note, line: readonly PitchedNote[]) {
+function aScale({ w, noteName }: Words, root: Note, scale: ScaleType, line: readonly PitchedNote[]) {
   const steps = line.slice(1).map((n, i) => midi(n) - midi(line[i]));
   const size = (n: number) =>
     ({
@@ -115,11 +116,25 @@ function aScale({ w, noteName }: Words, root: Note, line: readonly PitchedNote[]
   const degrees = scaleDegreeLabels(root, line.slice(0, -1)).map((d) =>
     d.replace('R', '1').replaceAll('b', '♭').replaceAll('#', '♯'),
   );
+  const down = classicalDescendingType(scale) === scale ? [] : classicalDescendingNotes(root, scale);
   return [
     w('From home to home: ', 'De casa a casa: ', 'De casa a casa: ') + dots(line.map(noteName)) + '.',
     w('The steps between them: ', 'Os passos entre elas: ', 'Los pasos entre ellas: ') +
       dots(steps.map(size)) +
       '.',
+    ...(down.length
+      ? [
+          w(
+            'On the way down two notes are a half step lower: ',
+            'A descer, duas notas ficam meio-tom mais abaixo: ',
+            'Al bajar, dos notas quedan un semitono más abajo: ',
+          ) +
+            noteName(down[6]) +
+            w(' and ', ' e ', ' y ') +
+            noteName(down[5]) +
+            w(', as in the natural minor.', ', como na menor natural.', ', como en la menor natural.'),
+        ]
+      : []),
     w(
       'The steps make the scale: begin on another note, with the same steps, and it is the same scale, higher or lower.',
       'São os passos que fazem a escala: começa noutra nota, com os mesmos passos, e tens a mesma escala, mais acima ou mais abaixo.',
@@ -241,7 +256,7 @@ export function explained(words: Words, s: Shown): Explained {
     notes: () => aNote(words, s.notes[0], s.piano),
     intervals: () => anInterval(words, s.notes, s.interval),
     chords: () => aChord(words, s.name, s.chord, s.bass),
-    scales: () => aScale(words, s.key, s.notes),
+    scales: () => aScale(words, s.key, s.scale, s.notes),
     keys: () => aKey(words, s.key, s.scale),
     progressions: () => someChords(words, s.chords, s.chordsKey, s.fit),
   }[s.topic];

@@ -89,22 +89,23 @@ async function openLesson(page: Page, title: string) {
 }
 
 /**
- * Start the lesson's check. Each screen is audited from a known state: a run
- * left with an answer in it would be KEPT (the Back stream, 19 November 2026),
- * and starting another lesson's check then asks first (the choice, audited on
- * its own below) — so a sweep leaves every run as a learner would (✕ Exit,
- * `exitCheck`) before it starts the next, and stops here if it did not.
+ * Start the lesson's check. A run left with an answer in it is kept, and
+ * starting another lesson's check then asks first (the choice, audited on its
+ * own below): here the new one is always started.
  */
 async function startCheck(page: Page, lang: Lang) {
   const start = page.getByRole('button', { name: WORDS[lang].start });
   await start.scrollIntoViewIfNeeded();
   await start.click();
-  await expect(page.getByTestId('focused-check').or(page.getByTestId('kept-choice'))).toBeVisible();
-  await expect(page.getByTestId('kept-choice'), 'an earlier run is still kept: leave it (exitCheck) before starting another').toHaveCount(0);
+  const kept = page.getByTestId('kept-start');
+  await expect(page.getByTestId('focused-check').or(kept)).toBeVisible();
+  // The one left before is kept, also by its ✕ (release 54): this one is started all the same.
+  if (await kept.count()) await kept.click();
+  await expect(page.getByTestId('focused-check')).toBeVisible();
   await page.waitForTimeout(400);
 }
 
-/** Leave the check as a learner does, by its ✕: the run ends (nothing kept), the lesson shows. */
+/** Leave the check as a learner does, by its ✕: the lesson shows (with an answer in it, the run is kept). */
 export async function exitCheck(page: Page, lang: Lang) {
   await page.getByRole('button', { name: WORDS[lang].exit, exact: true }).click();
   await expect(page.getByTestId('focused-check')).toHaveCount(0);

@@ -814,7 +814,7 @@ describe('QuickSearch: from the moment it is asked for, one listener, and focus 
     keys.restore();
   });
 
-  it('Cmd / Ctrl+K, either case, is the app\'s in every phase (its default prevented): the host\'s before the code and while it is on its way, the dialog\'s after; Escape and a plain k are not', async () => {
+  it('Cmd / Ctrl+K, either case, is the app\'s in every phase (its default prevented): the host\'s before the code and while it is on its way, the dialog\'s after; Escape is not, and a plain k only while the box cannot take it itself', async () => {
     const { load, release } = heldCode();
     render(<QuickSearchHost load={load} />);
     const send = (init: KeyboardEventInit) => {
@@ -833,7 +833,7 @@ describe('QuickSearch: from the moment it is asked for, one listener, and focus 
       open = !open;
       expect(isOpen(), `on its way, after ${JSON.stringify(init)}`).toBe(open);
     }
-    expect(send({ key: 'k' }), 'on its way: a plain k').toBe(false);
+    expect(send({ key: 'k' }), 'on its way: a plain k is kept for the box').toBe(true);
     expect(send({ key: 'Escape' }), 'on its way: Escape').toBe(false);
     expect(isOpen()).toBe(false);
     expect(send(SHORTCUTS[0])).toBe(true);
@@ -845,7 +845,7 @@ describe('QuickSearch: from the moment it is asked for, one listener, and focus 
       open = !open;
       expect(isOpen(), `drawn, after ${JSON.stringify(init)}`).toBe(open);
     }
-    expect(send({ key: 'k' }), 'drawn: a plain k').toBe(false);
+    expect(send({ key: 'k' }), 'drawn, the box without the focus yet: so is this one').toBe(true);
     expect(send({ key: 'Escape' }), 'drawn: Escape').toBe(false);
   });
 

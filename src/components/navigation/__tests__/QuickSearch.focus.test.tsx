@@ -106,6 +106,20 @@ describe('QuickSearch: focus after any run of opens and closes, however fast', (
     expect(document.activeElement).toBe(input);
   });
 
+  it('what is typed before the box has the focus is in it', () => {
+    a.focus();
+    const { rerender } = render(<QuickSearch />);
+    press('K');
+    for (const key of 'pia') act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true })));
+    rerender(<QuickSearch />);
+    later(60);
+    expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('pia');
+    // With the focus in it, the box takes its own letters.
+    act(() => void screen.getByRole('combobox').dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true })));
+    expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('pia');
+    press('E');
+  });
+
   it('closed from outside (the store set elsewhere, so no frame of its own to come): focus goes back at once, and nothing is remembered', () => {
     a.focus();
     render(<QuickSearch />);

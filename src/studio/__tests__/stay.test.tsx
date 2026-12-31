@@ -57,6 +57,19 @@ describe('a line half played, when the page is loaded again', () => {
     await key(67);
     expect(screen.getByText(/ 4 \/ 30/)).toBeTruthy();
   });
+  it('waits while something found by the search is looked at', async () => {
+    const app = await reload();
+    act(() => app.front.showSong('joy'));
+    render(<app.Songs />);
+    for (const n of [64, 64, 65]) await key(n);
+    cleanup();
+    act(() => app.front.openDetour());
+    act(() => app.front.showSkill('rhythm'));
+    act(() => app.front.backFromDetour());
+    expect(app.front.useFront.getState()).toMatchObject({ song: 'joy', skill: null, detour: null });
+    render(<app.Songs />);
+    expect(screen.getByText(/ 3 \/ 30/)).toBeTruthy();
+  });
   it('begins again when it was left with a button, or when what is kept makes no sense', async () => {
     let app = await reload();
     act(() => app.front.showSong('joy'));

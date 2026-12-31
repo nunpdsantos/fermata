@@ -51,6 +51,10 @@ describe('Explain this', () => {
     expect(scale('A', 'natural_minor')).toContain('1 2 ♭3 4 5 ♭6 ♭7');
     expect(scale('A', 'harmonic_minor')).toContain('half · one and a half · half.');
     expect(scale('G', 'pentatonic_major')).toContain('G · A · B · D · E · G.');
+    // The one that comes down another way than it goes up.
+    expect(scale('C', 'melodic_minor')).toContain('On the way down two notes are a half step lower: B♭ and A♭, as in the natural minor.');
+    expect(scale('A', 'melodic_minor')).toContain('G and F, as in');
+    expect(scale('C', 'harmonic_minor')).not.toContain('On the way down');
   });
   it('every scale there is adds up to an octave, in every language', async () => {
     const size: Record<string, number> = {

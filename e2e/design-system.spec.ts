@@ -466,8 +466,11 @@ async function startCheck(page: Page, lang: Lang = 'en') {
   const start = learnScreen(page).getByRole('button', { name: EXERCISE_WORDS[lang].start });
   await start.scrollIntoViewIfNeeded();
   await start.click();
-  await expect(page.getByTestId('focused-check').or(page.getByTestId('kept-choice'))).toBeVisible();
-  await expect(page.getByTestId('kept-choice'), 'an earlier run is still kept: leave it (exitCheck) before starting another').toHaveCount(0);
+  const kept = page.getByTestId('kept-start');
+  await expect(page.getByTestId('focused-check').or(kept)).toBeVisible();
+  // The one left before is kept, also by its ✕ (release 54): this one is started all the same.
+  if (await kept.count()) await kept.click();
+  await expect(page.getByTestId('focused-check')).toBeVisible();
   await page.waitForTimeout(300);
 }
 

@@ -43,16 +43,16 @@ export default function Placement() {
   const [read, setRead] = useState<number | null>(from?.read ?? null);
   /** What its line is drawn with: the page opened again has the same one, and what was missed in it. */
   const [seed, setSeed] = useState(() => from?.seed ?? fresh());
+  /** The line that ended it was left by its slips, and not with "Too hard". */
+  const [missed, setMissed] = useState(!!from?.missed);
   const way = player.piano ? 'piano' : 'guitar';
   // Opened again, it goes on from the line it was at.
   useEffect(
-    () => placeAt({ grade, read, seed, way, slips: missedIn(way, grade, seed) }),
-    [way, grade, read, seed],
+    () => placeAt({ grade, read, seed, way, slips: missedIn(way, grade, seed), ...(missed && { missed }) }),
+    [way, grade, read, seed, missed],
   );
   const [picked, pick] = useState<Grade | null>(null);
   const [done, setDone] = useState(false);
-  /** The line that ended it was left by its slips, and not with "Too hard". */
-  const [missed, setMissed] = useState(false);
   /** Notes missed in the line that is on. */
   const slips = useRef({ of: '', n: 0 });
   const [asked, ask] = useState<{ of: string; its: ReturnType<typeof lineFor> } | null>(null);
@@ -168,7 +168,10 @@ export default function Placement() {
     pick(null);
   };
   // The phone's own Back goes where this one does: from a line or the answer to the question.
-  useBackLayer(under, back);
+  // Opened again on a line, it waits for the page that holds it: the way out of that one lies under this.
+  const [here, setHere] = useState(false);
+  useEffect(() => setHere(true), []);
+  useBackLayer(here && under, back);
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="place" data-screen={screen}>
       <div className="ft-scroll" ref={page} key={screen}>

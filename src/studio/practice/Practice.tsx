@@ -161,7 +161,7 @@ export function Practice({ id, player, screens, parts, own, ear = false, needs }
             partDone(id, step);
             if (step === own) {
               setByEar(ear);
-              if (ear) partDone(id, BY_EAR);
+              partDone(id, BY_EAR, ear);
             }
             if (!must.every((i) => now.includes(i))) return;
             partDone(id);

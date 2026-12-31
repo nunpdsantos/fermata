@@ -84,11 +84,18 @@ function List() {
   const played = (of: readonly { id: SongId }[]) => of.filter(({ id }) => known.includes(id)).length;
   const inGrade = <T extends { id: SongId }>(of: readonly T[], g: Grade) =>
     of.filter(({ id }) => gradeOf(id) === g);
+  /** The piece the grade ends with is being chosen: one whose own rhythm is still to be learnt cannot be it. */
+  const due = concertDue(shelf);
+  const places = useLesson((s) => s.at);
+  const waits = (id: SongId) => {
+    const rhythm = due ? rhythmOf(id) : undefined;
+    return rhythm && rhythm !== 'tune' && !places[rhythm].done ? rhythm : undefined;
+  };
   /** Of those whose lesson has been done, the easiest not played yet. */
   const [first] = inTurn(
     inGrade(all, shelf)
       .map(({ id }) => id)
-      .filter((id) => !known.includes(id) && earned(id)),
+      .filter((id) => !known.includes(id) && earned(id) && !waits(id)),
     // What was played as the other instrument has it says nothing here.
     known.filter((id) => gradeOf(id) === shelf && all.some((s) => s.id === id)),
   );
@@ -105,9 +112,11 @@ function List() {
           (beatIsNext(id)
             ? w('Now with the beat', 'Agora com o tempo', 'Ahora con el pulso')
             : lessonName(rhythmOf(id)!))
-        : earned(id)
-          ? id === first && w('Next for you', 'A seguir, para ti', 'La siguiente para ti')
-          : lessonName(EARNED[id]),
+        : waits(id)
+          ? lessonName(waits(id)!)
+          : earned(id)
+            ? id === first && w('Next for you', 'A seguir, para ti', 'La siguiente para ti')
+            : lessonName(EARNED[id]),
       !timed.includes(id) && hard && w(...hard),
     ]
       .filter(Boolean)
@@ -142,7 +151,7 @@ function List() {
               </span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
-              {concertDue(shelf)
+              {due
                 ? w('Choose a concert piece', 'Escolhe a peça do concerto', 'Elige la pieza del concierto')
                 : w('Pick a song', 'Escolhe uma canção', 'Elige una canción')}
             </h1>

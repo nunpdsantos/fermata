@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { useAppStore } from '../../state/store.ts';
+import { takeTyped, typeAhead } from './typedAhead.ts';
 
 type SearchLoader = () => Promise<{ default: ComponentType }>;
 
@@ -105,7 +106,11 @@ export function QuickSearchHost({ load = loadQuickSearch }: { load?: SearchLoade
         e.preventDefault();
         // A held key repeats: it acts once.
         if (!e.repeat) setQuickSearchOpen(!quickSearchOpen);
-      } else if (e.key === 'Escape' && quickSearchOpen) setQuickSearchOpen(false);
+        takeTyped();
+      } else if (e.key === 'Escape' && quickSearchOpen) {
+        setQuickSearchOpen(false);
+        takeTyped();
+      } else if (quickSearchOpen) typeAhead(e);
     };
     const listen = (want: boolean) => {
       if (want === on) return;
