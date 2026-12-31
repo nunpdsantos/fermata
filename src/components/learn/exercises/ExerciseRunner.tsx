@@ -29,7 +29,7 @@ import { selectWeightedExercises } from '../../../services/exerciseSelector';
 import { Button } from '../../ui/Button';
 import { Feedback } from '../../ui/Feedback';
 import { unbroken } from '../lesson/lead';
-import { useToastAvoid } from '../../layout/toastLayout';
+import { useToastAvoid, useToastUnder } from '../../layout/toastLayout';
 import { useNoteLabel } from '../../../hooks/useSolfege';
 
 /** What happened on one question of a run — the result screen's material. */
@@ -349,6 +349,9 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
   // moment, never an answer (as in Drill).
   const answersRef = useRef<HTMLDivElement>(null);
   useToastAvoid(answersRef, true);
+  // Nor over the way out and the count, where the question leaves room for it.
+  const headerRef = useRef<HTMLDivElement>(null);
+  useToastUnder(headerRef);
 
   // The microphone (brief U): ONE session for the whole check, opened only
   // by the learner's tap on the switch. A check with a question answered on
@@ -444,7 +447,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
   return (
     <div ref={rootRef} className="check-run flex-1 flex flex-col w-full max-w-[640px] mx-auto px-4 max-sm:px-3 pt-2 pb-4" data-testid="focused-check" data-instrument={isInstrumentBased || undefined}>
       {/* ✕ Exit · progress · n / N */}
-      <div className="check-header flex items-center gap-2 min-h-12">
+      <div ref={headerRef} className="check-header flex items-center gap-2 min-h-12">
         <Button
           variant="quiet"
           onClick={onExit ?? (() => onComplete(false, outcomesOf(run.items)))}

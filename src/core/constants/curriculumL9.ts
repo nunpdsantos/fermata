@@ -551,7 +551,7 @@ const l9u31m3: CurriculumModule = {
     {
       title: 'Pentatonic Scales',
       explanation:
-        'Pentatonic major sounds open and folk-like — five notes, no half steps, no tension. It is the sound of campfire songs and Celtic melodies. Minor pentatonic sounds bluesy and raw — the backbone of rock and blues guitar. Both pentatonic scales are instantly recognisable because they lack the half-step tensions of diatonic scales. The gaps in the scale (missing 4th and 7th in major pentatonic, for example) create a distinctive open quality that no seven-note scale has.',
+        'Pentatonic major sounds open and folk-like — five notes, no half steps, no tension. It is the sound of campfire songs and Celtic melodies. Minor pentatonic sounds bluesy and raw — the backbone of rock and blues guitar. Both pentatonic scales are instantly recognisable because they lack the half-step tensions of diatonic scales. The gaps in the scale (missing 4th and 7th in major pentatonic, for example) create a distinctive open quality that no seven-note scale has. Other five-note scales sound different again. The Egyptian scale, C-D-F-G-Bb, has no half steps either, and no 3rd. Three from Japan put half steps beside wide gaps, and sound darker: hirajoshi, C-D-Eb-G-Ab; in sen, C-Db-F-G-Bb; and iwato, C-Db-F-Gb-Bb.',
       tryThisQuery: 'C pentatonic scale',
       tryThisLabel: 'Hear pentatonic — open, folk-like, no tension',
     },

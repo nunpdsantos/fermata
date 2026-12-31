@@ -93,6 +93,8 @@ export interface StaffStimulus {
 export interface RhythmPattern {
   /** Time signature: '2/4', '3/4', '4/4', '6/8', '5/4', '7/8' … */
   time: string;
+  /** The metre of every bar where it changes ("mixed metre"), one each, the first being `time`: whole beats only, no additive ones. */
+  times?: string[];
   /**
    * Note values, space-separated, '|' between bars: w h q 8 16 (whole …
    * sixteenth). A '.' after the value dots it ('h.'), an 'r' after it makes

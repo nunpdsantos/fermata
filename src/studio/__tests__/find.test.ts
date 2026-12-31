@@ -125,6 +125,10 @@ describe('what the search finds of the course', () => {
     ).toEqual(['chords', 'rhythm', 'ritmo', 'beethoven', 'metronomo']);
     for (const query of ['', 'xyz', 'chords', 'zzzzzzzz', 'Am7']) expect(nearestTo(query), query).toBeNull();
   });
+  it('has the concert at home, where it is once a grade is done', () => {
+    for (const word of ['concert', 'concerto', 'concierto', 'recital'])
+      expect(ids(word)[0], word).toBe('room.concert');
+  });
   it('finds nothing for what the course does not have', () => {
     for (const query of ['', '  ', 'lydian', 'xyz', 'Cmaj7#11']) expect(findInCourse(query)).toEqual([]);
   });

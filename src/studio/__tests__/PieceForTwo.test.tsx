@@ -249,6 +249,38 @@ describe('a piece for two hands', () => {
     expect(sessionStorage.getItem('fermatina.studio.hands.v1')).toBe('{}');
     vi.unstubAllGlobals();
   });
+  it('says that a right note was not where its finger is for, and only where it has one', async () => {
+    const other = 'Right, but the finger is for another string.';
+    /** How many of the places of its first note that is on the neck twice, with a finger or without, are said to be others. */
+    const others = async (id: SongId, fingered: boolean) => {
+      const presses = pressesOf(wholeOf(piece(id).lines), ['right']);
+      const begin = async (to: number) => {
+        cleanup();
+        forget();
+        useFront.setState({ places: {} });
+        open(id);
+        await press(...presses.slice(0, to).map((p) => p.n + low(id)));
+      };
+      const places = (i: number) => all(`.ft-board [data-midi="${presses[i].n + low(id)}"]`);
+      await begin(0);
+      let at = 0;
+      while (!!presses[at].finger !== fingered || places(at).length < 2)
+        await press(presses[at++].n + low(id));
+      const count = places(at).length;
+      let said = 0;
+      for (let i = 0; i < count; i++) {
+        await begin(at);
+        await act(async () => void fireEvent.click(places(at)[i], { detail: 0 }));
+        if (copy() === other) said++;
+      }
+      return [said, count];
+    };
+    for (const id of ['thumb-landler', 'thumb-carcassi'] as SongId[]) {
+      const [said, count] = await others(id, true);
+      expect(said, id).toBe(count - 1);
+    }
+    expect((await others('thumb-star', false))[0]).toBe(0);
+  });
   it('left half-way, it goes on from the line and the way of playing it was left in', async () => {
     const { lines } = piece('hands-star');
     open('hands-star');

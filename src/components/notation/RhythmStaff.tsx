@@ -24,13 +24,19 @@ const VEX_DURATION: Record<RhythmToken['base'], string> = { w: 'w', h: 'h', q: '
 type VexFlow = typeof import('vexflow/bravura');
 
 function draw(vf: VexFlow, container: HTMLDivElement, pattern: RhythmPattern, width: number) {
-  const { Renderer, Stave, StaveNote, Voice, Formatter, Beam, Dot, Tuplet, StaveTie, BarNote, Articulation } = vf;
+  const { Renderer, Stave, StaveNote, Voice, Formatter, Beam, Dot, Tuplet, StaveTie, BarNote, TimeSigNote, Articulation } = vf;
   container.innerHTML = '';
   const parsed = parseRhythm(pattern);
-  const tickables: InstanceType<typeof StaveNote | typeof BarNote>[] = [];
+  const tickables: InstanceType<typeof StaveNote | typeof BarNote | typeof TimeSigNote>[] = [];
   const notes: InstanceType<typeof StaveNote>[] = [];
   parsed.bars.forEach((bar, b) => {
     if (b > 0) tickables.push(new BarNote());
+    if (b > 0 && pattern.times && pattern.times[b] !== pattern.times[b - 1]) {
+      const metre = new TimeSigNote(pattern.times[b]);
+      // It leaves no room after itself: the bar's first note, and its accent, stood on the numbers.
+      metre.setWidth(metre.preFormat().getWidth() + 14);
+      tickables.push(metre);
+    }
     for (const token of bar) {
       const note = new StaveNote({
         keys: ['b/4'],

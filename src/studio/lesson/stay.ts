@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
  * How far the line on screen has been played, for as long as this tab is open.
  * A phone throws a page away while its owner looks at something else, a reload
  * does the same, and Explore may be opened in the middle of a song: what was
- * half played then goes on where it was. Left with one of the course's own
+ * half played then goes on where it was, and so it does in a lesson left for
+ * home and opened again next (place.ts). Left with another of the course's own
  * buttons (`forget`), a line begins again as it always has, and a page of
  * several lines at the one it was left in (`Bookmark`).
  */

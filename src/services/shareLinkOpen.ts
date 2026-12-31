@@ -27,7 +27,7 @@
  */
 import i18n from '../i18n/index.ts';
 import { useAppStore } from '../state/store.ts';
-import { toast, useToastStore } from '../state/toastStore.ts';
+import { toast, useToastStore, type Toast } from '../state/toastStore.ts';
 import { hasWorkInProgress } from './workInProgress.ts';
 import { withGlyphs } from '../core/utils/accidentalGlyphs.ts';
 import { getModuleTitle, loadModuleIndex } from '../data/moduleIndexI18n.ts';
@@ -149,14 +149,24 @@ function stopPolling(): void {
   poll = null;
 }
 
+/** The message about a link that is on the screen: said again when the language changes, the lesson's title with it. */
+let said: { id: string; target: ShareTarget; words: () => Pick<Toast, 'message' | 'action'> } | null = null;
+function say(target: ShareTarget, duration: number, words: () => Pick<Toast, 'message' | 'action'>): string {
+  const id = useToastStore.getState().addToast({ type: 'info', duration, ...words() });
+  said = { id, target, words };
+  i18n.off('languageChanged', sayAgain);
+  i18n.on('languageChanged', sayAgain);
+  return id;
+}
+async function sayAgain(lang: string): Promise<void> {
+  if (said?.target.lesson) await loadModuleIndex(lang).catch(() => null);
+  if (said && i18n.language === lang) useToastStore.getState().rewordToast(said.id, said.words());
+}
+
 function offerWhenFree(target: ShareTarget): void {
   held = target;
   stopPolling();
-  waitToastId = useToastStore.getState().addToast({
-    type: 'info',
-    message: t('share.waiting', { target: describeShareTarget(target) }),
-    duration: WAIT_TOAST_MS,
-  });
+  waitToastId = say(target, WAIT_TOAST_MS, () => ({ message: t('share.waiting', { target: describeShareTarget(target) }) }));
   poll = setInterval(() => {
     if (busy()) return;
     stopPolling();
@@ -171,13 +181,11 @@ function offerWhenFree(target: ShareTarget): void {
 
 /** "Ready to open the link: …" with "Open": nothing opens by itself. */
 function offerReady(target: ShareTarget): void {
-  useToastStore.getState().addToast({
-    type: 'info',
+  // Stays until the learner opens it or dismisses it.
+  say(target, 0, () => ({
     message: t('share.ready', { target: describeShareTarget(target) }),
-    // Stays until the learner opens it or dismisses it.
-    duration: 0,
     action: { label: t('share.open'), onSelect: () => openNowOrWait(target) },
-  });
+  }));
 }
 
 /** "Open" on the offer: apply, unless work has started again — then wait again. */
@@ -238,5 +246,7 @@ export function heldShareTarget(): ShareTarget | null {
 export function resetShareLinkOpen(): void {
   held = null;
   waitToastId = null;
+  said = null;
+  i18n.off('languageChanged', sayAgain);
   stopPolling();
 }

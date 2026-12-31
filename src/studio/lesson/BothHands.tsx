@@ -108,7 +108,8 @@ interface KeysProps {
   /** The beat they are played on, which says whose each of them is, and on the guitar the string. */
   at?: number;
   guides?: ReturnType<typeof useHelp>['board'];
-  tap: (n: number) => void;
+  /** `aside`: on the neck, not at the place that the finger shown for it is for. */
+  tap: (n: number, aside?: boolean) => void;
 }
 /** The instrument: on the piano one long keyboard where it fits, and where it does not a keyboard for each hand, the right one above, as on the page. */
 function Keys({
@@ -180,9 +181,12 @@ function Keys({
         canReveal
         guides={guides}
         finger={(n) => presses.find((p) => p.at === at && place.at(p.n) === n && of.includes(p.hand))?.finger}
-        tap={(n, asked) => {
+        tap={(n, asked, _, stop) => {
           touch(of[0]);
-          tap(n);
+          // Only where the page has a finger for it: a note alone may be played wherever it is.
+          const told = presses.some((p) => p.at === at && place.at(p.n) === n && p.finger);
+          const [its] = told && stop ? place.strung([n], at).stops : [];
+          tap(n, !!its && !!stop && (its.row !== stop.row || its.fret !== stop.fret));
           if (asked) player.strike(tone(n), 0.8);
         }}
       />
@@ -377,6 +381,8 @@ export function ReadHands({
   const [got, setGot] = useState<readonly number[]>([]);
   const [misses, setMisses] = useState(0);
   const [wrong, setWrong] = useState<number | null>(null);
+  /** The last one was right, but not on the string of the finger shown. */
+  const [aside, setAside] = useState(false);
   const finished = found === moments.length;
   const moment = finished ? undefined : moments[found];
   const left = moment?.notes.filter((n) => !got.includes(n)) ?? [];
@@ -389,9 +395,10 @@ export function ReadHands({
   const eight = !player.piano;
   /** While it is heard nothing is asked for: what lights up then is what sounds. */
   const shown = hearing === null && !!moment && (guided || (misses > 2 && !alone));
-  function tap(n: number) {
+  function tap(n: number, elsewhere = false) {
     if (!moment) return player.stop();
     const its = n - place.low;
+    setAside(elsewhere && left.includes(its));
     if (got.includes(its)) return;
     if (!left.includes(its)) {
       player.stop();
@@ -464,16 +471,22 @@ export function ReadHands({
           ? wonCopy
           : wrong !== null && near !== undefined
             ? say(wrong - place.low, near)
-            : (help.copy ??
-              (moment && pedal.includes(moment.at)
-                ? w(
-                    'New bass: pedal up, then down again.',
-                    'Baixo novo: solta o pedal e volta a pisar.',
-                    'Bajo nuevo: suelta el pedal y písalo otra vez.',
-                  )
-                : found
-                  ? (found <= TIP && tip) || name
-                  : copy))
+            : aside
+              ? w(
+                  'Right, but the finger is for another string.',
+                  'Certa, mas o dedo é para outra corda.',
+                  'Correcta, pero el dedo es para otra cuerda.',
+                )
+              : (help.copy ??
+                (moment && pedal.includes(moment.at)
+                  ? w(
+                      'New bass: pedal up, then down again.',
+                      'Baixo novo: solta o pedal e volta a pisar.',
+                      'Bajo nuevo: suelta el pedal y písalo otra vez.',
+                    )
+                  : found
+                    ? (found <= TIP && tip) || name
+                    : copy))
       }
       call={!finished}
       stage={

@@ -185,6 +185,11 @@ const CHANGED = JSON.parse(readFileSync(resolve(process.cwd(), 'src/utils/__test
   Partial<Record<keyof Row, [unknown, unknown]>> & { finding: string }
 >;
 
+/** Parts written since then, each with what its query does: "Mixed Metres and Cut Time" became two (31 December 2026). */
+const ADDED: Record<string, Row> = {
+  'en l4u14m2 concept3.tryThisQuery': { q: 'C major chord', res: 'chord C|major||C,E,G', fx: 'chord explore A natural_minor C|major||C,E,G' },
+};
+
 describe('the curriculum queries resolve as they did at 6de6c0e, except where a finding says that was wrong', () => {
   beforeEach(() => {
     useAppStore.setState({ language: 'en' });
@@ -196,7 +201,7 @@ describe('the curriculum queries resolve as they did at 6de6c0e, except where a 
       writeFileSync(FIXTURE, `${JSON.stringify(now, null, 0).replace(/\},"/g, '},\n"')}\n`);
       return;
     }
-    const base = JSON.parse(readFileSync(FIXTURE, 'utf8')) as Record<string, Row>;
+    const base = { ...(JSON.parse(readFileSync(FIXTURE, 'utf8')) as Record<string, Row>), ...ADDED };
     // The same locations (no query lost, none added unseen).
     expect(Object.keys(now).sort()).toEqual(Object.keys(base).sort());
     const unexpected: string[] = [];

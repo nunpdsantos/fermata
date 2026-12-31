@@ -54,6 +54,18 @@ describe('RhythmStaff draws the meter-grouped beams (review W4b)', () => {
     expect(await drawn(lesson)).toEqual({ beams: [2, 2, 3, 2, 2, 3], flags: 0 });
   });
 
+  it('a metre that changes is written where it changes, clear of the first note after it', async () => {
+    const changing = curriculumRhythms().filter((r) => r.pattern.times);
+    expect(changing.length).toBeGreaterThan(0);
+    for (const { pattern } of changing) {
+      const { container, unmount } = render(<RhythmStaff pattern={pattern} />);
+      await waitFor(() => expect(container.querySelectorAll('svg .vf-stavenote').length).toBeGreaterThan(0));
+      const changes = pattern.times!.filter((time, i, all) => i > 0 && time !== all[i - 1]).length;
+      expect(container.querySelectorAll('svg .vf-timesignote')).toHaveLength(changes);
+      unmount();
+    }
+  });
+
   it('every rhythm in the curriculum: the drawn beams and flags are exactly rhythmBeams', async () => {
     const bad: string[] = [];
     for (const { where, pattern } of curriculumRhythms()) {

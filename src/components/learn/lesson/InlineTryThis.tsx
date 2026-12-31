@@ -164,7 +164,8 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
       {t('lesson.openInExplore')}
     </Button>
   );
-  const canShow = !rhythm && uncovered && !overInstrument && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
+  // Two clefs sound two octaves, and the instrument would light one of them.
+  const canShow = !rhythm && !clefs && uncovered && !overInstrument && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
   return (
     <>
     <div

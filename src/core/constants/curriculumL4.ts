@@ -501,7 +501,7 @@ const l4u13m3: CurriculumModule = {
     {
       title: 'The Half-Diminished vii\u00F87',
       explanation:
-        'The vii\u00F87 in major keys functions like a rootless V7 \u2014 its notes are the 3rd, 5th, 7th, and 9th of V. In C major, B\u00F87 contains B-D-F-A, which are the upper four notes of G9 (G-B-D-F-A with the G root removed). It resolves to I with the same tendency-tone logic: B rises to C, F falls to E. The half-diminished quality is less tense than the fully diminished, giving it a gentler dominant pull.',
+        'The vii\u00F87 in major keys functions like a rootless V7 \u2014 its notes are the 3rd, 5th, 7th, and 9th of V. In C major, B\u00F87 contains B-D-F-A, which are the upper four notes of G9 (G-B-D-F-A with the G root removed). It resolves to I with the same tendency-tone logic: B rises to C, F falls to E. The half-diminished quality is less tense than the fully diminished, giving it a gentler dominant pull. Beside Bdim7, B-D-F-Ab, only the 7th is different: B to A is a minor 7th, 10 half steps, and B to Ab a diminished 7th, 9 half steps.',
       tryThisQuery: 'chords: Bm7b5 C',
       tryThisLabel: 'Hear Bm7b5 → C: it pulls home like a G9 without its root',
     },
@@ -757,9 +757,17 @@ const l4u14m2: CurriculumModule = {
       rhythm: { time: '5/4', notes: '>q q q >q q | >q q q >q q', grouping: [3, 2] },
     },
     {
-      title: 'Mixed Metres and Cut Time',
+      title: 'Mixed Metres',
       explanation:
-        'Mixed metre changes the time signature from measure to measure: one bar of 4/4, the next of 3/4, then 5/4. This creates an unpredictable, shifting rhythmic surface common in film scores and progressive rock. Cut time (alla breve, 2/2) uses two half-note beats per measure \u2014 a 2/2 bar has the same total duration as a 4/4 bar, but the beat unit is the half note rather than the quarter, so the music is counted in 2 and gains a broader, faster-moving feel with stronger metric drive. Cut time is standard in marches and fast Classical movements.',
+        'Mixed metre changes the time signature from measure to measure: one bar of 4/4, the next of 3/4, then 5/4. This creates an unpredictable, shifting rhythmic surface common in film scores and progressive rock.',
+      tryThisQuery: 'C major chord',
+      tryThisLabel: 'Hear the bars change: one of 4/4, one of 3/4, one of 5/4',
+      rhythm: { time: '4/4', times: ['4/4', '3/4', '5/4'], notes: '>q q q q | >q q q | >q q q q q' },
+    },
+    {
+      title: 'Cut Time',
+      explanation:
+        'Cut time (alla breve, 2/2) uses two half-note beats per measure \u2014 a 2/2 bar has the same total duration as a 4/4 bar, but the beat unit is the half note rather than the quarter, so the music is counted in 2 and gains a broader, faster-moving feel with stronger metric drive. Cut time is standard in marches and fast Classical movements.',
       tryThisQuery: 'C major chord',
       tryThisLabel: 'Hear cut time: two half-note beats to a bar',
       rhythm: { time: '2/2', notes: '>h h | >q q h | >w' },

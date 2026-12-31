@@ -82,6 +82,13 @@ export function ChromaticStrip({
     return () => window.removeEventListener('keydown', onKey);
   }, [keyboard, onToggleStep]);
 
+  /** The key's own note where a block writes that pitch another way. */
+  const respelled = Array.from({ length: 13 }, (_, step) => {
+    const pc = pitchClassAtStep?.(step);
+    const own = pc !== undefined && inKeyPitchClasses?.has(pc) ? keyNoteAt?.(pc) : undefined;
+    return own && noteToString(own) !== noteToString(noteAtStep(step)) ? own : undefined;
+  });
+
   return (
     // Every step is a full --tap target (W11-A): on a narrow screen the strip
     // scrolls sideways inside its own box instead of squeezing the buttons,
@@ -104,8 +111,7 @@ export function ChromaticStrip({
         const inKey = inKeyPitchClasses && pc !== undefined ? inKeyPitchClasses.has(pc) : false;
         const degree = inKey && pitchClassToDegree && pc !== undefined ? pitchClassToDegree(pc) : undefined;
 
-        const inTheKey = degree && pc !== undefined ? keyNoteAt?.(pc) : undefined;
-        const other = inTheKey && noteToString(inTheKey) !== noteLabel ? inTheKey : undefined;
+        const other = degree ? respelled[step] : undefined;
 
         const stateLabel = isRoot
           ? t('chordBuilder.strip.root', { note: noteLabel })
@@ -160,6 +166,12 @@ export function ChromaticStrip({
             <span className="block text-caption opacity-70">{step}</span>
             <span className="block text-base font-semibold mt-0.5">{withGlyphs(noteLabel)}</span>
             <span className="block text-caption opacity-80">{intervalLabel}</span>
+            {/* Written another way than the key has it, which note of the key it is: the degree is that one's (A𝄫 is C major's G, its 5th). */}
+            {respelled.some(Boolean) && (
+              <span className="block text-caption font-semibold whitespace-nowrap">
+                {respelled[step] ? `= ${withGlyphs(noteToString(respelled[step]))}` : '\u00a0'}
+              </span>
+            )}
           </button>
         );
       })}

@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 55,
+      "date": "2026-12-31",
+      "critical": false,
+      "notes": {
+        "en": "The band shows which notes rest on each chord, a lesson left half-way goes on where it was, and many small things are clearer.",
+        "pt": "A banda mostra que notas descansam em cada acorde, uma aula a meio continua onde estava, e muitas pequenas coisas estão mais claras.",
+        "es": "La banda muestra qué notas descansan en cada acorde, una lección a medias sigue donde estaba y muchas cosas pequeñas están más claras."
+      }
+    },
+    {
       "release": 54,
       "date": "2026-12-31",
       "critical": false,

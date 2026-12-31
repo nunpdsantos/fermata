@@ -366,6 +366,33 @@ const Move = ({ x, y }: Turned) => {
     </>
   );
 };
+/** C to Am: the first finger stays where it is, and the third goes from the fifth string to the third. */
+const Stay = ({ x, y }: Turned) => {
+  const [a, b] = [
+    { x: x(before(3)), y: y(1) },
+    { x: x(before(2)), y: y(3) },
+  ];
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const far = Math.hypot(dx, dy);
+  const [ux, uy] = [dx / far, dy / far];
+  const tip = { x: b.x - ux * 17, y: b.y - uy * 17 };
+  return (
+    <>
+      <Neck x={x} y={y} />
+      <Hint d={`M${a.x + ux * 17} ${a.y + uy * 17} L${tip.x} ${tip.y}`} />
+      <path
+        d={`M${tip.x - ux * 9 - uy * 7} ${tip.y - uy * 9 + ux * 7} L${tip.x} ${tip.y} L${tip.x - ux * 9 + uy * 7} ${tip.y - uy * 9 - ux * 7}`}
+        fill="none"
+        stroke="var(--ft-green)"
+        strokeWidth={2.5}
+        strokeLinecap="round"
+      />
+      <Dot x={a.x} y={a.y} text="3" faint />
+      <Dot x={b.x} y={b.y} text="3" />
+      <Dot x={x(before(1))} y={y(4)} text="1" />
+    </>
+  );
+};
 /** One string from the side, twice: a finger comes down on it like a hammer; a finger pulls it as it leaves. */
 const Hammer = () => (
   <>
@@ -459,6 +486,8 @@ export function Drawing({ name }: { name: Picture }) {
         <Barre {...turned} />
       ) : name === 'move' ? (
         <Move {...turned} />
+      ) : name === 'stay' ? (
+        <Stay {...turned} />
       ) : name === 'hammer' ? (
         <Hammer />
       ) : (

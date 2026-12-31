@@ -23,5 +23,5 @@ export function describeRhythm(pattern: RhythmPattern, t: TFunction): string {
     return w;
   };
   const values = parsed.bars.map((bar) => bar.map(word).join(', ')).join(' | ');
-  return t('exercise.rhythmLabel', { time: pattern.time, values });
+  return t('exercise.rhythmLabel', { time: (pattern.times ?? [pattern.time]).join(', '), values });
 }

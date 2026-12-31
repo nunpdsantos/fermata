@@ -29,6 +29,8 @@ export interface RhythmToken {
 export interface ParsedRhythm {
   /** [beats per bar, beat unit] e.g. [6, 8]. */
   time: [number, number];
+  /** The same for each bar: `time`, unless the metre changes. */
+  times: [number, number][];
   bars: RhythmToken[][];
 }
 
@@ -61,7 +63,8 @@ export function parseRhythm(pattern: RhythmPattern): ParsedRhythm {
     .map((bar) => bar.trim())
     .filter((bar) => bar.length > 0)
     .map((bar) => bar.split(/\s+/).map(parseRhythmToken));
-  return { time, bars };
+  const times = pattern.times?.map(parseTimeSignature);
+  return { time, times: bars.map((_, i) => times?.[i] ?? time), bars };
 }
 
 /** Quarter notes in one bar of a time signature (6/8 → 3, 5/4 → 5). */
@@ -163,10 +166,15 @@ export function rhythmProblems(pattern: RhythmPattern): string[] {
   } catch (e) {
     return [(e as Error).message];
   }
-  const want = barQuarters(parsed.time);
+  if (pattern.times) {
+    if (pattern.times.length !== parsed.bars.length) problems.push(`times names ${pattern.times.length} bars of ${parsed.bars.length}`);
+    if (pattern.times[0] !== pattern.time) problems.push('times begins with another metre than time');
+    if (parsed.times.some(isAdditiveMeter)) problems.push('times: an additive meter needs a grouping of its own');
+  }
   const flat = parsed.bars.flat();
   parsed.bars.forEach((bar, i) => {
     const sum = bar.reduce((n, t) => n + t.quarters, 0);
+    const want = barQuarters(parsed.times[i]);
     if (Math.abs(sum - want) > 1e-9) problems.push(`bar ${i + 1}: ${round(sum)} quarters, the time signature wants ${round(want)}`);
     // Each unbroken run of triplet eighths is a whole number of triplets.
     const runs: number[] = [];

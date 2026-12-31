@@ -325,6 +325,22 @@ describe('work in progress: a link never discards it', () => {
     }
   });
 
+  it('a language chosen while the message is there says it again, the lesson’s title with it', async () => {
+    try {
+      await i18n.changeLanguage('es');
+      await openShareLink({ lesson: 'l1u1m1' });
+      expect(useToastStore.getState().toasts[0].message).toContain('El pentagrama y las claves');
+      busy = false;
+      vi.advanceTimersByTime(HELD_LINK_POLL_MS);
+      const [offer] = useToastStore.getState().toasts;
+      await i18n.changeLanguage('pt');
+      await vi.waitFor(() => expect(useToastStore.getState().toasts[0].message).toContain('A pauta e as claves'));
+      expect(useToastStore.getState().toasts[0]).toMatchObject({ id: offer.id, action: { label: 'Abrir' } });
+    } finally {
+      await i18n.changeLanguage('en');
+    }
+  });
+
   it('“Open” while work has started again waits again', async () => {
     await openShareLink({ lesson: 'l2u7m5' });
     busy = false;

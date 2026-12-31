@@ -41,6 +41,7 @@ export type Picture =
   | 'pluck'
   | 'tremolo'
   | 'fret'
+  | 'stay'
   | 'barre'
   | 'fifth'
   | 'move'
@@ -161,7 +162,11 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
         beats: [1, 1, 1, 1, 1, 3],
         under: 'pppima',
         on: '000000',
-        ask: ['The six open strings', 'As seis cordas soltas', 'Las seis cuerdas al aire'],
+        ask: [
+          'The six open strings, marked 0',
+          'As seis cordas soltas, com um 0',
+          'Las seis cuerdas al aire, con 0',
+        ],
         copy: [
           'p thumb, i index, m middle, a ring finger.',
           'p polegar, i indicador, m médio, a anelar.',
@@ -623,7 +628,7 @@ export const HANDS: Record<HandStep, Record<Way, readonly Screen[]>> = {
       {
         is: 'look',
         ask: ['Once more, and look', 'Outra vez, e repara', 'Otra vez, y fíjate'],
-        picture: 'fret',
+        picture: 'stay',
         points: [
           [
             'Finger 1 stayed down for both chords',

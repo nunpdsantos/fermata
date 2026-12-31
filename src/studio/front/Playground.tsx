@@ -2,6 +2,7 @@ import { fretsFor, lowestC, placed } from '../lesson/highLow';
 import { COUNT, HAND } from '../lesson/harmony';
 import { Actions, Instrument, Page, Voice } from '../lesson/parts';
 import { usePlayer, type Player } from '../lesson/usePlayer';
+import { getPitchClass } from '../../core/constants/notes';
 import { chordSymbol, fromSymbol, midi, tone } from '../music';
 import { Explain } from '../Explain';
 import { explainedPlay } from '../explained';
@@ -35,6 +36,8 @@ function Along({ player }: { player: Player }) {
   const frets = fretsFor(lowestC(piano, opens, capo), opens, capo);
   const low = piano ? 60 : opens[0];
   const five = Array.from({ length: 37 }, (_, i) => low + i).filter((n) => FIVE.includes(n % 12));
+  const inChord = at === null ? [] : fromSymbol(BAND[at]).actual.notes.map((n) => getPitchClass(n) as number);
+  const rests = five.filter((n) => inChord.includes(n % 12));
   return (
     <Page
       back={leaveTool}
@@ -43,7 +46,7 @@ function Along({ player }: { player: Player }) {
         counting
           ? w('Ready…', 'Prepara-te…', 'Prepárate…')
           : playing
-            ? w('Tap any green note', 'Carrega nas verdes', 'Pulsa las verdes')
+            ? w('Tap any marked note', 'Carrega nas marcadas', 'Pulsa las marcadas')
             : w('Start the band', 'Chama a banda', 'Llama a la banda')
       }
       copy={
@@ -53,7 +56,11 @@ function Along({ player }: { player: Player }) {
           </span>
         ) : (
           playing &&
-          w('Make something up. Your ear chooses.', 'Inventa. O ouvido escolhe.', 'Inventa. El oído elige.')
+          w(
+            'Make something up. The light ones rest.',
+            'Inventa. As claras descansam.',
+            'Inventa. Las claras descansan.',
+          )
         )
       }
       call={playing && !counting}
@@ -62,12 +69,13 @@ function Along({ player }: { player: Player }) {
           player={player}
           hold={piano ? [67, 79] : frets}
           grip={placed(five, piano ? null : opens, frets)}
-          lit={[]}
+          // Those of the five that are in the chord now: good to stay on.
+          lit={rests}
         />
       }
     >
       <p className="sr-only">
-        {w('The green notes: ', 'As notas verdes: ', 'Las notas verdes: ') +
+        {w('The marked notes: ', 'As notas marcadas: ', 'Las notas marcadas: ') +
           FIVE.map((n) => noteName(tone(n))).join(', ')}
       </p>
       <div className="ft-song" role="list" aria-label={w('Chords', 'Acordes', 'Acordes')}>
