@@ -11,6 +11,7 @@ import { lineOf } from '../front/excerpt';
 import { SONGS, whole } from '../front/tunes';
 import { unplayed, useLesson } from '../lesson/place';
 import { FEELS } from '../lesson/pulse';
+import { forget } from '../lesson/stay';
 import { PACES } from '../lesson/staff';
 import { setStudio, useStudio } from '../session';
 import { midi } from '../music';
@@ -74,7 +75,7 @@ describe('the list', () => {
     useFront.setState({ known: ['hans', 'romance'], timed: ['hans', 'romance'] });
     render(<Songs />);
     expect(heading()).toBe('Pick a song');
-    expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
+    expect(screen.getByText(`2 of ${60 + hands.length} played`)).toBeTruthy();
     expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
       null,
       // The easiest of those that can be played whole.
@@ -92,7 +93,7 @@ describe('the list', () => {
     // Its notes at any pace are one thing: what is still to do is said, and it counts as played.
     act(() => useFront.setState({ timed: ['romance'] }));
     expect(rows()[0].querySelector('small')!.textContent).toBe('Now with the beat');
-    expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
+    expect(screen.getByText(`2 of ${60 + hands.length} played`)).toBeTruthy();
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
     expect(screen.getByText('Hot Cross Buns')).toBeTruthy();
@@ -194,7 +195,7 @@ describe('a song', () => {
     async (id) => {
       open(id);
       await click(/With the beat/);
-      expect(heading()).toMatch(/^(Count (to \d|two bars), then play|(Count )?(\d )*\d, play on “&”)$/);
+      expect(heading()).toMatch(/^(Count (to \d|two bars), then play|(Count )?(\d )*\d, play on “[&\d]”)$/);
       const { unit = 1, slow = 1 } = find(id);
       await perform('Start', song(id), PACES[0] * FEELS[unit].pace * slow);
       expect(heading()).toBe('✓You played it!');
@@ -240,7 +241,7 @@ describe('a song', () => {
     open('birthday');
     expect(document.querySelector('.ft-score [data-stem], .ft-foot .ft-dots')).toBeNull();
     await press(...toPlay('birthday'));
-    expect(screen.getByText('Its written rhythm comes in grade 4.')).toBeTruthy();
+    expect(screen.getByText('Its own rhythm comes with “Four to a beat”, grade 3.')).toBeTruthy();
     expect(document.querySelector('.ft-foot [data-ready]')!.textContent).toBe('Next song ›');
   });
   it('left half-way, it goes on from its line, also after the page was loaded again; played whole, it begins anew', async () => {
@@ -251,6 +252,7 @@ describe('a song', () => {
     const kept = () => JSON.parse(localStorage.getItem(SAVED)!);
     expect(kept()).toMatchObject({ song: 'star', songs: { star: { step: 0, note: line } } });
     cleanup();
+    forget();
     open('star');
     expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toBe(
       `At your pace · ${line} / ${notes.length}`,

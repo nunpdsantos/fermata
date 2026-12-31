@@ -52,7 +52,7 @@ describe('the first tune, left half-way', () => {
 
     ({ FirstTune, ...front } = await reload());
     render(<FirstTune />);
-    expect(screen.getByText('7 / 15')).toBeTruthy();
+    expect(screen.getByText('7 / 15', { selector: '.ft-tally' })).toBeTruthy();
     act(() => front.openHome());
     cleanup();
     render(<front.Home />);

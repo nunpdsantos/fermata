@@ -227,7 +227,10 @@ function contextFor(item: DrillItem, t: Translate, lang: ContentLanguage, names?
 
 /** The item's question, in the learner's language. */
 export function itemPrompt(item: DrillItem, t: Translate, lang: ContentLanguage, names?: NoteNames): string {
-  const text = t(item.promptKey, localizeParams(item.promptParams, contextFor(item, t, lang, names)));
+  const params = localizeParams(item.promptParams, contextFor(item, t, lang, names));
+  // "The tonic is which scale degree?": the name is a word in the sentence.
+  if (item.promptKey === 'drill.prompts.nameToNum') params.name = String(params.name).toLowerCase();
+  const text = t(item.promptKey, params);
   // "(letter only)" asks nothing of somebody who says Dó.
   return names && item.promptKey === 'drill.prompts.letterThird' ? text.replace(/ \([^)]*\)/, '') : text;
 }

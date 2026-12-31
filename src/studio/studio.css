@@ -273,8 +273,13 @@ html[data-metro-room] .ft-frame {
 .ft-variants > button {
   text-align: left;
 }
+/* Large text: the shapes take a line of their own. */
+.ft-variants {
+  flex-wrap: wrap;
+}
 .ft-variants > div {
   display: flex;
+  margin-left: auto;
   align-items: center;
   white-space: nowrap;
   margin-right: -8px;
@@ -1310,6 +1315,26 @@ html[data-metro-room] .ft-frame {
     width: 20px;
     min-width: 20px;
   }
+  .ft-frame:not(.ft-lesson) .ft-fret span[data-long] {
+    --disc: 20px;
+    width: auto;
+    padding-inline: 4px;
+  }
+  .ft-frame:not(.ft-lesson) .ft-fret[data-open] span[data-long] {
+    --disc: 18px;
+  }
+  /* "Mi", "Sol" on an open string: the ring goes round the name. */
+  .ft-frame:not(.ft-lesson) .ft-fret:has(small[data-long])::before {
+    width: 34px;
+    height: calc(100% - 2px);
+    aspect-ratio: auto;
+    border-width: 1px;
+    border-radius: 99px;
+  }
+  .ft-frame:not(.ft-lesson) .ft-fret small[data-long] {
+    font-size: 12px;
+    line-height: 1;
+  }
 }
 /* Open and almost square: a title as big as its width asks for would take the board's room. */
 @media (min-width: 641px) and (max-width: 735px) and (min-height: 526px) and (max-height: 770px) {
@@ -1553,6 +1578,39 @@ html[data-metro-room] .ft-frame {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  .ft-studio :is(.ft-transpose, .ft-onscreen, .ft-variants > div button:not(:nth-child(2))) {
+    display: none;
+  }
+  /* The guitar's practice sheet: it is what is on the screen, and so what is printed. */
+  body:has(.sheet-panel[data-testid='practice-sheet']) #root {
+    display: none !important;
+  }
+  .sheet-root:has(> .sheet-panel[data-testid='practice-sheet']) {
+    display: block !important;
+    position: static;
+  }
+  .sheet-root:has(> .sheet-panel[data-testid='practice-sheet']) > .sheet-scrim {
+    display: none;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] {
+    position: static;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    transform: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] :is(.sheet-body, .practice-events, .practice-neck) {
+    overflow: visible;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] .practice-events {
+    flex-wrap: wrap;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] :is(.sheet-grab, .sheet-actions, button[aria-label]:not(.practice-event)) {
+    display: none;
+  }
   /* A song that was played to its end shows all its lines: as wide as the sheet. */
   .ft-studio .ft-whole {
     width: 100%;
@@ -1563,5 +1621,22 @@ html[data-metro-room] .ft-frame {
   }
   .ft-frame :is(.ft-paper, .ft-board, .ft-staff, .ft-choices) {
     break-inside: avoid;
+  }
+  /* A song prints as music, all its lines under its name, whatever of it is on the screen (front/OnPaper.tsx). */
+  .ft-frame:has(> .ft-onpaper) > .ft-scroll {
+    display: none;
+  }
+  .ft-onpaper .ft-whole {
+    background: none;
+  }
+  .ft-onpaper h1 {
+    margin-bottom: 14px;
+    font-size: 24px;
+  }
+}
+@media screen {
+  .ft-onlypaper,
+  .ft-onpaper {
+    display: none;
   }
 }

@@ -25,7 +25,9 @@ vi.mock('framer-motion', async () => {
     cache.set(tag, Comp);
     return Comp;
   }
-  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => makeMotion(prop) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) });
   return {
     motion: proxy,
     m: proxy,
@@ -90,5 +92,5 @@ it('a reading near miss never claims the spelling was wrong', async () => {
   fireEvent.click(cell(1, 3)); // C3 instead of C4
   expect(screen.getByText(/the right note in another octave/)).toBeDefined();
   expect(screen.queryByText(/wrong spelling/)).toBeNull();
-  expect(useDrillStore.getState().activeSession?.feedback).toEqual({ itemId: second, correct: false, nearMiss: true });
+  expect(useDrillStore.getState().activeSession?.feedback).toEqual({ itemId: second, correct: false, nearMiss: true, picked: '1:3' });
 });

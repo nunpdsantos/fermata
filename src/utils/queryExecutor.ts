@@ -55,11 +55,13 @@ export function applyResolvedTheoryQuery(resolved: ResolvedTheoryQuery): Exclude
 }
 
 export function executeTheoryQuery(query: string): TheoryQueryResult {
+  const from = useAppStore.getState().view;
   const list = parseChordListQuery(query);
   if (list) {
     // The panel's host (in Explore) reads the request when Explore shows.
-    requestProgression({ chords: list.map((e) => e.symbol) });
     useAppStore.getState().setView('explore');
+    showInExplore('progressions', from);
+    requestProgression({ chords: list.map((e) => e.symbol) });
     return 'progression';
   }
   // Switch first: setView clears selectedChord/selectedDegree, so every
@@ -68,6 +70,6 @@ export function executeTheoryQuery(query: string): TheoryQueryResult {
   const resolved = resolveTheoryQuery(query);
   const shown = resolved ? applyResolvedTheoryQuery(resolved) : 'fallback';
   // Studio shows one subject at a time: the one the lesson opened.
-  showInExplore(shown === 'chord' ? 'chords' : shown === 'scale' ? 'scales' : 'keys');
+  showInExplore(shown === 'chord' ? 'chords' : shown === 'scale' ? 'scales' : 'keys', from);
   return shown;
 }

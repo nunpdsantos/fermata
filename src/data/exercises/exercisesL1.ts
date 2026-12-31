@@ -415,7 +415,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
         accidental: '',
         octave: 4,
       },
-      hint: 'This natural note sits on the first line of the treble staff.',
+      hint: 'Sing up from the C you heard first: C, D, E. This note is that E, a major 3rd above, on the first line of the treble staff.',
     },
     {
       id: 'l1u1m2e_ear3',
@@ -428,7 +428,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
         accidental: '',
         octave: 4,
       },
-      hint: 'This note sits on the second line of the treble staff -- the line the treble clef curls around.',
+      hint: 'Sing up from the C you heard first: C, D, E, F, G. This note is that G, a perfect 5th above, on the line the treble clef curls around.',
     },
     {
       id: 'l1u1m2e_ear4',

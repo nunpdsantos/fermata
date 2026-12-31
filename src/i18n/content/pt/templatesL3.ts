@@ -25,7 +25,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas definições de acorde de sétima está correta?',
       hintTemplate:
-        'Ouve a qualidade da tríade (maior/menor/dim) e a qualidade da 7.ª (maior/menor/diminuta) empilhada por cima.',
+        'Duas coisas dão o nome a um acorde de sétima: a tríade (maior, menor ou diminuta) e a 7.ª acima da fundamental (maior, menor ou diminuta). C–E–G–B é uma tríade maior com 7.ª maior; C–E–G–Bb é a mesma tríade com 7.ª menor.',
       choiceSets: [
         [
           'Tríade maior + 7.ª maior = acorde de sétima maior',
@@ -91,7 +91,7 @@ const overlay: TemplateLevelOverlay = {
     {
       // chord_build
       promptTemplate:
-        'Constrói o acorde de sétima diatónico sobre {root} em C maior. Usa apenas teclas brancas.',
+        'Constrói o acorde de sétima diatónico sobre {root} em C maior. Nenhuma das notas tem sustenido nem bemol.',
       hintTemplate:
         'Acordes de 7.ª diatónicos em C maior: Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. Constrói sobre {root} usando apenas notas da escala de C maior.',
     },
@@ -171,7 +171,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas afirmações sobre condução de vozes é verdadeira?',
       hintTemplate:
-        'Evita 5.as e 8.as paralelas, resolve a sensível para cima, cuidado com 5.as e 8.as diretas entre as vozes extremas, e mantém notas comuns quando possível.',
+        'Evita 5.ªs e 8.ªs paralelas, resolve a sensível para cima, cuidado com 5.ªs e 8.ªs diretas entre as vozes extremas, e mantém notas comuns quando possível.',
       choiceSets: [
         [
           'Quintas paralelas: D4–A4 → E4–B4',
@@ -208,7 +208,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Qual destas afirmações sobre a escrita a partes com tríades no estado fundamental é verdadeira?',
       hintTemplate:
-        'Fundamentais a uma 5.ª partilham uma nota comum, a uma 3.ª partilham duas, a uma 2.ª nenhuma. Mantém as notas comuns na mesma voz; quando não há nenhuma, move as vozes superiores contra o baixo.',
+        'Fundamentais a uma 5.ª partilham uma nota comum, a uma 3.ª partilham duas, a uma 2.ª nenhuma. Mantém as notas comuns na mesma voz; quando não há nenhuma, move as vozes superiores contra o baixo. Numa tríade em estado fundamental a quatro vozes, a fundamental é a nota cantada duas vezes: C–G–E–C.',
       nudgeTemplate: 'Testa cada afirmação com acordes reais em C maior — I–V (fundamentais a uma 5.ª), I–vi (a uma 3.ª), IV–V (a uma 2.ª): escreve os dois acordes, conta as notas que partilham e vê quanto tem de se mover cada voz superior. Para saber que nota dobrar, pergunta-te qual é o membro mais estável do acorde.',
       choiceSets: [
         [

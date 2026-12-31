@@ -151,7 +151,7 @@ const FOURS = Array<number>(12).fill(1);
 /**
  * The same three chords under the fingers, note by note: on the piano one hand
  * that hardly moves (Am, then Dm and E turned over), on the guitar the three
- * grips, the thumb on the bass and the fingers on the third and second strings.
+ * grips, the thumb on the bass and the fingers on the third and second strings; in Dm on the first, where its F is.
  */
 export const IN_HAND: Record<'piano' | 'guitar', Tune> = {
   piano: {
@@ -160,9 +160,9 @@ export const IN_HAND: Record<'piano' | 'guitar', Tune> = {
     span: { under: 4, over: 5 },
   },
   guitar: {
-    notes: [-3, 9, 12, 9, 2, 9, 14, 9, -8, 8, 11, 8, -3],
+    notes: [-3, 9, 12, 9, 2, 9, 17, 9, -8, 8, 11, 8, -3],
     beats: [...FOURS, 4],
-    span: { under: 8, over: 14 },
+    span: { under: 8, over: 17 },
   },
 };
 /** "We Three Kings", its first line, which comes twice; from the home note. */

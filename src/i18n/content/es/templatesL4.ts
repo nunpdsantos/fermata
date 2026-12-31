@@ -340,14 +340,14 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         'Construye vii°7, el acorde de séptima de sensible de {key} menor (menor armónica).',
       hintTemplate:
-        'vii°7 se apoya en el 7.º grado elevado de {key} menor armónica ({root}): una séptima disminuida — tres 3.as menores superpuestas sobre {root}.',
+        'vii°7 se apoya en el 7.º grado elevado de {key} menor armónica ({root}): una séptima disminuida — tres 3.ªs menores superpuestas sobre {root}.',
     },
     {
       // multiple_choice
       promptTemplate:
         '¿Cuál de estas afirmaciones sobre los acordes de séptima de sensible es verdadera?',
       hintTemplate:
-        'viiø7 (tonalidades mayores) es semidisminuido: en C mayor, es G9 sin su fundamental. vii°7 (tonalidades menores) es disminuido, construido sobre el 7.º grado elevado; sus cuatro notas dividen la octava en 3.as menores. Ambos resuelven como V7: la sensible asciende a la tónica y la 7.ª del acorde desciende por grado conjunto.',
+        'viiø7 (tonalidades mayores) es semidisminuido: en C mayor, es G9 sin su fundamental. vii°7 (tonalidades menores) es disminuido, construido sobre el 7.º grado elevado; sus cuatro notas dividen la octava en 3.ªs menores. Ambos resuelven como V7: la sensible asciende a la tónica y la 7.ª del acorde desciende por grado conjunto.',
       choiceSets: [
         [
           'viiø7 en C mayor (B–D–F–A) es G9 sin su fundamental',
@@ -480,7 +480,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Cuál de estas afirmaciones sobre el contrapunto de primera especie es verdadera?',
       hintTemplate:
-        'Primera especie: nota contra nota. Usa consonancias (3.as, 6.as, intervalos justos). Comienza y termina en consonancias perfectas. Evita 5.as/8.as paralelas. Prefiere movimiento contrario.',
+        'Primera especie: nota contra nota. Usa consonancias: 3.ªs, 6.ªs, unísonos, 5.ªs justas y octavas. Una 4.ª justa por encima de la voz inferior cuenta como disonancia. Comienza y termina en consonancias perfectas. Evita 5.ªs/8.ªs paralelas. Prefiere movimiento contrario.',
       choiceSets: [
         [
       "Primera especie: una nota del contrapunto contra cada nota del cantus firmus",
@@ -528,7 +528,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Cuál es el intervalo formado entre las dos voces? Partiendo de {root}.',
       hintTemplate:
-        'En el contrapunto de especies, las consonancias son 3.as, 6.as e intervalos justos (1J, 5J, 8J). Las disonancias (2.as, 7.as, tritono) requieren tratamiento especial.',
+        'En el contrapunto de especies, las consonancias son 3.ªs, 6.ªs e intervalos justos (1J, 5J, 8J). Las disonancias (2.ªs, 7.ªs, tritono) requieren tratamiento especial.',
     },
   ],
 };

@@ -48,6 +48,8 @@ test('while the microphone listens, the name and the tabs keep apart on a phone'
     for (const w of [320, 390, 430]) {
       const { page, context } = await visit(browser, baseURL + '/?view=explore', { lang, w });
       await context.grantPermissions(['microphone']);
+      // Where something is played: elsewhere the tuner leaves nothing listening behind it (release 54).
+      await allTools(page);
       await more(page, { en: 'Tuner', pt: 'Afinador', es: 'Afinador' }[lang]);
       await turnOnMic(page.getByRole('dialog'));
       await page.keyboard.press('Escape');

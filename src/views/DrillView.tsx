@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDrillRunner } from '../components/drill/useDrillRunner';
 import { ReadingStaff } from '../components/drill/ReadingStaff';
@@ -96,6 +96,9 @@ function useCompletedLessons(read: () => string[]): string[] {
 const readOlder = () => readCompletedLessons();
 const readCourse = () => readCourseLessons();
 
+/** On a phone held sideways the way on is under the edge once there is a verdict above it. */
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest' });
+
 export function DrillView() {
   const { t } = useTranslation();
   // A first visit (no drill history) opens on the intro, not a question; any
@@ -181,7 +184,7 @@ export function DrillView() {
   const resetDrillProgress = useDrillStore((s) => s.resetDrillProgress);
   const activeSession = useDrillStore((s) => s.activeSession);
 
-  const { item, presentationKey, phase, result, position, total, again, extra, sessionComplete } = runner;
+  const { item, presentationKey, picked, phase, result, position, total, again, extra, sessionComplete } = runner;
 
   const bank = viewBank();
   // While following, Sprint's topic set is what the session pool reaches.
@@ -198,11 +201,22 @@ export function DrillView() {
     goTo('drill', next ?? '');
     setSubScreen(next);
   };
-  const goToMastery = () => openSub('mastery');
+  const masteryFrom = useRef<SubScreen>(null);
+  const goToMastery = () => {
+    masteryFrom.current = subScreen;
+    openSub('mastery');
+  };
   // The sub-screens' own ways back (Back, "← Mastery", the Sprint's ✕ / Done) are Back to Drill's first screen.
   const closeSub = () => {
     backTo('drill', '');
     setSubScreen(null);
+  };
+  /** Out of Mastery: to the settings it was opened from, else to the question or the results. */
+  const closeMastery = () => {
+    const to = masteryFrom.current === 'settings' ? 'settings' : null;
+    masteryFrom.current = null;
+    backTo('drill', to ?? '');
+    setSubScreen(to);
   };
   useEffect(() => {
     notePlace('drill', subScreen ?? '');
@@ -266,7 +280,7 @@ export function DrillView() {
             onToggleFamily={(family, enabled) =>
               updateSettings({ families: { ...settings.families, [family]: enabled } })
             }
-            onBack={closeSub}
+            onBack={closeMastery}
           />
         ) : subScreen === 'sprint' ? (
           <SprintRunner
@@ -303,6 +317,7 @@ export function DrillView() {
             back={backInside}
             item={item}
             presentationKey={presentationKey}
+            picked={picked}
             phase={phase}
             result={result}
             position={position}
@@ -333,6 +348,7 @@ interface RunningQuestionProps {
   back: boolean;
   item: DrillItem;
   presentationKey: string;
+  picked: string | null;
   phase: 'answering' | 'feedback';
   result: ReturnType<typeof useDrillRunner>['result'];
   /** Zero-based number of the question on screen. */
@@ -352,6 +368,7 @@ function RunningQuestion({
   back,
   item,
   presentationKey,
+  picked,
   phase,
   result,
   position,
@@ -376,6 +393,7 @@ function RunningQuestion({
   return (
     <>
       <QuestionCard
+        shown={presentationKey}
         back={back ? <BackHere /> : undefined}
         stimulus={item.family === 'read' ? <ReadingStaff staff={item.staff} /> : undefined}
         asked={position}
@@ -391,7 +409,7 @@ function RunningQuestion({
             same item shown again right away — gets a fresh input instance:
             resets selection/commit-guard state without a transition effect
             (audit W0-02 / D-4: an id-only key left the spelling inputs locked). */}
-        <DrillInput key={presentationKey} item={item} phase={phase} onAnswer={onAnswer} />
+        <DrillInput key={presentationKey} item={item} phase={phase} onAnswer={onAnswer} picked={picked} />
 
         {phase === 'feedback' && result && (
           <FeedbackStrip
@@ -409,7 +427,7 @@ function RunningQuestion({
         {/* Continue: anything that isn't an auto-advancing correct answer
             holds here. Under the answers, in the thumb zone on a phone. */}
         {phase === 'feedback' && result && !result.correct && (
-          <Button variant="primary" size="lg" block onClick={onAdvance}>
+          <Button ref={intoView} variant="primary" size="lg" block onClick={onAdvance}>
             {t('drill.feedback.continue')}
           </Button>
         )}

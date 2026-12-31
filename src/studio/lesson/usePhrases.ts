@@ -10,16 +10,17 @@ export function usePhrases() {
         beats +
         w(', tap each note', ', bate cada nota', ' y toca cada nota')
       : w('Count to ', 'Conta até ', 'Cuenta hasta ') + beats + w(', then play', ' e toca', ' y toca');
-  /** The same where the line begins between two counts: every count, and then the half of one. `bar`: the counts of a bar. */
+  /** The same where the line begins between two counts, or in the second bar of them: every count, and the one it comes in on. `bar`: the counts of a bar. */
   const between = (counts: number, bar: number, tap?: boolean) => {
     const all = Array.from({ length: Math.ceil(counts) }, (_, i) => (i % bar) + 1).join(' ');
+    const on = counts % 1 ? w('&', 'e', 'y') : (counts % bar) + 1;
     return (
       // Many counts say by themselves that they are to be counted, and the line has to fit a phone.
       (all.length > 7 ? '' : w('Count ', 'Conta ', 'Cuenta ')) +
       all +
-      (tap
-        ? w(', tap on “&”', ', bate no “e”', ', toca en “y”')
-        : w(', play on “&”', ', toca no “e”', ', toca en “y”'))
+      (tap ? w(', tap on “', ', bate no “', ', toca en “') : w(', play on “', ', toca no “', ', toca en “')) +
+      on +
+      '”'
     );
   };
   return {
@@ -37,6 +38,25 @@ export function usePhrases() {
     /** Good enough to go on, and not yet all of it. */
     some: (right: number, all: number) =>
       right + w(' of ', ' de ', ' de ') + all + w(' notes right.', ' notas certas.', ' notas bien.'),
+    /** The right notes, with the beat, and so many of them not on the string that is being learnt. */
+    strays: (many: number) => ({
+      title: w(
+        'Right notes. Now the string',
+        'Notas certas. Agora a corda',
+        'Notas correctas. Ahora la cuerda',
+      ),
+      why:
+        many +
+        (many > 1
+          ? w(' were on another string.', ' estavam noutra corda.', ' estaban en otra cuerda.')
+          : w(' was on another string.', ' estava noutra corda.', ' estaba en otra cuerda.')),
+    }),
+    /** All of them, and some that are not written. */
+    extra: (many: number) =>
+      w(`All of them, and ${many} more.`, `Todas, e mais ${many}.`, `Todas, y ${many} de más.`),
+    /** The right ones, and when: what is said where only the beat went wrong. */
+    timed: (right: number, all: number) =>
+      right + w(' of ', ' de ', ' de ') + all + w(' came in time.', ' a tempo.', ' a tiempo.'),
     meet: w('Meet them', 'Conhece-as', 'Conócelas'),
     name: w('Name it', 'Diz o nome', 'Di el nombre'),
     what: w('What is this note?', 'Que nota é esta?', '¿Qué nota es esta?'),

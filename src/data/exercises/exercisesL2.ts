@@ -134,7 +134,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
     {
       id: 'l2u5m1e1',
       type: 'scale_build',
-      prompt: 'Build the A natural minor scale. Select all 7 notes. This scale uses only white keys.',
+      prompt: 'Build the A natural minor scale. Select all 7 notes. None of them has a sharp or a flat.',
       config: {
         type: 'scale_build',
         root: 'A',

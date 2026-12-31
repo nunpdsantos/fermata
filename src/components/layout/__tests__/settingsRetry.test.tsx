@@ -30,7 +30,7 @@ vi.mock('../SettingsSheet.tsx', async () => {
 
 import { TopBar } from '../TopBar';
 
-const ERROR = 'Settings did not load. Check the connection and try again.';
+const ERROR = 'Settings did not load. Check the connection, then reload the page.';
 const errors = () => useToastStore.getState().toasts.filter((t) => t.message === ERROR).length;
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 
@@ -63,7 +63,7 @@ describe('Settings after a failed download', () => {
     expect(useToastStore.getState().toasts.filter((t) => t.type === 'error')).toHaveLength(1);
   });
 
-  it('each failed open says so once; the next open downloads again and opens Settings', async () => {
+  it('each failed open tries again, and it is said once; the next open downloads again and opens Settings', async () => {
     render(<TopBar />);
     await openSettings();
     await waitFor(() => expect(errors()).toBe(1));
@@ -71,18 +71,17 @@ describe('Settings after a failed download', () => {
     expect(errors()).toBe(1);
     expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull();
 
-    // Still offline: the second open fails again, and says so again.
+    // Still offline: the second open fails again. What was said still stands there.
     await openSettings();
-    await waitFor(() => expect(errors()).toBe(2));
     await flush();
-    expect(errors()).toBe(2);
+    expect(errors()).toBe(1);
     expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull();
 
     // Back online: the next open opens it.
     ctl.fail = false;
     await openSettings();
     expect(await screen.findByRole('dialog', { name: 'Settings' })).toBeTruthy();
-    expect(errors()).toBe(2);
+    expect(errors()).toBe(1);
   });
 
 });

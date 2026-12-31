@@ -9,6 +9,7 @@ import { sung, together } from './pulse';
 import { Shape } from './Shape';
 import { flatsIn, write } from './spelling';
 import type { Tune } from './staff';
+import { useStay } from './stay';
 import { ARROW, useHunt } from './useHunt';
 import { useIntervals } from './useIntervals';
 import { useEight, useOctave } from './useOctave';
@@ -75,7 +76,8 @@ function Once({ again, ...props }: HuntProps & { again: () => void }) {
   const flats = staff && flatsIn(staff);
   const notes = props.notes.map(octave.at);
   const { found, finished, shown, misses, helped, last, go, tap } = useHunt(notes, player, done);
-  const [listened, listen] = useState(!!props.asked);
+  // Gone on with after a reload, it has been heard.
+  const [listened, listen] = useState(!!props.asked || found > 0);
   const { now } = player;
   const at = now.id === 'tune' ? now.at : null;
   const song = finished && whole ? whole : { notes: props.notes, beats };
@@ -114,7 +116,7 @@ function Once({ again, ...props }: HuntProps & { again: () => void }) {
     listen(true);
     sound();
   };
-  const begun = useRef(!props.asked);
+  const begun = useRef(!props.asked || found > 0);
   useEffect(() => {
     if (begun.current) return;
     begun.current = true;
@@ -247,13 +249,15 @@ interface EchoesProps extends StepProps {
 /** A few notes at a time to hear and play back, one round after another. */
 export function Echoes({ rounds, lengths, staves, others, unseen, ask, won, after, ...props }: EchoesProps) {
   const { w } = useWords();
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useStay('rounds ' + JSON.stringify(rounds), 0, rounds.length);
+  // Opened again half-way, it waits to be asked before it sounds.
+  const [first] = useState(round);
   const last = round === rounds.length - 1;
   return (
     <Hunt
       key={round}
       {...props}
-      asked={round > 0}
+      asked={round > first}
       done={() => last && props.done()}
       notes={rounds[round]}
       beats={lengths?.[round]}

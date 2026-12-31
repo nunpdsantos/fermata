@@ -2,15 +2,17 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../../../state/store';
 import type { Note, PitchedNote } from '../../../../core/types/music';
-import { withGlyphs } from '../../../../core/utils/accidentalGlyphs';
+import { useNoteLabel } from '../../../../hooks/useSolfege';
 import { directionSpeller } from '../../../../core/utils/spelling';
 import { Button } from '../../../ui/Button';
 import { accentText } from '../../../../design/tokens/learnColors';
 import { openDockForLesson, foldDockAfterLesson } from '../../../../services/lessonDock';
 import { upwardsFrom } from '../exerciseHelpers';
+import { SHORT_SCREEN_QUERY } from '../../../../state/dock';
 import { setExternalAnswerTarget } from '../../../../services/externalAnswer';
 import { MicSwitch } from '../../../tuner/MicSwitch';
 import { MicLines } from '../../../tuner/MicLines';
+import { useMic } from '../../../../services/microphone/micSwitch';
 
 interface InstrumentInputProps {
   expectedCount: number;
@@ -62,6 +64,12 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
       foldDockAfterLesson();
     };
   }, [setExerciseInputActive]);
+
+  // On a screen as low as a phone held sideways, the verdict and Continue need
+  // the instrument's room once the question is over.
+  useEffect(() => {
+    if (submitted && window.matchMedia?.(SHORT_SCREEN_QUERY).matches) foldDockAfterLesson();
+  }, [submitted]);
 
   // Toggle a pitch class once per NOTE-ON. Diffing against the previous
   // active set means held notes and dyads toggle each note exactly once
@@ -121,29 +129,30 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
   }, []);
 
   // The microphone switch names a heard note as the chips below do.
-  const nameOf = useCallback((midi: number) => withGlyphs(spell(((midi % 12) + 12) % 12)), [spell]);
+  const nameNote = useNoteLabel();
+  const nameOf = useCallback((midi: number) => nameNote(spell(((midi % 12) + 12) % 12)), [spell, nameNote]);
 
+  const micOn = useMic((s) => s.state.kind !== 'off');
+
+  // The same notes checked again would only use up the second try.
+  const now = [...toggledPCs].sort((a, b) => a - b).join();
+  const [checked, setChecked] = useState('');
   const handleCheck = useCallback(() => {
+    setChecked(now);
     onSubmit(toggledPCs);
-  }, [toggledPCs, onSubmit]);
+  }, [toggledPCs, now, onSubmit]);
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      {/* Once the question is over, what was played stands alone under the verdict. */}
+      {!submitted && <div className="flex items-center justify-between">
         <span className="text-xs" style={{ color: 'var(--text-dim)' }}>
           {t('exercise.instrumentSelected', { selected: toggledPCs.size, expected: expectedCount })}
         </span>
         <span className="text-caption flex items-center gap-1.5" style={{ color: 'var(--text-dim)' }}>
           {t('exercise.instrumentToggle')}
         </span>
-      </div>
-
-      {/* Answer by playing a real instrument: the app's one microphone switch
-          (brief U), off until the learner taps it, and what it does here. */}
-      <div className="flex flex-col gap-2 items-start" data-testid="check-mic">
-        <MicSwitch place="check" />
-        <MicLines place="check" here active={!submitted} nameOf={nameOf} />
-      </div>
+      </div>}
 
       <div ref={answerRef} className="space-y-3" data-testid="instrument-answer">
       {/* Toggled notes display */}
@@ -151,7 +160,7 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
       {(!submitted || toggledPCs.size > 0) && (
         <div className="flex flex-wrap gap-1.5 min-h-6">
           {upwardsFrom(toggledPCs, from).map((pc) => {
-            const label = withGlyphs(spell(pc));
+            const label = nameNote(spell(pc));
             return (
               <span
                 key={pc}
@@ -179,12 +188,21 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
           >
             {t('common.clear')}
           </button>
-          <Button variant="primary" onClick={handleCheck} disabled={toggledPCs.size === 0}>
+          <Button variant="primary" onClick={handleCheck} disabled={toggledPCs.size === 0 || now === checked}>
             {t('exercise.checkAnswer')}
           </Button>
         </div>
       )}
       </div>
+
+      {/* Answer by playing a real instrument: the app's one microphone switch
+          (brief U), off until the learner taps it, and what it does here. */}
+      {(!submitted || micOn) && (
+        <div className="flex flex-col gap-2 items-start" data-testid="check-mic">
+          <MicSwitch place="check" />
+          <MicLines place="check" here active={!submitted} nameOf={nameOf} />
+        </div>
+      )}
     </div>
   );
 }

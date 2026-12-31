@@ -46,10 +46,33 @@ function Beside({ player, done }: StepProps) {
         ask
           ? (ask.to > ask.from
               ? w('Go up one step from ', 'Sobe um passo desde o ', 'Sube un paso desde ')
-              : w('Go down one step from ', 'Desce um passo desde o ', 'Baja un paso desde ')) + name(ask.from)
+              : w('Go down one step from ', 'Desce um passo desde o ', 'Baja un paso desde ')) +
+            name(ask.from)
           : w('Now you have five notes', 'Já tens cinco notas', 'Ya tienes cinco notas')
       }
-      copy={slip && ask ? w('That was ', 'Esse era o ', 'Ese era ') + name(last.n) + '.' : null}
+      copy={
+        slip && ask
+          ? w('That was ', 'Esse era o ', 'Ese era ') +
+            name(last.n) +
+            // Stopped at the black key, or the fret, between the two: on the staff it is one step, here it is two.
+            ((last.n - octave.at(ask.from)) * (last.n - octave.at(ask.to)) < 0
+              ? player.piano
+                ? w('. One key further.', '. Uma tecla mais.', '. Una tecla más.')
+                : w('. One fret further.', '. Mais um traste.', '. Un traste más.')
+              : '.')
+          : !found &&
+            (player.piano
+              ? w(
+                  'From line to space: the next white key.',
+                  'Da linha ao espaço: a branca seguinte.',
+                  'De línea a espacio: la blanca siguiente.',
+                )
+              : w(
+                  'From line to space: one or two frets.',
+                  'Da linha ao espaço: um ou dois trastes.',
+                  'De línea a espacio: uno o dos trastes.',
+                ))
+      }
       call={!finished}
       stage={
         <Instrument

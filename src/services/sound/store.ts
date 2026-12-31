@@ -86,6 +86,8 @@ export class Store {
     const first = [...this.set.first];
     const later = [...this.set.releases, ...this.set.recordings].map((r) => r.file);
     await this.hands(first, LIMITS.firstAtOnce, (file) => this.fetched(file).then(() => this.warm(file)));
+    // What came may be no sound at all (`unpack` throws such a file away): one that can be played is enough.
+    for (const file of this.set.first) if (await this.get(file)) break;
     if (sparing()) return;
     this.waiting = later.filter((file) => !this.set.first.includes(file));
     void this.hands(this.waiting, LIMITS.restAtOnce, (file) =>

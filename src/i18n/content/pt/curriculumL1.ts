@@ -30,7 +30,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Já conheces as 12 alturas e como funciona a distância no teclado. A seguir vais aprender como se organiza o tempo na música — figuras rítmicas, pausas e compasso.',
-        tryThisLabel: 'Toca as 12 notas por ordem',
+        tryThisLabel: 'Ouve as 12 notas por ordem e, no fim, C outra vez',
         tryThisPrompt: 'Consegues nomear cada nota antes de a ouvir?',
       },
     },
@@ -82,7 +82,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'O pequeno 8 debaixo da clave',
           explanation: 'A música para guitarra usa a clave de sol com um pequeno 8 por baixo: as notas soam uma oitava abaixo do que está escrito. Um E4 escrito soa como E3. O pequeno 8 muda o registo, não os nomes das notas. Em Explorar, seleciona Guitarra para veres esta clave; o Piano usa a clave de sol simples.',
-          tryThisLabel: 'Abre em Explorar, seleciona Guitarra e compara a clave com a do Piano'
+          tryThisLabel: 'Ouve: escrita de E4 a E5, soa de E3 a E4'
         },
         {
           title: 'Números em círculo indicam cordas',
@@ -95,7 +95,7 @@ const curriculumL1: CurriculumLevelOverlay = {
           instruction: 'Seleciona Guitarra em Explorar. Encontra o pequeno 8 debaixo da clave de sol e explica a diferença entre o E4 escrito e o E3 que soa.'
         },
         {
-          instruction: 'Na tua guitarra ou no braço da guitarra da aplicação (seleciona Guitarra em Explorar), aponta para ① e ⑥. Diz as suas alturas sonoras na afinação padrão e depois encontra ③.'
+          instruction: 'Na tua guitarra ou no braço da guitarra da aplicação (seleciona Guitarra em Explorar), aponta para ① e ⑥. Diz as suas alturas sonoras na afinação padrão e depois encontra ③. O braço da aplicação dá às cordas o nome das notas: os números descobre-los tu.'
         }
       ]
     },
@@ -138,7 +138,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Posições em algarismos romanos',
           explanation: 'Um algarismo romano indica a posição da mão esquerda: I = 1.ª, II = 2.ª, V = 5.ª, VII = 7.ª. Na posição V, o indicador tem como base o traste 5; os outros dedos cobrem normalmente os trastes 6, 7 e 8. Uma posição é um local da mão, não um número de corda nem um acorde. Uma indicação de posição, por si só, não exige uma pestana.',
-          tryThisLabel: 'Mostra na Guitarra e escolhe a posição V'
+          tryThisLabel: 'Mostra na guitarra e escolhe a posição V por baixo do braço'
         },
         {
           title: 'O sinal de pestana',
@@ -148,7 +148,7 @@ const curriculumL1: CurriculumLevelOverlay = {
       ],
       tasks: [
         {
-          instruction: 'Seleciona Guitarra em Explorar e escolhe a posição V no braço da guitarra da aplicação. Localiza o traste 5 e compara o número da posição com os números dos dedos nos pontos.'
+          instruction: 'Em Posições em algarismos romanos, carrega em Mostrar na guitarra e escolhe a posição V por baixo do braço. Localiza o traste 5 e compara o número da posição com os números dos dedos nos pontos.'
         },
         {
           instruction: 'Lê V, CV e ½CV em voz alta. Explica qual das indicações apenas localiza a mão, qual pede uma pestana completa e qual pede uma pestana parcial.'
@@ -175,7 +175,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Clave de Sol e clave de Fá',
           explanation:
-            'A clave, no início da pauta, diz que nota corresponde a cada linha e a cada espaço. A clave de sol (𝄞) indica o sol (G) acima do dó central (C) — é usada para instrumentos mais agudos e para a mão direita no piano. A clave de fá (𝄢) indica o fá (F) abaixo do dó central — é usada para instrumentos mais graves e para a mão esquerda no piano. Sem a clave, não sabes que nota corresponde a cada linha ou espaço. A guitarra usa a clave de sol com um pequeno 8 por baixo: soa uma oitava abaixo do que está escrito. A unidade opcional Notação de Guitarra explica esta convenção.',
+            'A clave, no início da pauta, diz que nota corresponde a cada linha e a cada espaço. A clave de sol (𝄞) enrola-se na segunda linha a contar de baixo e faz dela o sol (G) acima do dó central (C). Conta a partir daí, uma letra por cada linha ou espaço: para cima, A, B e C; para baixo, F, E, D e, numa pequena linha só sua por baixo da pauta, o dó central. Usa-se para instrumentos mais agudos e para a mão direita no piano. A clave de fá (𝄢) tem os seus dois pontos à volta da quarta linha e faz dela o fá (F) abaixo do dó central: conta a partir daí da mesma maneira. Usa-se para instrumentos mais graves e para a mão esquerda no piano. Sem a clave, não sabes que nota corresponde a cada linha ou espaço. A guitarra usa a clave de sol com um pequeno 8 por baixo: soa uma oitava abaixo do que está escrito. A unidade opcional Notação de Guitarra explica esta convenção.',
           tryThisLabel: 'De dó (C) a dó (C), na clave de sol e na clave de fá',
         },
       ],
@@ -205,13 +205,13 @@ const curriculumL1: CurriculumLevelOverlay = {
           title: 'Linhas suplementares',
           explanation:
             'Quando as notas ultrapassam a pauta de cinco linhas, acrescentam-se pequenas linhas horizontais chamadas linhas suplementares. O C central, por exemplo, está numa linha suplementar abaixo da pauta de clave de sol ou numa linha suplementar acima da pauta de clave de fá. As linhas suplementares estendem a pauta temporariamente — aparecem apenas onde são necessárias.',
-          tryThisLabel: 'Vê o C central no piano',
+          tryThisLabel: 'Vê o C central',
         },
         {
           title: 'A pauta dupla',
           explanation:
             'A música para piano usa a pauta dupla — uma pauta de clave de sol em cima e uma pauta de clave de fá em baixo, unidas à esquerda por uma chaveta e uma linha. O C central fica entre elas, mas não há uma linha permanente para ele: escreve-se numa pequena linha suplementar só sua, logo abaixo da pauta de clave de sol ou logo acima da pauta de clave de fá, onde a nota for necessária. A mão direita lê tipicamente a clave de sol; a esquerda lê a clave de fá. Juntas, cobrem a maior parte da extensão do piano. É por isso que os pianistas aprendem ambas as claves desde o início.',
-          tryThisLabel: 'Explora o C em todo o teclado',
+          tryThisLabel: 'Ouve as notas subirem da pauta de clave de fá para a de clave de sol: o C central escreve-se nas duas',
         },
       ],
       tasks: [
@@ -626,7 +626,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'As cordas soltas da guitarra',
           explanation: 'Numa guitarra com a afinação habitual, as seis cordas tocadas soltas chamam-se, da mais grossa para a mais fina: E, A, D, G, B e E. A corda mais grossa e a mais fina são ambas E, a duas oitavas de distância.',
-          tryThisLabel: 'Ouve as sete letras a partir de E: E, F, G, A, B, C, D e de novo E',
+          tryThisLabel: 'Ouve as seis cordas, da mais grossa para a mais fina: E, A, D, G, B e E',
         },
         {
           title: 'A letra seguinte',

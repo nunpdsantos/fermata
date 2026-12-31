@@ -13,8 +13,8 @@
  * retirement are never touched by it. It is transient — not in backups — and
  * expires sensibly: after 24 hours, or when the content under the saved ids
  * changed (W4a's exercise identity, taken from the ENGLISH item, so a PT/ES
- * wording fix keeps the run), or in another content language (the saved
- * answers are in the old one's words); an expired or malformed save is
+ * wording fix keeps the run, and so does another language: `inOther`); an
+ * expired or malformed save is
  * simply dropped. Scores themselves are recorded in the progress store as each
  * question is answered — this only lets the run itself continue.
  *
@@ -55,6 +55,13 @@ export interface RunItem {
 }
 
 /** Everything the focused check needs to continue exactly where it was. */
+/** A wrong first try; `at` is its place among a question's own choices, the same in every language (added in release 54). */
+export interface Tried {
+  value: string;
+  words: string;
+  at?: number;
+}
+
 export interface RunSnapshot {
   /** Exercise ids in the order they are asked. */
   order: string[];
@@ -65,7 +72,7 @@ export interface RunSnapshot {
   /** Pitch classes currently selected on a build question. */
   selectedNotes: number[];
   /** Wrong first tries of the current question (struck through). */
-  tried: { value: string; words: string }[];
+  tried: Tried[];
   /** The current question's first miss, in words ('' for a build answer), or null. */
   missed: string | null;
   /** The current question is over (its verdict is showing). */
@@ -105,6 +112,8 @@ export interface SavedCheck {
 
 interface LearnSessionState {
   screen: SavedScreen | null;
+  /** The last lesson that was open, also once it was left for the library, which offers it again (added in release 54). */
+  last: SavedScreen | null;
   check: SavedCheck | null;
   setScreen: (screen: SavedScreen | null) => void;
   setSection: (section: string) => void;
@@ -131,7 +140,7 @@ export function isValidRun(v: unknown, finished = false): v is RunSnapshot {
   if (!Array.isArray(v.scores) || !v.scores.every(isScore) || v.scores.length > v.order.length) return false;
   if (!Array.isArray(v.items) || !v.items.every((i) => isObj(i) && isStr(i.id) && isStrArr(i.answers) && isScore(i.score) && isStr(i.answer))) return false;
   if (v.attempt !== 1 && v.attempt !== 2) return false;
-  if (!Array.isArray(v.tried) || !v.tried.every((x) => isObj(x) && isStr(x.value) && isStr(x.words))) return false;
+  if (!Array.isArray(v.tried) || !v.tried.every((x) => isObj(x) && isStr(x.value) && isStr(x.words) && (x.at === undefined || Number.isInteger(x.at)))) return false;
   if (!(v.missed === null || isStr(v.missed))) return false;
   const f = v.final;
   if (!(f === null || (isObj(f) && isScore(f.score) && typeof f.correct === 'boolean' && isStr(f.explanation) && isStr(f.expected)))) return false;
@@ -169,7 +178,8 @@ export function isValidLearnSession(v: unknown): v is { screen: SavedScreen | nu
   return isObj(v) && (v.screen === null || v.screen === undefined || isScreen(v.screen)) && (v.check === null || v.check === undefined || isCheck(v.check));
 }
 
-const EMPTY = { screen: null, check: null };
+const EMPTY = { screen: null, last: null, check: null };
+const lessonOnly = (v: unknown): SavedScreen | null => (isScreen(v) && v.type === 'module' ? v : null);
 
 /**
  * Two tabs, one saved place (A1): a tab whose check moved on saves its place
@@ -180,34 +190,41 @@ const EMPTY = { screen: null, check: null };
  * (another lesson, another run), saved since by another tab, it stays.
  */
 type Slot = { moduleId?: unknown; type?: unknown; run?: { order?: unknown } } | null | undefined;
-type Saved = { screen?: Slot; check?: Slot } | undefined;
+type Saved = { screen?: Slot; last?: unknown; check?: Slot } | undefined;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 /** This tab emptied the slot, and the save holds another tab's different one. */
 const other = (b: Slot, m: Slot, t: Slot) => !m && !!t && !same([b?.moduleId, b?.type, b?.run?.order], [t.moduleId, t.type, t.run?.order]);
 export function learnSessionMerge(base: unknown, mine: unknown, theirs: unknown): unknown {
   const [b, m, t] = [base, mine, theirs] as Saved[];
   if (!same(b?.check, m?.check) && !other(b?.check, m?.check, t?.check)) return m;
-  return { screen: same(b?.screen, m?.screen) || other(b?.screen, m?.screen, t?.screen) ? t?.screen ?? null : m?.screen ?? null, check: t?.check ?? null };
+  const [mineLast, theirLast] = [lessonOnly(m?.last), lessonOnly(t?.last)];
+  const last = (theirLast?.at ?? 0) >= (mineLast?.at ?? 0) ? theirLast : mineLast;
+  const screen = same(b?.screen, m?.screen) || other(b?.screen, m?.screen, t?.screen) ? t?.screen ?? null : m?.screen ?? null;
+  return { screen, ...(last && { last }), check: t?.check ?? null };
 }
 
 export const useLearnSessionStore = create<LearnSessionState>()(
   persist(
     (set) => ({
       ...EMPTY,
-      setScreen: (screen) => set({ screen }),
-      setSection: (section) => set((s) => (s.screen && s.screen.section !== section ? { screen: { ...s.screen, section, at: Date.now() } } : s)),
+      setScreen: (screen) => set(screen?.type === 'module' ? { screen, last: screen } : { screen }),
+      setSection: (section) => set((s) => {
+        if (!s.screen || s.screen.section === section) return s;
+        const screen = { ...s.screen, section, at: Date.now() };
+        return screen.type === 'module' ? { screen, last: screen } : { screen };
+      }),
       setCheck: (check) => set({ check }),
     }),
     {
       name: LEARN_SESSION_KEY,
       version: LEARN_SESSION_VERSION,
       storage: createJSONStorage(() => tabSafeStorage(LEARN_SESSION_KEY, (): TabStore => useLearnSessionStore, learnSessionMerge, isValidLearnSession)),
-      partialize: (s) => ({ screen: s.screen, check: s.check }),
+      partialize: (s) => ({ screen: s.screen, ...(s.last && { last: s.last }), check: s.check }),
       // No older format exists; anything from another version starts empty.
       migrate: (persisted, version) => (version === LEARN_SESSION_VERSION && isValidLearnSession(persisted) ? persisted : EMPTY) as LearnSessionState,
       merge: (persisted, current) => {
         if (!isValidLearnSession(persisted)) return { ...current, ...EMPTY };
-        return { ...current, screen: persisted.screen ?? null, check: persisted.check ?? null };
+        return { ...current, screen: persisted.screen ?? null, last: lessonOnly((persisted as { last?: unknown }).last), check: persisted.check ?? null };
       },
     },
   ),
@@ -242,7 +259,7 @@ export function identitiesOf(exercises: readonly ExerciseDefinition[]): Record<s
 }
 
 /** The labels a question's options carry as their values (multiple choice; ear chord / scale / progression). */
-function labelledChoices(ex: ExerciseDefinition): { label: string; correct: boolean }[] | null {
+export function labelledChoices(ex: ExerciseDefinition): { label: string; correct: boolean }[] | null {
   const c = ex.config;
   if (c.type === 'multiple_choice') return c.choices;
   if (c.type === 'ear_training' && c.mode !== 'melody' && c.choices) return c.choices;
@@ -254,7 +271,9 @@ function labelledChoices(ex: ExerciseDefinition): { label: string; correct: bool
  * questions an option's value is its label in the run's language: a wording
  * fix can leave a saved value naming no option, or another one. So a tried
  * value counts only while it is, word for word, an option that is still
- * wrong. Otherwise that question cannot be paired with certainty:
+ * wrong; or, where its place among the choices was saved, while the choice
+ * there is still wrong (the run goes on in another language, and the miss with
+ * it). Otherwise that question cannot be paired with certainty:
  *  - its verdict showing: the verdict stays (the score is recorded and the
  *    exercise is the same), the unpaired option is simply not struck through;
  *  - mid-retry: the question starts again from its first try — no score was
@@ -267,12 +286,28 @@ export function pairTriedOptions(run: RunSnapshot, current: ExerciseDefinition):
   if (!choices || run.tried.length === 0) return run;
   const wrong = new Set(choices.filter((c) => !c.correct).map((c) => c.label));
   if (run.tried.every((x) => wrong.has(x.value))) return run;
+  const there = run.tried.map((x) => {
+    const now = x.at === undefined || wrong.has(x.value) ? undefined : choices[x.at];
+    return now && !now.correct ? { ...x, value: now.label, ...(!run.final && { words: now.label }) } : x;
+  });
+  if (there.every((x) => wrong.has(x.value))) {
+    return { ...run, tried: there, missed: run.missed && !run.final ? there[there.length - 1].words : run.missed };
+  }
   if (run.final) return { ...run, tried: run.tried.map((x) => (wrong.has(x.value) ? x : { ...x, value: '' })) };
   return { ...run, attempt: 1, tried: [], missed: null, selectedNotes: [] };
 }
 
 /**
- * Can this saved check continue? Fresh, same language, and every saved id
+ * A run gone on with in another language: what each question's answer is, in the
+ * new one. What the learner said stays as it was read, in the language of then.
+ */
+function inOther(run: RunSnapshot, list: readonly ExerciseDefinition[]): RunSnapshot {
+  const now = new Map(list.map((ex) => [ex.id, labelledChoices(ex)?.find((c) => c.correct)?.label]));
+  return { ...run, items: run.items.map((i) => ({ ...i, answer: now.get(i.id) ?? i.answer })) };
+}
+
+/**
+ * Can this saved check continue? Fresh, and every saved id
  * still names the same exercise (W4a identity of the English item — a PT/ES
  * wording fix keeps it; a save from before the identities were written is
  * judged as it was then, by the served fingerprints). Pure: the run's
@@ -287,7 +322,7 @@ export function resumableCheck(check: SavedCheck | null, moduleId: string, exerc
     : check.fingerprints[ex.id] === exerciseFingerprint(ex)));
   const cfg = ordered[check.run.index]?.config;
   const validSelection = cfg && (cfg.type === 'chord_build' || cfg.type === 'scale_build' || check.run.selectedNotes.length === 0);
-  if (!validSelection || !isFresh(check.at, now) || check.lang !== lang || !unchanged || ordered.length === 0) return null;
+  if (!validSelection || !isFresh(check.at, now) || (check.lang !== lang && !check.identities) || !unchanged || ordered.length === 0) return null;
   return ordered as ExerciseDefinition[];
 }
 
@@ -312,7 +347,8 @@ export function restorableCheck(moduleId: string, exercises: readonly ExerciseDe
     ...onScreen,
     fingerprints: fingerprintsOf(list),
     identities: identitiesOf(list),
-    run: pairTriedOptions(check.run, list[check.run.index]),
+    lang: check.lang === lang ? check.lang : lang,
+    run: pairTriedOptions(check.lang === lang ? check.run : inOther(check.run, list), list[check.run.index]),
   };
   store.setCheck(restored);
   return { check: restored, ordered: list };

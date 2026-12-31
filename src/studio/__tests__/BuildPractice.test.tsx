@@ -36,11 +36,15 @@ import {
   strum,
   up,
 } from './helpers/lessonDriver';
+import { drawAgain } from '../practice/seeds';
 
 const STEPS = Object.keys(BUILT) as BuildStep[];
 /** What is drawn at random is drawn from this. */
 let seed = 0.5;
-const drawn = (step: BuildStep) => Object.entries(BUILT[step](seeded(seed * 2 ** 32)));
+const drawn = (step: BuildStep) => {
+  drawAgain();
+  return Object.entries(BUILT[step](seeded(seed * 2 ** 32)));
+};
 const open = async (step: BuildStep, screens = 0, skip = /^(Next|Done)/) => {
   act(() => openPractice(`build.${step}`));
   render(<BuildPractice step={step} />);

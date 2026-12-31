@@ -36,6 +36,7 @@ import {
 } from './makeBuilt';
 import type { Screens } from './Practice';
 import type { BuildStep } from './skills';
+import { seedOf } from './seeds';
 
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** As the chords of a major key are numbered: small letters for the minor ones, and a ring for the diminished one. */
@@ -57,7 +58,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
   const inside = useInside();
   const cadence = useCadences();
   const octave = useOctave(player);
-  const [made] = useState(() => BUILT[step](seeded(Math.random() * 2 ** 32)));
+  const [made] = useState(() => BUILT[step](seeded(seedOf('build.' + step))));
 
   const at = (n: number, flats: readonly number[] = []) => noteName(spell(n, flats));
   const no = w('No, ', 'Não, ', 'No, ');
@@ -341,7 +342,11 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             {...props}
             label={say.find}
             cards={x.cards.map(({ scale, whole, notes, flats, right }): Card => {
-              const it = at(whole[right], scale.flats);
+              // The two by name: it is not the note one tapped that is spoken of.
+              const it =
+                at(notes[right], flats) +
+                w(' should be ', ' devia ser ', ' debería ser ') +
+                at(whole[right], scale.flats);
               return {
                 ask:
                   w('Tap what is not in ', 'Carrega na que não é de ', 'Pulsa la que no es de ') +
@@ -349,8 +354,8 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
                 notes: write({ notes, flats }),
                 shown: lettered(whole, scale.flats),
                 right,
-                yes: w('Yes, it should be ', 'Sim, devia ser ', 'Sí, debería ser ') + it,
-                no: w('No, this should be ', 'Não, esta devia ser ', 'No, esta debería ser ') + it,
+                yes: say.yes + it,
+                no: no + it,
                 span: scale.span,
               };
             })}
@@ -511,6 +516,11 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
           <Quiz
             {...props}
             label={w('Key signatures', 'Armações de clave', 'Armaduras')}
+            copy={w(
+              'Half steps only from 3 to 4 and from 7 to 8.',
+              'Meios-tons só de 3 para 4 e de 7 para 8.',
+              'Semitonos solo de 3 a 4 y de 7 a 8.',
+            )}
             cards={x.cards.map(({ signature, from }): Card => {
               const { notes, flats, span } = scaleOn(majorHome(signature), 'major');
               return {

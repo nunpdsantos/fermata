@@ -1,5 +1,13 @@
 import { COURSE, FOR_PLAYERS, gradeOf, LEVELS, type Lesson, type Said, type SongId } from './course';
-import { PRACTICES, SKILLS, skillOf, type Grade, type PracticeId, type SkillId } from '../practice/skills';
+import {
+  PRACTICES,
+  READY,
+  SKILLS,
+  skillOf,
+  type Grade,
+  type PracticeId,
+  type SkillId,
+} from '../practice/skills';
 import type { Way } from '../lesson/duet';
 import { DUETS } from './duets';
 import { SONGS } from './tunes';
@@ -11,15 +19,17 @@ import { SONGS } from './tunes';
  */
 export type Found =
   | { kind: 'lesson'; lesson: Lesson; name: Said; grade?: Grade }
-  | { kind: 'practice'; id: PracticeId; name: Said; guitar?: Said; grade: Grade; skill?: SkillId }
+  /** `on`: it is only there on the other instrument, which opening it takes up. */
+  | { kind: 'practice'; id: PracticeId; name: Said; guitar?: Said; grade: Grade; skill?: SkillId; on?: Way }
   | { kind: 'skill'; id: SkillId; name: Said }
   /** `of`: a piece for two hands, written for that instrument alone. */
   | { kind: 'song'; id: SongId; name: Said; grade: Grade; of?: Way }
   | {
       kind: 'room';
-      id: 'drills' | 'level' | 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list';
+      id: 'home' | 'explore' | 'drills' | 'level' | 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list';
       name: Said;
-    };
+    }
+  | { kind: 'level'; id: Grade; name: Said };
 
 /** Words nobody would find in a name, but would type. */
 const LESSON_WORDS: Record<string, string> = {
@@ -88,6 +98,8 @@ const LESSON_WORDS: Record<string, string> = {
   whole: 'minuet minueto bach petzold',
   key: 'chords guitar g em c d progression acordes guitarra progressao progresion',
 };
+const IMPROVISE =
+  'improvise improvisar improvisation improvisacao improvisacion call response pergunta resposta pregunta respuesta';
 const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'read.bass': 'left hand mao esquerda mano izquierda clave',
   'read.keys': 'key signature armacao armadura',
@@ -106,7 +118,14 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'rhythm.eighths': 'quaver quavers',
   'rhythm.rests': 'silence',
   'rhythm.three': '3/4 waltz valsa vals',
-  'hand.own': 'microphone midi cable tuner tune microfone cabo afinador afinar microfono cable afinador',
+  'hand.own':
+    'microphone midi cable tuner tune microfone cabo afinador afinar microfono cable afinador my own meu minha mi instrument instrumento connect ligar conectar',
+  'hand.fingers': 'finger number numbers numero numeros dedo dedos',
+  'hand.plan':
+    'practice practise plan study plano estudo estudar pratica praticar treino ensaio estudio estudiar practica practicar ensayo routine rotina rutina',
+  'hand.quiet': 'legato staccato articulation articulaçao articulacion',
+  'hand.pedal': 'sustain damper sustentaçao resonancia',
+  'hand.alberti': 'alberti bass baixo bajo',
   'rhythm.small': '3/8 eighth colcheia corchea',
   'rhythm.dot': 'dot crotchet ponto puntillo',
   'rhythm.sixteenths': 'semiquaver semiquavers',
@@ -119,11 +138,11 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'rhythm.beat': 'time signature compasso compas',
   'rhythm.bars': 'time signature compasso compas',
   'ear.mood': 'chord acorde acordes chords happy sad alegre triste',
-  'ear.answer': 'improvise improvisar compose compor componer invent',
-  'ear.reply': 'improvise improvisar compose compor componer',
-  'ear.sad': 'improvise improvisar minor',
-  'ear.licks': 'improvise improvisar pentatonic blues solo',
-  'ear.modal': 'improvise improvisar mode modo',
+  'ear.answer': IMPROVISE + ' compose compor componer invent',
+  'ear.reply': IMPROVISE + ' compose compor componer',
+  'ear.sad': IMPROVISE + ' minor',
+  'ear.licks': IMPROVISE + ' pentatonic blues solo',
+  'ear.modal': IMPROVISE + ' mode modo',
   'ear.write': 'dictation ditado dictado',
   'ear.dictation': 'dictation ditado dictado',
   'ear.voices': 'dictation ditado dictado',
@@ -135,6 +154,17 @@ const PRACTICE_WORDS: Partial<Record<PracticeId, string>> = {
   'ear.scales': 'major minor modes maior menor mayor modos',
   'sing.minor': 'minor menor',
 };
+/** What is another exercise on the guitar has other words there. */
+const GUITAR_WORDS: Partial<Record<PracticeId, string>> = {
+  'hand.own': PRACTICE_WORDS['hand.own'],
+  'hand.fingers': 'finger names pluck p i m a nomes dedilhar nombres pulsar',
+  'hand.turns': 'finger number numbers numero numeros dedo dedos',
+  'hand.quiet': 'staccato damp mute muting rest abafar silencio pausa',
+  'hand.loud': 'stroke apoio apoyo apoyando tirando',
+  'hand.pedal': 'barre bar pestana cejilla',
+  'hand.alberti': 'hammer on pull off slur legato ligado ascendente descendente',
+  'hand.leap': 'shift position',
+};
 const SKILL_WORDS: Record<SkillId, string> = {
   read: 'read reading sheet music notes sight ler leitura notas partitura leer lectura',
   rhythm: 'rhythm values lengths clap tap figuras ritmo duraçoes bater duraciones palmas',
@@ -142,13 +172,15 @@ const SKILL_WORDS: Record<SkillId, string> = {
   sing: 'sing solfege sight singing voice cantar canto solfejo voz solfeo do re mi',
   build:
     'chord chords scale scales theory build harmony acorde escala tom tonalidade teoria construir harmonia tono tonalidad armonia',
-  hand: 'hands fingers fingering technique posture thumb arpeggio tremolo barre pedal maos dedos dedilhaçao digitaçao tecnica postura polegar arpejo tremulo pestana manos digitacion pulgar arpegio cejilla postura',
+  hand: 'hands fingers fingering technique posture maos dedos dedilhaçao digitaçao tecnica postura manos digitacion number numbers numero numeros dedo dedos',
 };
 const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] = [
+  ['home', ['Home', 'Início', 'Inicio'], 'today plan day daily hoje plano dia hoy'],
+  ['explore', ['Explore', 'Explorar', 'Explorar'], 'explore instrument free livre libre instrumento'],
   [
     'songs',
     ['Songs', 'Canções', 'Canciones'],
-    'song tunes pieces music musica musicas cançao cancao melodias pecas cancion piezas repertorio',
+    'song tunes pieces music musica musicas cançao cancao melodias pecas cancion piezas repertorio list lista next you seguinte proxima siguiente concert concerto concierto recital',
   ],
   [
     'drills',
@@ -158,7 +190,7 @@ const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] =
   [
     'level',
     ['Find my level', 'Encontrar o meu nível', 'Encontrar mi nivel'],
-    'level placement already grade nivel grau grado ya',
+    'level placement test already play grade nivel grau grado teste prueba ja ya toco',
   ],
   [
     'band',
@@ -175,7 +207,11 @@ const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] =
     ['Quiz', 'Quiz', 'Quiz'],
     'questions test exam drill perguntas teste exame treino preguntas examen prueba',
   ],
-  ['theory', ['Theory', 'Teoria', 'Teoría'], 'theory lessons read teoria harmonia armonia'],
+  [
+    'theory',
+    ['Theory', 'Teoria', 'Teoría'],
+    'theory lesson lessons read aula aulas teoria harmonia leccion lecciones armonia',
+  ],
   [
     'list',
     ['List of lessons', 'Lista de aulas', 'Lista de lecciones'],
@@ -199,14 +235,13 @@ const SMALL = new Set(
   ),
 );
 
-type Entry = { found: Found; names: string[]; words: string[] };
+type Entry = { found: Found; names: string[]; words: string[]; guitar?: Pick<Entry, 'names' | 'words'> };
 const plain = (name: Said) => name.map((n) => fold(n.replace(/[{}]/g, '')));
-const entry = (found: Found, words: string): Entry => ({
-  found,
-  names: plain(found.name),
+const called = (name: Said, words: string) => ({
+  names: plain(name),
   // "A linha do baixo" is not about the note Dó: a small word counts only where it is written as a name.
   words: [
-    ...found.name.flatMap((n) =>
+    ...name.flatMap((n) =>
       n
         .replace(/[{}]/g, '')
         .split(/\s+/)
@@ -216,10 +251,22 @@ const entry = (found: Found, words: string): Entry => ({
     ...wordsOf(words),
   ],
 });
+/** An exercise that is another one on the guitar is found there by that name, and not by it at the piano. */
+const entry = (found: Found, words: string): Entry => ({
+  found,
+  ...called(found.name, words),
+  ...('guitar' in found && found.guitar && { guitar: called(found.guitar, GUITAR_WORDS[found.id] ?? words) }),
+});
 const said = (name: string | Said): Said => (typeof name === 'string' ? [name, name, name] : name);
 
 const ENTRIES: readonly Entry[] = [
   ...ROOMS.map(([id, name, words]) => entry({ kind: 'room', id, name }, words)),
+  ...READY.map((grade) =>
+    entry(
+      { kind: 'level', id: grade, name: [`Grade ${grade}`, `Grau ${grade}`, `Grado ${grade}`] },
+      'level nivel',
+    ),
+  ),
   ...SKILLS.map(({ id, name }) => entry({ kind: 'skill', id, name }, SKILL_WORDS[id])),
   ...COURSE.map((lesson) =>
     entry(
@@ -233,8 +280,6 @@ const ENTRIES: readonly Entry[] = [
     return entry(
       { kind: 'practice', id, name, guitar, grade, skill: skill?.id },
       (PRACTICE_WORDS[id] ?? '') +
-        ' ' +
-        (guitar?.join(' ') ?? '') +
         ' ' +
         (skill?.name.join(' ') ?? 'review test exam revisao teste exame repaso examen'),
     );
@@ -257,8 +302,18 @@ const ENTRIES: readonly Entry[] = [
  * than half: "ler notas no piano" is about reading, though no lesson says all three.
  */
 export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found[] {
-  const typed = fold(query).trim();
-  const all = wordsOf(query);
+  const here = findOn(query, most, way);
+  if (here.length) return here;
+  // Only the other instrument has it: said, and opened there.
+  const on = way === 'piano' ? 'guitar' : 'piano';
+  return findOn(query, most, on).flatMap((f) => (f.kind === 'practice' && f.guitar ? [{ ...f, on }] : []));
+}
+function findOn(query: string, most: number, way: Way): Found[] {
+  // "Mi piano" is what the app calls "Tu piano", and no note of the scale.
+  const typed = fold(query)
+    .trim()
+    .replace(/^mi (?=(piano|guitarra|instrumento)$)/, 'tu ');
+  const all = wordsOf(typed);
   const asked = all.filter((x) => !SMALL.has(x));
   const words = asked.length ? asked : all;
   if (!words.length) return [];
@@ -266,7 +321,9 @@ export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found
     have.some((h) =>
       word.length < 3 ? h === word : h.startsWith(word) || (h.length > 4 && word.startsWith(h)),
     );
-  const mine = ENTRIES.filter(({ found }) => !('of' in found) || found.of === way);
+  const mine = ENTRIES.filter(({ found }) => !('of' in found) || found.of === way).map((e) =>
+    way === 'guitar' && e.guitar ? { ...e, ...e.guitar } : e,
+  );
   const has = mine.map((e) => words.filter((x) => met(e.words, x)).length);
   const best = Math.max(...has);
   if (best <= words.length / 2) return [];
@@ -285,4 +342,45 @@ export function findInCourse(query: string, most = 6, way: Way = 'piano'): Found
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
     .slice(0, most)
     .map(({ e }) => e.found);
+}
+
+/** How many letters are wrong, left out, too many, or the other way round. */
+function apart(a: string, b: string): number {
+  const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    rows[i] = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1];
+      const turned = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
+      rows[i][j] = Math.min(
+        rows[i - 1][j] + 1,
+        rows[i][j - 1] + 1,
+        rows[i - 1][j - 1] + (same ? 0 : 1),
+        turned ? rows[i - 2][j - 2] + 1 : Infinity,
+      );
+    }
+  }
+  return rows[a.length][b.length];
+}
+/**
+ * What was meant, where nothing has what was typed: "chrods", "ritimo",
+ * "Betoven". Each word of four letters or more becomes the nearest one there
+ * is, a letter away, or two in a long one. None, where no word changes.
+ */
+export function nearestTo(query: string, more: readonly string[] = []): string | null {
+  const known = [...new Set([...ENTRIES.flatMap((e) => [...e.words, ...(e.guitar?.words ?? [])]), ...more])];
+  let changed = false;
+  const words = wordsOf(query).map((word) => {
+    if (word.length < 4 || known.some((k) => k.startsWith(word))) return word;
+    const far = word.length < 6 ? 1 : 2;
+    const [best] = known
+      .filter((k) => k.length > 3 && Math.abs(k.length - word.length) <= far)
+      .map((k) => ({ k, by: apart(word, k) }))
+      .filter(({ by }) => by <= far)
+      .sort((a, b) => a.by - b.by);
+    if (!best) return word;
+    changed = true;
+    return best.k;
+  });
+  return changed ? words.join(' ') : null;
 }

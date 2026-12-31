@@ -1,4 +1,6 @@
 import { useAppStore } from '../state/store';
+import { openFirst } from '../state/appHistory';
+import { useLearnSessionStore } from '../state/learnSessionStore';
 import { setStudio, showTopic, useStudio, type Subject } from './session';
 import { interpret } from './music';
 import type { Chord, Note, ScaleType } from '../core/types/music';
@@ -14,6 +16,7 @@ import { isLooping, stopLoop } from '../components/explore/progression/loopContr
 import { cancelScheduledAudio } from '../core/services/audio';
 import { MODULE_INDEX } from '../data/moduleIndex';
 import { getPitchClass } from '../core/constants/notes';
+import { homeOf } from '../utils/queryExecutorChords';
 import { buildChord } from '../core/constants/chords';
 import { DEFAULT_BEATS, DEFAULT_BPM } from '../state/progressionSave';
 
@@ -32,18 +35,20 @@ export function selectScale(root: Note, scale: ScaleType) {
   setStudio({ panel: null, range: null });
 }
 export const EXAMPLE = { chords: ['C', 'G', 'Am', 'F'], beats: DEFAULT_BEATS, bpm: DEFAULT_BPM };
+/** The example progression, in the key that is on: Studio's own, which gives way to the learner's. */
+export function startSong() {
+  const { selectedKey, selectedScale, setProgression } = useAppStore.getState();
+  const diatonic = keyChords(panelKeyFor(selectedKey, selectedScale).key);
+  const chords = [0, 4, 5, 3].map((i) => symbolFor(diatonic[i].chord));
+  if (!chords.every((x): x is string => !!x)) return;
+  setProgression({ ...EXAMPLE, chords });
+  setStudio({ made: chords.join(' ') });
+}
 /** One of Explore's subjects, ready to be looked at: with no progression yet, one in the key on screen. */
 export function openSubject(topic: Subject) {
-  const { selectedKey, selectedScale, progression, setProgression } = useAppStore.getState();
+  const { selectedKey, selectedScale, progression } = useAppStore.getState();
   const { key } = panelKeyFor(selectedKey, selectedScale);
-  if (topic === 'progressions' && !progression) {
-    const diatonic = keyChords(key);
-    const chords = [0, 4, 5, 3].map((i) => symbolFor(diatonic[i].chord));
-    if (chords.every((x): x is string => !!x)) {
-      setProgression({ ...EXAMPLE, chords });
-      setStudio({ made: chords.join(' ') });
-    }
-  }
+  if (topic === 'progressions' && !progression) startSong();
   if (topic === 'keys' && !['major', 'natural_minor'].includes(selectedScale))
     selectScale(key.root, key.mode === 'minor' ? 'natural_minor' : 'major');
   showTopic(topic);
@@ -54,6 +59,12 @@ export function launchLesson(id: string) {
     setStudio({ panel: null });
     useAppStore.getState().openLearnTarget({ moduleId: m.id, levelId: m.level, unitId: m.unitId });
   }
+}
+/** The theory lessons by their own name: the list of them, which offers the one that was open (LevelsOverview.tsx). */
+export function openLibrary() {
+  if (useAppStore.getState().view === 'learn') return openFirst('learn');
+  useLearnSessionStore.getState().setScreen(null);
+  useAppStore.getState().setView('learn');
 }
 export const compareMinor = (c: Chord) => buildChord(c.root, c.quality === 'minor' ? 'major' : 'minor');
 export const cleanChord = (c: Chord) =>
@@ -72,10 +83,15 @@ function edited(prev: readonly string[], next: readonly string[]) {
 /**
  * The key a list of chords is read in: the one on screen while it holds every
  * chord, else the likeliest key that does. G D Em C is in G major, whatever
- * was being explored before. Null: leave the key as it is.
+ * was being explored before. One that begins and ends on the chord of the key
+ * on screen is at home in it, a chord from outside or not: G F C G in G major.
+ * Null: leave the key as it is.
  */
 export function keyOfSong(symbols: readonly string[], root: Note, scale: ScaleType) {
   const now = panelKeyFor(root, scale).key;
+  const home = homeOf('chords: ' + symbols.join(' '));
+  if (home && home.minor === (now.mode === 'minor') && getPitchClass(home.root) === getPitchClass(now.root))
+    return null;
   const [best, ...rest] = findKeys(readChords(symbols));
   if (!best || best.outsideIndexes.length) return null;
   const current = [best, ...rest].find(
@@ -106,22 +122,6 @@ export function receiveSelection() {
     ) {
       cancelScheduledAudio();
       setStudio({ range: null, variant: 0 });
-    }
-    if (s.quickSearchOpen || prev.quickSearchOpen) {
-      if (s.selectedChord && s.selectedChord !== prev.selectedChord) {
-        const symbol = symbolFor(interpret(s.selectedChord, s.chordInversion).actual);
-        setStudio({
-          topic: 'chords',
-          path: 'explore',
-          panel: null,
-          range: null,
-          variant: 0,
-          tools: true,
-          ...(symbol ? { symbol } : {}),
-        });
-      } else if (s.selectedKey !== prev.selectedKey || s.selectedScale !== prev.selectedScale) {
-        setStudio({ topic: 'scales', path: 'explore', panel: null, range: null, tools: true });
-      }
     }
     if (
       s.selectedChord &&

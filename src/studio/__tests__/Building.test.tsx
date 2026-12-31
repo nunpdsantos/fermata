@@ -159,7 +159,7 @@ describe('The fifth of the fifth', () => {
     expect(heading()).toBe('✓Three fifths, down to home');
     cleanup();
     open('secondary', 'hand');
-    expect(copy()).toBe('C · F · D7 · G7 · C');
+    expect(copy()).toBe('C · F · D7 · G7 · C. Two notes of each.');
     await press(...toPress(SLEIGH.once.piano.tune, 48));
     expect(heading()).toBe('✓Four chords, one hand');
     cleanup();
@@ -193,7 +193,7 @@ describe('Five and seven', () => {
   it('are tapped and played', async () => {
     open('odd', 'tap');
     await perform('Start', B.ODD_TAPS[0], PACES[0]);
-    expect([allRight(), heading()]).toEqual([true, '✓3 + 2!']);
+    expect([allRight(), heading()]).toEqual([true, '✓3 + 2']);
     cleanup();
     open('odd', 'play');
     await press(...toPress(B.LIMPING_TUNE));

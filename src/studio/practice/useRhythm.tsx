@@ -27,6 +27,7 @@ import {
 import type { Screens } from './Practice';
 import type { RhythmStep } from './skills';
 import { TwoHands } from './TwoHands';
+import { seedOf } from './seeds';
 
 /** Seconds to a beat, for rhythms with four notes in one, slower after each miss. */
 const SLOW = [60 / 60, 60 / 50, 60 / 42];
@@ -52,7 +53,7 @@ export function useRhythm(step: RhythmStep, player: Player): Screens {
   const say = usePhrases();
   const { which, hear, written } = useRhythms(player);
   const [made] = useState(() => {
-    const rnd = seeded(Math.random() * 2 ** 32);
+    const rnd = seeded(seedOf('rhythm.' + step));
     const none = { hands: [], values: [], gaps: [], pairs: [], metered: [], orders: [] };
     if (forHands(step)) return { ...none, hands: twoHands(rnd, 3, step), taps: taps(step, rnd) };
     if (isChanging(step))

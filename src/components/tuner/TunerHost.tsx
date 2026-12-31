@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '../../state/toastStore.ts';
+import { sayNotLoaded } from '../../state/notLoaded.ts';
 import { closeTuner, useTunerRequest } from './tunerRequest.ts';
 
 /**
@@ -27,7 +27,7 @@ function TunerUnavailable() {
     if (said.current) return;
     said.current = true;
     useTunerRequest.setState({ open: false, failed: true });
-    toast(t('tunerEntry.loadError'), 'error');
+    sayNotLoaded(t('tunerEntry.loadError'));
   }, [t]);
   return null;
 }

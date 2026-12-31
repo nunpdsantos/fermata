@@ -15,7 +15,7 @@ const overlay: ExerciseLevelOverlay = {
   l9u30m1e1: {
     prompt:
       'Escucha esta altura e identifícala.',
-    hint: 'El C central (C4) es el punto de referencia central en el piano — áncoralo en tu oído.',
+    hint: 'Las dos notas tienen la misma altura: has oído dos veces el C central (C4). Es una buena nota para reconocer de oído.',
     nudge: 'Compárala con la altura de referencia que oíste primero: ¿es más aguda, más grave o exactamente la misma nota? Canta la referencia y después la nota, y escucha si hay algún paso entre ellas.',
   },
   l9u30m1e2: {
@@ -262,15 +262,15 @@ const overlay: ExerciseLevelOverlay = {
     prompt:
       'Escucha esta tríada e identifica su cualidad.',
     choices: ['Mayor', 'Menor', 'Disminuida', 'Aumentada'],
-    hint: 'Disminuida = dos 3.as menores apiladas. El tritono entre fundamental y 5.ª crea su cualidad tensa e inestable.',
-    nudge: 'Escucha el intervalo exterior, de la fundamental a la 5.ª: ¿es una 5.ª justa, o un semitono más estrecha o más amplia? Después comprueba las dos 3.as apiladas: ¿4 o 3 semitonos cada una?',
+    hint: 'Disminuida = dos 3.ªs menores apiladas. El tritono entre fundamental y 5.ª crea su cualidad tensa e inestable.',
+    nudge: 'Escucha el intervalo exterior, de la fundamental a la 5.ª: ¿es una 5.ª justa, o un semitono más estrecha o más amplia? Después comprueba las dos 3.ªs apiladas: ¿4 o 3 semitonos cada una?',
   },
   l9u31m4e2: {
     prompt:
       'Escucha esta tríada e identifica su cualidad.',
     choices: ['Mayor', 'Menor', 'Disminuida', 'Aumentada'],
-    hint: 'Aumentada = dos 3.as mayores apiladas. La estructura simétrica le da una cualidad etérea y sin resolución.',
-    nudge: 'Apila las dos 3.as que oyes, de abajo arriba: ¿miden 4 + 3, 3 + 4, 3 + 3 o 4 + 4 semitonos? La 5.ª exterior también ayuda: ¿es justa, o un semitono más estrecha o más amplia?',
+    hint: 'Aumentada = dos 3.ªs mayores apiladas. La estructura simétrica le da una cualidad etérea y sin resolución.',
+    nudge: 'Apila las dos 3.ªs que oyes, de abajo arriba: ¿miden 4 + 3, 3 + 4, 3 + 3 o 4 + 4 semitonos? La 5.ª exterior también ayuda: ¿es justa, o un semitono más estrecha o más amplia?',
   },
   l9u31m4e3: {
     prompt: '¿Qué intervalos componen una tríada disminuida?',
@@ -280,7 +280,7 @@ const overlay: ExerciseLevelOverlay = {
       'Fundamental + 3.ª menor + 5.ª justa',
       'Fundamental + 3.ª mayor + 5.ª justa',
     ],
-    hint: 'Disminuida = 3.ª menor (3 semitonos) + 5.ª disminuida (6 semitonos). Dos 3.as menores apiladas producen el tritono entre fundamental y 5.ª.',
+    hint: 'Disminuida = 3.ª menor (3 semitonos) + 5.ª disminuida (6 semitonos). Dos 3.ªs menores apiladas producen el tritono entre fundamental y 5.ª.',
   },
   l9u31m4e4: {
     prompt: '¿Cómo describirías el sonido de una tríada aumentada?',

@@ -22,6 +22,12 @@ describe('a song opens in the key its chords belong to', () => {
     expect(name('Am F C G')).toBeNull();
     expect(name('Am F C G', { natural: 'A', accidental: '' }, 'natural_minor')).toBeNull();
   });
+  it('keeps the key whose chord the song begins and ends on, with a chord from outside in it', () => {
+    const G: Note = { natural: 'G', accidental: '' };
+    expect(name('G F C G', G)).toBeNull();
+    expect(name('G F C G', { natural: 'D', accidental: '' })).toBe('C major');
+    expect(name('G F C G', G, 'natural_minor')).toBe('C major');
+  });
   it('keeps the key when no key holds every chord', () => {
     expect(name('C E7 F Fm')).toBeNull();
   });

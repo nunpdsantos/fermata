@@ -21,7 +21,7 @@ const overlay: ExerciseLevelOverlay = {
       'F B E A D G C',
     ],
     hint: 'Recuerda: los sostenidos se acumulan en este orden fijo: F-C-G-D-A-E-B.',
-    nudge: 'Cada nuevo sostenido está una 5.ª justa por encima del anterior. Empieza por el único sostenido de la armadura de clave de G mayor y sigue subiendo por 5.as.',
+    nudge: 'Cada nuevo sostenido está una 5.ª justa por encima del anterior. Empieza por el único sostenido de la armadura de clave de G mayor y sigue subiendo por 5.ªs.',
   },
   l2u4m1e2: {
     prompt: '¿Cuál es el orden de los bemoles tal como aparecen en las armaduras de clave?',
@@ -92,7 +92,7 @@ const overlay: ExerciseLevelOverlay = {
   // ---- l2u5m1: Menor Natural ----
 
   l2u5m1e1: {
-    prompt: 'Construye la escala de A menor natural. Selecciona las 7 notas. Esta escala usa solo teclas blancas.',
+    prompt: 'Construye la escala de A menor natural. Selecciona las 7 notas. Ninguna tiene sostenido ni bemol.',
     hint: 'La escala de A menor natural: A, B, C, D, E, F, G. El patrón de intervalos es T-S-T-T-S-T-T. Sin sostenidos ni bemoles.',
   },
   l2u5m1e2: {
@@ -289,7 +289,7 @@ const overlay: ExerciseLevelOverlay = {
       'Aparece de la tónica a los grados 2, 3, 6 y 7 de una escala mayor',
       'Tiene formas mayores y menores, como las terceras y sextas',
     ],
-    hint: 'Los unísonos, 4.as, 5.as y octavas son intervalos «justos». A diferencia de las 2.as, 3.as, 6.as y 7.as que tienen pares mayor/menor, los intervalos justos tienen solo una forma básica.',
+    hint: 'Los unísonos, 4.ªs, 5.ªs y octavas son intervalos «justos». A diferencia de las 2.ªs, 3.ªs, 6.ªs y 7.ªs que tienen pares mayor/menor, los intervalos justos tienen solo una forma básica.',
   },
   l2u7m1e_ear1: {
     prompt: 'Escucha este intervalo e identifícalo.',
@@ -344,7 +344,7 @@ const overlay: ExerciseLevelOverlay = {
   },
   l2u7m3e2: {
     prompt: 'Construye una tríada de B disminuida. Selecciona las 3 notas: fundamental, 3.ª menor y 5.ª disminuida.',
-    hint: 'B disminuida = B, D, F. Fundamental (B) + 3.ª menor (D, 3 semitonos por encima) + 5.ª disminuida (F, 6 semitonos por encima de la fundamental). Ambos intervalos son 3.as menores apiladas.',
+    hint: 'B disminuida = B, D, F. Fundamental (B) + 3.ª menor (D, 3 semitonos por encima) + 5.ª disminuida (F, 6 semitonos por encima de la fundamental). Ambos intervalos son 3.ªs menores apiladas.',
   },
   l2u7m3e3: {
     prompt: '¿Qué notas componen una tríada aumentada construida sobre C?',
@@ -354,18 +354,18 @@ const overlay: ExerciseLevelOverlay = {
       'C, E, G — fundamental, 3.ª mayor, 5.ª justa',
       'C, Eb, Gb — fundamental, 3.ª menor, 5.ª disminuida',
     ],
-    hint: 'Una tríada aumentada apila dos 3.as mayores: C a E (4 semitonos) y E a G# (4 semitonos). La 5.ª es elevada (aumentada) con respecto a la tríada mayor.',
+    hint: 'Una tríada aumentada apila dos 3.ªs mayores: C a E (4 semitonos) y E a G# (4 semitonos). La 5.ª es elevada (aumentada) con respecto a la tríada mayor.',
   },
   l2u7m3e4: {
     prompt: '¿Qué tipo de tríada tiene un tritono entre la fundamental y la 5.ª?',
     choices: [
-      'Disminuida — dos 3.as menores superpuestas',
+      'Disminuida — dos 3.ªs menores superpuestas',
       'Menor — una 3.ª menor bajo una 3.ª mayor',
       'Mayor — una 3.ª mayor bajo una 3.ª menor',
-      'Aumentada — dos 3.as mayores superpuestas',
+      'Aumentada — dos 3.ªs mayores superpuestas',
     ],
-    hint: 'Un tritono tiene 6 semitonos. Dos 3.as menores (3 + 3) suman exactamente 6, así que solo la tríada disminuida tiene un tritono de la fundamental a la 5.ª. Las tríadas mayor y menor suman 7 (una 5.ª justa); la aumentada suma 8 (una 5.ª aumentada).',
-    nudge: 'Un tritono tiene 6 semitonos. Para cada tipo de tríada, suma los semitonos de sus dos 3.as (3.ª mayor = 4, 3.ª menor = 3) y busca la combinación que da 6.',
+    hint: 'Un tritono tiene 6 semitonos. Dos 3.ªs menores (3 + 3) suman exactamente 6, así que solo la tríada disminuida tiene un tritono de la fundamental a la 5.ª. Las tríadas mayor y menor suman 7 (una 5.ª justa); la aumentada suma 8 (una 5.ª aumentada).',
+    nudge: 'Un tritono tiene 6 semitonos. Para cada tipo de tríada, suma los semitonos de sus dos 3.ªs (3.ª mayor = 4, 3.ª menor = 3) y busca la combinación que da 6.',
   },
 
   // ---- l2u7m4: Inversiones/Bajo Cifrado ----
@@ -412,7 +412,7 @@ const overlay: ExerciseLevelOverlay = {
       'Aumentada',
     ],
     hint: 'Las tríadas diatónicas en la escala mayor son: I(M) ii(m) iii(m) IV(M) V(M) vi(m) vii°(dim). Los números romanos en minúscula indican cualidad menor. El acorde iii es menor.',
-    nudge: 'Constrúyelo en C mayor: superpón 3.as sobre E usando solo teclas blancas y cuenta los semitonos desde la fundamental hasta la 3.ª y hasta la 5.ª. El número romano en minúscula también es una pista.',
+    nudge: 'Constrúyelo en C mayor: superpón 3.ªs sobre E usando solo teclas blancas y cuenta los semitonos desde la fundamental hasta la 3.ª y hasta la 5.ª. El número romano en minúscula también es una pista.',
   },
   l2u7m5e2: {
     prompt: 'En una tonalidad mayor, ¿cuál es la cualidad del acorde vii° (construido sobre el 7.º grado)?',

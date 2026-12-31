@@ -47,6 +47,21 @@ describe('the piece a grade ends with', () => {
     expect(screen.getByText('With the beat, it is your concert.')).toBeTruthy();
     expect(useFront.getState().concerts).toEqual({});
   });
+  it('says which lesson a song still needs before it can be the one', () => {
+    const done = Object.fromEntries(lessonsIn(2).map((l) => [l.open, { step: 0, runs: 1, done: true }]));
+    useLesson.setState({ open: null, at: { ...unplayed(), ...done } });
+    useFront.setState({
+      level: 1,
+      shelf: 2,
+      steps: Object.fromEntries(PRACTICES.filter((s) => s.grade <= 2).map((s) => [s.id, 1])),
+    });
+    render(<Songs />);
+    expect(heading()).toBe('Choose a concert piece');
+    const row = () => document.querySelector('[data-song="birthday"] small')?.textContent ?? '';
+    expect(row()).toContain('Lesson: Four to a beat');
+    act(() => useLesson.setState(({ at }) => ({ at: { ...at, gallop: { step: 0, runs: 1, done: true } } })));
+    expect(row()).not.toContain('Lesson:');
+  });
   it('stays the one it was, whatever is played after it', async () => {
     const { performed } = await import('../front/front');
     performed('buns');

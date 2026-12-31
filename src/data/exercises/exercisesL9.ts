@@ -23,7 +23,7 @@ const exercises: Record<string, ExerciseDefinition[]> = {
         accidental: '',
         octave: 4,
       },
-      hint: 'Middle C (C4) is the central reference point on the piano — anchor it in your ear.',
+      hint: 'Both notes are at the same height: you heard middle C (C4) twice. It is a good note to know by ear.',
       nudge: 'Compare it with the reference pitch played first: is it higher, lower, or exactly the same note? Sing the reference, then the note, and listen for any step between them.',
     },
     {

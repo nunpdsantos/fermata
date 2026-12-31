@@ -4,7 +4,8 @@ import { AnimatePresence, m } from 'framer-motion';
 import {setStudio,showTopic} from '../../studio/session';
 import { useAppStore } from '../../state/store.ts';
 import { useBackLayer } from '../../state/appHistory';
-import { getResults, searchNames, withCourse, type SearchResultType } from './quickSearchResults.ts';
+import { takeTyped, typeAhead, typedSoFar } from './typedAhead.ts';
+import { getResults, searchNames, TOOL_WORDS, withCourse, type SearchResultType } from './quickSearchResults.ts';
 import { toContentLanguage } from '../drill/drillText';
 import { useLocalizedModuleIndex } from '../../hooks/useLocalizedModuleIndex.ts';
 import { useLearnerProfile } from '../../state/learnerProfile.ts';
@@ -73,7 +74,12 @@ export function QuickSearch() {
   const { t } = useTranslation();
   const quickSearchOpen = useAppStore((s) => s.quickSearchOpen);
   const setQuickSearchOpen = useAppStore((s) => s.setQuickSearchOpen);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(typedSoFar);
+  // Taken once it is on the screen: a render that comes to nothing takes no letters with it.
+  useEffect(() => {
+    const typed = takeTyped();
+    setQuery((q) => (typed.startsWith(q) ? typed : q));
+  }, []);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -104,19 +110,23 @@ export function QuickSearch() {
   // as C7 first in PT / ES or with Dó-Ré-Mi on (A3).
   const names = useMemo(() => searchNames(language, showSolfege), [language, showSolfege]);
   // The course's own lessons, exercises and songs come first; fetched as search opens (offline, without them).
-  const [course, setCourse] = useState<{ rows: typeof import('../../studio/front/found').courseRows } | null>(null);
+  const [course, setCourse] = useState<{ rows: typeof import('../../studio/front/found').courseRows; nearest: typeof import('../../studio/front/found').nearestTo } | null>(null);
   useEffect(() => {
     if (!quickSearchOpen || course) return;
     let gone = false;
-    import('../../studio/front/found').then(({ courseRows }) => { if (!gone) setCourse({ rows: courseRows }); }, () => {});
+    import('../../studio/front/found').then(({ courseRows, nearestTo }) => { if (!gone) setCourse({ rows: courseRows, nearest: nearestTo }); }, () => {});
     return () => { gone = true; };
   }, [quickSearchOpen, course]);
   const lang = toContentLanguage(language);
   const w = (en: string, pt: string, es: string) => (lang === 'pt' ? pt : lang === 'es' ? es : en);
   const theory = w('Theory', 'Teoria', 'Teoría');
-  const results = useMemo(() => {
-    const found = getResults(query, localizedIndex, learnerProfile, names);
-    return withCourse(query, course?.rows(query, lang) ?? [], found, theory);
+  const { results, meant } = useMemo(() => {
+    const look = (what: string) => withCourse(what, course?.rows(what, lang) ?? [], getResults(what, localizedIndex, learnerProfile, names), theory);
+    const results = look(query);
+    // Nothing has it as it was typed: perhaps it was meant for a word with a letter changed ("chrods", "ritimo").
+    const near = results.length || !query.trim() ? null : course?.nearest(query, TOOL_WORDS);
+    const other = near ? look(near) : [];
+    return other.length ? { results: other, meant: near } : { results, meant: null };
   }, [query, localizedIndex, learnerProfile, names, course, lang, theory]);
 
   // Reset selection when results change
@@ -194,6 +204,11 @@ export function QuickSearch() {
       }
       if (e.key === 'Escape' && open) {
         closeDialog();
+      }
+      // Typed before the box has the focus: into the box all the same.
+      if (open && !dialogRef.current?.contains(document.activeElement) && typeAhead(e)) {
+        const typed = takeTyped();
+        setQuery((q) => q + typed);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -377,6 +392,11 @@ export function QuickSearch() {
                   </svg>
                 </button>
               </div>
+              {meant && (
+                <p className="px-4 pt-2 text-caption" style={{ color: 'var(--text-muted)' }}>
+                  {w('Shown for “', 'Mostro “', 'Muestro “')}{meant}”
+                </p>
+              )}
               {expanded && (
                 <div ref={listRef} id={listId} role="listbox" aria-label={label} className="relative max-h-64 overflow-y-auto">
                   {results.map((r, i) => (
@@ -393,7 +413,9 @@ export function QuickSearch() {
                       style={{
                         backgroundColor: i === active ? 'var(--card-hover)' : 'transparent',
                       }}
-                      onMouseEnter={() => {
+                      // Moved, and not only lying where the list has appeared: until then Enter opens the first.
+                      onMouseMove={(e) => {
+                        if (i === selectedIdx || (e.movementX === 0 && e.movementY === 0)) return;
                         revealRef.current = null;
                         setSelectedIdx(i);
                       }}

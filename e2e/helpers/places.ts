@@ -17,6 +17,14 @@ export async function goTo(page: Page, place: Place) {
   }
   await page.getByTestId('app-menu').locator('button').first().click();
   await page.getByRole('menuitem', { name: IN_MENU[place] }).click();
+  // Opened a moment after the press: a Back sent before that would leave the app.
+  await expect(page.locator(PANEL[place])).toBeVisible();
+}
+
+/** Back into the theory lesson that was left: the library offers it again, first of all. */
+export async function goOnReading(page: Page) {
+  await goTo(page, 'learn');
+  await page.getByTestId('continue-learning').click();
 }
 
 /** That this is the place on screen. */

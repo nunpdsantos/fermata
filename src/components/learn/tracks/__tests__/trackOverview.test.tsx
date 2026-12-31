@@ -9,13 +9,14 @@ import { render, screen, cleanup, fireEvent, within } from '@testing-library/rea
 
 vi.mock('framer-motion', async () => {
   const React = await import('react');
-  const proxy = new Proxy({}, {
-    get: (_t: unknown, tag: string) => (props: Record<string, unknown>) => {
-      const clean: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(props)) if (k === 'children' || !/^(while|initial|animate|exit|transition|layout|variants|drag)/.test(k)) clean[k] = v;
-      return React.createElement(tag, clean);
-    },
-  });
+  const make = (tag: string) => (props: Record<string, unknown>) => {
+    const clean: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(props)) if (k === 'children' || !/^(while|initial|animate|exit|transition|layout|variants|drag)/.test(k)) clean[k] = v;
+    return React.createElement(tag, clean);
+  };
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, tag: string) => made.get(tag) ?? made.set(tag, make(tag)).get(tag) });
   return { m: proxy, motion: proxy, AnimatePresence: (p: { children: React.ReactNode }) => p.children };
 });
 const loads = vi.hoisted(() => ({ levels: [] as string[] }));

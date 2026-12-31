@@ -28,6 +28,8 @@ export interface ChromaticStripProps {
   inKeyPitchClasses?: Set<number>;
   /** Caller maps a pitch class (0-11) → diatonic scale degree (1-7) or undefined. */
   pitchClassToDegree?: (pc: number) => number | undefined;
+  /** The key's own note there: named with its degree where the block writes the pitch another way (A𝄫 is the key's G). */
+  keyNoteAt?: (pc: number) => Note | undefined;
   /** Pitch class for each step — for in-key check. */
   pitchClassAtStep?: (step: number) => number;
   /**
@@ -58,6 +60,7 @@ export function ChromaticStrip({
   onToggleStep,
   inKeyPitchClasses,
   pitchClassToDegree,
+  keyNoteAt,
   pitchClassAtStep,
   intervalAtStep,
   keyboard = true,
@@ -101,12 +104,15 @@ export function ChromaticStrip({
         const inKey = inKeyPitchClasses && pc !== undefined ? inKeyPitchClasses.has(pc) : false;
         const degree = inKey && pitchClassToDegree && pc !== undefined ? pitchClassToDegree(pc) : undefined;
 
+        const inTheKey = degree && pc !== undefined ? keyNoteAt?.(pc) : undefined;
+        const other = inTheKey && noteToString(inTheKey) !== noteLabel ? inTheKey : undefined;
+
         const stateLabel = isRoot
           ? t('chordBuilder.strip.root', { note: noteLabel })
           : [
               t('chordBuilder.strip.step', { interval: intervalLabel, note: noteLabel }),
               isActive ? t('chordBuilder.strip.selected') : null,
-              degree ? t('chordBuilder.strip.degree', { n: degree }) : null,
+              degree ? `${other ? `${noteToString(other)}, ` : ''}${t('chordBuilder.strip.degree', { n: degree })}` : null,
             ].filter(Boolean).join(', ');
 
         // Two orthogonal visual channels:

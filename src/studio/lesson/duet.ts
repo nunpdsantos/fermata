@@ -181,7 +181,19 @@ const joined = (lines: readonly Duet[]): Duet => ({
     };
   }),
 });
-const beginnings = (part: Part) => starts(part.events.map((e) => e.beats));
+/** The same lines as they are played in it: what goes on from the line before is held there, and not struck again. */
+export function linesIn(lines: readonly Duet[]): readonly Duet[] {
+  if (lines.length < 2) return lines;
+  const whole = wholeOf(lines);
+  return lines.map((line, i) => ({
+    ...line,
+    parts: line.parts.map((part, p) => {
+      const from = lines.slice(0, i).reduce((sum, l) => sum + l.parts[p].events.length, 0);
+      return { ...part, events: whole.parts[p].events.slice(from, from + part.events.length) };
+    }),
+  }));
+}
+export const beginnings = (part: Part) => starts(part.events.map((e) => e.beats));
 
 /**
  * As it is written, part by part: a sign where neither the key signature nor
@@ -312,11 +324,14 @@ export function soundingOf({ parts }: Duet): { at: number; n: number; until: num
   return [...all.values()].sort((a, b) => a.at - b.at || a.n - b.n);
 }
 
-/** A left hand that has to leave its bass while it still sounds, to reach what stands more than a tenth above it. */
-export function needsPedal(duet: Duet): boolean {
+/** The beats on which the left hand plays a bass it has to leave while it still sounds, to reach what stands more than a tenth above it. */
+export function pedalled(duet: Duet): readonly number[] {
   const left = soundingOf({ ...duet, parts: duet.parts.filter((p) => p.hand === 'left') });
-  return left.some((a) => left.some((b) => b.n - a.n > 16 && b.at < a.until && b.until > a.at));
+  return left
+    .filter((a) => left.some((b) => b.n - a.n > 16 && b.at < a.until && b.until > a.at))
+    .map((a) => a.at);
 }
+export const needsPedal = (duet: Duet) => pedalled(duet).length > 0;
 /** How it sounds from one beat to another, each hand as loud as said; `at` is the beat, for the first note of each. */
 export function heardFrom(
   { parts }: Duet,

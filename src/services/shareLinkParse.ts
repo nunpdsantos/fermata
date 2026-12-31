@@ -14,6 +14,7 @@
  *   prog   → each comma-separated symbol read as `chord` is (invalid ones
  *            left out), at most 16 (wave 2)
  *   bpm    → a whole number 50–200 (only with `prog`)
+ *   beats  → 4 or 2 (only with `prog`)
  *   capo   → a whole number 0–9
  *   inv    → a whole number 1 … the chord's notes − 1, only beside a valid
  *            chord (audit A6); 0, absent or anything else: root position
@@ -24,8 +25,9 @@ import { SCALE_GROUPS } from '../components/navigation/keyChoice.ts';
 import { MODULE_INDEX } from '../data/moduleIndex.ts';
 import type { LearnDeepLink, InstrumentType, LessonPart } from '../state/storeTypes.ts';
 import { MAX_PROG_LENGTH, MAX_SHARE_VALUE_LENGTH, type RawShareParams } from '../state/shareParams.ts';
-import { MAX_PROGRESSION_CHORDS, isTempo } from '../state/progressionSave.ts';
+import { MAX_PROGRESSION_CHORDS, isBeats, isTempo, type BeatsPerChord } from '../state/progressionSave.ts';
 import { MAX_CAPO_FRET } from '../state/capo.ts';
+import { GUITAR_TUNINGS } from '../core/constants/guitarTunings.ts';
 
 /** What a link asks for, every part valid. */
 export interface ShareTarget {
@@ -40,8 +42,12 @@ export interface ShareTarget {
   prog?: string[];
   /** Its tempo (only with `prog`). */
   bpm?: number;
+  /** Beats to each of its chords (only with `prog`). */
+  beats?: BeatsPerChord;
   /** The guitar capo fret, 0–9. */
   capo?: number;
+  /** The guitar's tuning, an id of `GUITAR_TUNINGS` (only with `prog`). */
+  tuning?: string;
   /** The chord's inversion, 1 … notes − 1 (only with `chord`). */
   inversion?: number;
 }
@@ -203,6 +209,9 @@ export function parseShareLink(
     out.prog = prog;
     const bpm = parseShareBpm(raw.bpm);
     if (bpm !== null) out.bpm = bpm;
+    const beats = wholeNumber(raw.beats, 0, 9);
+    if (isBeats(beats)) out.beats = beats;
+    if (GUITAR_TUNINGS.some((g) => g.id === raw.tuning)) out.tuning = raw.tuning;
   }
   const capo = parseShareCapo(raw.capo);
   if (capo !== null) out.capo = capo;

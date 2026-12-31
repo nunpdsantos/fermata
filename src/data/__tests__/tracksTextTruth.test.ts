@@ -19,6 +19,7 @@
  *     lists the notes the engine builds (EN, PT, ES).
  * Each reader is shown to fire on a planted wrong sentence.
  */
+import { demonstrationSchedule } from '../../core/utils/demonstration';
 import { describe, it, expect } from 'vitest';
 import { L1_UNITS } from '../../core/constants/curriculumL1';
 import { buildChord } from '../../core/constants/chords';
@@ -237,10 +238,10 @@ describe('"Start with sound" says what it plays (EN, PT, ES)', () => {
     let lists = 0;
     for (const mod of sound.modules) {
       mod.concepts.forEach((c, i) => {
-        const picture = tryThisPicture(c.tryThisQuery, C);
+        const picture = tryThisPicture(c.tryThisQuery, C, { demo: c.demo });
         expect(picture.kind, `${mod.id} c${i}: ${c.tryThisQuery}`).not.toBe('none');
-        if (picture.kind !== 'scale' && picture.kind !== 'chord') return;
-        const played = names(picture.notes);
+        if (picture.kind !== 'scale' && picture.kind !== 'chord' && picture.kind !== 'demo') return;
+        const played = names(picture.kind === 'demo' ? demonstrationSchedule(picture.demo).map((s) => s.note) : picture.notes);
         for (const [lang, label] of [['en', c.tryThisLabel], ['pt', OVERLAYS.pt.modules[mod.id]?.concepts[i]?.tryThisLabel], ['es', OVERLAYS.es.modules[mod.id]?.concepts[i]?.tryThisLabel]] as const) {
           expect(label, `${lang} ${mod.id} c${i}`).toBeTruthy();
           for (const run of label!.matchAll(RUN)) {

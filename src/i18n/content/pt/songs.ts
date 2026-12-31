@@ -19,8 +19,8 @@ const overlay: SongOverlay = {
   // ---- L1U1: Notação e Altura ----
 
   'l1u1m1': [
-    'Escrita predominantemente na clave de sol, o que a torna numa peça clássica de iniciação à leitura na pauta.',
     'Utiliza movimento por graus conjuntos num registo estreito — ideal para praticar a leitura de notas na clave de sol.',
+    'A melodia escreve-se na clave de sol. É para mais tarde: o início toca-se no Grau 4.',
   ],
   'l1u1m2': [
     'A mão esquerda aventura-se frequentemente pelas linhas suplementares abaixo da clave de fá, demonstrando a extensão do registo na pauta dupla.',

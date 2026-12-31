@@ -13,6 +13,7 @@ import {
   judgeDuet,
   leadOf,
   lengthOf,
+  linesIn,
   momentsOf,
   pressesOf,
   reachOf,
@@ -21,6 +22,7 @@ import {
   type HandRead,
   type Hand,
   type Tap,
+  pedalled,
 } from './duet';
 import { placed, withOpens } from './highLow';
 import type { Look } from './layOut';
@@ -31,6 +33,7 @@ import { later } from './chords';
 import { Sheet } from './Sheet';
 import { spelled } from './spelling';
 import { PACES } from './staff';
+import { usePlayedAlone, useStay } from './stay';
 import { keyAt, stringsFor } from './strings';
 import { useHandNames } from './useHandNames';
 import { useHelp } from './useHelp';
@@ -330,9 +333,12 @@ export function ReadHands({
   wonCopy,
   slow = 1,
   copy,
+  name,
   tip,
   alone,
 }: PieceProps & {
+  /** What it is called: it stays on the screen while it is played. */
+  name?: ReactNode;
   hands: readonly Hand[];
   guided?: boolean;
   /** The switch for that, instead of the help (reading.tsx). */
@@ -345,10 +351,13 @@ export function ReadHands({
   const place = usePlace(player, whole);
   const called = useNames(place.flats);
   const say = useSlip(place.flats);
+  const phrases = usePhrases();
   const help = useHelp(place, {
     notes: whole.grand ? [0] : [0, 12],
     clef: whole.grand ? 'grand' : undefined,
   });
+  /** Played on end: a note held from one line into the next is written so in both. */
+  const written = useMemo(() => linesIn(lines), [lines]);
   const presses = pressesOf(whole, hands);
   const moments = momentsOf(presses);
   /** The two never sound at the same moment. */
@@ -359,7 +368,11 @@ export function ReadHands({
   const mark = useContext(Bookmark);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((s, l) => s + lengthOf(l.parts[0].events), 0));
   // Left half-way, it goes on from the line it was left in.
-  const [found, setFound] = useState(() => (mark.from < moments.length ? mark.from : 0));
+  const [found, setFound] = useStay(
+    'hands ' + JSON.stringify([hands, moments.map((m) => [m.at, m.notes])]),
+    mark.from < moments.length ? mark.from : 0,
+    moments.length,
+  );
   /** Of the moment to play now, what has been pressed already. */
   const [got, setGot] = useState<readonly number[]>([]);
   const [misses, setMisses] = useState(0);
@@ -374,7 +387,8 @@ export function ReadHands({
   const line = begins.filter((b) => b <= here).length - 1;
   const other = hands.length > 1 ? undefined : BOTH.find((h) => !hands.includes(h));
   const eight = !player.piano;
-  const shown = !!moment && (guided || (misses > 2 && !alone));
+  /** While it is heard nothing is asked for: what lights up then is what sounds. */
+  const shown = hearing === null && !!moment && (guided || (misses > 2 && !alone));
   function tap(n: number) {
     if (!moment) return player.stop();
     const its = n - place.low;
@@ -382,13 +396,14 @@ export function ReadHands({
     if (!left.includes(its)) {
       player.stop();
       // As in one line (reading.tsx): `Page` tells of the first miss in a row.
-      if (misses && alone) slipped();
+      if (wrong !== null && (alone || n !== wrong)) slipped();
       setWrong(n);
       return setMisses(misses + 1);
     }
     setWrong(null);
-    setMisses(0);
+    // The help that found one note of a pair stays for the other.
     if (left.length > 1) return setGot([...got, its]);
+    setMisses(0);
     setGot([]);
     setFound(found + 1);
     const next = moments[found + 1];
@@ -403,6 +418,11 @@ export function ReadHands({
     else player.stop();
     if (found + 1 === moments.length) done();
   }
+  /** A new bass on a held pedal: the one before would sound on under it. */
+  const pedal = useMemo(
+    () => (player.piano && hands.includes('left') ? pedalled(whole).slice(1) : []),
+    [player.piano, hands, whole],
+  );
   const near =
     wrong === null || !left.length
       ? undefined
@@ -417,32 +437,43 @@ export function ReadHands({
   return (
     <Page
       label={`${label} · ${found} / ${moments.length}`}
-      verdict={finished ? 'right' : wrong !== null ? 'wrong' : undefined}
+      verdict={finished ? 'right' : wrong !== null && hearing === null ? 'wrong' : undefined}
       title={
         finished
           ? won
-          : wrong !== null || !found || got.length
-            ? got.length
-              ? left.length > 1
-                ? w('Now the others', 'Agora as outras', 'Ahora las otras')
-                : w('Now the other one', 'Agora a outra', 'Ahora la otra')
-              : guided
-                ? w('Tap what is green', 'Toca o que está verde', 'Toca lo que está verde')
-                : hands.length > 1
-                  ? inTurn
-                    ? w('Take turns', 'Uma de cada vez', 'Una cada vez')
-                    : player.piano
-                      ? w('Both together', 'As duas juntas', 'Las dos juntas')
-                      : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
-                  : names[hands[0]]
-            : w('And the next', 'E a seguinte', 'Y la siguiente')
+          : hearing !== null
+            ? phrases.follow
+            : wrong !== null || !found || got.length
+              ? got.length
+                ? left.length > 1
+                  ? w('Now the others', 'Agora as outras', 'Ahora las otras')
+                  : w('Now the other one', 'Agora a outra', 'Ahora la otra')
+                : guided
+                  ? w('Tap what is green', 'Toca o que está verde', 'Toca lo que está verde')
+                  : hands.length > 1
+                    ? inTurn
+                      ? w('Take turns', 'Uma de cada vez', 'Una cada vez')
+                      : player.piano
+                        ? w('Both together', 'As duas juntas', 'Las dos juntas')
+                        : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
+                    : names[hands[0]]
+              : w('And the next', 'E a seguinte', 'Y la siguiente')
       }
       copy={
         finished
           ? wonCopy
           : wrong !== null && near !== undefined
             ? say(wrong - place.low, near)
-            : (help.copy ?? (found ? found <= TIP && tip : copy))
+            : (help.copy ??
+              (moment && pedal.includes(moment.at)
+                ? w(
+                    'New bass: pedal up, then down again.',
+                    'Baixo novo: solta o pedal e volta a pisar.',
+                    'Bajo nuevo: suelta el pedal y písalo otra vez.',
+                  )
+                : found
+                  ? (found <= TIP && tip) || name
+                  : copy))
       }
       call={!finished}
       stage={
@@ -471,7 +502,8 @@ export function ReadHands({
     >
       <Sheet
         key={line}
-        duet={lines[line]}
+        duet={written[line]}
+        joined={lines.length > 1}
         look={(p, i) => (status(p, before(p) + i) ? 'have' : undefined)}
         here={
           hearing !== null || moment
@@ -523,14 +555,12 @@ export function HandsInTime({
   slow = 1,
   guided,
   missed,
-  piece,
+  copy,
 }: Omit<PieceProps, 'lines'> & {
   /** Every note is shown on the instrument as its turn comes. */
   guided?: boolean;
   /** Another way on after a miss: `at` is the beat of the first thing that went wrong. */
   missed?: (at: number) => Action | undefined;
-  /** A piece, not an exercise: one of the two is not enough. Where two keys cannot be pressed at once, one after the other is. */
-  piece?: boolean;
 }) {
   const { w } = useWords();
   const nearly = useNearly();
@@ -542,13 +572,20 @@ export function HandsInTime({
   });
   /** Through the microphone one note is heard at a time, and only while the app is quiet. */
   const mic = useMic((s) => s.state.kind === 'on');
-  const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() || mic ? 'right' : 'both'));
+  /** The hands that have something to play: in one line by itself, one of them may only wait. */
+  const busy = BOTH.filter((h) => pressesOf(whole, [h]).length);
+  /** Those played in time by themselves, while the app played the other. */
+  const [alone, setAlone] = usePlayedAlone(
+    (player.piano ? 'piano ' : 'guitar ') + JSON.stringify(pressesOf(whole, BOTH).map((p) => [p.at, p.n])),
+    busy,
+  );
+  const [mine, setMine] = useState<Hand | 'both'>(() =>
+    oneAtATime() || mic ? (busy.find((h) => !alone.includes(h)) ?? busy[0]) : 'both',
+  );
   const asked = mine === 'both' ? BOTH : [mine];
   const other = BOTH.find((h) => !asked.includes(h));
   /** One key, or one note, at a time: the two together cannot be asked for. */
   const single = oneAtATime() || mic;
-  /** Those played in time by themselves, while the app played the other. */
-  const [alone, setAlone] = useState<readonly Hand[]>([]);
   const presses = pressesOf(whole, asked);
   const [read, setRead] = useState<DuetRead | null>(null);
   const [over, setOver] = useState(false);
@@ -585,11 +622,14 @@ export function HandsInTime({
     player.phrase('round', mic ? hushed(sounds, lead * pace) : sounds, () => {
       setOver(true);
       if (!tell(pace).good) setMisses(tried + 1);
-      else if (mine === 'both') done();
-      else {
+      else if (mine === 'both') {
+        setAlone(alone, true);
+        done();
+      } else {
         const now = alone.includes(mine) ? alone : [...alone, mine];
-        setAlone(now);
-        if (single && (!piece || now.length === BOTH.length)) done();
+        const all = single && now.length === busy.length;
+        setAlone(now, all);
+        if (all) done();
       }
     });
   }
@@ -635,7 +675,14 @@ export function HandsInTime({
         left: w('Thumb', 'Polegar', 'Pulgar'),
       };
   /** One of the two came out: what to play after it. Nothing, once that is all that can be asked for here. */
-  const after = !good || !other ? undefined : !alone.includes(other) ? other : single ? undefined : 'both';
+  const after =
+    !good || !other || !busy.includes(other)
+      ? undefined
+      : !alone.includes(other)
+        ? other
+        : single
+          ? undefined
+          : 'both';
   const pick = (id: Hand | 'both') => {
     player.stop();
     setMine(id);
@@ -651,7 +698,13 @@ export function HandsInTime({
       corner={
         <div className="ft-whose" role="group" aria-label={w('What you play', 'O que tocas', 'Lo que tocas')}>
           {(['right', 'both', 'left'] as const).map((id) => (
-            <button key={id} type="button" aria-pressed={mine === id} onClick={() => pick(id)}>
+            <button
+              key={id}
+              type="button"
+              aria-pressed={mine === id}
+              disabled={id !== 'both' && !busy.includes(id)}
+              onClick={() => pick(id)}
+            >
               {short[id]}
             </button>
           ))}
@@ -684,7 +737,7 @@ export function HandsInTime({
           </>
         ) : on ? (
           w('Play!', 'Toca!', '¡Toca!')
-        ) : (lead / countedIn(unit)) % 1 ? (
+        ) : (lead / countedIn(unit)) % 1 || (lead > bar && lead % bar) ? (
           phrases.between(lead / countedIn(unit), bar / countedIn(unit))
         ) : lead > bar ? (
           phrases.bars
@@ -709,21 +762,24 @@ export function HandsInTime({
             // What went wrong comes before what "Help" has to say.
             (!over
               ? (help.copy ??
-                (mic &&
-                  (mine === 'both'
+                (!mic
+                  ? copy
+                  : mine === 'both'
                     ? w(
                         'The microphone hears one note at a time.',
                         'O microfone ouve uma nota de cada vez.',
                         'El micrófono oye una nota cada vez.',
                       )
-                    : phrases.quiet)))
-              : off.length === 1 && !read?.order
-                ? `${hands[off[0].hand]}: ${lower(slip.why)}`
-                : read?.tried && off.length > 1 && !off[0].cut
-                  ? off
-                      .map((h) => short[h.hand] + ': ' + h.kept + w(' of ', ' de ', ' de ') + h.asked)
-                      .join(' · ')
-                  : slip.why)
+                    : phrases.quiet))
+              : read?.order
+                ? phrases.timed(kept, asks)
+                : off.length === 1
+                  ? `${hands[off[0].hand]}: ${lower(slip.why)}`
+                  : read?.tried && off.length > 1 && !off[0].cut
+                    ? off
+                        .map((h) => short[h.hand] + ': ' + h.kept + w(' of ', ' de ', ' de ') + h.asked)
+                        .join(' · ')
+                    : slip.why)
       }
       call={on}
       stage={

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cancelScheduledAudio, playTimedNotes, resumeAudio, setMasterVolume } from '../core/services/audio';
 import * as guitarSampler from '../services/guitarSampler';
 import * as pianoSampler from '../services/pianoSampler';
@@ -37,6 +37,14 @@ export function SoundChoice() {
   const [coming, wait] = useState<string | null>(null);
   const [missing, miss] = useState(false);
   const asked = useRef(0);
+  /** This sheet is still there: a sound that comes later is taken, and not played into something else. */
+  const here = useRef(false);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   const names: Record<PianoSound | GuitarSound, string> = {
     clear: w('Clear', 'Claro', 'Claro'),
     warm: w('Warm', 'Quente', 'Cálido'),
@@ -62,7 +70,7 @@ export function SoundChoice() {
     if (which === 'piano') app.setPianoSound(name as PianoSound);
     else app.setGuitarSound(name as GuitarSound);
     // Another instrument was taken meanwhile, or the sheet is gone.
-    if (useAppStore.getState().instrument === which) hear(which);
+    if (here.current && useAppStore.getState().instrument === which) hear(which);
   }
   return (
     <>
@@ -81,7 +89,7 @@ export function SoundChoice() {
         ))}
       </div>
       {missing && (
-        <p className="ft-mute" role="status">
+        <p role="status">
           {w(
             'That sound did not arrive. Check your connection and try again.',
             'Esse som não chegou. Verifica a ligação e tenta outra vez.',

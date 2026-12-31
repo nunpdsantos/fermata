@@ -15,7 +15,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Já compreendes todos os tipos de notas estranhas ao acorde e consegues resolver a sétima da dominante em todas as inversões. A seguir vais explorar a paleta completa de acordes de sétima diatónicos, classificar acordes por função harmónica e descobrir como as sequências criam movimento harmónico direcionado.',
-        tryThisLabel: 'Toca G7 e resolve para C maior',
+        tryThisLabel: 'Ouve G7 a resolver em C maior',
         tryThisPrompt: 'Consegues nomear as duas notas de tendência e para onde resolve cada uma?',
       },
     },
@@ -205,7 +205,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'Notas de tendência do V7',
           explanation:
-            'O acorde de sétima da dominante contém duas notas de tendência que criam a sua poderosa atração gravitacional em direção à tónica. A sensível (a 3.ª de V7) resolve por meio-tom ascendente para a tónica. A 7.ª do acorde resolve por grau conjunto descendente para a 3.ª de I. Juntas, estas duas vozes formam um trítono que contrai para uma consonância imperfeita (uma 3.ª ou 6.ª), gerando o impulso harmónico mais forte na música tonal.',
+            'O acorde de sétima da dominante contém duas notas de tendência que criam a sua poderosa atração gravitacional em direção à tónica. A sensível (a 3.ª de V7) resolve por meio-tom ascendente para a tónica. A 7.ª do acorde resolve por grau conjunto descendente para a 3.ª de I. Juntas, estas duas vozes formam um trítono. Escrito como 5.ª diminuta (B–F), fecha para uma 3.ª (C–E); invertido, como 4.ª aumentada (F–B), abre para uma 6.ª (E–C). De uma forma ou de outra, gera o impulso harmónico mais forte na música tonal.',
           tryThisLabel: 'Ouve G7 → C: B sobe para C e F desce para E',
         },
         {
@@ -382,36 +382,36 @@ const curriculumL4: CurriculumLevelOverlay = {
       objectives: [
         'Construir e resolver viiø7 (meio-diminuto, em maior) e vii°7 (diminuto, em menor)',
         'Compreender as sétimas da sensível como dominantes de 9.ª sem fundamental',
-        'Reconhecer a flexibilidade enarmónica do acorde de sétima diminuto',
+        'Reconhecer a flexibilidade enarmónica do acorde de sétima diminuta',
       ],
       concepts: [
         {
           title: 'O viiø7 meio-diminuto',
           explanation:
             'O viiø7 em tonalidades maiores funciona como um V7 sem fundamental — as suas notas são a 3.ª, 5.ª, 7.ª e 9.ª de V. Em C maior, Bø7 contém B-D-F-A, que são as quatro notas superiores de G9 (G-B-D-F-A com a fundamental G removida). Resolve para I com a mesma lógica de notas de tendência: B sobe para C, F desce para E. A qualidade meio-diminuta é menos tensa do que a totalmente diminuta, conferindo-lhe uma atração dominante mais suave.',
-          tryThisLabel: 'Ouve Bm7b5 → C: puxa para casa como um G7 sem a fundamental',
+          tryThisLabel: 'Ouve Bm7b5 → C: puxa para casa como um G9 sem a fundamental',
         },
         {
           title: 'O vii°7 totalmente diminuto',
           explanation:
-            'O vii°7 em tonalidades menores é construído a partir do 7.º grau elevado da escala menor harmónica. As quatro notas são todas notas de tendência que puxam para a resolução, tornando-o o mais tenso de todos os acordes de sétima diatónicos. Em A menor, G#dim7 contém G#-B-D-F — cada nota quer mover-se por grau conjunto. O acorde de sétima diminuto divide a oitava em 3.as menores iguais, conferindo-lhe uma qualidade simétrica e inquieta.',
+            'O vii°7 em tonalidades menores é construído a partir do 7.º grau elevado da escala menor harmónica. As quatro notas são todas notas de tendência que puxam para a resolução, tornando-o o mais tenso de todos os acordes de sétima diatónicos. Em A menor, G#dim7 contém G#-B-D-F — cada nota quer mover-se por grau conjunto. O acorde de sétima diminuta divide a oitava em 3.ªs menores iguais, conferindo-lhe uma qualidade simétrica e inquieta.',
           tryThisLabel: 'Ouve Bdim7 → Cm: uma forte atração para casa em menor',
         },
         {
           title: 'Flexibilidade enarmónica',
           explanation:
-            'Como o acorde de sétima diminuto divide a oitava em quatro 3.as menores iguais, qualquer uma das suas quatro notas pode ser renomeada como fundamental. G#dim7, Bdim7, Ddim7 e Fdim7 contêm todos as mesmas alturas (enarmonicamente). Isto torna o acorde de sétima diminuto um poderoso acorde pivot para modulação — um único acorde pode resolver para quatro tonalidades diferentes. Esta flexibilidade enarmónica torna-se central na modulação cromática no Nível 6.',
+            'Como o acorde de sétima diminuta divide a oitava em quatro 3.ªs menores iguais, qualquer uma das suas quatro notas pode ser renomeada como fundamental. G#dim7, Bdim7, Ddim7 e Fdim7 contêm todos as mesmas alturas (enarmonicamente). Isto torna o acorde de sétima diminuta um poderoso acorde pivot para modulação — um único acorde pode resolver para quatro tonalidades diferentes. Esta flexibilidade enarmónica torna-se central na modulação cromática no Nível 6.',
           tryThisLabel: 'Ouve as mesmas quatro notas duas vezes: Bdim7 vai para Cm, G#dim7 para Am',
         },
       ],
       tasks: [
         {
           instruction:
-            'Carrega em "Bm7b5" (B sétima meio-diminuto) — isto é viiø7 em C maior. As suas notas B-D-F-A são as mesmas de G9 sem a fundamental G. Resolve para C maior com B a subir para C e F a descer para E',
+            'Carrega em "Bm7b5" (o acorde meio-diminuto de B) — isto é viiø7 em C maior. As suas notas B-D-F-A são as mesmas de G9 sem a fundamental G. Resolve para C maior com B a subir para C e F a descer para E',
         },
         {
           instruction:
-            'Carrega em "Bdim7" (B sétima diminuto) — isto é vii°7 em C menor. Compara o som com "Bm7b5": a versão totalmente diminuta é mais tensa porque cada nota é uma nota de tendência',
+            'Carrega em "Bdim7" (acorde de sétima diminuta de B) — isto é vii°7 em C menor. Compara o som com "Bm7b5": a versão totalmente diminuta é mais tensa porque cada nota é uma nota de tendência',
         },
         {
           instruction:
@@ -487,7 +487,7 @@ const curriculumL4: CurriculumLevelOverlay = {
           title: 'A sequência de quintas descendentes',
           explanation:
             'A sequência mais comum pode passar pelos sete acordes da tonalidade. As fundamentais descem por quintas: I-IV-vii°-iii-vi-ii-V-I. Cada acorde resolve para o seguinte como se fosse um movimento V-I local. O ciclo completo regressa à tonalidade inicial. Qualquer subconjunto funciona como progressão utilizável: vi-ii-V-I é um fragmento de quintas descendentes usado constantemente na música tonal. Acrescentar acordes de sétima torna a condução de vozes ainda mais suave porque a 7.ª de cada acorde resolve por grau conjunto para o acorde seguinte.',
-          tryThisLabel: 'Ouve C → F → Bdim → Em → Am → Dm → G → C: cada fundamental desce uma 5.ª',
+          tryThisLabel: 'Ouve C → F → Bdim → Em → Am → Dm → G → C: cada fundamental desce uma 5.ª ou, o que dá a mesma nota, sobe uma 4.ª',
         },
         {
           title: 'Segundas ascendentes e terças descendentes',

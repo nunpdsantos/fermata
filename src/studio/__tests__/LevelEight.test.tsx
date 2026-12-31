@@ -237,7 +237,7 @@ describe('Which note is the beat', () => {
     open('pulse', 'tap');
     for (const [k, tune] of TAPS.slice(0, i + 1).entries())
       await perform(k ? 'Another rhythm' : 'Start', tune, pace(tune.unit as 2));
-    expect(heading()).toBe('✓' + ['2/2!', '3/2!', '3/8!'][i]);
+    expect(heading()).toBe('✓' + ['2/2', '3/2', '3/8'][i]);
     expect(ready()).toBe(i === 2);
   });
   it('carries Bach, over his own bass, and Beethoven', async () => {

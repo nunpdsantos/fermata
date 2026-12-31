@@ -24,7 +24,7 @@ import { useAppStore } from '../../state/store';
 import type { LessonPart } from '../../state/storeTypes';
 import { SPRING_BOUNCY } from '../../design/tokens/motion';
 import { accentText } from '../../design/tokens/learnColors';
-import { splitLead } from './lesson/lead';
+import { splitLead, unbroken } from './lesson/lead';
 import { ReadMore } from './lesson/ReadMore';
 import { InlineTryThis } from './lesson/InlineTryThis';
 import { SectionRail, SectionPicker, type LessonSection } from './lesson/SectionNav';
@@ -47,8 +47,9 @@ import {
   type RunSnapshot,
   type SavedCheck,
 } from '../../state/learnSessionStore';
-import { useWorkKeeper } from '../../state/appHistory';
+import { placeToOpen, useWorkKeeper } from '../../state/appHistory';
 import { learnPlace } from '../../views/learnPlaces';
+import { useToastStore } from '../../state/toastStore';
 import { getModuleTitle, loadModuleIndex } from '../../data/moduleIndexI18n';
 
 /** Wide enough for the rail beside the text (below it, the phone picker). */
@@ -200,6 +201,9 @@ interface ModuleViewProps {
 
 export type RunChange = 'user' | 'back' | 'fix';
 
+/** The lesson read last, the explanations open in it and the line one was at, for as long as the page is open. */
+let leftAt: { id: string; reading: ReadonlySet<number>; at: { id: string; share: number } | null } | null = null;
+
 export function ModuleView({
   module,
   unit,
@@ -261,7 +265,8 @@ export function ModuleView({
   const contentLang = exercises.find((ex) => ex.contentLang)?.contentLang ?? lang;
   const rootRef = useRef<HTMLDivElement>(null);
   /** The explanations open in full: each by its own "Read more", or by the check's Re-read. */
-  const [reading, setReading] = useState<ReadonlySet<number>>(() => new Set());
+  const [comeBack] = useState(() => (placeToOpen('learn') !== undefined && leftAt?.id === module.id ? leftAt : null));
+  const [reading, setReading] = useState<ReadonlySet<number>>(() => comeBack?.reading ?? new Set());
   const read = (i: number) => setReading((was) => {
     const now = new Set(was);
     if (!now.delete(i)) now.add(i);
@@ -355,7 +360,9 @@ export function ModuleView({
     const el = rootRef.current?.querySelector<HTMLElement>(`[data-section="${id}"]`);
     if (!el) return;
     const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ block: 'start', behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    // The lesson alone is moved: `scrollIntoView` would take the whole app up with it where the page is taller than the screen.
+    const top = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+    scroller.scrollTo({ top, behavior: smooth && !reduce ? 'smooth' : 'auto' });
   }, []);
 
   const startRun = useCallback((kind: RunKind, list: ExerciseDefinition[], resume?: RunSnapshot) => {
@@ -455,6 +462,10 @@ export function ModuleView({
   // The lesson's words in another language, while it is open: the same place in
   // the same section, whatever the new text's length (Codex F42).
   const readingAt = useRef<{ id: string; share: number } | null>(null);
+  // Left for an example in Explore or a question, it is read on from the same line, with the same explanations open.
+  useEffect(() => () => {
+    leftAt = { id: module.id, reading, at: readingAt.current };
+  }, [module.id, reading]);
   const wordsIn = useRef(module);
   useLayoutEffect(() => {
     const other = wordsIn.current !== module && wordsIn.current.id === module.id;
@@ -496,13 +507,19 @@ export function ModuleView({
   }, [currentSection, mode, saveSection]);
 
   // Open at a section (restored position, or "Re-read ›" from a review).
-  const pendingScroll = useRef<string | null>(part ? linkedTo?.scroll ?? null : initialSection);
+  const pendingScroll = useRef<string | null>(part ? linkedTo?.scroll ?? null : initialSection ?? comeBack?.at?.id ?? null);
   useLayoutEffect(() => {
     if (mode !== 'lesson' || !pendingScroll.current) return;
     const id = pendingScroll.current;
     pendingScroll.current = null;
-    requestAnimationFrame(() => scrollTo(id, false));
-  }, [mode, scrollTo]);
+    requestAnimationFrame(() => {
+      const at = comeBack?.at;
+      const scroller = scrollerOf(rootRef.current);
+      const box = at && rootRef.current?.querySelector<HTMLElement>(`[data-section="${at.id}"]`)?.getBoundingClientRect();
+      if (scroller && box) scroller.scrollTop += box.top + at.share * box.height - scroller.getBoundingClientRect().top;
+      else scrollTo(id, false);
+    });
+  }, [mode, scrollTo, comeBack]);
 
   const jump = useCallback((id: string) => {
     setCurrentSection(id);
@@ -510,14 +527,16 @@ export function ModuleView({
     scrollTo(id);
   }, [scrollTo, sections]);
 
-  const backToLesson = useCallback((section = 'check') => {
+  const backToLesson = useCallback((section = 'check', keep = false) => {
     // A review's Re-read opens the lesson as a screen of its own; the
     // review's result stays saved, so Back returns to it (audit P3).
     if (isReviewMode) {
       onOpenLesson?.(section);
       return;
     }
-    saveCheck(null);
+    // Left with an answer in it, a check is kept, as by Back: the card offers it again (walk of 31 December).
+    if (keep) putCheckAway();
+    else saveCheck(null);
     setMode('lesson');
     setRun(null);
     setResult(null);
@@ -563,6 +582,12 @@ export function ModuleView({
       setTaskTry(to.open);
     }
   }
+  // A link to a part it does not have, or to a phrase its task does not: said, or its top looks like what was asked for.
+  const found = placeOfPart(module, part);
+  const lacking = !!part && (!found || ('phrase' in part && part.phrase !== undefined && !found.open));
+  useEffect(() => {
+    if (lacking) useToastStore.getState().addToast({ type: 'info', message: t('share.partMissing'), duration: 6000 });
+  }, [lacking, part, t]);
   const scrolledFor = useRef(part);
   useEffect(() => {
     if (scrolledFor.current === part) return;
@@ -630,7 +655,7 @@ export function ModuleView({
   ) : null;
 
   const rereadFor = useCallback((o: ItemOutcome) => {
-    const i = conceptForQuestion(`${o.exercise.prompt} ${o.exercise.hint ?? ''}`, module, o.answer);
+    const i = conceptForQuestion(`${o.exercise.prompt} ${o.exercise.hint ?? ''}`, module, o.answer, o.exercise.id);
     const c = module.concepts[i];
     if (!c) return null;
     return { label: t('lesson.conceptItem', { n: i + 1, title: c.title }), onClick: () => backToLesson(`c${i}`) };
@@ -651,7 +676,7 @@ export function ModuleView({
           concepts={module.concepts}
           onRecordResult={onRecordExerciseResult}
           onComplete={onRunComplete}
-          onExit={() => (isReviewMode ? (saveCheck(null), onBack()) : backToLesson('check'))}
+          onExit={() => (isReviewMode ? (saveCheck(null), onBack()) : backToLesson('check', true))}
         />
       </div>
     );
@@ -690,7 +715,7 @@ export function ModuleView({
           title={title}
           outcomes={result.outcomes}
           kind={result.kind}
-          passed={kept || result.passed}
+          passed={result.kind === 'practice' ? kept : result.passed}
           rereadFor={rereadFor}
           note={note}
           actions={actions}
@@ -807,12 +832,12 @@ export function ModuleView({
 
           {/* ─── Concepts, each with its Try This in place ─────────────── */}
           {module.concepts.map((concept, i) => {
-            const { lead, rest } = splitLead(concept.explanation);
+            const { lead, rest } = splitLead(unbroken(concept.explanation));
             return (
             <section key={i} data-section={`c${i}`} className={`mb-10 ${sectionClass}`}>
               <h2 className="text-title font-semibold mb-1.5" style={{ color: 'var(--text)' }}>{concept.title}</h2>
               <p className="learn-concept-text mb-3" style={{ color: 'var(--text)' }}>{lead}</p>
-              <InlineTryThis query={concept.tryThisQuery} label={concept.tryThisLabel} rhythm={concept.rhythm} clefs={concept.clefs} descending={concept.descending} demo={concept.demo} names={noStaff} accent={accent}
+              <InlineTryThis query={concept.tryThisQuery} label={concept.tryThisLabel} rhythm={concept.rhythm} clefs={concept.clefs} eight={concept.eight} descending={concept.descending} demo={concept.demo} names={noStaff} accent={accent}
                 more={rest && <ReadMore about={concept.title} controls={`rest-${i}`} open={reading.has(i)} onToggle={() => read(i)} />} />
               {rest && <p id={`rest-${i}`} className={`learn-concept-text ${reading.has(i) ? '' : 'hidden print:block'}`} style={{ color: 'var(--text-muted)' }}>{rest}</p>}
             </section>
@@ -925,6 +950,9 @@ export function ModuleView({
                       <Button variant="primary" onClick={() => { if (resumeSaved()) onRunChange?.(true, 'user'); }} className="max-sm:w-full" data-testid="check-continue">
                         {t(kept.kind === 'practice' ? 'backNav.continuePractice' : 'backNav.continueCheck')}
                       </Button>
+                    )}
+                    {!isModuleCompleted && exercisesPassed && !allTasksDone && (
+                      <Button variant={kept ? 'secondary' : 'primary'} onClick={() => jump('tasks')} className="max-sm:w-full">{t('lesson.goToTasks')}</Button>
                     )}
                     {!isModuleCompleted && canComplete && (
                       <Button variant={kept ? 'secondary' : 'primary'} onClick={complete} className="max-sm:w-full">{t('lesson.completeLesson')}</Button>

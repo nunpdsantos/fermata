@@ -6,7 +6,7 @@ import { MidiMark } from './MidiMark.tsx';
 import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
 import { Menu } from '../ui/Menu.tsx';
-import { toast } from '../../state/toastStore.ts';
+import { sayNotLoaded } from '../../state/notLoaded.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { usePwaUpdateStore, applyUpdateOrReload } from '../../hooks/usePWA.ts';
 import { TunerHost } from '../tuner/TunerHost.tsx';
@@ -42,7 +42,7 @@ function SettingsUnavailable({ onClose }: SettingsProps) {
     said.current = true;
     settingsFailed = true;
     onClose();
-    toast(t('settings.loadError'), 'error');
+    sayNotLoaded(t('settings.loadError'));
   }, [t, onClose]);
   return null;
 }
@@ -66,7 +66,7 @@ function MetronomeUnavailable({ onClose }: MetronomeProps) {
     said.current = true;
     metronomeFailed = true;
     onClose();
-    toast(t('metronomeToolEntry.loadFailed'), 'error');
+    sayNotLoaded(t('metronomeToolEntry.loadFailed'));
   }, [t, onClose]);
   return null;
 }
@@ -93,6 +93,8 @@ export function TopBar() {
   /** The theory lessons or the Quiz: as they were left, or their first screen when they are the ones on screen. */
   const openView = (v: 'learn' | 'drill') => {
     if (view === v) void import('../../state/appHistory').then((h) => h.openFirst(v));
+    // The lessons' own name is their list, which offers the one that was open.
+    else if (v === 'learn') void import('../../studio/actions').then((a) => a.openLibrary(), () => setView(v));
     else setView(v);
   };
   const [settingsOpen, setSettingsOpen] = useState(false);

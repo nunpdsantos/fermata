@@ -729,8 +729,9 @@ export const L2_UNITS: CurriculumUnit[] = [
       bridgeText:
         'You understand both simple and compound rhythm. The final unit brings together the full interval system, all four triad types, and diatonic harmony.',
       tryThisQuery: 'A major scale',
-      tryThisLabel: 'Feel the pulse in A major',
-      tryThisPrompt: 'Try counting in groups of 3 (compound) then 2 (simple).',
+      tryThisRhythm: { time: '6/8', notes: '>8 8 8 >8 8 8 | >8 8 8 >8 8 8', bpm: 90 },
+      tryThisLabel: 'Two beats to a bar, three eighth notes in each',
+      tryThisPrompt: 'Count ONE two three, TWO two three. Then clap two beats just as even, with two in each: ONE and, TWO and.',
     },
   },
   {

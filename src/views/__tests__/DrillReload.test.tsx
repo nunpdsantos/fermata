@@ -32,7 +32,9 @@ vi.mock('framer-motion', async () => {
     cache.set(tag, Comp);
     return Comp;
   }
-  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => makeMotion(prop) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) });
   return {
     motion: proxy,
     m: proxy,
@@ -123,7 +125,7 @@ describe('a running Drill session survives a reload exactly', () => {
     expect(currentItem().id).toBe(question);
     expect(screen.getByText(/2 of 12/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
-    for (const c of choices) expect(screen.getByRole('button', { name: c })).toBeTruthy();
+    for (const c of choices) expect(screen.getByRole('button', { name: new RegExp(`^${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(your answer\\))?$`) })).toBeTruthy();
     expect(store.getState().activeSession!.asked).toBe(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));

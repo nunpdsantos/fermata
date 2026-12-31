@@ -10,7 +10,7 @@
  *
  * A Back button returns to the running question (settings do NOT end a session);
  * a Mastery-map link makes the map reachable from here too.
- * A destructive "Reset drill progress" section at the bottom clears SRS state
+ * A destructive "Reset the Quiz’s memory" section at the bottom clears SRS state
  * while preserving settings.
  *
  * Wave 2: "Follow my lessons" (a toggle chip above the topics). While it is

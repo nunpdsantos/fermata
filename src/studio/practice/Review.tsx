@@ -55,7 +55,8 @@ export default function Review({ grade }: { grade: Grade }) {
       player={player}
       screens={screens}
       parts={SKILLS.map((s) => w(...s.name))}
-      own={sung ? undefined : SKILLS.findIndex((s) => s.id === 'sing')}
+      own={SKILLS.findIndex((s) => s.id === 'sing')}
+      ear={!sung}
     />
   );
 }

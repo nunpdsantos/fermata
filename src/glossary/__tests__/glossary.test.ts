@@ -281,12 +281,12 @@ describe('every sound demonstration resolves to notes for all twelve roots', () 
   // were 222 and 227 characters (the cap is 220): PT "dá o nome" → "dá
   // nome", ES "en el acorde mayor" → "en el mayor"; nothing else changed.
   it('major and minor chord: plain words, the middle note counted in frets and piano keys', () => {
-    expect(en.entries.majorChord.plain).toBe('Three notes played together, with a bright, settled sound. The middle note is four frets (or four piano keys, counting black and white) above the note that names the chord.');
-    expect(en.entries.minorChord.plain).toBe('Three notes played together, with a darker or sadder sound. The middle note is three frets (or three piano keys, counting black and white) above the note that names the chord: one fewer than in a major chord.');
-    expect(pt.entries.majorChord.plain).toBe('Três notas tocadas ao mesmo tempo, com um som luminoso e estável. A nota do meio fica quatro trastes (ou quatro teclas, contando brancas e pretas) acima da nota que dá o nome ao acorde.');
-    expect(pt.entries.minorChord.plain).toBe('Três notas tocadas ao mesmo tempo, com um som mais escuro ou mais triste. A nota do meio fica três trastes (ou três teclas, contando brancas e pretas) acima da nota que dá nome ao acorde: menos um do que no acorde maior.');
-    expect(es.entries.majorChord.plain).toBe('Tres notas tocadas a la vez, con un sonido luminoso y estable. La nota del medio está cuatro trastes (o cuatro teclas, contando blancas y negras) por encima de la nota que da nombre al acorde.');
-    expect(es.entries.minorChord.plain).toBe('Tres notas tocadas a la vez, con un sonido más oscuro o más triste. La nota del medio está tres trastes (o tres teclas, contando blancas y negras) por encima de la nota que da nombre al acorde: uno menos que en el mayor.');
+    expect(en.entries.majorChord.plain).toBe('Three notes played together, with a bright, settled sound. With the note that names the chord lowest, the middle one is four frets (or four piano keys, counting black and white) above it.');
+    expect(en.entries.minorChord.plain).toBe('Three notes played together, with a darker or sadder sound. With the note that names it lowest, the middle one is three frets (or three piano keys, counting black and white) above: one fewer than in a major chord.');
+    expect(pt.entries.majorChord.plain).toBe('Três notas tocadas ao mesmo tempo, com um som luminoso e estável. Com a nota que dá nome ao acorde em baixo, a do meio fica quatro trastes (ou quatro teclas, brancas e pretas) acima dela.');
+    expect(pt.entries.minorChord.plain).toBe('Três notas tocadas ao mesmo tempo, com um som mais escuro ou mais triste. Com a nota que lhe dá nome em baixo, a do meio fica três trastes (ou três teclas, brancas e pretas) acima: menos um do que no acorde maior.');
+    expect(es.entries.majorChord.plain).toBe('Tres notas tocadas a la vez, con un sonido luminoso y estable. Con la nota que da nombre al acorde abajo, la del medio está cuatro trastes (o cuatro teclas, blancas y negras) por encima.');
+    expect(es.entries.minorChord.plain).toBe('Tres notas tocadas a la vez, con un sonido más oscuro o más triste. Con la nota que le da nombre abajo, la del medio está tres trastes (o tres teclas, blancas y negras) por encima: uno menos que en el mayor.');
     const JARGON = { en: /triad|root|half step/i, pt: /tríade|fundamental|meio-tom|meios-tons/i, es: /tríada|fundamental|semitono/i } as const;
     for (const lang of LANGS) {
       for (const id of ['majorChord', 'minorChord'] as const) {

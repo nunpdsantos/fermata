@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, run, note, chord, rest } from '../utils/demonstration';
+import { overBass, demonstration, run, note, chord, rest } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 5, Unit 15: Secondary Dominants and Tonicization (5 modules)
@@ -93,6 +93,7 @@ const l5u15m2: CurriculumModule = {
         'The note from outside the key tells you where the chord is going. V7/ii brings C# (leading tone to D). V7/iii brings D# (leading tone to E). V7/IV brings Bb (seventh above C, pulling to A in F major). V7/vi brings G# (leading tone to A). These chromatic notes usually resolve in the direction they were altered: sharps resolve up, flats resolve down. The exception is a chain of dominants: when A7 moves to D7, the C# falls to C, the seventh of the new chord. Learning to hear these chromatic inflections is the key to identifying secondary dominants.',
       tryThisQuery: 'chords: C E7 Am',
       tryThisLabel: 'Hear C → E7 → Am: the G♯ in E7 rises to A',
+      demo: overBass('l5u15m2 c2', [[['E4', 'G4', 'C5'], 'C3'], [['E4', 'G#4', 'B4', 'D5'], 'E3'], [['E4', 'A4', 'C5'], 'A2']]),
     },
   ],
   tasks: [
@@ -140,7 +141,7 @@ const l5u15m3: CurriculumModule = {
     {
       title: 'Fully Diminished vs. Half-Diminished',
       explanation:
-        'The chord you are heading for decides: fully diminished before minor, either kind before major. vii°7/X (fully diminished seventh) is the more intense of the two, and the choice between them keys off the chord being tonicised rather than the home mode: minor targets take the fully diminished vii°7/X, while major targets may be approached by either vii°7/X or the milder viiø7/X — fully diminished secondary chords are common in major keys too. All intervals in vii°7 are minor thirds, making the chord symmetrical — any note could function as the root. That symmetry enables enharmonic reinterpretation, which becomes important for distant modulation in Level 6.',
+        'The chord you are heading for decides: fully diminished before minor, either kind before major. vii°7/X (fully diminished seventh) is the more intense of the two, and the choice between them keys off the chord being tonicised rather than the home mode: minor targets take the fully diminished vii°7/X, while major targets may be approached by either vii°7/X or the milder viiø7/X — fully diminished secondary chords are common in major keys too. vii°7 is built of minor thirds, one on top of another, and from its top note back up to the root sounds like one more. That makes the chord symmetrical — any note could function as the root. That symmetry enables enharmonic reinterpretation, which becomes important for distant modulation in Level 6.',
       tryThisQuery: 'chords: C#dim7 Dm F#m7b5 G',
       tryThisLabel: 'Hear C#dim7 → Dm, then the milder F#m7b5 → G',
     },

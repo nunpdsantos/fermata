@@ -40,7 +40,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which seventh-chord definition is correct?',
-        hintTemplate: 'Listen for the triad quality (major/minor/dim) and the 7th quality (major/minor/diminished) stacked on top.',
+        hintTemplate: 'Two things name a seventh chord: its triad (major, minor or diminished) and the 7th above the root (major, minor or diminished). C–E–G–B is a major triad with a major 7th; C–E–G–Bb is the same triad with a minor 7th.',
         params: {
           choiceSets: [
             [
@@ -115,7 +115,7 @@ const templates: ModuleTemplateConfig[] = [
     templates: [
       {
         type: 'chord_build',
-        promptTemplate: 'Build the diatonic seventh chord on {root} in C major. Use only white keys.',
+        promptTemplate: 'Build the diatonic seventh chord on {root} in C major. None of its notes has a sharp or a flat.',
         hintTemplate: 'Diatonic 7th chords in C major: Cmaj7, Dm7, Em7, Fmaj7, G7, Am7, Bm7b5. Build on {root} using only C major scale notes.',
         params: {
           roots: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
@@ -255,7 +255,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about part writing with root-position triads is true?',
-        hintTemplate: 'Roots a 5th apart share one common tone, roots a 3rd apart share two, roots a 2nd apart share none. Keep common tones in the same voice; when there are none, move the upper voices against the bass.',
+        hintTemplate: 'Roots a 5th apart share one common tone, roots a 3rd apart share two, roots a 2nd apart share none. Keep common tones in the same voice; when there are none, move the upper voices against the bass. In one root-position triad for four voices, the root is the note sung twice: C–G–E–C.',
         nudgeTemplate: 'Test each statement on real chords in C major — I–V (roots a 5th apart), I–vi (a 3rd), IV–V (a 2nd): spell both chords, count the notes they share and see how far each upper voice has to move. For doubling, ask which chord member is the most stable to reinforce.',
         params: {
           choiceSets: [

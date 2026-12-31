@@ -56,7 +56,10 @@ describe('when an exercise comes back', () => {
       day += SPACES[at[1]];
       at = kept(at, day, 1, 6);
     }
-    expect(waits).toEqual([1, 3, 7, 16, 35, 35, 35]);
+    expect(waits).toEqual([3, 7, 16, 35, 35, 35, 35]);
+  });
+  it('the first time, comes back tomorrow only if it did not go well', () => {
+    expect([0, 6, 7, 13].map((slips) => SPACES[kept(undefined, DAY, slips, 6)[1]])).toEqual([3, 3, 1, 1]);
   });
   it('comes back tomorrow when it went badly, and as soon as before when it went so-so', () => {
     expect(kept([DAY, 3], DAY + 16, 13, 6)).toEqual([DAY + 16, 0]);

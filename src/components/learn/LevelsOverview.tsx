@@ -20,6 +20,7 @@ import { LevelCard } from './LevelCard';
 import { ProgressBar } from './ProgressBar';
 import '../../i18n/learnWords/index.ts';
 import { useAppStore } from '../../state/store.ts';
+import { isFresh, useLearnSessionStore } from '../../state/learnSessionStore.ts';
 import { useLearnerProfile } from '../../state/learnerProfile.ts';
 import type { TrackInfo } from '../../data/tracks';
 import { TrackSection } from './tracks/TrackCard';
@@ -44,7 +45,8 @@ function nextUp(entry: ModuleIndexEntry, meta: LevelMeta, title: string, subtitl
 interface LevelsOverviewProps {
   progress: CurriculumProgress;
   onOpenLevel: (levelId: string) => void;
-  onOpenModule: (moduleId: string, unitId: string, levelId: string) => void;
+  /** `section`: the part of it that was read last. */
+  onOpenModule: (moduleId: string, unitId: string, levelId: string, section?: string) => void;
   onStartReview?: (moduleId: string) => void;
   /** Opens a starting track's page (wave 2). Without it, no track cards. */
   onOpenTrack?: (track: TrackInfo) => void;
@@ -76,10 +78,14 @@ export function LevelsOverview({
   // newcomer saw a "Start Your Journey" card that changed into it under the
   // finger. A learner who came in by a track's door continues in that track
   // while it has a lesson left (the seat's decision S-1).
-  const trackNext = useMemo(() => trackContinue(profile, progress.completedModules), [profile, progress.completedModules]);
+  // A lesson that was open and is not completed yet comes before either: it is the one that is continued.
+  const last = useLearnSessionStore((s) => s.last);
+  const resume = last && isFresh(last.at) && !progress.completedModules.includes(last.moduleId) ? last : null;
+  const trackLesson = useMemo(() => trackContinue(profile, progress.completedModules), [profile, progress.completedModules]);
+  const trackNext = resume && resume.moduleId !== trackLesson?.moduleId ? null : trackLesson;
   const nextEntry = useMemo(
-    () => (trackNext ? MODULE_INDEX.find((md) => md.id === trackNext.moduleId) : findNextModuleEntry(progress)),
-    [progress, trackNext],
+    () => (resume ? MODULE_INDEX.find((md) => md.id === resume.moduleId) : trackNext ? MODULE_INDEX.find((md) => md.id === trackNext.moduleId) : findNextModuleEntry(progress)),
+    [progress, resume, trackNext],
   );
   const localizedIndex = useLocalizedModuleIndex(language);
   // The Portuguese and Spanish titles are a small file of their own: until it
@@ -182,7 +188,7 @@ export function LevelsOverview({
           unit={banner.unit}
           level={banner.level}
           context={banner.context}
-          onClick={() => onOpenModule(banner.module.id, banner.unit.id, banner.level.id)}
+          onClick={() => onOpenModule(banner.module.id, banner.unit.id, banner.level.id, resume?.section ?? undefined)}
         />
       )}
 

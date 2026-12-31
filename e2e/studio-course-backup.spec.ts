@@ -61,7 +61,7 @@ for (const lang of ['en', 'pt', 'es'] as const)
     await fresh.page.locator('.ft-foot button').first().click();
     await fresh.page.getByRole('button', { name: w.songs, exact: true }).click();
     // The one song they know; how many there are grows with the pieces.
-    await expect(fresh.page.locator('.ft-tally')).toHaveText(/^1 \/ \d+$/);
+    await expect(fresh.page.locator('.ft-tally')).toHaveText(/^1 (of|de) \d+ /);
     const [lessons, front] = await saves(fresh.page);
     // Home adds the place it is at; what was in the file is there unchanged.
     expect(front).toMatchObject(kept[1]);

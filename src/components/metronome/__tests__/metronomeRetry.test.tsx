@@ -19,7 +19,7 @@ vi.mock('../MetronomeHost.tsx', () => {
 
 import { TopBar } from '../../layout/TopBar';
 
-const ERROR = 'The metronome did not load. Check the connection and try again.';
+const ERROR = 'The metronome did not load. Check the connection, then reload the page.';
 const errors = () => useToastStore.getState().toasts.filter((t) => t.type === 'error').length;
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 
@@ -40,7 +40,7 @@ afterEach(async () => {
 });
 
 describe('the metronome after a failed download', () => {
-  it('says so once, also through a language change; the next choice tries again and says so once more', async () => {
+  it('says so once, also through a language change; the next choice tries again, and it still stands there once', async () => {
     render(<TopBar />);
     await choose();
     await waitFor(() => expect(errors()).toBe(1));
@@ -53,9 +53,8 @@ describe('the metronome after a failed download', () => {
     expect(errors()).toBe(1);
 
     await choose();
-    await waitFor(() => expect(errors()).toBe(2));
     await flush();
-    expect(errors()).toBe(2);
+    expect(errors()).toBe(1);
     expect(screen.queryByRole('region', { name: 'Metronome' })).toBeNull();
   });
 });

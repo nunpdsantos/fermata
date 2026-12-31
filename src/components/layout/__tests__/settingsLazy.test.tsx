@@ -27,7 +27,7 @@ describe('Settings, a lazy chunk', () => {
     render(<TopBar />);
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
-    await waitFor(() => expect(useToastStore.getState().toasts.map((t) => t.message)).toContain('Settings did not load. Check the connection and try again.'));
+    await waitFor(() => expect(useToastStore.getState().toasts.map((t) => t.message)).toContain('Settings did not load. Check the connection, then reload the page.'));
     expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
     expect(screen.getByRole('menuitem', { name: 'Settings' })).toBeTruthy();

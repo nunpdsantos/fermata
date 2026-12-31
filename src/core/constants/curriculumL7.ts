@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, run, note, chord, rest } from '../utils/demonstration';
+import { overBass, demonstration, run, note, chord, rest } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 7, Unit 21: Jazz Harmony (6 modules)
@@ -40,6 +40,7 @@ const l7u21m1: CurriculumModule = {
         'Alterations chromatically modify extensions on dominant chords. b9 darkens the sound, common on V7 resolving to minor. #9 is the "Hendrix chord" with its bluesy bite — actually a minor third above the root, notated as an augmented 9th. #11 replaces the natural 11 for a brighter colour, avoiding the 3rd/11 clash. b13 creates a tense altered dominant sound, enharmonic with #5. These alterations give jazz musicians precise control over colour and tension on any dominant chord.',
       tryThisQuery: 'chords: C7b9 Fm',
       tryThisLabel: 'Hear C7b9 → Fm: the D♭ falls to C',
+      demo: overBass('l7u21m1 c2', [[['E4', 'G4', 'Bb4', 'Db5'], 'C3'], [['F4', 'Ab4', 'C5'], 'F2']]),
     },
   ],
   tasks: [
@@ -365,7 +366,7 @@ const l7u22m1: CurriculumModule = {
     {
       title: 'The Seven Modes of the Major Scale',
       explanation:
-        'A mode is a major scale played from a different starting note. Keep the notes of one parent major scale and start on each of its seven degrees in turn: C Ionian, D Dorian, E Phrygian, F Lydian, G Mixolydian, A Aeolian, B Locrian — seven modes, all with C major as their parent. The notes stay the same, but each mode has its own tonic, so its pattern of whole and half steps changes. Compare each with the scale it most resembles: Ionian is the major scale itself; Lydian is major with a ♯4; Mixolydian is major with a ♭7; Aeolian is the natural minor; Dorian is natural minor with a ♮6; Phrygian is natural minor with a ♭2; Locrian is natural minor with a ♭2 and a ♭5. That altered note is the characteristic note that gives each mode its colour. To find a mode\'s parent, count down to degree 1: D Dorian starts on degree 2 of its parent, so its parent is C major.',
+        'Each of these seven modes has the notes of a major scale, with another of them as its home note. Keep the notes of one parent major scale and start on each of its seven degrees in turn: C Ionian, D Dorian, E Phrygian, F Lydian, G Mixolydian, A Aeolian, B Locrian — seven modes, all with C major as their parent. The notes stay the same, but each mode has its own tonic, so its pattern of whole and half steps changes. Compare each with the scale it most resembles: Ionian is the major scale itself; Lydian is major with a ♯4; Mixolydian is major with a ♭7; Aeolian is the natural minor; Dorian is natural minor with a ♮6; Phrygian is natural minor with a ♭2; Locrian is natural minor with a ♭2 and a ♭5. That altered note is the characteristic note that gives each mode its colour. To find a mode\'s parent, count down to degree 1: D Dorian starts on degree 2 of its parent, so its parent is C major.',
       tryThisQuery: 'D dorian',
       tryThisLabel: 'See D Dorian — the notes of C major, starting on D',
     },
@@ -612,7 +613,7 @@ const l7u22m5: CurriculumModule = {
     {
       title: 'Quartal Voicings',
       explanation:
-        'Quartal chords are built by stacking perfect fourths instead of thirds. A quartal voicing on D: D-G-C-F. This could imply Dm7, Dm11, or simply a floating quartal sonority with no clear major/minor identity. The ambiguity is intentional and perfect for modal music — quartal voicings do not pull towards resolution the way triads do. McCoy Tyner built his entire signature sound on quartal stacks, often moving them in parallel over a bass pedal. In the left hand: fourths, over the modal tonic struck low as a drone. In the right hand: the melody.',
+        'Quartal chords are built by stacking perfect fourths instead of thirds. A quartal voicing on D: D-G-C-F. This could imply Dm7, Dm11, or simply a floating quartal sonority with no clear major/minor identity. The ambiguity is intentional and perfect for modal music — quartal voicings do not pull towards resolution the way triads do. McCoy Tyner built his entire signature sound on quartal stacks, often moving them in parallel over a bass pedal. Moving one chord shape up or down in parallel is called planing: chromatic planing keeps its exact intervals, diatonic planing fits every note to the key. In the left hand: fourths, over the modal tonic struck low as a drone. In the right hand: the melody.',
       tryThisQuery: 'Dm11',
       tryThisLabel: 'Hear D–G–C–F — perfect fourths stacked on D, one at a time, then together',
       // Second audit, M51: the voicing the sentence names, five half steps between neighbours.
@@ -942,7 +943,7 @@ const l7u23m5: CurriculumModule = {
     {
       title: 'Special Structures: Quartal, Power, and Beyond',
       explanation:
-        'Not all chords are built from stacked thirds. Quartal chords stack perfect fourths (D-G-C-F), producing an ambiguous, open quality central to modal jazz — McCoy Tyner built his signature sound on these voicings. Power chords (root and fifth only, no third) are the backbone of rock guitar, neither major nor minor. Polychords stack two independent triads to create complex sonorities used in orchestral and jazz writing. The engine covers dozens of chord types spanning triads, sevenths, extensions, alterations, suspensions, added tones, and power chords.',
+        'Not all chords are built from stacked thirds. Quartal chords stack perfect fourths (D-G-C-F), producing an ambiguous, open quality central to modal jazz — McCoy Tyner built his signature sound on these voicings. Power chords (root and fifth only, no third) are the backbone of rock guitar, neither major nor minor. Polychords stack two independent triads to create complex sonorities used in orchestral and jazz writing. A minor triad with a major 7th on top is the minor-major seventh: C-Eb-G-B, dark and unsettled, the chord on the tonic of harmonic and melodic minor. The engine covers dozens of chord types spanning triads, sevenths, extensions, alterations, suspensions, added tones, and power chords.',
       tryThisQuery: 'C6/9',
       tryThisLabel: 'Hear C6/9 — a classic jazz voicing with no 7th',
     },

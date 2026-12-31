@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo, useEffect, useLayoutEffect, useRef } fr
 import { useTranslation } from 'react-i18next';
 import type { ExerciseDefinition, ValidationResult, EarTrainingConfig } from '../../../core/types/exercise';
 import { useAppStore } from '../../../state/store';
-import { isValidRun, type RunItem, type RunSnapshot } from '../../../state/learnSessionStore';
+import { isValidRun, labelledChoices, type RunItem, type RunSnapshot } from '../../../state/learnSessionStore';
 import { validateAnswer } from './validateExercise';
 import {
   choicesForExercise, earPlaybackLockMs, earChordPitches, earProgressionPitches, earIntervalPitches, earReference,
@@ -20,7 +20,6 @@ import { openMicCheck } from '../../../services/microphone/micPlaces';
 import { playNote, playPitchedNotes, playScale, playTimedNotes, resumeAudio, stopPlayback } from '../../../core/services/audio';
 import { getSynthConfig } from '../../../services/synthConfig';
 import type { NaturalNote, Accidental, Note, ChordQuality, ScaleType } from '../../../core/types/music';
-import { noteToString } from '../../../core/types/music';
 import { withGlyphs, glyphsIfName } from '../../../core/utils/accidentalGlyphs';
 import { getPitchClass } from '../../../core/constants/notes';
 import { buildChord } from '../../../core/constants/chords';
@@ -29,7 +28,9 @@ import { directionSpeller } from '../../../core/utils/spelling';
 import { selectWeightedExercises } from '../../../services/exerciseSelector';
 import { Button } from '../../ui/Button';
 import { Feedback } from '../../ui/Feedback';
+import { unbroken } from '../lesson/lead';
 import { useToastAvoid } from '../../layout/toastLayout';
+import { useNoteLabel } from '../../../hooks/useSolfege';
 
 /** What happened on one question of a run — the result screen's material. */
 export interface ItemOutcome {
@@ -87,6 +88,7 @@ interface ExerciseRunnerProps {
  */
 export function ExerciseRunner({ exercises, accentColor, title, reviewMode = false, practice = false, onRecordResult, onComplete, onExit, resume, onSnapshot, concepts }: ExerciseRunnerProps) {
   const { t, i18n } = useTranslation();
+  const nameNote = useNoteLabel();
   // Scale/chord names inside feedback follow the UI language (audit W1-10).
   const feedbackLang = (['pt', 'es'].includes(i18n.language?.slice(0, 2)) ? i18n.language.slice(0, 2) : 'en') as 'en' | 'pt' | 'es';
 
@@ -289,8 +291,9 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
 
   /** A wrong first try with a second one to come: strike it, show the hint. */
   const miss = useCallback((value: string, words: string, missedWords: string) => {
-    setRun((r) => ({ ...r, attempt: 2, tried: [...r.tried, { value, words }], missed: missedWords }));
-  }, []);
+    const at = exercise ? (labelledChoices(exercise)?.findIndex((c) => c.label === value) ?? -1) : -1;
+    setRun((r) => ({ ...r, attempt: 2, tried: [...r.tried, { value, words, ...(at >= 0 && { at }) }], missed: missedWords }));
+  }, [exercise]);
 
   const handleSubmitChoice = useCallback(() => {
     if (!exercise || selected === null || final) return;
@@ -316,8 +319,8 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     if (!exercise || final) return;
     const result = validateAnswer(exercise.config, pitchClasses, t, feedbackLang);
     const spell = directionSpeller(buildTargetNotes ?? []);
-    const words = upwardsFrom(pitchClasses, buildRoot).map((pc) => noteToString(spell(pc))).join(' ');
-    const target = (buildTargetNotes ?? []).map(noteToString).join(' ');
+    const words = upwardsFrom(pitchClasses, buildRoot).map((pc) => nameNote(spell(pc))).join(' ');
+    const target = (buildTargetNotes ?? []).map(nameNote).join(' ');
     const answer = target ? `${result.expected}: ${target}` : result.expected;
     const answers = [...tried.map((x) => x.words), words];
     if (result.correct) {
@@ -327,7 +330,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
     } else {
       settle(result, 0, answers, answer);
     }
-  }, [exercise, final, t, feedbackLang, buildTargetNotes, buildRoot, tried, attempt, settle, miss]);
+  }, [exercise, final, t, feedbackLang, buildTargetNotes, buildRoot, tried, attempt, settle, miss, nameNote]);
 
   const handleNext = useCallback(() => {
     const nextIndex = currentIndex + 1;
@@ -369,7 +372,15 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
   useEffect(() => {
     if (!final && missed === null) return;
     const target = rootRef.current?.querySelector(rereadOpen ? '[data-testid="check-reread"]' : '.feedback');
-    target?.scrollIntoView?.({ block: 'start' });
+    // Another go at a chord or a scale: its name stays above the hint, where both fit over the instrument.
+    const asked = !final && rootRef.current?.querySelector('[data-testid="check-prompt"]');
+    const view = rootRef.current?.closest('[data-learn-scroll]')?.clientHeight ?? 0;
+    const above = asked ? asked.getBoundingClientRect() : null;
+    const hint = target?.getBoundingClientRect();
+    // Side by side on a phone turned round, the hint's own top is what counts.
+    const both = above && hint && hint.top >= above.bottom && hint.bottom - above.top <= view;
+    const first = both && asked ? asked : target;
+    first?.scrollIntoView?.({ block: 'start' });
   }, [final, missed, rereadOpen]);
 
   // Continue takes focus when an item becomes final (keyboard flow).
@@ -393,7 +404,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
   let feedback: React.ReactNode = null;
   if (final) {
     const right = final.correct;
-    const expectedNotes = isInstrumentBased && buildTargetNotes ? buildTargetNotes.map((n) => withGlyphs(n)).join(' ') : null;
+    const expectedNotes = isInstrumentBased && buildTargetNotes ? buildTargetNotes.map(nameNote).join(' ') : null;
     feedback = (
       <Feedback
         tone={right ? 'correct' : 'wrong'}
@@ -405,7 +416,8 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
         // Right: the title says it. Final miss: the answer is in the title;
         // below it, what explains it — the item's explanation (its `hint`,
         // now that nothing is left to give away), else the grader's.
-        hint={right ? undefined : (
+        // A chord or a scale is also told as it is written: C♭ and E𝄫, where B and D were pressed.
+        hint={right ? (expectedNotes ? t('lesson.writtenNotes', { notes: expectedNotes }) : undefined) : (
           <>
             {isInstrumentBased || !exercise.hint ? final.explanation : exercise.hint}
             {expectedNotes ? ` ${t('lesson.expectedNotes', { notes: expectedNotes })}` : ''}
@@ -500,7 +512,7 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
                 data-testid="check-reread"
               >
                 <p className="text-ui font-semibold" style={{ color: 'var(--text)' }}>{t('lesson.conceptItem', { n: (pointer?.index ?? 0) + 1, title: concept.title })}</p>
-                <p className="learn-concept-text text-ui" style={{ color: 'var(--text-muted)', lineHeight: 1.55 }}>{concept.explanation}</p>
+                <p className="learn-concept-text text-ui" style={{ color: 'var(--text-muted)', lineHeight: 1.55 }}>{unbroken(concept.explanation)}</p>
               </section>
             )}
           </>

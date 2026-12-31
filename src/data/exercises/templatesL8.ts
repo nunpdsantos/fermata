@@ -217,7 +217,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about orchestral instruments is true?',
-        hintTemplate: 'Orchestra families: strings, woodwinds, brass, percussion. Each instrument has a characteristic range, timbre, and role in the ensemble. A transposing instrument sounds at a different pitch than written.',
+        hintTemplate: 'Orchestra families: strings, woodwinds, brass, percussion. Each instrument has a characteristic range, timbre, and role in the ensemble. A transposing instrument sounds at a different pitch than written. In the score the strings go from high to low: violins I, violins II, violas, cellos, double basses.',
         params: {
           choiceSets: [
             [

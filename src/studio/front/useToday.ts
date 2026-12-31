@@ -98,16 +98,19 @@ export function useThing() {
     };
   };
 }
-/** What was just finished, by its name: said once, over what comes next. */
-export function useWon() {
+/** What was just finished, by its name, and how much of it if not all: said once, over what comes next. */
+export function useWon(): { name: string; some?: string } | undefined {
   const { w } = useWords();
   const stepName = useStepName();
   const filled = useFront((s) => s.filled);
   const { part, places } = useCourse();
   const over = [...COURSE, FOR_PLAYERS].find((l) => l.open === filled);
   const drilled = PRACTICES.find((s) => s.id === filled);
-  if (!over) return drilled && stepName(drilled);
+  if (!over) return drilled && { name: stepName(drilled) };
   // Some of its screens were gone past: it says how many were played.
   const some = over.open !== 'tune' && places[over.open].left && part(over);
-  return w(...over.name) + (some && over.open !== 'tune' ? ` · ${some} / ${LESSONS[over.open].length}` : '');
+  return {
+    name: w(...over.name),
+    ...(some && over.open !== 'tune' && { some: `${some} / ${LESSONS[over.open].length}` }),
+  };
 }

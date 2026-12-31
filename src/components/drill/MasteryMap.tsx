@@ -92,6 +92,11 @@ export function MasteryMap({
   const reading = computeReadingMastery(bank, items);
   const byHeart = totalByHeart(mastery);
   const due = dueTodayCount(bank, items, now);
+  /** What the bar beside it is filled with: what is known by heart, and what is on its way there. */
+  const counted = (m: FamilyMastery) => {
+    const begun = m.learning + m.review;
+    return t(begun ? 'drill.mastery.countsBegun' : 'drill.mastery.counts', { byHeart: m.byHeart, begun, total: m.total });
+  };
 
   return (
     <div className="flex flex-col gap-5 py-4">
@@ -140,7 +145,7 @@ export function MasteryMap({
                 </ChoiceChip>
                 )}
                 <span className="text-caption tabular-nums" style={{ color: 'var(--text-dim)' }}>
-                  {t('drill.mastery.counts', { byHeart: m.byHeart, total: m.total })}
+                  {counted(m)}
                 </span>
               </div>
               <StackedBar m={m} />
@@ -151,7 +156,7 @@ export function MasteryMap({
                     <li key={i} data-reading-stage={i + 1}>
                       <div className="flex flex-wrap justify-between gap-x-2 text-caption mb-1" style={{ color: 'var(--text-muted)' }}>
                         <span>{t(`drill.reading.stages.${i + 1}`)}</span>
-                        <span>{t('drill.mastery.counts', { byHeart: stage.byHeart, total: stage.total })}</span>
+                        <span>{counted(stage)}</span>
                       </div>
                       <StackedBar m={stage} />
                     </li>

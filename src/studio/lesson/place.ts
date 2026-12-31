@@ -5,6 +5,7 @@ import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { LESSON_KEY, readPlace, type Place } from '../courseSave';
 import { useStudio } from '../session';
+import { forget } from './stay';
 
 /**
  * Studio's own lessons and where the learner is in each, kept in a key of its
@@ -102,6 +103,7 @@ interface Lessons {
 export { LESSON_KEY };
 
 const ids = Object.keys(LESSONS) as LessonId[];
+export const isLesson = (id: unknown): id is LessonId => ids.some((known) => known === id);
 /** Every lesson at its beginning. */
 export const unplayed = () =>
   Object.fromEntries(ids.map((id) => [id, { step: 0, runs: 0 }])) as Record<LessonId, Place>;
@@ -158,7 +160,13 @@ const save = ({ open, at }: Lessons, was?: Lessons) => {
       if (kept?.[id] && at[id] === was?.at[id]) return [id, written(readPlace(kept[id]))];
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
-      return [id, written({ ...at[id], runs, done: at[id].done || other.done })];
+      // The same lesson open in another tab too, the same time through: what was played in either has been.
+      const both = other.runs === at[id].runs && !!(other.did || at[id].did);
+      const screens = (at[id].screens ?? 0) | (both ? (other.screens ?? 0) : 0);
+      return [
+        id,
+        written({ ...at[id], ...(both && { did: true, screens }), runs, done: at[id].done || other.done }),
+      ];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {
@@ -188,8 +196,14 @@ export const usePlace = (id: LessonId) => useLesson((s) => s.at[id]);
 /** Changes the place in the lesson that is open. */
 const move = (to: (place: Place) => Place) =>
   useLesson.setState((s) => (s.open ? { at: { ...s.at, [s.open]: to(s.at[s.open]) } } : s));
-export const goToStep = (step: number) => move((p) => ({ ...p, step, note: undefined }));
-export const startAgain = () => move((p) => ({ ...p, step: 0, runs: p.runs + 1, note: undefined }));
+export const goToStep = (step: number) => {
+  forget();
+  move((p) => ({ ...p, step, note: undefined }));
+};
+export const startAgain = () => {
+  forget();
+  move((p) => ({ ...p, step: 0, runs: p.runs + 1, note: undefined }));
+};
 /** How far a long page has been read, kept line by line. */
 export const keepNote = (note: number) => {
   const guitar = useAppStore.getState().instrument === 'guitar' || undefined;
@@ -208,8 +222,14 @@ export const Bookmark = createContext<{ from: number; keep: (note: number) => vo
   from: 0,
   keep: () => undefined,
 });
-export const openLesson = (id: LessonId) => useLesson.setState({ open: id });
-export const closeLesson = () => useLesson.setState({ open: null });
+export const openLesson = (id: LessonId) => {
+  if (useLesson.getState().open !== id) forget();
+  useLesson.setState({ open: id });
+};
+export const closeLesson = () => {
+  forget();
+  useLesson.setState({ open: null });
+};
 /** Where in the course a screen is, said in its corner: StudioView knows. */
 export const Where = createContext('');
 const bit = (screens: number, step: number) => (screens >> step) & 1;

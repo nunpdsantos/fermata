@@ -13,12 +13,15 @@ export function Explain({
   name,
   text: { now, ever },
   hear,
+  onCompare,
   onTry,
   lessons,
 }: {
   name: string;
   text: Explained;
   hear?: () => void;
+  /** A chord with the one a single note away. */
+  onCompare?: () => void;
   /** To the question about it. */
   onTry?: () => void;
   lessons?: boolean;
@@ -50,6 +53,11 @@ export function Explain({
         {ever.map((line) => (
           <p key={line}>{line}</p>
         ))}
+        {onCompare && (
+          <button className="ft-list" onClick={onCompare}>
+            {w('Compare major and minor', 'Comparar maior e menor', 'Comparar mayor y menor')} <b>→</b>
+          </button>
+        )}
         {onTry && (
           <button className="ft-list" onClick={onTry}>
             {w('Try a question about it', 'Experimentar uma pergunta', 'Probar una pregunta')} <b>→</b>

@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, run, note, chord, lineBreak } from '../utils/demonstration';
+import { demonstration, run, rest, note, chord, lineBreak } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 1, Unit 1: Notation and Pitch
@@ -28,7 +28,7 @@ const l1u1m1: CurriculumModule = {
     {
       title: 'Treble and Bass Clef',
       explanation:
-        "A clef sits at the beginning of a staff and tells you which pitches the lines and spaces represent. The treble clef (𝄞) centres on G above middle C — it's used for higher instruments and the right hand on piano. The bass clef (𝄢) centres on F below middle C — it's used for lower instruments and the left hand on piano. Without the clef you cannot tell which note belongs to each line or space. Guitar uses treble clef with a small 8 below: it sounds an octave lower than written. The optional Guitar Notation unit explains this convention.",
+        "A clef sits at the beginning of a staff and tells you which pitches the lines and spaces represent. The treble clef (𝄞) curls around the second line from the bottom and makes it G, the G above middle C. Count from there, one letter for each line or space: up to A, B and C, or down to F, E, D and, on a short line of its own below the staff, middle C. It is used for higher instruments and the right hand on piano. The bass clef (𝄢) has its two dots around the fourth line and makes it F, the F below middle C: count from there in the same way. It is used for lower instruments and the left hand on piano. Without the clef you cannot tell which note belongs to each line or space. Guitar uses treble clef with a small 8 below: it sounds an octave lower than written. The optional Guitar Notation unit explains this convention.",
       tryThisQuery: 'key of C',
       tryThisLabel: 'C to C in treble clef and in bass clef',
       clefs: true,
@@ -58,14 +58,22 @@ const l1u1m2: CurriculumModule = {
       explanation:
         'When notes go above or below the five-line staff, short horizontal lines called ledger lines are added. Middle C, for example, sits on one ledger line below the treble staff or one ledger line above the bass staff. Ledger lines extend the staff temporarily — they appear only where needed.',
       tryThisQuery: 'C major scale',
-      tryThisLabel: 'See middle C on the piano',
+      tryThisLabel: 'See middle C',
     },
     {
       title: 'The Grand Staff',
       explanation:
         "Piano music uses the grand staff — a treble staff on top and a bass staff on the bottom, joined at the left by a brace and a line. Middle C sits between them, but no line is drawn there for good: it is written on a short ledger line of its own, either just below the treble staff or just above the bass staff, wherever the note is needed. The right hand typically reads treble clef; the left reads bass clef. Together they cover most of the piano's range. This is why pianists learn both clefs from the start.",
       tryThisQuery: 'key of C',
-      tryThisLabel: 'Explore C on the full keyboard',
+      tryThisLabel: 'Hear the notes climb from the bass staff to the treble staff: middle C is written on both',
+      demo: demonstration('l1u1m2 c1', {
+        tempo: 100,
+        time: '4/4',
+        voices: [
+          { staff: 'treble', events: [rest('w'), lineBreak(rest('w')), ...run('q', ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'])] },
+          { staff: 'bass', events: [...run('q', ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4']), rest('w'), rest('w')] },
+        ],
+      }),
     },
   ],
   tasks: [
@@ -467,7 +475,8 @@ const guitarNotation: CurriculumUnit = {
           title: 'The Small 8 Below the Clef',
           explanation: 'Guitar music uses the treble clef with a small 8 below it: the notes sound one octave lower than written. Written E4 sounds as E3. The small 8 changes the register, not the note names. In Explore, select Guitar to see this clef; Piano uses plain treble clef.',
           tryThisQuery: 'E major scale',
-          tryThisLabel: 'Open in Explore, select Guitar, and compare the clef with Piano'
+          tryThisLabel: 'Hear it: written from E4 to E5, it sounds from E3 to E4',
+          eight: true
         },
         {
           title: 'Circled Numbers Name Strings',
@@ -483,7 +492,7 @@ const guitarNotation: CurriculumUnit = {
         },
         {
           id: 'l1u33m1t2',
-          instruction: 'On your guitar or the app fretboard (select Guitar in Explore), point to ① and ⑥. Say their sounding pitches in standard tuning, then find ③.'
+          instruction: 'On your guitar or the app fretboard (select Guitar in Explore), point to ① and ⑥. Say their sounding pitches in standard tuning, then find ③. The app fretboard names its strings by letter, so the numbers are yours to work out.'
         }
       ],
       id: 'l1u33m1',
@@ -541,7 +550,7 @@ const guitarNotation: CurriculumUnit = {
           title: 'Roman-Numeral Positions',
           explanation: 'A Roman numeral names the left-hand position: I = 1st, II = 2nd, V = 5th, VII = 7th. In position V the index finger is based at fret 5; the other fingers normally cover frets 6, 7 and 8. A position is a hand location, not a string number or a chord. A position marking alone does not demand a barre.',
           tryThisQuery: 'A minor scale',
-          tryThisLabel: 'Show on Guitar and choose position V'
+          tryThisLabel: 'Show on the guitar, and choose position V under the neck'
         },
         {
           title: 'The Barre Sign',
@@ -553,7 +562,7 @@ const guitarNotation: CurriculumUnit = {
       tasks: [
         {
           id: 'l1u33m3t1',
-          instruction: 'Select Guitar in Explore and choose position V on the app fretboard. Locate fret 5 and compare that position number with the finger numbers on the dots.'
+          instruction: 'Under Roman-Numeral Positions, press Show on the guitar and choose position V under the neck. Locate fret 5 and compare that position number with the finger numbers on the dots.'
         },
         {
           id: 'l1u33m3t2',
@@ -658,7 +667,11 @@ const soundTrack: CurriculumUnit = {
           title: 'The Open Strings of the Guitar',
           explanation: 'On a guitar in the usual tuning, the six strings played open are named, from the thickest to the thinnest: E, A, D, G, B and E. The thickest and the thinnest strings are both E, two octaves apart.',
           tryThisQuery: 'E phrygian',
-          tryThisLabel: 'Hear the seven letters from E: E, F, G, A, B, C, D and E again',
+          tryThisLabel: 'Hear the six strings, from the thickest to the thinnest: E, A, D, G, B and E',
+          demo: demonstration('l1u34m2 c2', {
+            tempo: 80,
+            voices: [{ staff: 'bass', events: run('q', ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']) }],
+          }),
         },
         {
           title: 'The Next Letter Up',
@@ -1267,7 +1280,7 @@ export const L1_UNITS: CurriculumUnit[] = [
       bridgeText:
         "You know the 12 pitches and how distance works on the keyboard. Next you'll learn how time is organised in music — note values, rests, and metre.",
       tryThisQuery: 'C chromatic scale',
-      tryThisLabel: 'Play all 12 notes in order',
+      tryThisLabel: 'Hear the 12 notes in order, then C again',
       tryThisPrompt: 'Can you name every note before hearing it?',
     },
   },

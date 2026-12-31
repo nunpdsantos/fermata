@@ -53,6 +53,7 @@ export function ToastContainer() {
           >
             <div
               className="toast-card flex items-center gap-2.5 pl-3.5 pr-1 py-1 text-ui font-medium"
+              data-toast={t.id}
               style={{ borderLeft: `4px solid ${TONE_COLORS[t.type]}` }}
               role="status"
             >

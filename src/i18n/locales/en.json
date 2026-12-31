@@ -153,7 +153,7 @@
     "replayAudio": "Replay audio",
     "instrumentSelected": "Selected {{selected}} of {{expected}} notes",
     "instrumentToggle": "Play notes on the instrument to toggle",
-    "checkAnswer": "Check Answer",
+    "checkAnswer": "Check answer",
     "degree1": "1st (Tonic)",
     "degree2": "2nd (Supertonic)",
     "degree3": "3rd (Mediant)",
@@ -190,13 +190,13 @@
     "scaleMissing_other": "missing {{count}} notes",
     "scaleExtra_one": "{{count}} extra note",
     "scaleExtra_other": "{{count}} extra notes",
-    "scaleIncorrect": "Not quite — {{details}}. The {{scale}} scale has {{count}} notes.",
+    "scaleIncorrect": "Compare: {{details}}. The {{scale}} scale has {{count}} notes.",
     "chordCorrect": "Correct! You built the {{chord}} chord.",
     "chordMissing_one": "missing {{count}} note",
     "chordMissing_other": "missing {{count}} notes",
     "chordExtra_one": "{{count}} extra note",
     "chordExtra_other": "{{count}} extra notes",
-    "chordIncorrect": "Not quite — {{details}}. The {{chord}} chord has {{count}} notes.",
+    "chordIncorrect": "Compare: {{details}}. The {{chord}} chord has {{count}} notes.",
     "earTrainingInvalid": "Invalid ear training configuration.",
     "degreeCorrect": "Correct! That note is the {{degree}} of the scale.",
     "degreeIncorrect": "That note is the {{correctDegree}}, not the {{userDegree}}.",
@@ -408,7 +408,7 @@
       "sound": "Answer sound",
       "showTimer": "Show timer",
       "back": "Back",
-      "resetLabel": "Reset drill progress",
+      "resetLabel": "Reset the Quiz’s memory",
       "resetWarning": "This permanently erases your Quiz memory, mastery and sprint bests. Your lessons and settings are untouched.",
       "resetConfirm": "Confirm reset",
       "resetCancel": "Cancel"
@@ -432,7 +432,8 @@
       "byHeartTotal_other": "{{count}} facts by heart",
       "dueToday_one": "{{count}} due today",
       "dueToday_other": "{{count}} due today",
-      "counts": "{{byHeart}} by heart · {{total}} total"
+      "counts": "{{byHeart}} by heart · {{total}} total",
+      "countsBegun": "{{byHeart}} by heart · {{begun}} begun · {{total}} total"
     },
     "sprint": {
       "timeLeft": "{{seconds}}s",
@@ -486,6 +487,7 @@
     "feedback": {
       "correct": "Correct",
       "wrong": "Not quite",
+      "itIs": " — it is ",
       "nearMiss": "Same sound, wrong spelling — the correct spelling here is {{expected}}",
       "continue": "Continue",
       "learnMore": "Learn about this"
@@ -601,7 +603,7 @@
     "soundsHall": "Hall",
     "soundsMeta": "Cut, tuned and packed for this app.",
     "worksOffline": "works offline",
-    "loadError": "Settings did not load. Check the connection and try again."
+    "loadError": "Settings did not load. Check the connection, then reload the page."
   },
   "dock": {
     "handle": "Instrument panel",
@@ -611,6 +613,7 @@
     "show": "Show",
     "hide": "Hide",
     "exerciseInput": "Answer on the instrument",
+    "otherStrings": "Other strings",
     "openPosition": "Open position",
     "position": "Position {{numeral}}",
     "octaves_one": "{{count}} octave",
@@ -719,10 +722,11 @@
     "showOnPiano": "Show on the piano",
     "showOnGuitar": "Show on the guitar",
     "openInExplore": "Open in Explore",
+    "showNotes": "Show the notes",
     "tryOnInstrument": "Try this on the instrument",
     "ready": "Ready to check yourself?",
-    "readyMeta_one": "{{count}} question · about {{minutes}} min · a hint before any answer is shown",
-    "readyMeta_other": "{{count}} questions · about {{minutes}} min · a hint before any answer is shown",
+    "readyMeta_one": "{{count}} question · about {{minutes}} min",
+    "readyMeta_other": "{{count}} questions · about {{minutes}} min",
     "startCheck": "Start the check",
     "checkPassed": "Check passed",
     "checkAgain": "Take the check again",
@@ -743,6 +747,7 @@
     "noHint": "Look and listen again, then try once more.",
     "secondTry": "Correct on the second try",
     "itIsAnswer": "Not quite — it is {{answer}}.",
+    "writtenNotes": "Written: {{notes}}",
     "expectedNotes": "The notes: {{notes}}.",
     "tried": "{{answer}} (already tried)",
     "answerIs": "{{answer}} (the answer)",
@@ -879,6 +884,7 @@
     "ready": "Ready to open the link: {{target}}",
     "open": "Open",
     "unreadable": "This link could not be read, so Fermatina opened as usual.",
+    "partMissing": "That part of the lesson was not found.",
     "loadError": "The link could not open.",
     "target": {
       "chord": "the {{chord}} chord",
@@ -956,7 +962,8 @@
     "useOffer": "Use these",
     "keepMine": "Keep mine",
     "target": "the progression {{chords}}",
-    "targetCapo": "a capo on fret {{fret}}"
+    "targetCapo": "a capo on fret {{fret}}",
+    "targetTuning": "{{name}} tuning"
   },
   "capo": {
     "setting": "Capo",
@@ -1024,7 +1031,7 @@
   "tunerEntry": {
     "menuItem": "Tuner",
     "dockButton": "Tune",
-    "loadError": "The tuner did not load. Try again."
+    "loadError": "The tuner did not load. Reload the page to try again."
   },
   "micSwitchEntry": {
     "label": "Microphone",
@@ -1033,7 +1040,7 @@
   },
   "metronomeToolEntry": {
     "menuItem": "Metronome",
-    "loadFailed": "The metronome did not load. Check the connection and try again."
+    "loadFailed": "The metronome did not load. Check the connection, then reload the page."
   },
   "report": {
     "menuItem": "Feedback or a problem (Google form)",

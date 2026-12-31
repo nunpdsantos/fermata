@@ -113,7 +113,7 @@ describe('the lesson: sections, Try This in place, the check one tap away', () =
     expect(screen.getAllByTestId('inline-try-this')).toHaveLength(MOD.concepts.length);
     expect(screen.getAllByRole('button', { name: 'Show on the piano' }).length).toBeGreaterThan(0);
     fireEvent.click(within(rail).getByRole('button', { name: /^Check/ }));
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(Element.prototype.scrollTo).toHaveBeenCalled();
   });
 
   it('phone: the rail folds into "1 / n  Section ▾" with Check beside it', () => {
@@ -230,7 +230,7 @@ describe('check → result → practice', () => {
     expect(useLearnSessionStore.getState().check!.run.scores).toEqual([1]);
   });
 
-  it('a check answered in English while the translation failed to load is not resumed under the translation', () => {
+  it('a check answered in English while the translation failed to load goes on under the translation, at the same question', () => {
     const served = (contentLang: 'en' | 'pt') => EXERCISES.map((ex) => ({ ...ex, contentLang, sourceFingerprint: fingerprintsOf([ex])[ex.id] }));
     const first = renderModule({ exercises: served('en') });
     click('Start the check');
@@ -240,8 +240,7 @@ describe('check → result → practice', () => {
     expect(useLearnSessionStore.getState().check!.lang).toBe('en');
     first.unmount();
     renderModule({ exercises: served('pt') });
-    expect(screen.queryByTestId('focused-check')).toBeNull();
-    expect(useLearnSessionStore.getState().check).toBeNull();
+    expect(screen.getByTestId('check-position').textContent).toMatch(/^2 /);
   });
 });
 

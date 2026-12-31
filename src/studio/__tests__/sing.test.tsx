@@ -66,7 +66,7 @@ beforeEach(() => {
 describe('singing alone', () => {
   it('is heard, sung and compared; "Not yet" plays it again, "Yes" goes on, and the last one ends it', async () => {
     render(<Screen />);
-    expect(heading()).toBe('Listen, then sing');
+    expect(heading()).toMatch(/^(Listen|Hear \d notes), then sing$/);
     expect(all('.ft-choices button').every((b) => b.hasAttribute('disabled'))).toBe(true);
     // Before it is ever turned on, what the microphone does is said.
     expect(document.querySelector('.ft-copy')!.textContent).toMatch(/Nothing is recorded/);
@@ -82,7 +82,7 @@ describe('singing alone', () => {
     expect(looks()).toEqual(['right', 'right']);
     expect(done).not.toHaveBeenCalled();
     await click('Another one');
-    expect(heading()).toBe('Listen, then sing');
+    expect(heading()).toMatch(/^(Listen|Hear \d notes), then sing$/);
     await listen();
     await choose(0);
     expect(done).toHaveBeenCalledTimes(1);
@@ -197,6 +197,6 @@ describe('a step of singing', () => {
     render(<SingPractice step="one" />);
     for (let i = 0; i < 2; i++) await click(/^(Next|Done)/);
     expect(all('.ft-overline')[0].textContent).toMatch(/^Use your ears/);
-    expect(heading()).toBe('Listen, then sing');
+    expect(heading()).toMatch(/^(Listen|Hear \d notes), then sing$/);
   });
 });

@@ -79,7 +79,7 @@ describe('the microphone switch in a check answered on the instrument', () => {
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined });
     render(ui());
     expect(screen.queryByRole('button', { name: 'Microphone' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Check Answer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeTruthy();
   });
 
   it('off, "Microphone Off", and one line saying what it does here; opening the question asks the browser NOTHING', async () => {
@@ -93,8 +93,19 @@ describe('the microphone switch in a check answered on the instrument', () => {
     expect(mic.contexts).toHaveLength(0);
   });
 
-  it('the answer submitted (locked): the "notes are added to your answer" line goes, since none would be; the switch stays, in a polite region that was there before', async () => {
+  it('the answer submitted (locked): the switch goes with the question while it is off, and stays where it is on', async () => {
     const { rerender } = render(ui());
+    rerender(ui(true));
+    expect(screen.queryByRole('button', { name: 'Microphone' })).toBeNull();
+    rerender(ui());
+    await turnOn();
+    rerender(ui(true));
+    expect(toggle().getAttribute('data-state')).toBe('on');
+  });
+
+  it('the answer submitted (locked), with it on: the "notes are added to your answer" line goes, since none would be; the switch stays, in a polite region that was there before', async () => {
+    const { rerender } = render(ui());
+    await turnOn();
     expect(screen.getByTestId('mic-lines').getAttribute('aria-live')).toBe('polite');
     expect(screen.getByText('With the microphone on, the notes you play are added to your answer.')).toBeTruthy();
     rerender(ui(true));
@@ -193,7 +204,7 @@ describe('the microphone switch in a check answered on the instrument', () => {
     await turnOn();
     act(() => useAppStore.setState({ activeNotes: new Set([60]) }));
     act(() => useAppStore.setState({ activeNotes: new Set<number>() }));
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
     expect(onSubmit).toHaveBeenCalledWith(new Set([0]));
   });
 
@@ -253,7 +264,7 @@ describe('the microphone switch in a check answered on the instrument', () => {
     expect(pressed()).toBe('false');
     expect(toggle().textContent).toBe('Microphone Off');
     expect(live()).toBe(0);
-    expect(screen.getByRole('button', { name: 'Check Answer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeTruthy();
   });
 
   it('no microphone: a true sentence; no track', async () => {

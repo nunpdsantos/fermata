@@ -54,6 +54,8 @@ export interface SessionFeedback {
   itemId: string;
   correct: boolean;
   nearMiss: boolean;
+  /** The choice that was tapped, where the question had choices. */
+  picked?: string;
 }
 
 /** Per-family answered tally for one session. */
@@ -105,6 +107,8 @@ export interface SprintRun {
   priorBest: number;
   /** The final score was recorded (never record twice after a reload). */
   recorded: boolean;
+  /** The clock was stopped, and is still. */
+  paused?: true;
 }
 
 /**
@@ -219,7 +223,7 @@ interface DrillStoreState {
    * Record an answer: SRS update, requeue, counters, the session log, and the
    * verdict now on screen (`feedback`, cleared by clearFeedback()).
    */
-  recordAnswer: (item: DrillItem, correct: boolean, ms: number, now: number, nearMiss?: boolean) => void;
+  recordAnswer: (item: DrillItem, correct: boolean, ms: number, now: number, nearMiss?: boolean, picked?: string) => void;
   /** The verdict leaves the screen (Continue / auto-advance). */
   clearFeedback: () => void;
   /** Save (or, with null, close) the Sprint under way. */
@@ -343,7 +347,10 @@ function isValidActiveSession(v: unknown): v is ActiveSession {
 function sanitizeFeedback(v: unknown): SessionFeedback | null {
   if (!isPlainObject(v)) return null;
   if (typeof v.itemId !== 'string' || typeof v.correct !== 'boolean' || typeof v.nearMiss !== 'boolean') return null;
-  return { itemId: v.itemId, correct: v.correct, nearMiss: v.nearMiss };
+  return {
+    itemId: v.itemId, correct: v.correct, nearMiss: v.nearMiss,
+    ...(typeof v.picked === 'string' && { picked: v.picked }),
+  };
 }
 
 function isCount(v: unknown): v is number {
@@ -401,6 +408,7 @@ export function sanitizeSprint(v: unknown): SprintRun | null {
     familiesKey: v.familiesKey,
     priorBest: v.priorBest as number,
     recorded: v.recorded,
+    ...(v.paused === true ? { paused: true } : {}),
   };
 }
 
@@ -660,7 +668,7 @@ export const useDrillStore = create<DrillStoreState>()(
         });
       },
 
-      recordAnswer: (item, correct, ms, now, nearMiss = false) => {
+      recordAnswer: (item, correct, ms, now, nearMiss = false, picked) => {
         const state = get();
         const session = state.activeSession;
 
@@ -738,7 +746,7 @@ export const useDrillStore = create<DrillStoreState>()(
               asked: newAsked,
               correct: newCorrect,
               missRequeues: newMissRequeues,
-              feedback: { itemId: item.id, correct, nearMiss },
+              feedback: { itemId: item.id, correct, nearMiss, ...(picked !== undefined && { picked }) },
               log: newLog,
             },
           };

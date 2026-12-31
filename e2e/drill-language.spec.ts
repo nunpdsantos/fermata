@@ -53,7 +53,7 @@ const CASES = {
   pt: {
     q1: 'Que intervalo vai de C até E?', c1: ['3.ª menor', '2.ª maior', '3.ª maior', '4.ª perfeita'], a1: '3.ª maior', right: 'Correto',
     q2: 'Em G maior, A menor (ii) funciona como…?', wrong2: 'Dominante',
-    verdict2: 'Não é bem isso — Subdominante (pré-dominante)',
+    verdict2: 'Não é bem isso — é Subdominante (pré-dominante)',
     why2: 'O acorde de A menor puxa para longe da tónica — cria tensão em direção a V — é essa a sua função harmónica.',
     cont: 'Continuar', q3: 'E – B – C♯ – G — que acorde é este?', quality: 'Meio-diminuto',
     q4: 'Que intervalo tem 6 meios-tons?', a4: 'Trítono', a2: 'Subdominante (pré-dominante)',
@@ -62,7 +62,7 @@ const CASES = {
   es: {
     q1: '¿Cuál es el intervalo de C a E?', c1: ['3.ª menor', '2.ª mayor', '3.ª mayor', '4.ª justa'], a1: '3.ª mayor', right: 'Correcto',
     q2: 'En G mayor, ¿qué función tiene A menor (ii)?', wrong2: 'Dominante',
-    verdict2: 'Incorrecto — Subdominante (predominante)',
+    verdict2: 'Incorrecto — es Subdominante (predominante)',
     why2: 'El acorde de A menor tira lejos de la tónica — crea tensión hacia V — esa es su función armónica.',
     cont: 'Continuar', q3: 'E – B – C♯ – G — ¿qué acorde es este?', quality: 'Semidisminuido',
     q4: '¿Qué intervalo tiene 6 semitonos?', a4: 'Tritono', a2: 'Subdominante (predominante)',

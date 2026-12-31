@@ -16,6 +16,7 @@ import { SCALE_GROUPS } from '../components/navigation/keyChoice';
 import { MODULE_INDEX } from '../data/moduleIndex';
 import { getModuleTitle, loadModuleIndex } from '../data/moduleIndexI18n';
 import { QUALITY_TO_MODULE } from '../data/qualityToModule';
+import { SCALE_TO_MODULE } from '../data/scaleToModule';
 import { qualityName } from '../utils/qualityName';
 import type { Chord, ChordQuality, Note } from '../core/types/music';
 import { DEFAULT_BEATS, DEFAULT_BPM, MAX_PROGRESSION_CHORDS } from '../state/progressionSave';
@@ -31,8 +32,8 @@ import { useProgressStore } from '../state/progressStore';
 import { getProgressionOffer, openProgressionPanel } from '../state/progressionPanel';
 import { SoundChoice } from './SoundChoice';
 import { useWords } from './words';
-import { useStudio, setStudio, showTopic, type Subject } from './session';
-import { launchLesson, selectChord, selectScale, cleanChord } from './actions';
+import { remember, useStudio, setStudio, showTopic, type Subject } from './session';
+import { launchLesson, openLibrary, selectChord, selectScale, cleanChord } from './actions';
 import {
   fits,
   chordSymbol,
@@ -66,10 +67,18 @@ const jump = (topic: Subject) => {
   showTopic(topic);
   setStudio({ path: 'explore' });
 };
+/** Something found on this sheet, put on the instrument: Back is the sheet again, over the chord it was about. */
+const look = (topic: Subject, show: () => void) => {
+  const over = remember('related');
+  show();
+  jump(topic);
+  setStudio({ over });
+};
 function Library({ chord, inv }: { chord: Chord; inv: number }) {
   const { w, lang } = useWords();
   const { topic } = useStudio();
   const app = useAppStore.getState();
+  const scale = useAppStore((s) => s.selectedScale);
   const last = useLearnSessionStore((s) => s.screen);
   const done = useProgressStore((s) => s.progress.completedModules);
   const [, ready] = useState(false);
@@ -88,7 +97,8 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
       'l1u35m1',
     ],
     keys: ['l2u4m1', 'l1u3m2', 'l2u5m3'],
-    scales: ['l1u3m1', 'l2u5m3', 'l7u22m4'],
+    // The one about this very scale first.
+    scales: [SCALE_TO_MODULE[scale] ?? null, 'l1u3m1', 'l2u5m3', 'l7u22m4'],
     progressions: ['l1u35m8', 'l3u11m5', 'l7u21m3'],
   };
   const list = MODULE_INDEX.map((m) => ({ ...m, title: getModuleTitle(m.id, lang) ?? m.title }));
@@ -141,7 +151,7 @@ function Library({ chord, inv }: { chord: Chord; inv: number }) {
             className="ft-list"
             onClick={() => {
               close();
-              app.setView('learn');
+              openLibrary();
             }}
           >
             {w('Theory lessons', 'Aulas de teoria', 'Lecciones de teoría')}
@@ -478,8 +488,7 @@ function ScalesOver({ chord }: { chord: Chord }) {
             <button
               key={s.scale}
               onClick={() => {
-                selectScale(root, s.scale);
-                jump('scales');
+                look('scales', () => selectScale(root, s.scale));
               }}
             >
               {keyName(root, s.scale)}
@@ -677,7 +686,7 @@ export function Panels(props: PanelProps) {
           {panel === 'course' && <Library chord={chord} inv={inv} />}
           {panel === 'builder' && (
             <>
-              <ChordBuilderPanel />
+              <ChordBuilderPanel shown={topic === 'chords' ? actual : undefined} />
               <button className="ft-list" onClick={close}>
                 {w('Back to the instrument', 'Voltar ao instrumento', 'Volver al instrumento')} →
               </button>
@@ -700,8 +709,7 @@ export function Panels(props: PanelProps) {
                         <button
                           key={nameOf(root) + scale}
                           onClick={() => {
-                            selectScale(root, scale);
-                            jump('keys');
+                            look('keys', () => selectScale(root, scale));
                           }}
                         >
                           {keyName(root, scale)}
@@ -721,8 +729,12 @@ export function Panels(props: PanelProps) {
                   {sym && (
                     <button
                       className="ft-list"
-                      disabled={(save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS}
                       onClick={() => {
+                        if ((save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS) {
+                          jump('progressions');
+                          setStudio({ panel: 'song' });
+                          return;
+                        }
                         const chords = addChord(save?.chords ?? [], actual);
                         app.setProgression({
                           chords,
@@ -733,7 +745,17 @@ export function Panels(props: PanelProps) {
                         jump('progressions');
                       }}
                     >
-                      {w('Add to progression', 'Juntar à progressão', 'Añadir a la progresión')} <b>＋</b>
+                      {(save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS ? (
+                        w(
+                          'Your progression has its 16 chords. Edit it →',
+                          'A tua progressão já tem os 16 acordes. Editar →',
+                          'Tu progresión ya tiene sus 16 acordes. Editar →',
+                        )
+                      ) : (
+                        <>
+                          {w('Add to progression', 'Juntar à progressão', 'Añadir a la progresión')} <b>＋</b>
+                        </>
+                      )}
                     </button>
                   )}
                   <button className="ft-list" onClick={() => setStudio({ panel: 'builder' })}>

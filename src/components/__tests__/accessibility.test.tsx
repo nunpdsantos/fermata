@@ -49,9 +49,11 @@ vi.mock('framer-motion', async () => {
       return React.createElement(tag, clean);
     };
   }
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
   const proxy = new Proxy(
     {},
-    { get: (_t: unknown, prop: string) => makeMotion(prop) },
+    { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) },
   );
   return {
     motion: proxy,

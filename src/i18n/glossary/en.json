@@ -48,7 +48,7 @@
     },
     "tritone": {
       "title": "Tritone",
-      "plain": "Two notes three whole steps (six half steps) apart: a tense sound that wants to move on. In the notes of the scale it marks a 5th note that is a half step lower than usual.",
+      "plain": "Two notes three whole steps (six half steps) apart: a tense sound that wants to move on. In the notes of a scale it is a 4th a half step higher than usual, or a 5th a half step lower.",
       "example": "{{root}} and {{other}} are a tritone apart."
     },
     "relativeKey": {
@@ -149,7 +149,7 @@
     },
     "chord": {
       "title": "Chord",
-      "plain": "Three or more notes sounding together. Most chords are built by stacking every other note of a scale: a note, the one two letters up, and the one two letters above that.",
+      "plain": "Three or more notes sounding together (a power chord has only two). Most chords are built by stacking every other note of a scale: a note, the one two letters up, and the one two letters above that.",
       "example": "{{chord}}: {{notes}}."
     },
     "chordsInKey": {
@@ -169,12 +169,12 @@
     },
     "majorChord": {
       "title": "Major chord",
-      "plain": "Three notes played together, with a bright, settled sound. The middle note is four frets (or four piano keys, counting black and white) above the note that names the chord.",
+      "plain": "Three notes played together, with a bright, settled sound. With the note that names the chord lowest, the middle one is four frets (or four piano keys, counting black and white) above it.",
       "example": "{{chord}}: {{notes}}."
     },
     "minorChord": {
       "title": "Minor chord",
-      "plain": "Three notes played together, with a darker or sadder sound. The middle note is three frets (or three piano keys, counting black and white) above the note that names the chord: one fewer than in a major chord.",
+      "plain": "Three notes played together, with a darker or sadder sound. With the note that names it lowest, the middle one is three frets (or three piano keys, counting black and white) above: one fewer than in a major chord.",
       "example": "{{chord}}: {{notes}}."
     },
     "diminishedChord": {
@@ -224,7 +224,7 @@
     },
     "susChord": {
       "title": "Suspended chord (sus)",
-      "plain": "A chord whose middle note is replaced by the 2nd or the 4th. Neither major nor minor, it sounds open, as if waiting to settle.",
+      "plain": "A chord whose 3rd is replaced by the 2nd or the 4th. Neither major nor minor, it sounds open, as if waiting to settle.",
       "example": "{{chord}}: {{notes}}."
     },
     "powerChord": {
@@ -434,7 +434,7 @@
       "example": "On {{root}}: {{notes}}."
     },
     "scale_bebop_dorian": {
-      "plain": "Dorian with one extra note between its 3rd and 4th, so a run of quick even notes lands chord notes on the beats.",
+      "plain": "Dorian with one extra note, the major 3rd, between its own 3rd and its 4th: eight notes, so a run of quick even ones fills a bar.",
       "example": "On {{root}}: {{notes}}."
     },
     "scale_dorian_b2": {

@@ -286,7 +286,6 @@ describe('learn components colour accent TEXT through accentText()', () => {
     'components/learn/LevelCard.tsx',
     'components/learn/LevelDetail.tsx',
     'components/learn/ContinueBanner.tsx',
-    'components/learn/LevelAchievement.tsx',
     'components/learn/DifficultyBadge.tsx',
   ];
   it.each(FILES)('%s', (rel) => {

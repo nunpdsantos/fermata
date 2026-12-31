@@ -175,11 +175,11 @@ const overlay: ExerciseLevelOverlay = {
   },
   l1u1m2e_ear2: {
     prompt: 'Escucha esta nota e identifícala.',
-    hint: 'Esta nota natural se sitúa en la primera línea del pentagrama de clave de sol.',
+    hint: 'Canta subiendo desde el C que oíste primero: C, D, E. Esta nota es ese E, una 3.ª mayor por encima, en la primera línea del pentagrama de clave de sol.',
   },
   l1u1m2e_ear3: {
     prompt: 'Escucha esta nota e identifícala.',
-    hint: 'Esta nota se sitúa en la segunda línea del pentagrama de clave de sol — la línea alrededor de la cual se enrolla la clave de sol.',
+    hint: 'Canta subiendo desde el C que oíste primero: C, D, E, F, G. Esta nota es ese G, una 5.ª justa por encima, en la línea alrededor de la cual se enrolla la clave de sol.',
   },
   l1u1m2e_ear4: {
     prompt: 'Escucha esta nota e identifícala.',

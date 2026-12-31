@@ -1,6 +1,6 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
 import type { DemoPitch } from '../types/demonstration';
-import { demonstration, run, note, chord, rest, lineBreak, keyScale } from '../utils/demonstration';
+import { overBass, demonstration, run, note, chord, rest, lineBreak, keyScale } from '../utils/demonstration';
 
 /**
  * Cadences, a bar for each: the chord that leads, the one it reaches, held, and a breath
@@ -171,6 +171,7 @@ const l3u9m3: CurriculumModule = {
       tryThisQuery: 'chords: G7 C',
       tryThisLabel:
         'Hear G7 → C: B and F find their rest in C and E',
+      demo: overBass('l3u9m3 c1', [[['B3', 'D4', 'F4'], 'G2'], [['C4', 'E4'], 'C3']]),
     },
     {
       title: 'The ii-V-I Progression',

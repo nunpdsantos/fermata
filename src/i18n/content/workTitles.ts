@@ -30,6 +30,7 @@ const TITLES: Readonly<Record<string, readonly [pt: string, es: string]>> = {
 };
 const WHO: Readonly<Record<string, readonly [pt: string, es: string]>> = {
   Traditional: ['Tradicional', 'Tradicional'],
+  'Patty and Mildred Hill': ['Patty e Mildred Hill', 'Patty y Mildred Hill'],
   'Traditional (The Animals)': ['Tradicional (The Animals)', 'Tradicional (The Animals)'],
   'Traditional (Mozart variations)': [
     'Tradicional (variações de Mozart)',

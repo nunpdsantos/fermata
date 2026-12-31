@@ -44,7 +44,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         skillsSummary: [
           'Analizar formas binarias, ternarias y de canción con etiquetas de letras',
           'Identificar las estructuras de forma sonata, rondó y tema con variaciones',
-          'Trazar líneas de notas guía (3.as y 7.as) a lo largo de progresiones de acordes para una conducción de voces suave',
+          'Trazar líneas de notas guía (3.ªs y 7.ªs) a lo largo de progresiones de acordes para una conducción de voces suave',
         ],
         bridgeText: '',
         tryThisLabel: 'Empieza a trazar las notas guía de un ii–V–I',
@@ -165,7 +165,7 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Totalmente disminuido vs. semidisminuido',
           explanation:
-            'Decide el acorde al que vas: totalmente disminuido antes de menor, cualquiera de los dos antes de mayor. vii°7/X (totalmente disminuido) es el más intenso de los dos, y la elección entre ellos depende del acorde que se toniciza y no del modo de la tonalidad de partida: los objetivos menores reciben el vii°7/X totalmente disminuido, mientras que los objetivos mayores pueden abordarse tanto con vii°7/X como con el más suave viiø7/X — los acordes secundarios totalmente disminuidos también son habituales en tonalidades mayores. Todos los intervalos del vii°7 son terceras menores, lo que hace al acorde simétrico — cualquier nota puede funcionar como fundamental. Esa simetría permite la reinterpretación enarmónica, lo que se vuelve importante para las modulaciones a tonalidades lejanas en el Nivel 6.',
+            'Decide el acorde al que vas: totalmente disminuido antes de menor, cualquiera de los dos antes de mayor. vii°7/X (totalmente disminuido) es el más intenso de los dos, y la elección entre ellos depende del acorde que se toniciza y no del modo de la tonalidad de partida: los objetivos menores reciben el vii°7/X totalmente disminuido, mientras que los objetivos mayores pueden abordarse tanto con vii°7/X como con el más suave viiø7/X — los acordes secundarios totalmente disminuidos también son habituales en tonalidades mayores. vii°7 se construye con terceras menores, una encima de otra, y de su nota más aguda a la fundamental siguiente suena una más. Eso hace al acorde simétrico — cualquier nota puede funcionar como fundamental. Esa simetría permite la reinterpretación enarmónica, lo que se vuelve importante para las modulaciones a tonalidades lejanas en el Nivel 6.',
           tryThisLabel: 'Escucha C#dim7 → Dm y después el más suave F#m7b5 → G',
         },
         {
@@ -644,9 +644,9 @@ const curriculumL5: CurriculumLevelOverlay = {
     // ── U17 M4: Líneas de Notas Guía ──────────────────────────────────────
     l5u17m4: {
       title: 'Líneas de notas guía',
-      subtitle: 'Trazar 3.as y 7.as a lo largo de progresiones',
+      subtitle: 'Trazar 3.ªs y 7.ªs a lo largo de progresiones',
       objectives: [
-        'Definir las notas guía como las 3.as y 7.as de los acordes',
+        'Definir las notas guía como las 3.ªs y 7.ªs de los acordes',
         'Trazar líneas de notas guía a lo largo de progresiones',
         'Usar la conducción de voces por notas guía como herramienta de composición',
       ],
@@ -660,13 +660,13 @@ const curriculumL5: CurriculumLevelOverlay = {
         {
           title: 'Trazar líneas de notas guía a través de ii–V–I',
           explanation:
-            'Cuando se trazan las 3.as y 7.as a lo largo de una progresión ii–V–I en C mayor, forman líneas de conducción de voces suaves. Dm7: 3.ª = F, 7.ª = C. G7: 3.ª = B, 7.ª = F. Cmaj7: 3.ª = E, 7.ª = B. La 7.ª de cada acorde se convierte en la 3.ª del siguiente (C, 7.ª de Dm7, desciende a B, 3.ª de G7; F, 7.ª de G7, desciende a E, 3.ª de Cmaj7). Para improvisadores, apuntar a las notas guía garantiza acertar en las notas esenciales del acorde. Para arreglistas, las líneas de notas guía son el esqueleto de las partes de voces internas.',
+            'Cuando se trazan las 3.ªs y 7.ªs a lo largo de una progresión ii–V–I en C mayor, forman líneas de conducción de voces suaves. Dm7: 3.ª = F, 7.ª = C. G7: 3.ª = B, 7.ª = F. Cmaj7: 3.ª = E, 7.ª = B. La 7.ª de cada acorde se convierte en la 3.ª del siguiente (C, 7.ª de Dm7, desciende a B, 3.ª de G7; F, 7.ª de G7, desciende a E, 3.ª de Cmaj7). Para improvisadores, apuntar a las notas guía garantiza acertar en las notas esenciales del acorde. Para arreglistas, las líneas de notas guía son el esqueleto de las partes de voces internas.',
           tryThisLabel: 'Escucha F–C, F–B y E–B sobre D, G y C: se mueve una nota cada vez',
         },
         {
           title: 'Notas guía como herramienta de composición e improvisación',
           explanation:
-            'La conducción de voces por notas guía es el enfoque Berklee para la escritura suave de voces internas. Para componer un arreglo, se parte de las notas del bajo (fundamentales o inversiones) y las notas guía (3.as y 7.as), y después se rellenan con notas de color (5.as, extensiones, alteraciones) alrededor de ese esqueleto. Para la improvisación, tocar solo las notas guía de una progresión de acordes delinea la armonía con máxima eficiencia — un bajista cubriendo fundamentales más un pianista tocando 3.as y 7.as proporciona el marco armónico completo. La consciencia de las notas guía transforma elecciones de notas aleatorias en líneas direccionadas y armónicamente conectadas.',
+            'La conducción de voces por notas guía es el enfoque Berklee para la escritura suave de voces internas. Para componer un arreglo, se parte de las notas del bajo (fundamentales o inversiones) y las notas guía (3.ªs y 7.ªs), y después se rellenan con notas de color (5.ªs, extensiones, alteraciones) alrededor de ese esqueleto. Para la improvisación, tocar solo las notas guía de una progresión de acordes delinea la armonía con máxima eficiencia — un bajista cubriendo fundamentales más un pianista tocando 3.ªs y 7.ªs proporciona el marco armónico completo. La consciencia de las notas guía transforma elecciones de notas aleatorias en líneas direccionadas y armónicamente conectadas.',
           tryThisLabel: 'Escucha Dm7 → G7 → Cmaj7 y busca el C que baja a B por dentro',
         },
       ],

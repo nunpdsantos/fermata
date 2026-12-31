@@ -133,7 +133,7 @@ export function ChordChip({ name, numeral, label, menuLabel, outside, playing, a
           role="menu"
           aria-label={menuLabel}
           className="menu-popup"
-          style={{ position: 'fixed', top: at?.top ?? 0, left: at?.left ?? 8, right: 'auto', opacity: at ? undefined : 0 }}
+          style={{ position: 'fixed', top: at?.top ?? 0, left: at?.left ?? 8, right: 'auto', zIndex: 72 /* over the sheet it may stand in (.sheet-root) */, opacity: at ? undefined : 0 }}
           onKeyDown={onMenuKey}
         >
           {actions.map((a) => (

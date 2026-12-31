@@ -9,6 +9,7 @@ import { forTwo } from './makeTwo';
 import type { Screens } from './Practice';
 import { isTwo, type ReadStep, type TwoStep } from './skills';
 import { useReading } from './useReading';
+import { seedOf } from './seeds';
 
 const BOTH: readonly Hand[] = ['right', 'left'];
 /** How much slower than one line they go: there is twice as much to read. */
@@ -25,7 +26,7 @@ function useTwoParts(step: TwoStep, player: Player): Screens {
   const { w } = useWords();
   const say = usePhrases();
   const [made] = useState(() =>
-    forTwo(step, player.piano ? 'piano' : 'guitar', seeded(Math.random() * 2 ** 32)),
+    forTwo(step, player.piano ? 'piano' : 'guitar', seeded(seedOf('two.' + step))),
   );
   const [first, second, last] = made;
   const won =

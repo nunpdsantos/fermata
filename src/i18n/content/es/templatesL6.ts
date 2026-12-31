@@ -374,7 +374,7 @@ const overlay: TemplateLevelOverlay = {
       promptTemplate:
         '¿Cuál de estas afirmaciones sobre el cantus firmus y la primera especie (1:1) es verdadera?',
       hintTemplate:
-        'Cantus firmus: 8–12 redondas, de tónica a tónica, sobre todo por grado conjunto, un solo punto culminante. Primera especie: solo consonancias (1J, 3.as, 5J, 6.as, 8J); empieza en 1J u 8J, o en 5J solo cuando el contrapunto está por encima del cantus; termina en 1J o 8J alcanzado por grado conjunto.',
+        'Cantus firmus: 8–12 redondas, de tónica a tónica, sobre todo por grado conjunto, un solo punto culminante. Primera especie: solo consonancias (1J, 3.ªs, 5J, 6.ªs, 8J); empieza en 1J u 8J, o en 5J solo cuando el contrapunto está por encima del cantus; termina en 1J o 8J alcanzado por grado conjunto.',
       choiceSets: [
         [
           'Un cantus firmus empieza y termina en la tónica y se mueve sobre todo por grado conjunto',
@@ -383,10 +383,10 @@ const overlay: TemplateLevelOverlay = {
           'Un cantus firmus repite notas muy a menudo y tiene varios puntos culminantes diferentes entre sí',
         ],
         [
-          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 3.as, 5.as justas, 6.as y octavas',
-          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 3.as, 4.as, 5.as justas, 6.as y octavas',
-          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 5.as justas y octavas',
-          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 2.as, 4.as, 6.as y octavas',
+          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 3.ªs, 5.ªs justas, 6.ªs y octavas',
+          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 3.ªs, 4.ªs, 5.ªs justas, 6.ªs y octavas',
+          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 5.ªs justas y octavas',
+          'La primera especie permite solo estos intervalos sobre el bajo: unísonos, 2.ªs, 4.ªs, 6.ªs y octavas',
         ],
         [
           "Comienza con una consonancia perfecta y termina en un unísono u octava",
@@ -522,10 +522,10 @@ const overlay: TemplateLevelOverlay = {
           'Intercambiar C4–E4 a la octava da E4–D5',
         ],
         [
-          'A la octava, se evitan las 5.as porque se convierten en 4.as disonantes',
-          'A la octava, se evitan las 3.as porque se convierten en 6.as disonantes',
-          'A la octava, se prefieren las 5.as porque siguen siendo 5.as justas',
-          'A la octava, se evitan las 6.as porque se convierten en 2.as disonantes',
+          'A la octava, se evitan las 5.ªs porque se convierten en 4.ªs disonantes',
+          'A la octava, se evitan las 3.ªs porque se convierten en 6.ªs disonantes',
+          'A la octava, se prefieren las 5.ªs porque siguen siendo 5.ªs justas',
+          'A la octava, se evitan las 6.ªs porque se convierten en 2.ªs disonantes',
         ],
         [
       "A la décima, una 3.ª se convierte en octava y una 6.ª se convierte en 5.ª",

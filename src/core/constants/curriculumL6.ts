@@ -1,5 +1,5 @@
 import type { CurriculumUnit, CurriculumModule } from '../types/curriculum';
-import { demonstration, run, note, chord, rest, lineBreak } from '../utils/demonstration';
+import { overBass, demonstration, run, note, chord, rest, lineBreak } from '../utils/demonstration';
 
 // ---------------------------------------------------------------------------
 // Level 6, Unit 18: Chromatic Chords (4 modules)
@@ -31,6 +31,7 @@ const l6u18m1: CurriculumModule = {
         'In first inversion, the bass note is the 4th scale degree (F in C minor), which connects smoothly to the dominant via the bass motion 4 \u2192 5 \u2014 the same motion as IV \u2192 V. The chromatic drama lives in the upper voices, where the lowered 2nd degree (Db) resolves downwards to the leading tone or tonic. Root position bII is rarer but appears in Romantic music for a more emphatic, surprising effect.',
       tryThisQuery: 'chords: Fm Db/F G',
       tryThisLabel: 'Hear Fm → Db/F → G: one note moves, then the bass steps up',
+      demo: overBass('l6u18m1 c1', [[['F4', 'Ab4', 'C5'], 'F3'], [['F4', 'Ab4', 'Db5'], 'F3'], [['D4', 'G4', 'B4'], 'G3']]),
     },
     {
       title: 'Voice Leading and Emotional Effect',
@@ -302,6 +303,7 @@ const l6u19m1: CurriculumModule = {
         'To modulate from C minor to A minor via dim7: use vii°7 of C minor (B-D-F-Ab), then respell Ab as G# to get vii°7 of A minor (G#-B-D-F), and resolve to A minor. The chord does not change sonically \u2014 only the spelling and resolution change. This technique reaches keys a minor third, tritone, or major sixth away in a single step, making it the most versatile enharmonic pivot in tonal music.',
       tryThisQuery: 'chords: Cm Bdim7 G#dim7 Am',
       tryThisLabel: 'Hear Cm → Bdim7 → G#dim7 → Am: the middle chord only changes its name',
+      demo: overBass('l6u19m1 c2', [[['C4', 'Eb4', 'G4'], 'C3'], [['D4', 'F4', 'Ab4'], 'B2'], [['D4', 'F4', 'G#4'], 'B2'], [['C4', 'E4', 'A4'], 'A2']]),
     },
   ],
   tasks: [

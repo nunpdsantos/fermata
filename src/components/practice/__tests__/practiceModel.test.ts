@@ -97,7 +97,7 @@ it('EN/PT/ES practice keys and interpolation tokens match', () => {
     const target = leaves(locale);
     expect(Object.keys(target).sort()).toEqual(Object.keys(source).sort());
     for (const key of Object.keys(source)) expect(target[key].match(/{{\w+}}/g) ?? []).toEqual(source[key].match(/{{\w+}}/g) ?? []);
-    expect(locale.items['thirds-broken']).toContain('3.as');
-    expect(locale.items['sixths-together']).toContain('6.as');
+    expect(locale.items['thirds-broken']).toContain('3.ªs');
+    expect(locale.items['sixths-together']).toContain('6.ªs');
   }
 });

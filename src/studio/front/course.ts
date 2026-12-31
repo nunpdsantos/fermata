@@ -259,7 +259,11 @@ export const LEVELS: readonly Level[] = [
   {
     grade: 4,
     name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
-    end: ['Play the bass of a famous piece', 'Tocar o baixo de uma peça famosa', 'Tocar el bajo de una pieza famosa'],
+    end: [
+      'Play the bass of a famous piece',
+      'Tocar o baixo de uma peça famosa',
+      'Tocar el bajo de una pieza famosa',
+    ],
     lessons: EIGHTH,
   },
   {
@@ -470,6 +474,24 @@ export const EARNED = {
   'thumb-minuet': 'whole',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;
+/** The lesson on a song's rhythm, where that comes later than the one that opens the song: the beat waits for it. */
+export const RHYTHM = {
+  birthday: 'gallop',
+  // These have notes shorter than half a beat: at one's own pace until then.
+  london: 'gallop',
+  yankee: 'gallop',
+  largo: 'gallop',
+  susanna: 'gallop',
+  malhao: 'gallop',
+  verde: 'gallop',
+  peces: 'gallop',
+  silent: 'gallop',
+  green: 'gallop',
+  'hands-birthday': 'gallop',
+  'thumb-birthday': 'gallop',
+} as const satisfies Partial<Record<SongId, Lesson['open']>>;
+export const rhythmOf = (id: SongId): Lesson['open'] | undefined =>
+  (RHYTHM as Partial<Record<SongId, Lesson['open']>>)[id];
 export type DuetId = Extract<SongId, `hands-${string}` | `thumb-${string}`>;
 /** The grade whose lessons teach a song. */
 export const gradeOf = (id: SongId): Grade =>

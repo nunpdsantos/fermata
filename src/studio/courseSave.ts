@@ -88,11 +88,15 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       passed: Array.isArray(saved.passed) ? saved.passed.filter((id) => typeof id === 'string') : [],
       // Added in release 34: what was left half-way.
       left: readSteps(saved.left),
+      // Added in release 54: what went wrong so far in what was left half-way.
+      ...(isObj(saved.slips) && { slips: readSteps(saved.slips) }),
       note: count(saved.note),
       // Added in release 41: where songs were left, which one is open, and what of each review was done.
       songs: readSongs(saved.songs),
       ...(typeof saved.song === 'string' && { song: saved.song }),
       parts: readSteps(saved.parts),
+      // The learner's own song (Explore, Make a song): four chords or so.
+      ...(Array.isArray(saved.mine) && { mine: saved.mine.filter((c) => typeof c === 'string') }),
       // Added in release 41: the lesson for players is offered, and how often it had been finished by then.
       ...(Number.isInteger(saved.chords) && { chords: count(saved.chords) }),
     };
@@ -102,6 +106,7 @@ const READ: Record<CourseKey, (saved: Saved) => { read: Saved; begun: boolean }>
       read.level > 0 ||
       read.note > 0 ||
       read.known.length > 0 ||
+      !!read.mine?.length ||
       Object.keys(read.songs).length > 0;
     return { read, begun: begun || Object.values(read.steps).some((n) => n > 0) };
   },

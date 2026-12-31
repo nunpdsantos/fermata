@@ -184,7 +184,7 @@ export function sectionPointer(
   lang: LeakLang,
 ): SectionPointer | null {
   if (concepts.length === 0) return null;
-  const index = conceptForQuestion(`${exercise.prompt} ${exercise.hint ?? ''}`, { concepts }, answer);
+  const index = conceptForQuestion(`${exercise.prompt} ${exercise.hint ?? ''}`, { concepts }, answer, exercise.id);
   const title = concepts[index]?.title ?? null;
   if (title === null) return null;
   const leaks = answerLeak({ prompt: exercise.prompt, hint: title, answer, others, lang });

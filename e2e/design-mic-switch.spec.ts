@@ -43,7 +43,7 @@ const SHOT_SIZES = new Set(['390x844', '844x390', '1440x900']);
 let base = '';
 
 const WORDS = {
-  en: { mic: 'Microphone', on: 'On', off: 'Off', allow: 'Turn on the microphone', more: 'More', tuner: 'Tuner', checkStart: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check Answer' },
+  en: { mic: 'Microphone', on: 'On', off: 'Off', allow: 'Turn on the microphone', more: 'More', tuner: 'Tuner', checkStart: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check answer' },
   pt: { mic: 'Microfone', on: 'Ligado', off: 'Desligado', allow: 'Ligar o microfone', more: 'Mais', tuner: 'Afinador', checkStart: 'Começar a verificação', submit: 'Enviar', next: /^(Continuar|Seguinte)$/, check: 'Verificar resposta' },
   es: { mic: 'Micrófono', on: 'Activado', off: 'Desactivado', allow: 'Activar el micrófono', more: 'Más', tuner: 'Afinador', checkStart: 'Empezar la comprobación', submit: 'Enviar', next: /^(Continuar|Siguiente)$/, check: 'Comprobar respuesta' },
 } as const;

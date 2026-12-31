@@ -575,7 +575,7 @@ const templates: ModuleTemplateConfig[] = [
       {
         type: 'multiple_choice',
         promptTemplate: 'Which statement about first species counterpoint is true?',
-        hintTemplate: 'First species: note against note. Use consonances (3rds, 6ths, perfect intervals). Begin and end on perfect consonances. Avoid parallel 5ths/8ves. Prefer contrary motion.',
+        hintTemplate: 'First species: note against note. Use consonances: 3rds, 6ths, unisons, perfect 5ths and octaves. A perfect 4th above the lower voice counts as a dissonance. Begin and end on perfect consonances. Avoid parallel 5ths/8ves. Prefer contrary motion.',
         params: {
           choiceSets: [
             [

@@ -1,3 +1,4 @@
+import { forget } from '../../lesson/stay';
 import type { ComponentType } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -41,6 +42,7 @@ class Still {
   disconnect() {}
 }
 export function reset() {
+  forget();
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', Still);
     audio.now = 1e7;

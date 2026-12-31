@@ -109,7 +109,7 @@ test.describe('1. a lesson opens the progression', () => {
     });
   }
 
-  test('the closing card with nothing saved: Explore opens on its example, and saves none of it', async ({ browser }) => {
+  test('the closing card with nothing saved: Explore opens on its example, kept as the app\'s own and not as theirs', async ({ browser }) => {
     const { context, page } = await seededBrowser(browser, LAPTOP, { language: 'en', instrument: 'piano' });
     await page.goto('/?lesson=l1u35m10');
     const ending = page.getByTestId('track-ending');
@@ -117,7 +117,8 @@ test.describe('1. a lesson opens the progression', () => {
     await ending.scrollIntoViewIfNeeded();
     await ending.getByRole('button', { name: 'Loop your own songs in Progressions' }).click();
     await expect(song(page)).toHaveText(inARow(['C', 'G', 'Am', 'F']), { timeout: 15_000 });
-    expect(await savedState(page)).not.toHaveProperty('progression');
+    // "made" is what gives way, without a question, to the next chords that a lesson or a link brings.
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fermatina.studio.navigation.v1')!).made)).toBe('C G Am F');
     await context.close();
   });
 });
@@ -407,7 +408,7 @@ for (const v of [PHONE, LAPTOP]) {
     expect(seen.level1).toEqual(renamed(main.level1));
     // The Quiz: as on main, no "follows" wording, below the way back and its heading (on a phone the way back
     // stands on the counter's line, after the heading).
-    expect(seen.drill).toEqual([...(v === PHONE ? ['Quiz', '‹', 'Voltar'] : ['‹', 'Voltar', 'Quiz']), ...main.drill]);
+    expect(seen.drill).toEqual([...(v === PHONE ? ['Quiz', '‹', 'Voltar'] : ['‹', 'Voltar', 'Quiz']), ...main.drill.map((x) => x.replace(/^— (?!é )/, '— é '))]);
     expect(seen.drill.join(' ')).not.toMatch(/segue as tuas aulas|Seguir as minhas aulas|Follow my lessons/);
     // Not greeted as somebody new; his neck; no capo.
     await expect(page.locator('.ft-front')).toHaveCount(0);

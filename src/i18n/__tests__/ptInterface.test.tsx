@@ -40,7 +40,9 @@ vi.mock('framer-motion', async () => {
       for (const [k, v] of Object.entries(props)) if (k === 'children' || !MOTION_RE.test(k)) clean[k] = v;
       return React.createElement(tag, clean);
     };
-  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => makeMotion(prop) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) });
   return {
     m: proxy,
     motion: proxy,
@@ -76,7 +78,7 @@ const ENGLISH = [
   'Subdominant', 'Dominant', 'Submediant', 'Leading', 'Diminished', 'fret', 'string', 'open string', 'muted',
   'Fingers', 'Degrees', 'Notes', 'Edit fingering', 'Backup downloaded',
   // Quiz settings + mastery map (W11-A)
-  'Session length', 'Topics', 'Answer sound', 'Show timer', 'Mastery', 'Mastery map', 'Reset drill progress',
+  'Session length', 'Topics', 'Answer sound', 'Show timer', 'Mastery', 'Mastery map', 'Reset the Quiz’s memory',
   'Fewer new facts', 'More new facts', 'by heart', 'due today', 'Triads', 'Intervals',
   // Chord-quality names and the chord panel's scale notes (D-17, W11-A review)
   'Augmented', 'Suspended', 'Half-Diminished', 'Altered', 'Flat', 'Sharp', 'Add', 'Power Chord',

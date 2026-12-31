@@ -1,6 +1,6 @@
 {
   "title": "Practise on the guitar",
-  "keyOfPiece": "Key of the piece: {{key}}",
+  "keyOfPiece": "Key: {{key}}",
   "tabs": {
     "scales": "Scales",
     "technical": "Technical set",
@@ -38,7 +38,7 @@
     "heptatonic": "Routes are available for seven-note scales with one letter per degree. Choose a scale above.",
     "majorMinor": "This exercise needs a major or minor key. Change the scale in Explore.",
     "noPair": "No playable sequence of pairs fits this neck with the required string spacing.",
-    "standardOnly": "Plucking patterns for chords use standard tuning. Change the tuning on the fretboard.",
+    "standardOnly": "Plucking patterns for chords use standard tuning. Choose it in Instrument, at the top of the screen.",
     "noGrip": "No chord grip supports this pattern in this key.",
     "beyond-neck": "The top notes cannot fit across three strings within frets 0–15.",
     "bass-notes-on-one-string": "The low notes share one string and cannot ring together. Try the tonic one octave higher.",
@@ -76,6 +76,7 @@
   "fingerAcross": "Finger {{finger}} is not offered for {{target}} on string {{targetString}}: laid across from {{note}} on string {{string}}, fret {{fret}}, it would also stop string {{between}}, which is played open or at a lower fret at the same time.",
   "fingerClash": "Finger {{finger}} is on {{a}} on string {{aString}}, fret {{aFret}}, and on {{b}} on string {{bString}}, fret {{bFret}}, at the same time: one finger cannot hold two frets. Change one of them.",
   "fingerClashAcross": "Finger {{finger}} is on {{a}} on string {{aString}} and on {{b}} on string {{bString}}, at fret {{fret}}: laid across, it would also stop string {{between}}, which is played open or at a lower fret at the same time. Change one of them.",
+  "reachBack": "For this note it stretches back to fret {{fret}}.",
   "reach": "Re-spread the hand",
   "shift": {
     "guide": "Guide-finger shift: {{from}} → {{to}}",

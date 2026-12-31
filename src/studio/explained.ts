@@ -2,6 +2,7 @@ import { keyChords, panelKeyFor, relativeKey } from '../components/explore/progr
 import { getPitchClass as pc } from '../core/constants/notes';
 import type { Chord, Note, PitchedNote, ScaleType } from '../core/types/music';
 import type { MusicKey } from '../core/utils/progression';
+import { classicalDescendingNotes, classicalDescendingType } from '../core/utils/classicalScale';
 import { keySignatureForScale, scaleDegreeLabels } from '../core/utils/degreeSpelling';
 import { BAND } from './front/band';
 import { midi, mod, otherName, position } from './music';
@@ -103,7 +104,7 @@ function aChord({ w, noteName, halfSteps }: Words, name: string, chord: Chord, b
     bass,
   ];
 }
-function aScale({ w, noteName }: Words, root: Note, line: readonly PitchedNote[]) {
+function aScale({ w, noteName }: Words, root: Note, scale: ScaleType, line: readonly PitchedNote[]) {
   const steps = line.slice(1).map((n, i) => midi(n) - midi(line[i]));
   const size = (n: number) =>
     ({
@@ -115,11 +116,25 @@ function aScale({ w, noteName }: Words, root: Note, line: readonly PitchedNote[]
   const degrees = scaleDegreeLabels(root, line.slice(0, -1)).map((d) =>
     d.replace('R', '1').replaceAll('b', '♭').replaceAll('#', '♯'),
   );
+  const down = classicalDescendingType(scale) === scale ? [] : classicalDescendingNotes(root, scale);
   return [
     w('From home to home: ', 'De casa a casa: ', 'De casa a casa: ') + dots(line.map(noteName)) + '.',
     w('The steps between them: ', 'Os passos entre elas: ', 'Los pasos entre ellas: ') +
       dots(steps.map(size)) +
       '.',
+    ...(down.length
+      ? [
+          w(
+            'On the way down two notes are a half step lower: ',
+            'A descer, duas notas ficam meio-tom mais abaixo: ',
+            'Al bajar, dos notas quedan un semitono más abajo: ',
+          ) +
+            noteName(down[6]) +
+            w(' and ', ' e ', ' y ') +
+            noteName(down[5]) +
+            w(', as in the natural minor.', ', como na menor natural.', ', como en la menor natural.'),
+        ]
+      : []),
     w(
       'The steps make the scale: begin on another note, with the same steps, and it is the same scale, higher or lower.',
       'São os passos que fazem a escala: começa noutra nota, com os mesmos passos, e tens a mesma escala, mais acima ou mais abaixo.',
@@ -144,7 +159,8 @@ function aKey({ w, noteName, noteLabel }: Words, root: Note, scale: ScaleType) {
   const { key } = panelKeyFor(root, scale);
   const other = relativeKey(key);
   const another =
-    noteLabel(other.root) + (other.mode === 'major' ? w(' major', ' maior', ' mayor') : w(' minor', ' menor', ' menor'));
+    noteLabel(other.root) +
+    (other.mode === 'major' ? w(' major', ' maior', ' mayor') : w(' minor', ' menor', ' menor'));
   const flats = signs?.type === 'b';
   const names = [...(flats ? [...SHARPS].reverse() : SHARPS)]
     .slice(0, signs?.count ?? 0)
@@ -165,11 +181,15 @@ function aKey({ w, noteName, noteLabel }: Words, root: Note, scale: ScaleType) {
     ),
     names.length
       ? w(
-          `It has ${names.length} ${kind}: ${dots(names)}. They are written once, at the start of each staff, and count for the whole piece.`,
-          `Tem ${names.length} ${kind}: ${dots(names)}. Escrevem-se uma só vez, no início de cada pauta, e valem para a peça toda.`,
-          `Tiene ${names.length} ${kind}: ${dots(names)}. Se escriben una sola vez, al principio de cada pentagrama, y valen para toda la pieza.`,
+          `It has ${names.length} ${kind}: ${dots(names)}. They are written at the start of each staff, and count until the key changes. A natural sign stops one of them, only until the bar ends.`,
+          `Tem ${names.length} ${kind}: ${dots(names)}. Escrevem-se no início de cada pauta, e valem até o tom mudar. Um bequadro suspende um deles, só até ao fim do compasso.`,
+          `Tiene ${names.length} ${kind}: ${dots(names)}. Se escriben al principio de cada pentagrama, y valen hasta que cambie el tono. Un becuadro anula uno de ellos, solo hasta el final del compás.`,
         )
-      : w('It has no sharps and no flats.', 'Não tem sustenidos nem bemóis.', 'No tiene sostenidos ni bemoles.'),
+      : w(
+          'It has no sharps and no flats.',
+          'Não tem sustenidos nem bemóis.',
+          'No tiene sostenidos ni bemoles.',
+        ),
     w(
       `${another} has the same notes, with another home.`,
       `${another} tem as mesmas notas, com outra casa.`,
@@ -181,17 +201,31 @@ function aKey({ w, noteName, noteLabel }: Words, root: Note, scale: ScaleType) {
 export function numerals(chords: readonly Chord[], key: MusicKey): string[] | null {
   const own = keyChords(key);
   const found = chords.map(
-    (c) => !c.bassNote && own.find((o) => pc(o.chord.root) === pc(c.root) && o.chord.quality === c.quality)?.numeral,
+    (c) =>
+      !c.bassNote &&
+      own.find((o) => pc(o.chord.root) === pc(c.root) && o.chord.quality === c.quality)?.numeral,
   );
   return found.every((n): n is string => !!n) ? found : null;
 }
 function someChords({ w }: Words, chords: readonly Chord[], key: MusicKey, fit: string) {
+  if (!chords.length)
+    return [
+      w(
+        'There are no chords here yet. Press ＋ to choose the first one.',
+        'Ainda não há acordes aqui. Carrega em ＋ para escolheres o primeiro.',
+        'Todavía no hay acordes aquí. Pulsa ＋ para elegir el primero.',
+      ),
+    ];
   const row = numerals(chords, key);
   return [
     fit,
     ...(row
       ? [
-          w('Their numbers in the key: ', 'Os seus números na tonalidade: ', 'Sus números en la tonalidad: ') +
+          w(
+            'Their numbers in the key: ',
+            'Os seus números na tonalidade: ',
+            'Sus números en la tonalidad: ',
+          ) +
             dots(row) +
             '.',
         ]
@@ -222,16 +256,16 @@ export function explained(words: Words, s: Shown): Explained {
     notes: () => aNote(words, s.notes[0], s.piano),
     intervals: () => anInterval(words, s.notes, s.interval),
     chords: () => aChord(words, s.name, s.chord, s.bass),
-    scales: () => aScale(words, s.key, s.notes),
+    scales: () => aScale(words, s.key, s.scale, s.notes),
     keys: () => aKey(words, s.key, s.scale),
     progressions: () => someChords(words, s.chords, s.chordsKey, s.fit),
   }[s.topic];
   const ever: Record<Subject, string[]> = {
     notes: [
       w(
-        'There are only 12 notes. After the last one they begin again, higher, with the same names.',
-        'Há só 12 notas. Depois da última começam outra vez, mais agudas, com os mesmos nomes.',
-        'Solo hay 12 notas. Después de la última vuelven a empezar, más agudas, con los mismos nombres.',
+        'From one C to the next there are only 12 notes. Then the same 12 names begin again, higher: that is why there is more than one C.',
+        'De um Dó (C) ao seguinte há só 12 notas. Depois recomeçam os mesmos 12 nomes, mais agudos: por isso há mais do que um Dó.',
+        'De un do (C) al siguiente solo hay 12 notas. Después vuelven a empezar los mismos 12 nombres, más agudos: por eso hay más de un do.',
       ),
     ],
     intervals: [
@@ -291,14 +325,14 @@ export function explained(words: Words, s: Shown): Explained {
     ],
     progressions: [
       w(
-        'A progression is chords one after another. It leaves home and comes back, and that is what carries a song along.',
-        'Uma progressão são acordes uns a seguir aos outros. Sai de casa e regressa, e é isso que leva uma canção para a frente.',
-        'Una progresión son acordes uno tras otro. Sale de casa y vuelve, y eso es lo que lleva una canción hacia delante.',
+        'A progression is chords one after another. Most leave home, the chord I, and come back to it, at their end or as they begin again: that carries a song along.',
+        'Uma progressão são acordes uns a seguir aos outros. Quase todas saem de casa, o acorde I, e voltam a ele, no fim ou ao recomeçar: é isso que leva uma canção para a frente.',
+        'Una progresión son acordes uno tras otro. Casi todas salen de casa, el acorde I, y vuelven a él, al final o al empezar otra vez: eso lleva una canción hacia delante.',
       ),
       w(
-        'A number says a chord’s place in the key: capitals are major, small letters minor. The same numbers in another key are the same song, higher or lower.',
-        'Um número diz o lugar do acorde na tonalidade: maiúsculas são maiores, minúsculas menores. Os mesmos números noutra tonalidade são a mesma canção, mais acima ou mais abaixo.',
-        'Un número dice el lugar del acorde en la tonalidad: las mayúsculas son mayores, las minúsculas menores. Los mismos números en otra tonalidad son la misma canción, más arriba o más abajo.',
+        'A number says a chord’s place in the key: capitals are major, small letters minor, and ° is diminished. The same numbers in another key are the same chord progression, higher or lower.',
+        'Um número diz o lugar do acorde na tonalidade: maiúsculas são maiores, minúsculas menores, e ° é diminuto. Os mesmos números noutra tonalidade são a mesma progressão, mais acima ou mais abaixo.',
+        'Un número dice el lugar del acorde en la tonalidad: las mayúsculas son mayores, las minúsculas menores, y ° es disminuido. Los mismos números en otra tonalidad son la misma progresión, más arriba o más abajo.',
       ),
     ],
   };
@@ -326,9 +360,9 @@ export function explainedPlay({ w, noteName, keyName }: Words, free: 'along' | '
             `Las notas verdes son cinco de esa tonalidad: ${dots([g, a, b, d, e])}. Son la escala pentatónica mayor de ${g}.`,
           ),
           w(
-            `The two left out, ${c} and ${fSharp}, are the ones that can clash. Without them, whatever you play fits.`,
-            `As duas que ficam de fora, ${c} e ${fSharp}, são as que podem chocar. Sem elas, tudo o que tocares fica bem.`,
-            `Las dos que quedan fuera, ${c} y ${fSharp}, son las que pueden chocar. Sin ellas, todo lo que toques queda bien.`,
+            `The two left out, ${c} and ${fSharp}, are the ones that clash most easily. The five are a good place to begin: listen to which of them rest on each chord, and which want to move.`,
+            `As duas que ficam de fora, ${c} e ${fSharp}, são as que chocam mais facilmente. As cinco são um bom começo: ouve quais descansam em cada acorde, e quais pedem para seguir.`,
+            `Las dos que quedan fuera, ${c} y ${fSharp}, son las que chocan más fácilmente. Las cinco son un buen comienzo: escucha cuáles descansan en cada acorde, y cuáles piden seguir.`,
           ),
         ],
         ever: [

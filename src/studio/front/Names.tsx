@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
@@ -6,6 +6,7 @@ import { useWords } from '../words';
 import { LESSONS } from '../lesson/place';
 import { COURSE, lessonsIn, LEVELS, type Lesson } from './course';
 import { begin, showNames, useCourse, useFront } from './front';
+import { useSpot } from './useSpot';
 import './front.css';
 
 /** The map in words: every lesson by its name, for whoever looks for one. A name opens it. */
@@ -21,16 +22,16 @@ export default function Names() {
     part(x) && x.open !== 'tune'
       ? part(x) + w(' of ', ' de ', ' de ') + LESSONS[x.open].length + w(' played', ' tocados', ' tocados')
       : w('Not played yet', 'Ainda por tocar', 'Aún sin tocar');
-  // The list opens at the learner's level, with the lesson they are at in sight.
+  // The list opens at the learner's level, with the lesson they are at in sight; come back to, where it was left.
   const row = useRef<HTMLButtonElement>(null);
   const own = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
+  useSpot('names', frame, () => {
     // With all of them played there is no such lesson: at the level itself.
     const level = row.current?.closest('section') ?? own.current;
     // At the first one there is nothing to go past: scrolled to, its name was half under the title.
     if (level?.previousElementSibling) level.scrollIntoView?.();
     row.current?.scrollIntoView?.({ block: 'nearest' });
-  }, []);
+  });
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="names">
       <div className="ft-scroll">

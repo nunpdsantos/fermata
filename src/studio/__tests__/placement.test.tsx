@@ -38,10 +38,9 @@ const press = (n: number) =>
   });
 /** The notes of each grade's line, in the order they are asked for. */
 const lines = (way: 'piano' | 'guitar') => {
-  const rnd = seeded(CHANCE * 2 ** 32);
   const low = way === 'piano' ? 60 : 48;
   return GRADES.map((g) => {
-    const its = lineFor(g, way, rnd);
+    const its = lineFor(g, way, seeded(CHANCE * 2 ** 32));
     return 'line' in its
       ? its.line.notes.map((n) => n + low)
       : momentsOf(pressesOf(wholeOf(its.hands))).flatMap((m) => m.notes.map((n) => n + low));
@@ -108,7 +107,7 @@ describe.each(['piano', 'guitar'] as const)('find my level on the %s', (way) => 
     expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Grade 2/);
     await press(wrong(second, 0));
     expect(heading()).toBe('✓You read grade 1');
-    expect(screen.getByText('Lines like the last one are grade 2.')).toBeTruthy();
+    expect(screen.getByText('Lines like the last one are grade 2. The second slip ended it.')).toBeTruthy();
     // The other grades are there to choose.
     await click(/^Grade 4/);
     await click('Start in grade 4');
@@ -151,6 +150,18 @@ describe('find my level', () => {
     await click('Start in grade 1');
     expect(useLesson.getState().open).toBe('staff');
   });
+  it('keeps the grade that was chosen when the page is opened again', async () => {
+    const { unmount } = render(<Placement />);
+    await click(/^I read music/);
+    await click('Too hard');
+    await click(/^Grade 5/);
+    expect(heading()).toBe('You chose grade 5');
+    unmount();
+    render(<Placement />);
+    expect(heading()).toBe('You chose grade 5');
+    await click('Start in grade 5');
+    expect(LEVELS[useFront.getState().level].grade).toBe(5);
+  });
   it('is left by Back, a step at a time, with nothing saved', async () => {
     render(<Placement />);
     await click(/^I read music/);
@@ -166,10 +177,18 @@ describe('find my level', () => {
     const [first] = lines('piano');
     for (const n of first) await press(n);
     await click('Next');
-    expect(placedAt()).toEqual({ grade: 2, read: null });
+    expect(placedAt()).toMatchObject({ grade: 2, read: null, way: 'piano', slips: 0 });
+    const line = document.querySelector('.ft-paper')!.innerHTML;
+    // The slip counts still, and so does the line: opening the page again is no way round either.
+    const second = lines('piano')[1];
+    await press(second.find((n) => n !== second[0])!);
+    expect(placedAt()!.slips).toBe(1);
     cleanup();
+    vi.mocked(Math.random).mockReturnValue(0.81);
     render(<Placement />);
     expect(document.querySelector('.ft-front')!.getAttribute('data-screen')).toBe('line.2');
+    expect(document.querySelector('.ft-paper')!.innerHTML).toBe(line);
+    expect(placedAt()!.slips).toBe(1);
     await click('Back');
     await click('Back');
     expect(placedAt()).toBeNull();

@@ -106,7 +106,7 @@ export default function UnderLesson() {
           <PadTime
             {...props}
             {...pads}
-            ask={w('Play the chords in time', 'Toca os acordes a tempo', 'Toca los acordes a tiempo')}
+            ask={w('Press on 1 and on 3', 'Carrega no 1 e no 3', 'Pulsa en el 1 y en el 3')}
             line={STAR}
             won={w('You played along', 'Acompanhaste a melodia', 'Has acompañado la melodía')}
             wonCopy={w(

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { small } from '../src/fermatinaMark';
-import { allTools, tryIt } from './helpers/studioLessons';
+import { allTools, compareIt } from './helpers/studioLessons';
 
 test.use({
   storageState: { cookies: [], origins: [] },
@@ -55,11 +55,11 @@ test('the fermata stays clear of the name and the navigation across phone and ta
   }
 });
 
-test('"Try it" compares, Explore keeps the inversion on piano and guitar and opens the corresponding lesson', async ({
+test('a chord and its minor side by side, Explore keeps the inversion on piano and guitar and opens the corresponding lesson', async ({
   page,
 }) => {
   await page.goto('/');
-  await tryIt(page);
+  await compareIt(page);
   await expect(page.locator('.ft-question')).toHaveText('C major');
   await page.getByRole('button', { name: 'Play C major' }).tap();
   await page.getByRole('button', { name: 'Try minor' }).tap();
@@ -131,7 +131,7 @@ test('whoever had chosen the old edition, or kept its address, opens the app wit
 
 test('open strings are playable outside the nut on either side and follow the capo', async ({ page }) => {
   await page.goto('/');
-  await tryIt(page);
+  await compareIt(page);
   await page.locator('.ft-voice').tap();
   await page.getByRole('button', { name: 'Guitar', exact: true }).tap();
   // The first time, how its neck is seen: as it is, the nut on the right.

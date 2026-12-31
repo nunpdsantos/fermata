@@ -5,5 +5,8 @@
   "openNow": "Abri-la já",
   "sprint": "Um sprint só pergunta o que já sabes.",
   "sprintNeeds_one": "Precisa de {{need}} factos em Revisão ou De cor, entre os tópicos que escolheste. Tens {{have}}, por isso falta {{count}}: responde-lhe bem em algumas sessões e chega lá.",
-  "sprintNeeds_other": "Precisa de {{need}} factos em Revisão ou De cor, entre os tópicos que escolheste. Tens {{have}}, por isso faltam {{count}}: responde-lhes bem em algumas sessões e chegam lá."
+  "sprintNeeds_other": "Precisa de {{need}} factos em Revisão ou De cor, entre os tópicos que escolheste. Tens {{have}}, por isso faltam {{count}}: responde-lhes bem em algumas sessões e chegam lá.",
+  "pause": "Pausa",
+  "paused": "Em pausa",
+  "stopped": "O relógio está parado."
 }

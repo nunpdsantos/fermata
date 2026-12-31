@@ -86,6 +86,13 @@ export async function tryIt(page: Page) {
   await page.getByTestId('studio-explain').getByRole('button', { name: /question|pergunta|pregunta/ }).click();
   await expect(page.locator('.ft-frame')).toHaveAttribute('data-path', 'try');
 }
+/** From the chord on the instrument to it and its minor, side by side. */
+export async function compareIt(page: Page) {
+  await allTools(page);
+  await explain(page).click();
+  await page.getByTestId('studio-explain').getByRole('button', { name: /^Compar/ }).click();
+  await expect(page.locator('.ft-frame')).toHaveAttribute('data-path', 'try');
+}
 export type Visit = Awaited<ReturnType<typeof visit>>;
 export const main = (page: Page) => page.locator('.ft-actions [data-main]');
 export const next = (page: Page) => page.locator('.ft-foot button').last();

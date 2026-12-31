@@ -35,7 +35,7 @@ const JIG_PACES = [50, 42, 36].map((bpm) => bpm / 0.8);
 /** The chords of A minor broken, where each instrument has them under the hand. */
 const IN_HAND = {
   piano: [-3, 4, 0, 4, -3, 5, 2, 5, -4, 4, -1, 4, -3],
-  guitar: [-3, 9, 12, 9, 2, 9, 14, 9, -8, 8, 11, 8, -3],
+  guitar: [-3, 9, 12, 9, 2, 9, 17, 9, -8, 8, 11, 8, -3],
 };
 const lessons = (way: 'piano' | 'guitar'): Record<string, readonly Step[]> => ({
   lead: [['read', [-1, 0, 2, 4, 5, 7, 9]], ['both'], EAR, ['read', [5, 8, 9]], ['read', LEADING], ['time', MERRY]],

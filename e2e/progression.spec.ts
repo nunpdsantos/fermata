@@ -134,7 +134,7 @@ for (const device of ['phone', 'laptop'] as const) {
       // The link: copied on a laptop, handed to the phone's own sharing on a phone.
       await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${w.share}`) }).click();
       await expect(page.getByTestId('progression-panel')).toHaveCount(0);
-      const expected = `${baseURL}/?key=Ab&scale=major&inst=guitar&prog=Ab,Eb,Fm,Db&bpm=200&capo=1`;
+      const expected = `${baseURL}/?key=Ab&scale=major&inst=guitar&prog=Ab,Eb,Fm,Db&bpm=200&beats=2&capo=1`;
       const url = device === 'laptop'
         ? await page.evaluate(() => navigator.clipboard.readText())
         : await page.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared.at(-1)!.url!);
@@ -154,6 +154,7 @@ for (const device of ['phone', 'laptop'] as const) {
       await editChords(other.page, lang);
       expect(await chipTexts(other.page)).toEqual(['A♭I', 'E♭V', 'Fmvi', 'D♭IV']);
       await expect(other.page.getByTestId('progression-bpm')).toHaveText('200');
+      await expect(other.page.getByRole('radiogroup', { name: w.beats }).getByRole('radio', { name: '2' })).toBeChecked();
       await expect(other.page.getByTestId('progression-capo-now')).toHaveText(w.capo);
       expect(new URL(other.page.url()).search).toBe('');
       await other.context.close();
@@ -167,7 +168,8 @@ test('a link never replaces the learner\'s own progression silently: it is offer
   await page.goto('/?key=G&scale=major&prog=G,D,Em,C&bpm=96');
   const offer = page.getByTestId('progression-offer');
   await expect(offer).toBeVisible({ timeout: 15_000 });
-  expect(await chipTexts(page)).toEqual(['AII', 'EVI']);
+  // Their own chords, in the key they were in: the link's comes with its chords.
+  expect(await chipTexts(page)).toEqual(['AVI', 'EIII']);
   await shot(page, 'progression-offer-laptop-en');
   await offer.getByRole('button', { name: 'Use these' }).click();
   expect(await chipTexts(page)).toEqual(['GI', 'DV', 'Emvi', 'CIV']);

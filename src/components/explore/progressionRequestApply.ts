@@ -1,6 +1,6 @@
 import type { ProgressionRequest } from '../../state/progressionRequest';
 import { openProgressionPanel, setProgressionOffer } from '../../state/progressionPanel';
-import { EMPTY_PROGRESSION, MAX_PROGRESSION_CHORDS, MAX_SAVED_SYMBOL_LENGTH, isTempo } from '../../state/progressionSave';
+import { EMPTY_PROGRESSION, MAX_PROGRESSION_CHORDS, MAX_SAVED_SYMBOL_LENGTH, isBeats, isTempo } from '../../state/progressionSave';
 import { useAppStore } from '../../state/store';
 
 /**
@@ -21,20 +21,26 @@ export async function applyProgressionRequest(request: ProgressionRequest): Prom
   const { readChords, presetSymbols } = await import('./progression/progressionModel');
   const symbols = presetSymbols(readChords(raw));
   if (symbols.length === 0) return;
-  const bpm = isTempo(request.bpm) ? request.bpm : undefined;
+  // The tempo and the length of a chord, as far as the request says them.
+  const pace = {
+    ...(isTempo(request.bpm) ? { bpm: request.bpm } : {}),
+    ...(isBeats(request.beats) ? { beats: request.beats } : {}),
+  };
   const s = useAppStore.getState();
   const mine = s.progression?.chords ?? [];
   const sameChords = mine.length === symbols.length && mine.every((m, i) => m === symbols[i]);
   if (mine.length === 0) {
-    s.setProgression({ ...(s.progression ?? EMPTY_PROGRESSION), chords: symbols, ...(bpm !== undefined ? { bpm } : {}) });
+    request.take?.();
+    s.setProgression({ ...(s.progression ?? EMPTY_PROGRESSION), chords: symbols, ...pace });
     setProgressionOffer(null);
-  } else if (sameChords && (bpm === undefined || bpm === s.progression?.bpm)) {
-    // The learner already has exactly this: nothing to ask, nothing changes.
+  } else if (sameChords && (pace.bpm ?? s.progression?.bpm) === s.progression?.bpm && (pace.beats ?? s.progression?.beats) === s.progression?.beats) {
+    // The learner already has exactly these: nothing to ask.
+    request.take?.();
     setProgressionOffer(null);
   } else {
-    // Other chords, or the same chords at another tempo: the saved tempo is
+    // Other chords, or the same chords at another pace: the saved one is
     // the learner's too, so it is offered, never replaced silently.
-    setProgressionOffer({ chords: symbols, ...(bpm !== undefined ? { bpm } : {}) });
+    setProgressionOffer({ chords: symbols, ...pace, ...(request.take ? { take: request.take } : {}) });
   }
 }
 

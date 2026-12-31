@@ -6,6 +6,7 @@ import { later, moved, strummed, under, type Changes, type Place } from './chord
 import { Pads } from './Pads';
 import { Instrument, Page, type StepProps } from './parts';
 import { GAP, sung, together } from './pulse';
+import { useStay } from './stay';
 import { useChords } from './useChords';
 
 interface Props extends StepProps {
@@ -23,7 +24,7 @@ interface Props extends StepProps {
 export function PadLine({ player, done, label, copy, line, pads, won, wonCopy, dark }: Props) {
   const { w } = useWords();
   const { name, shape, hold, ring, octave, home, piano } = useChords(player, dark);
-  const [found, setFound] = useState(0);
+  const [found, setFound] = useStay('pads ' + line.chords.join(), 0, line.chords.length);
   const [wrong, setWrong] = useState<Place | null>(null);
   const { chords, beats, bar, row, rows } = line;
   const finished = found === chords.length;

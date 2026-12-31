@@ -7,6 +7,7 @@ import { pair } from './questions';
 import { seeded } from './make';
 import type { Screens } from './Practice';
 import type { AnswerStep } from './skills';
+import { seedOf } from './seeds';
 
 /** Questions in a go: another each time, and then the first again. */
 const ASKED = 6;
@@ -16,7 +17,7 @@ export function useAnswers(step: AnswerStep): Screens {
   const { w } = useWords();
   const say = usePhrases();
   const [made] = useState(() => {
-    const rnd = seeded(Math.random() * 2 ** 32);
+    const rnd = seeded(seedOf('answer.' + step));
     return { model: pair(step, rnd), asked: Array.from({ length: ASKED }, () => pair(step, rnd).question) };
   });
   const { model, asked } = made;

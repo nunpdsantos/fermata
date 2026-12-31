@@ -305,7 +305,7 @@ const curriculumL8: CurriculumLevelOverlay = {
           title: 'Las cuatro familias orquestales',
           explanation:
             'Las cuerdas (violín, viola, violonchelo, contrabajo) forman la columna vertebral de la orquesta — sostienen, articulan y abarcan el rango dinámico más amplio a través de técnicas como pizzicato, trémolo, armónicos y col legno. Las maderas (flauta, oboe, clarinete, fagot y sus auxiliares) aportan colores tímbricos distintos y destacan en la escritura melódica. Los metales (trompa, trompeta, trombón, tuba) confieren potencia y brillo, dominando los clímax. La percusión se divide en afinada (timbales, xilófono, glockenspiel, vibráfono, marimba, celesta) y no afinada (caja, bombo, platillos, triángulo), proporcionando definición rítmica, color y puntuación estructural.',
-          tryThisLabel: 'Observa la extensión — las cuerdas abarcan casi todo este teclado',
+          tryThisLabel: 'Escucha la cuerda más grave del violonchelo (C2), de la viola (C3) y del violín (G3), y luego la cuerda al aire más aguda de este (E5)',
         },
         {
           title: 'Instrumentos transpositores y lectura de partitura',

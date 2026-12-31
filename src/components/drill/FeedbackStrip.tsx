@@ -67,7 +67,7 @@ export function FeedbackStrip({ result, answerText, whyText, learnMoreLabel, onL
           ) : tone === 'wrong' ? (
             <>
               {t('drill.feedback.wrong')}
-              <span style={{ color: 'var(--text)' }}>{` — ${answerText}`}</span>
+              <span style={{ color: 'var(--text)' }}>{t('drill.feedback.itIs') + answerText}</span>
             </>
           ) : (
             t(

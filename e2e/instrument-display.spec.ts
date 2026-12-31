@@ -57,7 +57,7 @@ async function openInstrumentQuestion(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'The Major Scale' })).toBeVisible();
   await page.getByRole('button', { name: 'Start the check' }).click();
   await expect(page.getByTestId('focused-check')).toBeVisible();
-  const check = page.getByRole('button', { name: 'Check Answer', exact: true });
+  const check = page.getByRole('button', { name: 'Check answer', exact: true });
   // The real Major Scale check contains 9 choices and 3 instrument builds.
   for (let i = 0; i < 9 && !(await check.count()); i++) {
     const answers = page.getByTestId('check-answers');
@@ -107,7 +107,7 @@ for (const [width, height] of VIEWPORTS) {
     const c4 = page.locator('[data-piano-key][data-midi="60"]');
     const keyBox = (await c4.boundingBox())!;
     await c4.click({ position: { x: keyBox.width / 2, y: keyBox.height * 0.85 } });
-    await expect(page.getByRole('button', { name: 'Check Answer', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Check answer', exact: true })).toBeEnabled();
     await expectOctaveInView(page, 4);
     await page.setViewportSize({ width: height, height: width });
     await expectOctaveInView(page, 4);

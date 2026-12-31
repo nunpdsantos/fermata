@@ -24,7 +24,9 @@ vi.mock('framer-motion', async () => {
     cache.set(tag, Comp);
     return Comp;
   }
-  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => makeMotion(prop) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) });
   return {
     motion: proxy,
     m: proxy,
@@ -195,7 +197,7 @@ describe('SprintRunner — countdown + scoring', () => {
     expect(onRecord).not.toHaveBeenCalled();
   });
 
-  it('records nothing on Escape exit', () => {
+  it('Escape stops the clock and covers the question: nothing is lost or recorded, and it goes on', () => {
     vi.useFakeTimers();
     const { bank, items } = eligibleBank(6);
     const onRecord = vi.fn();
@@ -206,7 +208,13 @@ describe('SprintRunner — countdown + scoring', () => {
     act(() => {
       fireEvent.keyDown(window, { key: 'Escape' });
     });
-    expect(onExit).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('The clock is stopped.')).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(90_000));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.queryByText('The clock is stopped.')).toBeNull();
+    // As long as before it was stopped; and only ✕ ends it.
+    expect(screen.getByText('60s')).toBeTruthy();
+    expect(onExit).not.toHaveBeenCalled();
     expect(onRecord).not.toHaveBeenCalled();
   });
 });
@@ -273,5 +281,21 @@ describe('SprintRunner — leaving Drill pauses the run (W9b, review W9b-a)', ()
     render(<SprintRunner {...props} />);
     expect(screen.getByText('57s')).toBeDefined();
     expect(screen.getByText('1 correct')).toBeDefined();
+  });
+
+  it('with the clock stopped it is still stopped when the run is taken up again', () => {
+    vi.useFakeTimers();
+    const { bank, items } = eligibleBank(6);
+    const props = { bank, items, families: ALL_ON, priorBest: 0, onRecord: vi.fn(), onExit: () => {} };
+    const { unmount } = render(<SprintRunner {...props} />);
+    act(() => vi.advanceTimersByTime(3_000));
+    act(() => void fireEvent.keyDown(window, { key: 'Escape' }));
+    expect(useDrillStore.getState().sprint).toMatchObject({ secondsLeft: 57, paused: true });
+    unmount();
+    render(<SprintRunner {...props} />);
+    act(() => vi.advanceTimersByTime(30_000));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByText('57s')).toBeDefined();
+    expect(useDrillStore.getState().sprint).not.toHaveProperty('paused');
   });
 });

@@ -73,33 +73,36 @@ export function planAnswerAudio(item: DrillItem): Note[] | null {
 
 /** Quick note duration for the reveal arpeggio (seconds). */
 const REVEAL_NOTE_DURATION = 0.32;
+/** The rest between two of its notes, as part of a note (playArpeggioAscending). */
+const REVEAL_GAP = 0.15;
 
 /**
  * Fire-and-forget answer playback for the feedback reveal. No-op for concept
  * items. Routes through the core arpeggio path (sampled piano with synth
  * fallback, octave 4). Never throws into the caller — audio must never block
- * grading or auto-advance.
+ * grading. Returns how long it sounds, in milliseconds: the next question waits for it.
  */
-export function playAnswerAudio(item: DrillItem): void {
+export function playAnswerAudio(item: DrillItem): number {
   if (item.family === 'read') {
     try {
       resumeAudio().catch(() => {});
       cancelScheduledAudio();
       playNote(item.staff.sounding, item.staff.sounding.octave, REVEAL_NOTE_DURATION);
+      return REVEAL_NOTE_DURATION * 1000;
     } catch {
-      // Audio cannot block grading.
+      return 0; // Audio cannot block grading.
     }
-    return;
   }
   const notes = planAnswerAudio(item);
-  if (!notes || notes.length === 0) return;
+  if (!notes || notes.length === 0) return 0;
   try {
     resumeAudio().catch(() => {});
     // A fast learner's next reveal replaces the previous one instead of
     // layering over it (audit W8-01).
     cancelScheduledAudio();
     playArpeggioAscending(notes, 4, REVEAL_NOTE_DURATION);
+    return ((notes.length - 1) * (1 + REVEAL_GAP) + 1) * REVEAL_NOTE_DURATION * 1000;
   } catch {
-    // Swallow — a missing/locked AudioContext must not affect the drill.
+    return 0; // a missing/locked AudioContext must not affect the drill.
   }
 }

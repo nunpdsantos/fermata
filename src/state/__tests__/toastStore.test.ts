@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { useToastStore, toast } from '../toastStore';
+import { holdToasts, useToastStore, toast } from '../toastStore';
 
 describe('toastStore', () => {
   beforeEach(() => {
@@ -23,6 +23,21 @@ describe('toastStore', () => {
     expect(useToastStore.getState().toasts).toHaveLength(1);
     vi.advanceTimersByTime(2000);
     expect(useToastStore.getState().toasts).toHaveLength(0);
+  });
+
+  it('one that waits for room keeps its whole time until it is in sight', () => {
+    toast('Waits', 'success', 2000);
+    toast('Seen', 'info', 2000);
+    const shown = () => useToastStore.getState().toasts.map((t) => t.message);
+    const [{ id }] = useToastStore.getState().toasts;
+    holdToasts(new Set([id]));
+    vi.advanceTimersByTime(60_000);
+    expect(shown()).toEqual(['Waits']);
+    holdToasts(new Set());
+    vi.advanceTimersByTime(1999);
+    expect(shown()).toEqual(['Waits']);
+    vi.advanceTimersByTime(1);
+    expect(shown()).toEqual([]);
   });
 
   it('manually removes a toast', () => {

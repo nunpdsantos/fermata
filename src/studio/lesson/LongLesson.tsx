@@ -415,7 +415,7 @@ function Tap({ player, done }: StepProps) {
               : w('Tap each note', 'Bate o ritmo', 'Marca el ritmo')
       }
       copy={
-        won ? (
+        won && !(over && !good) ? (
           <cite>
             {w('Twinkle, Twinkle, Little Star', 'Brilha, brilha, estrelinha', 'Estrellita, ¿dónde estás?')}
           </cite>

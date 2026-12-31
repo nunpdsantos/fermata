@@ -216,7 +216,7 @@ test('a lesson\'s "Build a C major triad" check answered from the keyboard is gr
       }
       // Nothing is submitted by playing: the learner does that.
       await expect(page.getByTestId('check-pips').locator(`i:nth-child(${cur})`)).toHaveAttribute('data-score', 'now');
-      await page.getByRole('button', { name: 'Check Answer', exact: true }).click();
+      await page.getByRole('button', { name: 'Check answer', exact: true }).click();
       await expect(page.getByTestId('check-pips').locator(`i:nth-child(${cur})`)).toHaveAttribute('data-score', '1');
       if (prompt.startsWith('Build a C major triad')) {
         builtC = true;

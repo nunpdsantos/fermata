@@ -1,6 +1,7 @@
-import { Suspense, lazy, useMemo, type ReactNode } from 'react';
+import { Suspense, lazy, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RhythmPattern } from '../../../core/types/exercise';
+import type { PitchedNote } from '../../../core/types/music';
 import { cancelScheduledAudio, playPitchedArpeggio, playPitchedNotes, playScale, playTimedNotes, resumeAudio } from '../../../core/services/audio';
 import { getSynthConfig } from '../../../services/synthConfig';
 import { executeTheoryQuery } from '../../../utils/queryExecutor';
@@ -14,7 +15,7 @@ import { StaffNotationSkeleton } from '../../notation/StaffNotationSkeleton';
 import { tryThisPicture, type TryThisPicture } from './tryThisPicture';
 import { DemoStaffPlaceholder } from './DemoStaffPlaceholder';
 import { useNoteLabel } from '../../../hooks/useSolfege';
-import { chordListSounds } from '../../../utils/queryExecutorChords';
+import { chordListSounds, homeOf } from '../../../utils/queryExecutorChords';
 import { withGlyphs } from '../../../core/utils/accidentalGlyphs';
 import type { Demonstration } from '../../../core/types/demonstration';
 import { demonstrationSchedule, demonstrationPitchClasses } from '../../../core/utils/demonstration';
@@ -38,6 +39,8 @@ interface InlineTryThisProps {
   prompt?: string;
   /** The clef lesson: the scale on a treble staff and, an octave lower, on a bass staff. */
   clefs?: boolean;
+  /** Written as for the guitar, with the small 8: the notes sound an octave below the staff's. */
+  eight?: boolean;
   /**
    * A sound-first lesson (the "Start with sound" track, wave 2): no staff —
    * the notes it plays are written out by name instead (letters, with Dó, Ré,
@@ -48,9 +51,15 @@ interface InlineTryThisProps {
   descending?: boolean;
   /** A demonstration written out note by note (the concept's or task's `demo`, second audit M50–M56): played and drawn instead of the query's picture. */
   demo?: Demonstration;
+  /** A question for the ear: the notes stay hidden until they are asked for. */
+  covered?: boolean;
+  /** In a sheet that covers the instrument: nothing is shown on it from there. */
+  overInstrument?: boolean;
   /** The button that opens the rest of the explanation. */
   more?: ReactNode;
 }
+
+const octaveBelow = (pitches: PitchedNote[]) => pitches.map((p) => ({ ...p, octave: p.octave - 1 }));
 
 /** The pitch classes the lesson's instrument would show for a picture of the query, if it shows notes. */
 function shownPitchClasses(picture: TryThisPicture): Set<number> | null {
@@ -66,7 +75,8 @@ function shownPitchClasses(picture: TryThisPicture): Set<number> | null {
  * Explore" keeps the old executor behaviour (jump to Explore with it
  * selected) for anyone who wants the full workbench.
  */
-export function InlineTryThis({ query, label, accent, rhythm, compact = false, prompt, clefs = false, names = false, descending = false, demo, more }: InlineTryThisProps) {
+export function InlineTryThis({ query, label, accent, rhythm, compact = false, prompt, clefs = false, eight = false, names = false, descending = false, demo, covered = false, overInstrument = false, more }: InlineTryThisProps) {
+  const [uncovered, setUncovered] = useState(!covered);
   const { t } = useTranslation();
   const noteLabel = useNoteLabel();
   const instrument = useAppStore((s) => s.instrument);
@@ -112,6 +122,11 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
       // From the top down, exactly the pitches the staff writes, at the
       // scale's own pace (playScale has no form that starts on the upper tonic).
       playPitchedArpeggio(picture.pitches, 0.35, undefined, undefined, cfg);
+    } else if (picture.kind === 'scale' && clefs) {
+      // Both staves it draws: the treble's notes, then the bass's.
+      playPitchedArpeggio([...picture.pitches, ...octaveBelow(picture.pitches)], 0.35, undefined, undefined, cfg);
+    } else if (picture.kind === 'scale' && eight) {
+      playPitchedArpeggio(octaveBelow(picture.pitches), 0.35, undefined, undefined, cfg);
     } else if (picture.kind === 'scale') playScale(picture.notes, picture.pitches[0]?.octave ?? 4, true, false, 0.35, undefined, undefined, cfg);
     // A chord: exactly the pitches its staff draws (an inversion as an inversion).
     else playPitchedNotes(picture.pitches, 1.4, cfg);
@@ -136,14 +151,20 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
   const openInExplore = () => {
     keepLessonInstrument();
     executeTheoryQuery(query);
+    // A song that begins and ends on one chord is at home there: in G, F is the chord from outside.
+    const home = homeOf(query);
+    if (home) {
+      useAppStore.getState().setScale(home.minor ? 'natural_minor' : 'major');
+      useAppStore.getState().setKey(home.root);
+    }
   };
 
-  const explore = !rhythm && showsDemoNotes && (
+  const explore = !rhythm && uncovered && showsDemoNotes && (
     <Button variant="quiet" onClick={openInExplore}>
       {t('lesson.openInExplore')}
     </Button>
   );
-  const canShow = !rhythm && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
+  const canShow = !rhythm && uncovered && !overInstrument && picture.kind !== 'none' && picture.kind !== 'chords' && showsDemoNotes;
   return (
     <>
     <div
@@ -169,10 +190,15 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
               {t(instrument === 'guitar' ? 'lesson.showOnGuitar' : 'lesson.showOnPiano')}
             </Button>
           )}
+          {!uncovered && (
+            <Button variant="secondary" onClick={() => setUncovered(true)}>
+              {t('lesson.showNotes')}
+            </Button>
+          )}
           {compact && explore}
         </div>
       </div>
-      {rhythm ? (
+      {!uncovered ? null : rhythm ? (
         <RhythmStaff pattern={rhythm} />
       ) : picture.kind === 'chords' ? (
         <div role="group" aria-label={t('tracks.chordList.label')} className="flex flex-wrap gap-2 min-w-0" data-testid="try-this-chords">
@@ -208,7 +234,7 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
               </figcaption>
               <Suspense fallback={<StaffNotationSkeleton height={100} />}>
                 <StaffNotation
-                  notes={clef === 'treble' ? picture.pitches : picture.pitches.map((p) => ({ ...p, octave: p.octave - 1 }))}
+                  notes={clef === 'treble' ? picture.pitches : octaveBelow(picture.pitches)}
                   clef={clef}
                   duration="q"
                   height={100}
@@ -222,6 +248,7 @@ export function InlineTryThis({ query, label, accent, rhythm, compact = false, p
           <StaffNotation
             notes={picture.pitches}
             chord={picture.kind === 'chord'}
+            annotation={eight ? '8vb' : undefined}
             duration={picture.kind === 'chord' ? 'w' : 'q'}
             height={100}
           />

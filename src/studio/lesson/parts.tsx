@@ -16,6 +16,7 @@ import { fromSymbol, tone, type Voicing } from '../music';
 import { useNewcomerSolfege } from '../newcomer';
 import { Panels } from '../Panels';
 import { setStudio, useStudio } from '../session';
+import { leaveView } from '../ways';
 import { useWords } from '../words';
 import { freshen, useFresh } from './fresh';
 import {
@@ -59,13 +60,27 @@ interface PageProps {
   call?: boolean;
   /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
+  /** How far along it is, where the label does not end in it. */
+  far?: string;
   /** A page of Explore has its way back here, where every tool of Explore has it. */
   back?: () => void;
 }
 /** The screen was done on an earlier visit, and is there to be done again. */
 const Before = createContext(false);
 const COUNTED = /\d+ \/ \d+$/;
-export function Page({ label = '', title, verdict, sign, copy, children, stage, call, corner, back }: PageProps) {
+export function Page({
+  label = '',
+  title,
+  verdict,
+  sign,
+  copy,
+  children,
+  stage,
+  call,
+  corner,
+  far,
+  back,
+}: PageProps) {
   const { w } = useWords();
   const where = useContext(Where);
   const choice = useContext(Choice);
@@ -83,21 +98,23 @@ export function Page({ label = '', title, verdict, sign, copy, children, stage, 
         currentTarget.querySelector('h1')?.focus({ preventScroll: true });
     });
   };
-  const count = COUNTED.exec(label)?.[0];
+  const count = far ?? COUNTED.exec(label)?.[0];
   return (
     <div className="ft-page" onClick={kept}>
       <section className="ft-controls">
         <div className="ft-context">
-          {back ? <Back onClick={back} /> : (
-          <p className="ft-overline">
-            {before && verdict !== 'right' && (
-              <i className="ft-before" role="img" aria-label={w('Played before', 'Já tocado', 'Ya tocado')}>
-                ✓
-              </i>
-            )}
-            {/* "0 / 7" stays in one piece, whatever the width. */}
-            {label.replace(COUNTED, (count) => count.replaceAll(' ', '\u00a0'))}
-          </p>
+          {back ? (
+            <Back onClick={back} />
+          ) : (
+            <p className="ft-overline">
+              {before && verdict !== 'right' && (
+                <i className="ft-before" role="img" aria-label={w('Played before', 'Já tocado', 'Ya tocado')}>
+                  ✓
+                </i>
+              )}
+              {/* "0 / 7" stays in one piece, whatever the width. */}
+              {label.replace(COUNTED, (count) => count.replaceAll(' ', '\u00a0'))}
+            </p>
           )}
           {corner === undefined ? choice || (where && <span className="ft-where">{where}</span>) : corner}
         </div>
@@ -144,8 +161,8 @@ export function Instrument({
   hold?: readonly [number, number];
   /** The note to play next. */
   target?: number;
-  /** And the finger for it. */
-  finger?: string;
+  /** And the finger for it; of a chord put down whole, for each of its notes. */
+  finger?: string | ((n: number) => string | undefined);
   /** How the last note played went. */
   mark?: Mark;
   /** The black keys, from C, that are named after the note above. */
@@ -407,7 +424,8 @@ export function LessonFrame({ id, player, screens }: { id: LessonId; player: Pla
         screens={screens}
         label={w('Lesson steps', 'Passos da aula', 'Pasos de la lección')}
         go={(to) => (to === steps.length ? finishLesson() : goToStep(to))}
-        leave={closeLesson}
+        // Opened from the Quiz, its first screen leads back there, as the phone's Back does.
+        leave={() => (useStudio.getState().away === id ? leaveView() : closeLesson())}
         done={tried}
         played={(i) => !!((played >> i) & 1)}
       />

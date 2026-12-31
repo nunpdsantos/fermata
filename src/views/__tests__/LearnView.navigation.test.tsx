@@ -27,7 +27,9 @@ vi.mock('framer-motion', async () => {
     cache.set(tag, Comp);
     return Comp;
   }
-  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => makeMotion(prop) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) });
   return {
     motion: proxy,
     m: proxy,
@@ -179,7 +181,7 @@ describe('LearnView navigation (W9-20)', () => {
       await h1('A pauta e as claves');
       expect(document.contains(title)).toBe(true);
       expect(document.querySelector('[data-section="c1"]')).toBe(second);
-      expect(second.textContent).toContain('A clave de sol (𝄞) indica o sol (G)');
+      expect(second.textContent).toContain('A clave de sol (𝄞) enrola-se na segunda linha');
     } finally {
       await act(async () => { useAppStore.setState({ language: 'en' }); await i18n.changeLanguage('en'); });
     }

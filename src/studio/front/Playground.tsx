@@ -5,7 +5,8 @@ import { usePlayer, type Player } from '../lesson/usePlayer';
 import { chordSymbol, fromSymbol, midi, tone } from '../music';
 import { Explain } from '../Explain';
 import { explainedPlay } from '../explained';
-import { openExplore, setStudio, toExplore, useStudio } from '../session';
+import { openExplore, setStudio, useStudio } from '../session';
+import { leaveTool } from '../ways';
 import { useAppStore } from '../../state/store';
 import { useWords } from '../words';
 import { qualityName } from '../../utils/qualityName';
@@ -36,7 +37,7 @@ function Along({ player }: { player: Player }) {
   const five = Array.from({ length: 37 }, (_, i) => low + i).filter((n) => FIVE.includes(n % 12));
   return (
     <Page
-      back={toExplore}
+      back={leaveTool}
       corner={<Why />}
       title={
         counting
@@ -52,7 +53,7 @@ function Along({ player }: { player: Player }) {
           </span>
         ) : (
           playing &&
-          w('They all fit. Make something up.', 'Todas ficam bem. Inventa.', 'Todas quedan bien. Inventa.')
+          w('Make something up. Your ear chooses.', 'Inventa. O ouvido escolhe.', 'Inventa. El oído elige.')
         )
       }
       call={playing && !counting}
@@ -115,7 +116,7 @@ function Chords({ player }: { player: Player }) {
   }
   return (
     <Page
-      back={toExplore}
+      back={leaveTool}
       corner={<Why />}
       title={
         chord

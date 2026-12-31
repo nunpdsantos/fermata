@@ -166,11 +166,13 @@ export default function ProgressionPanel() {
     <div className="prog-offer" role="status" data-testid="progression-offer">
       <p className="text-ui">{offer.bpm !== undefined
         ? t('progression.offerTempo', { chords: chordList(readChords(offer.chords)), bpm: offer.bpm })
-        : t('progression.offer', { chords: chordList(readChords(offer.chords)) })}</p>
+        : t('progression.offer', { chords: chordList(readChords(offer.chords)) })}
+        {offer.beats !== undefined && ` ${t('progression.beats')}: ${offer.beats}.`}</p>
       <div className="prog-row">
         <Button variant="primary" onClick={() => {
           stopLoop('user');
-          write({ chords: presetSymbols(readChords(offer.chords)), ...(offer.bpm !== undefined ? { bpm: offer.bpm } : {}) });
+          offer.take?.();
+          write({ chords: presetSymbols(readChords(offer.chords)), ...(offer.bpm !== undefined ? { bpm: offer.bpm } : {}), ...(offer.beats !== undefined ? { beats: offer.beats } : {}) });
           setProgressionOffer(null);
         }}>{t('progression.useOffer')}</Button>
         <Button onClick={() => setProgressionOffer(null)}>{t('progression.keepMine')}</Button>

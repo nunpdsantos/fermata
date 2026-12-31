@@ -4,7 +4,16 @@ import { frontIn, levelIn, songIn, tuneIn } from '../../state/bootView';
 import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
-import { closeLesson, followLessons, openLesson, partOf, useLesson } from '../lesson/place';
+import {
+  closeLesson,
+  followLessons,
+  isLesson,
+  openLesson,
+  partOf,
+  useLesson,
+  type LessonId,
+} from '../lesson/place';
+import { forget, halfPlayed, recall, type Stays } from '../lesson/stay';
 import { setStudio, showPath, useStudio } from '../session';
 import {
   GRADES,
@@ -12,6 +21,7 @@ import {
   OWN_IDS,
   ownId,
   PRACTICES,
+  SKILLS,
   type Grade,
   type Kept,
   type OwnId,
@@ -27,12 +37,14 @@ import {
   placeIn,
   lessonsIn,
   practiceNow,
+  rhythmOf,
   savedLevel,
   type Lesson,
   type SongId,
 } from './course';
 import { OWN, SONG_LENGTH } from './band';
 import { ODE } from './ode';
+import { leaveSpot } from './useSpot';
 import {
   dayOf,
   kept as keptNow,
@@ -60,6 +72,8 @@ interface Front {
   past: boolean;
   /** The first tune is on screen, whether it is the first time or not. */
   tune: boolean;
+  /** It has just been played to its end, and is still there, whatever was opened over it. */
+  ended: boolean;
   /** The level the learner is in, counted from nought. */
   level: number;
   /** The one they are in: another may be on screen to be looked at, and is not kept. */
@@ -70,8 +84,12 @@ interface Front {
   song: SongId | 'list' | null;
   /** The grade whose songs are listed, while they are: the learner's own, until another is asked for or a song of it opened. */
   shelf: Grade | null;
+  /** The song the list was come back to from. */
+  from: SongId | null;
   /** The map of the whole course is on screen, or under what was opened from there. */
   course: boolean;
+  /** The lesson whose note was touched there, by its place in the course: it stays chosen, also when it was opened and left again. */
+  touched: number | null;
   /** The lessons by name, the same way. */
   names: boolean;
   /** The steps of a skill, the same way; and the one being practised. */
@@ -95,6 +113,8 @@ interface Front {
   /** The learner's own song there, kept; and the chord on the instrument, for as long as the app is open. */
   mine: readonly string[];
   shown: string | null;
+  /** The song a link asked for is not one of them: the list says so. */
+  lost: boolean;
   /** Songs played whole, and those of them that were played with the beat. */
   known: readonly SongId[];
   timed: readonly SongId[];
@@ -102,8 +122,12 @@ interface Front {
   places: Partial<Record<SongId, SongPlace>>;
   /** What of a review, or of a step for the hands, has been done: a bit for each of its screens, until all of it has. */
   parts: Kept;
+  /** What went wrong so far in an exercise that was left before its end: it still counts when that is played. */
+  slips: Kept;
   /** The exercises, a line for each skill, are on screen or under what was opened from there. */
   drills: boolean;
+  /** What was open in Learn when something was looked up over it: Back from that is here again (`backFromDetour`). Kept for this visit alone (`awayAt`). */
+  detour: Detour | null;
   /** "Find my level" is on screen. Kept for this visit alone (`placedAt`): it is short. */
   placing: boolean;
   /** When each exercise was last done, and how soon it comes back; and the things of today. Added in release 43. */
@@ -112,6 +136,20 @@ interface Front {
   /** The piece each grade ended with, played whole and in time once everything else in it was done. Added in release 43. */
   concerts: Partial<Record<Grade, SongId>>;
 }
+type Detour = Pick<
+  Front,
+  | 'tune'
+  | 'song'
+  | 'shelf'
+  | 'course'
+  | 'touched'
+  | 'names'
+  | 'skill'
+  | 'practice'
+  | 'drills'
+  | 'placing'
+  | 'detour'
+> & { lesson: LessonId | null; half: Stays };
 interface SongPlace {
   step: number;
   note: number;
@@ -134,19 +172,85 @@ const readConcerts = (saved: unknown): Front['concerts'] => {
 };
 /** Where "Find my level" is, in this tab until it is closed: the grade whose line is being read, and how many were read. */
 const PLACING_KEY = 'fermatina.studio.placing.v1';
-export const placedAt = (): { grade: Grade | 0; read: number | null } | null => {
+interface Placed {
+  grade: Grade | 0;
+  read: number | null;
+  /** What the line is drawn with, and the notes missed in it. Added in release 54. */
+  seed?: number;
+  way?: string;
+  slips?: number;
+  /** The answer came from its last slip, and not from "Too hard". */
+  missed?: boolean;
+  /** The grade chosen in place of the one that was found. */
+  picked?: Grade;
+}
+export const placedAt = (): Placed | null => {
   try {
-    const { grade, read } = JSON.parse(sessionStorage.getItem(PLACING_KEY)!);
+    const { grade, read, seed, way, slips, missed, picked } = JSON.parse(
+      sessionStorage.getItem(PLACING_KEY)!,
+    );
     const upTo = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= GRADES.length;
-    return { grade: upTo(grade) ? grade : 0, read: upTo(read) ? read : null };
+    return {
+      grade: upTo(grade) ? grade : 0,
+      read: upTo(read) ? read : null,
+      ...(missed === true && { missed }),
+      ...(!!picked && upTo(picked) && { picked }),
+      ...(Number.isInteger(seed) && { seed, way: String(way), slips: Number.isInteger(slips) ? slips : 0 }),
+    };
   } catch {
     return null;
   }
 };
-export const placeAt = (at: ReturnType<typeof placedAt>) => {
+export const placeAt = (at: Placed | null) => {
   try {
     if (at) sessionStorage.setItem(PLACING_KEY, JSON.stringify(at));
     else sessionStorage.removeItem(PLACING_KEY);
+  } catch {
+    /* Optional */
+  }
+};
+/** What was looked up over something else, and what waits under it, in this tab: a reload keeps both. */
+const DETOUR_KEY = 'fermatina.studio.detour.v1';
+type Over = Pick<Front, 'song' | 'shelf' | 'course' | 'names' | 'skill' | 'drills'>;
+const readOver = (v: Partial<Record<string, unknown>>): Over => ({
+  song: v.song === 'list' || isSong(v.song) ? v.song : null,
+  shelf: GRADES.find((g) => g === v.shelf) ?? null,
+  course: v.course === true,
+  names: v.names === true,
+  skill: SKILLS.find((s) => s.id === v.skill)?.id ?? null,
+  drills: v.drills === true,
+});
+const readDetour = (v: unknown): Detour | null => {
+  if (typeof v !== 'object' || v === null) return null;
+  const was = v as Partial<Record<string, unknown>>;
+  return {
+    ...readOver(was),
+    lesson: isLesson(was.lesson) ? was.lesson : null,
+    half: typeof was.half === 'object' && was.half ? (was.half as Stays) : {},
+    tune: was.tune === true,
+    touched: null,
+    practice: PRACTICES.find((s) => s.id === was.practice)?.id ?? null,
+    placing: was.placing === true,
+    detour: readDetour(was.detour),
+  };
+};
+const awayAt = (): { over: Over; detour: Detour } | null => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DETOUR_KEY)!);
+    const detour = readDetour(saved.detour);
+    return detour && { over: readOver(saved.over ?? {}), detour };
+  } catch {
+    return null;
+  }
+};
+const keepAway = ({ detour, song, shelf, course, names, skill, drills }: Front) => {
+  try {
+    if (detour)
+      sessionStorage.setItem(
+        DETOUR_KEY,
+        JSON.stringify({ over: { song, shelf, course, names, skill, drills }, detour }),
+      );
+    else sessionStorage.removeItem(DETOUR_KEY);
   } catch {
     /* Optional */
   }
@@ -161,7 +265,10 @@ function initial(): Front {
     last: null,
     song: null,
     shelf: null,
+    from: null,
+    ended: false,
     course: false,
+    touched: null,
     names: false,
     skill: null,
     practice: null,
@@ -173,11 +280,14 @@ function initial(): Front {
     filled: null,
     mine: [],
     shown: null,
+    lost: false,
     known: [],
     timed: [],
     places: {},
     parts: {},
+    slips: {},
     drills: false,
+    detour: null,
     placing: false,
     when: {},
     today: null,
@@ -206,6 +316,7 @@ function initial(): Front {
       front.chords = saved.chords;
     front.places = Object.fromEntries(Object.entries(readSongs(saved.songs)).filter(([id]) => isSong(id)));
     front.parts = practised(saved.parts);
+    front.slips = practised(saved.slips);
     front.when = readWhen(saved.when);
     front.today = readDay(saved.today);
     front.concerts = readConcerts(saved.concerts);
@@ -222,6 +333,13 @@ function initial(): Front {
   front.placing = placedAt() !== null && !useLesson.getState().open;
   // A song opened by its link is a newcomer's own choice, also after a reload: the first tune waits at home.
   front.tune = !front.past && !front.song && !front.placing;
+  // Something looked up over something else, unless the address asks for its own.
+  const away = /[?&](try|song|lesson)=/.test(location.search) ? null : awayAt();
+  if (away) {
+    front.detour = away.detour;
+    if (!useLesson.getState().open && !front.practice && !front.placing)
+      Object.assign(front, away.over, { tune: false });
+  }
   const url = new URL(location.href);
   if (frontIn(url.search)) {
     url.searchParams.delete('try');
@@ -245,6 +363,13 @@ function initial(): Front {
   }
   // `/?song=<id>`: that song for whoever opens it, and nothing of theirs changes: the first tune waits for a newcomer.
   const song = songIn(url.search);
+  if (song !== null && !isSong(song)) {
+    // One that is not here: the songs that are.
+    url.searchParams.delete('song');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    useLesson.setState({ open: null });
+    Object.assign(front, { tune: false, practice: null, song: 'list', placing: false, lost: true });
+  }
   if (isSong(song)) {
     url.searchParams.delete('song');
     history.replaceState(history.state, '', url.pathname + url.search + url.hash);
@@ -302,7 +427,7 @@ const keep = (change: Partial<Front>) => {
   const today = change.today ?? dayKept(saved);
   useFront.setState({ ...change, today, ...(change.level !== undefined && { settled: change.level }) });
   const now = useFront.getState();
-  const { settled, last, left, practice, chords, song, places, parts, mine } = now;
+  const { settled, last, left, practice, chords, song, places, parts, slips, mine } = now;
   try {
     const { known, timed, passed, steps, when, concerts } = joined(saved);
     const played = now.played || saved.played === true;
@@ -327,6 +452,7 @@ const keep = (change: Partial<Front>) => {
         ...(song && song !== 'list' && { song }),
         ...(Object.keys(places).length && { songs: places }),
         ...(Object.keys(parts).length && { parts }),
+        ...(Object.keys(slips).length && { slips }),
         ...(chords !== null && { chords }),
         ...(Object.keys(when).length && { when }),
         ...(today && { today }),
@@ -339,6 +465,7 @@ const keep = (change: Partial<Front>) => {
 };
 useFront.subscribe((now, was) => {
   if (was.placing && !now.placing) placeAt(null);
+  if (now.detour || was.detour) keepAway(now);
 });
 /** How far the first tune is, and the screen a step is at: where they go on from, opened again. */
 export const tuneAt = (note: number) => useFront.setState({ note: note % ODE.length });
@@ -353,15 +480,24 @@ export const songAt = (id: SongId, place?: SongPlace) =>
   useFront.setState(({ places: { [id]: _, ...places } }) => ({
     places: place && (place.step || place.note) ? { ...places, [id]: place } : places,
   }));
-/** Of a step whose parts are kept, what has been done: one screen more, or all of it and none is kept. */
-export const partDone = (step: PracticeId, screen?: number) =>
+/** Of a step whose parts are kept, what has been done: one screen more (or, with `on` false, one fewer), or all of it and none is kept. */
+export const partDone = (step: PracticeId, screen?: number, on = true) =>
   useFront.setState(({ parts }) => {
     const { [own(step)]: was = 0, ...rest } = parts;
-    return { parts: screen === undefined ? rest : { ...rest, [own(step)]: was | (1 << screen) } };
+    if (screen === undefined) return { parts: rest };
+    const bit = 1 << screen;
+    return { parts: { ...rest, [own(step)]: on ? was | bit : was & ~bit } };
   });
 export const partsOf = (id: PracticeId) => useFront.getState().parts[own(id)] ?? 0;
+/** How often an exercise went wrong before it was left; none, once it has been counted. */
+export const slipsOf = (id: PracticeId) => useFront.getState().slips[own(id)] ?? 0;
+export const slipsAt = (step: PracticeId, many: number) =>
+  useFront.setState(({ slips }) => {
+    const { [own(step)]: _, ...rest } = slips;
+    return { slips: many ? { ...rest, [own(step)]: many } : rest };
+  });
 /** What is written down as soon as it changes. */
-const KEPT = ['practice', 'left', 'note', 'chords', 'song', 'places', 'parts', 'mine'] as const;
+const KEPT = ['practice', 'left', 'note', 'chords', 'song', 'places', 'parts', 'slips', 'mine'] as const;
 useFront.subscribe((s, was) => {
   if (KEPT.some((k) => s[k] !== was[k])) keep({});
 });
@@ -390,7 +526,7 @@ export const finishTune = () => {
     useFront.setState({ filled: 'tune' });
     tick('lesson', 'tune');
   }
-  keep({ played: true, past: true });
+  keep({ played: true, past: true, ended: true });
 };
 export const showLevel = (level: number) => keep({ level });
 /**
@@ -426,16 +562,35 @@ export const startAt = (grade: Grade, first?: Lesson['open']) => {
   // What they asked for is what they get: straight into it.
   begin({ open: first });
 };
-export const showTune = (tune: boolean) => useFront.setState({ tune });
-export const showSong = (song: Front['song']) =>
-  useFront.setState({ song, ...(song !== 'list' && { shelf: song && gradeOf(song) }) });
+export const showTune = (tune: boolean) => useFront.setState({ tune, ended: false });
+export const showSong = (song: Front['song']) => {
+  const was = useFront.getState().song;
+  if (song !== was) forget();
+  useFront.setState({
+    song,
+    lost: false,
+    // Back in the list, the song that was open is in sight.
+    from: song === 'list' && was !== 'list' ? was : null,
+    ...(song !== 'list' && { shelf: song && gradeOf(song) }),
+  });
+};
 export const showShelf = (shelf: Grade) => useFront.setState({ shelf });
-export const showCourse = (course: boolean) => useFront.setState({ course });
-export const showNames = (names: boolean) => useFront.setState({ names });
+export const showCourse = (course: boolean) => useFront.setState({ course, touched: null });
+export const touchLesson = (touched: number) => useFront.setState({ touched });
+export const showNames = (names: boolean) => {
+  leaveSpot('names');
+  useFront.setState({ names });
+};
 export const showSkill = (skill: SkillId | null) => useFront.setState({ skill });
 export const showDrills = (drills: boolean) => useFront.setState({ drills });
-export const openPractice = (practice: PracticeId) => useFront.setState({ practice });
-export const closePractice = () => useFront.setState({ practice: null });
+export const openPractice = (practice: PracticeId) => {
+  if (useFront.getState().practice !== practice) forget();
+  useFront.setState({ practice });
+};
+export const closePractice = () => {
+  forget();
+  useFront.setState({ practice: null });
+};
 /** Every screen of it was gone past. */
 export const passPractice = (id: PracticeId) => {
   const { passed } = useFront.getState();
@@ -515,10 +670,12 @@ const HOME = {
   song: null,
   shelf: null,
   course: false,
+  touched: null,
   names: false,
   skill: null,
   practice: null,
   drills: false,
+  detour: null,
   placing: false,
 } as const;
 /** A lesson past its first screen is where the learner is; one only looked into, or played before, moves nothing. */
@@ -544,7 +701,11 @@ function onwards() {
 useLesson.subscribe((s, was) => {
   // Most of it played, a lesson is done as it closes; all of it, before that.
   const now = s.open ?? was.open;
-  if (now && now !== 'key' && s.at[now].done && !was.at[now].done) tick('lesson', now);
+  if (now && s.at[now].done && !was.at[now].done) {
+    if (now !== 'key') tick('lesson', now);
+    // The one chosen on the map has been played: it points to the next again.
+    useFront.setState({ touched: null });
+  }
   arrive();
   const id = was.open;
   if (!id || s.open) return;
@@ -557,12 +718,56 @@ useLesson.subscribe((s, was) => {
   if (done) useFront.setState({ filled: id });
   else if (finished) pass(id);
 });
+// What was just finished is called by the name it has on that instrument: with the other one in hand it is not said again.
+useAppStore.subscribe((s, was) => {
+  const { filled } = useFront.getState();
+  if (s.instrument !== was.instrument && PRACTICES.some((p) => p.id === filled))
+    useFront.setState({ filled: null });
+});
 /** Home, from wherever the learner is. Whoever asks for it is not sent back to the first tune. */
 export const openHome = () => {
   closeLesson();
   useFront.setState(HOME);
   keep({ past: true, tune: false });
   showPath('learn');
+};
+/** Home, to open there what was looked up; what was on in Learn waits, and comes back when that is left. */
+export const openDetour = () => {
+  const { tune, song, shelf, course, touched, names, skill, practice, drills, placing, detour } =
+    useFront.getState();
+  const lesson = useLesson.getState().open;
+  const half = halfPlayed();
+  const here = useAppStore.getState().view === 'explore' && useStudio.getState().path === 'learn';
+  const on = here && (lesson || tune || song || course || names || skill || practice || drills || placing);
+  openHome();
+  if (on)
+    useFront.setState({
+      detour: {
+        lesson,
+        half,
+        tune,
+        song,
+        shelf,
+        course,
+        touched,
+        names,
+        skill,
+        practice,
+        drills,
+        placing,
+        detour,
+      },
+    });
+};
+/** It was left, and home is on screen: what was on before it comes back instead. */
+export const backFromDetour = () => {
+  const { detour } = useFront.getState();
+  if (!detour) return;
+  const { lesson, half, ...was } = detour;
+  if (lesson) openLesson(lesson);
+  // Before it is on screen again: a line half played goes on where it was.
+  recall(half);
+  useFront.setState(was);
 };
 /** The map of the lessons, the same way; but a lesson left open, for Explore or the Quiz, comes back first. */
 export const openCourse = () => {
@@ -627,7 +832,12 @@ export const songToday = (id: SongId) => tick('song', id);
 /** Played whole at one's own pace: what is still to come of it is the beat. */
 export const beatIsNext = (id: SongId) => {
   const { known, timed } = useFront.getState();
-  return known.includes(id) && !timed.includes(id);
+  const first = rhythmOf(id);
+  return (
+    known.includes(id) &&
+    !timed.includes(id) &&
+    (!first || first === 'tune' || useLesson.getState().at[first].done)
+  );
 };
 export const songPlayed = (id: SongId, beat = true, slips = 0) => {
   const { known, timed, when } = useFront.getState();

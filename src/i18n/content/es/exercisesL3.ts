@@ -193,12 +193,12 @@ const overlay: ExerciseLevelOverlay = {
   l3u10m1e2: {
     prompt: 'En la escritura SATB, ¿qué tipo de movimiento entre dos voces está generalmente prohibido?',
     choices: [
-      'Movimiento paralelo en 5.as u 8.as justas',
+      'Movimiento paralelo en 5.ªs u 8.ªs justas',
       'Movimiento contrario en cualquier intervalo',
       'Movimiento oblicuo en el que una voz se mantiene en la misma nota',
-      'Movimiento directo en 3.as',
+      'Movimiento directo en 3.ªs',
     ],
-    hint: 'Las 5.as y 8.as justas paralelas se evitan porque comprometen la independencia de las voces. Cada voz debe sonar como su propia línea melódica, y las paralelas justas hacen que las voces se fusionen.',
+    hint: 'Las 5.ªs y 8.ªs justas paralelas se evitan porque comprometen la independencia de las voces. Cada voz debe sonar como su propia línea melódica, y las paralelas justas hacen que las voces se fusionen.',
     nudge: 'La regla protege la independencia de cada voz. ¿Qué movimiento hace que dos voces se fundan en una sola, al moverse juntas manteniendo la misma consonancia de sonido abierto y hueco?',
   },
   l3u10m1e3: {
@@ -222,7 +222,7 @@ const overlay: ExerciseLevelOverlay = {
       'Suelen colocar ambas voces fuera de la tesitura que los cantantes pueden producir',
       'Cambian las duraciones escritas cuando dos voces se mueven en la misma dirección',
     ],
-    hint: 'Los intervalos justos (unísonos, 5.as, 8.as) tienen una fuerte fusión acústica. Cuando dos voces se mueven en 5.as paralelas, pierden su identidad individual, reduciendo el número de líneas independientes percibidas.',
+    hint: 'Los intervalos justos (unísonos, 5.ªs, 8.ªs) tienen una fuerte fusión acústica. Cuando dos voces se mueven en 5.ªs paralelas, pierden su identidad individual, reduciendo el número de líneas independientes percibidas.',
   },
   l3u10m2e2: {
     prompt: "¿Qué definiciones describen correctamente los cuatro tipos de movimiento entre dos voces?",

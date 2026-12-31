@@ -268,7 +268,7 @@ const l4u12m4: CurriculumModule = {
     {
       title: 'V7 Tendency Tones',
       explanation:
-        'The dominant seventh chord contains two tendency tones that create its powerful gravitational pull towards the tonic. The leading tone (the 3rd of V7) resolves up by half step to the tonic. The chordal 7th resolves down by step to the 3rd of I. Together, these two voices form a tritone that contracts to an imperfect consonance (a 3rd or 6th), generating the strongest harmonic drive in tonal music.',
+        'The dominant seventh chord contains two tendency tones that create its powerful gravitational pull towards the tonic. The leading tone (the 3rd of V7) resolves up by half step to the tonic. The chordal 7th resolves down by step to the 3rd of I. Together, these two voices form a tritone. Written as a diminished 5th (B–F) it closes in to a 3rd (C–E); turned over, as an augmented 4th (F–B), it opens out to a 6th (E–C). Either way it generates the strongest harmonic drive in tonal music.',
       tryThisQuery: 'G7',
       tryThisLabel: 'Hear G7 → C: B rises to C and F falls to E',
       demo: demonstration('l4u12m4 c0', {
@@ -503,7 +503,7 @@ const l4u13m3: CurriculumModule = {
       explanation:
         'The vii\u00F87 in major keys functions like a rootless V7 \u2014 its notes are the 3rd, 5th, 7th, and 9th of V. In C major, B\u00F87 contains B-D-F-A, which are the upper four notes of G9 (G-B-D-F-A with the G root removed). It resolves to I with the same tendency-tone logic: B rises to C, F falls to E. The half-diminished quality is less tense than the fully diminished, giving it a gentler dominant pull.',
       tryThisQuery: 'chords: Bm7b5 C',
-      tryThisLabel: 'Hear Bm7b5 → C: it pulls home like a G7 without its root',
+      tryThisLabel: 'Hear Bm7b5 → C: it pulls home like a G9 without its root',
     },
     {
       title: 'The Fully Diminished vii°7',
@@ -523,7 +523,7 @@ const l4u13m3: CurriculumModule = {
   tasks: [
     {
       id: 'l4u13m3t1',
-      instruction: "Tap 'Bm7b5' (B half-diminished 7) \u2014 this is vii\u00f87 in C major. Its notes B-D-F-A are the same as G9 without the root G. It resolves to C major with B rising to C and F falling to E",
+      instruction: "Tap 'Bm7b5' (B half-diminished chord) \u2014 this is vii\u00f87 in C major. Its notes B-D-F-A are the same as G9 without the root G. It resolves to C major with B rising to C and F falling to E",
       query: 'Bm7b5',
     },
     {
@@ -616,7 +616,7 @@ const l4u13m5: CurriculumModule = {
       explanation:
         'The most common sequence can pass through all seven chords of the key. Roots descend by fifths: I-IV-vii°-iii-vi-ii-V-I. Each chord resolves to the next as if it were a local V-I motion. The full circle returns to the starting key. Any subset works as a usable progression: vi-ii-V-I is a descending-fifths fragment used constantly in tonal music. Adding seventh chords makes the voice leading even smoother because the 7th of each chord resolves by step into the next chord.',
       tryThisQuery: 'chords: C F Bdim Em Am Dm G C',
-      tryThisLabel: 'Hear C → F → Bdim → Em → Am → Dm → G → C: each root falls a 5th',
+      tryThisLabel: 'Hear C → F → Bdim → Em → Am → Dm → G → C: each root falls a 5th or, the same step, rises a 4th',
     },
     {
       title: 'Ascending Seconds and Descending Thirds',
@@ -1002,7 +1002,14 @@ export const L4_UNITS: CurriculumUnit[] = [
       bridgeText:
         'You now understand all non-chord tone types and can resolve the dominant seventh in every inversion. Next you will explore the full palette of diatonic seventh chords, classify chords by harmonic function, and discover how sequences create directed harmonic motion.',
       tryThisQuery: 'G7',
-      tryThisLabel: 'Play G7 and resolve to C major',
+      tryThisDemo: demonstration('l4 u12 milestone', {
+        tempo: 72, time: '4/4',
+        voices: [
+          { staff: 'treble', events: [chord('h', ['B4', 'D5', 'F5']), chord('h', ['C5', 'E5'])] },
+          { staff: 'bass', events: [note('h', 'G3'), note('h', 'C3')] },
+        ],
+      }),
+      tryThisLabel: 'Hear G7 resolve to C major',
       tryThisPrompt: 'Can you name the two tendency tones and where each one resolves?',
     },
   },

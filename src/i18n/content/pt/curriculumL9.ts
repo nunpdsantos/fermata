@@ -12,12 +12,12 @@ const curriculumL9: CurriculumLevelOverlay = {
           'Corresponder alturas de ouvido e identificar a direção melódica em diferentes registos',
           'Reconhecer instintivamente a tonalidade maior vs. menor em acordes e escalas',
           'Identificar de ouvido todos os intervalos simples (de 2m a 8P), ascendentes e descendentes, tanto melódicos como harmónicos',
-          'Reconhecer intervalos compostos (9.as, 10.as, 11.as) como versões mais largas de intervalos simples',
+          'Reconhecer intervalos compostos (9.ªs, 10.ªs, 11.ªs) como versões mais largas de intervalos simples',
         ],
         bridgeText:
           'Já consegues ouvir altura, direção, intervalos e consonância vs. dissonância. Agora vais treinar os teus ouvidos para reconhecer escalas inteiras, qualidades de acordes e passagens musicais completas.',
-        tryThisLabel: 'Ouve C menor — sombrio e estável',
-        tryThisPrompt: 'Consegues perceber que é menor antes de olhar para as notas?',
+        tryThisLabel: 'Ouve uma tríade construída sobre C',
+        tryThisPrompt: 'É maior ou menor? Decide e só depois vê as notas.',
       },
     },
     u31: {
@@ -32,8 +32,8 @@ const curriculumL9: CurriculumLevelOverlay = {
         ],
         bridgeText:
           'Os teus ouvidos já conseguem descodificar escalas e acordes apenas pelo som. As competências finais são o ditado, a leitura à primeira vista e a audição contextual — ligando os teus ouvidos à compreensão musical completa.',
-        tryThisLabel: 'Ouve o meio-diminuto — sombrio e cheio de anseio',
-        tryThisPrompt: 'Consegues distingui-lo de um acorde de 7.ª menor de ouvido?',
+        tryThisLabel: 'Ouve dois acordes sobre C: um de 7.ª menor e um meio-diminuto',
+        tryThisPrompt: 'Qual soa primeiro? Decide e só depois vê as notas.',
       },
     },
     u32: {
@@ -255,13 +255,13 @@ const curriculumL9: CurriculumLevelOverlay = {
       objectives: [
         'Ouvir intervalos quando ambas as notas tocam simultaneamente (intervalos harmónicos)',
         'Distinguir intervalos harmónicos consonantes de dissonantes pela qualidade sonora',
-        'Reconhecer intervalos compostos (9.as, 10.as, 11.as) como versões mais largas de intervalos simples',
+        'Reconhecer intervalos compostos (9.ªs, 10.ªs, 11.ªs) como versões mais largas de intervalos simples',
       ],
       concepts: [
         {
           title: 'Intervalos harmónicos',
           explanation:
-            'Ouvir intervalos quando ambas as notas tocam simultaneamente é mais difícil do que intervalos melódicos (sequenciais) porque os sons fundem-se. Consonâncias perfeitas (5P, 8P) soam "abertas" e "ocas." Consonâncias imperfeitas (3.as, 6.as) soam "quentes" e "fundidas." Dissonâncias (2.as, 7.as, trítono) soam "ásperas" ou "tensas." Aprende primeiro intervalos melódicos, depois transita para harmónicos. A distinção de qualidade — consonante vs. dissonante — é a tua pista principal quando as notas soam simultaneamente.',
+            'Ouvir intervalos quando ambas as notas tocam simultaneamente é mais difícil do que intervalos melódicos (sequenciais) porque os sons fundem-se. Consonâncias perfeitas (5P, 8P) soam "abertas" e "ocas." Consonâncias imperfeitas (3.ªs, 6.ªs) soam "quentes" e "fundidas." Dissonâncias (2.ªs, 7.ªs, trítono) soam "ásperas" ou "tensas." Aprende primeiro intervalos melódicos, depois transita para harmónicos. A distinção de qualidade — consonante vs. dissonante — é a tua pista principal quando as notas soam simultaneamente.',
           tryThisLabel: 'Ouve C e G um após o outro e depois juntos; a seguir, C e E',
         },
         {
@@ -453,7 +453,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Qualidades de tríades de ouvido',
           explanation:
-            'Maior soa brilhante e assente — o acorde predefinido, estável. Menor soa sombrio mas ainda apoiado — mesma estabilidade, cor diferente. Diminuto soa tenso, pequeno e ansioso — quer mover-se para algum lado. Aumentado soa estranho, suspenso e sem direção — sem resolução clara. A distinção chave: maior e menor têm ambos uma 5.ª perfeita (estabilidade). Diminuto e aumentado têm 5.as alteradas (instabilidade). Treina tocando as quatro qualidades a partir da mesma fundamental e fechando os olhos antes de cada uma.',
+            'Maior soa brilhante e assente — o acorde predefinido, estável. Menor soa sombrio mas ainda apoiado — mesma estabilidade, cor diferente. Diminuto soa tenso, pequeno e ansioso — quer mover-se para algum lado. Aumentado soa estranho, suspenso e sem direção — sem resolução clara. A distinção chave: maior e menor têm ambos uma 5.ª perfeita (estabilidade). Diminuto e aumentado têm 5.ªs alteradas (instabilidade). Treina tocando as quatro qualidades a partir da mesma fundamental e fechando os olhos antes de cada uma.',
           tryThisLabel: 'Ouve as quatro em C: C → Cm → Cdim → Caug',
         },
         {
@@ -482,7 +482,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         },
         {
           instruction:
-            'Toca "Cdim" e depois "Caug" — ambos têm 5.as alteradas e soam instáveis, mas de maneiras diferentes. Diminuto contrai para dentro (pequeno, ansioso). Aumentado expande para fora (estranho, flutuante)',
+            'Toca "Cdim" e depois "Caug" — ambos têm 5.ªs alteradas e soam instáveis, mas de maneiras diferentes. Diminuto contrai para dentro (pequeno, ansioso). Aumentado expande para fora (estranho, flutuante)',
         },
       ],
     },
@@ -514,7 +514,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'O lado sombrio: meio-diminuto e diminuto',
           explanation:
-            'Meio-diminuto (Cm7b5) e diminuto (Cdim7) são as qualidades de acordes de sétima mais sombrias. O meio-diminuto combina uma tríade diminuta com uma 7.ª menor — ouve a tensão da 5.ª diminuta e a 7.ª menor acima da fundamental. O diminuto empilha 3.as menores simetricamente — é maximamente tenso, com cada nota equidistante e cada nota querendo resolver. A distinção: o meio-diminuto tem um intervalo "normal" (a 7.ª menor a partir da fundamental) que lhe dá um som menos tenso. O diminuto é uniformemente comprimido e tenso ao longo de toda a estrutura. No jazz, o meio-diminuto é o acorde ii em tonalidades menores; o diminuto é um acorde de passagem ou substituto do dominante.',
+            'Meio-diminuto (Cm7b5) e diminuto (Cdim7) são as qualidades de acordes de sétima mais sombrias. O meio-diminuto combina uma tríade diminuta com uma 7.ª menor — ouve a tensão da 5.ª diminuta e a 7.ª menor acima da fundamental. O diminuto empilha 3.ªs menores simetricamente — é maximamente tenso, com cada nota equidistante e cada nota querendo resolver. A distinção: o meio-diminuto tem um intervalo "normal" (a 7.ª menor a partir da fundamental) que lhe dá um som menos tenso. O diminuto é uniformemente comprimido e tenso ao longo de toda a estrutura. No jazz, o meio-diminuto é o acorde ii em tonalidades menores; o diminuto é um acorde de passagem ou substituto do dominante.',
           tryThisLabel:
             'Ouve Cm7b5 → Cdim7: a 7.ª desce meio-tom',
         },
@@ -571,7 +571,7 @@ const curriculumL9: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Pede a um amigo que toque 4-5 notas aleatórias da escala de C maior. Tenta cantá-las de volta e depois encontrá-las no teu instrumento. Começa apenas com movimento por graus',
+            'Toca cinco notas da escala de C maior, cada uma ao lado da anterior, e grava-as com o telemóvel. Faz isto algumas vezes e espera um pouco. Depois ouve uma das gravações, canta-a e encontra-a no teu instrumento. Mais tarde, deixa-a dar saltos',
         },
         {
           instruction:
@@ -703,7 +703,7 @@ const curriculumL9: CurriculumLevelOverlay = {
           explanation:
             'Tonalidades menores requerem sílabas modificadas para os graus baixados. No menor baseado em do: 3.ª b = "me," 6.ª b = "le," 7.ª b = "te." Menor natural torna-se: do-re-me-fa-sol-le-te-do. Menor harmónica eleva o 7.º de volta a "ti": do-re-me-fa-sol-le-ti-do. Menor melódica ascendente eleva ambos: do-re-me-fa-sol-la-ti-do. Para alterações cromáticas: sustenidos ascendentes usam -i (di, ri, fi, si, li); bemóis descendentes usam vogais modificadas (ra, me, se, le, te). Estas sílabas tornam os graus alterados explícitos quando cantas.',
           tryThisLabel:
-            'Canta: do-re-me-fa-sol-le-te-do (menor baseado em la, um sistema alternativo comum na prática Kodály: la-ti-do-re-mi-fa-sol)',
+            'Canta: do-re-me-fa-sol-le-te-do (menor baseado em la, um sistema alternativo comum na prática Kodály: la-ti-do-re-mi-fa-sol-la)',
         },
         {
           title: 'Processo de leitura à primeira vista',

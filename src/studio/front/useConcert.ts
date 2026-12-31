@@ -20,6 +20,12 @@ export function useConcert(id: SongId) {
       'Com a pulsação, é o teu concerto.',
       'Con el pulso, es tu concierto.',
     ),
+    /** What was still to be played that day gives way to it (`performed`). */
+    counts: w(
+      'It counts as today’s song too.',
+      'Vale também como a canção de hoje.',
+      'Vale también como la canción de hoy.',
+    ),
     won: w('That was your concert!', 'Foi o teu concerto!', '¡Ese ha sido tu concierto!'),
     next: { label: w('Home', 'Início', 'Inicio'), go: openHome },
   };

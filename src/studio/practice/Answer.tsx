@@ -71,9 +71,13 @@ export function Answer({
       const answer = writtenDown(played.current, gap, asked);
       setCrowded(countOf(answer) < played.current.length);
       setMine(answer);
-      if (countOf(answer) >= FEW) done();
+      if (inside(answer) >= FEW) done();
     });
   }
+  const belongs = (n: number) => ground.pool.some((p) => (p - n) % 12 === 0);
+  /** How many of an answer's notes are among those shown. */
+  const inside = (of: ReturnType<typeof writtenDown>) =>
+    countOf(of) - of.notes.filter((n, i) => n !== null && !of.ties?.includes(i) && !belongs(n)).length;
   function hit(n: number) {
     if (!on) return;
     const t = (performance.now() - player.began()) / 1000 - (count + long + wait) * gap;
@@ -91,11 +95,14 @@ export function Answer({
   const from = starts(all.beats);
   const look = (i: number): Look | undefined => {
     if (at !== null && at >= from[i] && at < from[i] + all.beats[i]) return 'on';
-    return i >= question.notes.length && all.notes[i] !== null ? 'right' : undefined;
+    const n = all.notes[i];
+    return i >= question.notes.length && n !== null && belongs(n) ? 'right' : undefined;
   };
-  const short = !!mine && countOf(mine) < FEW;
-  /** The first of them that was not one of the notes shown. */
-  const strange = mine?.notes.find((n) => n !== null && !ground.pool.some((p) => (p - n) % 12 === 0));
+  const short = !!mine && inside(mine) < FEW;
+  /** Those that are not among the notes shown, once each: not wrong, and still said. */
+  const strange = [
+    ...new Set((mine?.notes ?? []).flatMap((n) => (n === null || belongs(n) ? [] : [called(n)]))),
+  ].slice(0, 4);
   const home = mine && isHome(mine, ground.home);
   const place = called(ground.home);
   /** Beats to go: until the answer begins, and until it ends. */
@@ -103,7 +110,7 @@ export function Answer({
   return (
     <Page
       label={w('Your own answer', 'A tua resposta', 'Tu respuesta')}
-      verdict={mine && !short && !again ? 'right' : undefined}
+      verdict={mine && !short && !strange.length && !again ? 'right' : undefined}
       title={
         mine ? (
           w('This is your answer', 'Esta é a tua resposta', 'Esta es tu respuesta')
@@ -143,18 +150,18 @@ export function Answer({
                 'Muito rápido: fica escrita uma nota por meio tempo.',
                 'Muy rápido: se escribe una nota por medio tiempo.',
               )
-            : short
-              ? w(
-                  'Now with three notes, or more.',
-                  'Agora com três notas, ou mais.',
-                  'Ahora con tres notas, o más.',
+            : strange.length
+              ? strange.join(' ') +
+                w(
+                  ': not among the notes shown.',
+                  ': fora das notas à vista.',
+                  ': fuera de las notas a la vista.',
                 )
-              : strange !== undefined
-                ? called(strange!) +
-                  w(
-                    ' is not one of the notes shown. Listen.',
-                    ' não é uma das notas à vista. Ouve.',
-                    ' no es una de las notas a la vista. Escucha.',
+              : short
+                ? w(
+                    'Now with three notes, or more.',
+                    'Agora com três notas, ou mais.',
+                    'Ahora con tres notas, o más.',
                   )
                 : home
                   ? w('It ends on ', 'Acaba em ', 'Termina en ') +
@@ -177,9 +184,9 @@ export function Answer({
                   'Primero la pregunta, luego tú.',
                 )
               : w(
-                  'Two bars, any of these notes.',
-                  'Dois compassos, com estas notas.',
-                  'Dos compases, con estas notas.',
+                  'Two bars: three of these notes, or more.',
+                  'Dois compassos: três destas notas, ou mais.',
+                  'Dos compases: tres de estas notas, o más.',
                 )
       }
       call={turn}

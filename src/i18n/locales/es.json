@@ -190,13 +190,13 @@
     "scaleMissing_other": "faltan {{count}} notas",
     "scaleExtra_one": "{{count}} nota de más",
     "scaleExtra_other": "{{count}} notas de más",
-    "scaleIncorrect": "Casi — {{details}}. La escala de {{scale}} tiene {{count}} notas.",
+    "scaleIncorrect": "Compara: {{details}}. La escala de {{scale}} tiene {{count}} notas.",
     "chordCorrect": "¡Correcto! Has construido el acorde de {{chord}}.",
     "chordMissing_one": "falta {{count}} nota",
     "chordMissing_other": "faltan {{count}} notas",
     "chordExtra_one": "{{count}} nota de más",
     "chordExtra_other": "{{count}} notas de más",
-    "chordIncorrect": "Casi — {{details}}. El acorde de {{chord}} tiene {{count}} notas.",
+    "chordIncorrect": "Compara: {{details}}. El acorde de {{chord}} tiene {{count}} notas.",
     "earTrainingInvalid": "Configuración de entrenamiento auditivo no válida.",
     "degreeCorrect": "¡Correcto! Esa nota es la {{degree}} de la escala.",
     "degreeIncorrect": "Esa nota es la {{correctDegree}}, no la {{userDegree}}.",
@@ -408,7 +408,7 @@
       "sound": "Sonido de la respuesta",
       "showTimer": "Mostrar cronómetro",
       "back": "Volver",
-      "resetLabel": "Restablecer progreso de práctica",
+      "resetLabel": "Borrar la memoria del Quiz",
       "resetWarning": "Esto borra permanentemente tu memoria, dominio y récords de sprint. El progreso de aprendizaje y tus ajustes no se verán afectados.",
       "resetConfirm": "Confirmar restablecimiento",
       "resetCancel": "Cancelar"
@@ -432,7 +432,8 @@
       "byHeartTotal_other": "{{count}} conceptos de memoria",
       "dueToday_one": "{{count}} para hoy",
       "dueToday_other": "{{count}} para hoy",
-      "counts": "{{byHeart}} de memoria · {{total}} en total"
+      "counts": "{{byHeart}} de memoria · {{total}} en total",
+      "countsBegun": "{{byHeart}} de memoria · {{begun}} en curso · {{total}} en total"
     },
     "sprint": {
       "timeLeft": "{{seconds}}s",
@@ -486,6 +487,7 @@
     "feedback": {
       "correct": "Correcto",
       "wrong": "Incorrecto",
+      "itIs": " — es ",
       "nearMiss": "Mismo sonido, escritura incorrecta — la grafía correcta aquí es {{expected}}",
       "continue": "Continuar",
       "learnMore": "Aprender sobre esto"
@@ -538,8 +540,8 @@
       "degreeOf": "¿Cuál es el grado {{num}} de {{key}}?",
       "degreeToChord": "¿Qué es {{numeral}} en {{key}}?",
       "chordToDegree": "En {{key}}, ¿qué grado corresponde al acorde de {{chord}}?",
-      "pattern": "En cualquier tonalidad {{mode}}, ¿cómo es la tríada del grado {{num}}?",
-      "patternNaturalMinor": "En cualquier tonalidad menor natural, ¿cómo es la tríada del grado {{num}}?",
+      "pattern": "En cualquier tonalidad {{mode}}, ¿qué acorde es la tríada del grado {{num}}?",
+      "patternNaturalMinor": "En cualquier tonalidad menor natural, ¿qué acorde es la tríada del grado {{num}}?",
       "isDiatonic": "¿Es diatónico en {{key}} el acorde de {{chord}}?",
       "harmonicFact": "En las tonalidades menores con la 7.ª elevada, ¿cómo es el acorde del grado {{num}}?",
       "chordFunction": "En {{key}}, ¿qué función tiene {{chord}}?",
@@ -562,7 +564,7 @@
       "intervalLetterFirst": "Cuenta primero las letras y luego fija la cualidad por semitonos. La respuesta es {{answer}}.",
       "semitoneFact_one": "Un dato de reconocimiento: {{n}} semitono forma {{answer}}. Nunca escribas un intervalo contando semitonos — primero las letras.",
       "semitoneFact_other": "Un dato de reconocimiento: {{n}} semitonos forman {{answer}}. Nunca escribas un intervalo contando semitonos — primero las letras.",
-      "triadStack": "La tríada de {{chord}} apila {{stack}} desde la fundamental: {{notes}}.",
+      "triadStack": "El acorde de {{chord}} apila {{stack}} desde la fundamental: {{notes}}.",
       "scaleKeySig": "La escala de {{scale}} usa su armadura de clave: {{accs}}.",
       "scaleNoAccidentals": "La escala de {{scale}} no tiene sostenidos ni bemoles.",
       "scaleDegree": "La escala de {{scale}} es {{notes}}, así que el grado {{num}} es {{answer}}. Armadura de clave: {{accs}}.",
@@ -571,9 +573,9 @@
       "seventhLadder": "{{step}} Eso da {{chord}}.",
       "diatonicMember": "El acorde diatónico construido sobre ese grado de {{key}} es {{chord}}.",
       "notDiatonic": "El acorde de {{chord}} no es diatónico en {{key}}: necesita una nota ajena a la tonalidad. La tríada diatónica sobre esa fundamental es {{diatonic}} ({{numeral}}).",
-      "romanPattern": "En cualquier tonalidad {{mode}}, la tríada del grado {{num}} es {{chord}} — el patrón de cualidades nunca cambia.",
-      "romanPatternNaturalMinor": "En la menor natural, la tríada del grado {{num}} es {{chord}}. Elevar el 7.º grado (menor armónica) cambia las tríadas de los grados 3, 5 y 7.",
-      "harmonicFact": "Con la 7.ª elevada, el grado {{num}} da {{correct}}.",
+      "romanPattern": "En cualquier tonalidad {{mode}}, la tríada del grado {{num}} es un acorde {{chord}}: el patrón nunca cambia.",
+      "romanPatternNaturalMinor": "En la menor natural, la tríada del grado {{num}} es un acorde {{chord}}. Elevar el 7.º grado (menor armónica) cambia las tríadas de los grados 3, 5 y 7.",
+      "harmonicFact": "Con la 7.ª elevada un semitono, sobre el grado {{num}} se forma un acorde {{correct}}.",
       "functionPull": "El acorde de {{chord}} tira {{direction}} — esa es su función armónica.",
       "cadenceDef": "{{answer}}.",
       "cadencePerfect": "{{answer}}: V → I con ambos acordes en estado fundamental y la tónica en la voz superior. Si inviertes uno de los acordes o la voz superior termina en otra nota, pasa a ser una cadencia auténtica imperfecta.",
@@ -601,7 +603,7 @@
     "soundsHall": "Sala",
     "soundsMeta": "Recortados, afinados y comprimidos para esta aplicación.",
     "worksOffline": "funciona sin conexión",
-    "loadError": "Los Ajustes no se han cargado. Comprueba la conexión y vuelve a intentarlo."
+    "loadError": "Los Ajustes no se han cargado. Comprueba la conexión y vuelve a cargar la página."
   },
   "dock": {
     "handle": "Panel del instrumento",
@@ -610,7 +612,8 @@
     "full": "Completo",
     "show": "Mostrar",
     "hide": "Ocultar",
-    "exerciseInput": "Responde en el instrumento",
+    "exerciseInput": "Responde tocando",
+    "otherStrings": "Otras cuerdas",
     "openPosition": "Posición abierta",
     "position": "Posición {{numeral}}",
     "octaves_one": "{{count}} octava",
@@ -719,10 +722,11 @@
     "showOnPiano": "Mostrar en el piano",
     "showOnGuitar": "Mostrar en la guitarra",
     "openInExplore": "Abrir en Explorar",
+    "showNotes": "Ver las notas",
     "tryOnInstrument": "Pruébalo en el instrumento",
     "ready": "¿Listo para ponerte a prueba?",
-    "readyMeta_one": "{{count}} pregunta · unos {{minutes}} min · una pista antes de mostrar cualquier respuesta",
-    "readyMeta_other": "{{count}} preguntas · unos {{minutes}} min · una pista antes de mostrar cualquier respuesta",
+    "readyMeta_one": "{{count}} pregunta · unos {{minutes}} min",
+    "readyMeta_other": "{{count}} preguntas · unos {{minutes}} min",
     "startCheck": "Empezar la comprobación",
     "checkPassed": "Comprobación superada",
     "checkAgain": "Hacer la comprobación de nuevo",
@@ -743,6 +747,7 @@
     "noHint": "Vuelve a mirar y a escuchar, e inténtalo una vez más.",
     "secondTry": "Correcto en el segundo intento",
     "itIsAnswer": "Todavía no: es {{answer}}.",
+    "writtenNotes": "Se escribe: {{notes}}",
     "expectedNotes": "Las notas: {{notes}}.",
     "tried": "{{answer}} (ya probada)",
     "answerIs": "{{answer}} (la respuesta)",
@@ -756,7 +761,7 @@
     "passedMark": "Aprobado: el mínimo es {{score}} de {{total}}.",
     "nothingLost": "No se pierde nada: prueba las que fallaste.",
     "scoring": "Correcta a la primera vale 1; correcta al segundo intento, ½.",
-    "practiceScore": "{{right}} de {{total}} correctas",
+    "practiceScore": "Correctas: {{right}} de {{total}}",
     "practiceNote": "Las respuestas de práctica no cuentan para la nota. Cuando estés listo, haz toda la comprobación de nuevo para aprobar.",
     "lookAgain": "Qué volver a mirar",
     "questionN": "P{{n}}",
@@ -879,6 +884,7 @@
     "ready": "Ya puedes abrir el enlace: {{target}}",
     "open": "Abrir",
     "unreadable": "No se ha podido leer este enlace, así que Fermatina se ha abierto como siempre.",
+    "partMissing": "No se ha encontrado esa parte de la lección.",
     "loadError": "No se ha podido abrir el enlace.",
     "target": {
       "chord": "el acorde {{chord}}",
@@ -956,7 +962,8 @@
     "useOffer": "Usar estos",
     "keepMine": "Mantener los míos",
     "target": "la progresión {{chords}}",
-    "targetCapo": "un capo en el traste {{fret}}"
+    "targetCapo": "un capo en el traste {{fret}}",
+    "targetTuning": "la afinación {{name}}"
   },
   "capo": {
     "setting": "Capo",
@@ -1024,7 +1031,7 @@
   "tunerEntry": {
     "menuItem": "Afinador",
     "dockButton": "Afinar",
-    "loadError": "El afinador no se ha cargado. Vuelve a intentarlo."
+    "loadError": "El afinador no se ha cargado. Vuelve a cargar la página para intentarlo de nuevo."
   },
   "micSwitchEntry": {
     "label": "Micrófono",
@@ -1033,7 +1040,7 @@
   },
   "metronomeToolEntry": {
     "menuItem": "Metrónomo",
-    "loadFailed": "El metrónomo no se ha cargado. Comprueba la conexión y vuelve a intentarlo."
+    "loadFailed": "El metrónomo no se ha cargado. Comprueba la conexión y vuelve a cargar la página."
   },
   "report": {
     "menuItem": "Opinión o problema (formulario de Google)",

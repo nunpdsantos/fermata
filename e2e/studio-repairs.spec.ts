@@ -33,7 +33,10 @@ test('Back returns to the lesson Explore was opened from; "Home" is home, with t
   await page.locator('#tab-home').tap();
   await expect(page.locator('.ft-front')).toHaveAttribute('data-step', 'home');
   await page.locator('.ft-more').getByRole('button', { name: /^Explore/ }).tap();
+  // The library, with the lesson that was left first in it.
   await exploreDoor(page, 'theory').tap();
+  await expect(heading(page)).toHaveText('Theory library');
+  await page.getByTestId('continue-learning').tap();
   await expect(heading(page)).toHaveText('Your Chords Live in a Key');
   await context.close();
 });

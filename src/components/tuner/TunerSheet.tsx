@@ -134,7 +134,7 @@ export function TunerSheet({ open, onClose }: { open: boolean; onClose: () => vo
     if (open && guitar) prepareGuitarStrings();
     // It listens on, so that the learner can play their own instrument to the app: said, with the way to stop it.
     if (!open && shown.current && micSheetClosed())
-      useToastStore.getState().addToast({
+      told.current = useToastStore.getState().addToast({
         type: 'info',
         message: t('tuner.stillOn'),
         duration: 8000,
@@ -142,6 +142,11 @@ export function TunerSheet({ open, onClose }: { open: boolean; onClose: () => vo
       });
     shown.current = open;
   }, [open, guitar, t]);
+  // Only while it is true: gone with the microphone, and with the tuner open again.
+  const told = useRef('');
+  useEffect(() => {
+    if (told.current && (open || !listening)) useToastStore.getState().removeToast(told.current);
+  }, [open, listening]);
   useEffect(() => () => {
     if (shown.current) micSheetClosed();
   }, []);
@@ -308,7 +313,9 @@ function ReadingView({ reading, playing, guitar, names, strings, still }: {
 
   // Screen readers hear the state once it has settled, never every frame.
   const [spoken, setSpoken] = useState('');
-  const said = reading && words ? `${heard} · ${words}` : '';
+  // The two E strings are told apart by their number, and what to do about it is said too.
+  const string = guitar && reading?.string != null ? t('tuner.string', { n: 6 - reading.string }) : null;
+  const said = reading && words ? [heard, string, words, advice].filter(Boolean).join(' · ') : '';
   useEffect(() => {
     const id = setTimeout(() => setSpoken(said), 700);
     return () => clearTimeout(id);

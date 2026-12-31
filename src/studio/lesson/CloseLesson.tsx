@@ -152,9 +152,9 @@ export default function CloseLesson() {
             ask={ask}
             first={w('Listen to four chords', 'Ouve quatro acordes', 'Escucha cuatro acordes')}
             copy={w(
-              'Follow the bass to the end.',
-              'Segue o baixo até ao fim.',
-              'Sigue el bajo hasta el final.',
+              'Follow the bass: here it plays the roots.',
+              'Segue o baixo: aqui toca as fundamentais.',
+              'Sigue el bajo: aquí toca las fundamentales.',
             )}
             cards={deal(ENDINGS, runs, ({ chords, ends }) => ({
               notes: [],

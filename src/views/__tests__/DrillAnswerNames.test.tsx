@@ -25,7 +25,9 @@ vi.mock('framer-motion', async () => {
     cache.set(tag, C);
     return C;
   };
-  const proxy = new Proxy({}, { get: (_t: unknown, p: string) => make(p) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, p: string) => made.get(p) ?? made.set(p, make(p)).get(p) });
   return { motion: proxy, m: proxy, useReducedMotion: () => false, AnimatePresence: (p: { children: React.ReactNode }) => p.children, LazyMotion: (p: { children: React.ReactNode }) => p.children, domAnimation: {} };
 });
 
@@ -53,7 +55,7 @@ describe('W1-10 — Drill names the answer like the chips', () => {
     act(() => fireEvent.click(screen.getByRole('button', { name: 'C♯' })));
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Minor 7th' })));
     const text = document.body.textContent ?? '';
-    expect(text).toContain(' — C♯ Half-Diminished 7th');
+    expect(text).toContain(' — it is C♯ Half-Diminished 7th');
     expect(text).not.toContain('half_diminished7');
   });
 

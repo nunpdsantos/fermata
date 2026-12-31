@@ -2071,7 +2071,8 @@ html[data-metro-room] .learn-scroll {
 .tuner-meter-labels { display: flex; justify-content: space-between; gap: 8px; color: var(--text-dim); }
 .tuner-strings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Three in a row, fewer where enlarged text needs the room. */
+  grid-template-columns: repeat(auto-fit, minmax(max(5rem, (100% - 16px) / 3), 1fr));
   gap: 6px 8px;
 }
 .tuner-string { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }

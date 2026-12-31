@@ -83,6 +83,8 @@ export function ChoiceChips({
             onClick={() => handleSelect(choice)}
             disabled={disabled}
             aria-disabled={disabled}
+            // The red alone tells nobody who cannot see it which one was theirs.
+            aria-label={showWrong ? t('lesson.yourAnswer', { answer: labelFor(choice) }) : undefined}
             className={`min-h-[max(var(--tap),52px)] max-sm:min-h-[60px] px-3 py-2.5 rounded-xl text-body font-medium border transition-all duration-150 ${stateClass} ${
               disabled ? 'cursor-default' : 'cursor-pointer'
             }`}

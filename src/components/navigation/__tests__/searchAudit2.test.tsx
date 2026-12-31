@@ -287,7 +287,8 @@ describe('5 — a mouse never scrolls the list', () => {
     expect(list.scrollTop).toBe(count * ROW - VISIBLE);
     // The learner scrolls back up with the wheel, then points at the half-hidden third row.
     list.scrollTop = 0;
-    fireEvent.mouseEnter(screen.getAllByRole('option')[2]);
+    fireEvent.mouseMove(screen.getAllByRole('option')[2], { screenX: 10 });
+    fireEvent.mouseMove(screen.getAllByRole('option')[2], { screenX: 14, movementX: 4 });
     expect(screen.getAllByRole('option')[2].getAttribute('aria-selected')).toBe('true');
     expect(list.scrollTop).toBe(0);
   });

@@ -449,7 +449,7 @@ async function openLessonBySearch(page: Page, title: string) {
 /** The check's words in each language (en.json / pt.json / es.json). W4b: the
  *  exercises run in a focused check opened from the lesson's Check section. */
 const EXERCISE_WORDS = {
-  en: { start: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check Answer', exit: 'Exit the check' },
+  en: { start: 'Start the check', submit: 'Submit', next: /^(Continue|Next)$/, check: 'Check answer', exit: 'Exit the check' },
   pt: { start: 'Começar a verificação', submit: 'Enviar', next: /^(Continuar|Seguinte)$/, check: 'Verificar resposta', exit: 'Sair da verificação' },
   es: { start: 'Empezar la comprobación', submit: 'Enviar', next: /^(Continuar|Siguiente)$/, check: 'Comprobar respuesta', exit: 'Salir de la comprobación' },
 } as const;
@@ -466,8 +466,11 @@ async function startCheck(page: Page, lang: Lang = 'en') {
   const start = learnScreen(page).getByRole('button', { name: EXERCISE_WORDS[lang].start });
   await start.scrollIntoViewIfNeeded();
   await start.click();
-  await expect(page.getByTestId('focused-check').or(page.getByTestId('kept-choice'))).toBeVisible();
-  await expect(page.getByTestId('kept-choice'), 'an earlier run is still kept: leave it (exitCheck) before starting another').toHaveCount(0);
+  const kept = page.getByTestId('kept-start');
+  await expect(page.getByTestId('focused-check').or(kept)).toBeVisible();
+  // The one left before is kept, also by its ✕ (release 54): this one is started all the same.
+  if (await kept.count()) await kept.click();
+  await expect(page.getByTestId('focused-check')).toBeVisible();
   await page.waitForTimeout(300);
 }
 
@@ -503,11 +506,11 @@ async function passExercise(page: Page, lang: Lang) {
   if (!(await check.count())) return;
   for (let attempt = 0; attempt < 2 && !(await cont.count()); attempt++) {
     // A miss keeps the picks and the input in place for the second try (W4b).
-    await expect(check, `${lang}: a build exercise's Check Answer`).toBeVisible();
+    await expect(check, `${lang}: a build exercise's Check answer`).toBeVisible();
     // Middle C, which every dock shows (the strip's first key, A0, sits off
     // screen on a phone), tapped low on the key, below the black keys.
     if (await check.isDisabled()) {
-      const key = page.locator('[data-piano-key][aria-label="C4"]:visible').first();
+      const key = page.locator(`[data-piano-key][aria-label="${attempt ? 'D4' : 'C4'}"]:visible`).first(); // the same notes cannot be checked twice
       const box = (await key.boundingBox())!;
       await key.click({ position: { x: box.width / 2, y: box.height * 0.85 } });
     }
@@ -652,6 +655,10 @@ async function exportToast(page: Page): Promise<Box> {
   await download;
   await page.keyboard.press('Escape');
   const toast = page.getByRole('status').filter({ hasText: 'Backup downloaded' });
+  // It waits for room: on a phone held sideways, a quiz scrolled to its way on has none until it is scrolled back.
+  await page.evaluate(() => {
+    for (let el = document.querySelector('[data-testid="drill-answers"]')?.parentElement; el; el = el.parentElement) el.scrollTop = 0;
+  });
   await expect(toast).toBeVisible();
   const box = await toast.evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -1008,7 +1015,7 @@ for (const v of VIEWPORTS) {
         await expect(page.getByRole('heading', { name: 'Theory library' })).toBeVisible({ timeout: 15_000 });
         await openLessonBySearch(page, 'The Major Scale');
         await startCheck(page);
-        const checkAnswer = page.getByRole('button', { name: 'Check Answer' });
+        const checkAnswer = page.getByRole('button', { name: 'Check answer' });
         // 12 exercises, 3 of them builds: 9 answers always reach one (8 missed
         // when all three were shuffled last — 1 in 220 per run).
         for (let i = 0; i < 9 && !(await checkAnswer.count()); i++) await answerChoice(page);
@@ -1091,8 +1098,8 @@ for (const v of VIEWPORTS) {
         await focusWalk(page, where('drill-question'));
         await drillWrong(page, /Not quite|Same sound/, 'Continue');
         await check(page, v, combo, 'drill-feedback');
-        const answers = await boxOf(page, '[data-testid="drill-answers"]');
         const toast = await exportToast(page);
+        const answers = await boxOf(page, '[data-testid="drill-answers"]');
         expect(overlaps(toast, answers), where('toast vs drill answers')).toBe(false);
         await toastsInAndOut(page, where('drill'), [ANSWERS, `${ANSWERS} button`, '#main-content'], [ANSWERS, TOPBAR]);
         await panel.getByRole('button', { name: 'Quiz settings' }).click();
@@ -1101,6 +1108,9 @@ for (const v of VIEWPORTS) {
         await panel.getByRole('button', { name: /Mastery map/ }).click();
         await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
         await check(page, v, combo, 'drill-mastery');
+        // To the settings it was opened from, then to the question.
+        await panel.getByRole('button', { name: 'Back' }).click();
+        await expect(panel.getByRole('heading', { name: 'Quiz settings' })).toBeVisible();
         await panel.getByRole('button', { name: 'Back' }).click();
         await panel.getByRole('button', { name: 'End session' }).click();
         await expect(panel.getByRole('button', { name: 'New session' })).toBeVisible();
@@ -1381,11 +1391,16 @@ async function chordWords(page: Page, v: Viewport, combo: string) {
   await sheet.getByRole('button', { name: IDENTIFY }).click();
   await expect(sheet.getByTestId('builder-readout')).toBeVisible();
   const strip = sheet.locator('[aria-pressed]');
-  await strip.nth(7).click();
+  /** The builder opens on the chord that is shown (release 54): the notes that are wanted, and no other. */
+  const press = async (...notes: number[]) => {
+    for (let n = 0; n < 12; n++) {
+      const on = (await strip.nth(n).getAttribute('aria-pressed')) === 'true';
+      if (on !== notes.includes(n)) await strip.nth(n).click();
+    }
+  };
   // The longest plain texts: PT's and ES's minor chord at the 220 cap (the seat's decision 6).
-  for (const [entry, third, other] of [['majorChord', 4, 3], ['minorChord', 3, 4]] as const) {
-    if (entry === 'minorChord') await strip.nth(other).click();
-    await strip.nth(third).click();
+  for (const [entry, third] of [['majorChord', 4], ['minorChord', 3]] as const) {
+    await press(0, third, 7);
     await sheet.locator(`.term[data-term="${entry}"]`).click();
     const words = page.getByTestId(isSheet(v) ? 'glossary-sheet' : 'glossary-popover');
     await expect(words.locator(`[data-entry="${entry}"]`)).toBeVisible();

@@ -44,6 +44,7 @@ import {
   showTune,
   skipTune,
   useFront,
+  showCourse,
 } from '../front/front';
 import { ODE, ODE_BEATS } from '../front/ode';
 import Names from '../front/Names';
@@ -121,6 +122,8 @@ beforeEach(() => {
     filled: null,
     song: null,
     course: false,
+    touched: null,
+    ended: false,
     names: false,
     skill: null,
     practice: null,
@@ -171,7 +174,7 @@ describe.each([
       expect(new Set(lit.map((x) => Number(x.dataset.midi)))).toEqual(new Set([low + n]));
       expect(useFront.getState().played).toBe(false);
       await press(low + n);
-      expect(screen.getByText(`${i + 1} / 15`)).toBeTruthy();
+      expect(screen.getByText(`${i + 1} / 15`, { selector: '.ft-tally' })).toBeTruthy();
     }
     expect(heading()).toBe('✓You played it!');
     expect(useFront.getState().played).toBe(true);
@@ -644,9 +647,13 @@ describe('the map of the course', () => {
     expect(screen.getByText('Later')).toBeTruthy();
     await click('Start');
     expect(useLesson.getState().open).toBe('three');
-    // Only looked into: they are still where they were.
+    // Only looked into: it is still the one that was chosen, and once the map has been left they are where they were.
     act(() => closeLesson());
     first.unmount();
+    const chosen = render(<Path />);
+    expect(heading()).toBe('Counting in three');
+    chosen.unmount();
+    act(() => showCourse(false));
     const again = render(<Path />);
     expect(heading()).toBe('Low and high');
     again.unmount();

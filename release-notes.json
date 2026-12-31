@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 54,
+      "date": "2026-12-31",
+      "critical": false,
+      "notes": {
+        "en": "Back returns to where you were, and a song or lesson left half-way waits for you. Clearer corrections, better printing and many small repairs.",
+        "pt": "O Voltar leva-te aonde estavas, e uma canção ou aula a meio espera por ti. Correções mais claras, melhor impressão e muitas pequenas reparações.",
+        "es": "Volver te lleva adonde estabas, y una canción o lección a medias te espera. Correcciones más claras, mejor impresión y muchos pequeños arreglos."
+      }
+    },
+    {
       "release": 53,
       "date": "2026-12-30",
       "critical": false,

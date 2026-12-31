@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Piano } from '../instruments/Piano.tsx';
 import { DockReadout } from './DockReadout.tsx';
+import { OtherStrings } from './OtherStrings.tsx';
 import { MidiMark } from './MidiMark.tsx';
 import { DockToolsContext, DOCK_TOOLS_QUERY, NECK_QUERY } from './dockTools.ts';
 import { SHORT_SCREEN_QUERY } from '../../state/dock.ts';
@@ -96,6 +97,7 @@ export function InstrumentDock({ available, onSheetShown }: { available: number;
       {/* Wave 3: shown only while a MIDI keyboard is connected. */}
       <MidiMark />
       {!pianoTools && <DockReadout context={context} />}
+      {isPhone && short && exercise && open && instrument === 'guitar' && <OtherStrings />}
       {/* Wave 3: the tuner, one tap from the guitar (not during a check).
           Right after the read-out, which gives it the room (integration):
           every other control of the bar stays exactly where it was — the

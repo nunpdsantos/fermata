@@ -4,6 +4,8 @@ import type { ChoiceOption } from '../exerciseHelpers';
 import { displayPattern } from '../displayPattern';
 import { optionText } from '../exerciseHelpers';
 import { glyphsIfName } from '../../../../core/utils/accidentalGlyphs';
+import { stringToNote } from '../../../../core/types/music';
+import { useSolfege } from '../../../../hooks/useSolfege';
 import { StaffNotationSkeleton } from '../../../notation/StaffNotationSkeleton';
 
 const StaffNotation = lazy(() =>
@@ -29,6 +31,12 @@ interface ChoiceInputProps {
  */
 export function ChoiceInput({ options, selected, tried, final, onSelect }: ChoiceInputProps) {
   const { t } = useTranslation();
+  const solfege = useSolfege();
+  /** With Dó, Ré, Mi on, an answer that is one note says both its names: the question may be about the letter. */
+  const both = (label: string) => {
+    const name = /^[A-G][#b♯♭]?$/.test(label) ? solfege(stringToNote(label.replace('♯', '#').replace('♭', 'b'))) : null;
+    return name ? ` (${name})` : '';
+  };
   const melodies = options.some((o) => o.melody);
   // Statement answers get the full width on a phone (two columns of long
   // sentences were three lines each).
@@ -42,10 +50,10 @@ export function ChoiceInput({ options, selected, tried, final, onSelect }: Choic
         const showWrong = final && !opt.correct && (isSelected || isTried);
         const disabled = final || isTried;
         const strike = isTried || showWrong;
-        const words = opt.melody ? t('exercise.melodyOption', { letter: opt.label, notes: optionText(opt) }) : opt.label;
+        const words = opt.melody ? t('exercise.melodyOption', { letter: opt.label, notes: optionText(opt) }) : opt.label + both(opt.label);
         // A name ("D#", "Bbm7", "F–Ab–C") is shown with real ♭ / ♯; the
         // value, the grading and the accessible name stay as written.
-        const displayLabel = glyphsIfName(displayPattern(opt.label));
+        const displayLabel = glyphsIfName(displayPattern(opt.label)) + both(opt.label);
         const space = displayLabel.indexOf(' ');
         const firstWord = space < 0 ? displayLabel : displayLabel.slice(0, space);
         const remaining = space < 0 ? '' : displayLabel.slice(space);

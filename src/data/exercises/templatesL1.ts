@@ -382,8 +382,8 @@ const templates: ModuleTemplateConfig[] = [
       },
       {
         type: 'chord_build',
-        promptTemplate: 'Build the {root} major triad using the notes from the key signature.',
-        hintTemplate: '{root} major triad: root ({root}), major 3rd, perfect 5th. Remember the key signature to find the correct notes.',
+        promptTemplate: 'Build the {root} major triad: degrees 1, 3 and 5 of the {root} major scale.',
+        hintTemplate: '{root} major triad: root ({root}), major 3rd, perfect 5th. They are notes 1, 3 and 5 of the {root} major scale.',
         params: {
           roots: ['F', 'G', 'D'],
           accidentals: ['', '', ''],

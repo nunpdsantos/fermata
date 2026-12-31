@@ -654,7 +654,9 @@
 }
 .ft-front .ft-song button {
   min-height: 56px;
-  font-size: max(23px, 1.4375rem);
+  /* Four in a row: enlarged text grows as far as “Em” has room. */
+  padding-inline: 2px;
+  font-size: clamp(23px, 1.4375rem, 9vw);
 }
 .ft-front .ft-song button[data-call] {
   background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));
@@ -812,6 +814,19 @@
   }
   .ft-front[data-screen='level'] .ft-level {
     min-height: 42px;
+  }
+  /* Four of them, under "Another line" too. */
+  .ft-front[data-screen='level'] .ft-level:first-child:nth-last-child(n + 4),
+  .ft-front[data-screen='level'] .ft-level:first-child:nth-last-child(n + 4) ~ .ft-level {
+    min-height: 30px;
+    padding-block: 0;
+  }
+  .ft-front[data-screen='level'] .ft-question {
+    font-size: min(27px, 7.3vw);
+  }
+  .ft-front[data-screen='level'] .ft-go {
+    min-height: 50px;
+    margin-top: 12px;
   }
   .ft-front .ft-song {
     margin-top: 6px;

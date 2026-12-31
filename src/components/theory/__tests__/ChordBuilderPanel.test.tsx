@@ -38,7 +38,9 @@ vi.mock('framer-motion', async () => {
       return React.createElement(tag, clean);
     };
   }
-  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => makeMotion(prop) });
+  // One of each, as the library has: a new one at every drawing would rebuild what is on the screen.
+  const made = new Map<string, unknown>();
+  const proxy = new Proxy({}, { get: (_t: unknown, prop: string) => made.get(prop) ?? made.set(prop, makeMotion(prop)).get(prop) });
   return {
     motion: proxy,
     m: proxy,
@@ -107,19 +109,23 @@ describe('ChordBuilderPanel — live selectedChord', () => {
     expect(chord?.quality).toBe('major');
   });
 
-  it('(b) clears selectedChord when notes do NOT form a recognised chord (only root, step 0)', async () => {
+  it('(b) opens on the selected chord; cleared to its root alone it is no chord, and none is selected', async () => {
     const { buildChord } = await import('../../../core/constants/chords');
-    // Pre-seed a chord in the store; panel mount should clear it because
-    // step 0 alone is not a recognised chord.
     useAppStore.setState({
       selectedChord: buildChord({ natural: 'C', accidental: '' }, 'major'),
     });
 
     render(<ChordBuilderPanel />);
 
-    // The effect fires on mount with only step 0 active → selectedChord → null.
-    const chord = useAppStore.getState().selectedChord;
-    expect(chord).toBeNull();
+    expect(useAppStore.getState().selectedChord?.quality).toBe('major');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(useAppStore.getState().selectedChord).toBeNull();
+  });
+
+  it('without a selected chord it opens on the one that is shown', async () => {
+    const { buildChord } = await import('../../../core/constants/chords');
+    render(<ChordBuilderPanel shown={buildChord({ natural: 'C', accidental: '' }, 'minor7')} />);
+    expect(useAppStore.getState().selectedChord?.quality).toBe('minor7');
   });
 
   it('Play does NOT mutate selectedChord — selection is live (set by effect, not Play)', async () => {

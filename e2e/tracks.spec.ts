@@ -38,7 +38,7 @@ test.use({ storageState: EMPTY_BROWSER });
 
 const W = {
   en: {
-    learn: 'Theory', hear: 'Hear it', start: 'Start the check', submit: 'Submit', build: 'Check Answer', cont: 'Continue',
+    learn: 'Theory', hear: 'Hear it', start: 'Start the check', submit: 'Submit', build: 'Check answer', cont: 'Continue',
     complete: 'Complete the lesson', next: 'Next lesson', ending: 'Where next?', otherWays: 'Other ways in', track: 'Start with sound',
     lessons: ['High and Low', 'The Seven Letters', 'Half Steps and Whole Steps', 'A Scale Is a Ladder', 'Three Notes Make a Chord'],
   },

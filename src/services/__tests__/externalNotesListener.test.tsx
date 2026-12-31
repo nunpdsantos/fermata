@@ -217,7 +217,7 @@ describe('in a check answered on the instrument', () => {
       // C–E–G, held as a chord, then released.
       play(n(48, true), n(52, true), n(55, true), n(48, false), n(52, false), n(55, false));
       expect(results).toEqual([]);
-      fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
       expect(results).toEqual([['cb1', 1]]);
       expect(started()).toEqual(source === 'midi' ? [48, 52, 55] : []);
     });

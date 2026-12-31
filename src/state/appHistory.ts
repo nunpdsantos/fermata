@@ -111,9 +111,23 @@ interface Layer {
 }
 /**
  * What Explore was when an Explore entry was left (`setView` clears the chord,
- * the degree and the detail): Back brings all of it back.
+ * the degree and the detail, and a lesson's example may choose another key):
+ * Back brings all of it back, and what Studio had on screen (`setTool`).
  */
-type ExploreLeft = Pick<AppState, 'selectedChord' | 'chordInversion' | 'selectedDegree' | 'detailPanelOpen'>;
+type ExploreLeft = Pick<AppState, 'selectedKey' | 'selectedScale' | 'selectedChord' | 'chordInversion' | 'selectedDegree' | 'detailPanelOpen'> & { tool?: unknown };
+/** Studio's own part of it (studio/ways.ts), which this module only keeps and gives back. */
+export interface Tool {
+  read: () => unknown;
+  show: (kept: unknown) => void;
+}
+let tool: Tool | null = null;
+/** Met before Studio had loaded (a reload in a theory lesson, then Back): shown as soon as it has. */
+let toolWaits: unknown;
+export function setTool(its: Tool): void {
+  tool = its;
+  if (toolWaits !== undefined) its.show(toolWaits);
+  toolWaits = undefined;
+}
 
 const VIEWS: readonly string[] = ['explore', 'learn', 'drill'];
 
@@ -156,7 +170,11 @@ function saveKnown(): void {
   // An import forgot it, and the page is reloading (its pagehide is what calls this): leave it gone.
   if (recordForgotten()) return;
   try {
-    const rows = [...known].filter(([k]) => Math.abs(k - cur.i) < KNOWN_KEEP).map(([k, p]) => (p.s === undefined ? [k, p.v] : [k, p.v, p.s]));
+    if (cur.v === 'explore') noteExploreLeft(cur.i, useAppStore.getState());
+    const rows = [...known].filter(([k]) => Math.abs(k - cur.i) < KNOWN_KEEP).map(([k, p]) => {
+      const left = p.v === 'explore' ? exploreLeft.get(k) : undefined;
+      return left ? [k, p.v, p.s ?? null, left] : p.s === undefined ? [k, p.v] : [k, p.v, p.s];
+    });
     sessionStorage.setItem(KNOWN_KEY, JSON.stringify(rows));
   } catch {
     // Storage refused (a private window, the quota): after a reload the ← arrows rewrite the entry, as before.
@@ -174,18 +192,23 @@ function loadKnown(at: HistoryEntry): void {
     const rows: unknown = JSON.parse(sessionStorage.getItem(KNOWN_KEY) ?? 'null');
     if (!Array.isArray(rows) || rows.length > 2 * KNOWN_KEEP) return;
     const read = new Map<number, { v: ViewMode; s?: string }>();
+    const lefts = new Map<number, ExploreLeft>();
     for (const r of rows as unknown[]) {
-      if (!Array.isArray(r) || r.length < 2 || r.length > 3 || !Number.isInteger(r[0]) || !VIEWS.includes(r[1]) || (r.length === 3 && typeof r[2] !== 'string')) return;
-      read.set(r[0] as number, r.length === 3 ? { v: r[1] as ViewMode, s: r[2] as string } : { v: r[1] as ViewMode });
+      if (!Array.isArray(r) || r.length < 2 || r.length > 4 || !Number.isInteger(r[0]) || !VIEWS.includes(r[1])) return;
+      const [k, v, s, left] = r as [number, ViewMode, unknown, unknown];
+      if (r.length > 2 && typeof s !== 'string' && !(s === null && r.length === 4)) return;
+      read.set(k, typeof s === 'string' ? { v, s } : { v });
+      if (r.length === 4 && isExploreLeft(left)) lefts.set(k, left);
     }
     const here = read.get(at.i);
     if (!here || here.v !== at.v || here.s !== at.s) return;
     for (const [k, p] of read) known.set(k, p);
+    for (const [k, left] of lefts) exploreLeft.set(k, left);
   } catch {
     // Unreadable: this tab starts with what it meets, as before.
   }
 }
-/** Explore's chord as each Explore entry was left (in memory: a reload starts without a chord anyway). */
+/** Explore as each Explore entry was left: kept with the entries themselves across a reload. */
 const exploreLeft = new Map<number, ExploreLeft>();
 /**
  * The entry (by `i`) whose screen a view opens at when it mounts: set by a
@@ -288,7 +311,20 @@ export function currentEntry(): HistoryEntry {
 
 /** Explore as the Explore entry being left had it: the chord, its inversion, the degree, the detail. */
 function noteExploreLeft(i: number, s: ExploreLeft): void {
-  exploreLeft.set(i, { selectedChord: s.selectedChord, chordInversion: s.chordInversion, selectedDegree: s.selectedDegree, detailPanelOpen: s.detailPanelOpen });
+  const { selectedKey, selectedScale, selectedChord, chordInversion, selectedDegree, detailPanelOpen } = s;
+  exploreLeft.set(i, { selectedKey, selectedScale, selectedChord, chordInversion, selectedDegree, detailPanelOpen, tool: tool?.read() });
+}
+/** Written by this module, in this tab: only its shape is asked. */
+const isNote = (v: unknown): boolean => typeof v === 'object' && v !== null && typeof (v as { natural?: unknown }).natural === 'string';
+function isExploreLeft(v: unknown): v is ExploreLeft {
+  if (typeof v !== 'object' || v === null) return false;
+  const { selectedKey, selectedScale, selectedChord: chord, chordInversion, selectedDegree, detailPanelOpen } = v as Record<string, unknown>;
+  const its = chord as { root?: unknown; quality?: unknown; notes?: unknown } | null;
+  return (
+    isNote(selectedKey) && typeof selectedScale === 'string' && Number.isInteger(chordInversion) && typeof detailPanelOpen === 'boolean' &&
+    (selectedDegree === null || Number.isInteger(selectedDegree)) &&
+    (its === null || (typeof its === 'object' && isNote(its.root) && typeof its.quality === 'string' && Array.isArray(its.notes) && its.notes.every(isNote)))
+  );
 }
 
 /**
@@ -299,7 +335,11 @@ function noteExploreLeft(i: number, s: ExploreLeft): void {
  */
 function bringExploreBack(i: number): void {
   const left = exploreLeft.get(i);
-  if (left) useAppStore.setState(left);
+  if (!left) return;
+  const { tool: its, ...app } = left;
+  useAppStore.setState(app);
+  if (tool) tool.show(its);
+  else toolWaits = its;
 }
 
 /**
@@ -414,6 +454,17 @@ export function backOut(): boolean {
     return true;
   }
   return false;
+}
+
+/** The view this screen was opened from, or none: what comes before it is another screen of its own view, or not known. */
+export function cameFrom(): ViewMode | null {
+  for (let j = cur.i - 1; j >= 0; j--) {
+    const k = known.get(j);
+    if (!k) return null;
+    // A sheet over this same screen is an entry too.
+    if (k.v !== cur.v || k.s !== cur.s) return k.v === cur.v ? null : k.v;
+  }
+  return null;
 }
 
 /** The screen a view opens at as it mounts (a reload, Back / Forward into it); undefined = its own choice. Pure: an initializer may call it. */
@@ -807,6 +858,7 @@ export function resetAppHistoryForTests(): void {
   layers.length = 0;
   known.clear();
   exploreLeft.clear();
+  toolWaits = undefined;
   opensAt = null;
   keptToast = null;
   holding = false;

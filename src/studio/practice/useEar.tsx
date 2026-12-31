@@ -63,6 +63,7 @@ import {
 import { Endings } from './Endings';
 import type { Screens } from './Practice';
 import type { EarStep } from './skills';
+import { seedOf } from './seeds';
 
 const HIDDEN = [{ n: 0, hidden: true }];
 const NEAR = [2, 3, 4, 5];
@@ -94,7 +95,7 @@ export function useEar(step: EarStep, player: Player): Screens {
   const rhythms = useRhythms(player);
   const pool: Pool = step === 'three' || step === 'octave' ? step : 'five';
   const [made] = useState(() => {
-    const rnd = seeded(Math.random() * 2 ** 32);
+    const rnd = seeded(seedOf('ear.' + step));
     const tunes = [melody(POOLS.five, rnd, { bars: 2 }), melody(POOLS.octave, rnd, { bars: 2 })];
     return {
       names: heard(pool, rnd),
@@ -733,7 +734,7 @@ export function useEar(step: EarStep, player: Player): Screens {
           label={w('Write it', 'Escreve', 'Escribe')}
           rounds={made.lines}
           staff={{}}
-          won={w('All three written', 'As três escritas', 'Las tres escritas')}
+          won={w('Every note found', 'Todas as notas certas', 'Todas las notas halladas')}
         />
       ),
       tune: (props) => (

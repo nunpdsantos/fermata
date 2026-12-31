@@ -8,6 +8,7 @@ import {
   COURSE,
   type Lesson,
   type SongId,
+  rhythmOf,
 } from './course';
 import {
   GRADES,
@@ -47,10 +48,12 @@ export const songKept = (was: Kept | undefined, day: number, slips: number): Kep
 /**
  * It has been done today, with so many slips in so many screens. More than two
  * a screen and it is back tomorrow; more than one, after as long as last time.
- * Done again before its time says nothing new.
+ * Done again before its time says nothing new. The first time, what went well
+ * is back after three days, so that what did not comes before it.
  */
 export function kept(was: Kept | undefined, day: number, slips: number, screens: number): Kept {
-  if (!was || slips > 2 * screens) return [day, 0];
+  if (slips > 2 * screens) return [day, 0];
+  if (!was) return [day, slips > screens ? 0 : 1];
   const early = day < was[0] + SPACES[was[1]];
   return [day, early || slips > screens ? was[1] : Math.min(was[1] + 1, SPACES.length - 1)];
 }
@@ -135,7 +138,7 @@ const withOf = (lesson: Lesson | undefined, { steps, passed }: Learner): Step | 
   );
 };
 /**
- * How long ago the time of an exercise came; undefined before it has. One done before anybody wrote down when has waited
+ * How much its time an exercise has waited, 1 when that has just come; undefined before. One done before anybody wrote down when has waited
  * least. One from two grades down that has come back well three times is known: it leaves its place to what is harder.
  */
 const KNOWN = 3;
@@ -144,8 +147,9 @@ function waited({ id, grade }: Step, { steps, when, level }: Learner, day: numbe
   const at = when[id];
   if (!at) return -1;
   if (grade <= LEVELS[level].grade - 2 && at[1] >= KNOWN) return undefined;
-  const over = day - at[0] - SPACES[at[1]];
-  return over < 0 ? undefined : over;
+  // Against how long it was to wait: what went wrong yesterday is back before what was well known a month ago.
+  const by = (day - at[0]) / SPACES[at[1]];
+  return by < 1 ? undefined : by;
 }
 /** Of some exercises, the one that has waited longest. */
 function dueIn(steps: readonly Step[], learner: Learner, day: number) {
@@ -202,8 +206,12 @@ function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
     played,
   );
   const all = [
-    ...[...halfway].reverse(),
-    ...known.filter((id) => !timed.includes(id)),
+    // One of a harder grade waits in its own: it is no part of today.
+    ...[...halfway].reverse().filter((id) => gradeOf(id) <= grade),
+    ...known.filter((id) => {
+      const rhythm = rhythmOf(id);
+      return !timed.includes(id) && (!rhythm || done(COURSE.find((l) => l.open === rhythm)!));
+    }),
     ...mine,
     ...open.filter((id) => gradeOf(id) < grade).reverse(),
   ];
@@ -321,8 +329,13 @@ export function rowsOf(things: readonly Thing[], learner: Learner, day?: number)
       thing.slot === 'lesson'
         ? lessons.shift()
         : (thing.id ?? (thing.slot === 'with' ? withOf(first, learner)?.id : undefined));
-    if (!id || (kindOf({ ...thing, id }) === 'song' && !isFor(id, learner.way))) return [];
     const { done, ...rest } = thing;
+    if (id && kindOf({ ...thing, id }) === 'song' && !isFor(id, learner.way)) {
+      // Written for the other instrument: on this one the day has another in its place.
+      const instead = !done && songs(learner).find((s) => !things.some((t) => t.id === s));
+      return instead ? [{ ...rest, id: instead, kind: 'song' as const }] : [];
+    }
+    if (!id) return [];
     const elsewhere = day && isHand({ id: id as Step['id'] }) && learner.when[id as PracticeId]?.[0] !== day;
     if (done && elsewhere && learner.passed.includes(id as PracticeId)) return [];
     return [{ ...rest, ...(done && !elsewhere && { done }), id, kind: kindOf({ ...thing, id }) }];
@@ -346,10 +359,9 @@ export function ticked(
   const loose = left.find(({ t }) =>
     kind === 'lesson'
       ? t.slot === 'lesson' && !t.id
-      : kind === 'practice' &&
-        t.slot === 'with' &&
-        !t.id &&
-        rows.some((r) => r.slot === 'with' && r.id === id),
+      : kind === 'practice'
+        ? t.slot === 'with' && !t.id && rows.some((r) => r.slot === 'with' && r.id === id)
+        : t.slot === 'song' && rows.some((r) => r.slot === 'song' && r.id === id),
   );
   const at = (its ?? (own ? loose : undefined))?.i;
   return at === undefined ? things : things.map((t, i) => (i === at ? { ...t, id, done: true } : t));

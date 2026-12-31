@@ -231,6 +231,16 @@ export function note(value: DemoValue, pitch: DemoPitch, options: { tie?: true }
 }
 
 /** A silence of a value. */
+/** Chords one after another, each a half note over its bass, every voice where its sentence needs it. */
+export function overBass(where: string, chords: readonly (readonly [readonly DemoPitch[], DemoPitch])[]): Demonstration {
+  return demonstration(where, {
+    tempo: 66,
+    voices: [
+      { staff: 'treble', events: chords.map(([upper]) => chord('h', upper)) },
+      { staff: 'bass', events: chords.map(([, bass]) => note('h', bass)) },
+    ],
+  });
+}
 export function rest(value: DemoValue): DemoEvent {
   return { notes: [], value };
 }

@@ -23,6 +23,7 @@ import type { InstrumentType } from '../state/storeTypes.ts';
 import type { SavedProgression } from '../state/progressionSave.ts';
 import { isProgressionPanelOpen } from '../state/progressionPanel.ts';
 import { getCapoFret } from '../state/capo.ts';
+import { TUNING_STANDARD } from '../core/constants/guitarTunings.ts';
 
 /**
  * Symbols the parser reads as another quality with the same notes: the link
@@ -80,7 +81,7 @@ export function exploreLinkValues(state: {
   instrument: InstrumentType;
   /** The chord detail's inversion (0 = root position); carried with the chord (audit A6). */
   chordInversion?: number;
-}, panel?: { progression: SavedProgression | undefined; capo: number } | null): ShareLinkValues {
+}, panel?: { progression: SavedProgression | undefined; capo: number; tuning?: string } | null): ShareLinkValues {
   const values: ShareLinkValues = {
     key: noteToString(state.selectedKey),
     scale: state.selectedScale,
@@ -90,6 +91,9 @@ export function exploreLinkValues(state: {
   if (prog) {
     values.prog = prog.chords.join(',');
     values.bpm = String(prog.bpm);
+    values.beats = String(prog.beats);
+    // The shapes and the notes on the neck are those of its tuning.
+    if (state.instrument === 'guitar' && panel?.tuning && panel.tuning !== TUNING_STANDARD.id) values.tuning = panel.tuning;
   } else {
     const selected = state.selectedChord;
     const chord = selected ? chordLinkSymbol(selected) : null;
@@ -108,7 +112,7 @@ export { COARSE_POINTER_QUERY, deliverLink, prefersShareSheet, type DeliverResul
 /** The link for what Explore shows now (key, scale, chord if one is open with its inversion, instrument; the progression while its panel is open). */
 export function exploreLinkUrl(origin = window.location.origin): string {
   const s = useAppStore.getState();
-  const panel = isProgressionPanelOpen() ? { progression: s.progression, capo: getCapoFret() } : null;
+  const panel = isProgressionPanelOpen() ? { progression: s.progression, capo: getCapoFret(), tuning: s.guitarTuningId } : null;
   return buildShareUrl(origin, exploreLinkValues(s, panel));
 }
 

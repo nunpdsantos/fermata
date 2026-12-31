@@ -90,7 +90,13 @@ export function Sing({ player, done, label, lines, read, more }: Props) {
       : !heard
         ? read
           ? w('Hear the first note', 'Ouve a primeira nota', 'Escucha la primera nota')
-          : w('Listen, then sing', 'Ouve e depois canta', 'Escucha y luego canta')
+          : notes.length > 1
+            ? w(
+                `Hear ${notes.length} notes, then sing`,
+                `Ouve ${notes.length} notas e canta`,
+                `Oye ${notes.length} notas y canta`,
+              )
+            : w('Listen, then sing', 'Ouve e depois canta', 'Escucha y luego canta')
         : listening
           ? go
             ? go === 'higher'

@@ -23,7 +23,10 @@ export default function FirstTune() {
   const player = usePlayer();
   const octave = useOctave(player);
   /** Left half-way, it goes on from the same note. */
-  const [found, setFound] = useState(() => useFront.getState().note);
+  const [found, setFound] = useState(() => {
+    const { ended, note } = useFront.getState();
+    return ended ? ODE.length : note;
+  });
   const [slip, setMiss] = useState<{ n: number; piano: boolean } | null>(null);
   useNewcomerSolfege();
   /** Opened from home or the map of the course, which a newcomer has not seen yet. */
@@ -62,6 +65,7 @@ export default function FirstTune() {
           corner={
             found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : again ? undefined : null
           }
+          far={found ? `${found} / ${tune.length}` : undefined}
           verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
           title={
             finished
