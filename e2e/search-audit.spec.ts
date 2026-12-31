@@ -163,7 +163,7 @@ test.describe('A4: a chord chosen in the Quiz or in a theory lesson opens Explor
     await context.close();
   });
 
-  test('a theory lesson, in a check: "Dm7" → Explore with D minor 7; the theory lessons bring back the same question', async ({ browser }) => {
+  test('a theory lesson, in a check: "Dm7" → Explore with D minor 7; Back brings the same question', async ({ browser }) => {
     const { context, page } = await open(browser, LAPTOP, 'en', { lastView: 'learn' });
     let dialog = await search(page, 'The Major Scale');
     await chooseRow(dialog, /^The Major Scale/);
@@ -181,7 +181,7 @@ test.describe('A4: a chord chosen in the Quiz or in a theory lesson opens Explor
     await expect(page.locator('#explore-panel')).toBeVisible({ timeout: 15_000 });
     await expect(title(page)).toHaveText(/^Dm7/);
 
-    await goTo(page, 'learn');
+    await page.locator('.ft-back').first().click();
     await expect(page.getByTestId('focused-check')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('check-position')).toHaveText(position!);
     await expect(page.getByTestId('check-prompt')).toHaveText(prompt!);

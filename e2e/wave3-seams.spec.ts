@@ -713,7 +713,7 @@ for (const v of [PHONE, LAPTOP]) {
     ]);
     expect(seen.level1).toEqual(renamed(base.level1));
     // The Quiz: the same, below the way back and its heading (on a phone the way back stands on the counter's line).
-    expect(seen.drill).toEqual([...(wide ? ['‹', 'Voltar', 'Quiz'] : ['Quiz', '‹', 'Voltar']), ...base.drill]);
+    expect(seen.drill).toEqual([...(wide ? ['‹', 'Voltar', 'Quiz'] : ['Quiz', '‹', 'Voltar']), ...base.drill.map((x) => x.replace(/^— (?!é )/, '— é '))]);
     // "⋯": on his phone the microphone is turned on from here.
     expect(seen.menu).toEqual([...(wide ? [] : ['Microfone']), 'Definições', 'Aulas de teoria', 'Quiz', 'Afinador', 'Metrónomo', REPORT('pt')]);
     // Settings: the same words outside the MIDI row, but for four sentences about the app as it is now, and the
@@ -894,7 +894,7 @@ for (const v of [PHONE, LAPTOP]) {
     expect(Object.keys(withIt.stores).filter((k) => !k.startsWith('fermatina.studio.')).sort()).toEqual(Object.keys(before).sort());
     expect(changed).toEqual(['fermata-learn-session-v1', 'music-theory-app']);
     expect(withIt.stores['music-theory-app']).toBe(sinceClassic(before['music-theory-app']).replace('"learn":"half"', '"learn":"peek"'));
-    expect(stamp(withIt.stores)['fermata-learn-session-v1']).toBe('{"state":{"screen":{"type":"module","levelId":"l1","unitId":"u3","moduleId":"l1u3m4","section":"check","at":#},"check":null},"version":1}');
+    expect(stamp(withIt.stores)['fermata-learn-session-v1']).toBe('{"state":{"screen":{"type":"module","levelId":"l1","unitId":"u3","moduleId":"l1u3m4","section":"check","at":#},"last":{"type":"module","levelId":"l1","unitId":"u3","moduleId":"l1u3m4","section":"check","at":#},"check":null},"version":1}');
   });
 }
 
