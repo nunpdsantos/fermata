@@ -275,7 +275,7 @@ test('a level ends on its last lesson, and leads to the next one', async ({ brow
   await page.locator('.ft-go').click();
   await next(page).click();
   // The rest of the day first: a hand, a voice, an ear. Gone past, they are not offered again.
-  await expect(page.locator('.ft-overline')).toHaveText('✓ A tune by ear · 5 / 6, done. Next: Hands');
+  await expect(page.locator('.ft-overline')).toHaveText('A tune by ear · 5 / 6. The rest is still to play. Next: Hands');
   for (const [title, screens] of [['Your own piano', 3], ['One note', 3], ['C D E', 3]] as const) {
     await expect(page.locator('.ft-frame h1')).toHaveText(title);
     await page.locator('.ft-go').click();
