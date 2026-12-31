@@ -98,7 +98,7 @@ describe.each(ANSWERS)('%s', (step) => {
     const strange = Array.from({ length: 12 }, (_, n) => n).find(
       (n) => !pool.some((p) => (p - n) % 12 === 0),
     )!;
-    await answer('New question', bar, [0, home], [1, strange], [2, home]);
+    await answer('New question', bar, [0, home], [1, strange], [2, home], [3, home]);
     expect(copy()).toMatch(/: not among the notes shown\.$/);
     // More than there is room to write, and one just before the end: it is said, and never lost.
     await answer('New question', bar, ...[0, 0.1, 0.2].map((at) => [at, home] as [number, number]));

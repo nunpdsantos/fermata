@@ -79,14 +79,14 @@ describe('DrillSettings', () => {
     expect(onMasteryMap).toHaveBeenCalledTimes(1);
   });
 
-  // ── Reset drill progress ──────────────────────────────────────────────────
+  // ── Reset the Quiz’s memory ──────────────────────────────────────────────────
 
   it('shows reset label initially, not the confirm block', () => {
     render(
       <DrillSettings settings={settings()} onUpdate={noop} onBack={noop} onMasteryMap={noop} onResetProgress={noop} />,
     );
     // getByText throws if absent — that IS the assertion
-    screen.getByText('Reset drill progress');
+    screen.getByText('Reset the Quiz’s memory');
     expect(screen.queryByText(/permanently erases/)).toBeNull();
     expect(screen.queryByText('Confirm reset')).toBeNull();
   });
@@ -95,9 +95,9 @@ describe('DrillSettings', () => {
     render(
       <DrillSettings settings={settings()} onUpdate={noop} onBack={noop} onMasteryMap={noop} onResetProgress={noop} />,
     );
-    fireEvent.click(screen.getByText('Reset drill progress'));
+    fireEvent.click(screen.getByText('Reset the Quiz’s memory'));
 
-    expect(screen.queryByText('Reset drill progress')).toBeNull();
+    expect(screen.queryByText('Reset the Quiz’s memory')).toBeNull();
     screen.getByText(/permanently erases/);
     screen.getByText('Confirm reset');
     screen.getByText('Cancel');
@@ -107,10 +107,10 @@ describe('DrillSettings', () => {
     render(
       <DrillSettings settings={settings()} onUpdate={noop} onBack={noop} onMasteryMap={noop} onResetProgress={noop} />,
     );
-    fireEvent.click(screen.getByText('Reset drill progress'));
+    fireEvent.click(screen.getByText('Reset the Quiz’s memory'));
     fireEvent.click(screen.getByText('Cancel'));
 
-    screen.getByText('Reset drill progress');
+    screen.getByText('Reset the Quiz’s memory');
     expect(screen.queryByText(/permanently erases/)).toBeNull();
   });
 
@@ -119,7 +119,7 @@ describe('DrillSettings', () => {
     render(
       <DrillSettings settings={settings()} onUpdate={noop} onBack={noop} onMasteryMap={noop} onResetProgress={onResetProgress} />,
     );
-    fireEvent.click(screen.getByText('Reset drill progress'));
+    fireEvent.click(screen.getByText('Reset the Quiz’s memory'));
     fireEvent.click(screen.getByText('Cancel'));
 
     expect(onResetProgress).not.toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe('DrillSettings', () => {
     render(
       <DrillSettings settings={settings()} onUpdate={noop} onBack={noop} onMasteryMap={noop} onResetProgress={onResetProgress} />,
     );
-    fireEvent.click(screen.getByText('Reset drill progress'));
+    fireEvent.click(screen.getByText('Reset the Quiz’s memory'));
     fireEvent.click(screen.getByText('Confirm reset'));
 
     expect(onResetProgress).toHaveBeenCalledTimes(1);
@@ -142,7 +142,7 @@ describe('DrillSettings', () => {
     render(
       <DrillSettings settings={settings()} onUpdate={noop} onBack={noop} onMasteryMap={noop} onResetProgress={noop} />,
     );
-    fireEvent.click(screen.getByText('Reset drill progress'));
+    fireEvent.click(screen.getByText('Reset the Quiz’s memory'));
 
     const confirmBtn = screen.getByText('Confirm reset').closest('button')!;
     const cancelBtn = screen.getByText('Cancel').closest('button')!;

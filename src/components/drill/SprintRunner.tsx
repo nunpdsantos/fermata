@@ -9,7 +9,7 @@
  *   - A visible 60s countdown (independent of the showTimer setting, which
  *     governs the normal session). When it hits 0, input stops and the score +
  *     personal best are recorded via recordSprint(sortedFamiliesKey, score).
- *   - Esc or ✕ exits early WITHOUT recording.
+ *   - ✕ exits early WITHOUT recording. Pause, or Esc, stops the clock and covers the question until Continue.
  *   - Fewer than MIN_SPRINT_ITEMS eligible → an empty-state, never a started run.
  *   - Pool recycles (re-shuffled) when exhausted within the 60s.
  *   - A reload resumes the run exactly (W9b): seed, pool order, score, step and
@@ -25,6 +25,7 @@ import { mulberry32, seededShuffle } from '../../core/utils/prng';
 import { useDrillStore, SPRINT_SECONDS, type SprintRun } from '../../state/drillStore';
 import { gradeAnswer, type AnswerPayload } from './grading';
 import { DrillInput } from './DrillInput';
+import { Button } from '../ui/Button';
 import { useToastAvoid } from '../layout/toastLayout';
 import { itemPrompt, toContentLanguage } from './drillText';
 import { useNoteNames } from './noteNames';
@@ -184,6 +185,10 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
   // Monotonic question counter — drives both the pool index (modulo recycle)
   // and the input `key` so each question remounts a fresh input instance.
   const [step, setStep] = useState(resumed?.step ?? 0);
+  const [paused, setPaused] = useState(false);
+  /** Each new question is where the keyboard and a screen reader are; the first one too. */
+  const promptRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => promptRef.current?.focus({ preventScroll: true }), [step, paused]);
   const answersRef = useRef<HTMLDivElement>(null);
   useToastAvoid(answersRef);
 
@@ -252,12 +257,13 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
   // recording live in the effect below, keyed off the derived `finished`.
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => {
+    if (paused) return;
     const id = setInterval(() => {
       setSecondsLeft((s) => (s <= 0 ? 0 : s - 1));
     }, 1000);
     intervalRef.current = id;
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
 
   // Finish exactly once when the clock reaches 0: stop the interval and record
   // the final score. The ref guard makes the recording one-shot even if the
@@ -276,14 +282,14 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
     save();
   }, [finished, familiesKey, onRecord, save]);
 
-  // Esc exits early WITHOUT recording.
+  // Esc is no way to lose a run: it stops the clock.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') exit();
+      if (e.key === 'Escape') setPaused(true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [exit]);
+  }, []);
 
   // Resolve the current item purely: lap = floor(step / pool.length). Lap 0 is
   // the base pool; each later lap is a fresh re-shuffle seeded by (seed + lap),
@@ -357,10 +363,18 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
         >
           {t('drill.sprint.timeLeft', { seconds: secondsLeft })}
         </span>
-        <span className="text-sm font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
+        <span id="sprint-score" className="text-sm font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
           {t('drill.sprint.score', { count: correct })}
         </span>
+        <span className="sr-only" role="status">
+          {secondsLeft === 30 || secondsLeft === 10 ? t('drill.sprint.timeLeft', { seconds: secondsLeft }) : ''}
+        </span>
         <div className="flex-1" />
+        {!paused && (
+          <Button variant="quiet" onClick={() => setPaused(true)}>
+            {t('drillNothing.pause')}
+          </Button>
+        )}
         <button
           type="button"
           onClick={exit}
@@ -375,14 +389,33 @@ function SprintActive({ pool, seed, familiesKey, priorBest, resumed, onRecord, o
         </button>
       </div>
 
+      {paused && (
+        <div className="flex flex-col items-center text-center gap-5 py-12">
+          <p ref={promptRef} tabIndex={-1} className="text-xl font-semibold outline-none" style={{ color: 'var(--text)' }}>
+            {t('drillNothing.paused')}
+          </p>
+          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{t('drillNothing.stopped')}</p>
+          <Button variant="primary" onClick={() => setPaused(false)}>
+            {t('common.continue')}
+          </Button>
+        </div>
+      )}
       {/* Prompt */}
-      <p className="text-xl max-sm:text-lg font-medium leading-snug mb-6" style={{ color: 'var(--text)' }}>
-        {itemPrompt(currentItem, t, lang, names)}
-      </p>
+      {!paused && (
+        <p
+          ref={promptRef}
+          tabIndex={-1}
+          aria-describedby="sprint-score"
+          className="text-xl max-sm:text-lg font-medium leading-snug mb-6 outline-none"
+          style={{ color: 'var(--text)' }}
+        >
+          {itemPrompt(currentItem, t, lang, names)}
+        </p>
+      )}
 
       {/* Fresh input per question (key by step). Always 'answering' phase.
           Toasts never cover it (useToastAvoid). */}
-      <div ref={answersRef}>
+      <div ref={answersRef} hidden={paused}>
         <DrillInput key={step} item={currentItem} phase="answering" onAnswer={handleAnswer} />
       </div>
     </div>

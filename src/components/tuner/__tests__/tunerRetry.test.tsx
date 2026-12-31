@@ -25,7 +25,7 @@ vi.mock('../TunerSheet.tsx', async () => {
 
 import { TunerHost } from '../TunerHost';
 
-const ERROR = 'The tuner did not load. Try again.';
+const ERROR = 'The tuner did not load. Reload the page to try again.';
 const errors = () => useToastStore.getState().toasts.filter((t) => t.message === ERROR).length;
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
 

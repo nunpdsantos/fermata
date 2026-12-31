@@ -53,7 +53,7 @@ describe('W1-10 — Drill names the answer like the chips', () => {
     act(() => fireEvent.click(screen.getByRole('button', { name: 'C♯' })));
     act(() => fireEvent.click(screen.getByRole('button', { name: 'Minor 7th' })));
     const text = document.body.textContent ?? '';
-    expect(text).toContain(' — C♯ Half-Diminished 7th');
+    expect(text).toContain(' — it is C♯ Half-Diminished 7th');
     expect(text).not.toContain('half_diminished7');
   });
 

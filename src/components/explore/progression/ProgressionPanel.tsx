@@ -174,7 +174,7 @@ export default function ProgressionPanel() {
           write({ chords: presetSymbols(readChords(offer.chords)), ...(offer.bpm !== undefined ? { bpm: offer.bpm } : {}), ...(offer.beats !== undefined ? { beats: offer.beats } : {}) });
           setProgressionOffer(null);
         }}>{t('progression.useOffer')}</Button>
-        <Button onClick={() => setProgressionOffer(null)}>{t('progression.keepMine')}</Button>
+        <Button onClick={() => { offer.back?.(); setProgressionOffer(null); }}>{t('progression.keepMine')}</Button>
       </div>
     </div>
   );

@@ -64,7 +64,14 @@ import {
   mod,
   type Voicing,
 } from './music';
-import { compareMinor, EXAMPLE as example, openSubject, selectChord, selectScale } from './actions';
+import {
+  compareMinor,
+  EXAMPLE as example,
+  openSubject,
+  selectChord,
+  selectScale,
+  startSong,
+} from './actions';
 import { useWords } from './words';
 
 /** From a minor second to an octave, in half steps. */
@@ -102,6 +109,12 @@ export default function Studio() {
   const info = keyFacts(key, scale, t, noteLabel);
   const keyMode = panelKeyFor(key, scale).key;
   const progression = useMemo(() => readChords(song.chords), [song]);
+  /** All its chords were taken out: there is nothing to hear, show or ask about until one is chosen. */
+  const bare = sequence && !progression.length;
+  // Come back to with none of one's own: the example, in the key that is on.
+  useEffect(() => {
+    if (sequence && !saved) startSong();
+  }, [sequence, saved]);
   /** The key the chords are counted in, as their editor counts them: B♭m E♭m Fm is i–iv–v of B♭ minor, also from D♭ major. */
   const countKey = (sequence && presetKeyFor(song.chords, keyMode)) || keyMode;
   const cursor = Math.min(loop.index ?? index, Math.max(0, progression.length - 1));
@@ -126,7 +139,8 @@ export default function Studio() {
       : centred - 12;
   const [low, high] = span(piano, opens, capo);
   const chosen = Math.max(low, Math.min(single, high));
-  const voicings = useMemo(() => {
+  const voicings = useMemo((): Voicing[] => {
+    if (bare) return [{ notes: [], stops: [] }];
     if (chords || sequence)
       return piano
         ? keyboardVoicings(actual, chords ? centred : base(actual.root))
@@ -134,6 +148,7 @@ export default function Studio() {
     const melody = notes ? [tone(chosen)] : stepNotes(key, scale, intervals ? interval : null, rootPitch);
     return [piano ? { notes: melody, stops: [] } : locate(melody, opens, capo)];
   }, [
+    bare,
     chords,
     sequence,
     piano,
@@ -190,7 +205,8 @@ export default function Studio() {
     if (!offer) return;
     const mine = useAppStore.getState().progression;
     if (mine && mine.chords.join(' ') === useStudio.getState().made) {
-      useAppStore.getState().setProgression({ ...mine, ...offer, chords: [...offer.chords] });
+      const { back: _, ...theirs } = offer;
+      useAppStore.getState().setProgression({ ...mine, ...theirs, chords: [...offer.chords] });
       setProgressionOffer(null);
     } else setStudio({ panel: 'song' });
   }, [offer]);
@@ -306,7 +322,7 @@ export default function Studio() {
       selectScale(moved.root, scale);
       const list = readChords(moved.symbols);
       if (looping) runSong(list);
-      else play(chordGrips(interpret(list[cursor]).actual)[0]);
+      else if (list.length) play(chordGrips(interpret(list[cursor]).actual)[0]);
       return;
     }
     const root = preferredRootSpelling(pc(key) + delta + 12, scale);
@@ -453,7 +469,7 @@ export default function Studio() {
   ) : (
     chord.notes.map(noteName).join('  ·  ')
   );
-  const firstNote = grip.notes[0];
+  const firstNote = grip.notes[0] ?? tone(rootPitch);
   const inTheBass =
     noteName(firstNote) +
     w(' is in the bass. ', ' é o baixo. ', ' está en el bajo. ') +
@@ -822,7 +838,11 @@ export default function Studio() {
                     {chordSymbol(c)}
                   </button>
                 ))}
+                {bare && (
+                  <p className="ft-mute">{w('No chords yet', 'Ainda sem acordes', 'Todavía sin acordes')}</p>
+                )}
                 <button
+                  className="ft-onscreen"
                   aria-label={w('Edit progression', 'Editar progressão', 'Editar progresión')}
                   onClick={() => setStudio({ panel: 'song' })}
                 >
@@ -831,7 +851,12 @@ export default function Studio() {
               </div>
             )}
             <div className="ft-actions" data-comparing={comparing || undefined}>
-              {[0, 1].map((i) => (
+              {bare && (
+                <button data-main onClick={() => setStudio({ panel: 'song' })}>
+                  {w('Choose the chords', 'Escolher os acordes', 'Elegir los acordes')}
+                </button>
+              )}
+              {(bare ? [] : [0, 1]).map((i) => (
                 <button
                   key={i}
                   disabled={chords && !i && grip.broken && !comparing}
@@ -845,6 +870,14 @@ export default function Studio() {
                 </button>
               ))}
             </div>
+            {sequence && !bare && (
+              // What the buttons say on the screen, for the sheet of paper: how fast, and which chord is drawn.
+              <p className="ft-onlypaper">
+                {song.bpm} bpm · {t('progression.beats')}: {song.beats} ·{' '}
+                {w('Shown: ', 'Na imagem: ', 'En la imagen: ')}
+                {chordSymbol(chord)}
+              </p>
+            )}
             {grip.broken && (
               <p>
                 {w(
@@ -861,6 +894,7 @@ export default function Studio() {
               // Down the melodic minor its other two notes are written, too, while they sound.
               grip={playing === 'down' && scales ? comingDown(grip, key, scale, opens, capo) : grip}
               free={free}
+              hold={bare ? (piano ? [60, 72] : [capo, capo + 4]) : undefined}
               changedPitch={changed ? pc(chord.notes[1]) : undefined}
               opens={opens}
               sounding={
@@ -929,7 +963,7 @@ export default function Studio() {
           text={explanation()}
           hear={asking || sequence ? undefined : () => play(grip, chords && !grip.broken ? 'chord' : 'line')}
           onCompare={!answering && compare ? () => ask('compare') : undefined}
-          onTry={answering ? undefined : () => ask('question')}
+          onTry={answering || bare ? undefined : () => ask('question')}
           lessons
         />
       )}

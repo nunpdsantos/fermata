@@ -1,3 +1,4 @@
+import { drawAgain } from './seeds';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
   closePractice,
@@ -166,6 +167,7 @@ export function Practice({ id, player, screens, parts, own, ear = false, needs }
             partDone(id);
           } else if (!last) return;
           counted.current = true;
+          drawAgain();
           slipsAt(id, 0);
           practise(id, slips.current, asked.length);
         }}

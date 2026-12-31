@@ -12,6 +12,7 @@ import type { Screens } from './Practice';
 import { Sing } from './Sing';
 import type { SingStep } from './skills';
 import { TwoHands } from './TwoHands';
+import { seedOf } from './seeds';
 
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** Sung along with first: the notes of the step, up and down. */
@@ -61,7 +62,7 @@ export function useSinging(step: SingStep): Screens {
   const all = step === 'sight' || step === 'all';
   const [reads] = useState(() => step !== 'one' || useLesson.getState().at.staff.done);
   const [made] = useState(() => {
-    const rnd = seeded(Math.random() * 2 ** 32);
+    const rnd = seeded(seedOf('sing.' + step));
     // Of everything there is, something else each time.
     const pools = step === 'all' ? shuffled(SUNG.all.pools, rnd) : SUNG[step].pools;
     const kinds = step === 'all' ? pools.slice(3).map((p) => POOLS[p]) : keysOf(step);

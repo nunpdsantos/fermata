@@ -169,12 +169,12 @@
     },
     "majorChord": {
       "title": "Major chord",
-      "plain": "Three notes played together, with a bright, settled sound. Its 3rd, the middle note when they are stacked in order, is four frets (or four piano keys, counting black and white) above the note that names the chord.",
+      "plain": "Three notes played together, with a bright, settled sound. With the note that names the chord lowest, the middle one is four frets (or four piano keys, counting black and white) above it.",
       "example": "{{chord}}: {{notes}}."
     },
     "minorChord": {
       "title": "Minor chord",
-      "plain": "Three notes played together, with a darker or sadder sound. Its 3rd, the middle note when they are stacked in order, is three frets (or three piano keys, counting black and white) above the note that names the chord: one fewer than in a major chord.",
+      "plain": "Three notes played together, with a darker or sadder sound. With the note that names it lowest, the middle one is three frets (or three piano keys, counting black and white) above: one fewer than in a major chord.",
       "example": "{{chord}}: {{notes}}."
     },
     "diminishedChord": {

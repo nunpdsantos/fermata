@@ -74,7 +74,11 @@ export default function GallopLesson() {
               {
                 name: w('Leaning', 'A coxear', 'Cojeando'),
                 tune: LEANING,
-                copy: w('Three quarters, then one.', 'Três quartos, e um.', 'Tres cuartos, y uno.'),
+                copy: w(
+                  'Three parts of the beat, then one.',
+                  'Três partes do tempo, e uma.',
+                  'Tres partes del tiempo, y una.',
+                ),
                 spot: [],
               },
             ]}

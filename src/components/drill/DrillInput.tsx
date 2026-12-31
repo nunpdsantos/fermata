@@ -40,7 +40,7 @@ export function DrillInput({ item, phase, onAnswer, picked: before = null }: Dri
 
   switch (item.input.format) {
     case 'fretboard':
-      return <ReadingInput spec={item.input} disabled={disabled}
+      return <ReadingInput spec={item.input} disabled={disabled} before={before}
         accepted={item.answer.kind === 'fretPitch' ? item.answer.accepted : []}
         onAnswer={(place) => onAnswer({ format: 'fretboard', ...place })} />;
 

@@ -51,7 +51,7 @@ it('after final, Re-read expands in place and keeps the run', () => {
   fireEvent.click(screen.getByRole('button', { name: answer }));
   fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
   fireEvent.click(screen.getByTestId('check-reread-toggle'));
-  expect(screen.getByTestId('check-reread').textContent).toContain(answer);
+  expect(screen.getByTestId('check-reread').textContent!.replaceAll('\u2060', '')).toContain(answer);
   expect(screen.getByTestId('check-position').textContent).toBe('1 / 1');
   expect(record).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();

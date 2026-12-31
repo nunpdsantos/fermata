@@ -101,7 +101,7 @@ export default function TriadLesson() {
                     'Seis cuerdas, pero solo tres nombres de notas.',
                   )
             }
-            won={w('You changed chords', 'Mudaste de acorde', 'Has cambiado de acorde')}
+            won={w('You changed in time', 'Mudaste a tempo', 'Has cambiado a tiempo')}
           />
         ),
       }}

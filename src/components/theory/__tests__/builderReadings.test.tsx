@@ -10,7 +10,7 @@
  * pitch classes built are exactly the quality's formula on that root.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { act, render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import i18n from '../../../i18n';
 import { otherReadings, matchText } from '../builderRole';
 import { ChordBuilderPanel } from '../ChordBuilderPanel';
@@ -143,6 +143,7 @@ describe('the match descriptions, EN / PT / ES', () => {
     useAppStore.setState({ selectedKey: { natural: 'C', accidental: '' }, selectedScale: 'major', selectedChord: null, chordInversion: 0, instrument: 'piano', baseOctave: 4 });
     for (const lang of ['pt', 'es'] as const) {
       await i18n.changeLanguage(lang);
+      act(() => useAppStore.setState({ selectedChord: null }));
       render(<ChordBuilderPanel />);
       const buttons = screen.getByRole('group').querySelectorAll('button');
       for (const s of [3, 6, 9]) fireEvent.click(buttons[s]);

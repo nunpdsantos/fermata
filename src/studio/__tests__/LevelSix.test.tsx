@@ -112,7 +112,7 @@ describe('Three at once', () => {
     expect(all('.ft-pads [data-verdict="wrong"]').map((x) => x.textContent)).toEqual(['F']);
     await chord(...FIRST_CHANGE);
     expect(boxes()).toEqual(['have', 'have', 'have', 'have', 'on']);
-    expect(heading()).toBe('✓You changed chords');
+    expect(heading()).toBe('✓You changed in time');
     expect(ready()).toBe(true);
   });
 });

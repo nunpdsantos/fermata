@@ -64,7 +64,7 @@ export default function ChangeLesson() {
             ask={w('Press on 1 and on 3', 'Carrega no 1 e no 3', 'Pulsa en el 1 y en el 3')}
             line={QUICK}
             pads={[1, 4, 5]}
-            won={w('Quick hands', 'Mãos rápidas', 'Manos rápidas')}
+            won={w('Two chords a bar', 'Dois acordes por compasso', 'Dos acordes por compás')}
           />
         ),
       }}

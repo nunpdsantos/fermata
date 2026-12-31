@@ -6,7 +6,7 @@ import { MidiMark } from './MidiMark.tsx';
 import { FermatinaMark } from '../ui/FermatinaMark';
 import { Button } from '../ui/Button.tsx';
 import { Menu } from '../ui/Menu.tsx';
-import { toast } from '../../state/toastStore.ts';
+import { sayNotLoaded } from '../../state/notLoaded.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { usePwaUpdateStore, applyUpdateOrReload } from '../../hooks/usePWA.ts';
 import { TunerHost } from '../tuner/TunerHost.tsx';
@@ -42,7 +42,7 @@ function SettingsUnavailable({ onClose }: SettingsProps) {
     said.current = true;
     settingsFailed = true;
     onClose();
-    toast(t('settings.loadError'), 'error');
+    sayNotLoaded(t('settings.loadError'));
   }, [t, onClose]);
   return null;
 }
@@ -66,7 +66,7 @@ function MetronomeUnavailable({ onClose }: MetronomeProps) {
     said.current = true;
     metronomeFailed = true;
     onClose();
-    toast(t('metronomeToolEntry.loadFailed'), 'error');
+    sayNotLoaded(t('metronomeToolEntry.loadFailed'));
   }, [t, onClose]);
   return null;
 }

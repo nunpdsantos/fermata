@@ -755,7 +755,7 @@ const l9u32m1: CurriculumModule = {
     {
       id: 'l9u32m1t1',
       instruction:
-        'Press five keys of the C major scale, each a step from the one before, and record them with your phone. Do it a few times, and wait. Then listen to one, sing it back and find it on your instrument. Later, let it leap',
+        'Play five notes of the C major scale, each a step from the one before, and record them with your phone. Do it a few times, and wait. Then listen to one, sing it back and find it on your instrument. Later, let it leap',
     },
     {
       id: 'l9u32m1t2',

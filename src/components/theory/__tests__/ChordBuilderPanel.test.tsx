@@ -107,19 +107,17 @@ describe('ChordBuilderPanel — live selectedChord', () => {
     expect(chord?.quality).toBe('major');
   });
 
-  it('(b) clears selectedChord when notes do NOT form a recognised chord (only root, step 0)', async () => {
+  it('(b) opens on the selected chord; cleared to its root alone it is no chord, and none is selected', async () => {
     const { buildChord } = await import('../../../core/constants/chords');
-    // Pre-seed a chord in the store; panel mount should clear it because
-    // step 0 alone is not a recognised chord.
     useAppStore.setState({
       selectedChord: buildChord({ natural: 'C', accidental: '' }, 'major'),
     });
 
     render(<ChordBuilderPanel />);
 
-    // The effect fires on mount with only step 0 active → selectedChord → null.
-    const chord = useAppStore.getState().selectedChord;
-    expect(chord).toBeNull();
+    expect(useAppStore.getState().selectedChord?.quality).toBe('major');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(useAppStore.getState().selectedChord).toBeNull();
   });
 
   it('Play does NOT mutate selectedChord — selection is live (set by effect, not Play)', async () => {

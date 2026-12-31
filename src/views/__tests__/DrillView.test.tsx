@@ -759,7 +759,7 @@ describe('DrillView — degree names, answer and explanation in PT (W6-07)', () 
     )[wrong];
     act(() => fireEvent.click(screen.getByRole('button', { name: wrongPt })));
     expect(useDrillStore.getState().items[it_.id].history[0].correct).toBe(false);
-    expect(screen.getByText(/— Sensível/)).toBeDefined();
+    expect(screen.getByText(/— é Sensível/)).toBeDefined();
     expect(screen.getByText('O grau 7 da escala é a Sensível.')).toBeDefined();
   });
 });

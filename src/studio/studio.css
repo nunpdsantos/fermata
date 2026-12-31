@@ -273,8 +273,13 @@ html[data-metro-room] .ft-frame {
 .ft-variants > button {
   text-align: left;
 }
+/* Large text: the shapes take a line of their own. */
+.ft-variants {
+  flex-wrap: wrap;
+}
 .ft-variants > div {
   display: flex;
+  margin-left: auto;
   align-items: center;
   white-space: nowrap;
   margin-right: -8px;
@@ -1573,6 +1578,36 @@ html[data-metro-room] .ft-frame {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  .ft-studio :is(.ft-transpose, .ft-onscreen, .ft-variants > div button:not(:nth-child(2))) {
+    display: none;
+  }
+  /* The guitar's practice sheet: it is what is on the screen, and so what is printed. */
+  body:has(.sheet-panel[data-testid='practice-sheet']) #root {
+    display: none !important;
+  }
+  .sheet-root:has(> .sheet-panel[data-testid='practice-sheet']) {
+    display: block !important;
+    position: static;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] {
+    position: static;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    transform: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] :is(.sheet-body, .practice-events, .practice-neck) {
+    overflow: visible;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] .practice-events {
+    flex-wrap: wrap;
+  }
+  .sheet-root > .sheet-panel[data-testid='practice-sheet'] :is(.sheet-grab, .sheet-actions, button[aria-label]:not(.practice-event)) {
+    display: none;
+  }
   /* A song that was played to its end shows all its lines: as wide as the sheet. */
   .ft-studio .ft-whole {
     width: 100%;
@@ -1597,6 +1632,7 @@ html[data-metro-room] .ft-frame {
   }
 }
 @media screen {
+  .ft-onlypaper,
   .ft-onpaper {
     display: none;
   }

@@ -38,7 +38,7 @@
     "heptatonic": "Há percursos para escalas de sete notas com uma letra por grau. Escolhe uma escala acima.",
     "majorMinor": "Este exercício requer uma tonalidade maior ou menor. Altera a escala em Explorar.",
     "noPair": "Não há uma sequência de pares tocável neste braço com a separação de cordas necessária.",
-    "standardOnly": "Os padrões para dedilhar acordes usam a afinação padrão. Altera a afinação no braço da guitarra.",
+    "standardOnly": "Os padrões para dedilhar acordes usam a afinação padrão. Escolhe-a em Instrumento, no topo do ecrã.",
     "noGrip": "Não há uma posição de acorde que permita este padrão nesta tonalidade.",
     "beyond-neck": "As notas mais agudas não cabem em três cordas entre os trastes 0–15.",
     "bass-notes-on-one-string": "As notas graves partilham uma corda e não podem soar juntas. Experimenta a tónica uma oitava acima.",
@@ -76,6 +76,7 @@
   "fingerAcross": "O dedo {{finger}} não está disponível para {{target}} na corda {{targetString}}: deitado desde {{note}}, na corda {{string}}, traste {{fret}}, prenderia também a corda {{between}}, que se toca solta ou num traste mais baixo ao mesmo tempo.",
   "fingerClash": "O dedo {{finger}} está em {{a}}, na corda {{aString}}, traste {{aFret}}, e em {{b}}, na corda {{bString}}, traste {{bFret}}, ao mesmo tempo: um dedo não pode estar em dois trastes. Muda um deles.",
   "fingerClashAcross": "O dedo {{finger}} está em {{a}}, na corda {{aString}}, e em {{b}}, na corda {{bString}}, no traste {{fret}}: deitado, prenderia também a corda {{between}}, que se toca solta ou num traste mais baixo ao mesmo tempo. Muda um deles.",
+  "reachBack": "Nesta nota, estica para trás até ao traste {{fret}}.",
   "reach": "Reajusta a abertura da mão",
   "shift": {
     "guide": "Mudança com dedo guia: {{from}} → {{to}}",

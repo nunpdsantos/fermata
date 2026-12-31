@@ -53,7 +53,7 @@ describe('English renders exactly as before', () => {
   });
 
   it('a few English prompts read as they always did', () => {
-    expect(prompt('degree:name-to-num:Tonic', 'en')).toBe('The Tonic is which scale degree?');
+    expect(prompt('degree:name-to-num:Tonic', 'en')).toBe('The tonic is which scale degree?');
     expect(prompt('keysig:key-to-count:A:major', 'en')).toBe('How many sharps or flats does A major have?');
     expect(prompt('function:chord-function:C:ii', 'en')).toBe('In C major, D minor (ii) functions as…?');
     expect(why('function:cadence:V-vi', 'en')).toBe(
@@ -66,13 +66,13 @@ describe('degree names in PT/ES (W6-07)', () => {
   it('PT', () => {
     expect(labels('degree:num-to-name:1', 'pt')).toContain('Tónica');
     expect(answer('degree:num-to-name:7', 'pt')).toBe('Sensível');
-    expect(prompt('degree:name-to-num:Tonic', 'pt')).toBe('Que grau da escala é a Tónica?');
+    expect(prompt('degree:name-to-num:Tonic', 'pt')).toBe('Que grau da escala é a tónica?');
     expect(why('degree:name-to-num:Tonic', 'pt')).toBe('O grau 1 da escala é a Tónica.');
   });
   it('ES', () => {
     expect(labels('degree:num-to-name:1', 'es')).toContain('Tónica');
     expect(answer('degree:num-to-name:7', 'es')).toBe('Sensible');
-    expect(prompt('degree:name-to-num:Supertonic', 'es')).toBe('¿Qué grado de la escala es la Supertónica?');
+    expect(prompt('degree:name-to-num:Supertonic', 'es')).toBe('¿Qué grado de la escala es la supertónica?');
     expect(why('degree:name-to-num:Supertonic', 'es')).toBe('El grado 2 de la escala es la Supertónica.');
   });
 });
@@ -134,7 +134,7 @@ describe('Yes / No and key names in PT/ES (W6-07, D-17)', () => {
     expect(answer('roman:degree-to-chord:C:major:7', 'es')).toBe('B disminuido');
     expect(prompt('triad:name-to-notes:C#:augmented', 'pt')).toBe('Que notas formam o acorde de C♯ aumentado?');
     expect(labels('roman:pattern:major:7', 'pt')).toContain('diminuto (vii°)');
-    expect(prompt('roman:pattern:major:2', 'pt')).toBe('Em qualquer tonalidade maior, a tríade do grau 2 é…?');
+    expect(prompt('roman:pattern:major:2', 'pt')).toBe('Em qualquer tonalidade maior, a tríade do grau 2 é um acorde…?');
   });
 
   it('interval and seventh-chord names are translated (A12, the owner reversed D-17 for them); numerals stay', () => {

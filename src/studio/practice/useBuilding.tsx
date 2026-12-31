@@ -36,6 +36,7 @@ import {
 } from './makeBuilt';
 import type { Screens } from './Practice';
 import type { BuildStep } from './skills';
+import { seedOf } from './seeds';
 
 const PACES = [60 / 60, 60 / 50, 60 / 42];
 /** As the chords of a major key are numbered: small letters for the minor ones, and a ring for the diminished one. */
@@ -57,7 +58,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
   const inside = useInside();
   const cadence = useCadences();
   const octave = useOctave(player);
-  const [made] = useState(() => BUILT[step](seeded(Math.random() * 2 ** 32)));
+  const [made] = useState(() => BUILT[step](seeded(seedOf('build.' + step))));
 
   const at = (n: number, flats: readonly number[] = []) => noteName(spell(n, flats));
   const no = w('No, ', 'Não, ', 'No, ');

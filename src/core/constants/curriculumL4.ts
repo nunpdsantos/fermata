@@ -523,7 +523,7 @@ const l4u13m3: CurriculumModule = {
   tasks: [
     {
       id: 'l4u13m3t1',
-      instruction: "Tap 'Bm7b5' (B half-diminished 7th chord) \u2014 this is vii\u00f87 in C major. Its notes B-D-F-A are the same as G9 without the root G. It resolves to C major with B rising to C and F falling to E",
+      instruction: "Tap 'Bm7b5' (B half-diminished chord) \u2014 this is vii\u00f87 in C major. Its notes B-D-F-A are the same as G9 without the root G. It resolves to C major with B rising to C and F falling to E",
       query: 'Bm7b5',
     },
     {

@@ -181,7 +181,8 @@ export function PracticePlayer({ route, root, scale, tuning, editable = true }: 
           </p>)}
           {cues.map((c) => <p key={`${c.finger}:${c.fret}`} data-testid="practice-barre">{barreLine(c)}</p>)}
           {clashes.map((c, j) => <p key={j} data-testid="practice-clash">{clashText(c)}</p>)}
-          {route.stops && <p>{t('fretboard.positionTitle', { numeral: toRomanNumeral(current.notes[0].position!), fret: current.notes[0].position })}</p>}
+          {route.stops && <p>{t('fretboard.positionTitle', { numeral: toRomanNumeral(current.notes[0].position!), fret: current.notes[0].position })}
+            {fingerFor(index, current.notes[0]) === 1 && current.notes[0].fret > 0 && current.notes[0].fret < current.notes[0].position! && ` ${t('practice.reachBack', { fret: current.notes[0].fret })}`}</p>}
           {shifts.map((n, j) => <p key={j} data-testid="practice-shift">{guideText(n) || t(`practice.shift.${n.shift!.kind}`, {
             from: toRomanNumeral(n.shift!.fromPosition), to: toRomanNumeral(n.shift!.toPosition),
           })}</p>)}

@@ -571,7 +571,7 @@ const curriculumL9: CurriculumLevelOverlay = {
       tasks: [
         {
           instruction:
-            'Toca cinco teclas da escala de C maior, cada uma ao lado da anterior, e grava-as com o telemóvel. Faz isto algumas vezes e espera um pouco. Depois ouve uma das gravações, canta-a e encontra-a no teu instrumento. Mais tarde, deixa-a dar saltos',
+            'Toca cinco notas da escala de C maior, cada uma ao lado da anterior, e grava-as com o telemóvel. Faz isto algumas vezes e espera um pouco. Depois ouve uma das gravações, canta-a e encontra-a no teu instrumento. Mais tarde, deixa-a dar saltos',
         },
         {
           instruction:

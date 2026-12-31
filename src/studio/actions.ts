@@ -34,18 +34,20 @@ export function selectScale(root: Note, scale: ScaleType) {
   setStudio({ panel: null, range: null });
 }
 export const EXAMPLE = { chords: ['C', 'G', 'Am', 'F'], beats: DEFAULT_BEATS, bpm: DEFAULT_BPM };
+/** The example progression, in the key that is on: Studio's own, which gives way to the learner's. */
+export function startSong() {
+  const { selectedKey, selectedScale, setProgression } = useAppStore.getState();
+  const diatonic = keyChords(panelKeyFor(selectedKey, selectedScale).key);
+  const chords = [0, 4, 5, 3].map((i) => symbolFor(diatonic[i].chord));
+  if (!chords.every((x): x is string => !!x)) return;
+  setProgression({ ...EXAMPLE, chords });
+  setStudio({ made: chords.join(' ') });
+}
 /** One of Explore's subjects, ready to be looked at: with no progression yet, one in the key on screen. */
 export function openSubject(topic: Subject) {
-  const { selectedKey, selectedScale, progression, setProgression } = useAppStore.getState();
+  const { selectedKey, selectedScale, progression } = useAppStore.getState();
   const { key } = panelKeyFor(selectedKey, selectedScale);
-  if (topic === 'progressions' && !progression) {
-    const diatonic = keyChords(key);
-    const chords = [0, 4, 5, 3].map((i) => symbolFor(diatonic[i].chord));
-    if (chords.every((x): x is string => !!x)) {
-      setProgression({ ...EXAMPLE, chords });
-      setStudio({ made: chords.join(' ') });
-    }
-  }
+  if (topic === 'progressions' && !progression) startSong();
   if (topic === 'keys' && !['major', 'natural_minor'].includes(selectedScale))
     selectScale(key.root, key.mode === 'minor' ? 'natural_minor' : 'major');
   showTopic(topic);

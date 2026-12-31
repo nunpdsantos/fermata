@@ -193,6 +193,14 @@ export function numerals(chords: readonly Chord[], key: MusicKey): string[] | nu
   return found.every((n): n is string => !!n) ? found : null;
 }
 function someChords({ w }: Words, chords: readonly Chord[], key: MusicKey, fit: string) {
+  if (!chords.length)
+    return [
+      w(
+        'There are no chords here yet. Press ＋ to choose the first one.',
+        'Ainda não há acordes aqui. Carrega em ＋ para escolheres o primeiro.',
+        'Todavía no hay acordes aquí. Pulsa ＋ para elegir el primero.',
+      ),
+    ];
   const row = numerals(chords, key);
   return [
     fit,

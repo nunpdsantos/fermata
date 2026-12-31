@@ -195,7 +195,7 @@ describe('SprintRunner — countdown + scoring', () => {
     expect(onRecord).not.toHaveBeenCalled();
   });
 
-  it('records nothing on Escape exit', () => {
+  it('Escape stops the clock and covers the question: nothing is lost or recorded, and it goes on', () => {
     vi.useFakeTimers();
     const { bank, items } = eligibleBank(6);
     const onRecord = vi.fn();
@@ -206,7 +206,13 @@ describe('SprintRunner — countdown + scoring', () => {
     act(() => {
       fireEvent.keyDown(window, { key: 'Escape' });
     });
-    expect(onExit).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('The clock is stopped.')).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(90_000));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.queryByText('The clock is stopped.')).toBeNull();
+    // As long as before it was stopped; and only ✕ ends it.
+    expect(screen.getByText('60s')).toBeTruthy();
+    expect(onExit).not.toHaveBeenCalled();
     expect(onRecord).not.toHaveBeenCalled();
   });
 });

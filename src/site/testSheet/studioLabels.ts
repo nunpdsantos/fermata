@@ -13,7 +13,7 @@ export const STUDIO_LABELS = {
   next: label('Next', 'Seguinte', 'Siguiente'),
   start: label('Start', 'Começar', 'Empezar'),
   iPlay: label('I already play', 'Já sei tocar', 'Ya sé tocar'),
-  byEar: label('By ear, or with chords', 'De ouvido, ou com acordes', 'De oído, o con acordes'),
+  byEar: label('By ear, or with chords', 'De ouvido ou com acordes', 'De oído o con acordes'),
   firstTune: label('Your first tune', 'A tua primeira melodia', 'Tu primera melodía'),
   home: label('Home', 'Início', 'Inicio'),
   lessons: label('Lessons', 'Aulas', 'Lecciones'),

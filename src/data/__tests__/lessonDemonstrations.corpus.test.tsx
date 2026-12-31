@@ -145,7 +145,7 @@ describe('every demonstration in the lessons', () => {
       'l8u25m1 c0', 'l8u25m1 c1', 'l8u25m1 c2',
       'l8u25m2 c0', 'l8u25m2 c1', 'l8u25m2 c2',
       'l8u25m3 c0', 'l8u25m3 c1', 'l8u25m3 c2',
-      'l8u26m3 c2',
+      'l8u26m3 c0', 'l8u26m3 c2',
       'l8u27m2 c0', 'l8u27m2 c1',
       'l8u27m3 c0', 'l8u27m3 c1',
       'l8u27m4 c0',

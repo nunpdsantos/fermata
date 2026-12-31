@@ -19,6 +19,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DrillItem } from '../../core/types/drill';
+import { placeKey } from './placeKey';
 import { generateDrillBank } from '../../core/utils/drillBank';
 import {
   useDrillStore,
@@ -254,7 +255,7 @@ export function useDrillRunner({
       const graded = gradeAnswer(item, payload);
       // Advances the store pointer, logs the answer for the summary and keeps
       // the verdict (so a reload comes back on it).
-      const picked = payload.format === 'choice' ? payload.choice : undefined;
+      const picked = payload.format === 'choice' ? payload.choice : payload.format === 'fretboard' ? placeKey(payload) : undefined;
       recordAnswer(item, graded.correct, ms, Date.now(), graded.nearMiss, picked);
       setResult(graded);
       setPhase('feedback'); // displayId stays on the answered item

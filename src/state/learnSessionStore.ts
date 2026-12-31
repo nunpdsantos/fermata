@@ -13,8 +13,8 @@
  * retirement are never touched by it. It is transient — not in backups — and
  * expires sensibly: after 24 hours, or when the content under the saved ids
  * changed (W4a's exercise identity, taken from the ENGLISH item, so a PT/ES
- * wording fix keeps the run), or in another content language (the saved
- * answers are in the old one's words); an expired or malformed save is
+ * wording fix keeps the run, and so does another language: `inOther`); an
+ * expired or malformed save is
  * simply dropped. Scores themselves are recorded in the progress store as each
  * question is answered — this only lets the run itself continue.
  *

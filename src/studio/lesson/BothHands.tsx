@@ -395,13 +395,14 @@ export function ReadHands({
     if (!left.includes(its)) {
       player.stop();
       // As in one line (reading.tsx): `Page` tells of the first miss in a row.
-      if (misses && alone) slipped();
+      if (wrong !== null && (alone || n !== wrong)) slipped();
       setWrong(n);
       return setMisses(misses + 1);
     }
     setWrong(null);
-    setMisses(0);
+    // The help that found one note of a pair stays for the other.
     if (left.length > 1) return setGot([...got, its]);
+    setMisses(0);
     setGot([]);
     setFound(found + 1);
     const next = moments[found + 1];

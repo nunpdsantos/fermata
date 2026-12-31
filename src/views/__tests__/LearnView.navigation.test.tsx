@@ -179,7 +179,7 @@ describe('LearnView navigation (W9-20)', () => {
       await h1('A pauta e as claves');
       expect(document.contains(title)).toBe(true);
       expect(document.querySelector('[data-section="c1"]')).toBe(second);
-      expect(second.textContent).toContain('A clave de sol (𝄞) indica o sol (G)');
+      expect(second.textContent).toContain('A clave de sol (𝄞) enrola-se na segunda linha');
     } finally {
       await act(async () => { useAppStore.setState({ language: 'en' }); await i18n.changeLanguage('en'); });
     }

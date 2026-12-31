@@ -38,7 +38,7 @@ export async function applyProgressionRequest(request: ProgressionRequest): Prom
   } else {
     // Other chords, or the same chords at another pace: the saved one is
     // the learner's too, so it is offered, never replaced silently.
-    setProgressionOffer({ chords: symbols, ...pace });
+    setProgressionOffer({ chords: symbols, ...pace, ...(request.back ? { back: request.back } : {}) });
   }
 }
 

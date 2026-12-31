@@ -408,7 +408,7 @@
       "sound": "Answer sound",
       "showTimer": "Show timer",
       "back": "Back",
-      "resetLabel": "Reset drill progress",
+      "resetLabel": "Reset the Quiz’s memory",
       "resetWarning": "This permanently erases your Quiz memory, mastery and sprint bests. Your lessons and settings are untouched.",
       "resetConfirm": "Confirm reset",
       "resetCancel": "Cancel"
@@ -603,7 +603,7 @@
     "soundsHall": "Hall",
     "soundsMeta": "Cut, tuned and packed for this app.",
     "worksOffline": "works offline",
-    "loadError": "Settings did not load. Check the connection and try again."
+    "loadError": "Settings did not load. Check the connection, then reload the page."
   },
   "dock": {
     "handle": "Instrument panel",
@@ -745,6 +745,7 @@
     "noHint": "Look and listen again, then try once more.",
     "secondTry": "Correct on the second try",
     "itIsAnswer": "Not quite — it is {{answer}}.",
+    "writtenNotes": "Written: {{notes}}",
     "expectedNotes": "The notes: {{notes}}.",
     "tried": "{{answer}} (already tried)",
     "answerIs": "{{answer}} (the answer)",
@@ -1027,7 +1028,7 @@
   "tunerEntry": {
     "menuItem": "Tuner",
     "dockButton": "Tune",
-    "loadError": "The tuner did not load. Try again."
+    "loadError": "The tuner did not load. Reload the page to try again."
   },
   "micSwitchEntry": {
     "label": "Microphone",
@@ -1036,7 +1037,7 @@
   },
   "metronomeToolEntry": {
     "menuItem": "Metronome",
-    "loadFailed": "The metronome did not load. Check the connection and try again."
+    "loadFailed": "The metronome did not load. Check the connection, then reload the page."
   },
   "report": {
     "menuItem": "Feedback or a problem (Google form)",

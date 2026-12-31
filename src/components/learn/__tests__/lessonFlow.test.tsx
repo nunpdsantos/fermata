@@ -230,7 +230,7 @@ describe('check → result → practice', () => {
     expect(useLearnSessionStore.getState().check!.run.scores).toEqual([1]);
   });
 
-  it('a check answered in English while the translation failed to load is not resumed under the translation', () => {
+  it('a check answered in English while the translation failed to load goes on under the translation, at the same question', () => {
     const served = (contentLang: 'en' | 'pt') => EXERCISES.map((ex) => ({ ...ex, contentLang, sourceFingerprint: fingerprintsOf([ex])[ex.id] }));
     const first = renderModule({ exercises: served('en') });
     click('Start the check');
@@ -240,8 +240,7 @@ describe('check → result → practice', () => {
     expect(useLearnSessionStore.getState().check!.lang).toBe('en');
     first.unmount();
     renderModule({ exercises: served('pt') });
-    expect(screen.queryByTestId('focused-check')).toBeNull();
-    expect(useLearnSessionStore.getState().check).toBeNull();
+    expect(screen.getByTestId('check-position').textContent).toMatch(/^2 /);
   });
 });
 

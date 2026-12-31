@@ -408,7 +408,7 @@
       "sound": "Sonido de la respuesta",
       "showTimer": "Mostrar cronómetro",
       "back": "Volver",
-      "resetLabel": "Restablecer progreso de práctica",
+      "resetLabel": "Borrar la memoria del Quiz",
       "resetWarning": "Esto borra permanentemente tu memoria, dominio y récords de sprint. El progreso de aprendizaje y tus ajustes no se verán afectados.",
       "resetConfirm": "Confirmar restablecimiento",
       "resetCancel": "Cancelar"
@@ -540,8 +540,8 @@
       "degreeOf": "¿Cuál es el grado {{num}} de {{key}}?",
       "degreeToChord": "¿Qué es {{numeral}} en {{key}}?",
       "chordToDegree": "En {{key}}, ¿qué grado corresponde al acorde de {{chord}}?",
-      "pattern": "En cualquier tonalidad {{mode}}, ¿cómo es la tríada del grado {{num}}?",
-      "patternNaturalMinor": "En cualquier tonalidad menor natural, ¿cómo es la tríada del grado {{num}}?",
+      "pattern": "En cualquier tonalidad {{mode}}, ¿qué acorde es la tríada del grado {{num}}?",
+      "patternNaturalMinor": "En cualquier tonalidad menor natural, ¿qué acorde es la tríada del grado {{num}}?",
       "isDiatonic": "¿Es diatónico en {{key}} el acorde de {{chord}}?",
       "harmonicFact": "En las tonalidades menores con la 7.ª elevada, ¿cómo es el acorde del grado {{num}}?",
       "chordFunction": "En {{key}}, ¿qué función tiene {{chord}}?",
@@ -564,7 +564,7 @@
       "intervalLetterFirst": "Cuenta primero las letras y luego fija la cualidad por semitonos. La respuesta es {{answer}}.",
       "semitoneFact_one": "Un dato de reconocimiento: {{n}} semitono forma {{answer}}. Nunca escribas un intervalo contando semitonos — primero las letras.",
       "semitoneFact_other": "Un dato de reconocimiento: {{n}} semitonos forman {{answer}}. Nunca escribas un intervalo contando semitonos — primero las letras.",
-      "triadStack": "La tríada de {{chord}} apila {{stack}} desde la fundamental: {{notes}}.",
+      "triadStack": "El acorde de {{chord}} apila {{stack}} desde la fundamental: {{notes}}.",
       "scaleKeySig": "La escala de {{scale}} usa su armadura de clave: {{accs}}.",
       "scaleNoAccidentals": "La escala de {{scale}} no tiene sostenidos ni bemoles.",
       "scaleDegree": "La escala de {{scale}} es {{notes}}, así que el grado {{num}} es {{answer}}. Armadura de clave: {{accs}}.",
@@ -573,9 +573,9 @@
       "seventhLadder": "{{step}} Eso da {{chord}}.",
       "diatonicMember": "El acorde diatónico construido sobre ese grado de {{key}} es {{chord}}.",
       "notDiatonic": "El acorde de {{chord}} no es diatónico en {{key}}: necesita una nota ajena a la tonalidad. La tríada diatónica sobre esa fundamental es {{diatonic}} ({{numeral}}).",
-      "romanPattern": "En cualquier tonalidad {{mode}}, la tríada del grado {{num}} es {{chord}} — el patrón de cualidades nunca cambia.",
-      "romanPatternNaturalMinor": "En la menor natural, la tríada del grado {{num}} es {{chord}}. Elevar el 7.º grado (menor armónica) cambia las tríadas de los grados 3, 5 y 7.",
-      "harmonicFact": "Con la 7.ª elevada, el grado {{num}} da {{correct}}.",
+      "romanPattern": "En cualquier tonalidad {{mode}}, la tríada del grado {{num}} es un acorde {{chord}}: el patrón nunca cambia.",
+      "romanPatternNaturalMinor": "En la menor natural, la tríada del grado {{num}} es un acorde {{chord}}. Elevar el 7.º grado (menor armónica) cambia las tríadas de los grados 3, 5 y 7.",
+      "harmonicFact": "Con la 7.ª elevada un semitono, sobre el grado {{num}} se forma un acorde {{correct}}.",
       "functionPull": "El acorde de {{chord}} tira {{direction}} — esa es su función armónica.",
       "cadenceDef": "{{answer}}.",
       "cadencePerfect": "{{answer}}: V → I con ambos acordes en estado fundamental y la tónica en la voz superior. Si inviertes uno de los acordes o la voz superior termina en otra nota, pasa a ser una cadencia auténtica imperfecta.",
@@ -603,7 +603,7 @@
     "soundsHall": "Sala",
     "soundsMeta": "Recortados, afinados y comprimidos para esta aplicación.",
     "worksOffline": "funciona sin conexión",
-    "loadError": "Los Ajustes no se han cargado. Comprueba la conexión y vuelve a intentarlo."
+    "loadError": "Los Ajustes no se han cargado. Comprueba la conexión y vuelve a cargar la página."
   },
   "dock": {
     "handle": "Panel del instrumento",
@@ -745,6 +745,7 @@
     "noHint": "Vuelve a mirar y a escuchar, e inténtalo una vez más.",
     "secondTry": "Correcto en el segundo intento",
     "itIsAnswer": "Todavía no: es {{answer}}.",
+    "writtenNotes": "Se escribe: {{notes}}",
     "expectedNotes": "Las notas: {{notes}}.",
     "tried": "{{answer}} (ya probada)",
     "answerIs": "{{answer}} (la respuesta)",
@@ -1027,7 +1028,7 @@
   "tunerEntry": {
     "menuItem": "Afinador",
     "dockButton": "Afinar",
-    "loadError": "El afinador no se ha cargado. Vuelve a intentarlo."
+    "loadError": "El afinador no se ha cargado. Vuelve a cargar la página para intentarlo de nuevo."
   },
   "micSwitchEntry": {
     "label": "Micrófono",
@@ -1036,7 +1037,7 @@
   },
   "metronomeToolEntry": {
     "menuItem": "Metrónomo",
-    "loadFailed": "El metrónomo no se ha cargado. Comprueba la conexión y vuelve a intentarlo."
+    "loadFailed": "El metrónomo no se ha cargado. Comprueba la conexión y vuelve a cargar la página."
   },
   "report": {
     "menuItem": "Opinión o problema (formulario de Google)",

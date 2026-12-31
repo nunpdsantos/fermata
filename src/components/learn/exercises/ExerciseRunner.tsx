@@ -406,7 +406,8 @@ export function ExerciseRunner({ exercises, accentColor, title, reviewMode = fal
         // Right: the title says it. Final miss: the answer is in the title;
         // below it, what explains it — the item's explanation (its `hint`,
         // now that nothing is left to give away), else the grader's.
-        hint={right ? undefined : (
+        // A chord or a scale is also told as it is written: C♭ and E𝄫, where B and D were pressed.
+        hint={right ? (expectedNotes ? t('lesson.writtenNotes', { notes: expectedNotes }) : undefined) : (
           <>
             {isInstrumentBased || !exercise.hint ? final.explanation : exercise.hint}
             {expectedNotes ? ` ${t('lesson.expectedNotes', { notes: expectedNotes })}` : ''}

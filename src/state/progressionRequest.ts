@@ -42,6 +42,8 @@ export interface ProgressionRequest {
   chords?: readonly string[];
   bpm?: number;
   beats?: BeatsPerChord;
+  /** Puts back what was changed for these chords, if the learner keeps their own (state/progressionPanel.ts). */
+  back?: () => void;
 }
 
 interface ProgressionRequestState {

@@ -63,6 +63,14 @@ const t = (key: string, opts?: Record<string, unknown>) => i18n.t(key, opts) as 
  */
 export function applyShareTarget(target: ShareTarget): void {
   const s = useAppStore.getState();
+  /** As it was: the chords in a link are offered, and whoever keeps their own keeps their key and instrument too. */
+  const back = () => {
+    const now = useAppStore.getState();
+    if (target.inst) now.setInstrument(s.instrument);
+    if (target.capo !== undefined) setCapoFret(s.capoFret);
+    if (target.scale) useAppStore.getState().setScale(s.selectedScale);
+    if (target.key) useAppStore.getState().setKey(s.selectedKey);
+  };
   if (target.inst && target.inst !== s.instrument) s.setInstrument(target.inst);
   if (target.capo !== undefined) setCapoFret(target.capo);
   if (target.lesson) {
@@ -84,7 +92,7 @@ export function applyShareTarget(target: ShareTarget): void {
   if (target.chord && target.inversion && inversionOfBass(target.chord) === null) {
     useAppStore.getState().setChordInversion(target.inversion);
   }
-  if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}), ...(target.beats ? { beats: target.beats } : {}) });
+  if (target.prog) requestProgression({ chords: target.prog, ...(target.bpm !== undefined ? { bpm: target.bpm } : {}), ...(target.beats ? { beats: target.beats } : {}), back });
 }
 
 /** "D Major, the A chord, on the guitar" / "the lesson “The Major Scale”", in the app's language. */

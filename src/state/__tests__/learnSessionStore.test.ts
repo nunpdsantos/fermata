@@ -273,12 +273,16 @@ describe('a saved check follows the English identity, not the served wording', (
     ['PT → EN', () => ptCheck(serve(PT)), serve(EN), 'en'],
     ['EN → PT', () => ({ ...ptCheck(serve(EN), { items: [{ id: 'l1u1m1e2', answers: ['Five'], score: 1, answer: 'Five' }], tried: [{ value: 'Bass', words: 'Bass' }], missed: 'Bass' }), lang: 'en' }), serve(PT), 'pt'],
     ['PT → ES', () => ptCheck(serve(PT)), serve(ES), 'es'],
-  ] as const)('a language switch mid-run still drops it, %s (the saved answers are in the other language)', (_, saved, items, lang) => {
+  ] as const)('another language mid-run: it goes on, its scores kept and its answers named in the new words, %s', (_, saved, items, lang) => {
     const check = saved();
     expect(identitiesOf([...items])).toEqual(check.identities);
     useLearnSessionStore.getState().setCheck(check);
-    expect(restorableCheck('l1u1m1', [...items], lang)).toBeNull();
-    expect(useLearnSessionStore.getState().check).toBeNull();
+    const { run } = restorableCheck('l1u1m1', [...items], lang)!.check;
+    expect([run.index, run.scores, run.items.map((i) => [i.id, i.score])]).toEqual([check.run.index, check.run.scores, check.run.items.map((i) => [i.id, i.score])]);
+    // Nothing of the old language is struck through under the new one.
+    const words = JSON.stringify(items);
+    for (const { answer } of run.items) expect(words).toContain(JSON.stringify(answer));
+    expect(run.tried).toEqual([]);
   });
 });
 

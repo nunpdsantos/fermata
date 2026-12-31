@@ -134,7 +134,7 @@ describe('a session saved before the update resumes after it, translated', () =>
   const EXPECT = {
     pt: {
       question: 'Que intervalo vai de C até E?',
-      verdict: 'Não é bem isso — 3.ª maior',
+      verdict: 'Não é bem isso — é 3.ª maior',
       why: 'Conta primeiro as letras, depois define a qualidade pelos meios-tons. A resposta é 3.ª maior.',
       chips: ['3.ª menor', '2.ª maior', '3.ª maior', '4.ª perfeita'],
       fnPrompt: 'Em G maior, A menor (ii) funciona como…?',
@@ -146,7 +146,7 @@ describe('a session saved before the update resumes after it, translated', () =>
     },
     es: {
       question: '¿Cuál es el intervalo de C a E?',
-      verdict: 'Incorrecto — 3.ª mayor',
+      verdict: 'Incorrecto — es 3.ª mayor',
       why: 'Cuenta primero las letras y luego fija la cualidad por semitonos. La respuesta es 3.ª mayor.',
       chips: ['3.ª menor', '2.ª mayor', '3.ª mayor', '4.ª justa'],
       fnPrompt: 'En G mayor, ¿qué función tiene A menor (ii)?',
@@ -215,7 +215,7 @@ describe('a session saved before the update resumes after it, translated', () =>
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Dominante' }));
     expect(store.getState().activeSession!.correct).toBe(0);
-    expect(document.body.textContent).toContain('Não é bem isso — Subdominante (pré-dominante)');
+    expect(document.body.textContent).toContain('Não é bem isso — é Subdominante (pré-dominante)');
   });
 });
 

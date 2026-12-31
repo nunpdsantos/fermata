@@ -31,6 +31,7 @@ import {
 import type { Screens } from './Practice';
 import type { LineStep } from './skills';
 import { Unseen } from './Unseen';
+import { seedOf } from './seeds';
 
 /** Seconds to a beat: reading and finding the keys at once is slow at first, and slower after a miss. */
 const PACES = [60 / 60, 60 / 50, 60 / 42];
@@ -76,7 +77,7 @@ export function useReading(step: LineStep, player: Player): Screens {
   const say = usePhrases();
   const bass = step === 'bass';
   const [made] = useState(() => {
-    const rnd = seeded(Math.random() * 2 ** 32);
+    const rnd = seeded(seedOf('read.' + step));
     const none = {
       chords: step === 'chords' ? [onTwo(rnd), onTwo(rnd, 3)] : [],
       pages: step === 'page' ? Array.from({ length: 6 }, () => pageOf(rnd)) : [],

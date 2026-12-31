@@ -78,9 +78,12 @@ export function ChordBuilderPanel() {
   const baseOctave = useAppStore((s) => s.baseOctave);
   const setSelectedChord = useAppStore((s) => s.setSelectedChord);
 
-  // The key's root alone, to begin with.
-  const [chordRoot, setChordRoot] = useState<Note>(selectedKey);
-  const [active, setActive] = useState<Set<number>>(() => new Set([0]));
+  // The chord that is on the instrument, to go on from; without one, the key's root alone.
+  const [begun] = useState(() => useAppStore.getState().selectedChord);
+  const [chordRoot, setChordRoot] = useState<Note>(begun?.root ?? selectedKey);
+  const [active, setActive] = useState<Set<number>>(
+    () => new Set([0, ...(begun?.notes ?? []).map((n) => (getPitchClass(n) - getPitchClass(begun!.root) + 12) % 12)]),
+  );
 
   // The note each block stands for, spelled by its interval from the root.
   const intervalNoteAtStep = useCallback(
@@ -238,6 +241,7 @@ export function ChordBuilderPanel() {
         onToggleStep={onToggleStep}
         inKeyPitchClasses={scalePitchClasses}
         pitchClassToDegree={pitchClassToDegree}
+        keyNoteAt={(pc) => scale.notes.find((n) => getPitchClass(n) === pc)}
         pitchClassAtStep={pitchClassAtStep}
         intervalAtStep={intervalAtStep}
       />

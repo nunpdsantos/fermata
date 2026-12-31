@@ -729,8 +729,12 @@ export function Panels(props: PanelProps) {
                   {sym && (
                     <button
                       className="ft-list"
-                      disabled={(save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS}
                       onClick={() => {
+                        if ((save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS) {
+                          jump('progressions');
+                          setStudio({ panel: 'song' });
+                          return;
+                        }
                         const chords = addChord(save?.chords ?? [], actual);
                         app.setProgression({
                           chords,
@@ -741,7 +745,17 @@ export function Panels(props: PanelProps) {
                         jump('progressions');
                       }}
                     >
-                      {w('Add to progression', 'Juntar à progressão', 'Añadir a la progresión')} <b>＋</b>
+                      {(save?.chords.length ?? 0) >= MAX_PROGRESSION_CHORDS ? (
+                        w(
+                          'Your progression has its 16 chords. Edit it →',
+                          'A tua progressão já tem os 16 acordes. Editar →',
+                          'Tu progresión ya tiene sus 16 acordes. Editar →',
+                        )
+                      ) : (
+                        <>
+                          {w('Add to progression', 'Juntar à progressão', 'Añadir a la progresión')} <b>＋</b>
+                        </>
+                      )}
                     </button>
                   )}
                   <button className="ft-list" onClick={() => setStudio({ panel: 'builder' })}>
