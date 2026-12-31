@@ -12,6 +12,7 @@ vi.mock('../../services/microphone/support', () => ({
 
 import { closeTuner, useTunerRequest } from '../../components/tuner/tunerRequest';
 import { emitExternalNote } from '../../services/externalNotes';
+import { useMidiStatus } from '../../services/midi/midiStatus';
 import { setMic, useMic } from '../../services/microphone/micSwitch';
 import { APP_SOUND_TAIL_MS } from '../../services/microphone/playedNotes';
 import { useAppStore } from '../../state/store';
@@ -24,7 +25,10 @@ import { HearIt, TuneIt } from '../practice/OwnInstrument';
 import { all, audio, click, copy, heading, reset } from './helpers/lessonDriver';
 
 reset();
-beforeEach(() => setMic({ kind: 'off' }));
+beforeEach(() => {
+  setMic({ kind: 'off' });
+  useMidiStatus.setState({ state: 'off', devices: [] });
+});
 const listen = () => act(() => setMic({ kind: 'on', heard: null }));
 const heard = (midi: number) => act(async () => emitExternalNote({ midi, on: true, source: 'mic' }));
 
@@ -71,6 +75,25 @@ describe('a real instrument', () => {
     await heard(69);
     act(() => setMic({ kind: 'problem', problem: 'ended' }));
     expect(heading()).toBe('It has stopped listening');
+  });
+  it('on a cable: what is missing is said, and a note only asked for once it can come', async () => {
+    const cable = (state: 'denied' | 'error' | 'on', ...devices: string[]) =>
+      act(() => useMidiStatus.setState({ state, devices }));
+    show(HearIt);
+    cable('denied');
+    expect(heading()).toBe('The cable was not allowed');
+    cable('error');
+    expect(heading()).toBe('The cable did not answer');
+    cable('on');
+    expect(heading()).toBe('Plug in your keyboard');
+    cable('on', 'Its keys');
+    expect(heading()).toBe('Now play any note');
+    expect(copy()).toBe('Its keys');
+    await heard(60);
+    expect(heading()).toBe('✓It heard C');
+    // Pulled out: it no longer counts, and the way on is said.
+    cable('on');
+    expect(heading()).toBe('Plug in your keyboard');
   });
   it('is asked for once: without a guitar to tune, there is none to hear', async () => {
     useAppStore.setState({ instrument: 'guitar' });

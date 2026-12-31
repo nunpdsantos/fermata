@@ -134,6 +134,15 @@ describe('another sound', () => {
     expect(await third).toBe(false);
     voice._resetForTesting();
   });
+  it('pressed twice is taken once, by the last press: the first does not cut it off when it comes', async () => {
+    server();
+    const voice = sampled('guitar');
+    voice._resetForTesting();
+    const twice = [voice.choose('deep'), voice.choose('deep')];
+    expect(await Promise.all(twice)).toEqual([false, true]);
+    expect(voice.playNote(60, 0, 1, 0.6)).toBe(true);
+    voice._resetForTesting();
+  });
   it('chosen on another visit is the only one fetched on this one', async () => {
     const asked = server();
     const voice = sampled('guitar');

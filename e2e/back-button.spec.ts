@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { levelCorpus } from '../src/data/exercises/__tests__/learnCorpus';
 import { MODULE_INDEX } from '../src/data/moduleIndex';
 import { OPTIONAL_UNIT_IDS } from '../src/core/constants/optionalCurriculum';
-import { goTo, openPractice } from './helpers/places';
+import { goTo, openPractice, goOnReading } from './helpers/places';
 import { allTools } from './helpers/studioLessons';
 
 /**
@@ -486,7 +486,7 @@ test('Learn deep links: Quick Search and the Quiz\'s family link — Back return
   await context.close();
 });
 
-test('a lesson reopened while its check is kept: the lesson, its card offering the check; a tab back into Learn reopens the check itself', async ({ browser }) => {
+test('a lesson reopened while its check is kept: the lesson, its card offering the check; from the library, the lesson that was left, and its check again', async ({ browser }) => {
   test.setTimeout(90_000);
   const mode = MODES[0];
   const key = answerKey();
@@ -519,7 +519,8 @@ test('a lesson reopened while its check is kept: the lesson, its card offering t
   await page.getByTestId('check-continue').click();
   expect(await checkState(page)).toEqual(state);
   await goTo(page, 'drill');
-  await goTo(page, 'learn');
+  await goOnReading(page);
+  await page.getByTestId('check-continue').click();
   await expect(page.getByTestId('focused-check')).toBeVisible();
   expect(await checkState(page)).toEqual(state);
   await noPushWithoutActivation(page);
@@ -1027,7 +1028,9 @@ test.describe('review B-1', () => {
     await panel.getByRole('button', { name: 'Quiz settings' }).click();
     await panel.getByRole('button', { name: /Mastery map/ }).click();
     await expect(panel.getByRole('heading', { name: 'Mastery' })).toBeVisible();
-    await panel.getByRole('button', { name: 'Back' }).click(); // "← Mastery": to Drill's question
+    await panel.getByRole('button', { name: 'Back' }).click(); // "← Mastery": where it was opened, the settings
+    await expect(panel.getByRole('button', { name: /Mastery map/ })).toBeVisible();
+    await panel.getByRole('button', { name: 'Back' }).first().click(); // and to the question
     await expect(panel.getByText('4 of 9')).toBeVisible();
     await back(page);
     await expectView(page, 'explore');

@@ -31,6 +31,7 @@ export function ContinueBanner({ module, unit, level, onClick, context }: Contin
         accentEdge="all"
         accentStrength="strong"
         onClick={onClick}
+        data-testid="continue-learning"
         padding="none"
         className="px-4 py-3.5 transition-all duration-200 group hover:scale-[1.005]"
       >
