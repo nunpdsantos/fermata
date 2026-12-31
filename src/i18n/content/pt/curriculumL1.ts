@@ -626,7 +626,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'As cordas soltas da guitarra',
           explanation: 'Numa guitarra com a afinação habitual, as seis cordas tocadas soltas chamam-se, da mais grossa para a mais fina: E, A, D, G, B e E. A corda mais grossa e a mais fina são ambas E, a duas oitavas de distância.',
-          tryThisLabel: 'Ouve as sete letras a partir de E: E, F, G, A, B, C, D e de novo E',
+          tryThisLabel: 'Ouve as seis cordas, da mais grossa para a mais fina: E, A, D, G, B e E',
         },
         {
           title: 'A letra seguinte',

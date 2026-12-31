@@ -401,3 +401,13 @@ details.hint p,
     transition: background-color 0.12s, color 0.12s, border-color 0.12s;
   }
 }
+
+/* On paper: the questions and what was written, without what is pressed to send them. */
+@media print {
+  .open-row,
+  .tabs,
+  .lang-switch,
+  [aria-labelledby='send-h'] {
+    display: none;
+  }
+}

@@ -27,6 +27,7 @@ import type { LearnDeepLink, InstrumentType, LessonPart } from '../state/storeTy
 import { MAX_PROG_LENGTH, MAX_SHARE_VALUE_LENGTH, type RawShareParams } from '../state/shareParams.ts';
 import { MAX_PROGRESSION_CHORDS, isBeats, isTempo, type BeatsPerChord } from '../state/progressionSave.ts';
 import { MAX_CAPO_FRET } from '../state/capo.ts';
+import { GUITAR_TUNINGS } from '../core/constants/guitarTunings.ts';
 
 /** What a link asks for, every part valid. */
 export interface ShareTarget {
@@ -45,6 +46,8 @@ export interface ShareTarget {
   beats?: BeatsPerChord;
   /** The guitar capo fret, 0–9. */
   capo?: number;
+  /** The guitar's tuning, an id of `GUITAR_TUNINGS` (only with `prog`). */
+  tuning?: string;
   /** The chord's inversion, 1 … notes − 1 (only with `chord`). */
   inversion?: number;
 }
@@ -208,6 +211,7 @@ export function parseShareLink(
     if (bpm !== null) out.bpm = bpm;
     const beats = wholeNumber(raw.beats, 0, 9);
     if (isBeats(beats)) out.beats = beats;
+    if (GUITAR_TUNINGS.some((g) => g.id === raw.tuning)) out.tuning = raw.tuning;
   }
   const capo = parseShareCapo(raw.capo);
   if (capo !== null) out.capo = capo;

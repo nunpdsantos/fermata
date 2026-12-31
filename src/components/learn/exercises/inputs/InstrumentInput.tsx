@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '../../../../state/store';
 import type { Note, PitchedNote } from '../../../../core/types/music';
-import { withGlyphs } from '../../../../core/utils/accidentalGlyphs';
+import { useNoteLabel } from '../../../../hooks/useSolfege';
 import { directionSpeller } from '../../../../core/utils/spelling';
 import { Button } from '../../../ui/Button';
 import { accentText } from '../../../../design/tokens/learnColors';
@@ -121,7 +121,8 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
   }, []);
 
   // The microphone switch names a heard note as the chips below do.
-  const nameOf = useCallback((midi: number) => withGlyphs(spell(((midi % 12) + 12) % 12)), [spell]);
+  const nameNote = useNoteLabel();
+  const nameOf = useCallback((midi: number) => nameNote(spell(((midi % 12) + 12) % 12)), [spell, nameNote]);
 
   // The same notes checked again would only use up the second try.
   const now = [...toggledPCs].sort((a, b) => a - b).join();
@@ -148,7 +149,7 @@ export function InstrumentInput({ expectedCount, submitted, onSubmit, accentColo
       {(!submitted || toggledPCs.size > 0) && (
         <div className="flex flex-wrap gap-1.5 min-h-6">
           {upwardsFrom(toggledPCs, from).map((pc) => {
-            const label = withGlyphs(spell(pc));
+            const label = nameNote(spell(pc));
             return (
               <span
                 key={pc}

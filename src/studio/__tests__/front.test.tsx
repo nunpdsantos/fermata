@@ -174,7 +174,7 @@ describe.each([
       expect(new Set(lit.map((x) => Number(x.dataset.midi)))).toEqual(new Set([low + n]));
       expect(useFront.getState().played).toBe(false);
       await press(low + n);
-      expect(screen.getByText(`${i + 1} / 15`)).toBeTruthy();
+      expect(screen.getByText(`${i + 1} / 15`, { selector: '.ft-tally' })).toBeTruthy();
     }
     expect(heading()).toBe('✓You played it!');
     expect(useFront.getState().played).toBe(true);

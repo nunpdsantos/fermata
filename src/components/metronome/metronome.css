@@ -136,7 +136,7 @@
     align-items: center;
   }
   .metro-bar:not([data-compact]) .metro-row > [data-testid="metronome-play"] { grid-area: play; }
-  .metro-bar:not([data-compact]) .metro-row > .metro-group[role="group"] { grid-area: tempo; justify-self: center; }
+  .metro-bar:not([data-compact]) .metro-row > .metro-group[role="group"] { grid-area: tempo; justify-self: center; flex-wrap: wrap; justify-content: center; }
   .metro-bar:not([data-compact]) .metro-row > .metro-close { grid-area: close; }
   .metro-bar:not([data-compact]) .metro-row > .metro-tap { grid-area: tap; }
   .metro-bar:not([data-compact]) .metro-row > .metro-beats { grid-area: beats; min-width: 0; }

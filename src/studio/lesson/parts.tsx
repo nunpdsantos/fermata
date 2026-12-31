@@ -60,6 +60,8 @@ interface PageProps {
   call?: boolean;
   /** What stands where the way to the map does, on a screen that has none. */
   corner?: ReactNode;
+  /** How far along it is, where the label does not end in it. */
+  far?: string;
   /** A page of Explore has its way back here, where every tool of Explore has it. */
   back?: () => void;
 }
@@ -76,6 +78,7 @@ export function Page({
   stage,
   call,
   corner,
+  far,
   back,
 }: PageProps) {
   const { w } = useWords();
@@ -95,7 +98,7 @@ export function Page({
         currentTarget.querySelector('h1')?.focus({ preventScroll: true });
     });
   };
-  const count = COUNTED.exec(label)?.[0];
+  const count = far ?? COUNTED.exec(label)?.[0];
   return (
     <div className="ft-page" onClick={kept}>
       <section className="ft-controls">

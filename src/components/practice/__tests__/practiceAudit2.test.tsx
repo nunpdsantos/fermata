@@ -254,9 +254,10 @@ describe('M41: the barré cue, printed and spoken', () => {
     expect(current()).toContain('a · F♯ · Fretting hand 1 · string 1 fret 2 · Partial barré');
     expect(screen.getByTestId('practice-barre').textContent).toBe('Barré: finger 1 across strings 1 to 5, fret 2');
     const steps = screen.getAllByRole('button', { name: /^Step / });
-    expect(steps[0].getAttribute('aria-label')).toBe('Step 1: B + F#. Barré: finger 1 across strings 1 to 5, fret 2');
+    expect(steps[0].getAttribute('aria-label')).toBe('Step 1: B + F#. p, Fretting hand 1, string 5 fret 2. a, Fretting hand 1, string 1 fret 2. Barré: finger 1 across strings 1 to 5, fret 2');
     // The index stays down through the bar: every stroke of it names the barré (the review of 19 November 2026).
-    expect(steps.slice(1, 4).map((b) => b.getAttribute('aria-label'))).toEqual(['Step 2: B', 'Step 3: D#', 'Step 4: B'].map((x) => `${x}. Barré: finger 1 across strings 1 to 5, fret 2`));
+    for (const [i, x] of ['Step 2: B', 'Step 3: D#', 'Step 4: B'].entries())
+      expect(steps[i + 1].getAttribute('aria-label')).toMatch(new RegExp(`^${x}\\. [ima], Fretting hand \\d, string \\d fret \\d\\. Barré: finger 1 across strings 1 to 5, fret 2$`));
     const neck = screen.getByTestId('practice-neck');
     // The dots' own description (their title) on the two strings under the index.
     const titles = [...neck.querySelectorAll('[data-dot="position"]')].map((d) => [d.closest('[data-string-row]')!.getAttribute('data-string-row'), d.getAttribute('title')]);

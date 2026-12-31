@@ -159,7 +159,13 @@ const save = ({ open, at }: Lessons, was?: Lessons) => {
       if (kept?.[id] && at[id] === was?.at[id]) return [id, written(readPlace(kept[id]))];
       const other = readPlace(kept?.[id]);
       const runs = Math.max(at[id].runs, other.runs);
-      return [id, written({ ...at[id], runs, done: at[id].done || other.done })];
+      // The same lesson open in another tab too, the same time through: what was played in either has been.
+      const both = other.runs === at[id].runs && !!(other.did || at[id].did);
+      const screens = (at[id].screens ?? 0) | (both ? (other.screens ?? 0) : 0);
+      return [
+        id,
+        written({ ...at[id], ...(both && { did: true, screens }), runs, done: at[id].done || other.done }),
+      ];
     });
     localStorage.setItem(LESSON_KEY, JSON.stringify({ open, at: Object.fromEntries(all) }));
   } catch {

@@ -138,7 +138,11 @@ export function HearIt({ player, done }: StepProps) {
   // Asked and answered already: straight on, on the screen.
   const [none, setNone] = useState(own.without);
   const cable = midi.state === 'on';
-  const on = mic === 'on' || cable;
+  /** The cable is listened to, and nothing is at the end of it. */
+  const empty = cable && !midi.devices.length && mic !== 'on';
+  const on = mic === 'on' || (cable && !empty);
+  const refused = midi.state === 'denied';
+  const failed = refused || midi.state === 'error';
   /** Neither way to hear it is in this browser. */
   const deaf = !mics && !(cables && player.piano);
   useEffect(
@@ -169,15 +173,25 @@ export function HearIt({ player, done }: StepProps) {
           ? w('It heard ', 'Ouviu ', 'Ha oído ') + noteName(tone(last - 60))
           : none
             ? own.instead
-            : got
-              ? w('It has stopped listening', 'Deixou de ouvir', 'Ha dejado de oír')
-              : deaf
-                ? w('This browser cannot listen', 'Este browser não ouve', 'Este navegador no oye')
-                : on
-                  ? w('Now play any note', 'Agora toca uma nota', 'Ahora toca una nota')
-                  : player.piano
-                    ? w('Let it hear your piano', 'Deixa-a ouvir o teu piano', 'Que oiga tu piano')
-                    : w('Let it hear your guitar', 'Deixa-a ouvir a guitarra', 'Que oiga tu guitarra')
+            : empty
+              ? w('Plug in your keyboard', 'Liga o teu teclado', 'Conecta tu teclado')
+              : got
+                ? w('It has stopped listening', 'Deixou de ouvir', 'Ha dejado de oír')
+                : deaf
+                  ? w('This browser cannot listen', 'Este browser não ouve', 'Este navegador no oye')
+                  : on
+                    ? w('Now play any note', 'Agora toca uma nota', 'Ahora toca una nota')
+                    : refused
+                      ? w(
+                          'The cable was not allowed',
+                          'O cabo não foi permitido',
+                          'No se ha permitido el cable',
+                        )
+                      : failed
+                        ? w('The cable did not answer', 'O cabo não respondeu', 'El cable no ha respondido')
+                        : player.piano
+                          ? w('Let it hear your piano', 'Deixa-a ouvir o teu piano', 'Que oiga tu piano')
+                          : w('Let it hear your guitar', 'Deixa-a ouvir a guitarra', 'Que oiga tu guitarra')
       }
       copy={
         got && on
@@ -188,37 +202,45 @@ export function HearIt({ player, done }: StepProps) {
             )
           : none
             ? own.all
-            : got
-              ? w(
-                  'Turn it on again to go on with it.',
-                  'Liga outra vez para continuar.',
-                  'Actívalo otra vez para seguir.',
-                )
-              : deaf
+            : empty
+              ? w('No keyboard found yet.', 'Ainda sem teclado ligado.', 'Aún no hay teclado conectado.')
+              : got
                 ? w(
-                    'Play on the screen, or try another browser.',
-                    'Toca no ecrã, ou tenta com outro browser.',
-                    'Toca en pantalla, o prueba otro navegador.',
+                    'Turn it on again to go on with it.',
+                    'Liga outra vez para continuar.',
+                    'Actívalo otra vez para seguir.',
                   )
-                : on
-                  ? mic === 'on'
-                    ? w(
-                        'One at a time, and let each one ring.',
-                        'Uma de cada vez, e deixa-a soar.',
-                        'De una en una, y déjala sonar.',
-                      )
-                    : midi.devices.length
-                      ? midi.devices[0]
-                      : w(
-                          'No keyboard found yet.',
-                          'Ainda sem teclado ligado.',
-                          'Aún no hay teclado conectado.',
-                        )
-                  : w(
-                      'The sound never leaves this device.',
-                      'O som nunca sai deste aparelho.',
-                      'El sonido nunca sale de este aparato.',
+                : deaf
+                  ? w(
+                      'Play on the screen, or try another browser.',
+                      'Toca no ecrã, ou tenta com outro browser.',
+                      'Toca en pantalla, o prueba otro navegador.',
                     )
+                  : on
+                    ? mic === 'on'
+                      ? w(
+                          'One at a time, and let each one ring.',
+                          'Uma de cada vez, e deixa-a soar.',
+                          'De una en una, y déjala sonar.',
+                        )
+                      : midi.devices[0]
+                    : refused
+                      ? w(
+                          'Allow MIDI beside the address, then try again.',
+                          'Permite MIDI junto ao endereço e repete.',
+                          'Permite MIDI junto a la dirección y repite.',
+                        )
+                      : failed
+                        ? w(
+                            'Unplug it, plug it in, and try again.',
+                            'Desliga-o, volta a ligá-lo e repete.',
+                            'Desconéctalo, conéctalo y prueba otra vez.',
+                          )
+                        : w(
+                            'The sound never leaves this device.',
+                            'O som nunca sai deste aparelho.',
+                            'El sonido nunca sale de este aparato.',
+                          )
       }
       call={on && !got}
       stage={

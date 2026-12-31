@@ -82,6 +82,8 @@ export function sampled<W extends Which>(which: W) {
   };
   let chosen = USUAL_SOUND as Name;
   let playing: Choice | null = null;
+  /** How many times another sound has been asked for: only the last one asked for is taken. */
+  let asked = 0;
   const now = () => (playing ??= make(chosen));
   const instrument = () => now().instrument;
   return {
@@ -99,14 +101,15 @@ export function sampled<W extends Which>(which: W) {
     choose: async (name: Name): Promise<boolean> => {
       // What plays now, before the other name is noted.
       const { sound } = now();
+      const turn = ++asked;
       chosen = name;
       if (sound === sounds[name]) return true;
       const next = make(name);
       await next.load();
-      if (chosen !== name || !next.came()) {
+      if (turn !== asked || !next.came()) {
         next.instrument.retire();
         // Nothing else was asked for: the one that plays is the one chosen.
-        if (chosen === name) chosen = (Object.keys(sounds) as Name[]).find((n) => sounds[n] === now().sound)!;
+        if (turn === asked) chosen = (Object.keys(sounds) as Name[]).find((n) => sounds[n] === now().sound)!;
         return false;
       }
       now().instrument.retire();

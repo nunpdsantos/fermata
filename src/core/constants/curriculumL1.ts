@@ -667,7 +667,11 @@ const soundTrack: CurriculumUnit = {
           title: 'The Open Strings of the Guitar',
           explanation: 'On a guitar in the usual tuning, the six strings played open are named, from the thickest to the thinnest: E, A, D, G, B and E. The thickest and the thinnest strings are both E, two octaves apart.',
           tryThisQuery: 'E phrygian',
-          tryThisLabel: 'Hear the seven letters from E: E, F, G, A, B, C, D and E again',
+          tryThisLabel: 'Hear the six strings, from the thickest to the thinnest: E, A, D, G, B and E',
+          demo: demonstration('l1u34m2 c2', {
+            tempo: 80,
+            voices: [{ staff: 'bass', events: run('q', ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']) }],
+          }),
         },
         {
           title: 'The Next Letter Up',

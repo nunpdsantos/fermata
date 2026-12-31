@@ -991,7 +991,7 @@ dd {
   .pager,
   .last,
   .see,
-  .feedback {
+  .foot {
     display: none;
   }
   main.wrap {

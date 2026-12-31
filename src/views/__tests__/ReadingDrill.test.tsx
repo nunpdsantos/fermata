@@ -90,5 +90,5 @@ it('a reading near miss never claims the spelling was wrong', async () => {
   fireEvent.click(cell(1, 3)); // C3 instead of C4
   expect(screen.getByText(/the right note in another octave/)).toBeDefined();
   expect(screen.queryByText(/wrong spelling/)).toBeNull();
-  expect(useDrillStore.getState().activeSession?.feedback).toEqual({ itemId: second, correct: false, nearMiss: true });
+  expect(useDrillStore.getState().activeSession?.feedback).toEqual({ itemId: second, correct: false, nearMiss: true, picked: '1:3' });
 });

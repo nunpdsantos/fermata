@@ -324,11 +324,14 @@ export function soundingOf({ parts }: Duet): { at: number; n: number; until: num
   return [...all.values()].sort((a, b) => a.at - b.at || a.n - b.n);
 }
 
-/** A left hand that has to leave its bass while it still sounds, to reach what stands more than a tenth above it. */
-export function needsPedal(duet: Duet): boolean {
+/** The beats on which the left hand plays a bass it has to leave while it still sounds, to reach what stands more than a tenth above it. */
+export function pedalled(duet: Duet): readonly number[] {
   const left = soundingOf({ ...duet, parts: duet.parts.filter((p) => p.hand === 'left') });
-  return left.some((a) => left.some((b) => b.n - a.n > 16 && b.at < a.until && b.until > a.at));
+  return left
+    .filter((a) => left.some((b) => b.n - a.n > 16 && b.at < a.until && b.until > a.at))
+    .map((a) => a.at);
 }
+export const needsPedal = (duet: Duet) => pedalled(duet).length > 0;
 /** How it sounds from one beat to another, each hand as loud as said; `at` is the beat, for the first note of each. */
 export function heardFrom(
   { parts }: Duet,

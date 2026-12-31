@@ -960,7 +960,8 @@
     "useOffer": "Use these",
     "keepMine": "Keep mine",
     "target": "the progression {{chords}}",
-    "targetCapo": "a capo on fret {{fret}}"
+    "targetCapo": "a capo on fret {{fret}}",
+    "targetTuning": "{{name}} tuning"
   },
   "capo": {
     "setting": "Capo",

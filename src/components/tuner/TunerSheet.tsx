@@ -313,7 +313,9 @@ function ReadingView({ reading, playing, guitar, names, strings, still }: {
 
   // Screen readers hear the state once it has settled, never every frame.
   const [spoken, setSpoken] = useState('');
-  const said = reading && words ? `${heard} · ${words}` : '';
+  // The two E strings are told apart by their number, and what to do about it is said too.
+  const string = guitar && reading?.string != null ? t('tuner.string', { n: 6 - reading.string }) : null;
+  const said = reading && words ? [heard, string, words, advice].filter(Boolean).join(' · ') : '';
   useEffect(() => {
     const id = setTimeout(() => setSpoken(said), 700);
     return () => clearTimeout(id);

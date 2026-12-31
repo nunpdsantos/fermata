@@ -960,7 +960,8 @@
     "useOffer": "Usar estos",
     "keepMine": "Mantener los míos",
     "target": "la progresión {{chords}}",
-    "targetCapo": "un capo en el traste {{fret}}"
+    "targetCapo": "un capo en el traste {{fret}}",
+    "targetTuning": "la afinación {{name}}"
   },
   "capo": {
     "setting": "Capo",

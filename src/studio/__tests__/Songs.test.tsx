@@ -75,7 +75,7 @@ describe('the list', () => {
     useFront.setState({ known: ['hans', 'romance'], timed: ['hans', 'romance'] });
     render(<Songs />);
     expect(heading()).toBe('Pick a song');
-    expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
+    expect(screen.getByText(`2 of ${60 + hands.length} played`)).toBeTruthy();
     expect(rows().map((b) => b.querySelector('small')?.textContent ?? null)).toEqual([
       null,
       // The easiest of those that can be played whole.
@@ -93,7 +93,7 @@ describe('the list', () => {
     // Its notes at any pace are one thing: what is still to do is said, and it counts as played.
     act(() => useFront.setState({ timed: ['romance'] }));
     expect(rows()[0].querySelector('small')!.textContent).toBe('Now with the beat');
-    expect(screen.getByText(`2 / ${60 + hands.length}`)).toBeTruthy();
+    expect(screen.getByText(`2 of ${60 + hands.length} played`)).toBeTruthy();
     await click(/Hot Cross Buns/);
     expect(heading()).toBe('Read and play');
     expect(screen.getByText('Hot Cross Buns')).toBeTruthy();

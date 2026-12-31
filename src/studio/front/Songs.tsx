@@ -133,7 +133,13 @@ function List() {
           <section className="ft-controls">
             <div className="ft-context">
               <p className="ft-overline">{w('Songs', 'Canções', 'Canciones')}</p>
-              <span className="ft-tally">{`${played(all)} / ${all.length}`}</span>
+              <span className="ft-tally">
+                {w(
+                  `${played(all)} of ${all.length} played`,
+                  `${played(all)} de ${all.length} tocadas`,
+                  `${played(all)} de ${all.length} tocadas`,
+                )}
+              </span>
             </div>
             <h1 className="ft-question" tabIndex={-1}>
               {concertDue(shelf)

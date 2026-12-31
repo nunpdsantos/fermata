@@ -104,7 +104,18 @@ describe('opening the link', () => {
     expect(getCapoFret()).toBe(3);
     expect(useAppStore.getState().view).toBe('explore');
     expect(useAppStore.getState().selectedKey).toEqual({ natural: 'G', accidental: '' });
-    expect(getProgressionRequest()).toEqual({ chords: ['G', 'D', 'Em', 'C'], bpm: 96 });
+    expect(getProgressionRequest()).toEqual({ chords: ['G', 'D', 'Em', 'C'], bpm: 96, back: expect.any(Function) });
+  });
+
+  it('the tuning goes along with the chords, and comes back with whoever keeps their own', () => {
+    useAppStore.setState({ view: 'explore', instrument: 'guitar', guitarTuningId: 'standard' });
+    applyShareTarget(link('?key=D&scale=major&inst=guitar&prog=D/F%23,G,A&tuning=drop-d'));
+    expect(useAppStore.getState().guitarTuningId).toBe('drop-d');
+    getProgressionRequest()!.back!();
+    expect(useAppStore.getState().guitarTuningId).toBe('standard');
+    // One this app does not have, or without chords to play in it, is not read.
+    expect(link('?prog=G,D&tuning=banjo').tuning).toBeUndefined();
+    expect(link('?key=D&tuning=drop-d').tuning).toBeUndefined();
   });
   it('the toast while work is in progress names the progression and the capo', () => {
     expect(describeShareTarget(link('?prog=G,F%23m&capo=2'))).toBe('the progression G F♯m, a capo on fret 2');

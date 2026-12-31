@@ -97,7 +97,7 @@ describe('every demonstration in the lessons', () => {
     expect(DEMOS.map(([w]) => w)).toEqual([
       'l1u1m2 c1',
       'l1u3m2 c0', 'l1u3m2 c1', 'l1u3m2 c2', 'l1u3m2t1 ‘key of G’', 'l1u3m2t2 ‘key of D’', 'l1u3m2t3 ‘key of F’',
-      'l1u3m3 c1', 'l1u3m3 c2',
+      'l1u3m3 c1', 'l1u3m3 c2', 'l1u34m2 c2',
       'l2u4m1 c0', 'l2u4m1 c1', 'l2u4m1 c2', 'l2u4m1t2 ‘Ab major scale’', 'l2u4m1t3 ‘E major scale’',
       'l2u5m1 c1',
       'l2u5m2 c2',

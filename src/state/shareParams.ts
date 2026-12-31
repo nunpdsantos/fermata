@@ -36,6 +36,9 @@
  *          `2`; read only beside `prog`. Absent (every link made before): the
  *          panel keeps the length it has.
  *   capo   (wave 2) the guitar capo, a whole number 0–9 (setCapoFret).
+ *   tuning (31 December 2026) the guitar tuning, an id of `GUITAR_TUNINGS`
+ *          (`drop-d`); read only beside `prog`. Absent (every link made
+ *          before, and standard tuning): the neck stays as it is tuned.
  *   inv    (audit A6, 2026-11-18) the chord's inversion: a whole number from
  *          1 to the chord's number of notes − 1 (`chord=C&inv=1` = C major
  *          with E in the bass); read only beside a valid `chord`. Absent (every
@@ -56,7 +59,7 @@
  */
 import { LANG_PARAM } from '../i18n/language.ts';
 
-export const SHARE_PARAM_KEYS = ['key', 'scale', 'chord', 'inst', 'lesson', 'prog', 'bpm', 'beats', 'capo', 'inv', 'part'] as const;
+export const SHARE_PARAM_KEYS = ['key', 'scale', 'chord', 'inst', 'lesson', 'prog', 'bpm', 'beats', 'capo', 'tuning', 'inv', 'part'] as const;
 
 export type ShareParamKey = (typeof SHARE_PARAM_KEYS)[number];
 
@@ -140,6 +143,8 @@ export interface ShareLinkValues {
   /** Beats to a chord (only with `prog`). */
   beats?: string;
   capo?: string;
+  /** The guitar's tuning, unless it is the usual one (only with `prog`). */
+  tuning?: string;
   /** The chord's inversion, 1 … notes − 1 (only with `chord`). */
   inv?: string;
   /** The part of the lesson (only with `lesson`). */

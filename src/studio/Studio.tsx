@@ -77,6 +77,10 @@ import { useWords } from './words';
 /** From a minor second to an octave, in half steps. */
 const DISTANCES = Array.from({ length: 12 }, (_, i) => i + 1);
 
+/** The same notes from the same one, in whichever octave. */
+const soundOf = (notes: readonly PitchedNote[]) =>
+  notes.length ? [pc(notes[0]), ...new Set(notes.map(pc).sort((a, b) => a - b))].join() : '';
+
 export default function Studio() {
   const { topic, path, panel, variant, symbol, single, interval, index } = useStudio();
   const words = useWords();
@@ -216,6 +220,15 @@ export default function Studio() {
       if (s && s !== symbol) setStudio({ symbol: s });
     }
   }, [selected, actual, chords, symbol]);
+  /** What sounds, as `soundOf` names it. */
+  const sounds = useRef('');
+  // Another scale, distance or chord was chosen while the one before was still being played, note by note.
+  const shownNow = soundOf(grip.notes);
+  useEffect(() => {
+    if (!notes && !sequence && (playing === 'line' || playing === 'down') && sounds.current !== shownNow)
+      stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when what is shown changes
+  }, [shownNow]);
   useEffect(() => {
     if (!free) return;
     const timeout = setTimeout(() => played(null), 1300);
@@ -233,6 +246,7 @@ export default function Studio() {
   }
   function play(g: Voicing, kind = 'chord') {
     stop();
+    sounds.current = soundOf(g.notes);
     const line = kind === 'line' || kind === 'down' || !!g.broken;
     const pitches = kind === 'down' ? [...g.notes].reverse() : g.notes;
     if (!pitches.length) return;

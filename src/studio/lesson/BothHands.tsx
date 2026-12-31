@@ -22,6 +22,7 @@ import {
   type HandRead,
   type Hand,
   type Tap,
+  pedalled,
 } from './duet';
 import { placed, withOpens } from './highLow';
 import type { Look } from './layOut';
@@ -417,6 +418,11 @@ export function ReadHands({
     else player.stop();
     if (found + 1 === moments.length) done();
   }
+  /** A new bass on a held pedal: the one before would sound on under it. */
+  const pedal = useMemo(
+    () => (player.piano && hands.includes('left') ? pedalled(whole).slice(1) : []),
+    [player.piano, hands, whole],
+  );
   const near =
     wrong === null || !left.length
       ? undefined
@@ -458,7 +464,16 @@ export function ReadHands({
           ? wonCopy
           : wrong !== null && near !== undefined
             ? say(wrong - place.low, near)
-            : (help.copy ?? (found ? (found <= TIP && tip) || name : copy))
+            : (help.copy ??
+              (moment && pedal.includes(moment.at)
+                ? w(
+                    'New bass: pedal up, then down again.',
+                    'Baixo novo: solta o pedal e volta a pisar.',
+                    'Bajo nuevo: suelta el pedal y písalo otra vez.',
+                  )
+                : found
+                  ? (found <= TIP && tip) || name
+                  : copy))
       }
       call={!finished}
       stage={

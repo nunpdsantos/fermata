@@ -654,7 +654,9 @@
 }
 .ft-front .ft-song button {
   min-height: 56px;
-  font-size: max(23px, 1.4375rem);
+  /* Four in a row: enlarged text grows as far as “Em” has room. */
+  padding-inline: 2px;
+  font-size: clamp(23px, 1.4375rem, 9vw);
 }
 .ft-front .ft-song button[data-call] {
   background: color-mix(in srgb, var(--ft-green) 13%, var(--bg));

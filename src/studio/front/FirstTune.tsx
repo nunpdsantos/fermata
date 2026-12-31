@@ -65,6 +65,7 @@ export default function FirstTune() {
           corner={
             found ? <span className="ft-tally">{`${found} / ${tune.length}`}</span> : again ? undefined : null
           }
+          far={found ? `${found} / ${tune.length}` : undefined}
           verdict={finished ? 'right' : miss !== null ? 'wrong' : undefined}
           title={
             finished

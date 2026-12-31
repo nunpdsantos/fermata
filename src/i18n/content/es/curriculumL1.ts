@@ -626,7 +626,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: 'Las cuerdas al aire de la guitarra',
           explanation: 'En una guitarra con la afinación habitual, las seis cuerdas tocadas al aire se llaman, de la más gruesa a la más fina: E, A, D, G, B y E. La más gruesa y la más fina son las dos E, a dos octavas de distancia.',
-          tryThisLabel: 'Escucha las siete letras desde E: E, F, G, A, B, C, D y otra vez E',
+          tryThisLabel: 'Escucha las seis cuerdas, de la más gruesa a la más fina: E, A, D, G, B y E',
         },
         {
           title: 'La letra siguiente',

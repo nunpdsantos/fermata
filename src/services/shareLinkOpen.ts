@@ -34,6 +34,7 @@ import { getModuleTitle, loadModuleIndex } from '../data/moduleIndexI18n.ts';
 import { parseShareLink, isEmptyTarget, type ShareTarget } from './shareLinkParse.ts';
 import type { RawShareParams } from '../state/shareParams.ts';
 import { setCapoFret } from '../state/capo.ts';
+import { getTuningById } from '../core/constants/guitarTunings.ts';
 import { requestProgression } from '../state/progressionRequest.ts';
 import { selectChordAsWritten, inversionOfBass } from '../utils/chordSelection.ts';
 import { showInExplore } from '../studio/session.ts';
@@ -68,11 +69,13 @@ export function applyShareTarget(target: ShareTarget): void {
     const now = useAppStore.getState();
     if (target.inst) now.setInstrument(s.instrument);
     if (target.capo !== undefined) setCapoFret(s.capoFret);
+    if (target.tuning) now.setGuitarTuningId(s.guitarTuningId);
     if (target.scale) useAppStore.getState().setScale(s.selectedScale);
     if (target.key) useAppStore.getState().setKey(s.selectedKey);
   };
   if (target.inst && target.inst !== s.instrument) s.setInstrument(target.inst);
   if (target.capo !== undefined) setCapoFret(target.capo);
+  if (target.tuning) s.setGuitarTuningId(target.tuning);
   if (target.lesson) {
     useAppStore.getState().openLearnTarget(target.lesson);
     return;
@@ -116,6 +119,7 @@ export function describeShareTarget(target: ShareTarget): string {
   }
   if (target.prog) parts.push(t('progression.target', { chords: target.prog.map((c) => withGlyphs(c)).join(' ') }));
   if (target.capo !== undefined && target.capo > 0) parts.push(t('progression.targetCapo', { fret: target.capo }));
+  if (target.tuning) parts.push(t('progression.targetTuning', { name: getTuningById(target.tuning).name }));
   if (target.inst) parts.push(t(parts.length ? `share.target.${target.inst}` : `share.target.${target.inst}Alone`));
   return parts.join(', ');
 }
