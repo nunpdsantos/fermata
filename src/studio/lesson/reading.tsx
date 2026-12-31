@@ -42,6 +42,7 @@ import {
   type Sound,
   type Tune,
 } from './staff';
+import { useStay } from './stay';
 import { ARROW } from './useHunt';
 import { useNames } from './useNames';
 import { useNearly } from './useNearly';
@@ -410,12 +411,16 @@ export function ReadLine({
   const help = useHelp(octave, { notes, clef, turns });
   const mark = useContext(Bookmark);
   const slipped = useContext(Slips);
-  const [found, setFound] = useState(lines.length > 1 ? mark.from : 0);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean; elsewhere?: boolean } | null>(null);
   /** Where the notes to play stand in the line, rests left out, and what is tied to the note before. */
   const spots = notes.flatMap((n, i) => (n === null || ties?.includes(i) ? [] : [i]));
   const tune = spots.map((i) => octave.at(notes[i]!));
+  const [found, setFound] = useStay(
+    'line ' + JSON.stringify([notes, beats]),
+    lines.length > 1 ? mark.from : 0,
+    tune.length,
+  );
   const finished = found === tune.length;
   /** The note to play, as the line counts them; past its end once all are played. */
   const next = finished ? notes.length : spots[found];

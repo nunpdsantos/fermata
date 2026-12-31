@@ -1,0 +1,110 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../core/services/audio', async (original) => ({
+  ...(await original<typeof import('../../core/services/audio')>()),
+  resumeAudio: () => Promise.resolve(),
+  playTimedNotes: () => undefined,
+}));
+const KEY = 'fermatina.studio.line.v1';
+class Still {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+/** The page thrown away and loaded again: nothing is told to leave first, as `cleanup` would. */
+async function reload() {
+  const kept = sessionStorage.getItem(KEY);
+  cleanup();
+  if (kept) sessionStorage.setItem(KEY, kept);
+  vi.resetModules();
+  (await import('../session')).setStudio({ welcome: true });
+  return {
+    front: await import('../front/front'),
+    Songs: (await import('../front/Songs')).default,
+    Lead: (await import('../lesson/LeadLesson')).default,
+    place: await import('../lesson/place'),
+  };
+}
+const key = (midi: number) =>
+  act(
+    async () =>
+      void fireEvent.click(document.querySelector(`.ft-board [data-midi="${midi}"]`)!, { detail: 0 }),
+  );
+
+beforeEach(() => {
+  vi.stubGlobal('ResizeObserver', Still);
+  localStorage.clear();
+  sessionStorage.clear();
+});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  sessionStorage.clear();
+  vi.resetModules();
+});
+
+describe('a line half played, when the page is loaded again', () => {
+  it('goes on from the same note of a song', async () => {
+    let app = await reload();
+    act(() => app.front.showSong('joy'));
+    render(<app.Songs />);
+    for (const n of [64, 64, 65]) await key(n);
+    expect(screen.getByText(/ 3 \/ 30/)).toBeTruthy();
+
+    app = await reload();
+    act(() => app.front.showSong('joy'));
+    render(<app.Songs />);
+    expect(screen.getByText(/ 3 \/ 30/)).toBeTruthy();
+    await key(67);
+    expect(screen.getByText(/ 4 \/ 30/)).toBeTruthy();
+  });
+  it('begins again when it was left with a button, or when what is kept makes no sense', async () => {
+    let app = await reload();
+    act(() => app.front.showSong('joy'));
+    render(<app.Songs />);
+    for (const n of [64, 64, 65]) await key(n);
+    const [[line]] = Object.entries(JSON.parse(sessionStorage.getItem(KEY)!));
+    cleanup();
+    expect(sessionStorage.getItem(KEY)).toBe('{}');
+    for (const no of [30, 31, -1, 1.5, '3', null]) {
+      sessionStorage.setItem(KEY, JSON.stringify({ [line]: no }));
+      app = await reload();
+      act(() => app.front.showSong('joy'));
+      render(<app.Songs />);
+      expect(screen.getByText(/ 0 \/ 30/)).toBeTruthy();
+    }
+    for (const no of ['[]', 'null', '{']) {
+      sessionStorage.setItem(KEY, no);
+      app = await reload();
+      act(() => app.front.showSong('joy'));
+      render(<app.Songs />);
+      expect(screen.getByText(/ 0 \/ 30/)).toBeTruthy();
+    }
+  });
+  it('goes on with a scale half built', async () => {
+    let app = await reload();
+    act(() => app.place.openLesson('lead'));
+    render(<app.Lead />);
+    for (const n of [59, 60, 62]) await key(n);
+    expect(screen.getByText(/ 3 \/ 7/)).toBeTruthy();
+    app = await reload();
+    act(() => app.place.openLesson('lead'));
+    render(<app.Lead />);
+    expect(screen.getByText(/ 3 \/ 7/)).toBeTruthy();
+  });
+});
+
+describe('a song on paper', () => {
+  it('has all its lines, whichever is on the screen, and only while it prints', async () => {
+    const app = await reload();
+    act(() => app.front.showSong('star'));
+    render(<app.Songs />);
+    expect(document.querySelector('.ft-onpaper')).toBeNull();
+    act(() => void dispatchEvent(new Event('beforeprint')));
+    expect(document.querySelectorAll('.ft-onpaper .ft-paper')).toHaveLength(3);
+    expect(document.querySelector('.ft-onpaper h1')!.textContent).toContain('Twinkle');
+    act(() => void dispatchEvent(new Event('afterprint')));
+    expect(document.querySelector('.ft-onpaper')).toBeNull();
+  });
+});

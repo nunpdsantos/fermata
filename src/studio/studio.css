@@ -1564,4 +1564,20 @@ html[data-metro-room] .ft-frame {
   .ft-frame :is(.ft-paper, .ft-board, .ft-staff, .ft-choices) {
     break-inside: avoid;
   }
+  /* A song prints as music, all its lines under its name, whatever of it is on the screen (front/OnPaper.tsx). */
+  .ft-frame:has(> .ft-onpaper) > .ft-scroll {
+    display: none;
+  }
+  .ft-onpaper .ft-whole {
+    background: none;
+  }
+  .ft-onpaper h1 {
+    margin-bottom: 14px;
+    font-size: 24px;
+  }
+}
+@media screen {
+  .ft-onpaper {
+    display: none;
+  }
 }

@@ -16,6 +16,7 @@ import { lineAt, type Piece } from './duets';
 import { isWide } from './hard';
 import { LinePick } from './LinePick';
 import { opensInTime, isToday, performed, songAt, songPlayed, songToday, useFront } from './front';
+import { OnPaper } from './OnPaper';
 import { PART } from './opening';
 import { useConcert } from './useConcert';
 import { useShown } from './useShown';
@@ -230,6 +231,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
         ready={done}
       />
       <Voice player={player} />
+      <OnPaper title={title} duets={piece.lines} eight={!player.piano} />
     </div>
   );
 }

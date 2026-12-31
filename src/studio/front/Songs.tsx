@@ -11,6 +11,7 @@ import { beside } from '../lesson/sounds';
 import { PACES } from '../lesson/staff';
 import { useChords } from '../lesson/useChords';
 import { usePhrases } from '../lesson/usePhrases';
+import { useEight } from '../lesson/useOctave';
 import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
 import type { Grade } from '../practice/skills';
@@ -34,6 +35,7 @@ import {
 import { GradeRow } from './Grades';
 import { PART } from './opening';
 import { SONGS, whole, type Song } from './tunes';
+import { OnPaper } from './OnPaper';
 import { PieceForTwo } from './PieceForTwo';
 import { useConcert } from './useConcert';
 import { useShown } from './useShown';
@@ -181,6 +183,7 @@ function Whole({ song }: { song: Song }) {
   const say = usePhrases();
   const player = usePlayer();
   const { home, signature, octave } = useChords(player);
+  const eight = useEight(player);
   // A rhythm of notes shorter than the learner has met is written once the lesson on them has been done.
   const quick = useLesson((s) => !!s.at.gallop.done);
   const loose = !!song.loose && !quick;
@@ -207,8 +210,10 @@ function Whole({ song }: { song: Song }) {
   const next = concert?.next ?? onwards;
   useNewcomerSolfege();
   const played = part === null ? song : lineOf(song, part);
-  const plain = whole(played);
-  const tune = song.band ? { ...moved(plain, home), signature } : plain;
+  /** In the instrument's own key, where a band plays along. */
+  const inKey = (plain: ReturnType<typeof whole>) =>
+    song.band ? { ...moved(plain, home), signature } : plain;
+  const tune = inKey(whole(played));
   const { beats, ...written } = tune;
   const { slow = 1 } = song;
   const props: StepProps = {
@@ -330,6 +335,7 @@ function Whole({ song }: { song: Song }) {
         ready={done}
       />
       <Voice player={player} />
+      <OnPaper title={name} tunes={song.lines.map((_, i) => inKey(whole(lineOf(song, i))))} eight={eight} />
     </div>
   );
 }

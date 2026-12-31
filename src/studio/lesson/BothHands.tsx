@@ -31,6 +31,7 @@ import { later } from './chords';
 import { Sheet } from './Sheet';
 import { spelled } from './spelling';
 import { PACES } from './staff';
+import { useStay } from './stay';
 import { keyAt, stringsFor } from './strings';
 import { useHandNames } from './useHandNames';
 import { useHelp } from './useHelp';
@@ -359,7 +360,11 @@ export function ReadHands({
   const mark = useContext(Bookmark);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((s, l) => s + lengthOf(l.parts[0].events), 0));
   // Left half-way, it goes on from the line it was left in.
-  const [found, setFound] = useState(() => (mark.from < moments.length ? mark.from : 0));
+  const [found, setFound] = useStay(
+    'hands ' + JSON.stringify([hands, moments.map((m) => [m.at, m.notes])]),
+    mark.from < moments.length ? mark.from : 0,
+    moments.length,
+  );
   /** Of the moment to play now, what has been pressed already. */
   const [got, setGot] = useState<readonly number[]>([]);
   const [misses, setMisses] = useState(0);

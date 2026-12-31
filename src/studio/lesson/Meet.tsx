@@ -7,6 +7,7 @@ import { Score } from './Score';
 import { write } from './spelling';
 import { useNames } from './useNames';
 import { useSlip } from './useSlip';
+import { useStay } from './stay';
 import { useEight, useOctave } from './useOctave';
 
 interface Props extends StepProps {
@@ -45,7 +46,7 @@ export function Meet({
   const eight = useEight(player);
   const name = useNames(flats);
   const say = useSlip(flats);
-  const [found, setFound] = useState(0);
+  const [found, setFound] = useStay('meet ' + notes.join(), 0, notes.length);
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean } | null>(null);
   const finished = found === notes.length;

@@ -6,6 +6,7 @@ import { Score } from './Score';
 import { write } from './spelling';
 import { useNames } from './useNames';
 import { useSlip } from './useSlip';
+import { useStay } from './stay';
 import { useEight, useOctave } from './useOctave';
 
 export interface Reaching {
@@ -60,7 +61,11 @@ export function Reach({
   const eight = useEight(player);
   const name = useNames(flats);
   const say = useSlip(flats);
-  const [found, setFound] = useState(0);
+  const [found, setFound] = useStay(
+    'reach ' + JSON.stringify(asks.map((a) => [a.from, a.to])),
+    0,
+    asks.length,
+  );
   const [misses, setMisses] = useState(0);
   const [last, setLast] = useState<{ n: number; ok: boolean; step?: number } | null>(null);
   const finished = found === asks.length;
