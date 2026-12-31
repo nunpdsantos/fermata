@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { openTuner } from '../../components/tuner/tunerRequest';
 import { useAppStore } from '../../state/store';
 import { requestMetronome } from '../../state/metronomeRequest';
@@ -5,6 +6,7 @@ import { openSubject } from '../actions';
 import { openExplore, setStudio, subjects, type Subject } from '../session';
 import { leaveExplore } from '../ways';
 import { useWords } from '../words';
+import { useSpot } from './useSpot';
 import './front.css';
 
 /**
@@ -14,12 +16,30 @@ import './front.css';
  */
 export default function Everything() {
   const { w, t, labels } = useWords();
+  const frame = useRef<HTMLDivElement>(null);
+  useSpot('explore', frame);
   const about: Record<Subject, string> = {
-    notes: w('Find any note and its name', 'Encontrar uma nota e o seu nome', 'Encontrar una nota y su nombre'),
-    intervals: w('How far apart two notes are', 'A distância entre duas notas', 'La distancia entre dos notas'),
+    notes: w(
+      'Find any note and its name',
+      'Encontrar uma nota e o seu nome',
+      'Encontrar una nota y su nombre',
+    ),
+    intervals: w(
+      'How far apart two notes are',
+      'A distância entre duas notas',
+      'La distancia entre dos notas',
+    ),
     chords: w('Notes heard together', 'Notas ouvidas ao mesmo tempo', 'Notas que suenan a la vez'),
-    scales: w('Notes in order, step by step', 'Notas por ordem, passo a passo', 'Notas en orden, paso a paso'),
-    keys: w('Notes and chords that belong together', 'Notas e acordes da mesma família', 'Notas y acordes de la misma familia'),
+    scales: w(
+      'Notes in order, step by step',
+      'Notas por ordem, passo a passo',
+      'Notas en orden, paso a paso',
+    ),
+    keys: w(
+      'Notes and chords that belong together',
+      'Notas e acordes da mesma família',
+      'Notas y acordes de la misma familia',
+    ),
     progressions: w('Chords one after another', 'Acordes uns a seguir aos outros', 'Acordes uno tras otro'),
   };
   const { setView } = useAppStore.getState();
@@ -77,7 +97,7 @@ export default function Everything() {
     ],
   ];
   return (
-    <div className="ft-frame ft-lesson ft-front" data-step="explore">
+    <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="explore">
       <div className="ft-scroll">
         <div className="ft-page">
           <h1 className="ft-question" tabIndex={-1}>

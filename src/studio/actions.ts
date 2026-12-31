@@ -107,22 +107,6 @@ export function receiveSelection() {
       cancelScheduledAudio();
       setStudio({ range: null, variant: 0 });
     }
-    if (s.quickSearchOpen || prev.quickSearchOpen) {
-      if (s.selectedChord && s.selectedChord !== prev.selectedChord) {
-        const symbol = symbolFor(interpret(s.selectedChord, s.chordInversion).actual);
-        setStudio({
-          topic: 'chords',
-          path: 'explore',
-          panel: null,
-          range: null,
-          variant: 0,
-          tools: true,
-          ...(symbol ? { symbol } : {}),
-        });
-      } else if (s.selectedKey !== prev.selectedKey || s.selectedScale !== prev.selectedScale) {
-        setStudio({ topic: 'scales', path: 'explore', panel: null, range: null, tools: true });
-      }
-    }
     if (
       s.selectedChord &&
       (s.selectedChord !== prev.selectedChord || s.chordInversion !== prev.chordInversion) &&

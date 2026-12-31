@@ -47,7 +47,7 @@ import {
   type RunSnapshot,
   type SavedCheck,
 } from '../../state/learnSessionStore';
-import { useWorkKeeper } from '../../state/appHistory';
+import { placeToOpen, useWorkKeeper } from '../../state/appHistory';
 import { learnPlace } from '../../views/learnPlaces';
 import { getModuleTitle, loadModuleIndex } from '../../data/moduleIndexI18n';
 
@@ -200,6 +200,9 @@ interface ModuleViewProps {
 
 export type RunChange = 'user' | 'back' | 'fix';
 
+/** The lesson read last, the explanations open in it and the line one was at, for as long as the page is open. */
+let leftAt: { id: string; reading: ReadonlySet<number>; at: { id: string; share: number } | null } | null = null;
+
 export function ModuleView({
   module,
   unit,
@@ -261,7 +264,8 @@ export function ModuleView({
   const contentLang = exercises.find((ex) => ex.contentLang)?.contentLang ?? lang;
   const rootRef = useRef<HTMLDivElement>(null);
   /** The explanations open in full: each by its own "Read more", or by the check's Re-read. */
-  const [reading, setReading] = useState<ReadonlySet<number>>(() => new Set());
+  const [comeBack] = useState(() => (placeToOpen('learn') !== undefined && leftAt?.id === module.id ? leftAt : null));
+  const [reading, setReading] = useState<ReadonlySet<number>>(() => comeBack?.reading ?? new Set());
   const read = (i: number) => setReading((was) => {
     const now = new Set(was);
     if (!now.delete(i)) now.add(i);
@@ -455,6 +459,10 @@ export function ModuleView({
   // The lesson's words in another language, while it is open: the same place in
   // the same section, whatever the new text's length (Codex F42).
   const readingAt = useRef<{ id: string; share: number } | null>(null);
+  // Left for an example in Explore or a question, it is read on from the same line, with the same explanations open.
+  useEffect(() => () => {
+    leftAt = { id: module.id, reading, at: readingAt.current };
+  }, [module.id, reading]);
   const wordsIn = useRef(module);
   useLayoutEffect(() => {
     const other = wordsIn.current !== module && wordsIn.current.id === module.id;
@@ -496,13 +504,19 @@ export function ModuleView({
   }, [currentSection, mode, saveSection]);
 
   // Open at a section (restored position, or "Re-read ›" from a review).
-  const pendingScroll = useRef<string | null>(part ? linkedTo?.scroll ?? null : initialSection);
+  const pendingScroll = useRef<string | null>(part ? linkedTo?.scroll ?? null : initialSection ?? comeBack?.at?.id ?? null);
   useLayoutEffect(() => {
     if (mode !== 'lesson' || !pendingScroll.current) return;
     const id = pendingScroll.current;
     pendingScroll.current = null;
-    requestAnimationFrame(() => scrollTo(id, false));
-  }, [mode, scrollTo]);
+    requestAnimationFrame(() => {
+      const at = comeBack?.at;
+      const scroller = scrollerOf(rootRef.current);
+      const box = at && rootRef.current?.querySelector<HTMLElement>(`[data-section="${at.id}"]`)?.getBoundingClientRect();
+      if (scroller && box) scroller.scrollTop += box.top + at.share * box.height - scroller.getBoundingClientRect().top;
+      else scrollTo(id, false);
+    });
+  }, [mode, scrollTo, comeBack]);
 
   const jump = useCallback((id: string) => {
     setCurrentSection(id);

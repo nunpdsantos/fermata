@@ -14,6 +14,7 @@ import { FEELS } from '../lesson/pulse';
 import { momentsOf, pressesOf, wholeOf, type Duet, type Hand } from '../lesson/duet';
 import { unplayed, useLesson } from '../lesson/place';
 import { PACES } from '../lesson/staff';
+import { forget } from '../lesson/stay';
 import { all, click, copy, heading, performTwo, press, reset } from './helpers/lessonDriver';
 
 reset();
@@ -235,10 +236,12 @@ describe('a piece for two hands', () => {
     for (const { notes } of left.slice(0, first + 2)) await press(...notes.map((n) => n + 60));
     await click('Back');
     expect(useFront.getState().places['hands-star']).toBeUndefined();
+    // Back there, it goes on from that line.
     await act(async () => all('.ft-foot button').at(-1)!.click());
-    for (const { notes } of left.slice(0, first + 2)) await press(...notes.map((n) => n + 60));
     expect(useFront.getState().places['hands-star']).toEqual({ step: 1, note: first });
+    for (const { notes } of left.slice(first, first + 2)) await press(...notes.map((n) => n + 60));
     cleanup();
+    forget();
     open('hands-star');
     expect(document.querySelector('.ft-overline')!.textContent!.replace(/\s/g, ' ')).toBe(
       `Left hand · ${first} / ${left.length}`,

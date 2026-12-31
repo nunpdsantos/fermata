@@ -5,6 +5,7 @@ import { lost } from '../../state/lost';
 import { useAppStore } from '../../state/store';
 import { FRONT_KEY, readSongs, readSteps } from '../courseSave';
 import { closeLesson, followLessons, openLesson, partOf, useLesson } from '../lesson/place';
+import { forget } from '../lesson/stay';
 import { setStudio, showPath, useStudio } from '../session';
 import {
   GRADES,
@@ -27,12 +28,14 @@ import {
   placeIn,
   lessonsIn,
   practiceNow,
+  rhythmOf,
   savedLevel,
   type Lesson,
   type SongId,
 } from './course';
 import { OWN, SONG_LENGTH } from './band';
 import { ODE } from './ode';
+import { leaveSpot } from './useSpot';
 import {
   dayOf,
   kept as keptNow,
@@ -60,6 +63,8 @@ interface Front {
   past: boolean;
   /** The first tune is on screen, whether it is the first time or not. */
   tune: boolean;
+  /** It has just been played to its end, and is still there, whatever was opened over it. */
+  ended: boolean;
   /** The level the learner is in, counted from nought. */
   level: number;
   /** The one they are in: another may be on screen to be looked at, and is not kept. */
@@ -70,8 +75,12 @@ interface Front {
   song: SongId | 'list' | null;
   /** The grade whose songs are listed, while they are: the learner's own, until another is asked for or a song of it opened. */
   shelf: Grade | null;
+  /** The song the list was come back to from. */
+  from: SongId | null;
   /** The map of the whole course is on screen, or under what was opened from there. */
   course: boolean;
+  /** The lesson whose note was touched there, by its place in the course: it stays chosen, also when it was opened and left again. */
+  touched: number | null;
   /** The lessons by name, the same way. */
   names: boolean;
   /** The steps of a skill, the same way; and the one being practised. */
@@ -161,7 +170,10 @@ function initial(): Front {
     last: null,
     song: null,
     shelf: null,
+    from: null,
+    ended: false,
     course: false,
+    touched: null,
     names: false,
     skill: null,
     practice: null,
@@ -390,7 +402,7 @@ export const finishTune = () => {
     useFront.setState({ filled: 'tune' });
     tick('lesson', 'tune');
   }
-  keep({ played: true, past: true });
+  keep({ played: true, past: true, ended: true });
 };
 export const showLevel = (level: number) => keep({ level });
 /**
@@ -426,16 +438,34 @@ export const startAt = (grade: Grade, first?: Lesson['open']) => {
   // What they asked for is what they get: straight into it.
   begin({ open: first });
 };
-export const showTune = (tune: boolean) => useFront.setState({ tune });
-export const showSong = (song: Front['song']) =>
-  useFront.setState({ song, ...(song !== 'list' && { shelf: song && gradeOf(song) }) });
+export const showTune = (tune: boolean) => useFront.setState({ tune, ended: false });
+export const showSong = (song: Front['song']) => {
+  const was = useFront.getState().song;
+  if (song !== was) forget();
+  useFront.setState({
+    song,
+    // Back in the list, the song that was open is in sight.
+    from: song === 'list' && was !== 'list' ? was : null,
+    ...(song !== 'list' && { shelf: song && gradeOf(song) }),
+  });
+};
 export const showShelf = (shelf: Grade) => useFront.setState({ shelf });
-export const showCourse = (course: boolean) => useFront.setState({ course });
-export const showNames = (names: boolean) => useFront.setState({ names });
+export const showCourse = (course: boolean) => useFront.setState({ course, touched: null });
+export const touchLesson = (touched: number) => useFront.setState({ touched });
+export const showNames = (names: boolean) => {
+  leaveSpot('names');
+  useFront.setState({ names });
+};
 export const showSkill = (skill: SkillId | null) => useFront.setState({ skill });
 export const showDrills = (drills: boolean) => useFront.setState({ drills });
-export const openPractice = (practice: PracticeId) => useFront.setState({ practice });
-export const closePractice = () => useFront.setState({ practice: null });
+export const openPractice = (practice: PracticeId) => {
+  if (useFront.getState().practice !== practice) forget();
+  useFront.setState({ practice });
+};
+export const closePractice = () => {
+  forget();
+  useFront.setState({ practice: null });
+};
 /** Every screen of it was gone past. */
 export const passPractice = (id: PracticeId) => {
   const { passed } = useFront.getState();
@@ -515,6 +545,7 @@ const HOME = {
   song: null,
   shelf: null,
   course: false,
+  touched: null,
   names: false,
   skill: null,
   practice: null,
@@ -544,7 +575,11 @@ function onwards() {
 useLesson.subscribe((s, was) => {
   // Most of it played, a lesson is done as it closes; all of it, before that.
   const now = s.open ?? was.open;
-  if (now && now !== 'key' && s.at[now].done && !was.at[now].done) tick('lesson', now);
+  if (now && s.at[now].done && !was.at[now].done) {
+    if (now !== 'key') tick('lesson', now);
+    // The one chosen on the map has been played: it points to the next again.
+    useFront.setState({ touched: null });
+  }
   arrive();
   const id = was.open;
   if (!id || s.open) return;
@@ -627,7 +662,12 @@ export const songToday = (id: SongId) => tick('song', id);
 /** Played whole at one's own pace: what is still to come of it is the beat. */
 export const beatIsNext = (id: SongId) => {
   const { known, timed } = useFront.getState();
-  return known.includes(id) && !timed.includes(id);
+  const first = rhythmOf(id);
+  return (
+    known.includes(id) &&
+    !timed.includes(id) &&
+    (!first || first === 'tune' || useLesson.getState().at[first].done)
+  );
 };
 export const songPlayed = (id: SongId, beat = true, slips = 0) => {
   const { known, timed, when } = useFront.getState();

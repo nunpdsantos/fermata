@@ -180,6 +180,7 @@ export default function StudioView() {
   const tools = useStudio((s) => s.tools);
   const free = useStudio((s) => s.free);
   const kept = useStudio((s) => s.kept);
+  const visit = useStudio((s) => s.visit);
   const away = useStudio((s) => s.away);
   const map = useStudio((s) => s.map);
   useEffect(() => receiveSelection(), []);
@@ -206,7 +207,7 @@ export default function StudioView() {
   // From Explore to what was on before it, from what it opens to its first page, and from a question to what it is about.
   useBackLayer(path !== 'learn' && map, () => showPath('learn'));
   useBackLayer(path !== 'learn' && !!free, toExplore);
-  useBackLayer(path !== 'learn' && tools && !kept, toExplore);
+  useBackLayer(path !== 'learn' && tools && !kept && !visit, toExplore);
   useBackLayer(path === 'try', () => showPath('explore'));
   useEffect(() => {
     if (kept && !tools) setStudio({ kept: false });

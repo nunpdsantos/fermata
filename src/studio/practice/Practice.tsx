@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { closePractice, leftAt, partDone, partsOf, passPractice, practise, stepAt } from '../front/front';
 import { Page, Steps, type StepProps } from '../lesson/parts';
 import { Slips } from '../lesson/place';
+import { forget } from '../lesson/stay';
 import type { Player } from '../lesson/usePlayer';
 import { useWords } from '../words';
 import type { PracticeId } from './skills';
@@ -108,6 +109,7 @@ export function Practice({ id, player, screens, parts, own, needs }: Props) {
     played.length ? (must.find((i) => !played.includes(i)) ?? 0) : Math.min(leftAt(id), steps.length - 1),
   );
   const go = (to: number) => {
+    forget();
     setStep(to);
     if (!counted.current) stepAt(id, to);
   };

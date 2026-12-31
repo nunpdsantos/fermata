@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useBackLayer } from '../../state/appHistory';
 import { ReadHands } from '../lesson/BothHands';
 import { wholeOf, type Hand } from '../lesson/duet';
 import { useFresh } from '../lesson/fresh';
 import { Page, Voice } from '../lesson/parts';
 import { Slips } from '../lesson/place';
+import { forget } from '../lesson/stay';
 import { ReadLine } from '../lesson/reading';
 import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
@@ -37,6 +39,8 @@ export default function Placement() {
   useEffect(() => placeAt({ grade, read }), [grade, read]);
   const [picked, pick] = useState<Grade | null>(null);
   const [done, setDone] = useState(false);
+  /** The line that ended it was left by its slips, and not with "Too hard". */
+  const [missed, setMissed] = useState(false);
   /** Notes missed in the line that is on. */
   const slips = useRef({ of: '', n: 0 });
   const [rnd] = useState(() => seeded(Math.random() * 2 ** 32));
@@ -49,6 +53,10 @@ export default function Placement() {
   /** To the line of a grade, or past the last of them to the answer. */
   const to = (next: number) => {
     player.stop();
+    forget();
+    setRead(null);
+    setMissed(false);
+    pick(null);
     slips.current = { of: '', n: 0 };
     setDone(false);
     if (next > GRADES.length) return end(GRADES.length);
@@ -69,7 +77,9 @@ export default function Placement() {
     const { of, n } = slips.current;
     const line = way + grade;
     slips.current = { of: line, n: of === line ? n + 1 : 1 };
-    if (slips.current.n > MISSES && grade) end(grade - 1);
+    if (slips.current.n <= MISSES || !grade) return;
+    setMissed(true);
+    end(grade - 1);
     // `end` only sets what is said here and stops the sound.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [grade, way]);
@@ -83,7 +93,14 @@ export default function Placement() {
     label: word + grade,
     alone: true,
     won: w('That is grade ', 'Isso é o grau ', 'Eso es el grado ') + grade,
-    copy: w('At your own pace.', 'Ao teu ritmo.', 'A tu ritmo.'),
+    copy: (
+      <>
+        {its && 'hands' in its
+          ? w('Together, or one after the other.', 'Juntas, ou uma de cada vez.', 'Juntas, o una tras otra.')
+          : w('At your own pace.', 'Ao teu ritmo.', 'A tu ritmo.')}{' '}
+        {w('A second slip ends it.', 'Ao segundo erro, acaba.', 'Al segundo fallo, termina.')}
+      </>
+    ),
     wonCopy: [
       w(
         'Next, a line with sharps or flats.',
@@ -127,15 +144,17 @@ export default function Placement() {
       () => startAt(1, 'staff'),
     ],
   ];
-  const back =
-    grade || read !== null
-      ? () => {
-          player.stop();
-          setGrade(0);
-          setRead(null);
-          pick(null);
-        }
-      : () => showPlacing(false);
+  const under = !!grade || read !== null;
+  const back = () => {
+    if (!under) return showPlacing(false);
+    player.stop();
+    forget();
+    setGrade(0);
+    setRead(null);
+    pick(null);
+  };
+  // The phone's own Back goes where this one does: from a line or the answer to the question.
+  useBackLayer(under, back);
   return (
     <div className="ft-frame ft-lesson ft-front" ref={frame} data-step="place" data-screen={screen}>
       <div className="ft-scroll" ref={page} key={screen}>
@@ -172,7 +191,9 @@ export default function Placement() {
                         'Líneas como la última son del grado ',
                       ) +
                       (read + 1) +
-                      '.'}
+                      '.'}{' '}
+                {missed &&
+                  w('The second slip ended it.', 'O segundo erro acabou-a.', 'El segundo fallo la terminó.')}
               </p>
               <button
                 className="ft-go"
@@ -181,6 +202,12 @@ export default function Placement() {
               >
                 {w('Start in grade ', 'Começar no grau ', 'Empezar en el grado ') + start}
               </button>
+              {read < GRADES.length && (
+                <button className="ft-link ft-retry" onClick={() => to(read + 1)}>
+                  {w('Another line of grade ', 'Outra linha do grau ', 'Otra línea del grado ') + (read + 1)}{' '}
+                  <span aria-hidden="true">→</span>
+                </button>
+              )}
             </section>
             <section className="ft-ends" aria-label={w('Another grade', 'Outro grau', 'Otro grado')}>
               <GradeRow now={start} count={graded} pick={pick} />

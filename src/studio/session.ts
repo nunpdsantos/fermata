@@ -1,7 +1,9 @@
 import { useWelcomeStore } from '../state/welcomeGate';
 import { create } from 'zustand';
 import { useAppStore } from '../state/store';
+import type { ViewMode } from '../state/storeTypes';
 import { closeProgressionPanel } from '../state/progressionPanel';
+import { leaveSpot } from './front/useSpot';
 
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 export const subjects = ['notes', 'intervals', 'chords', 'scales', 'keys', 'progressions'] as const;
@@ -44,6 +46,8 @@ interface Session {
   tools: boolean;
   /** It was open when the page opened: a phone's Back has no first page of Explore to return to. Never saved. */
   kept: boolean;
+  /** The tool was opened from a lesson, a question or a search, and not from Explore's first page: Back returns there. Never saved. */
+  visit: boolean;
   /** The lesson that was opened over another view, the Quiz: Back is that view, and not home. */
   away: string | null;
   /** What to play is open in Explore. Neither this nor a tool: Explore's first page (front/Everything.tsx). Never saved. */
@@ -75,6 +79,7 @@ function initial(): Session {
     neck: false,
     tools: false,
     kept: false,
+    visit: false,
     away: null,
     free: null,
     map: false,
@@ -131,7 +136,11 @@ export const setStudio = useStudio.setState;
 // From a theory lesson or the Quiz, views of their own, Back is another matter (ways.ts): the path changes before the view.
 useStudio.subscribe((s, was) => {
   if ((s.path === 'learn') !== (was.path === 'learn'))
-    setStudio({ map: s.path !== 'learn' && useAppStore.getState().view === 'explore', free: null });
+    setStudio({
+      map: s.path !== 'learn' && useAppStore.getState().view === 'explore',
+      free: null,
+      visit: false,
+    });
 });
 useStudio.subscribe((s) => {
   const { topic, path, variant, single, interval, symbol, index, made, solfege, neck, tools } = s;
@@ -164,14 +173,25 @@ export function showPath(path: Path) {
 }
 /** Explore, from anywhere: always its first page, or something to play. What was on in Learn stays as it is for Back. */
 export function openExplore(free: Free | null = null) {
+  if (!free) leaveSpot('explore');
   showPath('explore');
-  setStudio({ tools: false, free });
+  setStudio({ tools: false, visit: false, free });
 }
 /** Back from something opened in Explore: from a tool looked at in the middle of a song to that song, or to the first page. */
 export const toExplore = () =>
-  setStudio((s) => ({ path: 'explore', tools: false, free: s.tools ? s.free : null, panel: null }));
+  setStudio((s) => ({
+    path: 'explore',
+    tools: false,
+    visit: false,
+    free: s.tools ? s.free : null,
+    panel: null,
+  }));
 /** Something chosen in a lesson was opened in Explore: show it there, on its own subject. */
-export function showInExplore(topic: Subject) {
+export function showInExplore(topic: Subject, from: ViewMode = useAppStore.getState().view) {
+  const { path, visit } = useStudio.getState();
   showTopic(topic);
   setStudio({ path: 'explore', variant: 0, tools: true });
+  // From another view, that is where it goes back to, whatever Learn had open before.
+  if (from !== 'explore') setStudio({ visit: true, map: false });
+  else setStudio({ visit: visit || path === 'learn' });
 }

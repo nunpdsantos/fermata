@@ -12,11 +12,9 @@ class Still {
   unobserve() {}
   disconnect() {}
 }
-/** The page thrown away and loaded again: nothing is told to leave first, as `cleanup` would. */
+/** The page thrown away and loaded again. */
 async function reload() {
-  const kept = sessionStorage.getItem(KEY);
   cleanup();
-  if (kept) sessionStorage.setItem(KEY, kept);
   vi.resetModules();
   (await import('../session')).setStudio({ welcome: true });
   return {
@@ -65,8 +63,8 @@ describe('a line half played, when the page is loaded again', () => {
     render(<app.Songs />);
     for (const n of [64, 64, 65]) await key(n);
     const [[line]] = Object.entries(JSON.parse(sessionStorage.getItem(KEY)!));
-    cleanup();
-    expect(sessionStorage.getItem(KEY)).toBe('{}');
+    act(() => app.front.showSong('list'));
+    expect(sessionStorage.getItem(KEY)).toBeNull();
     for (const no of [30, 31, -1, 1.5, '3', null]) {
       sessionStorage.setItem(KEY, JSON.stringify({ [line]: no }));
       app = await reload();

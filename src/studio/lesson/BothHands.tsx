@@ -331,9 +331,12 @@ export function ReadHands({
   wonCopy,
   slow = 1,
   copy,
+  name,
   tip,
   alone,
 }: PieceProps & {
+  /** What it is called: it stays on the screen while it is played. */
+  name?: ReactNode;
   hands: readonly Hand[];
   guided?: boolean;
   /** The switch for that, instead of the help (reading.tsx). */
@@ -346,6 +349,7 @@ export function ReadHands({
   const place = usePlace(player, whole);
   const called = useNames(place.flats);
   const say = useSlip(place.flats);
+  const phrases = usePhrases();
   const help = useHelp(place, {
     notes: whole.grand ? [0] : [0, 12],
     clef: whole.grand ? 'grand' : undefined,
@@ -379,7 +383,8 @@ export function ReadHands({
   const line = begins.filter((b) => b <= here).length - 1;
   const other = hands.length > 1 ? undefined : BOTH.find((h) => !hands.includes(h));
   const eight = !player.piano;
-  const shown = !!moment && (guided || (misses > 2 && !alone));
+  /** While it is heard nothing is asked for: what lights up then is what sounds. */
+  const shown = hearing === null && !!moment && (guided || (misses > 2 && !alone));
   function tap(n: number) {
     if (!moment) return player.stop();
     const its = n - place.low;
@@ -422,32 +427,34 @@ export function ReadHands({
   return (
     <Page
       label={`${label} · ${found} / ${moments.length}`}
-      verdict={finished ? 'right' : wrong !== null ? 'wrong' : undefined}
+      verdict={finished ? 'right' : wrong !== null && hearing === null ? 'wrong' : undefined}
       title={
         finished
           ? won
-          : wrong !== null || !found || got.length
-            ? got.length
-              ? left.length > 1
-                ? w('Now the others', 'Agora as outras', 'Ahora las otras')
-                : w('Now the other one', 'Agora a outra', 'Ahora la otra')
-              : guided
-                ? w('Tap what is green', 'Toca o que está verde', 'Toca lo que está verde')
-                : hands.length > 1
-                  ? inTurn
-                    ? w('Take turns', 'Uma de cada vez', 'Una cada vez')
-                    : player.piano
-                      ? w('Both together', 'As duas juntas', 'Las dos juntas')
-                      : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
-                  : names[hands[0]]
-            : w('And the next', 'E a seguinte', 'Y la siguiente')
+          : hearing !== null
+            ? phrases.follow
+            : wrong !== null || !found || got.length
+              ? got.length
+                ? left.length > 1
+                  ? w('Now the others', 'Agora as outras', 'Ahora las otras')
+                  : w('Now the other one', 'Agora a outra', 'Ahora la otra')
+                : guided
+                  ? w('Tap what is green', 'Toca o que está verde', 'Toca lo que está verde')
+                  : hands.length > 1
+                    ? inTurn
+                      ? w('Take turns', 'Uma de cada vez', 'Una cada vez')
+                      : player.piano
+                        ? w('Both together', 'As duas juntas', 'Las dos juntas')
+                        : w('Melody and bass at once', 'Melodia e baixo juntos', 'Melodía y bajo a la vez')
+                    : names[hands[0]]
+              : w('And the next', 'E a seguinte', 'Y la siguiente')
       }
       copy={
         finished
           ? wonCopy
           : wrong !== null && near !== undefined
             ? say(wrong - place.low, near)
-            : (help.copy ?? (found ? found <= TIP && tip : copy))
+            : (help.copy ?? (found ? (found <= TIP && tip) || name : copy))
       }
       call={!finished}
       stage={
@@ -547,7 +554,9 @@ export function HandsInTime({
   });
   /** Through the microphone one note is heard at a time, and only while the app is quiet. */
   const mic = useMic((s) => s.state.kind === 'on');
-  const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() || mic ? 'right' : 'both'));
+  /** The hands that have something to play: in one line by itself, one of them may only wait. */
+  const busy = BOTH.filter((h) => pressesOf(whole, [h]).length);
+  const [mine, setMine] = useState<Hand | 'both'>(() => (oneAtATime() || mic ? busy[0] : 'both'));
   const asked = mine === 'both' ? BOTH : [mine];
   const other = BOTH.find((h) => !asked.includes(h));
   /** One key, or one note, at a time: the two together cannot be asked for. */
@@ -594,7 +603,7 @@ export function HandsInTime({
       else {
         const now = alone.includes(mine) ? alone : [...alone, mine];
         setAlone(now);
-        if (single && (!piece || now.length === BOTH.length)) done();
+        if (single && (!piece || now.length === busy.length)) done();
       }
     });
   }
@@ -640,7 +649,14 @@ export function HandsInTime({
         left: w('Thumb', 'Polegar', 'Pulgar'),
       };
   /** One of the two came out: what to play after it. Nothing, once that is all that can be asked for here. */
-  const after = !good || !other ? undefined : !alone.includes(other) ? other : single ? undefined : 'both';
+  const after =
+    !good || !other || !busy.includes(other)
+      ? undefined
+      : !alone.includes(other)
+        ? other
+        : single
+          ? undefined
+          : 'both';
   const pick = (id: Hand | 'both') => {
     player.stop();
     setMine(id);
@@ -656,7 +672,13 @@ export function HandsInTime({
       corner={
         <div className="ft-whose" role="group" aria-label={w('What you play', 'O que tocas', 'Lo que tocas')}>
           {(['right', 'both', 'left'] as const).map((id) => (
-            <button key={id} type="button" aria-pressed={mine === id} onClick={() => pick(id)}>
+            <button
+              key={id}
+              type="button"
+              aria-pressed={mine === id}
+              disabled={id !== 'both' && !busy.includes(id)}
+              onClick={() => pick(id)}
+            >
               {short[id]}
             </button>
           ))}
@@ -689,7 +711,7 @@ export function HandsInTime({
           </>
         ) : on ? (
           w('Play!', 'Toca!', '¡Toca!')
-        ) : (lead / countedIn(unit)) % 1 ? (
+        ) : (lead / countedIn(unit)) % 1 || (lead > bar && lead % bar) ? (
           phrases.between(lead / countedIn(unit), bar / countedIn(unit))
         ) : lead > bar ? (
           phrases.bars

@@ -4,6 +4,7 @@ import { Button, IconButton } from '../ui/Button.tsx';
 import { SelectTrigger } from '../ui/SelectTrigger.tsx';
 import { Term } from '../../glossary/Term.tsx';
 import { measureToastRoom, useToastAvoid } from '../layout/toastLayout.ts';
+import { useBackLayer } from '../../state/appHistory.ts';
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts';
 import { BAR_CHOICES, MAX_TEMPO, MIN_TEMPO } from '../../state/metronomeSave.ts';
 import { useLoopState } from '../explore/progression/loopController.ts';
@@ -257,6 +258,9 @@ export function MetronomeBar({ onClose, focusOnOpen = true, onFocused }: {
     onClose();
     back?.focus({ preventScroll: true });
   };
+
+  // Standing still it is one more thing that was opened: Back puts it away. Ticking, it stays while the learner moves about.
+  useBackLayer(!running, close);
 
   const toggle = () => (running ? stopMetronome('user') : startMetronome());
 

@@ -332,7 +332,7 @@ interface LineProps extends StepProps {
   up?: number;
   /** 6/8 and its like: as in a tune (staff.ts). */
   unit?: number;
-  /** Heard whenever one likes, not only once it has been read. */
+  /** A song: heard whenever one likes, not only once it has been read, and its name (`copy`) stays on the screen. */
   known?: boolean;
   /** Another voice on the same staff (staff.ts): it is heard with this one. */
   other?: Tune['other'];
@@ -391,6 +391,7 @@ export function ReadLine({
   const named = flatsIn({ flats, signature });
   const called = useNames(named);
   const say = useSlip(named);
+  const phrases = usePhrases();
   const plain = write({
     notes,
     beats,
@@ -425,9 +426,10 @@ export function ReadLine({
   /** The note to play, as the line counts them; past its end once all are played. */
   const next = finished ? notes.length : spots[found];
   const want = finished ? undefined : tune[found];
-  const shown = want !== undefined && (guided || (misses > 2 && !alone) || (first && !found));
   const { now } = player;
   const at = now.id === 'line' ? now.at : null;
+  /** While it is heard nothing is asked for: what lights up then is what sounds. */
+  const shown = at === null && want !== undefined && (guided || (misses > 2 && !alone) || (first && !found));
   const here = at ?? Math.min(next, notes.length - 1);
   const begins = lines.map((_, i) => lines.slice(0, i).reduce((a, b) => a + b, 0));
   const line = begins.filter((b) => b <= here).length - 1;
@@ -482,7 +484,7 @@ export function ReadLine({
     if (!ok) return;
     setFound(found + 1);
     // Left now, a page goes on from the line one is in.
-    if (begins.includes(spots[found + 1])) mark.keep(found + 1);
+    if (begins.some((b) => b > spots[found] && b <= spots[found + 1])) mark.keep(found + 1);
     if (found + 1 < tune.length) return;
     mark.keep(0);
     done();
@@ -495,19 +497,21 @@ export function ReadLine({
   return (
     <Page
       label={`${label} · ${found} / ${tune.length}`}
-      verdict={finished ? 'right' : slip !== null ? 'wrong' : undefined}
+      verdict={finished ? 'right' : slip !== null && at === null ? 'wrong' : undefined}
       sign={slip !== null && way ? arrow : undefined}
       title={
         finished
           ? won
-          : slip !== null && way
-            ? go
-            : found && slip === null
-              ? w('And the next', 'E a seguinte', 'Y la siguiente')
-              : (ask ??
-                w('Play these ', 'Toca estas ', 'Toca estas ') +
-                  tune.length +
-                  w(' notes', ' notas', ' notas'))
+          : at !== null
+            ? phrases.follow
+            : slip !== null && way
+              ? go
+              : found && slip === null
+                ? w('And the next', 'E a seguinte', 'Y la siguiente')
+                : (ask ??
+                  w('Play these ', 'Toca estas ', 'Toca estas ') +
+                    tune.length +
+                    w(' notes', ' notas', ' notas'))
       }
       copy={
         finished
@@ -520,7 +524,7 @@ export function ReadLine({
                   'La misma nota, pero en otra cuerda.',
                 )
               : !way && say(slip - octave.low, want! - octave.low)
-            : (help.copy ?? (!found && copy))
+            : (help.copy ?? ((!found || known) && copy))
       }
       call={!finished}
       stage={
@@ -812,8 +816,8 @@ export function InTime({
           )
         ) : ask ? (
           ask
-        ) : // A tune that begins between two counts comes in half way through the last of them.
-        (leadIn(tune) / countedIn(unit)) % 1 ? (
+        ) : // A tune that begins between two counts comes in half way through the last of them; a bar and a part of one is counted out.
+        (leadIn(tune) / countedIn(unit)) % 1 || (leadIn(tune) > bar && leadIn(tune) % bar) ? (
           say.between(leadIn(tune) / countedIn(unit), bar / countedIn(unit), drum)
         ) : !drum && leadIn(tune) > bar ? (
           say.bars

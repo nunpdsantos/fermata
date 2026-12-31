@@ -161,9 +161,12 @@ export function oompah(gap: number, lead: number): Score {
   });
   return { notes, at: notes.map(() => undefined), length: (lead + CHORDS.length * 3) * gap };
 }
-/** "1, 2, 3 and": how each note of a tune is counted; in brackets the beats that no note begins on. */
-export function counts({ notes, beats, ties, bar: n = 4 }: Tune<Sound>, and: string): string[] {
-  return starts(beats).map((b, i) => {
+/** Where each note begins, from the beginning of a bar: what comes before the first bar line is the end of one. */
+const counted = (beats: readonly number[], bar: number, up: number) =>
+  starts(beats).map((b) => exact(b + (up ? bar - (up % bar) : 0)));
+/** "1, 2, 3 and": how each note of a tune is counted, from the bar line on (`up`: beats before the first); in brackets the beats that no note begins on. */
+export function counts({ notes, beats, ties, bar: n = 4, up = 0 }: Tune<Sound>, and: string): string[] {
+  return counted(beats, n, up).map((b, i) => {
     // Between a beat and its half nothing is said.
     const said = b % 1 === 0 ? String((b % n) + 1) : b % 1 === 0.5 ? and : '';
     const on = Array.from({ length: Math.ceil(b + beats[i]) - Math.floor(b) - 1 }, (_, k) => {
@@ -175,7 +178,7 @@ export function counts({ notes, beats, ties, bar: n = 4 }: Tune<Sound>, and: str
 }
 /** The same for any rhythm: 6/8 and 3/8 are counted in eighth notes, 2/2 in half notes; among very short notes, only where a beat begins. */
 export function countsOf(tune: Tune<Sound>, and: string): string[] {
-  const { notes, beats, ties, bar: n = 4, unit, changes = [] } = tune;
+  const { notes, beats, ties, bar: n = 4, unit, up = 0, changes = [] } = tune;
   // Where the bar changes, the count begins again and goes by the new one.
   if (changes.length) {
     const from = starts(beats);
@@ -189,6 +192,7 @@ export function countsOf(tune: Tune<Sound>, and: string): string[] {
           ties: ties?.map((k) => here.indexOf(k)),
           bar: its.bar,
           unit: its.unit,
+          up: i ? 0 : up,
         },
         and,
       );
@@ -197,9 +201,15 @@ export function countsOf(tune: Tune<Sound>, and: string): string[] {
   const each = countedIn(unit);
   if (each !== 1)
     return countsOf(
-      { ...tune, beats: beats.map((b) => exact(b / each)), bar: n / each, unit: undefined },
+      {
+        ...tune,
+        beats: beats.map((b) => exact(b / each)),
+        bar: n / each,
+        up: exact(up / each),
+        unit: undefined,
+      },
       and,
     );
   if (beats.every((b) => b % 0.5 === 0)) return counts(tune, and);
-  return starts(beats).map((b) => (b % 1 ? '' : String((b % n) + 1)));
+  return counted(beats, n, up).map((b) => (b % 1 ? '' : String((b % n) + 1)));
 }

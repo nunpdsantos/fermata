@@ -6,10 +6,13 @@ export function LinePick({
   lines,
   part,
   pick,
+  silent,
 }: {
   lines: number;
   part: number | null;
   pick: (part: number | null) => void;
+  /** There is nothing to play in that one. */
+  silent?: (line: number) => boolean;
 }) {
   const { w } = useWords();
   const { line } = usePhrases();
@@ -22,8 +25,9 @@ export function LinePick({
     >
       <option value="">{w('All of it', 'Toda', 'Entera')}</option>
       {Array.from({ length: lines }, (_, i) => (
-        <option key={i} value={i}>
+        <option key={i} value={i} disabled={silent?.(i)}>
           {line + (i + 1)}
+          {silent?.(i) && w(': rests', ': pausas', ': silencios')}
         </option>
       ))}
     </select>

@@ -10,16 +10,17 @@ export function usePhrases() {
         beats +
         w(', tap each note', ', bate cada nota', ' y toca cada nota')
       : w('Count to ', 'Conta até ', 'Cuenta hasta ') + beats + w(', then play', ' e toca', ' y toca');
-  /** The same where the line begins between two counts: every count, and then the half of one. `bar`: the counts of a bar. */
+  /** The same where the line begins between two counts, or in the second bar of them: every count, and the one it comes in on. `bar`: the counts of a bar. */
   const between = (counts: number, bar: number, tap?: boolean) => {
     const all = Array.from({ length: Math.ceil(counts) }, (_, i) => (i % bar) + 1).join(' ');
+    const on = counts % 1 ? w('&', 'e', 'y') : (counts % bar) + 1;
     return (
       // Many counts say by themselves that they are to be counted, and the line has to fit a phone.
       (all.length > 7 ? '' : w('Count ', 'Conta ', 'Cuenta ')) +
       all +
-      (tap
-        ? w(', tap on “&”', ', bate no “e”', ', toca en “y”')
-        : w(', play on “&”', ', toca no “e”', ', toca en “y”'))
+      (tap ? w(', tap on “', ', bate no “', ', toca en “') : w(', play on “', ', toca no “', ', toca en “')) +
+      on +
+      '”'
     );
   };
   return {

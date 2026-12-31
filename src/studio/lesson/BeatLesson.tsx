@@ -216,12 +216,15 @@ function Keep(props: StepProps) {
       tapping={w('Tap along', 'Acompanha', 'Acompaña')}
       alone={w('Keep going!', 'Continua!', '¡Sigue!')}
       won={w('You kept the beat', 'Mantiveste a pulsação', 'Has mantenido el pulso')}
-      after={({ drift }) =>
-        Math.abs(drift) < 0.35
-          ? w('And ended right with it.', 'E acabaste a tempo.', 'Y has acabado a la vez.')
-          : drift < 0
-            ? w('You sped up a little.', 'Aceleraste um pouco.', 'Has acelerado un poco.')
-            : w('You slowed down a little.', 'Abrandaste um pouco.', 'Has ido un poco más lento.')
+      after={({ drift, hits }) =>
+        // The last beats were not tapped: nothing can be said of how it ended.
+        (hits.at(-1)?.beat ?? 0) < 11
+          ? w('The last ones were missing.', 'Faltaram as últimas.', 'Faltaron los últimos.')
+          : Math.abs(drift) < 0.35
+            ? w('And ended right with it.', 'E acabaste a tempo.', 'Y has acabado a la vez.')
+            : drift < 0
+              ? w('You sped up a little.', 'Aceleraste um pouco.', 'Has acelerado un poco.')
+              : w('You slowed down a little.', 'Abrandaste um pouco.', 'Has ido un poco más lento.')
       }
       beats={12}
       lead={4}

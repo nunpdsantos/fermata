@@ -8,6 +8,7 @@ import {
   COURSE,
   type Lesson,
   type SongId,
+  rhythmOf,
 } from './course';
 import {
   GRADES,
@@ -203,7 +204,10 @@ function songs({ level, done, known, timed, halfway, way }: Learner): SongId[] {
   );
   const all = [
     ...[...halfway].reverse(),
-    ...known.filter((id) => !timed.includes(id)),
+    ...known.filter((id) => {
+      const rhythm = rhythmOf(id);
+      return !timed.includes(id) && (!rhythm || done(COURSE.find((l) => l.open === rhythm)!));
+    }),
     ...mine,
     ...open.filter((id) => gradeOf(id) < grade).reverse(),
   ];

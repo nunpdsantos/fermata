@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { useFresh } from '../lesson/fresh';
 import { Voice } from '../lesson/parts';
 import { usePlayer } from '../lesson/usePlayer';
@@ -6,7 +6,16 @@ import { tone } from '../music';
 import { useWords } from '../words';
 import { REVIEWS } from '../practice/skills';
 import { CLIMB, COURSE, LEVELS } from './course';
-import { openPractice, showCourse, showNames, useCourse, useFilled, useSteps } from './front';
+import {
+  openPractice,
+  showCourse,
+  showNames,
+  touchLesson,
+  useCourse,
+  useFilled,
+  useFront,
+  useSteps,
+} from './front';
 import { Here } from './Here';
 import './front.css';
 
@@ -21,7 +30,7 @@ export default function Path() {
   const frame = useFresh<HTMLDivElement>('path');
   const { grade, done, part, next } = useCourse();
   const levels = LEVELS.map((level, l) => ({ ...level, l })).filter((x) => x.grade === grade);
-  const [touched, pick] = useState<number | null>(null);
+  const touched = useFront((s) => s.touched);
   /** One touched in another grade is not here. */
   const picked = touched !== null && LEVELS[COURSE[touched].level].grade === grade ? touched : null;
   const filled = useFilled();
@@ -70,7 +79,7 @@ export default function Path() {
                           data-next={n === next || undefined}
                           data-filled={x.open === filled || undefined}
                           onClick={() => {
-                            pick(n);
+                            touchLesson(n);
                             player.note(tone((player.piano ? 60 : 48) + CLIMB[i]));
                           }}
                         >

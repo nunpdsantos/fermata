@@ -76,7 +76,7 @@ export function useHands(step: HandStep, player: Player): Screens {
                         )
                       : w(
                           'With a real guitar. On a screen, go on.',
-                          'Numa guitarra a sério. No ecrã, segue.',
+                          'Com uma guitarra a sério. No ecrã, segue.',
                           'Con guitarra de verdad. En pantalla, sigue.',
                         )
                     : undefined

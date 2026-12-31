@@ -37,7 +37,8 @@ import { Board } from './Board';
 import { Explain } from './Explain';
 import { explained } from './explained';
 import { Panels } from './Panels';
-import { setStudio, useStudio, showPath, showTopic, subjects, toExplore } from './session';
+import { setStudio, useStudio, showPath, showTopic, subjects } from './session';
+import { leaveTool } from './ways';
 import { getKeySignatureForScale } from '../utils/notationHelpers';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
@@ -716,7 +717,7 @@ export default function Studio() {
         <div className="ft-page">
           <section className="ft-controls">
             <div className="ft-context">
-              <Back onClick={answering ? () => showPath('explore') : toExplore} />
+              <Back onClick={leaveTool} />
               {secondary(w('Explain this', 'Explicar', 'Explícame'), () => setStudio({ panel: 'explain' }))}
             </div>
             {exploring ? (
@@ -892,7 +893,8 @@ export default function Studio() {
                     : keys && secondary(w('Another question', 'Outra pergunta', 'Otra pregunta'), another)}
                 {exploring
                   ? secondary(w('Lessons', 'Aulas', 'Lecciones'), () => setStudio({ panel: 'course' }))
-                  : canPlayBack && secondary(w('Another question', 'Outra pergunta', 'Otra pregunta'), another)}
+                  : canPlayBack &&
+                    secondary(w('Another question', 'Outra pergunta', 'Otra pregunta'), another)}
               </div>
             )}
           </div>

@@ -259,7 +259,11 @@ export const LEVELS: readonly Level[] = [
   {
     grade: 4,
     name: ['New sounds', 'Novos sons', 'Nuevos sonidos'],
-    end: ['Play the bass of a famous piece', 'Tocar o baixo de uma peça famosa', 'Tocar el bajo de una pieza famosa'],
+    end: [
+      'Play the bass of a famous piece',
+      'Tocar o baixo de uma peça famosa',
+      'Tocar el bajo de una pieza famosa',
+    ],
     lessons: EIGHTH,
   },
   {
@@ -470,6 +474,10 @@ export const EARNED = {
   'thumb-minuet': 'whole',
 } as const satisfies Record<string, LessonId>;
 export type SongId = keyof typeof EARNED;
+/** A song played without its written rhythm until the lesson on that, which comes later than the one that opens it (`loose`, tunes.ts). */
+export const RHYTHM = { birthday: 'gallop' } as const satisfies Partial<Record<SongId, Lesson['open']>>;
+export const rhythmOf = (id: SongId): Lesson['open'] | undefined =>
+  (RHYTHM as Partial<Record<SongId, Lesson['open']>>)[id];
 export type DuetId = Extract<SongId, `hands-${string}` | `thumb-${string}`>;
 /** The grade whose lessons teach a song. */
 export const gradeOf = (id: SongId): Grade =>

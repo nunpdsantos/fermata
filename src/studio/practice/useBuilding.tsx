@@ -341,7 +341,11 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
             {...props}
             label={say.find}
             cards={x.cards.map(({ scale, whole, notes, flats, right }): Card => {
-              const it = at(whole[right], scale.flats);
+              // The two by name: it is not the note one tapped that is spoken of.
+              const it =
+                at(notes[right], flats) +
+                w(' should be ', ' devia ser ', ' debería ser ') +
+                at(whole[right], scale.flats);
               return {
                 ask:
                   w('Tap what is not in ', 'Carrega na que não é de ', 'Pulsa la que no es de ') +
@@ -349,8 +353,8 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
                 notes: write({ notes, flats }),
                 shown: lettered(whole, scale.flats),
                 right,
-                yes: w('Yes, it should be ', 'Sim, devia ser ', 'Sí, debería ser ') + it,
-                no: w('No, this should be ', 'Não, esta devia ser ', 'No, esta debería ser ') + it,
+                yes: say.yes + it,
+                no: no + it,
                 span: scale.span,
               };
             })}

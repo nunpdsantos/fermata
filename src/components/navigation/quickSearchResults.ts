@@ -32,6 +32,7 @@ import { selectChordAsWritten } from '../../utils/chordSelection.ts';
 import { openTuner } from '../tuner/tunerRequest.ts';
 import { requestMetronome } from '../../state/metronomeRequest.ts';
 import { requestProgression } from '../../state/progressionRequest.ts';
+import { showInExplore, type Subject } from '../../studio/session.ts';
 import { MAX_PROGRESSION_CHORDS } from '../../state/progressionSave.ts';
 
 /** `Course`: Studio's own lessons, exercises and songs (src/studio/front/found.ts). */
@@ -145,10 +146,12 @@ function exploreSelection(): { key: Note; scale: ScaleType } {
  * setView clears the chord. In Explore nothing is switched: the choice lands
  * in place.
  */
-function inExplore(apply: () => void): () => void {
+function inExplore(topic: Subject, apply: () => void): () => void {
   return () => {
-    const s = useAppStore.getState();
-    if (s.view !== 'explore') s.setView('explore');
+    const { view, setView } = useAppStore.getState();
+    if (view !== 'explore') setView('explore');
+    // On its own subject, and Back is where it was searched from.
+    showInExplore(topic, view);
     apply();
   };
 }
@@ -216,7 +219,7 @@ export function getResults(
     const key = `scale:${noteToString(root)}:${scaleType}`;
     if (seen.has(key)) return;
     seen.add(key);
-    results.push({ type: 'Scale', label: scaleResultName(root, scaleType, names), action: inExplore(apply), source });
+    results.push({ type: 'Scale', label: scaleResultName(root, scaleType, names), action: inExplore('scales', apply), source });
   };
 
   // ── Chords ────────────────────────────────────────────────────────────────
@@ -236,7 +239,7 @@ export function getResults(
     results.push({
       type: 'Chord',
       label: chordResultName(chord, names.lang),
-      action: inExplore(() => selectChordAsWritten(chord)),
+      action: inExplore('chords', () => selectChordAsWritten(chord)),
       source: 'chord',
     });
     chordCount++;
@@ -250,7 +253,7 @@ export function getResults(
       type: 'Progression',
       label: typed.join(' – '),
       // Explore opens its progression with them; one the learner saved is asked about, never replaced.
-      action: inExplore(() => requestProgression({ chords: typed })),
+      action: inExplore('progressions', () => requestProgression({ chords: typed })),
       source: 'chord-list',
     });
   }
@@ -274,7 +277,7 @@ export function getResults(
       results.push({
         type: 'Key',
         label: scaleResultName(resolved.root, resolved.minor ? 'natural_minor' : 'major', names),
-        action: inExplore(() => { applyResolvedTheoryQuery(resolved); }),
+        action: inExplore('keys', () => { applyResolvedTheoryQuery(resolved); }),
         source: 'reading-key',
       });
     }
@@ -341,7 +344,7 @@ export function getResults(
         results.push({
           type: 'Scale',
           label: scaleResultName(explore.key, scaleType as ScaleType, names),
-          action: inExplore(() => {
+          action: inExplore('scales', () => {
             useAppStore.getState().setScale(scaleType as ScaleType);
           }),
           source: 'fuzzy-scale',
@@ -366,7 +369,7 @@ export function getResults(
         results.push({
           type: 'Chord',
           label: chordResultName(buildChord(explore.key, quality as ChordQuality), names.lang),
-          action: inExplore(() => {
+          action: inExplore('chords', () => {
             const root = useAppStore.getState().selectedKey;
             useAppStore.getState().setSelectedChord(buildChord(root, quality as ChordQuality));
           }),
@@ -417,7 +420,7 @@ export function getResults(
     const row: SearchResult = {
       type: 'Chord',
       label: chordResultName(chord, names.lang),
-      action: inExplore(() => selectChordAsWritten(chord)),
+      action: inExplore('chords', () => selectChordAsWritten(chord)),
       source: 'solfege-chord',
       solfege: true,
     };

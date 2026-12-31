@@ -15,10 +15,11 @@ import type { SongId } from './course';
 import { lineAt, type Piece } from './duets';
 import { isWide } from './hard';
 import { LinePick } from './LinePick';
-import { opensInTime, isToday, performed, songAt, songPlayed, songToday, useFront } from './front';
+import { opensInTime, isToday, performed, songAt, songPlayed, songToday } from './front';
 import { OnPaper } from './OnPaper';
 import { PART } from './opening';
 import { useConcert } from './useConcert';
+import { useLines } from './useLines';
 import { useShown } from './useShown';
 import { useNext, useTitleFirst } from './useWay';
 import { Way } from './Way';
@@ -42,12 +43,9 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const player = usePlayer();
   const names = useHandNames(player.piano);
   /** Left half-way, it goes on from there. */
-  const [left] = useState(() => useFront.getState().places[piece.id]);
-  const [step, setStep] = useState(() =>
-    Math.min(left?.step ?? (opensInTime(piece.id) ? STEPS.length - 1 : 0), STEPS.length - 1),
+  const { step, part, done, setDone, to, back, mark } = useLines(piece.id, player, (left) =>
+    Math.min(left ?? (opensInTime(piece.id) ? STEPS.length - 1 : 0), STEPS.length - 1),
   );
-  const [part, setPart] = useState<number | null>(null);
-  const [done, setDone] = useState(false);
   const id = STEPS[step];
   const screen = `${part}/${id}`;
   const page = useTitleFirst(screen);
@@ -113,20 +111,6 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
         ));
   const lines = useMemo(() => (part === null ? piece.lines : [piece.lines[part]]), [piece, part]);
   const whole = wholeOf(lines);
-  const to = (step: number, part: number | null = null) => {
-    player.stop();
-    setDone(false);
-    setStep(step);
-    setPart(part);
-    if (part === null) songAt(piece.id, { step, note: 0 });
-  };
-  const mark = useMemo(
-    () => ({
-      from: part === null && left?.step === step ? left.note : 0,
-      keep: (note: number) => part === null && songAt(piece.id, { step, note }),
-    }),
-    [part, step, left, piece.id],
-  );
   const label = (what: string) => (part === null ? '' : `${say.line}${part + 1} · `) + what;
   const props = {
     player,
@@ -148,8 +132,10 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   // Short enough for the foot of the smallest phone.
   const second = player.piano ? w('Left hand', 'Esquerda', 'Izquierda') : names.left;
   const following = [second, names.both, say.time.label][step];
+  /** A line in which that hand does nothing is not one to practise with it. */
+  const silent = (line: number) => id !== 'time' && !pressesOf(piece.lines[line], HANDS[id]).length;
   const choice = piece.lines.length > 1 && (
-    <LinePick lines={piece.lines.length} part={part} pick={(line) => to(step, line)} />
+    <LinePick lines={piece.lines.length} part={part} pick={(line) => to(step, line)} silent={silent} />
   );
   return (
     <div className="ft-frame ft-lesson" ref={frame} data-lesson="hands" data-step={id}>
@@ -177,7 +163,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
               }
               wonCopy={
                 part === null
-                  ? title
+                  ? (concert?.counts ?? title)
                   : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.')
               }
             />
@@ -191,6 +177,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                   guided={guided}
                   show={show}
                   copy={retune || pedal || wide || title}
+                  name={title}
                   tip={fingered}
                   won={
                     id === 'both'
@@ -215,9 +202,7 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
       <Way
         steps={STEPS.length}
         step={step}
-        back={
-          part !== null ? (last ? () => to(2, part) : () => to(3)) : step ? () => to(step - 1) : undefined
-        }
+        back={back}
         next={
           !last
             ? { label: following, go: () => to(step + 1, part) }

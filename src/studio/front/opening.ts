@@ -50,7 +50,16 @@ export const PART: Partial<Record<SongId, Said>> = Object.fromEntries([
     'mozart',
     'hava',
   ]),
-  ...of(HALF, ['hands-minuet', 'hands-minor', 'hands-chopin', 'thumb-minuet', 'minuet', 'joy']),
+  ...of(HALF, [
+    'hands-minuet',
+    'hands-minor',
+    'hands-chopin',
+    'thumb-minuet',
+    'minuet',
+    'joy',
+    'hands-joy',
+    'thumb-joy',
+  ]),
   ...of(THEME, ['largo', 'mountain']),
   ...of(REFRAIN, ['jingle', 'hands-jingle', 'thumb-jingle']),
 ]);

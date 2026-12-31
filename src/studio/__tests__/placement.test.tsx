@@ -108,7 +108,7 @@ describe.each(['piano', 'guitar'] as const)('find my level on the %s', (way) => 
     expect(document.querySelector('.ft-overline')!.textContent).toMatch(/^Grade 2/);
     await press(wrong(second, 0));
     expect(heading()).toBe('✓You read grade 1');
-    expect(screen.getByText('Lines like the last one are grade 2.')).toBeTruthy();
+    expect(screen.getByText('Lines like the last one are grade 2. The second slip ended it.')).toBeTruthy();
     // The other grades are there to choose.
     await click(/^Grade 4/);
     await click('Start in grade 4');

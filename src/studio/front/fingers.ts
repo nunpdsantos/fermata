@@ -5,7 +5,8 @@
  * this. Where they come from:
  *
  * - Thirteen pieces: from the same files as their notes (duets.ts says which), copied by a program. Two fingers for
- *   one note, a change or a choice, are left out.
+ *   one note, a change or a choice, are left out; and so are the Arabesque's 1, 3, 5 under its chord of beat 12,
+ *   which for a left hand, thumb on the high side, are the wrong way round.
  * - The others were read from scans of printings out of copyright (all on archive.org), bar by bar, twice, each time
  *   without the first list; only what both readings agree on is here, and no bar whose notes differ from ours. Petzold
  *   and the Musette: "Bach for Beginners", Charles Vincent, 1911. Tchaikovsky: Adolf Ruthardt, 1904. "Für Elise":
@@ -29,7 +30,7 @@ export const PRINTED_FINGERS: Partial<Record<DuetId, string>> = {
   'hands-innocence':
     '0:21:4 1:17:4 2:14:4 3:12:3 6:19:5 7.75:17:1 9:-7:5 9:-3:3 9:0:1 12:-7:5 12:-3:3 12:2:1 12:21:5 ' +
     '13:17:3 13.75:13:2 14:14:1 15:-5:5 15:0:2 15:4:1 15:19:4 16:16:4 17:12:4 21:0:2 21:4:1 21.5:0:1',
-  'hands-arabesque': '4:9:1 8:14:1 10:21:1 12:-5:1 12:0:3 12:4:5 12.5:16:3',
+  'hands-arabesque': '4:9:1 8:14:1 10:21:1 12.5:16:3',
   'thumb-waltz': '4.5:14:4',
   'thumb-allegretto': '8:-1:2 8.5:17:1 9:14:4 24:-1:2 24.5:17:1 25:14:4 28:5:3 28.5:14:4',
   'thumb-andante': '4:19:4 8:5:3 8:9:2 9:17:1 10:14:4 13:14:4 15:5:3 20:19:4 24:5:3 24:9:2 25:14:4',
