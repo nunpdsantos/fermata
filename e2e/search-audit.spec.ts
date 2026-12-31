@@ -270,7 +270,9 @@ test.describe('review of b94d761', () => {
     }), box.y + box.height);
     expect(cut, 'a row is cut by the list\'s bottom edge').toBeGreaterThan(0);
     const rowBox = (await rows.nth(cut).boundingBox())!;
-    await page.mouse.move(rowBox.x + 40, box.y + box.height - 4, { steps: 1 });
+    // Two steps: a pointer that only lies there chooses nothing.
+    await page.mouse.move(rowBox.x + 44, box.y + box.height - 3);
+    await page.mouse.move(rowBox.x + 40, box.y + box.height - 4);
     await expect(rows.nth(cut)).toHaveAttribute('aria-selected', 'true');
     await page.waitForTimeout(200);
     expect(await list.evaluate((el) => el.scrollTop), 'the mouse scrolled the list').toBe(0);
