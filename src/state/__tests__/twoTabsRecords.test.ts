@@ -66,14 +66,14 @@ const HELD = { state: { progress: {
   moduleProgress: { l1u1m1: ['l1u1m1t1'] },
   exerciseResults: { l1u1m1: { scores: { l1u1m1e1: 1, l1u1m1e2: 0.5 }, totalAttempts: 5, lastAttemptAt: 1000, passed: true } },
   reviewSchedules: { l1u1m1: SCHEDULE },
-} }, version: 5 };
+} }, version: 6 };
 /** A file imported in another tab: other progress, without l1u1m1. */
 const IMPORTED = { state: { progress: {
   completedModules: ['l1u2m1'],
   moduleProgress: { l1u2m1: ['l1u2m1t1'] },
   exerciseResults: { l1u2m1: { scores: { l1u2m1e1: 1 }, totalAttempts: 1, lastAttemptAt: 2000, passed: true } },
   reviewSchedules: { l1u2m1: SCHEDULE },
-} }, version: 5 };
+} }, version: 6 };
 const NEW_RESULT = { scores: { l1u1m1e3: 1 }, totalAttempts: 1, lastAttemptAt: NOW, passed: false };
 
 describe('item 1: a record this tab held, gone from the save — only this tab\'s changes come back', () => {
@@ -214,7 +214,7 @@ describe('item 4: a broken save another tab left is never adopted', () => {
   it('progress: storage becomes {"progress":"oops"}; this tab keeps its completed modules, and its next tick heals the save', async () => {
     localStorage.setItem(PROGRESS, JSON.stringify(HELD));
     const b = await progressTab();
-    localStorage.setItem(PROGRESS, '{"state":{"progress":"oops"},"version":5}');
+    localStorage.setItem(PROGRESS, '{"state":{"progress":"oops"},"version":6}');
     deliver(PROGRESS);
     expect(b.useProgressStore.getState().progress.completedModules).toEqual(['l1u1m1']);
     b.useProgressStore.getState().toggleTask('l1u1m1', 'l1u1m1t2');
@@ -250,7 +250,7 @@ describe('item 8: older code loading over a newer save (kept on purpose)', () =>
     localStorage.setItem(PROGRESS, JSON.stringify(newer));
     const b = await progressTab();
     expect(b.useProgressStore.getState().progress.completedModules).toEqual(['l1u1m1']);
-    expect(saved(PROGRESS)).toEqual({ state: newer.state, version: 5 });
+    expect(saved(PROGRESS)).toEqual({ state: newer.state, version: 6 });
   });
 });
 
@@ -268,14 +268,14 @@ describe('item 2: following loads lazily; writing never depends on it', () => {
     opened.push({ safe, key: PROGRESS });
     expect(safe.tabLine(PROGRESS)?.adopt).toBeUndefined(); // not following
     // Another tab ticks; this tab, not following, still writes on top of it.
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: [], moduleProgress: { l1u34m1: ['l1u34m1t1'] } } }, version: 5 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: [], moduleProgress: { l1u34m1: ['l1u34m1t1'] } } }, version: 6 }));
     b.useProgressStore.getState().toggleTask('l1u34m1', 'l1u34m1t2');
     expect(saved(PROGRESS).state.progress.moduleProgress).toEqual({ l1u34m1: ['l1u34m1t1', 'l1u34m1t2'] });
     // Back online: tried again, and now it follows.
     fail = false;
     window.dispatchEvent(new Event('online'));
     await vi.waitFor(() => expect(safe.tabLine(PROGRESS)?.adopt).toBeTypeOf('function'));
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {} } }, version: 5 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {} } }, version: 6 }));
     deliver(PROGRESS);
     expect(b.useProgressStore.getState().progress.completedModules).toEqual(['l1u1m1']);
   });

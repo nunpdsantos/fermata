@@ -185,6 +185,12 @@ async function solve(x: Exercise, slip = false) {
           await choose(wrong ? (at ? 0 : 1) : at);
         }
         expect(heading(), `${x.is} ${right}`).toMatch(wrong ? /^✗/ : /^✓/);
+        // Asked for the one that does not belong: another that is pressed is right where it is, and has no cross.
+        if (wrong && (x.is === 'wrong' || x.is === 'tells')) {
+          expect(copy()).toMatch(/^[A-G][♯♭]? belongs here\. It comes back at the end\.$/);
+          expect(document.querySelectorAll('.ft-column[data-verdict="wrong"]')).toHaveLength(0);
+          expect(document.querySelectorAll('.ft-column[data-verdict="right"]')).toHaveLength(1);
+        }
         // It is heard once it is answered.
         expect(heard().length).toBeGreaterThan(0);
         await finish();

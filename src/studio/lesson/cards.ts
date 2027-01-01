@@ -47,6 +47,8 @@ export interface Card {
   right: number;
   yes: string;
   no: string;
+  /** One is asked for that does not belong: whatever else is pressed is right where it is. This says so, and it gets no cross. */
+  fits?: (i: number) => string;
 }
 /** The questions of one go; the next time through they start where these ended. */
 export const deal = <T>(list: readonly T[], runs: number, card: (item: T, i: number) => Card): Card[] =>

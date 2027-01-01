@@ -12,6 +12,7 @@ import './index.css'
 import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary.tsx'
 import { registerInstrumentVoices } from './services/instrumentVoices.ts'
+import { stayAwake } from './services/stayAwake.ts'
 import { registerDrillWorkInProgress } from './state/drillWork.ts'
 import { registerLearnWorkInProgress } from './state/learnWork.ts'
 import { applyShareLinkRule, startLinkPending } from './state/startGate.ts'
@@ -44,6 +45,8 @@ if (!byDoor) welcome();
 focusWhatIsPressed();
 // And Safari can miss that the window has another size.
 keepUpWithTheWindow();
+// Whoever plays a real instrument does not touch the screen: it stays on meanwhile.
+stayAwake();
 
 // The active instrument voice (the recorded piano or the recorded
 // guitar: services/sound/) follows the selected instrument; a synthesized one

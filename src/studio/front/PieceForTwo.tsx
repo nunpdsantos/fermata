@@ -22,7 +22,8 @@ import { PART } from './opening';
 import { useConcert } from './useConcert';
 import { useLines } from './useLines';
 import { useShown } from './useShown';
-import { useNext, useTitleFirst } from './useWay';
+import { useSoonOr } from './useSoonOr';
+import { useNext, useRhythmFirst, useTitleFirst } from './useWay';
 import { Way } from './Way';
 
 /** The ways a piece for two hands is learnt, in order: a hand at a time, the two together, and with the beat. */
@@ -55,6 +56,10 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
   const { count, slip } = useSlips();
   const concert = useConcert(piece.id);
   const onwards = useNext(piece.id, shelf);
+  const rhythm = useRhythmFirst(piece.id);
+  const soonOr = useSoonOr();
+  /** For now its parts put together are the last of it: its rhythm has a lesson still to come. */
+  const waits = !!rhythm && step < STEPS.length - 1;
   const [long] = useState(
     () => isToday(piece.id) && momentsOf(pressesOf(wholeOf(piece.lines), HANDS.both)).length > LONG,
   );
@@ -204,7 +209,11 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
                             'Eso es lo que va debajo',
                           )
                   }
-                  wonCopy={(id === 'both' && part === null && concert?.soon) || enough || title}
+                  wonCopy={
+                    id === 'both' && part === null && waits
+                      ? soonOr(rhythm, () => to(STEPS.length - 1))
+                      : (id === 'both' && part === null && concert?.soon) || enough || title
+                  }
                 />
               </Choice.Provider>
             </Bookmark.Provider>
@@ -212,18 +221,22 @@ export function PieceForTwo({ piece, shelf }: { piece: Piece; shelf: readonly So
         </Slips.Provider>
       </div>
       <Way
-        steps={STEPS.length}
+        steps={STEPS.length - Number(waits)}
         step={step}
         back={back}
         next={
-          !last
-            ? { label: following, go: () => to(step + 1, part) }
-            : part === null
-              ? next
-              : {
-                  label: w('Whole song', 'Canção inteira', 'Canción entera'),
-                  go: () => to(3),
-                }
+          waits && id === 'both'
+            ? part === null
+              ? onwards
+              : { label: w('Whole song', 'Canção inteira', 'Canción entera'), go: () => to(step) }
+            : !last
+              ? { label: following, go: () => to(step + 1, part) }
+              : part === null
+                ? next
+                : {
+                    label: w('Whole song', 'Canção inteira', 'Canción entera'),
+                    go: () => to(3),
+                  }
         }
         ready={done}
       />

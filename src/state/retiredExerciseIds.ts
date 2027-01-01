@@ -247,4 +247,10 @@ export const RETIRED_EXERCISE_IDS: readonly RetiredExerciseIds[] = [
       l9u32m2: 'e4 e6 e7',
     },
   },
+  {
+    version: 6,
+    ids: {
+      l8u25m2: 'e3',
+    },
+  },
 ];

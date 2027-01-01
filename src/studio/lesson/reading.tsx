@@ -189,7 +189,7 @@ export function Quiz({
     // While something is hidden the page may have fewer notes than what sounds.
     if (now.id === 'card' && now.at === i && notes.length === (card.shown ?? notes).length) return 'on';
     if (options || !answered) return undefined;
-    return i === card.right ? 'right' : i === answer ? 'wrong' : undefined;
+    return i === card.right ? 'right' : i === answer && !card.fits ? 'wrong' : undefined;
   }
   return (
     <Page
@@ -208,7 +208,7 @@ export function Quiz({
                 w('Listen: ', 'Ouve: ', 'Escucha: ') +
                   (card.ask ?? ask ?? '').replace(/\p{L}/u, (c) => c.toLowerCase()))
       }
-      copy={answered ? !right && back : (help.copy ?? copy)}
+      copy={answered ? !right && (card.fits ? `${card.fits(answer)} ${back}` : back) : (help.copy ?? copy)}
       stage={
         card.sheet ? (
           card.sheet

@@ -49,17 +49,17 @@ interface Session {
   neck: boolean;
   /** One of Explore's tools is open, on `topic`. Saved, so that a reload stays there. */
   tools: boolean;
-  /** It was open when the page opened: a phone's Back has no first page of Explore to return to. Never saved. */
+  /** It was open when the page opened, and nobody knows from where: a phone's Back has no first page of Explore to return to. Never saved. */
   kept: boolean;
-  /** The tool was opened from a lesson, a question or a search, and not from Explore's first page: Back returns there. Never saved. */
+  /** The tool was opened from a lesson, a question or a search, and not from Explore's first page: Back returns there. Kept for this tab alone (`wayIn`). */
   visit: boolean;
   /** The lesson that was opened over another view, the Quiz: Back is that view, and not home. */
   away: string | null;
-  /** What to play is open in Explore. Neither this nor a tool: Explore's first page (front/Everything.tsx). Never saved. */
+  /** What to play is open in Explore. Neither this nor a tool: Explore's first page (front/Everything.tsx). Kept for this tab alone (`wayIn`). */
   free: Free | null;
   /** What was on the instrument before something looked up from it, or a question about it, and the sheet it was chosen in: Back is that. Never saved. */
   over: { kept: Partial<Session>; app: Partial<Shown> } | null;
-  /** Explore was opened from Learn's screen, which is as it was left: Back returns there. Never saved. */
+  /** Explore was opened from Learn's screen, which is as it was left: Back returns there. Kept for this tab alone (`wayIn`). */
   map: boolean;
   /** Which of the bar's places a screen of the course belongs to. Never saved. */
   at: 'home' | 'lessons';
@@ -69,6 +69,32 @@ interface Session {
   welcome: boolean;
 }
 const storageKey = 'fermatina.studio.navigation.v1';
+/** From where Explore was opened, and what in it, in this tab: a reload keeps both, and Back goes where it went before. */
+const WAY_KEY = 'fermatina.studio.explore.v1';
+type WayIn = Pick<Session, 'map' | 'visit' | 'free'>;
+const FREE: readonly unknown[] = ['along', 'chords'] satisfies Free[];
+const wayIn = (): WayIn | null => {
+  try {
+    // The page was loaded again, or come back to. An address typed anew is a new visit, and has nothing behind it.
+    if (history.state?.fm !== 1) return null;
+    const v = JSON.parse(sessionStorage.getItem(WAY_KEY)!);
+    return {
+      map: v.map === true,
+      visit: v.visit === true,
+      free: FREE.includes(v.free) ? v.free : null,
+    };
+  } catch {
+    return null;
+  }
+};
+const keepWayIn = ({ path, map, visit, free }: Session) => {
+  try {
+    if (path === 'learn') sessionStorage.removeItem(WAY_KEY);
+    else sessionStorage.setItem(WAY_KEY, JSON.stringify({ map, visit, free }));
+  } catch {
+    /* Optional */
+  }
+};
 function initial(): Session {
   const s: Session = {
     topic: 'chords',
@@ -136,7 +162,10 @@ function initial(): Session {
     s.path = 'explore';
     s.tools = true;
   }
-  s.kept = s.tools;
+  // A link says by itself what it opens, and there is nothing under that.
+  const way = s.path !== 'learn' && !location.search ? wayIn() : null;
+  Object.assign(s, way);
+  s.kept = s.tools && !way;
   return s;
 }
 export const useStudio = create<Session>(() => initial());
@@ -153,6 +182,7 @@ useStudio.subscribe((s, was) => {
 });
 useStudio.subscribe((s) => {
   const { topic, path, variant, single, interval, symbol, index, made, solfege, neck, tools } = s;
+  keepWayIn(s);
   const kept = {
     topic,
     path,

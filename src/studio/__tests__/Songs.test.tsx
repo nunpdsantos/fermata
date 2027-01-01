@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emitExternalNote } from '../../services/externalNotes';
 import { useAppStore } from '../../state/store';
@@ -243,6 +243,32 @@ describe('a song', () => {
     await press(...toPlay('birthday'));
     expect(screen.getByText('Its own rhythm comes with “Four to a beat”, grade 3.')).toBeTruthy();
     expect(document.querySelector('.ft-foot [data-ready]')!.textContent).toBe('Next song ›');
+  });
+  it('one whose rhythm has a lesson still to come leads to the next song, and with the beat whoever can play it', async () => {
+    learned('hans', 'london');
+    open('london');
+    await press(...toPlay('london'));
+    expect(heading()).toBe('✓You played it!');
+    expect(copy()).toBe('Its own rhythm comes with “Four to a beat”, grade 3. Try it now');
+    expect(document.querySelector('.ft-foot .ft-dots')).toBeNull();
+    expect(document.querySelector('.ft-foot [data-ready]')!.textContent).toBe('Next song ›');
+    await click('Try it now');
+    await perform('Start', song('london'), PACES[0]);
+    expect(heading()).toBe('✓You played it!');
+    expect(useFront.getState().timed).toContain('london');
+    await click(/^Next song/);
+    expect(useFront.getState().song).not.toBe('london');
+  });
+  it('a line of it leads back to all of it', async () => {
+    learned('hans', 'london');
+    open('london');
+    const pick = screen.getByRole<HTMLSelectElement>('combobox');
+    await act(async () => void fireEvent.change(pick, { target: { value: '0' } }));
+    await press(...up(whole(lineOf(find('london'), 0)).notes.filter((n): n is number => n !== null)));
+    expect(heading()).toBe('✓That line is yours');
+    await click(/^Whole song/);
+    expect(screen.getByRole<HTMLSelectElement>('combobox').selectedOptions[0].textContent).toBe('All of it');
+    expect(screen.getByText(/^At your pace/)).toBeTruthy();
   });
   it('left half-way, it goes on from its line, also after the page was loaded again; played whole, it begins anew', async () => {
     open('star');

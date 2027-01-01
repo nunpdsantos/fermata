@@ -98,8 +98,8 @@ const exercises: Record<string, ExerciseDefinition[]> = {
       config: {
         type: 'multiple_choice',
         choices: [
-          { label: 'Multiply every note duration by 2', correct: true },
-          { label: 'Divide every note duration by 2', correct: false },
+          { label: 'Lengthen every note duration in the same proportion', correct: true },
+          { label: 'Shorten every note duration in the same proportion', correct: false },
           { label: 'Reverse the sequence of note durations', correct: false },
           { label: 'Keep every note duration and raise every pitch', correct: false },
         ],
