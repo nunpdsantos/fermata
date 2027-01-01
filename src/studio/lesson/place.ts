@@ -222,12 +222,16 @@ export const Bookmark = createContext<{ from: number; keep: (note: number) => vo
   from: 0,
   keep: () => undefined,
 });
+/** The one just left for home: opened again before anything else, what was half played there goes on. */
+let left: LessonId | null = null;
 export const openLesson = (id: LessonId) => {
-  if (useLesson.getState().open !== id) forget();
+  if ((useLesson.getState().open ?? left) !== id) forget();
+  left = null;
   useLesson.setState({ open: id });
 };
 export const closeLesson = () => {
-  forget();
+  // `openHome` closes it once more: nothing open then, and the one left is still that one.
+  left = useLesson.getState().open ?? left;
   useLesson.setState({ open: null });
 };
 /** Where in the course a screen is, said in its corner: StudioView knows. */

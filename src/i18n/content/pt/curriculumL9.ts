@@ -405,7 +405,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Escalas pentatónicas',
           explanation:
-            'A pentatónica maior soa aberta e folclórica — cinco notas, sem meios-tons, sem tensão. É o som de canções à volta da fogueira e melodias celtas. A pentatónica menor soa bluesy e crua — a espinha dorsal do rock e da guitarra blues. Ambas as escalas pentatónicas são instantaneamente reconhecíveis porque lhes faltam as tensões de meio-tom das escalas diatónicas. As lacunas na escala (4.º e 7.º graus ausentes na pentatónica maior, por exemplo) criam uma qualidade aberta distintiva que nenhuma escala de sete notas tem.',
+            'A pentatónica maior soa aberta e folclórica — cinco notas, sem meios-tons, sem tensão. É o som de canções à volta da fogueira e melodias celtas. A pentatónica menor soa bluesy e crua — a espinha dorsal do rock e da guitarra blues. Ambas as escalas pentatónicas são instantaneamente reconhecíveis porque lhes faltam as tensões de meio-tom das escalas diatónicas. As lacunas na escala (4.º e 7.º graus ausentes na pentatónica maior, por exemplo) criam uma qualidade aberta distintiva que nenhuma escala de sete notas tem. Outras escalas de cinco notas soam ainda de outra maneira. A egípcia, C-D-F-G-Bb, também não tem meios-tons, nem 3.ª. Três do Japão juntam meios-tons a saltos largos e soam mais escuras: hirajoshi, C-D-Eb-G-Ab; in sen, C-Db-F-G-Bb; e iwato, C-Db-F-Gb-Bb.',
           tryThisLabel:
             'Ouve a pentatónica — aberta, folclórica, sem tensão',
         },

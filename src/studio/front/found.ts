@@ -34,7 +34,7 @@ function open(found: Found) {
   } else if (found.kind === 'level') {
     openHome();
     showGrade(found.id);
-  } else if (found.id === 'home') openHome();
+  } else if (found.id === 'home' || found.id === 'concert') openHome();
   else if (found.id === 'explore') openExplore();
   else if (found.kind === 'skill') showSkill(found.id);
   else if (found.kind === 'song') showSong(found.id);
@@ -72,7 +72,9 @@ export function courseRows(query: string, lang: string): SearchResult[] {
               : w(['Song', 'Canção', 'Canción'])
           : found.kind === 'lesson'
             ? w(['Lesson', 'Aula', 'Lección'])
-            : w(['Open', 'Abrir', 'Abrir']);
+            : found.id === 'concert'
+              ? w(['When a grade is done', 'Quando acabas um grau', 'Al acabar un grado'])
+              : w(['Open', 'Abrir', 'Abrir']);
     const way = found.kind !== 'practice' ? undefined : found.on;
     const on = !way
       ? ''

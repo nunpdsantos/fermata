@@ -100,8 +100,12 @@ jobs:
           - title: A16
             phones: '"Galaxy A16"'
             android: 34
-          - title: folding
-            phones: '"Galaxy Z"'
+          # Apart: the three screens of the two folding phones took up to 89 of the 90 minutes together.
+          - title: Flip
+            phones: '"Galaxy Z Flip"'
+            android: 35
+          - title: Fold
+            phones: '"Galaxy Z Fold"'
             android: 35
           # A phone's screen made as large as a tablet's brings the emulator down.
           - title: tablets

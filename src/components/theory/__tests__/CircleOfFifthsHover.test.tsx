@@ -80,7 +80,9 @@ describe('B2 — hover panel spelled from the displayed segment', () => {
         if (ring === 'major') {
           const idx = [...container.querySelectorAll('g[data-key$=" major"]')].indexOf(g);
           // C's position keeps no outer label (as before): no accidentals.
-          const wantOuter = ks.count === 0 ? null : sigText(ks.count, ks.type);
+          // A wedge naming a chord spelled another way (C♯ over D♭): the signature says whose it is.
+          const own = [...g.querySelectorAll('text')].some((x) => x.textContent === withGlyphs(name));
+          const wantOuter = ks.count === 0 ? null : (own ? '' : `${withGlyphs(name)} `) + sigText(ks.count, ks.type);
           if (text(container, `cof-sig-${idx}`) !== wantOuter) bad.push(`${root} ${type}: outer label ${idx} "${text(container, `cof-sig-${idx}`)}" for ${name}`);
         }
         expect(pcOf(major)).toBeGreaterThanOrEqual(0);

@@ -317,9 +317,14 @@ export const CircleOfFifths = memo(function CircleOfFifths({ signatureInFacts = 
     });
   }, [keyFor, selectedSeg, refIdx, chordAt, neutral]);
 
-  // Outer ring: each position's signature, spelled from its displayed major key.
+  // Outer ring: each position's signature, spelled from its major key. Where a
+  // wedge names a chord spelled another way (C♯, the V of F♯), the signature
+  // says whose it is: "D♭ 5♭", never 5♭ beside C♯.
   const outerSignatures = useMemo(
-    () => majorSegs.map((s) => formatKeySignature(majorKeySignature(s.note), '')),
+    () => majorSegs.map((s) => {
+      const sig = formatKeySignature(majorKeySignature(s.note), '');
+      return sig && s.differs ? `${withGlyphs(noteToString(s.note))} ${sig}` : sig;
+    }),
     [majorSegs],
   );
 

@@ -508,6 +508,10 @@ html[data-metro-room] .ft-frame {
   background: #ffce81;
   box-shadow: 0 0 0 2px #fff1c5;
 }
+.ft-piano [data-on][data-held] span,
+.ft-fret[data-on][data-held] span {
+  box-shadow: 0 0 0 4px var(--ft-green);
+}
 .ft-piano [data-target] span,
 .ft-fret[data-target] span {
   box-shadow:

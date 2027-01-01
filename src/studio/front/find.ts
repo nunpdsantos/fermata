@@ -26,7 +26,18 @@ export type Found =
   | { kind: 'song'; id: SongId; name: Said; grade: Grade; of?: Way }
   | {
       kind: 'room';
-      id: 'home' | 'explore' | 'drills' | 'level' | 'band' | 'chords' | 'songs' | 'theory' | 'quiz' | 'list';
+      id:
+        | 'home'
+        | 'explore'
+        | 'drills'
+        | 'level'
+        | 'band'
+        | 'chords'
+        | 'songs'
+        | 'concert'
+        | 'theory'
+        | 'quiz'
+        | 'list';
       name: Said;
     }
   | { kind: 'level'; id: Grade; name: Said };
@@ -180,7 +191,13 @@ const ROOMS: readonly [Extract<Found, { kind: 'room' }>['id'], Said, string][] =
   [
     'songs',
     ['Songs', 'Canções', 'Canciones'],
-    'song tunes pieces music musica musicas cançao cancao melodias pecas cancion piezas repertorio list lista next you seguinte proxima siguiente concert concerto concierto recital',
+    'song tunes pieces music musica musicas cançao cancao melodias pecas cancion piezas repertorio list lista next you seguinte proxima siguiente',
+  ],
+  // Home says how far it is, and has it once the grade is done.
+  [
+    'concert',
+    ['Concert', 'Concerto', 'Concierto'],
+    'recital perform end final acabar tocar para alguem alguien',
   ],
   [
     'drills',

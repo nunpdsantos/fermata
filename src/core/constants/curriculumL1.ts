@@ -424,7 +424,7 @@ const l1u3m4: CurriculumModule = {
     {
       title: 'What Is a Chord?',
       explanation:
-        'A chord is three or more notes sounding together. The simplest chord is a triad — three notes stacked in intervals of a 3rd. A major triad combines a root, the note a major 3rd above it (4 half steps), and the note a perfect 5th above the root (7 half steps). C major = C-E-G. The chord symbol is just the root letter: C means C major.',
+        'A chord is three or more notes sounding together (the power chord of rock guitar has only two). The simplest chord is a triad — three notes stacked in intervals of a 3rd. A major triad combines a root, the note a major 3rd above it (4 half steps), and the note a perfect 5th above the root (7 half steps). C major = C-E-G. The chord symbol is just the root letter: C means C major.',
       tryThisQuery: 'C major chord',
       tryThisLabel: 'Hear C major — root, third, fifth',
     },

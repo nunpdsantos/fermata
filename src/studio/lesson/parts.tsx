@@ -68,6 +68,8 @@ interface PageProps {
 /** The screen was done on an earlier visit, and is there to be done again. */
 const Before = createContext(false);
 const COUNTED = /\d+ \/ \d+$/;
+/** What a page shows beside its words. There is one page on the screen. */
+export const STAGE = 'ft-stage';
 export function Page({
   label = '',
   title,
@@ -129,7 +131,7 @@ export function Page({
         </div>
         {children}
       </section>
-      <div className="ft-stage" data-call={call || undefined}>
+      <div id={STAGE} className="ft-stage" data-call={call || undefined}>
         {stage}
       </div>
     </div>

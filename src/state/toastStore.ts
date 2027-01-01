@@ -18,6 +18,8 @@ interface ToastState {
   /** Returns the new toast's id. */
   addToast: (toast: Omit<Toast, 'id'>) => string;
   removeToast: (id: string) => void;
+  /** The same message in other words (the language changed): its place and its time stay. */
+  rewordToast: (id: string, words: Pick<Toast, 'message' | 'action'>) => void;
 }
 
 let nextId = 0;
@@ -69,6 +71,7 @@ export const useToastStore = create<ToastState>((set) => ({
       toasts: state.toasts.filter((t) => t.id !== id),
     }));
   },
+  rewordToast: (id, words) => set((state) => ({ toasts: state.toasts.map((t) => (t.id === id ? { ...t, ...words } : t)) })),
 }));
 
 /** Imperative toast helper */

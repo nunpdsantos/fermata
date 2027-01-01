@@ -30,6 +30,34 @@ const names = (page: Page) =>
     .evaluateAll((all) => all.map((e) => e.textContent).filter(Boolean));
 
 for (const instrument of ['piano', 'guitar'] as const) {
+  test(`the lowest note of a chord is asked for by ear, and shown after one try: ${instrument}`, async ({ browser }) => {
+    const { context, page } = await open(browser, instrument);
+    await page.locator('.ft-topics button', { hasText: 'Chords' }).tap();
+    await page.getByRole('button', { name: 'Another question' }).tap();
+    const marked = page.locator('.ft-board [data-chosen]');
+    const keys = () => page.locator('.ft-board [data-midi]').evaluateAll((all) => all.map((k) => (k as HTMLElement).dataset.midi));
+    await expect(page.locator('.ft-copy')).toContainText('Tap the lowest note you hear.');
+    await expect(marked).toHaveCount(0);
+    await expect(page.locator('.ft-board [data-score]')).toHaveCount(0);
+    // Nor does the chord light up as it sounds.
+    await page.locator('.ft-actions button').first().tap();
+    await page.waitForTimeout(300);
+    await expect(page.locator('.ft-board [data-on]')).toHaveCount(0);
+    const before = await keys();
+    // A half step above the first note of the chord's name is in no major or minor chord on it.
+    const name = (await page.locator('.ft-copy').textContent())!.trim();
+    const wrong = ('C D EF G A B'.indexOf(name[0]) + 1) % 12;
+    const at = before.map(Number).find((n) => n % 12 === wrong)!;
+    await page.locator(`.ft-board [data-midi="${at}"]`).first().tap();
+    await expect(page.locator('.ft-copy')).toContainText('Listen again');
+    expect(await marked.count()).toBeGreaterThan(1);
+    // It is shown where it was going to be.
+    expect(await keys()).toEqual(before);
+    await context.close();
+  });
+}
+
+for (const instrument of ['piano', 'guitar'] as const) {
   test(`a question does not show its own answer: ${instrument}`, async ({ browser }) => {
     const { context, page } = await open(browser, instrument);
     const low = instrument === 'piano' ? 60 : 48;

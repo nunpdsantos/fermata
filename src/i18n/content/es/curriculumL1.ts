@@ -536,7 +536,7 @@ const curriculumL1: CurriculumLevelOverlay = {
         {
           title: '¿Qué es un acorde?',
           explanation:
-            'Un acorde son tres o más notas sonando simultáneamente. El acorde más sencillo es la tríada — tres notas apiladas en intervalos de 3.ª. Una tríada mayor combina una fundamental, la nota una 3.ª mayor por encima de ella (4 semitonos) y la nota una 5.ª justa por encima de la fundamental (7 semitonos). C mayor = C-E-G. El cifrado es solo la letra de la fundamental: C significa C mayor.',
+            'Un acorde son tres o más notas sonando simultáneamente (el power chord de la guitarra rock tiene solo dos). El acorde más sencillo es la tríada — tres notas apiladas en intervalos de 3.ª. Una tríada mayor combina una fundamental, la nota una 3.ª mayor por encima de ella (4 semitonos) y la nota una 5.ª justa por encima de la fundamental (7 semitonos). C mayor = C-E-G. El cifrado es solo la letra de la fundamental: C significa C mayor.',
           tryThisLabel: 'Escucha C mayor — fundamental, tercera, quinta',
         },
         {

@@ -26,6 +26,16 @@ describe('rhythm patterns (W5-64)', () => {
     expect(rhythmProblems({ time: '4/4', notes: 'q x h' })[0]).toMatch(/Not a rhythm value/);
   });
 
+  it('checks each bar against its own metre where the metre changes', () => {
+    const mixed = { time: '4/4', times: ['4/4', '3/4', '5/4'], notes: 'q q h | h. | h. h' };
+    expect(rhythmProblems(mixed)).toEqual([]);
+    expect(parseRhythm(mixed).times).toEqual([[4, 4], [3, 4], [5, 4]]);
+    expect(parseRhythm({ time: '3/4', notes: 'h. | h.' }).times).toEqual([[3, 4], [3, 4]]);
+    expect(rhythmProblems({ ...mixed, notes: 'q q h | w | h. h' })[0]).toMatch(/bar 2: 4 quarters, the time signature wants 3/);
+    expect(rhythmProblems({ ...mixed, times: ['4/4', '3/4'] })).toContain('times names 2 bars of 3');
+    expect(rhythmProblems({ ...mixed, time: '3/4' })).toContain('times begins with another metre than time');
+  });
+
   it('count-in: the felt beat — dotted quarters in compound time, the beat unit otherwise', () => {
     expect(countInBeats(parseTimeSignature('4/4'))).toEqual({ count: 4, quarters: 1 });
     expect(countInBeats(parseTimeSignature('3/4'))).toEqual({ count: 3, quarters: 1 });

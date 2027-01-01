@@ -85,6 +85,26 @@ describe('ChromaticStrip', () => {
     expect(buttons[1].textContent).not.toMatch(/\b[1-7]\b/);
   });
 
+  it('a note written another way than the key has it says which of its notes it is', () => {
+    const inKey = new Set([0, 2, 4, 5, 7, 9, 11]);
+    const strip = (keyNoteAt: (pc: number) => Note | undefined) => (
+      <ChromaticStrip
+        {...makeProps(new Set([0]))}
+        noteAtStep={(step) => (step === 7 ? { natural: 'A', accidental: 'bb' } : SHARP_NOTES[step])}
+        inKeyPitchClasses={inKey}
+        pitchClassAtStep={(step) => step % 12}
+        pitchClassToDegree={(pc) => (inKey.has(pc) ? 1 : undefined)}
+        keyNoteAt={keyNoteAt}
+      />
+    );
+    const own = (pc: number) => (inKey.has(pc) ? SHARP_NOTES[pc] : undefined);
+    const { rerender } = render(strip(own));
+    const said = () => screen.getAllByRole('button').map((b) => b.textContent!.split('=')[1]?.trim());
+    expect(said()).toEqual(SHARP_NOTES.map((_, i) => (i === 7 ? 'G' : undefined)));
+    rerender(strip(() => undefined));
+    expect(said().filter(Boolean)).toEqual([]);
+  });
+
   it('keyboard shortcut "1" toggles step 1', () => {
     const onToggleStep = vi.fn();
     render(<ChromaticStrip {...makeProps(new Set([0]), onToggleStep)} />);

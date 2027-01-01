@@ -44,13 +44,16 @@ export function beamSpans(pattern: RhythmPattern): number[] {
 /** The beams of a rhythm, in drawing order (bar by bar, left to right). */
 export function rhythmBeams(pattern: RhythmPattern): RhythmBeam[] {
   const { bars } = parseRhythm(pattern);
-  // Where each span starts, in ticks from the barline: [0, 48, 96] for 7/8 2+2+3.
-  const starts: number[] = [];
-  beamSpans(pattern).reduce((at, span) => {
-    starts.push(at);
-    return at + Math.round(span * TICKS);
-  }, 0);
-  const spanAt = (tick: number) => {
+  // Where each span of a bar starts, in ticks from the barline: [0, 48, 96] for 7/8 2+2+3.
+  const startsOf = (i: number) => {
+    const starts: number[] = [];
+    beamSpans({ ...pattern, time: pattern.times?.[i] ?? pattern.time }).reduce((at, span) => {
+      starts.push(at);
+      return at + Math.round(span * TICKS);
+    }, 0);
+    return starts;
+  };
+  const spanAt = (starts: number[], tick: number) => {
     let s = 0;
     while (s + 1 < starts.length && starts[s + 1] <= tick) s++;
     return s;
@@ -58,7 +61,8 @@ export function rhythmBeams(pattern: RhythmPattern): RhythmBeam[] {
 
   const beams: RhythmBeam[] = [];
   let index = 0;
-  for (const bar of bars) {
+  for (const [i, bar] of bars.entries()) {
+    const starts = startsOf(i);
     let run: number[] = [];
     let runSpan = -1;
     let triplet: number[] = [];
@@ -78,7 +82,7 @@ export function rhythmBeams(pattern: RhythmPattern): RhythmBeam[] {
       } else if (token.rest || !BEAMABLE.has(token.base)) {
         close();
       } else {
-        const span = spanAt(tick);
+        const span = spanAt(starts, tick);
         if (span !== runSpan) close();
         run.push(index);
         runSpan = span;

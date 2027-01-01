@@ -84,11 +84,30 @@ describe('a line half played, when the page is loaded again', () => {
     render(<app.Songs />);
     expect(screen.getByText(/ 3 \/ 30/)).toBeTruthy();
     // Back there, nothing waits any more; and what makes no sense is not read.
-    for (const kept of ['{}', '[]', '{"detour":7}', '{"detour":{"lesson":"x","song":"y"},"over":{"skill":"z"}}']) {
+    for (const kept of [
+      '{}',
+      '[]',
+      '{"detour":7}',
+      '{"detour":{"lesson":"x","song":"y"},"over":{"skill":"z"}}',
+    ]) {
       if (kept !== '{}') sessionStorage.setItem('fermatina.studio.detour.v1', kept);
       app = await reload();
       expect(app.front.useFront.getState()).toMatchObject({ skill: null });
     }
+  });
+  it('goes on in a lesson left for home and opened again next, and begins again after another one', async () => {
+    const app = await reload();
+    const { useLesson, openLesson } = app.place;
+    const kept = () => sessionStorage.getItem(KEY);
+    act(() => openLesson('lead'));
+    sessionStorage.setItem(KEY, JSON.stringify({ x: 3 }));
+    act(() => app.front.openHome());
+    expect(useLesson.getState().open).toBeNull();
+    act(() => openLesson('lead'));
+    expect(kept()).not.toBeNull();
+    act(() => app.front.openHome());
+    act(() => openLesson('sign'));
+    expect(kept()).toBeNull();
   });
   it('begins again when it was left with a button, or when what is kept makes no sense', async () => {
     let app = await reload();

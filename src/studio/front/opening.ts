@@ -6,6 +6,12 @@
 import type { Said, SongId } from './course';
 
 const OPENING: Said = ['opening', 'início', 'comienzo'];
+/** Its values are twice the printed ones, for quarter notes to be the beat (pieces.ts). */
+const DOUBLED: Said = [
+  'opening, in longer notes',
+  'início, em notas mais longas',
+  'comienzo, en notas más largas',
+];
 const FIRST: Said = ['first part', '1.ª parte', '1.ª parte'];
 const HALF: Said = ['first half', '1.ª metade', '1.ª mitad'];
 const THEME: Said = ['theme', 'tema', 'tema'];
@@ -33,8 +39,8 @@ export const PART: Partial<Record<SongId, Said>> = Object.fromEntries([
     'gymno',
     'elise',
     'canon',
-    'turca',
   ]),
+  ...of(DOUBLED, ['turca']),
   ...of(FIRST, [
     'hands-arabesque',
     'hands-french',

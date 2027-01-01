@@ -258,6 +258,8 @@ export function Board({
         data-open={open || undefined}
         data-change={(selected && n % 12 === changedPitch) || undefined}
         data-on={on || undefined}
+        // Lit before it was pressed, it shows the press all the same.
+        data-held={(held.has(n) && sounding.includes(n)) || undefined}
         data-target={(selected && wanted.includes(n)) || undefined}
         data-mark={marked ? (marked.wrong ? 'wrong' : marked.step ? 'step' : 'right') : undefined}
         className={piano ? (white(n) ? 'ft-white' : 'ft-black') : 'ft-fret'}

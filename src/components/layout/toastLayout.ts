@@ -15,7 +15,7 @@ import { useLayoutEffect, useSyncExternalStore, type RefObject } from 'react';
  * when the stack is taller than the room.
  */
 const avoided = new Set<HTMLElement>();
-/** On a phone, what they go under and not over: home's title and its button (`useToastUnder`). */
+/** On a phone, what they go under and not over: home's title and its button, a check's way out (`useToastUnder`). */
 let over: HTMLElement | null = null;
 const PHONE = 640;
 /** A card of one line and a half: with less than that under it, they stay at the top. */
@@ -110,7 +110,7 @@ export function useToastAvoid(ref: RefObject<HTMLElement | null>, active = true)
   }, [ref, active]);
 }
 
-/** On a phone, toasts leave this in sight: the one title and the one button of a screen. */
+/** On a phone, toasts leave this in sight: the one title and the one button of a screen, the way out of a check. */
 export function useToastUnder(ref: RefObject<HTMLElement | null>): void {
   useLayoutEffect(() => {
     const el = ref.current;
@@ -120,7 +120,7 @@ export function useToastUnder(ref: RefObject<HTMLElement | null>): void {
     ro?.observe(el);
     measureToastRoom();
     return () => {
-      over = null;
+      if (over === el) over = null;
       ro?.unobserve(el);
       schedule();
     };

@@ -388,7 +388,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'O viiø7 meio-diminuto',
           explanation:
-            'O viiø7 em tonalidades maiores funciona como um V7 sem fundamental — as suas notas são a 3.ª, 5.ª, 7.ª e 9.ª de V. Em C maior, Bø7 contém B-D-F-A, que são as quatro notas superiores de G9 (G-B-D-F-A com a fundamental G removida). Resolve para I com a mesma lógica de notas de tendência: B sobe para C, F desce para E. A qualidade meio-diminuta é menos tensa do que a totalmente diminuta, conferindo-lhe uma atração dominante mais suave.',
+            'O viiø7 em tonalidades maiores funciona como um V7 sem fundamental — as suas notas são a 3.ª, 5.ª, 7.ª e 9.ª de V. Em C maior, Bø7 contém B-D-F-A, que são as quatro notas superiores de G9 (G-B-D-F-A com a fundamental G removida). Resolve para I com a mesma lógica de notas de tendência: B sobe para C, F desce para E. A qualidade meio-diminuta é menos tensa do que a totalmente diminuta, conferindo-lhe uma atração dominante mais suave. Ao lado de Bdim7, B-D-F-Ab, só a 7.ª é diferente: de B a A há uma 7.ª menor, 10 meios-tons, e de B a Ab uma 7.ª diminuta, 9 meios-tons.',
           tryThisLabel: 'Ouve Bm7b5 → C: puxa para casa como um G9 sem a fundamental',
         },
         {
@@ -582,9 +582,15 @@ const curriculumL4: CurriculumLevelOverlay = {
           tryThisLabel: 'Ouve 5/4 agrupado em 3+2',
         },
         {
-          title: 'Compassos mistos e tempo cortado',
+          title: 'Compassos mistos',
           explanation:
-            'O compasso misto muda a indicação de compasso de compasso para compasso: um compasso de 4/4, o seguinte de 3/4, depois 5/4. Isto cria uma superfície rítmica imprevisível e mutável, comum em bandas sonoras de cinema e rock progressivo. O tempo cortado (alla breve, 2/2) usa dois tempos de mínima por compasso — um compasso de 2/2 tem a mesma duração total que um compasso de 4/4, mas a unidade de tempo é a mínima em vez da semínima, pelo que a música é contada em 2 e ganha uma sensação mais ampla e de movimento mais rápido, com maior impulso métrico. O tempo cortado é padrão em marchas e movimentos rápidos do período Clássico.',
+            'O compasso misto muda a indicação de compasso de compasso para compasso: um compasso de 4/4, o seguinte de 3/4, depois 5/4. Isto cria uma superfície rítmica imprevisível e mutável, comum em bandas sonoras de cinema e rock progressivo.',
+          tryThisLabel: 'Ouve os compassos mudar: um de 4/4, um de 3/4, um de 5/4',
+        },
+        {
+          title: 'Tempo cortado',
+          explanation:
+            'O tempo cortado (alla breve, 2/2) usa dois tempos de mínima por compasso — um compasso de 2/2 tem a mesma duração total que um compasso de 4/4, mas a unidade de tempo é a mínima em vez da semínima, pelo que a música é contada em 2 e ganha uma sensação mais ampla e de movimento mais rápido, com maior impulso métrico. O tempo cortado é padrão em marchas e movimentos rápidos do período Clássico.',
           tryThisLabel: 'Ouve o compasso 2/2: dois tempos de mínima por compasso',
         },
       ],

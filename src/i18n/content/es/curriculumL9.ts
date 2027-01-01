@@ -405,7 +405,7 @@ const curriculumL9: CurriculumLevelOverlay = {
         {
           title: 'Escalas pentatónicas',
           explanation:
-            'La pentatónica mayor suena abierta y folclórica — cinco notas, sin semitonos, sin tensión. Es el sonido de canciones alrededor de la hoguera y melodías celtas. La pentatónica menor suena bluesy y cruda — la columna vertebral del rock y la guitarra blues. Ambas escalas pentatónicas son instantáneamente reconocibles porque carecen de las tensiones de semitono de las escalas diatónicas. Los huecos en la escala (4.º y 7.º grados ausentes en la pentatónica mayor, por ejemplo) crean una cualidad abierta distintiva que ninguna escala de siete notas tiene.',
+            'La pentatónica mayor suena abierta y folclórica — cinco notas, sin semitonos, sin tensión. Es el sonido de canciones alrededor de la hoguera y melodías celtas. La pentatónica menor suena bluesy y cruda — la columna vertebral del rock y la guitarra blues. Ambas escalas pentatónicas son instantáneamente reconocibles porque carecen de las tensiones de semitono de las escalas diatónicas. Los huecos en la escala (4.º y 7.º grados ausentes en la pentatónica mayor, por ejemplo) crean una cualidad abierta distintiva que ninguna escala de siete notas tiene. Otras escalas de cinco notas suenan de otra manera. La egipcia, C-D-F-G-Bb, tampoco tiene semitonos, ni 3.ª. Tres de Japón juntan semitonos y saltos amplios, y suenan más oscuras: hirajoshi, C-D-Eb-G-Ab; in sen, C-Db-F-G-Bb; e iwato, C-Db-F-Gb-Bb.',
           tryThisLabel:
             'Escucha la pentatónica — abierta, folclórica, sin tensión',
         },

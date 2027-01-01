@@ -416,7 +416,8 @@ export default function Studio() {
       // On the introductory triad the instrument is free to play, without a right or wrong answer.
       if (compare) return;
       const matching = chords
-        ? value === midi(grip.notes[0])
+        ? // By ear, on an instrument without marks: the note is what is heard, wherever it is played.
+          pc(n) === pc(grip.notes[0])
         : notes
           ? pc(n) === chosen % 12 && value !== chosen
           : intervals
@@ -518,6 +519,9 @@ export default function Studio() {
   // A question waits for its answer: until then nothing on screen may give it away.
   const answering = path === 'try';
   const asking = answering && !practice && !compare && !solved;
+  /** The lowest note is asked for by ear: the chord is on the staff and the instrument only once it has been tried. */
+  const unseen = asking && chords && !heard;
+  const places = piano ? grip.notes.map(midi) : grip.stops.map((s) => s.fret);
   // What a right answer teaches: about the note just played, not the one shown.
   function confirmation() {
     const value = response.played;
@@ -913,15 +917,30 @@ export default function Studio() {
           <div className="ft-stage">
             <Board
               // Down the melodic minor its other two notes are written, too, while they sound.
-              grip={playing === 'down' && scales ? comingDown(grip, key, scale, opens, capo) : grip}
+              grip={
+                unseen
+                  ? { notes: [], stops: [] }
+                  : playing === 'down' && scales
+                    ? comingDown(grip, key, scale, opens, capo)
+                    : grip
+              }
               free={free}
-              hold={bare ? (piano ? [60, 72] : [capo, capo + 4]) : undefined}
+              hold={
+                bare
+                  ? piano
+                    ? [60, 72]
+                    : [capo, capo + 4]
+                  : // Where it will be, for nothing to move when it is shown.
+                    unseen
+                    ? [Math.min(...places), Math.max(...places)]
+                    : undefined
+              }
               changedPitch={changed ? pc(chord.notes[1]) : undefined}
               opens={opens}
               sounding={
                 loop.playing && loop.index !== null
                   ? grip.notes.map(midi)
-                  : playing === 'compare'
+                  : playing === 'compare' || unseen
                     ? []
                     : flash
               }
@@ -939,7 +958,9 @@ export default function Studio() {
             {(exploring || !sequence) && (
               <div className="ft-links">
                 {exploring
-                  ? secondary(
+                  ? // A single note has nothing more than its lessons, which are beside it.
+                    topic !== 'notes' &&
+                    secondary(
                       chords
                         ? w('Keys and scales', 'Tonalidades e escalas', 'Tonalidades y escalas')
                         : scales

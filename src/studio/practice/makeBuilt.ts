@@ -486,10 +486,11 @@ export const BUILT: Record<BuildStep, (rnd: Random) => Exercises> = {
       alone: { is: 'stack', rounds: chords(homes, 4, rnd).map((chord) => ({ chord })) },
     }; // prettier-ignore
   },
+  // One of the two is built, with the rule, before either is asked for.
   keys: (rnd) => ({
+    alone: { is: 'climb', scale: scaleOn(one(MAJORS.two, rnd), 'major'), hint: true },
     key: { is: 'keys', cards: signatures([0, 1, -1, 2, -2], rnd) },
     signs: { is: 'signs', cards: signatures([1, -1, 2, -2], rnd, [1, -1, 2, -2], 4) },
-    alone: { is: 'climb', scale: scaleOn(one(MAJORS.two, rnd), 'major'), hint: true },
     wrong: wrongs([2, 10, 7, 5], 'major', rnd),
     time: tunesIn(NOTES.keys.slice(2), rnd),
   }),

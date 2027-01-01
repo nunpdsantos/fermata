@@ -355,14 +355,14 @@ export function explainedPlay({ w, noteName, keyName }: Words, free: 'along' | '
             `La banda da vueltas a cuatro acordes, ${BAND_CHORDS}. Todos están hechos con las notas de una sola tonalidad, ${gMajor}.`,
           ),
           w(
-            `The green notes are five of that key: ${dots([g, a, b, d, e])}. They are the major pentatonic scale of ${g}.`,
-            `As notas verdes são cinco dessa tonalidade: ${dots([g, a, b, d, e])}. São a escala pentatónica maior de ${g}.`,
-            `Las notas verdes son cinco de esa tonalidad: ${dots([g, a, b, d, e])}. Son la escala pentatónica mayor de ${g}.`,
+            `The marked notes are five of that key: ${dots([g, a, b, d, e])}. They are the major pentatonic scale of ${g}.`,
+            `As notas marcadas são cinco dessa tonalidade: ${dots([g, a, b, d, e])}. São a escala pentatónica maior de ${g}.`,
+            `Las notas marcadas son cinco de esa tonalidad: ${dots([g, a, b, d, e])}. Son la escala pentatónica mayor de ${g}.`,
           ),
           w(
-            `The two left out, ${c} and ${fSharp}, are the ones that clash most easily. The five are a good place to begin: listen to which of them rest on each chord, and which want to move.`,
-            `As duas que ficam de fora, ${c} e ${fSharp}, são as que chocam mais facilmente. As cinco são um bom começo: ouve quais descansam em cada acorde, e quais pedem para seguir.`,
-            `Las dos que quedan fuera, ${c} y ${fSharp}, son las que chocan más fácilmente. Las cinco son un buen comienzo: escucha cuáles descansan en cada acorde, y cuáles piden seguir.`,
+            `The two left out, ${c} and ${fSharp}, are the ones that clash most easily. The five are a good place to begin: the light ones are in the chord that is sounding, and rest there; the others want to move.`,
+            `As duas que ficam de fora, ${c} e ${fSharp}, são as que chocam mais facilmente. As cinco são um bom começo: as claras estão no acorde que soa, e descansam nele; as outras pedem para seguir.`,
+            `Las dos que quedan fuera, ${c} y ${fSharp}, son las que chocan más fácilmente. Las cinco son un buen comienzo: las claras están en el acorde que suena, y descansan en él; las otras piden seguir.`,
           ),
         ],
         ever: [

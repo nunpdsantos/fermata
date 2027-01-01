@@ -6,7 +6,7 @@ import { Circle } from './Circle';
 import { Drum } from './Drum';
 import { moveTo, type Span } from './highLow';
 import { Bookmark, Slips } from './place';
-import { Actions, Instrument, Page, type Action, type StepProps } from './parts';
+import { Actions, Instrument, Page, STAGE, type Action, type StepProps } from './parts';
 import {
   barAt,
   beatUnder,
@@ -256,6 +256,8 @@ export function Quiz({
           data-four={(long && options.length > 3) || undefined}
           role="group"
           aria-label={w('Answers', 'Respostas', 'Respuestas')}
+          // The picture comes after them in the page: whoever hears it is told of it first.
+          aria-describedby={STAGE}
           style={
             rows || (long && options.length > 3)
               ? undefined

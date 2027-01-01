@@ -1041,7 +1041,7 @@ test.describe('review B-1', () => {
     await page.locator('#learn-panel').getByRole('button', { name: new RegExp(LESSON.title) }).first().click();
     await page.getByRole('button', { name: /Next lesson/ }).last().click();
     await expect(lessonHeading(page, LESSON.title)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Back', exact: true }).first().click(); // the lesson's ←: its unit
+    await page.getByRole('button', { name: /^Back: / }).first().click(); // the lesson's ←: its unit
     await expect(unitPage(page)).toBeVisible();
     await back(page);
     await expect(levelOnePage(page)).toBeVisible();

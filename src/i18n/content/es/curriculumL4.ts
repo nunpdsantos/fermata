@@ -388,7 +388,7 @@ const curriculumL4: CurriculumLevelOverlay = {
         {
           title: 'El viiø7 semidisminuido',
           explanation:
-            'El viiø7 en tonalidades mayores funciona como un V7 sin fundamental — sus notas son la 3.ª, 5.ª, 7.ª y 9.ª de V. En C mayor, Bø7 contiene B-D-F-A, que son las cuatro notas superiores de G9 (G-B-D-F-A con la fundamental G eliminada). Resuelve a I con la misma lógica de notas de tendencia: B sube a C, F baja a E. La cualidad semidisminuida es menos tensa que la totalmente disminuida, confiriéndole una atracción dominante más suave.',
+            'El viiø7 en tonalidades mayores funciona como un V7 sin fundamental — sus notas son la 3.ª, 5.ª, 7.ª y 9.ª de V. En C mayor, Bø7 contiene B-D-F-A, que son las cuatro notas superiores de G9 (G-B-D-F-A con la fundamental G eliminada). Resuelve a I con la misma lógica de notas de tendencia: B sube a C, F baja a E. La cualidad semidisminuida es menos tensa que la totalmente disminuida, confiriéndole una atracción dominante más suave. Al lado de Bdim7, B-D-F-Ab, solo la 7.ª es distinta: de B a A hay una 7.ª menor, 10 semitonos, y de B a Ab una 7.ª disminuida, 9 semitonos.',
           tryThisLabel: 'Escucha Bm7b5 → C: tira hacia casa como un G9 sin la fundamental',
         },
         {
@@ -582,9 +582,15 @@ const curriculumL4: CurriculumLevelOverlay = {
           tryThisLabel: 'Escucha 5/4 agrupado en 3+2',
         },
         {
-          title: 'Compases mixtos y tiempo cortado',
+          title: 'Compases mixtos',
           explanation:
-            'El compás mixto cambia la indicación de compás de un compás a otro: un compás de 4/4, el siguiente de 3/4, luego 5/4. Esto crea una superficie rítmica impredecible y cambiante, habitual en bandas sonoras de cine y rock progresivo. El tiempo cortado (alla breve, 2/2) usa dos tiempos de blanca por compás — un compás de 2/2 tiene la misma duración total que un compás de 4/4, pero la unidad de tiempo es la blanca en lugar de la negra, por lo que la música se cuenta en 2 y gana una sensación más amplia y de movimiento más rápido, con mayor impulso métrico. El tiempo cortado es estándar en marchas y movimientos rápidos del periodo Clásico.',
+            'El compás mixto cambia la indicación de compás de un compás a otro: un compás de 4/4, el siguiente de 3/4, luego 5/4. Esto crea una superficie rítmica impredecible y cambiante, habitual en bandas sonoras de cine y rock progresivo.',
+          tryThisLabel: 'Escucha cómo cambian los compases: uno de 4/4, uno de 3/4, uno de 5/4',
+        },
+        {
+          title: 'Tiempo cortado',
+          explanation:
+            'El tiempo cortado (alla breve, 2/2) usa dos tiempos de blanca por compás — un compás de 2/2 tiene la misma duración total que un compás de 4/4, pero la unidad de tiempo es la blanca en lugar de la negra, por lo que la música se cuenta en 2 y gana una sensación más amplia y de movimiento más rápido, con mayor impulso métrico. El tiempo cortado es estándar en marchas y movimientos rápidos del periodo Clásico.',
           tryThisLabel: 'Escucha el compás de 2/2: dos tiempos de blanca por compás',
         },
       ],
