@@ -227,7 +227,8 @@ export function demoStaffLayout(plan: DemoStaffPlan): { ys: number[]; rowTops: n
  * width of its column, as tall as the drawing (`height`), or proportionally
  * less when the column is narrower than the drawing needs (`width`), where
  * the drawing is shown scaled down to fit.
+ * `minHeight: 0`: in Safari the drawing would make the box 3 px taller than its placeholder.
  */
-export function demoBoxStyle(layout: { width: number; height: number }): { width: string; aspectRatio: string; maxHeight: number } {
-  return { width: '100%', aspectRatio: `${layout.width} / ${layout.height}`, maxHeight: layout.height };
+export function demoBoxStyle(layout: { width: number; height: number }): { width: string; aspectRatio: string; minHeight: number; maxHeight: number } {
+  return { width: '100%', aspectRatio: `${layout.width} / ${layout.height}`, minHeight: 0, maxHeight: layout.height };
 }

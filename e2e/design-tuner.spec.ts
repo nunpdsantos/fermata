@@ -124,10 +124,10 @@ async function openTuner(page: Page, lang: Lang, from: 'menu' | 'dock') {
 }
 
 const ASKING = () => {
-  navigator.mediaDevices.getUserMedia = () => new Promise(() => undefined);
+  MediaDevices.prototype.getUserMedia = () => new Promise(() => undefined);
 };
 const REFUSED = () => {
-  navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+  MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
 };
 
 /** The tuner's screens on one viewport, theme and language. */

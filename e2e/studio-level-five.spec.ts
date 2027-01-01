@@ -49,7 +49,11 @@ test('the whole tune is longer than the screen: the note to find stays in sight'
   await on(v.page, 'whole');
   for (const n of TUNE.flat().slice(0, 24)) {
     await press(v, n);
-    await expect(v.page.locator('.ft-here[data-look="next"]')).toBeInViewport({ ratio: 0.9 });
+    // By where it stands: Safari's engine never calls a part of a drawing "in the viewport".
+    await expect.poll(() => v.page.locator('.ft-here[data-look="next"]').evaluate((el) => {
+      const [note, paper] = [el, el.closest('.ft-score')!].map((e) => e.getBoundingClientRect());
+      return note.left >= paper.left - 2 && note.right <= paper.right + 2;
+    })).toBe(true);
   }
   await v.context.close();
 });

@@ -280,7 +280,7 @@ test.describe('when the microphone cannot be used', () => {
       const { context, page } = await openApp(browser, baseURL!, 'guitar', 'explore');
       // The browser's own answer, as it gives it (DOMException name).
       await page.evaluate((errorName) => {
-        navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', errorName));
+        MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('no', errorName));
       }, error);
       const sheet = await openTuner(page);
       await tapMicOn(sheet);

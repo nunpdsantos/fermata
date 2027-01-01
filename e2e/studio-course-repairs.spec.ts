@@ -73,7 +73,8 @@ test.describe('the course, after the review', () => {
     await context.close();
   });
 
-  test('a finger that rolls on to the next key has answered once', async ({ browser }) => {
+  test('a finger that rolls on to the next key has answered once', async ({ browser, browserName }) => {
+    test.skip(browserName !== 'chromium', 'a real touch is sent through Chromium\'s own tools');
     const { context, page } = await lesson(browser, 'five', 3);
     const cdp = await context.newCDPSession(page);
     const label = await page.locator('.ft-overline').innerText();

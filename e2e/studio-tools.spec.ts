@@ -108,7 +108,8 @@ test('the first tune is played on a real instrument, heard by the microphone, it
   await browser.close();
 });
 
-test('a song is played on a real keyboard', async ({ browser }) => {
+test('a song is played on a real keyboard', async ({ browser, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari has no MIDI');
   const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.grantPermissions(['midi']);
   await installFakeMidi(context);

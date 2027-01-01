@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npx playwright test",
+    "test:e2e:safari": "npx playwright test -c playwright.safari.config.ts",
     "test:e2e:preview": "npm run build && npx playwright test -c playwright.preview.config.ts",
     "check:sw": "node scripts/check-sw-coverage.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",

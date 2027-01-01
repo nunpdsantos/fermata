@@ -14,7 +14,8 @@ async function open(browser: Browser, opts = {}) {
     let gain: GainNode | undefined;
     let tones: OscillatorNode[] = [];
     let ctx: AudioContext;
-    navigator.mediaDevices.getUserMedia = async () => {
+    // On the prototype: Safari may make the object anew, and lose what was put on it.
+    MediaDevices.prototype.getUserMedia = async () => {
       ctx = new AudioContext();
       const to = ctx.createMediaStreamDestination();
       gain = new GainNode(ctx, { gain: 0 });

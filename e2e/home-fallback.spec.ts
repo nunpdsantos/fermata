@@ -321,7 +321,8 @@ test('on a normal start the links are never shown, on any frame, and are gone (d
   expect(seen[seen.length - 1]).toBe('gone');
 });
 
-test('while hidden, the links ask for no font of their own: until the app\'s script has arrived, only the two preloaded faces are fetched', async ({ page }) => {
+test('while hidden, the links ask for no font of their own: until the app\'s script has arrived, only the two preloaded faces are fetched', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'a slow connection is asked for through Chromium\'s own tools');
   test.setTimeout(60_000);
   // An italic heading once made the browser fetch the italic face as soon as the stylesheet arrived, beside the
   // app's script: on a slow connection the app drew ~600 ms later (measured 2026-11-18). The links use the preloaded face only.

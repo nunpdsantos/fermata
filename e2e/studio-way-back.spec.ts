@@ -195,3 +195,64 @@ for (const [lang, w, h, how] of [['en', 390, 780, 'piano'], ['pt', 320, 568, 'gu
     expect(errors).toEqual([]);
     await context.close();
   });
+
+test('a panel gives the focus back to the button that opened it, and slides only up and down', async ({ browser }) => {
+  const { context, page, errors } = await visit(browser, '/?key=C&scale=major', { w: 1440, h: 900, how: 'piano' });
+  const title = page.getByTestId('studio-title');
+  await title.click();
+  const sheet = page.getByTestId('studio-sheet');
+  await sheet.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(title).toBeFocused();
+  await page.locator('.ft-topics button', { hasText: 'Chords' }).click();
+  await title.click();
+  await sheet.getByRole('button', { name: /Identify a chord from notes/ }).click();
+  await expect(sheet.getByTestId('builder-readout')).toBeVisible();
+  // The row of notes slides by itself; the panel around it had a bar of its own, for four pixels.
+  expect(await sheet.locator('.sheet-body').evaluate((el) => getComputedStyle(el).overflowX)).toBe('hidden');
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+for (const [w, h, how] of [[1280, 640, 'piano'], [1366, 657, 'guitar']] as const)
+  test(`in a low window every subject of Explore ends above the foot, but for Keys: ${w}×${h}, ${how}`, async ({ browser }) => {
+    const { context, page } = await visit(browser, '/?key=C&scale=major', { w, h, how });
+    for (const topic of ['Notes', 'Intervals', 'Chords', 'Scales', 'Progressions']) {
+      await page.locator('.ft-topics button', { hasText: topic }).click();
+      await expect(page.locator('.ft-links')).toBeVisible();
+      expect(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), topic).toBeLessThanOrEqual(1);
+    }
+    await context.close();
+  });
+
+test('the Tab key goes round inside a panel, and stops at every control of it', async ({ browser }) => {
+  const { context, page } = await visit(browser, '/?key=C&scale=major', { w: 1280, h: 800, how: 'guitar' });
+  const title = page.getByTestId('studio-title');
+  await title.click();
+  const sheet = page.getByTestId('studio-sheet');
+  const at = () => sheet.evaluate((el) => (el.contains(document.activeElement) ? document.activeElement!.tagName + (document.activeElement!.getAttribute('aria-label') ?? document.activeElement!.textContent) : 'the page behind'));
+  const first = await at();
+  const stops = [first];
+  for (let i = 0; i < 90; i++) {
+    await page.keyboard.press('Tab');
+    const now = await at();
+    expect(now).not.toBe('the page behind');
+    if (now === first) break;
+    stops.push(now);
+  }
+  // Safari, as it comes, would pass over every button.
+  expect(stops.filter((s) => s.startsWith('BUTTON')).length).toBeGreaterThan(4);
+  expect(stops.length, 'round again').toBeLessThan(90);
+  await page.keyboard.press('Shift+Tab');
+  expect(await at()).toBe(stops[stops.length - 1]);
+  await context.close();
+});
+
+test('in a low window a lesson on two staves keeps its buttons above the foot', async ({ browser }) => {
+  for (const lang of ['en', 'pt', 'es'] as const) {
+    const { context, page } = await visit(browser, '/?try=waltz', { w: 1366, h: 657, how: 'piano', lang });
+    await expect(page.locator('.ft-controls button').last()).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.ft-scroll').evaluate((e) => e.scrollHeight - e.clientHeight), lang).toBeLessThanOrEqual(1);
+    await context.close();
+  }
+});

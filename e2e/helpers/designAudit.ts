@@ -282,6 +282,9 @@ function pageAudit(opts: AuditOptions): AuditResult {
           const f = rgba(ss.fill);
           const a = f[3] * Number(ss.fillOpacity || 1) * opacityChain(s);
           if (a < 0.05) continue;
+          // A line (a stem, a staff line) has no inside; Safari's engine says that a point on it has.
+          const { width, height } = s.getBBox();
+          if (Math.min(width, height) < 1) continue;
           const sctm = s.getScreenCTM();
           if (!sctm) continue;
           const p = centre.matrixTransform(sctm.inverse());

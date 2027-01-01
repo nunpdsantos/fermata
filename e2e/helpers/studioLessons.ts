@@ -21,7 +21,8 @@ export async function visit(browser: Browser, url: string, { lang = 'en', w = 39
     }, how);
   const page = await context.newPage();
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  // Safari's engine calls a sound that was still coming when the page was left an error; it is none.
+  page.on('pageerror', (e) => e.message.endsWith('due to access control checks.') || errors.push(e.message));
   await page.goto(url);
   await expect(page.locator('.ft-frame').first()).toBeVisible();
   /** `scrolls`: a list, which may go on below the foot. */

@@ -241,6 +241,13 @@ export const HOME_FALLBACK_FADE = '.6s';
 /** The style that keeps the way on hidden until the delay, then fades it in. */
 export const HOME_FALLBACK_ANIMATION = `animation:boot-links ${HOME_FALLBACK_FADE} cubic-bezier(.42,0,1,1) ${HOME_FALLBACK_DELAY} both`;
 export const HOME_FALLBACK_KEYFRAMES = '@keyframes boot-links{from{visibility:hidden;opacity:0}}';
+/**
+ * An empty picture that Safari counts as something to see (2027-01-01). It
+ * holds a page's first frame, and with it the delay's clock, until then, and
+ * hidden words do not count: without this the way on never showed there while
+ * the app's script was on its way.
+ */
+export const HOME_FALLBACK_FIRST_FRAME = '#boot-links svg{position:absolute;visibility:visible}';
 /** With scripts off: the links at once, without the "taking a while" lines (nothing is loading). */
 export const HOME_FALLBACK_NOSCRIPT = '<noscript><style>#boot-links{animation:none}#boot-links p{display:none}#boot-links span{display:block;margin:8px 0}</style></noscript>';
 /**
@@ -254,7 +261,7 @@ export const HOME_FALLBACK_NOSCRIPT = '<noscript><style>#boot-links{animation:no
  * by about 600 ms on a slow connection (measured 2026-11-18). The `h1` is
  * kept upright and regular by name, whatever the app's stylesheet does.
  */
-export const HOME_FALLBACK_STYLE = `<style>#boot-links{box-sizing:border-box;max-width:32rem;margin:0 auto;padding:48px 16px;font-size:16px;line-height:1.5;${HOME_FALLBACK_ANIMATION}}#root:not(:empty)+#boot-links{display:none}#boot-links h1{margin:0 0 16px;font-size:28px;font-style:normal;font-weight:400}#boot-links ul{margin:0;padding:0;list-style:none}#boot-links li{display:flex;flex-wrap:wrap;column-gap:24px}#boot-links p{flex-basis:100%;margin:16px 0 0}#boot-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--accent-text,#8f4a1e);text-decoration:underline;text-underline-offset:3px}${HOME_FALLBACK_KEYFRAMES}</style>`;
+export const HOME_FALLBACK_STYLE = `<style>#boot-links{box-sizing:border-box;max-width:32rem;margin:0 auto;padding:48px 16px;font-size:16px;line-height:1.5;${HOME_FALLBACK_ANIMATION}}#root:not(:empty)+#boot-links{display:none}${HOME_FALLBACK_FIRST_FRAME}#boot-links h1{margin:0 0 16px;font-size:28px;font-style:normal;font-weight:400}#boot-links ul{margin:0;padding:0;list-style:none}#boot-links li{display:flex;flex-wrap:wrap;column-gap:24px}#boot-links p{flex-basis:100%;margin:16px 0 0}#boot-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--accent-text,#8f4a1e);text-decoration:underline;text-underline-offset:3px}${HOME_FALLBACK_KEYFRAMES}</style>`;
 
 /**
  * The block's markup, generated from its links (`homeFallbackLinks`) and
@@ -272,7 +279,7 @@ export function homeFallbackMarkup(): string {
     const own = links.filter((l) => l.lang === lang).map((l) => `<a href="${esc(l.href)}">${esc(l.text)}</a>`).join('');
     return `<li lang="${htmlLangFor(lang)}"><noscript><span>${esc(newText(lang, 'bootOff'))}</span></noscript><p>${esc(newText(lang, 'bootSlow'))}</p>${own}</li>`;
   }).join('');
-  return `<div id="boot-links" data-nosnippet><h1>${esc(appText('en', 'nav.musicTheory'))}</h1><ul>${items}</ul></div>`;
+  return `<div id="boot-links" data-nosnippet><svg aria-hidden="true" width="48" height="48"></svg><h1>${esc(appText('en', 'nav.musicTheory'))}</h1><ul>${items}</ul></div>`;
 }
 
 /** Markup with the whitespace between tags taken out. */
