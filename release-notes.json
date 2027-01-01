@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 60,
+      "date": "2027-01-01",
+      "critical": false,
+      "notes": {
+        "en": "Open a panel while the metronome ticks: it goes on, with Stop at the top. In the tuner it waits until you are done.",
+        "pt": "Abre um painel com o metrónomo a tocar: ele continua, com Parar no topo. No afinador, espera até acabares.",
+        "es": "Abre un panel con el metrónomo sonando: sigue, con Parar arriba. En el afinador espera hasta que termines."
+      }
+    },
+    {
       "release": 59,
       "date": "2027-01-01",
       "critical": false,

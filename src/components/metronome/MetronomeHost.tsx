@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom';
 import { useAppStore } from '../../state/store.ts';
 import { prepareClicks } from '../../services/metronome/clickVoice.ts';
 import { fullScreenCoverOpen, watchFullScreenCover } from '../../services/metronome/fullScreenCover.ts';
+import { useMetronome } from '../../services/metronome/metronome.ts';
 import { MetronomeBar } from './MetronomeBar.tsx';
+import { MetronomeStrip } from './MetronomeStrip.tsx';
 import '../../i18n/metronomeTool/index.ts';
 import './metronome.css';
 
@@ -25,10 +27,20 @@ export interface MetronomeHostProps {
  * Where the bar is portalled: the page, or — while a sheet that keeps tools
  * in reach is open (the guitar practice sheet: `Sheet companions`) — the
  * room inside that sheet, so ■ stays above its scrim, in its Tab cycle and
- * in what a screen reader reads (wave 3 integration, seam 5).
+ * in what a screen reader reads (wave 3 integration, seam 5). Any other
+ * sheet lies over the bar, and has a strip of it while it sounds
+ * (`MetronomeStrip`, release 60).
  */
-function useBarHome(): HTMLElement | null {
-  const find = () => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-sheet-companions]'));
+const findHome = () => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-sheet-companions]'));
+
+/** The room for the strip in the sheet on top, or null: no sheet, or one that takes the whole bar. */
+function findStripHome(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  const sheets = document.querySelectorAll('[data-sheet-root]');
+  return sheets[sheets.length - 1]?.querySelector<HTMLElement>('[data-sheet-beat]') ?? null;
+}
+
+function useSheetRoom(find: () => HTMLElement | null): HTMLElement | null {
   const [home, setHome] = useState<HTMLElement | null>(find);
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return;
@@ -36,8 +48,23 @@ function useBarHome(): HTMLElement | null {
     const observer = new MutationObserver(() => setHome(find()));
     observer.observe(document.body, { childList: true });
     return () => observer.disconnect();
-  }, []);
+  }, [find]);
   return home;
+}
+
+/**
+ * The sheet that shows the strip: the one on top, once the metronome sounds
+ * (or waits for the tuner) under it, and until that sheet is closed, so that
+ * ■ leaves ▶ in its place. One opened over a metronome that stands still
+ * shows nothing of it.
+ */
+function useStripHome(): HTMLElement | null {
+  const room = useSheetRoom(findStripHome);
+  const on = useMetronome((s) => s.running || s.waiting);
+  const [strip, setStrip] = useState<HTMLElement | null>(null);
+  const next = room && (on || strip === room) ? room : null;
+  if (next !== strip) setStrip(next);
+  return next;
 }
 
 export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
@@ -45,7 +72,8 @@ export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
   // The full-neck view covers everything: the bar waits under it, stopped (the service stops it as it opens).
   const covered = useSyncExternalStore(watchFullScreenCover, fullScreenCoverOpen, () => false);
   const shown = open && view !== 'drill' && !covered;
-  const home = useBarHome();
+  const home = useSheetRoom(findHome);
+  const stripHome = useStripHome();
   // ▶ takes focus when the bar is opened, not again when it only moves into
   // or out of a sheet (a remount: the sheet gives focus back itself).
   const [focusedOnce, setFocusedOnce] = useState(false);
@@ -62,8 +90,13 @@ export default function MetronomeHost({ open, onClose }: MetronomeHostProps) {
   }, [open]);
 
   if (!shown || typeof document === 'undefined') return null;
-  return createPortal(
-    <MetronomeBar onClose={onClose} focusOnOpen={!focusedOnce} onFocused={onFocused} />,
-    home ?? document.body,
+  return (
+    <>
+      {createPortal(
+        <MetronomeBar onClose={onClose} focusOnOpen={!focusedOnce} onFocused={onFocused} covered={!!stripHome} />,
+        home ?? document.body,
+      )}
+      {stripHome && createPortal(<MetronomeStrip />, stripHome)}
+    </>
   );
 }

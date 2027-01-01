@@ -871,7 +871,8 @@ body {
     box-shadow: var(--shadow-lg);
     animation: sheet-up 0.18s ease-out;
   }
-  .sheet-heading, .sheet-actions, .sheet-grab { flex: none; }
+  .sheet-heading, .sheet-actions, .sheet-grab, .sheet-beat { flex: none; }
+  .sheet-beat:empty { display: none; }
   /* A tool kept in reach over the sheet (wave 3: the metronome's bar, which
      is position: fixed). No box of its own; while it holds one, the panel's
      entrance does not animate (a transform would make the panel the bar's

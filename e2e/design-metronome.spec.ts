@@ -27,9 +27,9 @@ const VIEWS: View[] = [
 const THEMES = [{ name: 'day', mode: 'fermata' }, { name: 'night', mode: 'fermata-night' }] as const;
 const SHOTS = process.env.METRONOME_SHOTS;
 const WORDS = {
-  en: { more: 'More', item: 'Metronome', start: 'Start the metronome', stop: 'Stop the metronome', lesson: 'The Staff and Clefs', check: 'Start the check' },
-  pt: { more: 'Mais', item: 'Metrónomo', start: 'Iniciar o metrónomo', stop: 'Parar o metrónomo', lesson: 'A pauta e as claves', check: 'Começar a verificação' },
-  es: { more: 'Más', item: 'Metrónomo', start: 'Iniciar el metrónomo', stop: 'Parar el metrónomo', lesson: 'El pentagrama y las claves', check: 'Empezar la comprobación' },
+  en: { more: 'More', item: 'Metronome', start: 'Start the metronome', stop: 'Stop the metronome', lesson: 'The Staff and Clefs', check: 'Start the check', settings: 'Settings', tuner: 'Tuner' },
+  pt: { more: 'Mais', item: 'Metrónomo', start: 'Iniciar o metrónomo', stop: 'Parar o metrónomo', lesson: 'A pauta e as claves', check: 'Começar a verificação', settings: 'Definições', tuner: 'Afinador' },
+  es: { more: 'Más', item: 'Metrónomo', start: 'Iniciar el metrónomo', stop: 'Parar el metrónomo', lesson: 'El pentagrama y las claves', check: 'Empezar la comprobación', settings: 'Ajustes', tuner: 'Afinador' },
 } as const;
 
 const BAR = '[data-testid="metronome"]';
@@ -216,6 +216,20 @@ async function sweep(browser: Browser, v: View, theme: string, themeName: string
   await check(page, v, `${combo}--explore-rest`);
   await run(page, lang);
   await check(page, v, `${combo}--explore-running`);
+
+  // Under a sheet, which has its strip: the count and ■; in the tuner, that it waits.
+  for (const [item, where] of [[w.settings, 'under-settings'], [w.tuner, 'under-tuner']] as const) {
+    await page.getByRole('button', { name: w.more, exact: true }).click();
+    await page.getByRole('menuitem', { name: item, exact: true }).click();
+    const strip = page.getByTestId('metronome-strip');
+    await expect(strip).toBeVisible();
+    await page.waitForTimeout(400);
+    await audit(page, v, `${combo}--${where}`);
+    expect.soft(await strip.evaluate((el) => el.scrollWidth - el.clientWidth), `${combo}--${where}: the strip fits its sheet`).toBeLessThanOrEqual(0);
+    await shot(page, `${combo}--${where}`);
+    await page.keyboard.press('Escape');
+    await expect(strip).toHaveCount(0);
+  }
   await context.close();
 }
 

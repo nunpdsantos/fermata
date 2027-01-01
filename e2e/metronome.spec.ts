@@ -252,6 +252,50 @@ test('the page hidden stops it, and nothing stays queued', async ({ browser }) =
   await context.close();
 });
 
+for (const [w, h] of [[320, 568], [390, 664], [844, 390]] as const)
+  test(`${w}×${h}: under a sheet it goes on, and the sheet has ■; the tuner keeps it silent until it is closed`, async ({ browser }) => {
+    const { context, page } = await start(browser, { ...PHONE, viewport: { width: w, height: h } });
+    await openMetronome(page);
+    await page.getByTestId('metronome-play').click();
+    const strip = page.getByTestId('metronome-strip');
+    const more = async (item: string) => {
+      await page.getByRole('button', { name: 'More', exact: true }).click();
+      await page.getByRole('menuitem', { name: item, exact: true }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    };
+    await more('Settings');
+    await expect(strip).toBeVisible();
+    await expect(strip.locator('[data-current]')).toHaveCount(1);
+    await expect.poll(() => pending(page), { intervals: [50] }).toBeGreaterThan(0);
+    // A finger reaches it, and it is whole inside its sheet.
+    const stop = strip.getByRole('button', { name: 'Stop the metronome' });
+    const [at, room] = [(await stop.boundingBox())!, (await page.locator('.sheet-panel').boundingBox())!];
+    expect(at.height).toBeGreaterThanOrEqual(44);
+    expect(at.x + at.width).toBeLessThanOrEqual(room.x + room.width);
+    expect(await strip.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await stop.click();
+    expect(await pending(page)).toBe(0);
+    await strip.getByRole('button', { name: 'Start the metronome' }).click();
+    // Back closes the sheet, and the clicks go on.
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(bar(page)).toHaveAttribute('data-running', 'true');
+
+    await more('Tuner');
+    await expect(strip).toContainText('The metronome waits while you tune.');
+    expect(await pending(page)).toBe(0);
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect.poll(() => pending(page), { intervals: [50] }).toBeGreaterThan(0);
+    // Stopped in a sheet, Back closes that sheet first, and then the bar.
+    await more('Settings');
+    await stop.click();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(bar(page)).toBeVisible();
+    await context.close();
+  });
+
 test('not in the Quiz', async ({ browser }) => {
   const { context, page } = await start(browser, LAPTOP);
   await openMetronome(page);

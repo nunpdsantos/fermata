@@ -17,6 +17,7 @@ import { hasWorkInProgress } from '../../workInProgress';
 import { isLooping, setLoopClock, startLoop, stopLoop } from '../../../components/explore/progression/loopController';
 import { readChords } from '../../../components/explore/progression/progressionModel';
 import { resetProgressionPanel, openProgressionPanel } from '../../../state/progressionPanel';
+import { closeTuner, openTuner } from '../../../components/tuner/tunerRequest';
 import type { LoopTimer } from '../clock';
 import { AHEAD_S, LOOP_MS, START_LEAD_S } from '../clock';
 import { ACCENT_VELOCITY, BEAT_VELOCITY, CLICK_S, METRONOME_LEVEL, _resetClicksForTesting, pendingClicks, prepareClicks, ACCENT_MIDI, BEAT_MIDI } from '../clickVoice';
@@ -115,9 +116,10 @@ beforeEach(async () => {
   metroCtx = ctxCount;
   resetProgressionPanel();
   useAppStore.setState({ view: 'explore', metronome: undefined, progression: { chords: ['G', 'D', 'Em', 'C'], bpm: 90, beats: 4 } });
-  useMetronome.setState({ running: false, beat: null, lastStop: null });
+  useMetronome.setState({ running: false, beat: null, lastStop: null, waiting: false });
 });
 afterEach(() => {
+  closeTuner();
   stopMetronome('closed');
   stopLoop('user');
   setLoopClock();
@@ -308,6 +310,46 @@ describe('what stops it leaves no click queued', () => {
     const n = metroSources().length;
     advance(3);
     expect(metroSources().length).toBe(n);
+  });
+
+  it('the tuner open: silent, nothing queued, still work in progress; closed, it goes on by itself', () => {
+    startMetronome();
+    advance(1.3);
+    expect(pendingClicks()).toBeGreaterThan(0); // known positive
+    openTuner();
+    expect(useMetronome.getState()).toMatchObject({ running: false, waiting: true, beat: null, lastStop: 'tuner' });
+    expect(pendingClicks()).toBe(0);
+    expect(hasWorkInProgress()).toBe(true);
+    const n = metroSources().length;
+    advance(6);
+    expect(metroSources().length).toBe(n);
+    closeTuner();
+    expect(useMetronome.getState()).toMatchObject({ running: true, waiting: false, lastStop: null });
+    advance(1.3);
+    expect(metroSources().length).toBeGreaterThan(n);
+  });
+
+  it('stopped while the tuner is open, or the page left: it does not go on when the tuner closes', () => {
+    for (const reason of ['user', 'hidden', 'drill'] as const) {
+      startMetronome();
+      openTuner();
+      stopMetronome(reason);
+      expect(useMetronome.getState(), reason).toMatchObject({ running: false, waiting: false, lastStop: reason });
+      closeTuner();
+      expect(isMetronomeRunning(), reason).toBe(false);
+    }
+  });
+
+  it('▶ with the tuner open waits for it; one that stood still before stays still', () => {
+    openTuner();
+    closeTuner();
+    expect(isMetronomeRunning()).toBe(false);
+    openTuner();
+    startMetronome();
+    expect(isMetronomeRunning()).toBe(false);
+    expect(pendingClicks()).toBe(0);
+    closeTuner();
+    expect(isMetronomeRunning()).toBe(true);
   });
 
   it('▶ while the loop plays stops the loop: the newer clock wins', () => {
