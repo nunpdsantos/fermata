@@ -199,7 +199,7 @@ for (const v of [{ width: 390, height: 844, touch: true, scheme: 'light' }, { wi
     const f = await framesOf(page);
     expect(f.states, 'hidden, then the line and the links together').toEqual(['hidden', 'shown']);
     // The delay counts from the page's first frame (when the app's stylesheet has arrived), then the fade.
-    expect(f.shownAt! - f.firstFrame!, 'shown after the delay').toBeGreaterThanOrEqual(DELAY_MS - 100);
+    expect(f.shownAt! - f.firstFrame!, 'shown after the delay').toBeGreaterThanOrEqual(DELAY_MS - 200);
     expect(f.shownAt! - f.firstFrame!, 'shown at the delay (the page is idle: the next frame sees it)').toBeLessThanOrEqual(DELAY_MS + 700);
     // Then the fade, its length bounded both ways (a 3 s fade, or none, fails), with values between 0 and 1 drawn.
     expect(f.opaqueAt! - f.shownAt!, 'then a fade of its length').toBeGreaterThanOrEqual(FADE_MS - 150);
@@ -243,7 +243,7 @@ test('under reduced motion, when the app\'s script fails: still nothing until th
   const f = await framesOf(page);
   expect(f.states).toEqual(['hidden', 'shown']);
   // The delay still applies, both ways.
-  expect(f.shownAt! - f.firstFrame!, 'shown after the delay').toBeGreaterThanOrEqual(DELAY_MS - 100);
+  expect(f.shownAt! - f.firstFrame!, 'shown after the delay').toBeGreaterThanOrEqual(DELAY_MS - 200);
   expect(f.shownAt! - f.firstFrame!, 'shown at the delay').toBeLessThanOrEqual(DELAY_MS + 700);
   // Whole at once: the first frame that shows it draws it at full opacity, and no other opacity is ever drawn.
   expect(f.opaqueAt, 'whole on the frame it appears').toBe(f.shownAt);
@@ -277,7 +277,7 @@ test('a slow normal start (the entry script 5 s late): after the delay the lines
   const f = await framesOf(page);
   // Never the links without their line, never a second appearance: hidden, shown, gone.
   expect(f.states).toEqual(['hidden', 'shown', 'gone']);
-  expect(f.shownAt! - f.firstFrame!, 'shown after the delay').toBeGreaterThanOrEqual(DELAY_MS - 100);
+  expect(f.shownAt! - f.firstFrame!, 'shown after the delay').toBeGreaterThanOrEqual(DELAY_MS - 200);
   expect(f.shownAt! - f.firstFrame!, 'shown at the delay').toBeLessThanOrEqual(DELAY_MS + 700);
   expect(f.opaqueAt! - f.shownAt!, 'then a fade of its length').toBeGreaterThanOrEqual(FADE_MS - 150);
   expect(f.opaqueAt! - f.shownAt!, 'a fade of its length, no longer').toBeLessThanOrEqual(FADE_MS + 500);

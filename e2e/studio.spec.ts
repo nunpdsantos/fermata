@@ -47,7 +47,9 @@ test('the fermata stays clear of the name and the navigation across phone and ta
         return range.getBoundingClientRect().left;
       });
       expect(mark.x).toBeGreaterThanOrEqual(nav.x);
-      expect(word - mark.x - mark.width).toBeCloseTo(6);
+      // Six pixels, or what a wide letter leaves of them.
+      expect(word - mark.x - mark.width).toBeGreaterThan(1.9);
+      expect(word - mark.x - mark.width).toBeLessThan(6.1);
       continue;
     }
     expect(brand!.x - mark.x - mark.width).toBeCloseTo(gap);

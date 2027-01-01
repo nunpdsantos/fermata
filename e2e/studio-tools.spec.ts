@@ -42,7 +42,8 @@ for (const [w, h] of [[390, 664], [320, 568], [844, 390], [1440, 900]] as const)
     await context.close();
   });
 
-test('while the microphone listens, the name and the tabs keep apart on a phone', async ({ baseURL }) => {
+test('while the microphone listens, the name and the tabs keep apart on a phone', async ({ baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the microphone that plays a file is Chromium\'s own');
   const browser = await launchWithFakeMic(micFixture('studio-e', [{ midi: 64, seconds: 2 }]));
   for (const lang of ['en', 'pt', 'es'] as const)
     for (const w of [320, 390, 430]) {
@@ -87,7 +88,8 @@ test('the search box shows its whole example on a phone', async ({ browser }) =>
     }
 });
 
-test('the first tune is played on a real instrument, heard by the microphone, its repeated notes too', async ({ baseURL }) => {
+test('the first tune is played on a real instrument, heard by the microphone, its repeated notes too', async ({ baseURL, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the microphone that plays a file is Chromium\'s own');
   test.setTimeout(90_000);
   // The room is quiet for a second, then the tune, again and again; the notes ring into one another.
   const tune = ODE.map((n) => ({ midi: 60 + n, seconds: 0.6 }));

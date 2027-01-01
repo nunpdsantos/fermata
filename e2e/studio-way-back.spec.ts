@@ -256,3 +256,26 @@ test('in a low window a lesson on two staves keeps its buttons above the foot', 
     await context.close();
   }
 });
+
+test('a phone set to a wide letter keeps the whole bar, the foot and the map on its screen', async ({ browser }) => {
+  for (const [w, lang] of [[320, 'es'], [360, 'es'], [320, 'en'], [375, 'pt']] as const) {
+    const { context, page } = await visit(browser, '/?try=waltz', { w, h: 640, how: 'piano', lang });
+    await page.evaluate(() => document.documentElement.style.setProperty('--ft-sans', "'Fermata Accidentals', Verdana, 'DejaVu Sans'"));
+    /** What runs off the screen or into the one before it, by its letters. */
+    const runs = (of: string) => page.locator(of).evaluate((el) => {
+      const all = Array.from(el.querySelectorAll('button, .ft-dots')).filter((e) => e.checkVisibility()).map((e) => {
+        const ink = document.createRange();
+        ink.selectNodeContents(e);
+        const { left, right } = ink.getBoundingClientRect();
+        return { name: e.getAttribute('aria-label') ?? e.textContent, left, right };
+      });
+      return all.filter((x, i) => x.right > document.documentElement.clientWidth || (i > 0 && x.left < all[i - 1].right + 1)).map((x) => x.name);
+    });
+    expect(await runs('.app-topbar'), `${lang} ${w}: the bar`).toEqual([]);
+    expect(await runs('.ft-foot'), `${lang} ${w}: the foot`).toEqual([]);
+    await page.locator('#tab-lessons').click();
+    await expect(page.locator('.ft-grades')).toBeVisible();
+    for (const box of ['.ft-scroll', 'html']) expect(await page.locator(box).evaluate((e) => e.scrollWidth - e.clientWidth), `${lang} ${w}: ${box}`).toBeLessThanOrEqual(1);
+    await context.close();
+  }
+});

@@ -1509,23 +1509,36 @@ html[data-metro-room] .ft-frame {
   .ft-studio .app-topbar > div.flex:first-child {
     display: none;
   }
+  /* The spaces give way, so that a phone set to a wide letter keeps the last button on its screen. */
   .ft-studio .app-topbar > .ft-paths {
+    --space: 16px;
+    display: grid;
+    grid-template: 100% / minmax(min-content, max-content) minmax(3px, var(--space)) max-content minmax(3px, var(--space)) max-content;
+    gap: 0;
     margin-right: auto;
-    gap: 16px;
+  }
+  #tab-lessons {
+    grid-column: 3;
+  }
+  #tab-explore {
+    grid-column: 5;
   }
   .ft-studio .app-topbar .ft-paths .app-mark {
     display: block;
   }
   #tab-home {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(2px, 6px) auto;
     align-items: center;
-    gap: 6px;
+  }
+  #tab-home > span {
+    grid-column: 3;
   }
 }
 @media (min-width: 360px) and (max-width: 380px) {
   /* The longest three names, beside three buttons. */
   .ft-studio:lang(es) .app-topbar > .ft-paths {
-    gap: 13px;
+    --space: 13px;
   }
 }
 @media (min-width: 844px) {
@@ -1551,7 +1564,7 @@ html[data-metro-room] .ft-frame {
     gap: 2px;
   }
   .ft-studio .app-topbar:has(.mic-switch) > .ft-paths {
-    gap: 8px;
+    --space: 8px;
   }
 }
 

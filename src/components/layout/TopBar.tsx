@@ -197,7 +197,7 @@ export function TopBar() {
       </div>
 
         <nav className="ft-paths" aria-label={t('nav.appViews')}>
-          <button id="tab-home" aria-current={at==='home'?'page':undefined} onClick={()=>void toPlace('home')}><FermatinaMark size={22} className="app-mark" />{text('Home','Início','Inicio')}</button>
+          <button id="tab-home" aria-current={at==='home'?'page':undefined} onClick={()=>void toPlace('home')}><FermatinaMark size={22} className="app-mark" /><span>{text('Home','Início','Inicio')}</span></button>
           <button id="tab-lessons" aria-current={at==='lessons'?'page':undefined} onClick={()=>void toPlace('lessons')}>{text('Lessons','Aulas','Lecciones')}</button>
           <button id="tab-explore" aria-current={at==='explore'?'page':undefined} onClick={()=>openExplore()}>{t('nav.explore')}</button>
         </nav>
