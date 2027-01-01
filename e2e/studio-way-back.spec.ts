@@ -279,3 +279,25 @@ test('a phone set to a wide letter keeps the whole bar, the foot and the map on 
     await context.close();
   }
 });
+
+/** What a page shows of the size of its window: the name in the bar, and where its parts stand. */
+const parts = (page: Page) =>
+  page.locator('.app-topbar :is(.app-brand, .ft-paths), .ft-page, .ft-controls, .ft-foot').evaluateAll((all) =>
+    all.map((e) => {
+      const { left, top, width, height } = e.getBoundingClientRect();
+      return [e.className.split(' ')[0], ...[left, top, width, height].map(Math.round)].join(' ');
+    }),
+  );
+for (const [name, path] of [['home', '/'], ['a lesson', '/?try=high']] as const)
+  for (const [from, to] of [[[700, 800], [800, 800]], [[800, 800], [700, 800]], [[1000, 600], [1000, 800]]] as const)
+    test(`${name} at rest looks the same when its window goes from ${from.join('×')} to ${to.join('×')} as when it opens so`, async ({ browser }) => {
+      const [was, is] = await Promise.all([from, to].map(([w, h]) => visit(browser, path, { w, h, how: 'piano' })));
+      // Safari's engine missed the change only once the button that calls had pulsed three times.
+      await was.page.waitForFunction(() => document.getAnimations().length === 0, null, { timeout: 20_000 });
+      await was.page.setViewportSize({ width: to[0], height: to[1] });
+      await expect.poll(async () => (await parts(was.page)).join('\n')).toBe((await parts(is.page)).join('\n'));
+      for (const { context, errors } of [was, is]) {
+        expect(errors).toEqual([]);
+        await context.close();
+      }
+    });

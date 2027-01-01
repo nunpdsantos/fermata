@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 57,
+      "date": "2027-01-01",
+      "critical": false,
+      "notes": {
+        "en": "In Safari on a computer, the page now always follows when you make the window larger or smaller.",
+        "pt": "No Safari, num computador, a página ajusta-se sempre quando aumentas ou diminuis a janela.",
+        "es": "En Safari, en un ordenador, la página se adapta siempre cuando agrandas o reduces la ventana."
+      }
+    },
+    {
       "release": 56,
       "date": "2027-01-01",
       "critical": false,

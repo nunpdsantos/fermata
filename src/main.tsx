@@ -18,6 +18,7 @@ import { applyShareLinkRule, startLinkPending } from './state/startGate.ts'
 import { noteBootAddress } from './state/shareParams.ts'
 import { lost } from './state/lost.ts'
 import { focusWhatIsPressed } from './components/ui/focus.ts'
+import { keepUpWithTheWindow } from './components/layout/freshSize.ts'
 
 // A shared link wins over the welcome on this visit (state/startGate.ts):
 // one answer, read off the address as it arrived, before the first render.
@@ -41,6 +42,8 @@ if (!byDoor) welcome();
 
 // Before React hears of any click: Safari does not focus the button that is pressed.
 focusWhatIsPressed();
+// And Safari can miss that the window has another size.
+keepUpWithTheWindow();
 
 // The active instrument voice (the recorded piano or the recorded
 // guitar: services/sound/) follows the selected instrument; a synthesized one
