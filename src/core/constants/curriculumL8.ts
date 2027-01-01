@@ -126,7 +126,7 @@ const l8u25m2: CurriculumModule = {
     {
       title: 'Compositional Devices: Augmentation, Diminution, Inversion, Retrograde',
       explanation:
-        "A subject can come back slower, faster, upside down or backwards. Augmentation presents the subject in longer note values, effectively halving the tempo of the theme and lending it gravity and weight. Diminution uses shorter values, doubling the speed and creating urgency. Melodic inversion reverses all intervals — ascending motion becomes descending — transforming the subject's contour while preserving its rhythmic profile. Retrograde presents the subject backwards, though this is rare in fugues (more common in serial music). These devices can be combined: inverted augmentation, retrograde diminution. Bach's Art of Fugue demonstrates virtually every combination.",
+        "A subject can come back slower, faster, upside down or backwards. Augmentation presents the subject in longer note values, usually twice as long, lending it gravity and weight. Diminution uses shorter values, usually half as long, creating urgency. Melodic inversion reverses all intervals — ascending motion becomes descending — transforming the subject's contour while preserving its rhythmic profile. Retrograde presents the subject backwards, though this is rare in fugues (more common in serial music). These devices can be combined: inverted augmentation, retrograde diminution. Bach's Art of Fugue demonstrates virtually every combination.",
       tryThisQuery: 'C major scale',
       tryThisLabel: 'Hear four notes, then the same four upside down, backwards and twice as long',
       demo: demonstration('l8u25m2 c2', {
@@ -198,7 +198,7 @@ const l8u25m3: CurriculumModule = {
     {
       title: 'Special Canon Types and the Round',
       explanation:
-        'Mirror canon (canon by inversion) reverses all intervals in the follower — ascending motion in the dux becomes descending in the comes. Crab canon (retrograde) plays the follower\'s melody backwards. Augmentation canon doubles note values in the follower; diminution halves them. These can be combined — retrograde inversion, for instance. The round is the simplest canon: a perpetual canon at the unison where voices enter at regular intervals and the melody loops indefinitely. The ricercar, a predecessor to the fugue, uses imitative counterpoint more freely, without the fugue\'s formal exposition-episode structure.',
+        'Mirror canon (canon by inversion) reverses all intervals in the follower — ascending motion in the dux becomes descending in the comes. Crab canon (retrograde) plays the follower\'s melody backwards. Augmentation canon lengthens the note values in the follower, usually doubling them; diminution shortens them, usually by half. These can be combined — retrograde inversion, for instance. The round is the simplest canon: a perpetual canon at the unison where voices enter at regular intervals and the melody loops indefinitely. The ricercar, a predecessor to the fugue, uses imitative counterpoint more freely, without the fugue\'s formal exposition-episode structure.',
       tryThisQuery: 'key of C',
       tryThisLabel: 'Hear every step up answered by a step down at the same moment',
       demo: demonstration('l8u25m3 c1', {
