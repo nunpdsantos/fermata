@@ -64,7 +64,7 @@ function oldSave(settings: Record<string, unknown> = {}): Record<string, string>
       moduleProgress: { l2u5m2: ['t1'] },
       exerciseResults: Object.fromEntries(done.map((id) => [id, { scores: {}, totalAttempts: 2, lastAttemptAt: 1793500000000, passed: true }])),
       reviewSchedules: Object.fromEntries(done.map((id, i) => [id, { completedAt: 1790000000000 + i, nextReviewAt: FAR, intervalLevel: 3, reviewCount: 3, lastReviewedAt: 1793000000000 }])),
-    } }, version: 6 }),
+    } }, version: 7 }),
     'fermata-drill-v1': JSON.stringify(json('src/state/__tests__/fixtures/drill-v3-before-reading.json')),
     'fermata-fingering-v1': JSON.stringify({ state: { overrides: {}, labelMode: 'degree' }, version: 1 }),
     'fermata-learn-session-v1': JSON.stringify({ state: { screen: null, check: null }, version: 1 }),

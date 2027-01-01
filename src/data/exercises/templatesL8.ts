@@ -77,8 +77,8 @@ const templates: ModuleTemplateConfig[] = [
               { label: "Episodes are overlapping entries of the complete subject, often beginning before earlier entries finish", correct: false },
             ],
             [
-              { label: 'Augmentation multiplies note values by two', correct: true },
-              { label: 'Augmentation divides note values by two', correct: false },
+              { label: 'Augmentation lengthens the note values, usually doubling them', correct: true },
+              { label: 'Augmentation shortens the note values, usually halving them', correct: false },
               { label: 'Augmentation reverses the sequence of notes', correct: false },
               { label: 'Augmentation reverses the direction of intervals', correct: false },
             ],

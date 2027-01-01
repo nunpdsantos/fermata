@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 59,
+      "date": "2027-01-01",
+      "critical": false,
+      "notes": {
+        "en": "Theory, Level 8: augmentation makes the notes of a theme longer, usually twice as long, but not always.",
+        "pt": "Teoria, nível 8: a aumentação alonga as notas de um tema, geralmente para o dobro, mas nem sempre.",
+        "es": "Teoría, nivel 8: la aumentación alarga las notas de un tema, normalmente al doble, pero no siempre."
+      }
+    },
+    {
       "release": 58,
       "date": "2027-01-01",
       "critical": false,

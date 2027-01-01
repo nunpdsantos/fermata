@@ -230,12 +230,12 @@ describe('a session, a Sprint or a check ended in one tab never erases a DIFFERE
 });
 
 const SCHEDULE = { completedAt: 1, nextReviewAt: 2, intervalLevel: 1, reviewCount: 1, lastReviewedAt: 1 };
-const THREE_DONE = { state: { progress: { completedModules: ['l1u1m1', 'l1u1m2', 'l1u1m3'], moduleProgress: { l1u1m1: ['a'] } } }, version: 6 };
+const THREE_DONE = { state: { progress: { completedModules: ['l1u1m1', 'l1u1m2', 'l1u1m3'], moduleProgress: { l1u1m1: ['a'] } } }, version: 7 };
 
 describe('finding 2: a save the store cannot read, in any version, is broken — never adopted, never merged into', () => {
   for (const [name, raw] of [
     ['v3 progress "oops"', '{"state":{"progress":"oops"},"version":3}'],
-    ['v4 progress "oops"', '{"state":{"progress":"oops"},"version":6}'],
+    ['v4 progress "oops"', '{"state":{"progress":"oops"},"version":7}'],
     ['v3 state null', '{"state":null,"version":3}'],
     ['v2 state a string', '{"state":"x","version":2}'],
     ['v0 completedModules a string', '{"state":{"completedModules":"x"},"version":0}'],
@@ -246,7 +246,7 @@ describe('finding 2: a save the store cannot read, in any version, is broken —
       localStorage.setItem(PROGRESS, raw);
       b.useProgressStore.getState().toggleTask('l1u34m1', 't1');
       const s = printed(`progress-broken ${name}`, PROGRESS);
-      expect(s).toEqual({ state: { progress: { ...THREE_DONE.state.progress, moduleProgress: { l1u1m1: ['a'], l1u34m1: ['t1'] } } }, version: 6 });
+      expect(s).toEqual({ state: { progress: { ...THREE_DONE.state.progress, moduleProgress: { l1u1m1: ['a'], l1u34m1: ['t1'] } } }, version: 7 });
       expect(b.useProgressStore.getState().progress.completedModules).toEqual(['l1u1m1', 'l1u1m2', 'l1u1m3']);
     });
 
@@ -355,7 +355,7 @@ describe('finding 3: a merged settings save is always one the store reads back u
 
 describe('finding 8: a record the store could not have written; the hydration race', () => {
   it('"passed" marked in a tab after a reset elsewhere: no result with no attempt in it (the store never writes one)', async () => {
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {}, exerciseResults: { l1u1m1: { scores: { e1: 1 }, totalAttempts: 3, lastAttemptAt: 50, passed: false } }, reviewSchedules: { l1u1m1: SCHEDULE } } }, version: 6 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {}, exerciseResults: { l1u1m1: { scores: { e1: 1 }, totalAttempts: 3, lastAttemptAt: 50, passed: false } }, reviewSchedules: { l1u1m1: SCHEDULE } } }, version: 7 }));
     const b = await progressTab();
     localStorage.removeItem(PROGRESS);
     b.useProgressStore.getState().markExercisesPassed('l1u1m1');
@@ -384,7 +384,7 @@ describe('finding 8: a record the store could not have written; the hydration ra
 
   it('the same race in theory lesson progress: the other tab\'s newer save stands, and this tab shows it once following has loaded', async () => {
     const v3 = JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: { l1u1m1: ['a'] } } }, version: 3 });
-    const v4 = JSON.stringify({ state: { progress: { completedModules: ['l1u1m1', 'l1u1m2'], moduleProgress: { l1u1m1: ['a'], l1u1m2: ['b'] } } }, version: 6 });
+    const v4 = JSON.stringify({ state: { progress: { completedModules: ['l1u1m1', 'l1u1m2'], moduleProgress: { l1u1m1: ['a'], l1u1m2: ['b'] } } }, version: 7 });
     localStorage.setItem(PROGRESS, v3);
     const real = Storage.prototype.getItem;
     let reads = 0;
@@ -462,7 +462,7 @@ describe('third review (1ccd14d): marks that belong to one write; schedules; wha
 
   it('item 2: both tabs pass one review of the same module: both count, through the store\'s own step', async () => {
     const S0 = { completedAt: NOW, nextReviewAt: NOW + DAY, intervalLevel: 0, reviewCount: 0, lastReviewedAt: NOW };
-    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {}, exerciseResults: {}, reviewSchedules: { l1u1m1: S0 } } }, version: 6 }));
+    localStorage.setItem(PROGRESS, JSON.stringify({ state: { progress: { completedModules: ['l1u1m1'], moduleProgress: {}, exerciseResults: {}, reviewSchedules: { l1u1m1: S0 } } }, version: 7 }));
     const a = await progressTab();
     const b = await progressTab();
     vi.setSystemTime(NOW + 2 * DAY);

@@ -47,7 +47,7 @@ describe('exercise identities match the recorded snapshot', () => {
     expect(added, 'new ids: re-record the snapshot with the same script').toEqual({});
   });
 
-  it('since the v3 recording: the three EN typography items of v4, the ids respelled on 2026-11-19 (British spelling, scores kept) the ten of v5 (release 53) and the one of v6 (release 58)', () => {
+  it('since the v3 recording: the three EN typography items of v4, the ids respelled on 2026-11-19 (British spelling, scores kept) the ten of v5 (release 53), the one of v6 (release 58) and the one of v7 (release 59)', () => {
     // The glossary (PT/ES) added none; the British spelling pass changed 60 ids by spelling
     // only (exerciseRespellings.json, proved in exerciseRespellings.test.ts).
     const expected: Record<string, string[]> = { l4u13m1: ['l4u13m1g3'], l5u15m5: ['l5u15m5g3'], l8u27m1: ['l8u27m1g5'] };
@@ -56,7 +56,7 @@ describe('exercise identities match the recorded snapshot', () => {
     const sorted = (o: Record<string, string[]>) =>
       Object.fromEntries(Object.entries(o).map(([m, ids]) => [m, [...ids].sort((x, y) => x.localeCompare(y, 'en', { numeric: true }))]));
     expect(changedIds(v3Snapshot, current())).toEqual(sorted(expected));
-    expect(Object.values(expected).flat().length).toBe(73); // l5u15m3e1 is in both
+    expect(Object.values(expected).flat().length).toBe(74); // l5u15m3e1 is in both
   });
 
   it('the progress store version follows the retirement list', () => {

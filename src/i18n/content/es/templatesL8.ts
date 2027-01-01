@@ -69,8 +69,8 @@ const overlay: TemplateLevelOverlay = {
           "Los episodios son entradas superpuestas del sujeto completo, que suelen comenzar antes de terminar las anteriores",
         ],
         [
-          'La aumentación multiplica los valores de las notas por dos',
-          'La aumentación divide los valores de las notas por dos',
+          'La aumentación alarga los valores de las notas, normalmente duplicándolos',
+          'La aumentación acorta los valores de las notas, normalmente a la mitad',
           'La aumentación invierte la secuencia de las notas',
           'La aumentación invierte la dirección de los intervalos',
         ],
