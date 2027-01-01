@@ -40,6 +40,8 @@ const phone = (browser: Browser, baseURL: string, saved: typeof guitar = []) =>
     serviceWorkers: 'block',
   });
 
+// A real touch is sent through Chromium's own tools.
+test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium only');
 for (const [name, url, spot, saved] of FIRST)
   test(`the first touch of all is heard: ${name}`, async ({ browser, baseURL }) => {
     // Where it stands is measured on another page: asking a page anything counts as a gesture in it.

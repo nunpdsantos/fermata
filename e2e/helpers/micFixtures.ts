@@ -106,13 +106,14 @@ export function micContext(browser: Browser, baseURL: string, options: BrowserCo
  * so a spec can assert the tracks' state ('live' / 'ended').
  */
 export const RECORD_STREAMS = () => {
-  const media = navigator.mediaDevices;
+  // On the prototype: Safari may make `navigator.mediaDevices` anew, and lose what was put on it.
+  const media = window.MediaDevices?.prototype;
   if (!media?.getUserMedia) return;
-  const original = media.getUserMedia.bind(media);
+  const original = media.getUserMedia;
   const streams: MediaStream[] = [];
   (window as unknown as { __micStreams: MediaStream[] }).__micStreams = streams;
-  media.getUserMedia = async (constraints?: MediaStreamConstraints) => {
-    const stream = await original(constraints);
+  media.getUserMedia = async function (constraints?: MediaStreamConstraints) {
+    const stream = await original.call(this, constraints);
     streams.push(stream);
     return stream;
   };

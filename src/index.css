@@ -887,7 +887,7 @@ body {
   .sheet-heading .btn { flex: none; }
   .sheet-actions { padding-top: 12px; }
   .scroll-body-frame { position: relative; display: flex; min-height: 0; flex: 1 1 auto; padding-block: 6px; }
-  .sheet-body { min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 8px; }
+  .sheet-body { min-height: 0; width: 100%; overflow: hidden auto; overscroll-behavior: contain; scroll-padding-block: 8px; }
   .scroll-body-frame::before, .scroll-body-frame::after { content: ''; position: absolute; left: 0; right: 0; height: 5px; pointer-events: none; opacity: 0; }
   .scroll-body-frame::before { top: 0; background: linear-gradient(var(--border), transparent); }
   .scroll-body-frame::after { bottom: 0; background: linear-gradient(transparent, var(--border)); }
@@ -1570,6 +1570,8 @@ html[data-metro-room] .learn-scroll {
 @layer components {
   .term {
     display: inline-block;
+    /* Safari draws a line a little lower than it says it is (1lh): the height is said as well. */
+    min-height: var(--tap);
     padding: calc((var(--tap) - 1lh) / 2) 2px;
     margin: calc((var(--tap) - 1lh) / -2) -2px;
     border: 0;

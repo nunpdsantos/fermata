@@ -49,10 +49,10 @@ const WORDS = {
 } as const;
 
 const ASKING = () => {
-  navigator.mediaDevices.getUserMedia = () => new Promise(() => undefined);
+  MediaDevices.prototype.getUserMedia = () => new Promise(() => undefined);
 };
 const REFUSED = () => {
-  navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+  MediaDevices.prototype.getUserMedia = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
 };
 
 async function open(browser: Browser, v: Viewport, theme: string, state: Record<string, unknown>, lang: Lang, init?: () => void, path = '/') {
@@ -269,7 +269,7 @@ const MORE_WORDS = {
   es: { search: 'Buscar', searchButton: 'Búsqueda rápida, Command+K' },
 } as const;
 const NO_MIC = () => {
-  if (navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: undefined });
+  if (navigator.mediaDevices) Object.defineProperty(MediaDevices.prototype, 'getUserMedia', { configurable: true, value: undefined });
 };
 
 /** The top bar's three names and its controls, measured. */

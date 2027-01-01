@@ -12,7 +12,7 @@ The app is **Studio** (`src/studio/`), with Drill (called Quiz on screen), searc
 - `npx tsc -b --force`: types. Always `--force`: the cache gives false "clean" results
 - `npx vitest run`: unit tests; `npm run lint`; `npm run audit:all`: music-theory audits, no serious findings expected
 - `npm run build`, then `npm run check:bundle`, `npm run check:sw`, `npm run check:pages`
-- `npm run test:e2e` (dev server) and `npm run test:e2e:preview` (built version, production security headers). `PW_PORT=5391` gives a run its own server
+- `npm run test:e2e` (dev server) and `npm run test:e2e:preview` (built version, production security headers). `npm run test:e2e:safari` is the app's own screens in Safari's engine. `PW_PORT=5391` gives a run its own server
 
 **Before a PR:** types, lint, unit tests, audits, build and the three checks after it, and the browser tests of what you changed: search `e2e/` for the words, addresses and rules you touched. GitHub repeats the checks and runs every browser test on each PR. All must be green before a merge.
 

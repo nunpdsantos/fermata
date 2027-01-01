@@ -2,6 +2,16 @@
   "$comment": "Release notes for the update prompt (W9b). Newest first. Adding an entry = a new release: increment `release` by 1, one line per language (EN / PT-PT / ES, max 160 characters, no line breaks). `critical: true` marks an emergency: every app on an older release applies it at the next safe moment, even after the learner chose Later. The build reads this file (vite.config.ts) and publishes dist/version.json; a deploy without a new entry shows no What's-new line. CLAUDE.md, PWA section.",
   "releases": [
     {
+      "release": 56,
+      "date": "2027-01-01",
+      "critical": false,
+      "notes": {
+        "en": "In Safari, VoiceOver and the keyboard now go on from the right place after every press, and the menus are easier to press.",
+        "pt": "No Safari, o VoiceOver e o teclado continuam no sítio certo depois de cada toque, e os menus são mais fáceis de premir.",
+        "es": "En Safari, VoiceOver y el teclado siguen en el sitio correcto después de cada toque, y los menús son más fáciles de pulsar."
+      }
+    },
+    {
       "release": 55,
       "date": "2026-12-31",
       "critical": false,

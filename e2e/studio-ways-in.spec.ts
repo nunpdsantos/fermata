@@ -85,7 +85,8 @@ test('whoever has a copy of their progress is taken to Import from the first scr
   await context.close();
 });
 
-test('a lesson and a song have an address to give, which opens for anybody', async ({ browser }) => {
+test('a lesson and a song have an address to give, which opens for anybody', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the clipboard can be read in Chromium only');
   const { context, page } = await visit(browser, '/?try=high');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   // No share sheet here: the address is copied.

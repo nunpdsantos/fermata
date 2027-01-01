@@ -93,8 +93,10 @@ export function ChromaticStrip({
     // Every step is a full --tap target (W11-A): on a narrow screen the strip
     // scrolls sideways inside its own box instead of squeezing the buttons,
     // with an edge fade while there is more off a side.
+    // "scroll", not "auto": Safari gives an auto row's bar its room only once the row is
+    // drawn again, and all below it jumps.
     <EdgeFade>
-    <div className="overflow-x-auto -mx-1 px-1 py-1" style={{ overscrollBehaviorX: 'contain' }}>
+    <div className="overflow-x-scroll -mx-1 px-1 py-1" style={{ overscrollBehaviorX: 'contain' }}>
     <div
       className={`grid gap-1.5 ${className}`}
       style={{ gridTemplateColumns: 'repeat(13, minmax(var(--tap), 1fr))' }}

@@ -10,5 +10,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["e2e", "playwright.config.ts", "playwright.preview.config.ts"]
+  "include": ["e2e", "playwright.config.ts", "playwright.preview.config.ts", "playwright.safari.config.ts"]
 }

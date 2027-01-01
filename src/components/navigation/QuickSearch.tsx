@@ -95,6 +95,8 @@ export function QuickSearch() {
   // last row), and when a mouse points at a row — a mouse never scrolls the
   // list under it (review of b94d761, item 5).
   const revealRef = useRef<number | null>(null);
+  /** Where the mouse was last over the list: not every browser says how far it moved. */
+  const mouseRef = useRef<{ x: number; y: number } | null>(null);
   const listId = useId();
   const optionId = (i: number) => `${listId}-option-${i}`;
 
@@ -132,6 +134,7 @@ export function QuickSearch() {
   // Reset selection when results change
   useEffect(() => {
     queueMicrotask(() => setSelectedIdx(0));
+    mouseRef.current = null;
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [results.length, query]);
 
@@ -415,7 +418,10 @@ export function QuickSearch() {
                       }}
                       // Moved, and not only lying where the list has appeared: until then Enter opens the first.
                       onMouseMove={(e) => {
-                        if (i === selectedIdx || (e.movementX === 0 && e.movementY === 0)) return;
+                        const was = mouseRef.current;
+                        mouseRef.current = { x: e.clientX, y: e.clientY };
+                        const moved = e.movementX || e.movementY || (was && (was.x !== e.clientX || was.y !== e.clientY));
+                        if (i === selectedIdx || !moved) return;
                         revealRef.current = null;
                         setSelectedIdx(i);
                       }}

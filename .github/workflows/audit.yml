@@ -117,6 +117,49 @@ jobs:
             test-results/
           retention-days: 7
 
+  # What only Chromium was asked until release 56: a button that is pressed gets no focus in Safari,
+  # and its own menu button stays 26 px high.
+  e2e-safari:
+    name: Browser tests (Safari's engine, shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-24.04
+    strategy:
+      # A failing shard must not cancel the other specs.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      PLAYWRIGHT_HTML_OPEN: never
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Installed Playwright version
+        id: playwright-version
+        run: node -e 'console.log("version=" + require("@playwright/test/package.json").version)' >> "$GITHUB_OUTPUT"
+      - name: Cache WebKit
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-webkit-${{ steps.playwright-version.outputs.version }}
+      - name: Install Playwright WebKit and system dependencies
+        # Always install OS dependencies; the CLI reuses cached browser binaries
+        # and repairs a missing install. No broad restore key across versions.
+        run: npx playwright install --with-deps webkit
+      - name: Browser tests (Safari's engine)
+        run: npx playwright test -c playwright.safari.config.ts --shard=${{ matrix.shard }}/4 --reporter=list,html
+      - name: Failure report and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-safari-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   e2e-preview:
     name: Browser tests (preview, shard ${{ matrix.shard }}/12)
     needs: static
@@ -172,7 +215,7 @@ jobs:
   audit:
     name: Lint, types, tests + coverage, audits, build, browser tests
     if: always()
-    needs: [static, unit, e2e-dev, e2e-preview]
+    needs: [static, unit, e2e-dev, e2e-safari, e2e-preview]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job and shard to succeed
@@ -184,7 +227,7 @@ jobs:
           for (const [name, job] of Object.entries(jobs)) {
             console.log(`${name}: ${job.result}`);
           }
-          if (Object.keys(jobs).length !== 4 ||
+          if (Object.keys(jobs).length !== 5 ||
               Object.values(jobs).some(job => job.result !== 'success')) {
             process.exit(1);
           }
