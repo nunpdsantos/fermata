@@ -307,22 +307,42 @@ test.describe('2. the app does not hear itself', () => {
     await context.close();
   });
 
-  test('while the metronome clicks (240 a minute: one click into the next): the tuner reads E, no note is reported, and it keeps time', async ({ baseURL }) => {
+  test('while the metronome clicks (240 a minute: one click into the next): no note is reported, and it keeps time; in the tuner it waits, and the note is heard', async ({ baseURL }) => {
     const { context, page } = await openApp(browser, baseURL!, LAPTOP, { lastView: 'explore', metronome: { bpm: 240, beats: 4 } });
     const dev = await devModules(page);
+    const clicks = () => page.evaluate(`(async () => (await import('/src/services/metronome/clickVoice.ts')).clickLog())()`) as Promise<{ at: number; cancelledAt: number | null }[]>;
+    // The known positive first: E is heard, and lit.
+    await turnOnMic(page);
+    await expect(pianoKey(page, 64)).toHaveAttribute('data-on', 'true', { timeout: 15_000 });
     await page.getByRole('button', { name: /^More/ }).click();
     await page.getByRole('menuitem', { name: 'Metronome' }).click();
+    const bar = page.getByTestId('metronome');
     await page.getByTestId('metronome-play').click();
-    await expect(page.getByTestId('metronome')).toHaveAttribute('data-running', 'true');
+    await expect(bar).toHaveAttribute('data-running', 'true');
+    await expect(pianoKey(page, 64)).not.toHaveAttribute('data-on', 'true');
     if (dev) await probeNotes(page);
-    const sheet = await openTunerListening(page);
-    await hearsButReportsNothing(page, sheet, 3000);
+    const end = Date.now() + 3000;
+    while (Date.now() < end) {
+      expect(await isLit(page, 64), 'the app\'s own sound reported as the learner\'s note').toBe(false);
+      await page.waitForTimeout(100);
+    }
     if (dev) {
       expect(await micOns(page)).toEqual([]);
-      const log = await page.evaluate(`(async () => (await import('/src/services/metronome/clickVoice.ts')).clickLog())()`) as { at: number; cancelledAt: number | null }[];
-      expect(log.length, 'the metronome kept clicking while the tuner listened').toBeGreaterThan(10);
+      const log = await clicks();
+      expect(log.length, 'the metronome kept clicking while the microphone listened').toBeGreaterThan(10);
       expect(log.filter((c) => c.cancelledAt !== null && c.cancelledAt < c.at)).toEqual([]);
     }
+    // The tuner (release 60): the clicks wait, so that it hears the learner alone.
+    await page.getByRole('button', { name: /^More/ }).click();
+    await page.getByRole('menuitem', { name: 'Tuner' }).click();
+    const sheet = page.getByRole('dialog', { name: /^Tuner/ });
+    await expect(sheet.getByTestId('metronome-strip')).toContainText('The metronome waits while you tune.');
+    await expect(bar).not.toHaveAttribute('data-running', 'true');
+    await expect(sheet.getByTestId('tuner-note')).toHaveText('E', { timeout: 10_000 });
+    await expect(pianoKey(page, 64)).toHaveAttribute('data-on', 'true', { timeout: 10_000 });
+    await sheet.getByRole('button', { name: 'Close the tuner' }).click();
+    await expect(bar).toHaveAttribute('data-running', 'true');
+    await expect(pianoKey(page, 64)).not.toHaveAttribute('data-on', 'true');
     await context.close();
   });
 

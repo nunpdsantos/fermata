@@ -12,7 +12,9 @@
  * playing (a lesson's or a check's: `playRhythm` counts in too; it says so
  * through `utils/rhythmStart.ts`, which imports nothing of this), on the way into Drill,
  * when the landscape full-neck view opens over everything (`fullScreenCover.ts`),
- * and when the app's error boundary replaces the whole screen (`stopRequest.ts`). Starting it
+ * and when the app's error boundary replaces the whole screen (`stopRequest.ts`).
+ * While the tuner is open it waits, silent, and goes on when the tuner closes: the
+ * microphone would hear the clicks (release 60). Starting it
  * while the loop plays stops the loop: the newer clock wins. While it runs
  * it is work in progress (`services/workInProgress.ts`): an update waits.
  *
@@ -26,12 +28,13 @@ import { DEFAULT_METRONOME, isBeatsInBar, type BeatsInBar, type SavedMetronome }
 import { registerWorkInProgress } from '../workInProgress';
 import { isLooping, stopLoop, useLoopState } from '../../components/explore/progression/loopController';
 import { onRhythmStart } from '../../utils/rhythmStart';
+import { useTunerRequest } from '../../components/tuner/tunerRequest';
 import { MetronomeClock, clampTempo, type ClickSink, type LoopTimer } from './clock';
 import { clickSink, pendingClicks, prepareClicks, resumeClicks } from './clickVoice';
 import { watchFullScreenCover } from './fullScreenCover';
 import { onMetronomeStopRequest } from './stopRequest';
 
-export type MetronomeStop = 'user' | 'closed' | 'hidden' | 'loop' | 'rhythm' | 'drill' | 'covered' | 'crash';
+export type MetronomeStop = 'user' | 'closed' | 'hidden' | 'loop' | 'rhythm' | 'drill' | 'covered' | 'crash' | 'tuner';
 
 interface MetronomeState {
   running: boolean;
@@ -39,9 +42,11 @@ interface MetronomeState {
   beat: number | null;
   /** Why it last stopped (the bar's one line for 'loop' and 'rhythm'; tests). */
   lastStop: MetronomeStop | null;
+  /** Silent while the tuner is open: it goes on by itself when the tuner closes, unless something else stops it first. */
+  waiting: boolean;
 }
 
-export const useMetronome = create<MetronomeState>(() => ({ running: false, beat: null, lastStop: null }));
+export const useMetronome = create<MetronomeState>(() => ({ running: false, beat: null, lastStop: null, waiting: false }));
 
 let sink: ClickSink = clickSink;
 let clock = new MetronomeClock(sink);
@@ -86,10 +91,14 @@ export function startMetronome(): void {
   void resumeClicks();
   // The samples, if a load while offline left them missing (the synthesized click covers it meanwhile).
   void prepareClicks();
+  if (useTunerRequest.getState().open) {
+    useMetronome.setState({ waiting: true, lastStop: null });
+    return;
+  }
   if (isLooping()) stopLoop('user');
   const { bpm, beats } = metronomeSettings();
   clock.start(bpm, beats);
-  useMetronome.setState({ running: true, beat: null, lastStop: null });
+  useMetronome.setState({ running: true, beat: null, lastStop: null, waiting: false });
   // The count on screen follows the clicks that have sounded (read by the same loop's rhythm).
   unwatchBeat?.();
   const id = setInterval(() => {
@@ -107,10 +116,11 @@ export function startMetronome(): void {
 export function stopMetronome(reason: MetronomeStop = 'user'): void {
   unwatchBeat?.();
   unwatchBeat = null;
-  const was = clock.running;
+  const now = useMetronome.getState();
+  const was = clock.running || now.running || now.waiting;
   clock.stop();
-  if (was || useMetronome.getState().running) useMetronome.setState({ running: false, beat: null, lastStop: reason === 'closed' ? null : reason });
-  else if (reason === 'closed' && useMetronome.getState().lastStop !== null) useMetronome.setState({ lastStop: null });
+  if (was) useMetronome.setState({ running: false, beat: null, lastStop: reason === 'closed' ? null : reason, waiting: reason === 'tuner' });
+  else if (reason === 'closed' && now.lastStop !== null) useMetronome.setState({ lastStop: null });
 }
 
 /** − / + / typed / tapped: from the next beat (also while it runs). */
@@ -128,7 +138,7 @@ export function setMetronomeBeats(beats: number): void {
 
 // ─── What stops it (installed once, when the chunk loads) ───────────────────
 
-registerWorkInProgress('metronome', () => clock.running);
+registerWorkInProgress('metronome', () => clock.running || useMetronome.getState().waiting);
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
@@ -145,6 +155,13 @@ useAppStore.subscribe((state, prev) => {
 // on screen could stop the clicks there (audit 2026-11-18, Q9).
 watchFullScreenCover((open) => {
   if (open) stopMetronome('covered');
+});
+
+// The tuner listens: the clicks wait until it is closed.
+useTunerRequest.subscribe((now, before) => {
+  if (now.open === before.open) return;
+  if (!now.open && useMetronome.getState().waiting) startMetronome();
+  else if (now.open && clock.running) stopMetronome('tuner');
 });
 
 // The app's error boundary replaced the whole screen (review of e92e44e): no bar, no "⋯" — stop.

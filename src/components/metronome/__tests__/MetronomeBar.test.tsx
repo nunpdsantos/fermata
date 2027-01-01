@@ -19,6 +19,7 @@ import { _resetClicksForTesting } from '../../../services/metronome/clickVoice';
 import { measureToastRoom, resetToastLayoutForTests } from '../../layout/toastLayout';
 import { METRONOME_TEXT } from '../../../i18n/metronomeTool';
 import { Sheet } from '../../ui/Sheet';
+import { closeTuner, openTuner } from '../../tuner/tunerRequest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -36,9 +37,10 @@ beforeEach(() => {
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(320);
   useAppStore.setState({ view: 'explore', language: 'en', metronome: undefined });
   useToastStore.setState({ toasts: [] });
-  useMetronome.setState({ running: false, beat: null, lastStop: null });
+  useMetronome.setState({ running: false, beat: null, lastStop: null, waiting: false });
 });
 afterEach(async () => {
+  closeTuner();
   stopMetronome('closed');
   cleanup();
   useLoopState.setState({ playing: false, index: null, lastStop: null });
@@ -372,5 +374,69 @@ describe('its words', () => {
       expect(loc).not.toHaveProperty('metronome');
       expect(loc).not.toHaveProperty('metronomeTool');
     }
+  });
+});
+
+describe('under a sheet that covers the bar: its strip, in the sheet (release 60)', () => {
+  const strip = () => screen.queryByTestId('metronome-strip');
+  const sheet = (title: string, onClose = () => {}) => <Sheet open onClose={onClose} title={title} closeLabel={`Close ${title}`}><p>{title}</p></Sheet>;
+  const sounding = async () => {
+    const bar = await openBar();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Start the metronome' }));
+    return bar;
+  };
+
+  it('the count, the tempo and ■, above the scrim; stopped, ▶ stays in its place until the sheet closes', async () => {
+    const bar = await sounding();
+    const words = render(sheet('Words'));
+    await waitFor(() => expect(strip()).not.toBeNull());
+    expect(strip()!.closest('[aria-modal="true"]')).not.toBeNull();
+    expect(within(strip()!).getByRole('img', { name: '80 beats a minute' }).textContent).toBe('80');
+    expect(strip()!.querySelectorAll('.metro-beat')).toHaveLength(4);
+    // The sheet keeps its focus, and the bar stays where it was.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close Words' }));
+    expect(bar.closest('[aria-modal="true"]')).toBeNull();
+    fireEvent.click(within(strip()!).getByRole('button', { name: 'Stop the metronome' }));
+    expect(isMetronomeRunning()).toBe(false);
+    fireEvent.click(within(strip()!).getByRole('button', { name: 'Start the metronome' }));
+    expect(isMetronomeRunning()).toBe(true);
+    words.unmount();
+    await waitFor(() => expect(strip()).toBeNull());
+    expect(isMetronomeRunning()).toBe(true);
+  });
+
+  it('nothing of it over a metronome that stands still, nor in the guitar practice sheet, which takes the whole bar', async () => {
+    const bar = await openBar();
+    const words = render(sheet('Words'));
+    await act(async () => {});
+    expect(strip()).toBeNull();
+    expect(document.querySelector('[data-sheet-beat]')!.childElementCount).toBe(0);
+    words.unmount();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Start the metronome' }));
+    render(<Sheet open onClose={() => {}} title="Practice" closeLabel="Close" companions><p>Practice</p></Sheet>);
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Metronome' }).closest('[data-sheet-companions]')).not.toBeNull());
+    expect(strip()).toBeNull();
+  });
+
+  it('two sheets: in the one on top', async () => {
+    await sounding();
+    render(sheet('Words'));
+    const upper = render(sheet('More words'));
+    await waitFor(() => expect(strip()?.closest('[role="dialog"]')?.textContent).toContain('More words'));
+    expect(screen.getAllByTestId('metronome-strip')).toHaveLength(1);
+    upper.unmount();
+    await waitFor(() => expect(strip()?.closest('[role="dialog"]')?.textContent).not.toContain('More words'));
+  });
+
+  it('the tuner: one line says that it waits; stopped there, it does not go on', async () => {
+    await sounding();
+    const tuner = render(sheet('Tuner'));
+    act(() => openTuner());
+    await waitFor(() => expect(strip()?.textContent).toContain('The metronome waits while you tune.'));
+    fireEvent.click(within(strip()!).getByRole('button', { name: 'Stop the metronome' }));
+    expect(strip()!.textContent).not.toContain('waits');
+    act(() => closeTuner());
+    tuner.unmount();
+    expect(isMetronomeRunning()).toBe(false);
   });
 });

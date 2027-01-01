@@ -32,7 +32,8 @@ export interface SheetProps {
    * while this sheet is open (wave 3: the metronome's bar over the guitar
    * practice sheet, practising to a click being the point). Whatever is
    * portalled into it is above the scrim, in the sheet's Tab cycle and in
-   * its screen-reader content. Empty, it renders no box.
+   * its screen-reader content. Empty, it renders no box. Every other sheet
+   * has room under its title for the metronome's strip (`MetronomeStrip`).
    */
   companions?: boolean;
 }
@@ -132,6 +133,7 @@ export function Sheet({ open, onClose, title, closeLabel, children, actions, tes
             }
           />
         </div>
+        {!companions && <div className="sheet-beat" data-sheet-beat="" />}
         <ScrollBody>{children}</ScrollBody>
         {actions && <div className="sheet-actions">{actions}</div>}
         {companions && <div className="sheet-companions" data-sheet-companions="" />}

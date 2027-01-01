@@ -20,6 +20,7 @@ import { clickAudioAvailable } from '../../services/metronome/clickVoice.ts';
 import { TapTempo } from '../../services/metronome/tapTempo.ts';
 import { GUTTER, placeMetronome, type Box, type MetronomePlace } from './placement.ts';
 import { focusableIn } from '../ui/focus.ts';
+import { ICONS } from './icons.tsx';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 /** A first guess at the bar's width on a tablet / laptop, before it has been drawn (it is as wide as its controls). */
@@ -28,15 +29,6 @@ const BAR_MAX_WIDTH = 720;
 const PHONE_QUERY = '(max-width: 639px)';
 /** From this width the visible labels show (metronome.css hides them below 900 px). */
 const LABELS_QUERY = '(min-width: 900px)';
-
-const svg = (d: React.ReactNode) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-);
-const ICONS = {
-  play: svg(<polygon points="7 5 19 12 7 19 7 5" fill="currentColor" />),
-  stop: svg(<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" />),
-  close: svg(<><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></>),
-};
 
 const toBox = (r: DOMRect): Box => ({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
 
@@ -177,8 +169,10 @@ function usePlacement(barRef: React.RefObject<HTMLElement | null>): MetronomePla
  * loop started (and while the loop plays), or when a rhythm started (until
  * ▶ again or ✕).
  */
-export function MetronomeBar({ onClose, focusOnOpen = true, onFocused }: {
+export function MetronomeBar({ onClose, focusOnOpen = true, onFocused, covered = false }: {
   onClose: () => void;
+  /** It lies under a sheet, which has its strip: that one answers meanwhile. */
+  covered?: boolean;
   /** ▶ takes focus once it is placed (false when the bar only moved into or out of a sheet). */
   focusOnOpen?: boolean;
   onFocused?: () => void;
@@ -260,7 +254,8 @@ export function MetronomeBar({ onClose, focusOnOpen = true, onFocused }: {
   };
 
   // Standing still it is one more thing that was opened: Back puts it away. Ticking, it stays while the learner moves about.
-  useBackLayer(!running, close);
+  // Stopped from a sheet's strip it waits for that sheet: Back closes what is on top first.
+  useBackLayer(!running && !covered, close);
 
   const toggle = () => (running ? stopMetronome('user') : startMetronome());
 
