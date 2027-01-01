@@ -1228,8 +1228,16 @@ html[data-metro-room] .ft-frame {
     font-size: 14px;
     gap: 14px;
   }
+  /* The edge beside the last button is a thing of its own: it gives way before the spaces between the
+     names do, so that they stay where they are from one view to the next. */
   .ft-studio .app-topbar {
-    padding-inline: 12px 6px;
+    --edge: 6px;
+    padding-inline: 12px 0;
+  }
+  .ft-studio .app-topbar::after {
+    content: '';
+    flex: 0 1000 var(--edge);
+    margin-left: -6px;
   }
   .ft-studio .app-topbar .app-mark {
     width: 18px;
@@ -1535,6 +1543,11 @@ html[data-metro-room] .ft-frame {
     grid-column: 3;
   }
 }
+@media (min-width: 320px) and (max-width: 343px) {
+  .ft-studio:lang(es) .app-topbar > .ft-paths {
+    --space: 14px;
+  }
+}
 @media (min-width: 360px) and (max-width: 380px) {
   /* The longest three names, beside three buttons. */
   .ft-studio:lang(es) .app-topbar > .ft-paths {
@@ -1560,6 +1573,7 @@ html[data-metro-room] .ft-frame {
     min-width: 44px;
   }
   .ft-studio .app-topbar:has(.mic-switch) {
+    --edge: 4px;
     padding-inline: 2px;
     gap: 2px;
   }
