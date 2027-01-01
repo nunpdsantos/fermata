@@ -38,7 +38,7 @@ const PROGRESS = { progress: {
 /** The stores as production saves them (compact JSON, as zustand writes them). */
 const SAVED: Record<Key, string> = {
   'music-theory-app': JSON.stringify(settingsV6),
-  'music-theory-progress': JSON.stringify({ state: PROGRESS, version: 5 }),
+  'music-theory-progress': JSON.stringify({ state: PROGRESS, version: 6 }),
   'fermata-drill-v1': JSON.stringify(drillV3),
   'fermata-fingering-v1': JSON.stringify({ state: { overrides: {}, labelMode: 'degree' }, version: 1 }),
 };
@@ -140,7 +140,7 @@ describe('a damaged save', () => {
   });
 
   it('progress that is JSON of the wrong shape: the importer accepts the file (it used to refuse it whole), the section is named and its text kept', async () => {
-    const bad = JSON.stringify({ state: { progress: { completedModules: 'l1u1m1', moduleProgress: {} } }, version: 5 });
+    const bad = JSON.stringify({ state: { progress: { completedModules: 'l1u1m1', moduleProgress: {} } }, version: 6 });
     localStorage.setItem('music-theory-progress', bad);
     await loadApp();
     const text = await exportFromSettings();

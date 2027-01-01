@@ -53,7 +53,11 @@ test('today is kept for the day, and what is done in it has its tick, after a re
     localStorage.setItem('fermatina.studio.front.v1', JSON.stringify({ played: true, last: 'high' }));
   });
   await page.goto('/');
-  const names = () => page.locator('.ft-today button span').allTextContents();
+  // Once it is there: read at once it is empty, and the page was loaded again while it still loaded.
+  const names = async () => {
+    await expect(page.locator('.ft-today button').first()).toBeVisible();
+    return page.locator('.ft-today button span').allTextContents();
+  };
   const before = await names();
   await page.reload();
   expect(await names()).toEqual(before);

@@ -56,7 +56,8 @@ export default function Review({ grade }: { grade: Grade }) {
       screens={screens}
       parts={SKILLS.map((s) => w(...s.name))}
       own={SKILLS.findIndex((s) => s.id === 'sing')}
-      ear={!sung}
+      // The tune over a tapped line is never heard by the app: whoever sang it says if it was the same.
+      ear={!sung || sing === 'two'}
     />
   );
 }

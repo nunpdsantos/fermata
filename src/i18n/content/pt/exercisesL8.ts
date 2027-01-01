@@ -70,8 +70,8 @@ const overlay: ExerciseLevelOverlay = {
   l8u25m2e3: {
     prompt: 'Na técnica de fuga, o que significa "aumentação"?',
     choices: [
-      'Multiplicar por 2 a duração de cada nota',
-      'Dividir por 2 a duração de cada nota',
+      'Alongar na mesma proporção a duração de cada nota',
+      'Encurtar na mesma proporção a duração de cada nota',
       'Inverter a sequência das durações das notas',
       'Manter a duração de cada nota e subir todas as alturas',
     ],

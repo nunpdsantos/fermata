@@ -16,7 +16,7 @@ import { usePlayer } from '../lesson/usePlayer';
 import { useNewcomerSolfege } from '../newcomer';
 import type { Grade } from '../practice/skills';
 import { useWords } from '../words';
-import { COURSE, EARNED, gradeOf, LEVELS, RHYTHM, rhythmOf, type SongId } from './course';
+import { COURSE, EARNED, gradeOf, rhythmOf, type SongId } from './course';
 import { DUETS } from './duets';
 import { inTurn, warningOf } from './hard';
 import { lineOf, lineWith } from './excerpt';
@@ -41,7 +41,8 @@ import { PieceForTwo } from './PieceForTwo';
 import { useConcert } from './useConcert';
 import { useLines } from './useLines';
 import { useShown } from './useShown';
-import { useEarned, useNext, useTitleFirst } from './useWay';
+import { useSoonOr } from './useSoonOr';
+import { useEarned, useNext, useRhythmFirst, useTitleFirst } from './useWay';
 import { Way } from './Way';
 import './front.css';
 
@@ -219,15 +220,16 @@ function Whole({ song }: { song: Song }) {
   const player = usePlayer();
   const { home, signature, octave } = useChords(player);
   const eight = useEight(player);
+  const rhythm = useRhythmFirst(song.id);
   // A rhythm of notes shorter than the learner has met is written once the lesson on them has been done.
-  const quick = useLesson((s) => !!s.at.gallop.done);
-  const loose = !!song.loose && !quick;
-  const lesson = COURSE.find((l) => l.open === RHYTHM.birthday)!;
+  const loose = !!song.loose && !!rhythm;
   /** Left half-way, it goes on from there: at one's own pace, or with the beat. */
   const { step, part, done, setDone, to, back, mark } = useLines(song.id, player, (left) =>
     Number(!loose && (left === undefined ? opensInTime(song.id) : !!left)),
   );
   const timed = !!step;
+  /** For now there is nothing after one's own pace: its rhythm has a lesson still to come. */
+  const waits = !!rhythm && !timed;
   const screen = `${part}/${timed}`;
   const page = useTitleFirst(screen);
   const frame = useFresh<HTMLDivElement>(screen);
@@ -240,6 +242,7 @@ function Whole({ song }: { song: Song }) {
   );
   const { guided, show } = useShown(song.id);
   const { count, slip } = useSlips();
+  const soonOr = useSoonOr();
   const concert = useConcert(song.id);
   const onwards = useNext(song.id, shelfOf(song.id, SONGS));
   const next = concert?.next ?? onwards;
@@ -259,7 +262,7 @@ function Whole({ song }: { song: Song }) {
       // Its notes at any pace are one thing, with the beat another: the list says which.
       songPlayed(song.id, timed, count.of);
       // Both ways of playing it are done: the next time it begins anew.
-      if (!timed && !loose) return;
+      if (!timed && !waits) return;
       songAt(song.id);
       // Without its own rhythm it is not yet the song it can be at a concert.
       if (timed) performed(song.id);
@@ -272,12 +275,10 @@ function Whole({ song }: { song: Song }) {
       : w('That line is yours', 'Essa linha já é tua', 'Esa línea ya es tuya');
   const wonCopy =
     part === null || !timed
-      ? loose
-        ? w('Its own rhythm comes with “', 'O ritmo certo vem com “', 'Su ritmo propio llega con “') +
-          w(...lesson.name) +
-          w('”, grade ', '”, grau ', '”, grado ') +
-          LEVELS[lesson.level].grade +
-          '.'
+      ? waits && (part === null || loose)
+        ? loose
+          ? rhythm
+          : soonOr(rhythm, () => to(1))
         : (part === null && (timed ? concert?.counts : concert?.soon)) || name
       : w('Now the whole song again.', 'Agora a canção inteira.', 'Ahora la canción entera.');
   const tap = player.piano
@@ -342,7 +343,7 @@ function Whole({ song }: { song: Song }) {
         </Slips.Provider>
       </div>
       <Way
-        steps={loose ? 1 : 2}
+        steps={waits ? 1 : 2}
         step={step}
         back={back}
         next={
@@ -353,8 +354,10 @@ function Whole({ song }: { song: Song }) {
               }
             : timed
               ? next
-              : loose
-                ? onwards
+              : waits
+                ? part === null || loose
+                  ? onwards
+                  : { label: w('Whole song', 'Canção inteira', 'Canción entera'), go: () => to(0) }
                 : { label: say.time.label, go: () => to(1, part) }
         }
         ready={done}

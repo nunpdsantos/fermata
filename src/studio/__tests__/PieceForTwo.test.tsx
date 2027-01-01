@@ -134,6 +134,24 @@ describe('a piece for two hands', () => {
     },
     30_000,
   );
+  it.each(['hands-birthday', 'thumb-birthday'] as SongId[])(
+    '%s waits with the beat for the lesson on its rhythm, and keeps nobody from it',
+    async (id) => {
+      learned('joy', id);
+      open(id);
+      const whole = wholeOf(piece(id).lines);
+      for (let i = 0; i < 2; i++) await act(async () => all('.ft-foot button').at(-1)!.click());
+      await read(whole, ['right', 'left'], low(id));
+      expect(known()).toEqual([id]);
+      expect(copy()).toBe('Its own rhythm comes with “Four to a beat”, grade 3. Try it now');
+      expect(document.querySelector('.ft-foot [data-ready]')!.textContent).not.toMatch(/With the beat/);
+      await click('Try it now');
+      expect(document.querySelector('.ft-lesson')!.getAttribute('data-step')).toBe('time');
+      await performTwo('Start', whole, pace(id), { low: low(id) });
+      expect(useFront.getState().timed).toContain(id);
+    },
+    30_000,
+  );
   it('a hand alone does not make the piece known', async () => {
     open('hands-mary');
     await read(wholeOf(piece('hands-mary').lines), ['right'], 60);

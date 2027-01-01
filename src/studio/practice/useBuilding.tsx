@@ -62,6 +62,8 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
 
   const at = (n: number, flats: readonly number[] = []) => noteName(spell(n, flats));
   const no = w('No, ', 'Não, ', 'No, ');
+  /** Said of a note that was pressed where the one that does not belong was asked for. */
+  const belongs = (note: string) => w(`${note} belongs here.`, `O ${note} está certo.`, `${note} está bien.`);
   const another = w('Another one', 'Outra', 'Otra');
   const more = w('Another chord', 'Outro acorde', 'Otro acorde');
   const from = w(' from ', ' desde o ', ' desde ');
@@ -356,6 +358,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
                 right,
                 yes: say.yes + it,
                 no: no + it,
+                fits: (i) => belongs(at(whole[i], scale.flats)),
                 span: scale.span,
               };
             })}
@@ -380,6 +383,7 @@ export function useBuilding(step: BuildStep, player: Player): Screens {
                 right,
                 yes: w('Yes, that makes it ', 'Sim, e isso fá-lo ', 'Sí, y eso lo hace ') + it,
                 no: w('No, this makes it ', 'Não, esta é que o faz ', 'No, esta lo hace ') + it,
+                fits: (i) => belongs(at(notes[i], scale.flats)),
                 span: scale.span,
               };
             })}

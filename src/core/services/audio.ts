@@ -281,6 +281,8 @@ interface SoundSpan {
 }
 const soundSpans: Set<SoundSpan> = new Set();
 const heldSounds: Set<number> = new Set();
+/** When the last sound of all ends, or has ended. */
+let lastSoundEnds = -Infinity;
 
 function soundClockMs(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -293,8 +295,12 @@ function addSoundSpan(inS: number, forS: number, oneShot: boolean): SoundSpan {
   const length = Math.max(0, Number.isFinite(forS) ? forS : 0);
   const span = { from: now + start * 1000, to: now + (start + length) * 1000, oneShot };
   soundSpans.add(span);
+  lastSoundEnds = Math.max(lastSoundEnds, span.to);
   return span;
 }
+
+/** Until when the app sounds, or has sounded, with the rests in between: for the screen, which stays on meanwhile (`services/stayAwake.ts`). */
+export const soundedUntil = (): number => lastSoundEnds;
 
 /**
  * Another engine is about to sound (its own audio clock: the metronome, the
@@ -338,6 +344,7 @@ function cancelOneShotSpans(): void {
 export function _resetAppSoundForTesting(): void {
   soundSpans.clear();
   heldSounds.clear();
+  lastSoundEnds = -Infinity;
 }
 
 /**

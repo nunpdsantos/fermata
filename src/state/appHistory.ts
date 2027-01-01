@@ -533,11 +533,14 @@ function prune(): void {
   for (let k = layers.length - 1; k >= 0; k--) if (layers[k].live && !layers[k].live!()) layers.splice(k, 1);
 }
 
-/** One entry per layer above what the entry on screen covers; one closed by its own control left its entry, which this reuses. */
+/**
+ * One entry per layer above what the entry on screen covers; one closed by its own control left its entry, which this reuses.
+ * Also for those that could have none when they opened (a lesson or a song opened by its link, or still open after a reload:
+ * nothing had been pressed yet). With one entry for them all, Back from a menu over the lesson closed the lesson too.
+ */
 function pushForLayers(): void {
-  if (layers.length > cur.l && armed && !restoring) {
-    write({ ...cur, i: cur.i + 1, l: layers.length }, true);
-  }
+  if (!armed || restoring) return;
+  while (layers.length > cur.l) write({ ...cur, i: cur.i + 1, l: cur.l + 1 }, true);
 }
 
 function openLayer(layer: Layer): void {

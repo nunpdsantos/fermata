@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useWords } from '../words';
 import { after } from './excerpt';
-import { EARNED, lessonsIn, type SongId } from './course';
+import { COURSE, EARNED, LEVELS, lessonsIn, rhythmOf, type SongId } from './course';
 import { isToday, openHome, showSong, useCourse, useFront, useSteps } from './front';
 import { PRACTICES, type Grade } from '../practice/skills';
 import { useLesson } from '../lesson/place';
@@ -24,6 +24,25 @@ export function useGraded() {
       lessons.length + own.length,
     ] as const;
   };
+}
+/**
+ * A song whose own rhythm has a lesson still to be done: it is played at one's
+ * own pace until then, and this says where the rhythm comes. Nobody is kept
+ * from it: whoever can play it already goes on with a press beside this.
+ */
+export function useRhythmFirst(id: SongId): string | undefined {
+  const { w } = useWords();
+  const first = rhythmOf(id);
+  const waits = useLesson((s) => !!first && first !== 'tune' && !s.at[first].done);
+  const lesson = COURSE.find((l) => l.open === first);
+  if (!waits || !lesson) return undefined;
+  return (
+    w('Its own rhythm comes with “', 'O ritmo certo vem com “', 'Su ritmo propio llega con “') +
+    w(...lesson.name) +
+    w('”, grade ', '”, grau ', '”, grado ') +
+    LEVELS[lesson.level].grade +
+    '.'
+  );
 }
 export interface Going {
   label: string;

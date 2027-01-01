@@ -152,3 +152,41 @@ test('whoever knows nothing yet opens any song and is led by the green key', asy
   await expect(v.page.locator('h1[data-verdict="right"]')).toBeVisible();
   await v.context.close();
 });
+
+// "London Bridge" has a dotted eighth, which is a lesson of grade 3: played at one's own pace, it says so.
+for (const size of [{ lang: 'en', w: 320, h: 568 }, { lang: 'pt', w: 360, h: 640, how: 'guitar' }, { lang: 'es' }] as const)
+  for (const song of ['london', 'birthday', 'two'] as const)
+    test(`a song whose rhythm is still to be taught leads to the next one, and nobody is kept from it: ${song}, ${size.lang} ${size.w ?? 390}`, async ({ browser }) => {
+      const way = 'how' in size ? 'thumb' : 'hands';
+      const v = await open(browser, LESSONS.some, size);
+      const { page, look } = v;
+      await page.goto(`/?song=${song === 'two' ? `${way}-birthday` : song}`);
+      if (song === 'two') {
+        await on(page, 'right');
+        for (const step of ['left', 'both']) {
+          await next(page).click();
+          await on(page, step);
+        }
+      } else await on(page, 'pace');
+      // The green keys show the way, one after another or two at once.
+      const won = page.locator('h1[data-verdict="right"]');
+      await expect(async () => {
+        for (let i = 0; i < 12 && !(await won.count()); i++)
+          await page.locator('.ft-board [data-target="true"]').first().click({ timeout: 1000 });
+        await expect(won).toBeVisible({ timeout: 50 });
+      }).toPass({ timeout: 40_000 });
+      const said = page.locator('.ft-copy');
+      await expect(said).toContainText(/“.+”, (grade|grau|grado) 3\./);
+      await look(`${song}, played`);
+      await expect(next(page)).toHaveAttribute('data-ready', 'true');
+      await expect(next(page)).toHaveText(/song|canç|canci/i);
+      const now = said.getByRole('button');
+      if (song === 'birthday') await expect(now).toHaveCount(0);
+      else {
+        await now.click();
+        await on(page, 'time');
+        await look(`${song}, with the beat all the same`);
+      }
+      expect(v.errors).toEqual([]);
+      await v.context.close();
+    });

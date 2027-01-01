@@ -301,3 +301,48 @@ for (const [name, path] of [['home', '/'], ['a lesson', '/?try=high']] as const)
         await context.close();
       }
     });
+
+test('a page loaded again over a lesson, or over Explore opened from it: Back still goes one step at a time', async ({ browser }) => {
+  const { page, context, errors } = await visit(browser, '/?try=sign');
+  const lesson = page.locator('[data-lesson="sign"]');
+  await expect(lesson).toBeVisible();
+  // Nothing has been pressed since it was loaded, so the lesson has no step of its own yet.
+  await page.reload();
+  await expect(lesson).toBeVisible();
+  await page.locator('#tab-explore').click();
+  await exploreDoor(page, 'keys').click();
+  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await page.getByRole('button', { name: /^Explain this/ }).click();
+  await page.reload();
+  await expect(page.getByTestId('studio-title')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.ft-doors').first()).toBeVisible();
+  await page.goBack();
+  await expect(lesson).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('main h1')).toHaveText('Tap the green key');
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test('the screen is kept on from the first touch, and again after the page was away', async ({ browser }) => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  await context.addInitScript(() => {
+    const asked: string[] = [];
+    Object.assign(window, { asked });
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async (what: string) => {
+      asked.push(what);
+      const lock = new EventTarget();
+      return Object.assign(lock, { release: async () => lock.dispatchEvent(new Event('release')) });
+    } } });
+  });
+  const page = await context.newPage();
+  const asked = () => page.evaluate(() => (window as unknown as { asked: string[] }).asked);
+  await page.goto('/?try=sign');
+  await expect(page.locator('[data-lesson="sign"]')).toBeVisible();
+  expect(await asked()).toEqual([]);
+  await page.locator('#tab-explore').click();
+  await page.locator('#tab-explore').click();
+  expect(await asked()).toEqual(['screen']);
+  await context.close();
+});

@@ -389,6 +389,18 @@ describe('sheets and dialogs (layers)', () => {
     expect(pushes()).toHaveLength(1);
   });
 
+  it('a lesson still open after a reload gets its entry with the first menu over it: Back closes the menu alone', () => {
+    armForTests(false);
+    const closed: string[] = [];
+    render(<Sheetish open onClose={() => closed.push('lesson')} />);
+    expect(pushes()).toHaveLength(0);
+    armForTests();
+    render(<Sheetish open onClose={() => closed.push('menu')} />);
+    expect(pushes().map((e) => [e.i, e.l])).toEqual([[1, 1], [2, 2]]);
+    pop({ fm: 1, i: 1, v: 'explore', l: 1 });
+    expect(closed).toEqual(['menu']);
+  });
+
   it('a layer with no entry of its own (opened without a user activation): Back closes it and returns to the entry it was on', () => {
     armForTests();
     act(() => useAppStore.getState().setView('learn'));
